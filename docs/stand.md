@@ -55,7 +55,6 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Sprache der stabilen IDs: Die Werkbank nutzt deutsche Namen (`erwachsen`, `baby`), das Konzept nennt für Stufen englische (`'adult'`) und als Beispiel `kind-a`. IDs dürfen später nie umbenannt werden – vor M0.7 festlegen: deutsch oder englisch?
 - Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
 
 ## Beobachtungen
@@ -90,6 +89,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Sprache der IDs** · Philipp: englische IDs überall. Form `erwachsen` in der Werkbank heißt jetzt `adult` (Ordner, `figur.json`, Blender-Skript, Texte); Regel im Konzept ergänzt · offen: Philipps Urteil zur zweiten Fassung der Klänge
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, zweite Fassung** · Philipp: Web Audio ist das Richtige, die Töne sind gut, aber noch zu piepsig und grell. Entschieden: Klänge im Browser erzeugt. Töne tiefer und wärmer abgestimmt (Einzelheiten oben bei den Messwerten) · offen: Philipps Urteil zur zweiten Fassung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung der zweiten Form** · `figur.json` wird streng geprüft (Flächen, doppelte Namen, Augen im Augenbereich), Ebenen tragen stabile IDs, benannte Ankerpunkte (`top`, `tear`) – die Träne sitzt damit bei jeder Form am Auge; Welle und Anlehnen wachsen mit der Figur; Mundinneres wieder im früheren Dunkelblau; `blender/durchstich.sh` bricht bei Fehlern in Blender ab und ersetzt dann nichts; offene Punkte des Formats als Kriterium in M2.3 · offen: Philipps Urteil, Sprache der IDs
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang-Skizze** · Laute als Daten und Klangerzeugung mit Web Audio; eigene Stimme je Form, Charakter und Startwert; Laute bei Antippen, Hüpfen, Wackeln, Stimmungswechsel und im Schlaf; Mund bewegt sich zum Ton; Knopf „Ton“; Pegel und Spektrum gemessen, nicht gehört; 96 Tests · offen: Philipps Urteil nach dem Anhören, Befunde der Prüfung zur zweiten Form

@@ -16,8 +16,7 @@ const read = (form: string): unknown =>
 		),
 	);
 
-const sample = () =>
-	structuredClone(read("erwachsen")) as Record<string, unknown>;
+const sample = () => structuredClone(read("adult")) as Record<string, unknown>;
 
 describe("Figuren aus Blender", () => {
 	it("lassen sich alle lesen und liegen ganz im Bild", () => {
@@ -59,7 +58,7 @@ describe("Figuren aus Blender", () => {
 	});
 
 	it("geben jeder Ebene eine eigene, stabile ID", () => {
-		expect(parseFigure(read("erwachsen")).layers.map((l) => l.id)).toEqual([
+		expect(parseFigure(read("adult")).layers.map((l) => l.id)).toEqual([
 			"body",
 			"face",
 		]);
@@ -134,7 +133,7 @@ describe("parseFigure", () => {
 });
 
 describe("eyeRow und eyeUvs", () => {
-	const figure = parseFigure(read("erwachsen"));
+	const figure = parseFigure(read("adult"));
 
 	it("finden die Zeile eines Zustands und fallen bei unbekannten auf die erste zurück", () => {
 		expect(eyeRow(figure, "open")).toBe(0);

@@ -34,7 +34,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 
 # Formen: Stellgrößen für `entwurf_testrender04.py`. Ohne Angaben entsteht Testrender 04.
 FORMS = {
-    "erwachsen": {},
+    "adult": {},
     "baby": {
         "scale": 0.62,
         "height": 1.0,

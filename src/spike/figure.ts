@@ -204,5 +204,5 @@ export function eyeUvs(figure: Figure, eye: number, row: number): Box {
 }
 
 /** Formen, die die Werkbank zeigen kann: Ordner unter `public/durchstich/figuren/`. */
-export const FORMS = ["erwachsen", "baby"] as const;
+export const FORMS = ["adult", "baby"] as const;
 export type FormName = (typeof FORMS)[number];

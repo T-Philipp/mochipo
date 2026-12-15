@@ -39,7 +39,7 @@ export const de = {
 		},
 		form: {
 			label: "Form",
-			erwachsen: "Groß",
+			adult: "Groß",
 			baby: "Baby",
 		},
 	},
