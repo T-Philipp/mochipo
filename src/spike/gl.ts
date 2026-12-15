@@ -121,6 +121,9 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 		gl.UNSIGNED_BYTE,
 		new Uint8Array([255, 255, 255, 255]),
 	);
+	// Ohne Mipmaps: Filter festlegen, damit die Textur auf jedem Gerät als vollständig gilt
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 	const fillVao = must(gl.createVertexArray(), "Gitter anlegen");
 	const fillBuffer = must(gl.createBuffer(), "Puffer anlegen");
 	gl.bindVertexArray(fillVao);

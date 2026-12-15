@@ -232,7 +232,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14).
 
 ```
-Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand──▶ Szene (Canvas)
+Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand──▶ Szene (WebGL)
                                         ▲ │
                                 laden   │ ▼ speichern
                                    Speicher (IndexedDB)

@@ -143,6 +143,8 @@ export function noise(index: number, channel: number): number {
 /** Alle Teilchen eines Effekts, die zum Zeitpunkt `time` (Sekunden) leben. */
 export function sampleEffect(effect: EffectDef, time: number): Particle[] {
 	const particles: Particle[] = [];
+	// Unsinnige Daten dürfen weder eine Endlosschleife noch ungültige Zahlen erzeugen
+	if (!(effect.every > 0) || !(effect.life > 0)) return particles;
 	const newest = Math.floor(time / effect.every);
 	const oldest = Math.max(0, Math.ceil((time - effect.life) / effect.every));
 	for (let index = oldest; index <= newest; index++) {
@@ -164,8 +166,8 @@ export function sampleEffect(effect: EffectDef, time: number): Particle[] {
 			: from + (to - from) * (1 - (1 - progress) ** 2);
 		const alpha = Math.min(
 			1,
-			progress / effect.fade.in,
-			(1 - progress) / effect.fade.out,
+			progress / Math.max(1e-6, effect.fade.in),
+			(1 - progress) / Math.max(1e-6, effect.fade.out),
 		);
 
 		particles.push({

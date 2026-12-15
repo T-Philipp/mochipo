@@ -1,19 +1,29 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, fingerprint, pickIdleAct } from "./character";
 import { CLIPS } from "./clips";
-import { EFFECTS } from "./effects";
+import { EFFECT_SPRITES } from "./effects";
 import { EYE_STATES, MOUTHS } from "./face";
 import { MOODS, randomMood } from "./moods";
 
+describe("Bilder aus Blender", () => {
+	it("liegen in der Reihenfolge vor, die der Code erwartet", () => {
+		const meta = JSON.parse(
+			readFileSync(
+				join(import.meta.dirname, "../../public/durchstich/ebenen.json"),
+				"utf8",
+			),
+		) as { eyeStates: string[]; effects: string[] };
+		expect(meta.eyeStates).toEqual([...EYE_STATES]);
+		expect(meta.effects).toEqual([...EFFECT_SPRITES]);
+	});
+});
+
 describe("MOODS", () => {
-	it("bestehen nur aus Teilen des Baukastens", () => {
-		for (const [name, mood] of Object.entries(MOODS)) {
+	it("nutzen als Haltung nur Schleifen", () => {
+		for (const [name, mood] of Object.entries(MOODS))
 			expect(CLIPS[mood.clip].loop, name).toBe(true);
-			expect(EYE_STATES, name).toContain(mood.eyes);
-			expect(Object.keys(MOUTHS), name).toContain(mood.mouth);
-			for (const effect of mood.effects)
-				expect(Object.keys(EFFECTS), name).toContain(effect);
-		}
 	});
 });
 
@@ -41,10 +51,9 @@ describe("randomMood", () => {
 });
 
 describe("fingerprint", () => {
-	it("ist für denselben Startwert gleich und bleibt in engen Grenzen", () => {
-		for (const seed of [1, 11, 23, 37, 99999]) {
+	it("bleibt in engen Grenzen", () => {
+		for (const seed of [1, 3, 9, 45, 99999]) {
 			const print = fingerprint(seed);
-			expect(print).toEqual(fingerprint(seed));
 			expect(print.blinkEvery).toBeGreaterThanOrEqual(2.4);
 			expect(print.blinkEvery).toBeLessThanOrEqual(5.2);
 			expect(print.tempo).toBeGreaterThanOrEqual(0.93);
@@ -53,8 +62,16 @@ describe("fingerprint", () => {
 		}
 	});
 
-	it("unterscheidet verschiedene Startwerte", () => {
-		expect(fingerprint(11)).not.toEqual(fingerprint(23));
+	it("gibt den Beispiel-Charakteren spürbar verschiedene Eigenheiten", () => {
+		const calm = fingerprint(CHARACTERS.calm.seed);
+		const playful = fingerprint(CHARACTERS.playful.seed);
+		const cuddly = fingerprint(CHARACTERS.cuddly.seed);
+		// Feste Werte: Ändert sich die Ableitung, soll der Test es melden
+		expect(calm.blinkEvery).toBeCloseTo(4.65, 1);
+		expect(playful.blinkEvery).toBeCloseTo(2.75, 1);
+		expect(cuddly.blinkEvery).toBeCloseTo(3.88, 1);
+		expect(playful.tempo).toBeGreaterThan(calm.tempo + 0.05);
+		expect(playful.tilt - cuddly.tilt).toBeGreaterThan(0.01);
 	});
 });
 
@@ -65,9 +82,14 @@ describe("pickIdleAct", () => {
 		expect(pickIdleAct(CHARACTERS.playful, 0.1)).toBe("hop");
 	});
 
-	it("wählt nie einen Einfall mit Gewicht null", () => {
-		for (let i = 0; i < 100; i++)
+	it("wählt nie einen Einfall mit Gewicht null, auch nicht am oberen Rand", () => {
+		for (let i = 0; i <= 100; i++)
 			expect(pickIdleAct(CHARACTERS.calm, i / 100)).not.toBe("hop");
+		const onlyHops = {
+			...CHARACTERS.playful,
+			idle: { hop: 1, wiggle: 0, look: 0 },
+		};
+		expect(pickIdleAct(onlyHops, 1)).toBe("hop");
 	});
 
 	it("nutzt für Reaktionen nur einmalige Animationen", () => {

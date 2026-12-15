@@ -81,6 +81,21 @@ export function sampleClip(clip: Clip, time: number): Targets {
 	return result;
 }
 
+/**
+ * Legt eine einmalige Animation über die Haltung einer Stimmung: Sie überschreibt nur
+ * die Größen, für die sie Stützpunkte hat. Ein Hüpfer richtet ein zerflossenes,
+ * trauriges Mochipo also nicht auf.
+ */
+export function overlayClip(base: Targets, clip: Clip, time: number): Targets {
+	const sampled = sampleClip(clip, time);
+	const result = { ...base };
+	for (const channel of CHANNELS) {
+		if (clip.keys.some((key) => key.values[channel] !== undefined))
+			result[channel] = sampled[channel];
+	}
+	return result;
+}
+
 /** Zittern: schnelle kleine Ausschläge nach links und rechts. */
 const jitter = (amount: number): Key[] =>
 	Array.from({ length: 9 }, (_, i) => ({

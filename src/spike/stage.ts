@@ -11,7 +11,7 @@ import {
 	pickIdleAct,
 	type Reaction,
 } from "./character";
-import { CLIPS, type ClipName, sampleClip } from "./clips";
+import { CLIPS, type ClipName, overlayClip, sampleClip } from "./clips";
 import {
 	deformPoint,
 	type Grab,
@@ -54,7 +54,6 @@ export interface Stage {
 	setMood(name: MoodName): void;
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
-	hop(): void;
 	setCharacter(name: CharacterName): void;
 	destroy(): void;
 }
@@ -139,7 +138,7 @@ export async function createStage(
 	const shadowTexture = painter.textureFromCanvas(shadowCanvas());
 	const kilobytes = Math.round(
 		IMAGES.reduce((sum, name) => sum + loadedBytes(url(`${name}.webp`)), 0) /
-			1024,
+			1000,
 	);
 
 	const rig = rigFromBox(meta.body);
@@ -220,6 +219,8 @@ export async function createStage(
 	let shownEyes: EyeState = "open";
 	let eyeSwap = 0;
 	let mouth: MouthShape = MOUTHS.smile;
+	/** Wie stark der Mund mit dem Atem auf- und zugeht; blendet weich ein und aus. */
+	let breathe = 0;
 	const effectLevels = new Map<EffectName, number>();
 
 	const grabX: Spring = { value: 0, velocity: 0 };
@@ -261,6 +262,8 @@ export async function createStage(
 	}
 
 	function playOnce(clip: ClipName) {
+		// Läuft dieselbe Animation schon, nicht neu starten: Sonst bricht ein Hüpfer mitten im Sprung ab
+		if (once?.clip === clip) return;
 		once = { clip, time: 0 };
 	}
 
@@ -332,13 +335,13 @@ export async function createStage(
 			}
 		}
 
-		// Haltung: einmalige Animation hat Vorrang vor der Schleife der Stimmung
+		// Haltung: Die einmalige Animation überschreibt nur ihre eigenen Größen der Stimmung
 		let targets = sampleClip(CLIPS[mood.clip], clipTime);
 		if (once) {
 			once.time += seconds * tempo;
 			const clip = CLIPS[once.clip];
 			if (once.time >= clip.duration) once = undefined;
-			else targets = sampleClip(clip, once.time);
+			else targets = overlayClip(targets, clip, once.time);
 		}
 
 		const leanIn =
@@ -406,6 +409,7 @@ export async function createStage(
 		// Mund: gleitet zur gewünschten Form, atmet bei Bedarf mit
 		const wantedMouth = MOUTHS[reaction?.mouth ?? mood.mouth];
 		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
+		breathe = smooth(breathe, reaction ? 0 : (mood.breathe ?? 0), 6, seconds);
 
 		// Effekte blenden weich ein und aus
 		const wantedEffects = new Set<EffectName>([
@@ -491,11 +495,11 @@ export async function createStage(
 		painter.draw(gridMesh, gridPositions, faceTexture, 1);
 
 		// Mund: gezeichnete Kurve, jeder Punkt wandert mit dem Körper
-		const breath = mood.breathe
-			? mood.breathe * (0.5 + 0.5 * Math.sin(clipTime * 1.3))
-			: 0;
+		// Der Mund atmet im Takt der Haltung: am weitesten offen in der Mitte der Schleife
+		const phase = (clipTime / CLIPS[mood.clip].duration) * 2 * Math.PI;
+		const breath = breathe * (0.5 - 0.5 * Math.cos(phase));
 		const geometry = buildMouth(
-			breath ? { ...mouth, open: mouth.open + breath } : mouth,
+			breath > 0.001 ? { ...mouth, open: mouth.open + breath } : mouth,
 			mouthAnchor,
 			MOUTH_THICKNESS,
 			transform,
@@ -613,6 +617,7 @@ export async function createStage(
 		mood = next;
 		isContent = content;
 		clipTime = 0;
+		lookUntil = 0;
 		once = undefined;
 		reaction = undefined;
 	}
@@ -623,9 +628,6 @@ export async function createStage(
 		},
 		shuffle() {
 			show(randomMood(Math.random), false);
-		},
-		hop() {
-			playOnce("hop");
 		},
 		setCharacter(name) {
 			character = CHARACTERS[name];

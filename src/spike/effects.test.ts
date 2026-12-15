@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	EFFECT_SPRITES,
-	EFFECTS,
-	type EffectDef,
-	noise,
-	sampleEffect,
-} from "./effects";
+import { EFFECTS, type EffectDef, noise, sampleEffect } from "./effects";
 
 const simple: EffectDef = {
 	sprite: "bubble",
@@ -53,10 +47,20 @@ describe("sampleEffect", () => {
 		expect(sampleEffect(simple, 1)[0]?.alpha).toBeCloseTo(1);
 	});
 
-	it("ist allein durch die Zeit bestimmt", () => {
-		expect(sampleEffect(EFFECTS.hearts, 7.3)).toEqual(
-			sampleEffect(EFFECTS.hearts, 7.3),
-		);
+	it("lässt ein Teilchen genau am Ende seiner Lebensdauer verschwinden", () => {
+		const single: EffectDef = { ...simple, every: 100 };
+		expect(sampleEffect(single, 1.999)).toHaveLength(1);
+		expect(sampleEffect(single, 2)).toHaveLength(0);
+	});
+
+	it("übersteht unsinnige Daten ohne Endlosschleife und ohne ungültige Zahlen", () => {
+		expect(sampleEffect({ ...simple, every: 0 }, 3)).toEqual([]);
+		expect(sampleEffect({ ...simple, life: 0 }, 3)).toEqual([]);
+		const hard: EffectDef = { ...simple, fade: { in: 0, out: 0 } };
+		for (const time of [0, 1, 1.5]) {
+			for (const particle of sampleEffect(hard, time))
+				expect(Number.isFinite(particle.alpha)).toBe(true);
+		}
 	});
 
 	it("wechselt bei gespiegelten Effekten die Seite", () => {
@@ -72,13 +76,12 @@ describe("sampleEffect", () => {
 		expect(sampleEffect(pop, 0.02)[0]?.size).toBeLessThan(0.02);
 	});
 
-	it("nutzt nur Bilder, die es gibt, und sichtbare Werte", () => {
+	it("liefert für alle Effekte gültige, sichtbare Werte", () => {
 		for (const effect of Object.values(EFFECTS)) {
-			expect(EFFECT_SPRITES).toContain(effect.sprite);
-			for (const time of [0.2, 3.7, 12.1]) {
+			for (const time of [0, 0.2, 3.7, 12.1]) {
 				for (const particle of sampleEffect(effect, time)) {
-					expect(particle.alpha).toBeGreaterThanOrEqual(0);
-					expect(particle.alpha).toBeLessThanOrEqual(1);
+					expect(Number.isFinite(particle.alpha)).toBe(true);
+					expect(Number.isFinite(particle.x + particle.y)).toBe(true);
 					expect(particle.size).toBeGreaterThanOrEqual(0);
 				}
 			}

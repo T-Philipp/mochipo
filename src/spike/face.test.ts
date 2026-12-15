@@ -77,12 +77,12 @@ describe("buildMouth", () => {
 		expect(mouth.tongue.length).toBeGreaterThan(0);
 	});
 
-	it("liefert nur vollständige Dreiecke mit gültigen Zahlen", () => {
+	it("liefert für jede Form und jede Überblendung gültige Zahlen", () => {
 		for (const shape of Object.values(MOUTHS)) {
-			const mouth = buildMouth(shape, anchor, 0.01, identity);
-			for (const part of [mouth.interior, mouth.tongue, mouth.outline]) {
-				expect(part.length % 6).toBe(0);
-				expect(part.every(Number.isFinite)).toBe(true);
+			for (const each of [shape, mixMouth(shape, MOUTHS.round, 0.37)]) {
+				const mouth = buildMouth(each, anchor, 0.01, identity);
+				for (const part of [mouth.interior, mouth.tongue, mouth.outline])
+					expect(part.every(Number.isFinite)).toBe(true);
 			}
 		}
 	});

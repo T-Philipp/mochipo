@@ -42,7 +42,7 @@ export interface Character {
 export const CHARACTERS = {
 	/** Ruhig: bedächtig, fest, genießt das Streicheln still. */
 	calm: {
-		seed: 11,
+		seed: 45,
 		tempo: 0.85,
 		bounce: 0.85,
 		softness: 0.85,
@@ -53,7 +53,7 @@ export const CHARACTERS = {
 	},
 	/** Verspielt: schnell, sprunghaft, hüpft bei jeder Gelegenheit. */
 	playful: {
-		seed: 23,
+		seed: 3,
 		tempo: 1.2,
 		bounce: 1.2,
 		softness: 1.1,
@@ -70,7 +70,7 @@ export const CHARACTERS = {
 	},
 	/** Verschmust: weich, lehnt sich in die Hand, zeigt Herzen. */
 	cuddly: {
-		seed: 37,
+		seed: 9,
 		tempo: 1,
 		bounce: 1,
 		softness: 1.4,
@@ -119,9 +119,13 @@ export function pickIdleAct(character: Character, roll: number): IdleAct {
 	const acts: IdleAct[] = ["hop", "wiggle", "look"];
 	const total = acts.reduce((sum, act) => sum + character.idle[act], 0);
 	let rest = roll * total;
+	let fallback: IdleAct = "look";
 	for (const act of acts) {
+		if (character.idle[act] <= 0) continue;
+		fallback = act;
 		rest -= character.idle[act];
 		if (rest < 0) return act;
 	}
-	return "look";
+	// Rundung am oberen Rand: der letzte Einfall, der überhaupt ein Gewicht hat
+	return fallback;
 }

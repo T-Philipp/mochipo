@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CLIPS, type Clip, REST_TARGETS, sampleClip } from "./clips";
+import {
+	CLIPS,
+	type Clip,
+	overlayClip,
+	REST_TARGETS,
+	sampleClip,
+} from "./clips";
 
 const clip: Clip = {
 	duration: 2,
@@ -44,6 +50,24 @@ describe("sampleClip", () => {
 			],
 		};
 		expect(sampleClip(eased, 0.5).jump).toBeCloseTo(0.75);
+	});
+});
+
+describe("overlayClip", () => {
+	const drooping = sampleClip(CLIPS.droop, 1);
+
+	it("überschreibt nur die Größen, die die einmalige Animation selbst bewegt", () => {
+		const hopping = overlayClip(drooping, CLIPS.hop, 0.58);
+		expect(hopping.jump).toBeCloseTo(0.42);
+		expect(hopping.squash).toBeCloseTo(1.04);
+		// Ein trauriges Mochipo bleibt beim Hüpfen zerflossen, die Augen bleiben halb zu
+		expect(hopping.melt).toBeCloseTo(drooping.melt);
+		expect(hopping.eyes).toBeCloseTo(drooping.eyes);
+	});
+
+	it("lässt die Neigung der Stimmung stehen, wenn die Animation keine hat", () => {
+		const swaying = sampleClip(CLIPS.sway, 1.2);
+		expect(overlayClip(swaying, CLIPS.hop, 0.5).lean).toBeCloseTo(swaying.lean);
 	});
 });
 

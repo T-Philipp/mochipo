@@ -126,7 +126,7 @@ Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welch
 
 ### M0.8 Grafik-Durchstich: Ebenen im Browser verformen
 
-Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-15). Blender liefert die Figur aus Testrender 04 als Standbild-Ebenen, der Browser verformt sie. Zum Vergleich läuft dieselbe Figur als vorgerenderte Bildfolge nach bisherigem Plan. Steht in der Übersicht vor M0.6.
+Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-15). Blender liefert die Figur aus Testrender 04 als Standbild-Ebenen, der Browser verformt sie. Zum Vergleich lief dieselbe Figur als vorgerenderte Bildfolge nach dem früheren Plan; sie ist nach der Entscheidung entfernt. Steht in der Übersicht vor M0.6.
 
 - [x] Ebenen aus Blender per Skript (Körper, Gesicht, Augen) samt Ankerpunkten – `blender/durchstich.py`
 - [x] Prototyp im Browser: mehrere Stimmungen und Aktionen als Animationsdaten, Reaktion auf Antippen und Ziehen – `src/spike/`, erreichbar über `/?durchstich`
@@ -470,7 +470,7 @@ Steht in der Übersicht nach M4.2.
 
 ### M4.3 Galerie „Bisherige Gefährten“ final
 
-- [ ] Echte Sprites, Silhouetten für ungesehene Formen
+- [ ] Echte Formen statt Platzhalter, Silhouetten mit Hinweis für ungesehene Formen
 
 ### M4.4 Barrierearmut
 
