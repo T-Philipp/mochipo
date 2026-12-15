@@ -3,7 +3,7 @@
 Ein glibberiges Gelee-Mochi zum Großziehen – Tamagotchi-artig, als Web-App für Familie und Freunde.
 
 - Spielen: https://mochipo.tavra.de (sobald veröffentlicht)
-- Für Mitwirkende und KI-Agenten: zuerst [`AGENTS.md`](AGENTS.md) lesen, dann [`docs/stand.md`](docs/stand.md).
+- Für jede Claude-Sitzung: zuerst [`CLAUDE.md`](CLAUDE.md) lesen, dann [`docs/stand.md`](docs/stand.md).
 
 | Dokument | Inhalt |
 | --- | --- |

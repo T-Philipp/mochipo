@@ -1,3 +1,84 @@
-@AGENTS.md
+# CLAUDE.md – Arbeitsanweisung für Mochipo
 
-Alle Regeln stehen in `AGENTS.md` (oben importiert). Diese Datei enthält nichts Eigenes, damit es nur eine Quelle gibt.
+Diese Datei gilt für jede Claude-Sitzung an Mochipo: Chat (claude.ai), Claude Code CLI, Desktop, Fable auf dem Arbeits-Mac. An Mochipo arbeitet immer nur eine Sitzung zur selben Zeit, nie parallel.
+
+## Was ist Mochipo?
+
+Ein Tamagotchi-artiges Spiel als Web-App (PWA). Man zieht ein glibberiges Gelee-Mochi vom Ei bis ins hohe Alter groß; die Pflege bestimmt, wozu es sich entwickelt. Version 1 läuft komplett lokal im Browser – kein Server, keine Anmeldung. Zielgruppe: Philipp, Familie und Freunde, Kinder eingeschlossen.
+
+Projektinhaber und einzige Entscheidungsinstanz: **Philipp Tavra**.
+
+## Quelle der Wahrheit
+
+Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt nicht.
+
+| Datei | Inhalt | Wer pflegt |
+| --- | --- | --- |
+| `CLAUDE.md` | diese Regeln | nur nach Absprache mit Philipp ändern |
+| `docs/stand.md` | aktueller Stand, nächste Schritte, Sitzungsprotokoll | **jede** Arbeitssitzung |
+| `docs/roadmap.md` | alle Meilensteine und Aufgaben mit Status | **jede** Arbeitssitzung, die eine Aufgabe berührt |
+| `docs/entscheidungen.md` | Entscheidungslog | bei jeder neuen Entscheidung |
+| `docs/konzept.md` | Spielkonzept, Mechanik, Balancing, Architektur | wenn sich das Konzept ändert (nur nach Entscheidung) |
+| `docs/i18n.md` | Regeln für Texte und Übersetzbarkeit | selten |
+
+## Pflichtablauf jeder Arbeitssitzung
+
+### Beim Start
+
+1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein.
+2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md` und `docs/entscheidungen.md`.
+3. Arbeite an der Aufgabe, die Philipp nennt – oder schlage die nächste Aufgabe vor, deren Abhängigkeiten erledigt sind, und warte auf sein Okay.
+4. Setze ihren Status in `docs/roadmap.md` auf `in Arbeit · <Werkzeug> · <Datum>`.
+
+### Während der Arbeit
+
+- Arbeite nur an der gewählten Aufgabe. Fällt dir etwas anderes auf, notiere es in `docs/stand.md` unter „Beobachtungen“, statt es nebenbei zu ändern.
+- Gearbeitet wird direkt auf `main`, in kleinen, in sich lauffähigen Commits.
+
+### Am Ende – auch bei Abbruch oder Teilergebnis
+
+1. `docs/roadmap.md`: Status setzen (`erledigt`, `in Arbeit` mit Notiz, oder `blockiert` mit Grund), Akzeptanzkriterien abhaken.
+2. `docs/stand.md`: „Aktueller Stand“ und „Nächste Schritte“ aktualisieren und **oben** im Sitzungsprotokoll einen Eintrag ergänzen (Datum, Werkzeug/Gerät, Aufgabe, Ergebnis, offene Punkte).
+3. Neue Entscheidungen in `docs/entscheidungen.md` eintragen.
+4. Dokumentation **im selben Commit** wie der Code. Dann pushen.
+
+Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitzung nicht.
+
+## Zusammenarbeit mit Philipp
+
+- **Fragen sind Fragen, keine Entscheidungen.** Erst antworten, dann Philipps Entscheidung abwarten. Nicht vorab umsetzen.
+- Nichts bauen, was nicht in Roadmap, Konzept oder Entscheidungslog steht oder ausdrücklich abgestimmt ist.
+- Klartext, Duzen, Deutsch. Keine erfundenen Fakten – bei Unsicherheit nachfragen oder als offen markieren.
+
+## Technische Konventionen
+
+- **Immer die neuesten Versionen:** Node 26, aktuelles TypeScript im `strict`-Modus, aktuelle Abhängigkeiten. Keine veralteten Pakete einführen.
+- Stack: Vite, TypeScript, Preact mit `@preact/signals`, Canvas 2D, IndexedDB über `idb`, Service Worker/Manifest, Vitest, Playwright. Paketmanager **npm**, Linter und Formatter **Biome**. Hosting: Vercel, Domain `mochipo.tavra.de`.
+- **Der Spielkern (`src/core/`) ist rein:** keine Zugriffe auf DOM, Speicher, Uhr, `Math.random` oder Netzwerk. Alles kommt als Parameter herein. Jede Logikänderung im Kern braucht Tests.
+- **Alle Balancing-Zahlen** stehen zentral in `src/core/balance.ts`, nirgends sonst.
+- **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `docs/i18n.md`.
+- **Nur für Menschen:** `robots.txt` sperrt alles, Header `X-Robots-Tag: noindex, nofollow`, KI-Bots in der Vercel-Firewall blockiert, kein Tracking, keine Analyse, keine Ressourcen von fremden Servern (auch keine Webfonts).
+- Vor jedem Commit: `npm run check` (Typprüfung, Biome, Tests) muss grün sein.
+
+## Commits
+
+- Autor **und** Committer: `Philipp <philipp@tavra.de>` – nie „Claude“. Philipp erlaubt dauerhaft, unter seinem Namen zu committen und zu pushen.
+  ```bash
+  git -c user.name="Philipp" -c user.email="philipp@tavra.de" commit -m "…"
+  ```
+- Commit-Nachrichten auf Deutsch, mit Aufgaben-ID vorne: `M1.3: Minutentakt für Sattheit und Laune`.
+
+## Ordnerstruktur (Ziel)
+
+```
+CLAUDE.md  README.md
+docs/        Konzept, Roadmap, Stand, Entscheidungen, i18n, Formen, Bilder
+src/core/    Spielkern: reine Funktionen + Tests
+src/i18n/    Texte je Sprache (de.ts ist die Referenz)
+src/store/   IndexedDB-Adapter
+src/scene/   Canvas-Renderer, Sprite-Player
+src/ui/      Preact-Screens und Komponenten
+public/      Manifest, Icons, robots.txt, sprites/
+blender/     Python-Skripte der Grafik-Pipeline
+tools/       Hilfsskripte (Sprite-Packer, Lebenslauf-Simulator, Doku-Wächter)
+```

@@ -4,7 +4,12 @@ Alle Entscheidungen trifft Philipp. Neue Einträge **oben** in der Tabelle ergä
 
 | Datum | Thema | Entscheidung | Begründung / Folge |
 | --- | --- | --- | --- |
-| 2026-12-15 | Projekt-Gedächtnis | Repository ist die einzige Quelle der Wahrheit; `AGENTS.md` regelt den Pflichtablauf, `docs/stand.md` und `docs/roadmap.md` werden in jeder Sitzung nachgeführt | Arbeit auf mehreren Geräten und mit verschiedenen Agenten (Chat, Claude CLI, Arbeitsrechner) ohne Kontextverlust |
+| 2026-12-15 | Arbeitsweise | Nur Claude arbeitet am Projekt (Chat, Claude CLI, Fable am Arbeits-Mac), nie parallel; direkt auf `main`. `CLAUDE.md` ist die einzige Regeldatei, `AGENTS.md` entfällt | einfache Struktur, keine Branch- und Belegungsregeln nötig |
+| 2026-12-15 | Paketmanager | npm | in Node 26 enthalten, auf allen Rechnern ohne Zusatzinstallation |
+| 2026-12-15 | Linter/Formatter | Biome | ein Werkzeug für beides, schnell, wenig Konfiguration |
+| 2026-12-15 | UI-Framework | Preact mit `@preact/signals` | klein, JSX wie React, Signals passen zum Datenfluss Simulation → Zustand → Oberfläche; die Szene selbst läuft im Canvas |
+| 2026-12-15 | Repository | öffentlich auf GitHub (`T-Philipp/mochipo`) | von Philipp so angelegt |
+| 2026-12-15 | Projekt-Gedächtnis | Repository ist die einzige Quelle der Wahrheit; `CLAUDE.md` regelt den Pflichtablauf, `docs/stand.md` und `docs/roadmap.md` werden in jeder Sitzung nachgeführt | Arbeit auf mehreren Geräten ohne Kontextverlust |
 | 2026-12-15 | Mehrsprachigkeit | Alle Texte von Anfang an über `src/i18n/`, Version 1 nur Deutsch | späteres Übersetzen ohne Umbau, siehe `i18n.md` |
 | 2026-12-15 | Gnadenfrist | mindestens 30 Stunden vom ersten Problem bis zum Tod (12 h bis kritisch + 18 h kritisch) | Arbeitstag ungefährlich, vergessenes Wochenende nicht |
 | 2026-12-15 | Name | **Mochipo** für App und Tierart, Subdomain `mochipo.tavra.de` | kurz, frei (Websuche ohne exakten Treffer), klingt nach Hüpfen |

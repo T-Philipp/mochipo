@@ -2,13 +2,13 @@
 
 Fünf Phasen, jede endet mit einem Prüfpunkt, den Philipp abnimmt. Der Spielkern kommt vor der Grafik: Erst wenn ein ganzes Leben im Zeitraffer stimmt, lohnt sich die Arbeit an über hundert Animationen. Feste Termine gibt es bewusst nicht.
 
-Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließen kann. Phase 3 (Grafik) hängt nur an Phase 0 und kann parallel zu Phase 1 und 2 laufen.
+Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann. Phase 3 (Grafik) hängt nur an Phase 0 und kann auch zwischen Phase 1 und 2 vorgezogen werden – gearbeitet wird aber immer nur an einer Aufgabe gleichzeitig.
 
 ## Status-Regeln
 
 - Status-Werte: `offen` · `in Arbeit · <Wer> · <Datum>` · `blockiert: <Grund>` · `erledigt · <Datum>`
 - Eine Aufgabe startet erst, wenn alle Aufgaben unter „Abhängig von“ erledigt sind.
-- Vor Arbeitsbeginn Status auf `in Arbeit` setzen, committen, pushen (siehe `AGENTS.md`).
+- Zu Beginn den Status auf `in Arbeit` setzen (siehe `CLAUDE.md`). Es arbeitet immer nur eine Sitzung gleichzeitig.
 - Akzeptanzkriterien als `- [x]` abhaken. Erst wenn alle abgehakt sind, ist die Aufgabe `erledigt`.
 - Neue Aufgaben werden mit der nächsten freien Nummer in der passenden Phase ergänzt – nie umnummerieren.
 
@@ -16,7 +16,7 @@ Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließe
 
 | ID | Aufgabe | Abhängig von | Status |
 | --- | --- | --- | --- |
-| M0.1 | Repository und Agent-Dokumente | – | erledigt · 2026-12-15 |
+| M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
 | M0.2 | Projekt-Grundgerüst | M0.1 | offen |
 | M0.3 | i18n-Grundlage | M0.2 | offen |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
@@ -70,18 +70,17 @@ Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließe
 
 ## Phase 0 · Vorbereitung
 
-### M0.1 Repository und Agent-Dokumente
+### M0.1 Repository und Projekt-Dokumente
 
-Repository `T-Philipp/mochipo` (öffentlich) mit `AGENTS.md`, `CLAUDE.md`, `README.md` und `docs/` anlegen. Damit hat jeder Agent auf jedem Gerät nach `git pull` den vollen Kontext.
+Repository `T-Philipp/mochipo` (öffentlich) mit `CLAUDE.md`, `README.md` und `docs/` anlegen. Damit hat jede Claude-Sitzung auf jedem Gerät nach `git pull` den vollen Kontext.
 
-- [x] `AGENTS.md` mit Pflichtablauf, Konventionen, Commit-Regeln
-- [x] `CLAUDE.md` importiert `AGENTS.md`
+- [x] `CLAUDE.md` mit Pflichtablauf, Konventionen, Commit-Regeln
 - [x] `docs/konzept.md`, `docs/roadmap.md`, `docs/entscheidungen.md`, `docs/stand.md`, `docs/i18n.md`
 - [x] Repository auf GitHub angelegt (öffentlich), erster Commit als `Philipp <philipp@tavra.de>` gepusht
 
 ### M0.2 Projekt-Grundgerüst
 
-Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`) und Preact auf Node 26. Ordnerstruktur laut `AGENTS.md`. Linter und Formatter einrichten (Vorschlag: Biome – vor Einbau kurz bei Philipp bestätigen). Vitest und Playwright installieren.
+Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`), Preact und `@preact/signals` auf Node 26, Paketmanager npm. Ordnerstruktur laut `CLAUDE.md`. Biome als Linter und Formatter. Vitest und Playwright installieren.
 
 - [ ] `npm run dev` startet eine leere Seite mit dunklem Rahmen rgb(18,18,18)
 - [ ] `npm run check` führt Typprüfung, Linter und Tests aus und ist grün
@@ -112,7 +111,7 @@ Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
 
 ### M0.5 CI und Doku-Wächter
 
-Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal welcher Agent arbeitet.
+Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welchem Gerät gearbeitet wird.
 
 - [ ] GitHub Action: `npm run check` bei jedem Push und Pull Request
 - [ ] Doku-Wächter (Skript `tools/doc-guard.ts`): Wenn ein Commit-Bereich Dateien unter `src/`, `blender/` oder `tools/` ändert, aber `docs/stand.md` nicht, schlägt die Prüfung fehl
@@ -129,7 +128,7 @@ Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
 
 ### M0.7 Offene Konzeptpunkte entscheiden
 
-Philipp entscheidet, der Agent bereitet Optionen vor. Ergebnisse in `docs/entscheidungen.md`.
+Philipp entscheidet, Claude bereitet Optionen vor. Ergebnisse in `docs/entscheidungen.md`.
 
 - [ ] Minispiel (Vorschlag: „Wohin hüpft Mochipo?“)
 - [ ] Sprite-Aufbau: jede Kombination fertig rendern oder Augen getrennt rendern und im Browser überlagern

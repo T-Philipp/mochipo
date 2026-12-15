@@ -211,11 +211,12 @@ Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 | Bereich | Wahl |
 | --- | --- |
 | Laufzeit / Build | Node 26, Vite, TypeScript (strict) |
-| Oberfläche | Preact |
+| Oberfläche | Preact mit `@preact/signals` |
 | Szene | Canvas 2D mit eigenem Sprite-Player |
 | Speicher | IndexedDB über `idb` |
 | Offline / Installation | Service Worker + Web-App-Manifest |
 | Tests | Vitest (Kern), Playwright (Ende-zu-Ende im Zeitraffer) |
+| Werkzeuge | npm, Biome |
 | Hosting | Vercel, Projekt `mochipo`, `mochipo.tavra.de` |
 
 ## Datenmodell
