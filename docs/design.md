@@ -86,6 +86,8 @@ In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Dahinter lä
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
 - **Grenze zwischen Zustand und Ausdruck:** Die Attrappe kennt keine Animationen, Stimmungen oder Laute. `src/spike/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
 
+Zur Zielgruppe (Philipp, 2026-12-15): Gedacht ist das Spiel für Spieler ab etwa acht Jahren, die lesen können; es soll trotzdem ohne Lesen funktionieren. Die Empfehlung von 2 × 2 cm je Tippfläche gilt für Kleinkinder und ist damit kein Muss.
+
 Beobachtungen aus dem Bau: Die Blasen messen höchstens 84 px (bei 384 px Bildschirmbreite rund 82 px, bei 320 px rund 66 px), auf einem großen Handy also rund 1,6 cm – etwas unter den 2 cm, die für kleine Kinder empfohlen werden; vier Blasen mit 2 cm passen nicht nebeneinander. Ändert eine Aktion die Stimmung, erklingt nur der Laut der Reaktion, nicht zusätzlich der Laut der Stimmung; ein Stimmungswechsel wartet, bis eine laufende Reaktion vorbei ist. Ein Ball als Symbol für die Laune sah dem Schimpfen-Symbol zu ähnlich; jetzt steht dort ein lachendes Gesicht.
 
 Claudes Empfehlung war: B als Gerüst, ergänzt um das Anfassen aus C. Daraus ist die folgende Verfeinerung geworden.
@@ -100,7 +102,7 @@ Philipps Einwand zum klickbaren Entwurf: Viermal eine Blase antippen, damit Moch
 | Blase | Ort | Handgriff |
 | --- | --- | --- |
 | Hunger | Küche | Mahlzeit oder Snack zum Mund ziehen; der Mund geht auf, wenn das Futter nah kommt |
-| Laune | Wiese | Spielen (Minispiel, offen in M0.7) |
+| Laune | Wiese | „Blüten fangen“: Mochipo ziehen oder links und rechts tippen |
 | Sauberkeit | Bad | mit dem Schwamm über Mochipo rubbeln, Schaum entsteht; Häufchen antippen |
 | Schlaf | Schlafplatz | das Licht an der Lampe ausmachen |
 

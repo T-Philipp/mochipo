@@ -6,7 +6,7 @@ Stand: 2026-12-15. Änderungen nur nach Entscheidung von Philipp; neue Entscheid
 
 Mochipo ist ein Tamagotchi-artiges Spiel als Web-App: Man zieht ein glibberiges Gelee-Mochi vom Ei bis ins hohe Alter groß. Wie man es pflegt, bestimmt, wozu es sich entwickelt. Version 1 läuft komplett lokal im Browser, ohne Server, ohne Anmeldung.
 
-**Zielgruppe:** Philipp, Familie und Freunde, Kinder eingeschlossen. Dass es bekannter wird, ist möglich, aber kein Ziel.
+**Zielgruppe:** Philipp, Familie und Freunde, Kinder ab etwa acht Jahren eingeschlossen. Alle können lesen; trotzdem soll das Spiel ohne Lesen funktionieren. Dass es bekannter wird, ist möglich, aber kein Ziel.
 
 **Version 1 umfasst:**
 
@@ -42,7 +42,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 ### Aktionen
 
 1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer, das macht dick.
-2. **Spielen:** ein kurzes Minispiel. Welches, ist offen und wird in M0.7 entschieden; der frühere Vorschlag „Wohin hüpft Mochipo?“ ist nicht gesetzt.
+2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Blüten fallen vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Weitere Spiele kommen später.
 3. **Saubermachen:** entfernt alle Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
 5. **Licht aus/an:** Licht aus ist erlaubt, sobald Mochipo müde ist (etwa zwei Stunden vor der Schlafzeit). Morgens geht das Licht von selbst an.
@@ -63,11 +63,11 @@ Ein Pflegefehler entsteht, wenn …
 
 ### Schlaf
 
-Jede Form hat feste Schlafzeiten, wie im Original (Baby: mehrere Nickerchen am Tag; Erwachsene zum Beispiel 21–8 Uhr, eine Nachteulen-Form 1–10 Uhr). Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–7:30 Uhr, Erwachsen und Senior 21:30–7:30 Uhr, die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
 
 ### Urlaubs-Modus
 
-Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und es passiert nichts. Dafür sind im Kern Lebenszeit und Uhrzeit getrennt: Alter und Stufen zählen gelebte Minuten, die Schlafzeiten hängen an der Uhr. Dauer und Grenzen werden in M0.7 festgelegt.
+Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und es passiert nichts. Dafür sind im Kern Lebenszeit und Uhrzeit getrennt: Alter und Stufen zählen gelebte Minuten, die Schlafzeiten hängen an der Uhr. Grenzen (entschieden am 2026-12-15): Der Schalter liegt in den Einstellungen. Eine Pause dauert höchstens 14 Tage und endet dann von selbst. Solange Mochipo kritisch ist, lässt sie sich nicht einschalten. In der Pause ruht Mochipo sichtbar; ein Tipp beendet sie.
 
 ### Krankheit
 
@@ -82,40 +82,73 @@ Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snac
 
 ## Lebenszyklus und Entwicklungsbaum
 
-**Entschieden am 2026-12-15: Stil-Baum statt Fehlerleiter.**
+**Stil-Baum statt Fehlerleiter** (entschieden am 2026-12-15): Die Form zeigt, wie man gespielt hat. Die Pflegequalität bestimmt, wie gesund und alt Mochipo wird. Keine Form ist eine Strafe.
 
-- Mochipo sammelt verdeckt **Charakterzüge** aus dem Spielstil: verspielt (viele Spiele), verfressen (Snacks), verschmust (Streicheln), brav oder frech (Erziehung), Frühaufsteher oder Nachteule (wann man vorbeischaut).
-- Der stärkste Zug bestimmt die **Erwachsenenform**. Die Pflegequalität bestimmt, wie gesund und alt Mochipo wird. Keine Form ist eine Strafe.
-- Im Erwachsenenalter gibt es eine **zweite Entwicklung** („Reifeform“), wenn eine Bedingung erfüllt ist.
-- Dazu kommen zwei bis drei **Geheimformen** mit versteckten Bedingungen (Ideen: sehr hohe Zuwendung über lange Zeit, Entwicklung in der Nacht oder in einer Jahreszeit, Siegesserie im Minispiel).
-- Der **Entwicklungsmoment** ist ein großes Ereignis: Leuchten, Silhouette, Enthüllung, Name der Form.
-- Die Galerie zeigt ungesehene Formen als Silhouette mit einem kleinen Hinweis.
-- Später: Erbe über Generationen (eine Form nur, wenn ein früherer Gefährte alt geworden ist).
+### Leitmotiv: das Blättchen
 
-Formenliste, Charakterzüge und Bedingungen entstehen in M0.7 als Daten für den Kern. Bis dahin steht hier der **bisherige Entwurf (Fehlerleiter)**; er wird ersetzt:
+Auf Mochipos Kopf wächst ein Blättchen, das den Lebenslauf erzählt:
 
-```
-Ei (10 Min) → Baby (1 Tag)
-  ├─ ≤ 1 Fehler als Baby → Kind A (3 Tage)
-  │    ├─ ≤ 2 Fehler als Kind → Jugend A (7 Tage)
-  │    │    ├─ ganzes Leben 0 Fehler, Erziehung 100 % → Geheimform
-  │    │    ├─ ≤ 1 Fehler, Erziehung ≥ 75 %         → Erwachsen 1
-  │    │    └─ übrige                                 → Erwachsen 2
-  │    └─ sonst → Jugend B
-  └─ ≥ 2 Fehler als Baby → Kind B (3 Tage)
-       ├─ ≤ 4 Fehler als Kind → Jugend B (7 Tage)
-       │    ├─ Erziehung ≥ 50 % → Erwachsen 3
-       │    └─ Erziehung < 50 % → Erwachsen 4
-       └─ ≥ 5 Fehler als Kind → Jugend C (7 Tage)
-            ├─ Gewicht normal → Erwachsen 5
-            └─ Gewicht hoch   → Erwachsen 6
-Jede Erwachsenenform → Senior-Variante (ca. 5 Tage) → friedliches Lebensende
-```
+| Stufe | Blättchen | Figuren |
+| --- | --- | --- |
+| Ei | – | `egg` |
+| Baby | Keim | `baby` |
+| Kind | zwei Blätter | `child-lively`, `child-gentle` |
+| Jugend | Knospe | `teen-wild`, `teen-gentle`, `teen-round` |
+| Erwachsen | Knospe, je Form anders | sechs Formen und drei Geheimformen, siehe unten |
+| Reifeform | die Knospe blüht auf | keine neue Figur: zusätzliche Ebene auf der Erwachsenenform |
+| Senior | die Blüte wird zur Pusteblume | keine neue Figur: Farb- und Ebenen-Variante |
 
-- Pflegefehler werden pro Stufe gezählt und beim Stufenwechsel auf null gesetzt. Für die Lebensdauer zählt zusätzlich die Gesamtsumme.
-- Gewicht „hoch“ heißt: mehr als 30 % über dem Normalgewicht der Jugendform.
-- Die Geheimform ist die einzige Form, die man sich verdienen muss. Alle anderen sind gleichwertig, keine ist eine Strafe.
-- Jede Form hat eigene Farbe, Merkmale und Schlafzeiten. Die Liste als Daten entsteht in M0.7, das Aussehen aller Formen in `formen.md` (M3.9).
+Am Ende steigt das Licht wie ein Samen auf. Zusammen sind das 15 Figuren plus Ei.
+
+### Charakterzüge
+
+Mochipo sammelt verdeckt fünf Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, legt M1.1 als Startwerte in `balance.ts` fest.
+
+| Zug | wächst durch |
+| --- | --- |
+| verspielt | viele Spiele |
+| verfressen | hohen Anteil der Snacks am Futter |
+| verschmust | viel Streicheln |
+| brav oder frech | hohe oder niedrige Erziehung |
+| Nachteule | Pflege überwiegend am Abend |
+
+Die Züge zeigen sich auch im Verhalten (siehe „Charakter“).
+
+### Formen
+
+Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen.
+
+| Stufe | Form | entsteht, wenn … |
+| --- | --- | --- |
+| Kind | `child-lively` | verspielt, frech und verfressen zusammen überwiegen |
+| Kind | `child-gentle` | verschmust und brav zusammen überwiegen |
+| Jugend | `teen-wild` | verspielt oder frech am stärksten ist |
+| Jugend | `teen-gentle` | verschmust oder brav am stärksten ist |
+| Jugend | `teen-round` | verfressen am stärksten ist oder kein Zug heraussticht |
+| Erwachsen | `adult-playful` | verspielt am stärksten ist |
+| Erwachsen | `adult-gourmand` | verfressen am stärksten ist |
+| Erwachsen | `adult-cuddly` | verschmust am stärksten ist |
+| Erwachsen | `adult-dutiful` | brav am stärksten ist |
+| Erwachsen | `adult-rascal` | frech am stärksten ist |
+| Erwachsen | `adult-balanced` | kein Zug heraussticht |
+
+**Geheimformen** haben Vorrang vor den sechs Erwachsenenformen, wenn ihre Bedingung beim Erwachsenwerden erfüllt ist:
+
+| Form | Bedingung (Startwert) | Hinweis in der Galerie |
+| --- | --- | --- |
+| `secret-moon` | überwiegend am Abend gepflegt | etwas mit Mond und Sternen |
+| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend | etwas mit Herzen |
+| `secret-star` | Kindheit und Jugend ohne Pflegefehler und Erziehung 100 % | etwas mit einem Stern |
+
+**Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler und mindestens zehn Tage mit Zuwendung gab. Sonst bleibt die Knospe – ohne Strafe.
+
+Weitere Regeln:
+
+- Pflegefehler werden je Stufe und insgesamt gezählt; für die Lebensdauer zählt die Gesamtsumme.
+- Der Entwicklungsmoment ist ein großes Ereignis und wartet auf den Besuch (Ablauf in `docs/design.md`).
+- Die Galerie zeigt ungesehene Formen als Silhouette mit einem kleinen Hinweis; die Reifeform zählt dort als eigene Entdeckung.
+- Der Baum ist ein Graph aus Daten (`forms.ts`): Eine weitere Form oder Stufe ist ein neuer Eintrag. Später möglich: Erbe über Generationen.
+- Alle Schwellen sind Startwerte; der Lebenslauf-Simulator justiert sie in Phase 1. Das Aussehen der Figuren entsteht in `formen.md` (M3.9).
 
 ## Zeit-Simulation und Balancing
 
@@ -139,8 +172,8 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 | Baby | 1 Tag | 1 |
 | Kind | 3 Tage | 2 |
 | Jugend | 7 Tage | 3 |
-| Erwachsen | 16–37 Tage, je nach Pflege | offen, siehe Stil-Baum (bisheriger Entwurf: 6 + 1 Geheimform) |
-| Senior | ca. 5 Tage | Altersvariante der jeweiligen Erwachsenenform |
+| Erwachsen | 16–37 Tage, je nach Pflege; nach 14 Tagen kann die Reifeform aufblühen | 6 und 3 Geheimformen |
+| Senior | ca. 5 Tage | Variante der jeweiligen Erwachsenenform |
 
 Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter.
 

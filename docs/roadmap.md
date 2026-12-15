@@ -23,7 +23,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
 | M0.6 | Grunddesign als Entwurf | M0.8 | erledigt · 2026-12-15 |
-| M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 |
+| M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | erledigt · 2026-12-15 |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
 | M1.2 | Deterministischer Zufall | M1.1 | offen |
@@ -157,21 +157,21 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 
 Philipp entscheidet, Claude bereitet Optionen vor. Ergebnisse in `docs/entscheidungen.md`.
 
-- [ ] Minispiel (noch nicht besprochen; der frühere Vorschlag „Wohin hüpft Mochipo?“ ist nicht gesetzt)
-- [ ] Stil-Baum als Daten: Formenliste mit IDs, Charakterzügen, Schwellen und Schlafzeiten; Bedingungen für Reifeform und Geheimformen
-- [ ] Urlaubs-Modus: Dauer und Grenzen
+- [x] Minispiel: „Blüten fangen“ (2026-12-15)
+- [x] Stil-Baum: Formenliste mit IDs, Charakterzügen und Schlafzeiten, Bedingungen für Reifeform und Geheimformen – in `docs/konzept.md`, Abschnitt Lebenszyklus (2026-12-15). Die genauen Schwellen legt M1.1 als Startwerte fest
+- [x] Urlaubs-Modus: höchstens 14 Tage am Stück, nicht im kritischen Zustand (2026-12-15)
 - [x] Herkunft der Geräusche: im Browser erzeugt mit Web Audio (2026-12-15, nach dem Anhören der Klang-Skizze)
 - [x] Gnadenfrist bis zum Tod: 30 wache Stunden bestätigt (2026-12-15), die Fristen ruhen im Schlaf
 - [x] Licht-Regel, Abwesenheit, Loben, Heilen, Zuwendungs-Bonus, Startwerte für Krankheit und Gewicht (2026-12-15, siehe `docs/entscheidungen.md`)
 - [x] Zeitzone über das Log, Snapshot als Wahrheit mit Regelversion (2026-12-15)
 
-Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden. Die abgehakten Punkte wurden am 2026-12-15 in der Überprüfung aller Entscheidungen vorgezogen; die Aufgabe selbst bleibt offen, bis die übrigen Punkte entschieden sind.
+Der Grafikweg (früher „Sprite-Aufbau“) wurde in M0.8 entschieden. Dazu kam am 2026-12-15 die Zielgruppe: ab etwa acht Jahren, alle können lesen, trotzdem ohne Lesen spielbar.
 
 ### Prüfpunkt P0
 
 - [x] Grafikweg entschieden (M0.8, 2026-12-15)
 - [x] Grunddesign als Entwurf abgenommen (M0.6, 2026-12-15)
-- [ ] Offene Konzeptpunkte entschieden (M0.7)
+- [x] Offene Konzeptpunkte entschieden (M0.7, 2026-12-15)
 
 ---
 
@@ -236,8 +236,8 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.8 Entwicklungsbaum und Lebensdauer
 
-- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge, Daten aus M0.7)
-- [ ] Reifeform im Erwachsenenalter und Geheimformen nach ihren Bedingungen
+- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge und Formen laut Konzept, Abschnitt Lebenszyklus)
+- [ ] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung) und die drei Geheimformen nach ihren Bedingungen
 - [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
 - [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
 - [ ] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen
@@ -247,7 +247,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 Steht in der Übersicht vor M1.9.
 
 - [ ] Aktionen für Pause an und aus im Log; in der Pause stehen gelebte Minuten und alle Werte
-- [ ] Grenzen laut Entscheidung aus M0.7
+- [ ] Grenzen: höchstens 14 Tage am Stück, endet dann von selbst; nicht einschaltbar im kritischen Zustand
 - [ ] Tests
 
 ### M1.9 simulate() mit Snapshots
@@ -330,7 +330,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 ### M2.6 Minispiel
 
-- [ ] Nach Entscheidung aus M0.7, fünf Runden, Ergebnis als Aktion im Log
+- [ ] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log
 
 ### M2.7 Lebenszyklus-Screens
 
@@ -466,7 +466,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 
 ### M4.1 Geräusche
 
-- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – Herkunft nach Entscheidung aus M0.7
+- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank
 
 ### M4.2 Balancing aus der Testwoche
 

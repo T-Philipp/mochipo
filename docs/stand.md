@@ -4,8 +4,9 @@
 
 ## Aktueller Stand
 
-- **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.7 Offene Konzeptpunkte: Minispiel, Stil-Baum als Daten, Grenzen des Urlaubs-Modus – Claude bereitet Optionen vor, Philipp entscheidet
+- **Phase:** 0 · Vorbereitung – alle Aufgaben erledigt, es fehlt nur die Abnahme des Prüfpunkts P0 durch Philipp
+- **In Arbeit:** nichts. Nächster Schritt ist der Prüfpunkt P0, danach Phase 1 (Spielkern) ab M1.1
+- **Zuletzt erledigt:** M0.7 Offene Konzeptpunkte (2026-12-15): Minispiel „Blüten fangen“, Stil-Baum mit Blättchen-Motiv und 15 Figuren, Urlaubs-Modus mit höchstens 14 Tagen, Zielgruppe ab etwa acht Jahren
 - **Zuletzt erledigt:** M0.6 Grunddesign als Entwurf, von Philipp abgenommen (2026-12-15). Alles gesammelt in `docs/design.md`, zu sehen und zu hören in der Werkbank https://mochipo.tavra.de/?durchstich
 - **Zuletzt erledigt:** M0.8 Grafik-Durchstich (2026-12-15). Die Prüfung auf einem iPhone ist nach M2.12 verschoben, weil keins vorhanden ist
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
@@ -19,8 +20,8 @@
 
 ## Nächste Schritte
 
-1. M0.7: Philipp entscheidet Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen, Schlafzeiten) und die Grenzen des Urlaubs-Modus; danach Prüfpunkt P0. Philipp: neue Sitzung nach Phase 0
-2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
+1. Prüfpunkt P0: Abnahme durch Philipp
+2. Danach, am besten in einer neuen Sitzung: Phase 1 ab M1.1 (Typen und Balancing-Konfiguration). Vorher `docs/konzept.md` lesen, vor allem „Erweiterbarkeit“, „Lebenszyklus“ und „Zeit-Simulation“
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
 
@@ -58,7 +59,8 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
+- Nimmst du den Prüfpunkt P0 ab? Alle Aufgaben der Phase 0 sind erledigt.
+- Aus den Abläufen in `docs/design.md`, noch nicht ausdrücklich entschieden: Besondere Momente (Schlüpfen, Entwicklung, Abschied) warten auf den Besuch.
 
 ## Beobachtungen
 
@@ -95,6 +97,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.7 erledigt** · Philipp hat entschieden: Minispiel „Blüten fangen“; Stil-Baum mit Blättchen-Motiv, sechs Erwachsenenformen nach Charakterzug und drei Geheimformen; Urlaubs-Modus höchstens 14 Tage, nicht im kritischen Zustand; Zielgruppe ab etwa acht Jahren. Konzept, Roadmap und Entscheidungslog angepasst · offen: Prüfpunkt P0
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 erledigt** · Philipp hat das Grunddesign abgenommen und den Stand nach lokalem Anhören zum Push freigegeben · offen: M0.7
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Abschluss des Entwurfs** · Philipp zum Hauptbildschirm: Blasen passen, aber sie sollen nur an den Ort führen, gehandelt wird dort mit der Hand („Pflege am Ort“, entschieden); Mochipo stand auf der Fußleiste – Hintergrund verschoben, es steht jetzt auf dem Teppich. Abläufe, Desktop-Layout und Animationsliste in `docs/design.md` beschrieben statt gebaut; M2.4 neu gefasst · offen: Abnahme von M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung des UI-Entwurfs** · Zwei Laute überlagern sich nicht mehr (Stimmungslaut entfällt, wenn eine Reaktion mit eigenem Laut folgt; Sperre prüft die ganze Sprechspanne; Hörproben brechen Altes ab); Stimmungswechsel wartet auf laufende Reaktionen; Zeitgeber enden mit dem Entwurf, die Werkbank kommt zurück, wie sie war; neue Stimmung „hungrig“; Übersetzung von Zustand in Ausdruck in `expression.ts`; Füllstände für Vorlesehilfen benannt; Tippflächen von Lampe und Häufchen mindestens 48 px; Recherche in `docs/design.md` mit Quelle je Aussage; 121 Tests. Klang betroffen, daher zuerst lokal zum Anhören · offen: Philipps Okay, dann Push
