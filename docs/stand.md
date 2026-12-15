@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: nächster Baustein nach Absprache mit Philipp – Vorschlag: eine zweite Form durch dieselbe Pipeline schicken, um das Format zu prüfen; danach Hintergründe, UI und UX
+1. M0.6: zweite Form (Baby) durch dieselbe Pipeline schicken, um das Format der Ebenen zu prüfen; danach Hintergründe, UI und UX
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -49,7 +49,6 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Nächster Baustein von M0.6: zweite Form zuerst?
 - Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
 
 ## Beobachtungen
@@ -81,6 +80,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Erweiterbarkeit festgehalten** · Philipps Leitlinie „nichts festnageln, auch wenn schon jemand spielt“ als sechs Regeln im Konzept und als Kriterien in M1.1, M1.8, M2.2, M2.3 und M2.9; Play Store als Möglichkeit notiert (Trusted Web Activity) · offen: zweite Form
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach unabhängiger Prüfung** · Ein Hüpfer richtet ein zerflossenes oder aufgeplustertes Mochipo nicht mehr auf und bricht bei erneutem Antippen nicht mehr mitten im Sprung ab; der Mund atmet im Takt der Haltung und blendet weich ein; Anzeige und Doku nennen dieselbe Größe (71 KB); Wächter gegen unsinnige Effekt-Daten; Tests geschärft, darunter ein Abgleich der Bildreihenfolge mit `ebenen.json`; veraltete Ordner-Beschreibungen angepasst · offen: nächster Baustein von M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Rückmeldung** · Philipp ist mit dem Ausdrucks-Baukasten sehr zufrieden; Schlaf-Symbol bleibt Bläschen; Leitlinie: jetzt nichts verbauen, Details später · offen: nächster Baustein von M0.6, Ergebnis der unabhängigen Prüfung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 erledigt** · Philipp: `CLAUDE.md` darf angepasst werden (WebGL 2, `public/figuren/`, Ebenen-Packer, `src/spike/`), die iPhone-Prüfung wird nach M2.12 verschoben · offen: M0.6

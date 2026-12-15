@@ -4,6 +4,8 @@ Alle Entscheidungen trifft Philipp. Neue Einträge **oben** in der Tabelle ergä
 
 | Datum | Thema | Entscheidung | Begründung / Folge |
 | --- | --- | --- | --- |
+| 2026-12-15 | Erweiterbarkeit | Leitlinie: Nichts wird so festgenagelt, dass spätere Änderungen wehtun – auch wenn schon jemand spielt. Neue Animationen, Entwicklungsstufen, Formen, Skins und Accessoires sollen als Daten und Bilder dazukommen, ohne Umbau und ohne dass Spielstände brechen. Die Regeln dazu stehen in `docs/konzept.md`, Abschnitt „Erweiterbarkeit“, und als Kriterien in M1.1, M1.8, M2.2, M2.3 und M2.9 | Version 1 muss nicht perfekt sein, aber das Grundgerüst muss tragen |
+| 2026-12-15 | Play Store | Kein Ziel für Version 1, aber möglich: Eine saubere PWA lässt sich als „Trusted Web Activity“ in den Play Store bringen. Dafür ist nichts Zusätzliches vorzuhalten außer der PWA selbst (M2.9); `/.well-known/assetlinks.json` müsste dann von der Bot-Challenge ausgenommen werden | Frage von Philipp; nichts verbauen |
 | 2026-12-15 | Schlaf-Symbol | Aufsteigende Bläschen, kein „Z“ | passt zur Regel „keine Schrift in Grafiken“ und zum Gelee-Look |
 | 2026-12-15 | Ausdrucks-Baukasten | Der Entwurf in der Werkbank ist für gut befunden (gezeichneter Mund, Augenzustände, Effekt-Elemente, Stimmungen, Beispiel-Charaktere). Details werden später angepasst; wichtig ist, dass jetzt nichts verbaut wird | Richtung steht, Feinschliff folgt in Phase 3 |
 | 2026-12-15 | iPhone-Prüfung | Die Prüfung des Ebenen-Wegs auf einem iPhone wird verschoben und spätestens in M2.12 nachgeholt. M0.8 gilt damit als erledigt. `CLAUDE.md` nennt jetzt WebGL 2 statt Canvas 2D | Philipp hat kein iPhone. Restrisiko: Der Grafikweg ist auf iOS nur mit der Safari-Engine am Mac geprüft, nicht am Gerät |

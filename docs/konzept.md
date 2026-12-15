@@ -251,6 +251,19 @@ Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 | Werkzeuge | npm, Biome |
 | Hosting | Vercel, Projekt `mochipo`, `mochipo.tavra.de` |
 
+## Erweiterbarkeit
+
+Leitlinie (Entscheidung vom 2026-12-15): Nichts wird so festgenagelt, dass spätere Änderungen wehtun – auch wenn schon jemand spielt. Neue Animationen, Entwicklungsstufen, Formen, Skins und Accessoires kommen als Daten und Bilder dazu, ohne Umbau und ohne dass Spielstände brechen. Daraus folgen sechs Regeln:
+
+1. **Der Kern kennt keine Darstellung.** Er liefert Zustand und Charakterzüge („müde, verschmust“), keine Animationen, Augenzustände oder Effekte. Die Szene übersetzt das in einen Ausdruck. So lässt sich der Ausdruck jederzeit umbauen, ohne Spielstände anzufassen.
+2. **Inhalte sind Daten.** Formen, Stufen, Entwicklungsregeln, Stimmungen, Animationen, Effekte, Skins und Accessoires stehen in Katalogen (Datendateien), nicht in if-Kaskaden. Ein neuer Eintrag plus Bilder genügt.
+3. **Stufen sind nicht fest verdrahtet.** Der Entwicklungsbaum ist ein Graph aus Formen mit Übergängen. Eine weitere Stufe oder eine zweite Entwicklung ist ein neuer Knoten, kein Umbau. Kein Code verlässt sich darauf, dass es genau sechs Stufen gibt.
+4. **Spielstände speichern stabile Namen.** Gespeichert werden IDs wie `form: "kind-a"` oder `accessory: "schleife"`, nie Dateipfade, Positionen in Listen oder Animationsnamen. IDs werden nie umbenannt oder wiederverwendet. Kennt eine ältere oder neuere Version eine ID nicht, fällt sie auf einen Ersatz zurück, statt abzustürzen.
+5. **Alles Gespeicherte trägt eine Version.** Schema-Version mit Migrationen für die Datenbank, Regelversion im Snapshot (neue Regeln gelten ab jetzt, nie rückwirkend), Versionsnummer im Format der Ebenen.
+6. **Eine Figur ist eine Liste von Ebenen.** Das Format beschreibt je Form beliebig viele Ebenen samt Art (mit dem Körper verformt oder starr an einem Ankerpunkt) und benannte Ankerpunkte. Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene. Unbekannte Arten werden übersprungen.
+
+Ausgeliefert wird so, dass Änderungen ankommen: Der Service Worker lädt neue Versionen von App und Bildern nach, Bilder neuer Inhalte erst bei Bedarf.
+
 ## Datenmodell
 
 Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher; deshalb kommt der Installationshinweis vor dem ersten Ei. Export und Import sichern die eigenen Daten als Datei (M2.13).

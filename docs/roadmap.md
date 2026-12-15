@@ -145,7 +145,7 @@ Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkban
 Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht ausgearbeitet (Entscheidung vom 2026-12-15). Ergebnis in `docs/design.md` und Bildern in `docs/bilder/`. Das Aussehen aller Formen folgt erst in M3.9.
 
 - [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15, von Philipp für gut befunden)
-- [ ] Mochipo in ein bis zwei Formen
+- [ ] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einer zusätzlichen Ebene), um das Format der Ebenen zu prüfen
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
 - [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
@@ -184,7 +184,8 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 - [ ] `PetState` vollständig: alle Timer, Pflegefehler je Stufe und gesamt, Charakterzüge, gelebte Minuten getrennt von der Uhrzeit
 - [ ] Snapshot mit Regelversion; Log-Einträge für UTC-Versatz und Urlaubs-Modus
 - [ ] `balance.ts` mit allen Zahlen aus dem Konzept (Abbauraten, Schwellen, Dauern, Wahrscheinlichkeiten)
-- [ ] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade)
+- [ ] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade): ein Graph aus Formen mit Übergängen; kein Code verlässt sich auf eine feste Zahl von Stufen
+- [ ] Erweiterbarkeit (siehe Konzept): Der Kern kennt keine Animationen, Augenzustände oder Effekte; gespeichert werden stabile IDs, unbekannte IDs fallen auf einen Ersatz zurück
 
 ### M1.2 Deterministischer Zufall
 
@@ -238,6 +239,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 - [ ] Reifeform im Erwachsenenalter und Geheimformen nach ihren Bedingungen
 - [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
 - [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
+- [ ] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen
 
 ### M1.13 Urlaubs-Modus im Kern
 
@@ -296,12 +298,15 @@ Steht in der Übersicht vor M1.9.
 - [ ] IndexedDB über `idb`, Bereiche laut Konzept; Snapshot mit Regelversion
 - [ ] `navigator.storage.persist()` beim ersten Start
 - [ ] Schema-Version mit Migrationsgerüst
+- [ ] Test: Ein Spielstand mit unbekannter Form- oder Accessoire-ID wird geladen und fällt auf einen Ersatz zurück
 - [ ] Tests mit `fake-indexeddb`
 
 ### M2.3 Szene mit verformten Ebenen
 
 - [ ] WebGL-2-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente
 - [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
+- [ ] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten)
+- [ ] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt
 - [ ] **Hier wird das Format der Ebenen festgelegt** (Bilder plus JSON mit Ankerpunkten) und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
 - [ ] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind
 - [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt
@@ -337,6 +342,7 @@ Steht in der Übersicht vor M1.9.
 
 - [ ] Manifest, Icons (vorläufig aus Testrender 04), Service Worker
 - [ ] Startet offline nach dem ersten Besuch
+- [ ] Aktualisierung: Neue Versionen von App und Bildern kommen bei laufendem Spielstand sauber an; Bilder neuer Inhalte werden erst bei Bedarf geladen
 - [ ] Hinweis zur Installation, auf dem iPhone mit Anleitung „Zum Home-Bildschirm“
 - [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten
 
