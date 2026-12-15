@@ -19,7 +19,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
 | M0.2 | Projekt-Grundgerüst | M0.1 | erledigt · 2026-12-15 |
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
-| M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
+| M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | in Arbeit · Claude Chat · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | offen |
 | M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |

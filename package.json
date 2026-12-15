@@ -5,7 +5,7 @@
 	"description": "Ein glibberiges Gelee-Mochi zum Großziehen – Tamagotchi-artige Web-App",
 	"type": "module",
 	"engines": {
-		"node": ">=26"
+		"node": "26.x"
 	},
 	"scripts": {
 		"dev": "vite",
