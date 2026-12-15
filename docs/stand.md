@@ -5,14 +5,18 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **Zuletzt erledigt:** M0.1 – Konzept, Entscheidungen, Roadmap und Projekt-Dokumente im Repository `T-Philipp/mochipo` (öffentlich)
-- **Code:** noch keiner
+- **Zuletzt erledigt:** M0.2 – Projekt-Grundgerüst (Vite, TypeScript, Preact mit Signals, Biome, Vitest, Playwright)
+- **Code:** Grundgerüst. Leere App-Shell mit dunklem Rahmen und heller Szene im Format 9:16. Noch kein Spielcode, noch keine Texte.
+- **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
+- **Befehle:** `npm run dev` · `npm run build` · `npm run check` (Typen, Biome, Tests) · `npm run format`
 - **Grafik:** Look festgelegt (Testrender 04, Bilder in `docs/bilder/`). `blender/entwurf_testrender04.py` baut den Look reproduzierbar nach (in Blender 5.3.1 geprüft) – Ausgangspunkt für M3.1
 
 ## Nächste Schritte
 
-1. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
-2. Danach, auf Philipps Freigabe: M0.2 Projekt-Grundgerüst (Stack steht fest: Preact + Signals, npm, Biome)
+1. M0.3 i18n-Grundlage
+2. M0.4 Vercel, Domain, Bot-Sperre
+3. M0.5 CI und Doku-Wächter
+4. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
 
 ## Offene Fragen an Philipp
 
@@ -22,12 +26,16 @@
 
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
-- keine
+- Biome 2.6 formatiert auch Markdown. Markdown und Python sind in `biome.json` ausgenommen, damit die Doku von Hand editierbar bleibt.
+- `@preact/preset-vite` zieht über `vite-prerender-plugin` eine verwundbare `node-html-parser`-Version. Behoben per `overrides` in `package.json` (`node-html-parser ^9.0.22`); `npm audit` meldet 0 Lücken. Override entfernen, sobald das Plugin selbst aktualisiert ist.
+- In der Cloud-Arbeitsumgebung von Claude Chat dürfen Playwright-Browser nicht heruntergeladen werden; dort wird ein vorinstalliertes Chromium verwendet. Lokal: einmal `npx playwright install chromium`.
+- Vitest läuft mit `--passWithNoTests`, solange es noch keine Tests gibt. Flag entfernen, sobald M0.3 die ersten Tests bringt.
 
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Chat (claude.ai) · M0.2 erledigt** · Grundgerüst angelegt, `npm run check` und `npm run build` grün, Darstellung mobil und Desktop per Screenshot geprüft (Szene 9:16) · offen: M0.3
 - **2026-12-15 · Claude Chat (claude.ai) · Entscheidungen zum Stack** · Preact + Signals, npm, Biome entschieden; nur Claude arbeitet am Projekt, nie parallel → `CLAUDE.md` ist die einzige Regeldatei, `AGENTS.md` entfernt · offen: M0.6, M0.7
 - **2026-12-15 · Claude Chat (claude.ai) · M0.1 abgeschlossen** · Repository öffentlich angelegt (Philipp), erster Commit gepusht · offen: Framework-, Paketmanager- und Linter-Entscheidung für M0.2
 - **2026-12-15 · Claude Chat (claude.ai) · Planung + M0.1** · Idee, Design-Runden 1–2, Blender-Testrender 01–04, Name Mochipo, Konzept, Entscheidungen und ausführliche Roadmap erarbeitet; `CLAUDE.md`, `README.md` und `docs/` geschrieben · offen: Repository anlegen und pushen

@@ -17,7 +17,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | ID | Aufgabe | Abhängig von | Status |
 | --- | --- | --- | --- |
 | M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
-| M0.2 | Projekt-Grundgerüst | M0.1 | in Arbeit · Claude Chat · 2026-12-15 |
+| M0.2 | Projekt-Grundgerüst | M0.1 | erledigt · 2026-12-15 |
 | M0.3 | i18n-Grundlage | M0.2 | offen |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
 | M0.5 | CI und Doku-Wächter | M0.2 | offen |
@@ -82,12 +82,12 @@ Repository `T-Philipp/mochipo` (öffentlich) mit `CLAUDE.md`, `README.md` und `d
 
 Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`), Preact und `@preact/signals` auf Node 26, Paketmanager npm. Ordnerstruktur laut `CLAUDE.md`. Biome als Linter und Formatter. Vitest und Playwright installieren.
 
-- [ ] `npm run dev` startet eine leere Seite mit dunklem Rahmen rgb(18,18,18)
-- [ ] `npm run check` führt Typprüfung, Linter und Tests aus und ist grün
-- [ ] `npm run build` erzeugt einen statischen Build in `dist/`
-- [ ] `engines.node` in `package.json` auf `>=26`, `.nvmrc` mit `26`
-- [ ] Alle Abhängigkeiten in der neuesten Version
-- [ ] Ordner `src/core`, `src/i18n`, `src/store`, `src/scene`, `src/ui`, `blender`, `tools` angelegt (mit kurzer README je Ordner)
+- [x] `npm run dev` startet eine leere Seite mit dunklem Rahmen rgb(18,18,18)
+- [x] `npm run check` führt Typprüfung, Linter und Tests aus und ist grün
+- [x] `npm run build` erzeugt einen statischen Build in `dist/`
+- [x] `engines.node` in `package.json` auf `>=26`, `.nvmrc` mit `26`
+- [x] Alle Abhängigkeiten in der neuesten Version
+- [x] Ordner `src/core`, `src/i18n`, `src/store`, `src/scene`, `src/ui`, `blender`, `tools` angelegt (mit kurzer README je Ordner)
 
 ### M0.3 i18n-Grundlage
 
