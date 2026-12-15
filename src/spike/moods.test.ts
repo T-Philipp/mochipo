@@ -8,15 +8,14 @@ import { EYE_STATES, MOUTHS } from "./face";
 import { MOODS, randomMood } from "./moods";
 
 describe("Bilder aus Blender", () => {
-	it("liegen in der Reihenfolge vor, die der Code erwartet", () => {
+	it("liefern die Effekt-Bilder in der Reihenfolge, die der Code erwartet", () => {
 		const meta = JSON.parse(
 			readFileSync(
-				join(import.meta.dirname, "../../public/durchstich/ebenen.json"),
+				join(import.meta.dirname, "../../public/durchstich/effekte.json"),
 				"utf8",
 			),
-		) as { eyeStates: string[]; effects: string[] };
-		expect(meta.eyeStates).toEqual([...EYE_STATES]);
-		expect(meta.effects).toEqual([...EFFECT_SPRITES]);
+		) as { sprites: string[] };
+		expect(meta.sprites).toEqual([...EFFECT_SPRITES]);
 	});
 });
 

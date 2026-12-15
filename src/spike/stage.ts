@@ -29,13 +29,13 @@ import {
 } from "./effects";
 import {
 	buildMouth,
-	EYE_STATES,
 	type EyeState,
 	MOUTHS,
 	type MouthShape,
 	mixMouth,
 	mouthAnchorFromBox,
 } from "./face";
+import { eyeRow, eyeUvs, type FormName, parseFigure } from "./figure";
 import { createPainter, gridGeometry, QUAD_INDICES } from "./gl";
 import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
 
@@ -58,29 +58,22 @@ export interface Stage {
 	destroy(): void;
 }
 
-/** Aus `blender/durchstich.py`: Lage von Körper, Augen und Mund in den Bildern. */
-interface Meta {
-	readonly body: readonly number[];
-	readonly eyes: readonly (readonly number[])[];
-	readonly eyeRegion: readonly number[];
-	readonly mouth: readonly number[];
-}
-
 const GRID_CELLS = 24;
 /** Boden der Figur: Anteil der Höhe von oben. */
 const GROUND = 0.62;
 const MAX_PIXEL_RATIO = 3;
-const MAX_GRAB = 0.14;
+/** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
+const MAX_GRAB = 0.2;
+const GRAB_RADIUS = 0.29;
+/** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
+const REFERENCE_WIDTH = 0.6925;
 /** Die Figur ist so breit wie die Szene, höchstens aber 9/16 ihrer Höhe (Querformat, Desktop). */
 const FIGURE_PER_HEIGHT = 9 / 16;
 /** Strichstärke des Mundes in Bildkoordinaten, passend zur Kontur aus Blender. */
 const MOUTH_THICKNESS = 0.0115;
-const CONTOUR = [96, 138, 169] as const;
-const MOUTH_INSIDE = [40, 60, 88] as const;
 const TONGUE = [240, 142, 164] as const;
 /** Dauer des Wechsels zwischen zwei Augenzuständen: zu, tauschen, auf. */
 const EYE_SWAP = 0.16;
-const IMAGES = ["koerper", "gesicht", "augen", "effekte"] as const;
 
 const figureSize = (width: number, height: number) =>
 	Math.min(width, height * FIGURE_PER_HEIGHT);
@@ -121,28 +114,45 @@ const quadUvs = (box: readonly number[]) => {
 
 export async function createStage(
 	canvas: HTMLCanvasElement,
+	form: FormName,
 	onStats: (stats: Stats) => void,
 ): Promise<Stage> {
 	const base = `${import.meta.env.BASE_URL}durchstich/`;
-	const url = (name: string) => `${base}${name}`;
+	const folder = `${base}figuren/${form}/`;
 	const painter = createPainter(canvas);
 
-	const [meta, bodyTexture, faceTexture, eyesTexture, effectsTexture] =
-		await Promise.all([
-			fetch(url("ebenen.json")).then((r) => r.json() as Promise<Meta>),
-			painter.loadTexture(url("koerper.webp")),
-			painter.loadTexture(url("gesicht.webp")),
-			painter.loadTexture(url("augen.webp")),
-			painter.loadTexture(url("effekte.webp")),
-		]);
+	// Die Beschreibung der Figur sagt, welche Bilder es gibt; nichts davon ist fest verdrahtet
+	const figure = parseFigure(
+		await fetch(`${folder}figur.json`).then(
+			(r) => r.json() as Promise<unknown>,
+		),
+	);
+	const [layerTextures, eyesTexture, effectsTexture] = await Promise.all([
+		Promise.all(
+			figure.layers.map((layer) => painter.loadTexture(folder + layer.image)),
+		),
+		painter.loadTexture(folder + figure.eyes.image),
+		painter.loadTexture(`${base}effekte.webp`),
+	]);
 	const shadowTexture = painter.textureFromCanvas(shadowCanvas());
 	const kilobytes = Math.round(
-		IMAGES.reduce((sum, name) => sum + loadedBytes(url(`${name}.webp`)), 0) /
-			1000,
+		[
+			...figure.layers.map((layer) => folder + layer.image),
+			folder + figure.eyes.image,
+			`${base}effekte.webp`,
+		].reduce((sum, image) => sum + loadedBytes(image), 0) / 1000,
 	);
 
-	const rig = rigFromBox(meta.body);
-	const mouthAnchor = mouthAnchorFromBox(meta.mouth);
+	const rig = rigFromBox(figure.body);
+	const mouthAnchor = mouthAnchorFromBox(figure.mouth);
+	/** Größe der Figur im Verhältnis zur Figur aus Testrender 04. */
+	const unit = rig.width / REFERENCE_WIDTH;
+	const mouthThickness = MOUTH_THICKNESS * (0.5 + 0.5 * unit);
+	const mouthInside = [
+		figure.line[0] * 0.42,
+		figure.line[1] * 0.42,
+		figure.line[2] * 0.42,
+	] as const;
 
 	// --- Geometrie ---
 	const grid = gridGeometry(GRID_CELLS);
@@ -151,32 +161,21 @@ export async function createStage(
 	const unitQuad = painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES);
 	const quadPositions = new Float32Array(8);
 
-	// Augen: Das Bild zeigt je Zeile einen Zustand und je Hälfte ein Auge.
-	const [regionLeft = 0, regionBottom = 0, regionRight = 1, regionTop = 1] =
-		meta.eyeRegion;
-	const regionMiddle = (regionLeft + regionRight) / 2;
-	const eyes = meta.eyes.map((box, side) => {
-		const [left = 0, bottom = 0, right = 1, top = 1] = box;
-		const x = (left + right) / 2;
-		const y = (bottom + top) / 2;
-		const from = side === 0 ? regionLeft : regionMiddle;
-		const to = side === 0 ? regionMiddle : regionRight;
+	// Augen: Das Bild zeigt je Zeile einen Zustand; welcher Teil zu welchem Auge gehört, sagt die Figur
+	const eyes = figure.eyes.centers.map(([x, y], index) => {
+		const [left, bottom, right, top] =
+			figure.eyes.boxes[index] ?? figure.eyes.region;
 		return {
 			x,
 			y,
 			// Ecken des Bildausschnitts relativ zur Augenmitte
-			left: from - x,
-			right: to - x,
-			bottom: regionBottom - y,
-			top: regionTop - y,
+			left: left - x,
+			right: right - x,
+			bottom: bottom - y,
+			top: top - y,
 			mesh: painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES),
-			uvs: EYE_STATES.map((_, row) =>
-				quadUvs([
-					side / 2,
-					1 - (row + 1) / EYE_STATES.length,
-					(side + 1) / 2,
-					1 - row / EYE_STATES.length,
-				]),
+			uvs: figure.eyes.states.map((_, row) =>
+				quadUvs(eyeUvs(figure, index, row)),
 			),
 		};
 	});
@@ -302,7 +301,12 @@ export async function createStage(
 		if (!finger || !grabOrigin) return;
 		if (event.type === "pointerup" && fingerMoved < 0.02) {
 			// Antippen = Streicheln: Welle vom Finger aus, ein kleiner Stups, Reaktion nach Charakter
-			ripples.push({ x: finger.x, y: finger.y, age: 0, strength: 0.022 });
+			ripples.push({
+				x: finger.x,
+				y: finger.y,
+				age: 0,
+				strength: 0.022 * unit,
+			});
 			squash.velocity -= 1.6;
 			react(character.onPet);
 		}
@@ -374,9 +378,10 @@ export async function createStage(
 			targetX = finger.x - grabOrigin.x;
 			targetY = finger.y - grabOrigin.y;
 			const length = Math.hypot(targetX, targetY);
-			if (length > MAX_GRAB) {
-				targetX *= MAX_GRAB / length;
-				targetY *= MAX_GRAB / length;
+			const limit = MAX_GRAB * rig.width;
+			if (length > limit) {
+				targetX *= limit / length;
+				targetY *= limit / length;
 			}
 		}
 		const held = finger !== undefined;
@@ -432,9 +437,9 @@ export async function createStage(
 		if (finger) {
 			lookX = (finger.x - rig.groundX) * 0.06;
 			lookY = (finger.y - (rig.groundY + rig.height / 2)) * 0.06;
-		} else if (time < lookUntil) lookX = lookSide * 0.012;
-		gazeX = smooth(gazeX, clamp(lookX, 0.012), 8, seconds);
-		gazeY = smooth(gazeY, clamp(lookY, 0.01), 8, seconds);
+		} else if (time < lookUntil) lookX = lookSide * 0.012 * unit;
+		gazeX = smooth(gazeX, clamp(lookX, 0.012 * unit), 8, seconds);
+		gazeY = smooth(gazeY, clamp(lookY, 0.01 * unit), 8, seconds);
 	}
 
 	// --- Zeichnen ---
@@ -444,7 +449,7 @@ export async function createStage(
 
 	function drawShadow(widthFactor: number, lift: number) {
 		const halfWidth = rig.width * 0.56 * widthFactor * (1 - 0.3 * lift);
-		const halfHeight = 0.03 * (1 - 0.3 * lift);
+		const halfHeight = 0.03 * unit * (1 - 0.3 * lift);
 		const y = rig.groundY + 0.004;
 		quadPositions.set([
 			rig.groundX - halfWidth,
@@ -473,7 +478,7 @@ export async function createStage(
 					y: grabOrigin.y,
 					dx: grabX.value,
 					dy: grabY.value,
-					radius: 0.2,
+					radius: GRAB_RADIUS * rig.width,
 				}
 			: undefined;
 		const transform = (
@@ -488,11 +493,11 @@ export async function createStage(
 			Math.min(1, Math.max(0, jump) / 0.42),
 		);
 
-		// Körper und Bäckchen: dasselbe verformte Gitter
+		// Alle Ebenen der Figur: dasselbe verformte Gitter, in der Reihenfolge der Beschreibung
 		for (let i = 0; i < grid.uvs.length; i += 2)
 			transform(grid.uvs[i] ?? 0, grid.uvs[i + 1] ?? 0, gridPositions, i);
-		painter.draw(gridMesh, gridPositions, bodyTexture, 1);
-		painter.draw(gridMesh, gridPositions, faceTexture, 1);
+		for (const texture of layerTextures)
+			painter.draw(gridMesh, gridPositions, texture, 1);
 
 		// Mund: gezeichnete Kurve, jeder Punkt wandert mit dem Körper
 		// Der Mund atmet im Takt der Haltung: am weitesten offen in der Mitte der Schleife
@@ -501,12 +506,12 @@ export async function createStage(
 		const geometry = buildMouth(
 			breath > 0.001 ? { ...mouth, open: mouth.open + breath } : mouth,
 			mouthAnchor,
-			MOUTH_THICKNESS,
+			mouthThickness,
 			transform,
 		);
-		painter.fill(geometry.interior, MOUTH_INSIDE, 1);
+		painter.fill(geometry.interior, mouthInside, 1);
 		painter.fill(geometry.tongue, TONGUE, 1);
-		painter.fill(geometry.outline, CONTOUR, 1);
+		painter.fill(geometry.outline, figure.line, 1);
 
 		// Augen: sitzen auf dem Gelee, verzerren sich aber nur zum Teil mit
 		const step = 0.01;
@@ -514,7 +519,7 @@ export async function createStage(
 		const swap = eyeSwap > 0 ? Math.abs(1 - (2 * eyeSwap) / EYE_SWAP) : 1;
 		const lid = shownEyes === "open" ? eyesOpen * (blink > 0 ? 0.06 : 1) : 1;
 		const open = Math.max(0.06, lid * swap);
-		const row = EYE_STATES.indexOf(shownEyes);
+		const row = eyeRow(figure, shownEyes);
 		for (const eye of eyes) {
 			transform(eye.x, eye.y, point);
 			transform(eye.x + step, eye.y, pointX);
@@ -640,6 +645,8 @@ export async function createStage(
 			canvas.removeEventListener("pointermove", onPointerMove);
 			canvas.removeEventListener("pointerup", onPointerUp);
 			canvas.removeEventListener("pointercancel", onPointerUp);
+			// Grafikspeicher sofort freigeben, nicht erst beim Aufräumen des Browsers
+			painter.gl.getExtension("WEBGL_lose_context")?.loseContext();
 		},
 	};
 }

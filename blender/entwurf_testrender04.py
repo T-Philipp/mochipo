@@ -4,6 +4,9 @@ Ausgangspunkt für M3.1 (`blender/base.py`). Noch ohne Rig.
 Geprüft am 2026-12-15 in Blender 5.3.1: reproduziert Testrender 04 (docs/bilder/testrender-04-transparent.png).
 Aufruf in Blender 5.3:  blender -b -P blender/entwurf_testrender04.py -- /pfad/ausgabe.png
 Ohne Pfad wird nur die Szene „Mochi“ gebaut.
+
+Andere Skripte können die Form über die globale Variable `FORM` abwandeln (siehe `DEFAULTS`).
+Ohne `FORM` entsteht genau Testrender 04.
 """
 
 import math
@@ -12,6 +15,22 @@ import sys
 import bmesh
 import bpy
 from mathutils import Vector
+
+# Stellgrößen der Form. Die Vorgaben ergeben Testrender 04.
+DEFAULTS = {
+    "scale": 1.0,  # Größe der ganzen Figur
+    "height": 0.9,  # Höhe der Kuppel: 1.0 ist kugelig
+    "widen": 0.14,  # Verbreiterung zum Boden hin
+    "color": (0.42, 0.74, 0.97),
+    "line": (0.12, 0.26, 0.40),  # Farbe der Kontur
+    "eye_x": 0.33,
+    "eye_z": 0.15,
+    "eye_size": 1.0,
+    "blush": (0.6, -0.06),
+    "mouth_z": -0.03,
+}
+F = {**DEFAULTS, **globals().get("FORM", {})}
+S = F["scale"]
 
 sc = bpy.data.scenes.get("Mochi") or bpy.data.scenes.new("Mochi")
 if bpy.context.window:
@@ -66,18 +85,18 @@ bm = bmesh.new()
 bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
 for v in bm.verts:
     x, y, z = v.co
-    z *= 0.9
+    z *= F["height"]
     if z < -0.55:
         z = -0.55 + (z + 0.55) * 0.25
-    w = 1 + 0.14 * max(0.0, -z)
-    v.co = Vector((x * w, y * w, z))
+    w = 1 + F["widen"] * max(0.0, -z)
+    v.co = Vector((x * w, y * w, z)) * S
 for f in bm.faces:
     f.smooth = True
 bm.to_mesh(me)
 bm.free()
 body = link(bpy.data.objects.new("Body", me))
 body.modifiers.new("Sub", "SUBSURF").levels = 1
-jelly = mat("Jelly", (0.42, 0.74, 0.97), rough=0.12, alpha=0.82, coat=1.0, method="BLENDED")
+jelly = mat("Jelly", F["color"], rough=0.12, alpha=0.82, coat=1.0, method="BLENDED")
 jelly.use_transparency_overlap = False
 jelly.use_backface_culling = True
 me.materials.append(jelly)
@@ -104,24 +123,26 @@ def place(name, x, z, scale, m, out=0.0, col=None):
 eye_m = mat("Eye", (0.04, 0.09, 0.16), rough=0.08, coat=1.0)
 glint_m = mat("Glint", (1, 1, 1), emit=4.0)
 blush_m = mat("Blush", (1.0, 0.45, 0.62), rough=0.6, emit=0.15, alpha=0.6, method="BLENDED")
+E = S * F["eye_size"]
 for sx in (-1, 1):
-    place(f"Eye{sx}", 0.33 * sx, 0.15, (0.165, 0.185, 0.07), eye_m, 0.01)
+    ex, ez = F["eye_x"] * S * sx, F["eye_z"] * S
+    place(f"Eye{sx}", ex, ez, (0.165 * E, 0.185 * E, 0.07 * E), eye_m, 0.01 * S)
     for dx, dz, r in ((0.05, 0.06, 0.05), (-0.045, -0.055, 0.024)):
-        place("Glint", 0.33 * sx + dx, 0.15 + dz, (r, r, r * 0.4), glint_m, 0.085, noline)
-    place(f"Blush{sx}", 0.6 * sx, -0.06, (0.13, 0.075, 0.015), blush_m, 0.005, noline)
+        place("Glint", ex + dx * E, ez + dz * E, (r * E, r * E, r * 0.4 * E), glint_m, 0.085 * E, noline)
+    place(f"Blush{sx}", F["blush"][0] * S * sx, F["blush"][1] * S, (0.13 * S, 0.075 * S, 0.015 * S), blush_m, 0.005 * S, noline)
 
 cu = bpy.data.curves.new("Mouth", "CURVE")
 cu.dimensions = "3D"
-cu.bevel_depth = 0.016
+cu.bevel_depth = 0.016 * S
 cu.bevel_resolution = 4
 cu.use_fill_caps = True
 sp = cu.splines.new("NURBS")
 pts = []
 for i in range(5):
     x = -0.1 + i * 0.05
-    z = -0.03 - 0.05 * (1 - (x / 0.1) ** 2)
-    loc, n = surf(x, z)
-    pts.append(loc + n * 0.006)
+    z = F["mouth_z"] - 0.05 * (1 - (x / 0.1) ** 2)
+    loc, n = surf(x * S, z * S)
+    pts.append(loc + n * 0.006 * S)
 sp.points.add(len(pts) - 1)
 for p, c in zip(sp.points, pts):
     p.co = (*c, 1)
@@ -133,8 +154,8 @@ cu.materials.append(eye_m)
 # --- Blasen im Gelee ---
 bub_m = mat("Bubble", (1, 1, 1), rough=0.05, emit=0.5, alpha=0.6, method="BLENDED")
 for x, y, z, r in ((0.5, -0.45, -0.3, 0.045), (0.42, -0.5, -0.43, 0.028), (-0.55, -0.4, 0.5, 0.03)):
-    b = link(bpy.data.objects.new("Bubble", sphere_mesh("Bub", 16, 8, r)), noline)
-    b.location = (x, y, z)
+    b = link(bpy.data.objects.new("Bubble", sphere_mesh("Bub", 16, 8, r * S)), noline)
+    b.location = (x * S, y * S, z * S * F["height"] / 0.9)
     b.data.materials.append(bub_m)
 
 # --- Licht und Kamera ---
@@ -188,7 +209,7 @@ ls.select_crease = False
 ls.select_by_collection = True
 ls.collection = noline
 ls.collection_negation = "EXCLUSIVE"
-ls.linestyle.color = (0.12, 0.26, 0.40)
+ls.linestyle.color = F["line"]
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if argv:

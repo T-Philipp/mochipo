@@ -1,14 +1,17 @@
-"""Werkbank für das Grunddesign (M0.8, M0.6): rendert die Figur aus `entwurf_testrender04.py` in Ebenen.
+"""Werkbank für das Grunddesign (M0.8, M0.6): rendert Figuren in Ebenen für den Browser.
 
-- Körper und Gesicht (Bäckchen) als Standbilder mit 1024 px
+Je Form aus `FORMS` (gebaut mit `entwurf_testrender04.py`, abgewandelt über Stellgrößen):
+- Ebenen mit 1024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere (z. B. ein Blättchen)
 - Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
-- Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) mit je 256 px
-- `ebenen.json` mit der Lage von Körper, Augen und Mund im Bild
+- `figur.json`: Entwurf des Ebenen-Formats mit Versionsnummer (siehe `src/spike/figure.ts`)
+
+Dazu einmal für alle Formen: Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen)
+mit je 256 px und `effekte.json`.
 
 Der Mund wird nicht gerendert: Der Browser zeichnet ihn als Kurve.
 
-Aufruf:  blender -b -P blender/durchstich.py -- /pfad/ausgabeordner
-Danach die PNGs zusammenfügen, nach WebP wandeln und nach `public/durchstich/` legen (siehe blender/README.md).
+Aufruf über `blender/durchstich.sh` oder direkt:
+    blender -b -P blender/durchstich.py -- /pfad/ausgabeordner
 """
 
 import json
@@ -20,87 +23,60 @@ import sys
 import bmesh
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
     raise SystemExit("Ausgabeordner fehlt: blender -b -P blender/durchstich.py -- /pfad")
 out_dir = os.path.abspath(argv[0])
 os.makedirs(out_dir, exist_ok=True)
+here = os.path.dirname(os.path.abspath(__file__))
 
-# Szene aus dem Entwurf bauen, ohne dass der Entwurf selbst rendert
-saved_argv = sys.argv
-sys.argv = sys.argv[: sys.argv.index("--")]
-entwurf = runpy.run_path(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "entwurf_testrender04.py")
-)
-sys.argv = saved_argv
-
-sc = bpy.data.scenes["Mochi"]
-layer = sc.view_layers[0]
-cam = sc.camera
-r = sc.render
-r.image_settings.file_format = "PNG"
-r.image_settings.color_mode = "RGBA"
-surf, link, mat, noline = entwurf["surf"], entwurf["link"], entwurf["mat"], entwurf["noline"]
-eye_m, glint_m, tgt = entwurf["eye_m"], entwurf["glint_m"], entwurf["tgt"]
-
-
-def curve_on_surface(name, points, thickness, material):
-    """Dicke Linie auf der Körperoberfläche: `points` sind (x, z) von vorn gesehen."""
-    cu = bpy.data.curves.new(name, "CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_depth = thickness
-    cu.bevel_resolution = 4
-    cu.use_fill_caps = True
-    sp = cu.splines.new("NURBS")
-    world = []
-    for x, z in points:
-        loc, n = surf(x, z)
-        world.append(loc + n * (thickness * 0.6))
-    sp.points.add(len(world) - 1)
-    for p, c in zip(sp.points, world):
-        p.co = (*c, 1)
-    sp.order_u = 3
-    sp.use_endpoint_u = True
-    cu.materials.append(material)
-    return link(bpy.data.objects.new(name, cu))
+# Formen: Stellgrößen für `entwurf_testrender04.py`. Ohne Angaben entsteht Testrender 04.
+FORMS = {
+    "erwachsen": {},
+    "baby": {
+        "scale": 0.62,
+        "height": 1.0,
+        "widen": 0.08,
+        "color": (1.0, 0.62, 0.72),
+        "line": (0.42, 0.16, 0.26),
+        "eye_x": 0.31,
+        "eye_z": 0.0,
+        "eye_size": 1.25,
+        "blush": (0.58, -0.22),
+        "mouth_z": -0.2,
+        "sprout": True,
+    },
+}
+EYE_STATE_NAMES = ["open", "happy", "closed", "spiral"]
+SIZE = 1024
+PAD = 10 / SIZE  # Platz für Kontur und Kantenglättung
 
 
-# --- Weitere Augenzustände: Lachen (Bogen nach oben), zu (Bogen nach unten), Spirale ---
-EYE_X, EYE_Z, ARC = 0.33, 0.15, 0.125
-for sx in (-1, 1):
-    cx = EYE_X * sx
-    steps = [i / 6 * 2 - 1 for i in range(7)]
-    curve_on_surface(
-        f"Happy{sx}", [(cx + t * ARC, EYE_Z - 0.05 + 0.1 * (1 - t * t)) for t in steps], 0.044, eye_m
-    )
-    curve_on_surface(
-        f"Closed{sx}", [(cx + t * ARC, EYE_Z + 0.02 - 0.07 * (1 - t * t)) for t in steps], 0.04, eye_m
-    )
-    spiral = []
-    for i in range(25):
-        angle = i * math.radians(30)
-        radius = 0.015 + 0.105 * i / 24
-        spiral.append((cx + sx * radius * math.cos(angle), EYE_Z + radius * math.sin(angle)))
-    curve_on_surface(f"Spiral{sx}", spiral, 0.03, eye_m)
-
-layer.update()
-figure = [o for o in sc.collection.all_objects if o.type in {"MESH", "CURVE"}]
+def srgb(linear):
+    """Lineare Farbe aus Blender als sRGB 0..255, wie sie im Bild ankommt."""
+    out = []
+    for c in linear:
+        c = max(0.0, min(1.0, c))
+        c = 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+        out.append(round(c * 255))
+    return out
 
 
-def group(*prefixes):
-    return [o for o in figure if o.name.startswith(prefixes)]
-
-
-def render(path, visible):
+def meshes(sc):
     # Erst eine Liste bilden: Wer beim Durchlaufen von all_objects Eigenschaften setzt, bricht den Durchlauf ab
-    for o in [o for o in sc.collection.all_objects if o.type in {"MESH", "CURVE"}]:
+    return [o for o in sc.collection.all_objects if o.type in {"MESH", "CURVE"}]
+
+
+def render(sc, path, visible):
+    for o in meshes(sc):
         o.hide_render = o not in visible
-    r.filepath = path
+    sc.render.filepath = path
     bpy.ops.render.render(write_still=True, scene=sc.name)
 
 
-def image_box(objects, pad=0.0):
+def image_box(sc, objects, pad=0.0):
     """Umriss der Objekte im Bild: [links, unten, rechts, oben], 0..1, Ursprung unten links."""
     deps = bpy.context.evaluated_depsgraph_get()
     xs, ys = [], []
@@ -108,61 +84,179 @@ def image_box(objects, pad=0.0):
         ev = o.evaluated_get(deps)
         mesh = ev.to_mesh()
         for v in mesh.vertices:
-            p = world_to_camera_view(sc, cam, ev.matrix_world @ v.co)
+            p = world_to_camera_view(sc, sc.camera, ev.matrix_world @ v.co)
             xs.append(p.x)
             ys.append(p.y)
         ev.to_mesh_clear()
     return [min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad]
 
 
-# --- Körper und Gesicht ---
-SIZE = 1024
-r.resolution_x = r.resolution_y = SIZE
-r.line_thickness = 3.0 * SIZE / 768
-layer.update()
-pad = 10 / SIZE  # Platz für Kontur und Kantenglättung
-
-EYE_STATES = {
-    "open": group("Eye", "Glint"),
-    "happy": group("Happy"),
-    "closed": group("Closed"),
-    "spiral": group("Spiral"),
-}
-eye_boxes = [image_box(group(f"Eye{sx}"), pad) for sx in (-1, 1)]
-# Augenbereich: umschließt alle Zustände, auf ganze Pixel gerundet
-everything = image_box([o for objects in EYE_STATES.values() for o in objects], pad)
-region = [
-    math.floor(everything[0] * SIZE) / SIZE,
-    math.floor(everything[1] * SIZE) / SIZE,
-    math.ceil(everything[2] * SIZE) / SIZE,
-    math.ceil(everything[3] * SIZE) / SIZE,
-]
-meta = {
-    "size": SIZE,
-    "body": image_box(group("Body")),
-    "eyes": eye_boxes,
-    "eyeRegion": region,
-    "eyeStates": list(EYE_STATES),
-    "mouth": image_box(group("Mouth")),
-}
-
-render(os.path.join(out_dir, "koerper.png"), group("Body", "Bubble"))
-render(os.path.join(out_dir, "gesicht.png"), group("Blush"))
-
-# --- Augen je Zustand, zugeschnitten auf den Augenbereich ---
-r.use_border = True
-r.use_crop_to_border = True
-r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = region
-os.makedirs(os.path.join(out_dir, "augen"), exist_ok=True)
-for i, (state, objects) in enumerate(EYE_STATES.items()):
-    # Bögen und Spirale sind schmal: dünnere Kontur, damit der dunkle Kern sichtbar bleibt
-    r.line_thickness = (3.0 if state == "open" else 1.5) * SIZE / 768
-    render(os.path.join(out_dir, "augen", f"{i}-{state}.png"), objects)
-r.use_border = False
-r.use_crop_to_border = False
+def thick_curve(name, points, thickness, material, link):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = thickness
+    cu.bevel_resolution = 4
+    cu.use_fill_caps = True
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(points) - 1)
+    for p, c in zip(sp.points, points):
+        p.co = (*c, 1)
+    sp.order_u = 3
+    sp.use_endpoint_u = True
+    cu.materials.append(material)
+    return link(bpy.data.objects.new(name, cu))
 
 
-# --- Effekt-Elemente im selben Look ---
+def render_form(name, form):
+    target = os.path.join(out_dir, name)
+    os.makedirs(os.path.join(target, "augen"), exist_ok=True)
+
+    # Szene aus dem Entwurf bauen, ohne dass der Entwurf selbst rendert
+    saved_argv = sys.argv
+    sys.argv = sys.argv[: sys.argv.index("--")]
+    entwurf = runpy.run_path(os.path.join(here, "entwurf_testrender04.py"), init_globals={"FORM": form})
+    sys.argv = saved_argv
+
+    sc = bpy.data.scenes["Mochi"]
+    layer = sc.view_layers[0]
+    r = sc.render
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGBA"
+    surf, link, mat, body = entwurf["surf"], entwurf["link"], entwurf["mat"], entwurf["body"]
+    eye_m, F, S, E = entwurf["eye_m"], entwurf["F"], entwurf["S"], entwurf["E"]
+
+    def on_surface(points, thickness):
+        world = []
+        for x, z in points:
+            loc, n = surf(x, z)
+            world.append(loc + n * (thickness * 0.6))
+        return world
+
+    # Weitere Augenzustände: Lachen (Bogen nach oben), zu (Bogen nach unten), Spirale
+    eye_z, arc = F["eye_z"] * S, 0.125 * E
+    for sx in (-1, 1):
+        cx = F["eye_x"] * S * sx
+        steps = [i / 6 * 2 - 1 for i in range(7)]
+        happy = [(cx + t * arc, eye_z + (-0.05 + 0.1 * (1 - t * t)) * E) for t in steps]
+        closed = [(cx + t * arc, eye_z + (0.02 - 0.07 * (1 - t * t)) * E) for t in steps]
+        spiral = []
+        for i in range(25):
+            angle = i * math.radians(30)
+            radius = (0.015 + 0.105 * i / 24) * E
+            spiral.append((cx + sx * radius * math.cos(angle), eye_z + radius * math.sin(angle)))
+        thick_curve(f"Happy{sx}", on_surface(happy, 0.044 * E), 0.044 * E, eye_m, link)
+        thick_curve(f"Closed{sx}", on_surface(closed, 0.04 * E), 0.04 * E, eye_m, link)
+        thick_curve(f"Spiral{sx}", on_surface(spiral, 0.03 * E), 0.03 * E, eye_m, link)
+
+    # Zusätzliche Ebene: ein Blättchen auf dem Kopf
+    if form.get("sprout"):
+        _, top, _, _ = body.ray_cast(Vector((0, 0, 5)), Vector((0, 0, -1)))
+        green = mat("Sprout", (0.36, 0.72, 0.3), rough=0.25, coat=1.0)
+        stem = [top + Vector(p) * S for p in ((0, 0, -0.03), (0.02, 0, 0.1), (-0.01, 0, 0.2))]
+        thick_curve("SproutStem", stem, 0.022 * S, green, link)
+        for sx, tilt in ((-1, 38), (1, -32)):
+            me = bpy.data.meshes.new("SproutLeaf")
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
+            for f in bm.faces:
+                f.smooth = True
+            bm.to_mesh(me)
+            bm.free()
+            leaf = link(bpy.data.objects.new(f"SproutLeaf{sx}", me))
+            leaf.scale = (0.13 * S, 0.035 * S, 0.065 * S)
+            leaf.rotation_euler = (0, math.radians(tilt), 0)
+            leaf.location = top + Vector((0.11 * sx, 0, 0.24 + 0.03 * sx)) * S
+            me.materials.append(green)
+
+    layer.update()
+    figure = meshes(sc)
+
+    def group(*prefixes):
+        return [o for o in figure if o.name.startswith(prefixes)]
+
+    r.resolution_x = r.resolution_y = SIZE
+    r.line_thickness = 3.0 * SIZE / 768
+    layer.update()
+
+    states = {
+        "open": group("Eye", "Glint"),
+        "happy": group("Happy"),
+        "closed": group("Closed"),
+        "spiral": group("Spiral"),
+    }
+    assert list(states) == EYE_STATE_NAMES
+    # Augenbereich: umschließt alle Zustände, auf ganze Pixel gerundet; je Auge eine Hälfte
+    everything = image_box(sc, [o for objects in states.values() for o in objects], PAD)
+    region = [
+        math.floor(everything[0] * SIZE) / SIZE,
+        math.floor(everything[1] * SIZE) / SIZE,
+        math.ceil(everything[2] * SIZE) / SIZE,
+        math.ceil(everything[3] * SIZE) / SIZE,
+    ]
+    middle = (region[0] + region[2]) / 2
+    centers = []
+    for sx in (-1, 1):
+        box = image_box(sc, group(f"Eye{sx}"))
+        centers.append([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
+
+    layers = [("koerper", group("Body", "Bubble")), ("gesicht", group("Blush"))]
+    if group("Sprout"):
+        layers.append(("extra", group("Sprout")))
+    for image, objects in layers:
+        render(sc, os.path.join(target, f"{image}.png"), objects)
+
+    # Augen je Zustand, zugeschnitten auf den Augenbereich
+    r.use_border = True
+    r.use_crop_to_border = True
+    r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = region
+    for i, (state, objects) in enumerate(states.items()):
+        # Bögen und Spirale sind schmal: dünnere Kontur, damit der dunkle Kern sichtbar bleibt
+        r.line_thickness = (3.0 if state == "open" else 1.5) * SIZE / 768
+        render(sc, os.path.join(target, "augen", f"{i}-{state}.png"), objects)
+    r.use_border = False
+    r.use_crop_to_border = False
+
+    meta = {
+        "version": 1,
+        "id": name,
+        "size": SIZE,
+        "body": image_box(sc, group("Body")),
+        "line": srgb(F["line"]),
+        # Reihenfolge = Zeichenreihenfolge. "grid": wird mit dem Körper verformt.
+        "layers": [{"image": f"{image}.webp", "kind": "grid"} for image, _ in layers],
+        "eyes": {
+            "image": "augen.webp",
+            "states": EYE_STATE_NAMES,
+            "region": region,
+            "boxes": [
+                [region[0], region[1], middle, region[3]],
+                [middle, region[1], region[2], region[3]],
+            ],
+            "centers": centers,
+        },
+        "mouth": image_box(sc, group("Mouth")),
+    }
+    with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent="\t")
+        f.write("\n")
+    return entwurf
+
+
+entwurf = {}
+for form_name, form_values in FORMS.items():
+    entwurf = render_form(form_name, form_values)
+
+# --- Effekt-Elemente im selben Look, einmal für alle Formen ---
+sc = bpy.data.scenes["Mochi"]
+layer = sc.view_layers[0]
+cam = sc.camera
+r = sc.render
+link, mat, noline = entwurf["link"], entwurf["mat"], entwurf["noline"]
+glint_m, tgt = entwurf["glint_m"], entwurf["tgt"]
+# Die Kontur der Effekte ist für alle Formen gleich: das Blau aus Testrender 04
+sc.view_layers[0].freestyle_settings.linesets[0].linestyle.color = (0.12, 0.26, 0.40)
+
+
 def new_mesh(name, build, material, modifiers=()):
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -275,8 +369,6 @@ EFFECTS = {
         new_mesh("FxPuffC", ball(0.27, (0, 0, 0.1)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
     ],
 }
-meta["effects"] = list(EFFECTS)
-
 FX_SIZE = 256
 cam.data.ortho_scale = 1.2
 r.resolution_x = r.resolution_y = FX_SIZE
@@ -284,9 +376,9 @@ r.line_thickness = 5.0
 layer.update()
 os.makedirs(os.path.join(out_dir, "effekte"), exist_ok=True)
 for i, (name, objects) in enumerate(EFFECTS.items()):
-    render(os.path.join(out_dir, "effekte", f"{i}-{name}.png"), objects)
+    render(sc, os.path.join(out_dir, "effekte", f"{i}-{name}.png"), objects)
 
-with open(os.path.join(out_dir, "ebenen.json"), "w", encoding="utf-8") as f:
-    json.dump(meta, f, indent="\t")
+with open(os.path.join(out_dir, "effekte.json"), "w", encoding="utf-8") as f:
+    json.dump({"version": 1, "image": "effekte.webp", "sprites": list(EFFECTS)}, f, indent="\t")
     f.write("\n")
 print("Durchstich: fertig ->", out_dir)

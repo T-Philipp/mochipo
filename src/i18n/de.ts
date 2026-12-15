@@ -36,6 +36,11 @@ export const de = {
 			playful: "Verspielt",
 			cuddly: "Verschmust",
 		},
+		form: {
+			label: "Form",
+			erwachsen: "Groß",
+			baby: "Baby",
+		},
 	},
 	away: {
 		poops: {

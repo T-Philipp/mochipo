@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
 import { CHARACTERS, type CharacterName } from "./character";
+import { FORMS } from "./figure";
 import { MOODS, type MoodName } from "./moods";
 import { createStage, type Stage } from "./stage";
-import { character, failed, mood, stats } from "./state";
+import { character, failed, form, mood, stats } from "./state";
 import "./spike.css";
 
 const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
@@ -18,11 +19,14 @@ let stage: Stage | undefined;
  */
 export function Spike() {
 	const canvas = useRef<HTMLCanvasElement>(null);
+	const shown = form.value;
 
+	// Je Form eine eigene Bühne auf einer eigenen Zeichenfläche
 	useEffect(() => {
 		let cancelled = false;
 		if (!canvas.current) return;
-		createStage(canvas.current, (next) => {
+		failed.value = false;
+		createStage(canvas.current, shown, (next) => {
 			stats.value = next;
 		})
 			.then((created) => {
@@ -45,13 +49,14 @@ export function Spike() {
 			stage?.destroy();
 			stage = undefined;
 		};
-	}, []);
+	}, [shown]);
 
 	const current = stats.value;
 	return (
 		<main class="frame spike-frame">
 			<div class="scene spike-scene">
 				<canvas
+					key={shown}
 					ref={canvas}
 					class="spike-canvas"
 					role="img"
@@ -97,24 +102,43 @@ export function Spike() {
 							{t("spike.shuffle")}
 						</button>
 					</fieldset>
-					<fieldset
-						class="spike-row spike-row-three"
-						aria-label={t("spike.character.label")}
-					>
-						{CHARACTER_NAMES.map((name) => (
-							<button
-								key={name}
-								type="button"
-								aria-pressed={character.value === name}
-								onClick={() => {
-									character.value = name;
-									stage?.setCharacter(name);
-								}}
-							>
-								{t(`spike.character.${name}`)}
-							</button>
-						))}
-					</fieldset>
+					<div class="spike-pair">
+						<fieldset
+							class="spike-row spike-row-three"
+							aria-label={t("spike.character.label")}
+						>
+							{CHARACTER_NAMES.map((name) => (
+								<button
+									key={name}
+									type="button"
+									aria-pressed={character.value === name}
+									onClick={() => {
+										character.value = name;
+										stage?.setCharacter(name);
+									}}
+								>
+									{t(`spike.character.${name}`)}
+								</button>
+							))}
+						</fieldset>
+						<fieldset
+							class="spike-row spike-row-two"
+							aria-label={t("spike.form.label")}
+						>
+							{FORMS.map((name) => (
+								<button
+									key={name}
+									type="button"
+									aria-pressed={shown === name}
+									onClick={() => {
+										form.value = name;
+									}}
+								>
+									{t(`spike.form.${name}`)}
+								</button>
+							))}
+						</fieldset>
+					</div>
 				</div>
 			</div>
 		</main>

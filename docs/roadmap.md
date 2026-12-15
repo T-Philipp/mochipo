@@ -22,7 +22,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
-| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten fertig und für gut befunden; offen: Formen, Hintergründe, UI und UX |
+| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten und zwei Formen fertig; offen: Hintergründe, UI und UX |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
@@ -145,7 +145,7 @@ Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkban
 Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht ausgearbeitet (Entscheidung vom 2026-12-15). Ergebnis in `docs/design.md` und Bildern in `docs/bilder/`. Das Aussehen aller Formen folgt erst in M3.9.
 
 - [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15, von Philipp für gut befunden)
-- [ ] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einer zusätzlichen Ebene), um das Format der Ebenen zu prüfen
+- [x] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einem Blättchen als zusätzlicher Ebene), um das Format der Ebenen zu prüfen – beide laufen mit allen Stimmungen und Charakteren ohne Sonderfall im Code (2026-12-15; Philipps Urteil zum Aussehen steht aus)
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
 - [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
