@@ -1,0 +1,283 @@
+/* Entwurf des Hauptbildschirms (M0.6). Die Größen hängen an der Szenen-Einheit --unit. */
+
+.game {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	color: rgb(31 66 102);
+}
+
+.game button {
+	pointer-events: auto;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* Runder Knopf: Tippfläche mindestens 48 px */
+.game-round {
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: 2.5px solid currentColor;
+	border-radius: 50%;
+	color: rgb(31 66 102);
+	background: rgb(255 255 255 / 0.86);
+}
+
+.game-round svg {
+	width: 58%;
+	height: 58%;
+}
+
+.game-round[aria-pressed="false"] {
+	opacity: 0.55;
+}
+
+.game-top {
+	position: absolute;
+	inset: max(12px, env(safe-area-inset-top)) 12px auto;
+	display: flex;
+	gap: 10px;
+}
+
+.game-gap {
+	flex: 1;
+}
+
+/* --- Bedürfnis-Blasen --- */
+.game-needs {
+	position: absolute;
+	left: 50%;
+	bottom: max(16px, env(safe-area-inset-bottom));
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 10px;
+	width: min(100% - 24px, 440px);
+	transform: translateX(-50%);
+}
+
+.game-cell {
+	position: relative;
+	display: grid;
+	justify-items: center;
+}
+
+.game-need {
+	display: grid;
+	place-items: center;
+	width: min(100%, 84px);
+	aspect-ratio: 1;
+	padding: 0;
+	border: 3px solid rgb(31 66 102);
+	border-radius: 50%;
+	color: rgb(31 66 102);
+	/* Füllstand wie Flüssigkeit in einer Glaskugel */
+	background:
+		radial-gradient(
+			circle at 32% 24%,
+			rgb(255 255 255 / 0.85) 0 9%,
+			transparent 10%
+		),
+		linear-gradient(
+			to top,
+			var(--tone) 0 var(--fill),
+			rgb(255 255 255 / 0.8) var(--fill) 100%
+		);
+}
+
+.game-need svg {
+	width: 50%;
+	height: 50%;
+}
+
+.game-need[data-kind="hunger"] {
+	--tone: rgb(255 191 115);
+}
+
+.game-need[data-kind="mood"] {
+	--tone: rgb(247 163 192);
+}
+
+.game-need[data-kind="clean"] {
+	--tone: rgb(143 216 234);
+}
+
+.game-need[data-kind="sleep"] {
+	--tone: rgb(181 169 245);
+}
+
+/* Fast leer: Die Blase macht mit kleinen Hüpfern auf sich aufmerksam */
+.game-need[data-low="true"] {
+	animation: game-nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes game-nudge {
+	0%,
+	60%,
+	100% {
+		transform: translateY(0);
+	}
+
+	72% {
+		transform: translateY(-9px);
+	}
+
+	84% {
+		transform: translateY(0);
+	}
+
+	92% {
+		transform: translateY(-4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.game-need[data-low="true"] {
+		animation: none;
+		outline: 4px solid rgb(209 60 64);
+		outline-offset: 2px;
+	}
+}
+
+/* Auswahl beim Füttern: öffnet sich über der Hunger-Blase */
+.game-chooser {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: 0;
+	display: flex;
+	gap: 8px;
+}
+
+/* --- Dinge in der Szene --- */
+.game-lamp {
+	position: absolute;
+	left: calc(50% + var(--unit) * 0.38);
+	top: 62%;
+	width: calc(var(--unit) * 0.2);
+	height: calc(var(--unit) * 0.42);
+	padding: 0;
+	border: 0;
+	background: none;
+	transform: translate(-50%, -100%);
+}
+
+.game-lamp svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.lamp-shade {
+	fill: rgb(196 190 214);
+	stroke: rgb(120 112 150);
+}
+
+.lamp-glow {
+	fill: rgb(255 240 170);
+	opacity: 0;
+}
+
+.game-lamp[data-on="true"] .lamp-shade {
+	fill: rgb(255 221 138);
+	stroke: rgb(214 164 68);
+}
+
+.game-lamp[data-on="true"] .lamp-glow {
+	opacity: 0.45;
+}
+
+.game-poop {
+	position: absolute;
+	left: calc(50% + var(--unit) * var(--spot));
+	top: calc(62% + var(--unit) * 0.035);
+	width: max(48px, calc(var(--unit) * 0.13));
+	padding: 0;
+	border: 0;
+	background: none;
+	transform: translate(-50%, -100%);
+}
+
+.game-poop svg {
+	display: block;
+	width: 100%;
+}
+
+/* Erziehen und Medizin: erscheinen nur im passenden Moment über Mochipo */
+.game-moment {
+	position: absolute;
+	left: 50%;
+	top: calc(62% - var(--unit) * 0.56);
+	display: flex;
+	gap: 14px;
+	transform: translate(-50%, -100%);
+}
+
+.game-urgent {
+	color: rgb(209 60 64);
+}
+
+/* --- Status --- */
+.game-status {
+	position: absolute;
+	left: 12px;
+	top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+	padding: 14px 18px 14px 14px;
+	border: 2.5px solid rgb(31 66 102);
+	border-radius: 20px;
+	color: rgb(31 66 102);
+	background: rgb(255 255 255 / 0.94);
+	pointer-events: auto;
+}
+
+.game-status ul {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.game-status li {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	font-size: 16px;
+	font-variant-numeric: tabular-nums;
+}
+
+.game-status li > svg {
+	width: 26px;
+	height: 26px;
+}
+
+.game-close {
+	position: absolute;
+	top: -18px;
+	right: -18px;
+	width: 48px;
+	height: 48px;
+}
+
+.game-pips {
+	display: flex;
+	gap: 5px;
+}
+
+.game-pips i {
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgb(31 66 102);
+	border-radius: 50%;
+}
+
+.game-pips i[data-on="true"] {
+	background: rgb(31 66 102);
+}
+
+/* Rückmeldung beim Antippen */
+.game-round:active,
+.game-need:active {
+	transform: scale(0.92);
+}

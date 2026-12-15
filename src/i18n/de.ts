@@ -14,6 +14,7 @@ export const de = {
 		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",
 		sound: "Ton",
 		panel: "Regler",
+		game: "Spiel",
 		tab: {
 			mood: "Ausdruck",
 			look: "Figur und Szene",
@@ -68,6 +69,23 @@ export const de = {
 			adult: "Groß",
 			baby: "Baby",
 		},
+	},
+	// Entwurf des Hauptbildschirms in der Werkbank (M0.6). Die Namen sind nur für Vorlesehilfen sichtbar.
+	game: {
+		status: "Wie geht es Mochipo?",
+		bench: "Zur Werkbank",
+		feed: "Füttern",
+		meal: "Mahlzeit",
+		snack: "Snack",
+		play: "Spielen",
+		clean: "Saubermachen",
+		light: "Licht",
+		medicine: "Medizin",
+		scold: "Schimpfen",
+		praise: "Loben",
+		close: "Schließen",
+		days: { one: "{count} Tag", other: "{count} Tage" },
+		grams: "{grams} g",
 	},
 	away: {
 		poops: {

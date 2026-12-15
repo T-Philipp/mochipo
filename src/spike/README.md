@@ -13,6 +13,8 @@ Prototyp, erreichbar über `/?durchstich`. Hier wird der Grafikweg erprobt, der 
 | `sounds.ts` | Laute als Daten, Stimme aus Größe und Charakter, Mundbewegung zum Ton (rein) |
 | `audio.ts` | Klangerzeugung mit Web Audio, ohne Tondateien |
 | `figure.ts` | Entwurf des Ebenen-Formats: liest und prüft `figur.json` (rein) |
+| `mock.ts` | Attrappe hinter dem UI-Entwurf: winziger Spielzustand mit schnellem Zeitablauf (rein, nicht der Spielkern) |
+| `Game.tsx`, `icons.tsx`, `game.css` | Entwurf des Hauptbildschirms |
 | `gl.ts` | WebGL-Hilfen |
 | `stage.ts` | Bühne: lädt die Bilder, rechnet und zeichnet je Bild, verarbeitet den Finger |
 | `Spike.tsx`, `state.ts`, `spike.css` | Bedienleiste |

@@ -10,7 +10,7 @@
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (100 Tests insgesamt). Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (113 Tests insgesamt). Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: UI und UX als klickbarer Entwurf in der Werkbank bauen (vier Bedürfnis-Blasen unten plus Anfassen in der Szene, siehe `docs/design.md`), dazu die Abläufe für Schlüpfen, Entwicklung und Abschied und die Liste der Animationen; Urteil zum Aussehen des Babys steht noch aus. Am besten in einer neuen Sitzung
+1. M0.6: Philipps Urteil zum Entwurf des Hauptbildschirms (Werkbank, Knopf „Spiel“); danach die Abläufe für Schlüpfen, Entwicklung und Abschied, das Layout auf dem Desktop und die Liste der Animationen; Urteil zum Aussehen des Babys steht noch aus. Philipp: neue Sitzung erst nach Phase 0
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -91,6 +91,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Hauptbildschirm als Entwurf** · Klickbarer Entwurf in der Werkbank: vier Bedürfnis-Blasen mit Füllstand, Wahl zwischen Mahlzeit und Snack, Stehlampe und Häufchen zum Antippen, Schimpfen, Loben und Medizin nur im passenden Moment, Status-Karte; Attrappe mit schnellem Zeitablauf (`mock.ts`, 13 Tests), `moodFor()` als Grenze zwischen Zustand und Ausdruck; keine neuen Klänge; in Chromium und WebKit durchgespielt · offen: Philipps Urteil, Abläufe
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Urteile** · Philipp nach lokalem Ansehen und Anhören: Klangbild „Rein“ (doppelte Tonspur ganz weg), Hintergründe gefallen, UI-Richtung B ergänzt um C, ausdrücklich vorläufig. „Rein“ ist jetzt Vorgabe; Stand gepusht · offen: UI und UX als klickbarer Entwurf
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Hintergründe und Klang-Varianten** · Drei Szenen als Vektor-Entwurf (Zimmer, Wiese, Nacht mit Mondlicht hinter der Figur); Figur vorläufig auf 72 % der Szenenbreite; Bedienleiste der Werkbank in drei Reiter gegliedert und ausblendbar; fünf Klangbilder und drei Tonlagen zum Vergleich; Recherche zu anderen Haustier-Spielen und drei UI-Vorschläge in `docs/design.md`. Philipps Ansage: Klang erst anhören lassen, dann pushen – dieser Stand wurde zuerst nur lokal committet · offen: Philipps Urteil, dann Push
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, dritte Fassung** · Philipps Hinweis auf doppelt und roboterhaft klingende Töne: Zittern über Verstimmung in Cent, Hall entfernt, Filter in Reihe, Begrenzer nur noch als Notbremse · offen: Philipps Urteil; Hintergründe

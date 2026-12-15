@@ -3,8 +3,9 @@ import { signal } from "@preact/signals";
 import type { Timbre } from "./audio";
 import type { CharacterName } from "./character";
 import type { FormName } from "./figure";
+import { type MockState, START } from "./mock";
 import type { MoodName } from "./moods";
-import type { Stats } from "./stage";
+import type { Stage, Stats } from "./stage";
 
 /** Gewählte Stimmung; `undefined` nach dem Würfeln. */
 export const mood = signal<MoodName | undefined>("content");
@@ -12,6 +13,15 @@ export const character = signal<CharacterName>("calm");
 export const form = signal<FormName>("adult");
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
+
+/** Die laufende Bühne. Es gibt immer nur eine; `ready` zählt hoch, wenn eine neue fertig ist. */
+export const live: { stage: Stage | undefined } = { stage: undefined };
+export const ready = signal(0);
+
+/** Werkbank mit Reglern oder Entwurf des Hauptbildschirms. */
+export const mode = signal<"bench" | "game">("bench");
+/** Zustand der Attrappe hinter dem UI-Entwurf. */
+export const game = signal<MockState>(START);
 export const muted = signal(false);
 
 /** Hintergründe der Werkbank: Dateien unter `public/durchstich/hintergruende/`. */

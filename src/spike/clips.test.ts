@@ -94,7 +94,7 @@ describe("CLIPS", () => {
 	});
 
 	it("lässt einmalige Animationen in der Ruhe am Boden enden", () => {
-		for (const clip of [CLIPS.hop, CLIPS.wiggle]) {
+		for (const clip of [CLIPS.hop, CLIPS.wiggle, CLIPS.chew]) {
 			const end = sampleClip(clip, clip.duration);
 			expect(end.squash).toBeCloseTo(1);
 			expect(end.jump).toBeCloseTo(0);

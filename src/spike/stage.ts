@@ -58,6 +58,8 @@ export interface Stage {
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
 	setCharacter(name: CharacterName): void;
+	/** Kurze Reaktion über der aktuellen Stimmung: Ausdruck, Animation, Laut. */
+	react(reaction: Reaction): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
@@ -689,6 +691,7 @@ export async function createStage(
 			const cue = cues[Math.floor(Math.random() * cues.length)] ?? "hum";
 			show(randomMood(Math.random), false, cue);
 		},
+		react,
 		demo() {
 			sound.play("hum", voice, 0);
 			sound.play("giggle", voice, 0.55);

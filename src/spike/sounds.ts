@@ -126,6 +126,10 @@ export const CLIP_CUES: Readonly<
 		{ cue: "blub", at: 0.86 },
 	],
 	wiggle: [{ cue: "hmhm", at: 0.1 }],
+	chew: [
+		{ cue: "hmhm", at: 0.15 },
+		{ cue: "hmhm", at: 0.75 },
+	],
 };
 
 /**

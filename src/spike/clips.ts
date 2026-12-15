@@ -142,6 +142,20 @@ export const CLIPS = {
 			{ at: 1.05, ease: "sine", values: { lean: 0, squash: 1 } },
 		],
 	},
+	/** Kauen: dreimal kurz zusammendrücken. */
+	chew: {
+		duration: 1.5,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 1 } },
+			{ at: 0.2, ease: "sine", values: { squash: 0.93 } },
+			{ at: 0.4, ease: "sine", values: { squash: 1.03 } },
+			{ at: 0.6, ease: "sine", values: { squash: 0.93 } },
+			{ at: 0.8, ease: "sine", values: { squash: 1.03 } },
+			{ at: 1.0, ease: "sine", values: { squash: 0.94 } },
+			{ at: 1.25, ease: "sine", values: { squash: 1 } },
+		],
+	},
 	/** Hüpft abwechselnd nach links und rechts geneigt. */
 	bounce: {
 		duration: 1.8,

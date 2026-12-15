@@ -11,7 +11,7 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/durchstich/figuren/` |
 | Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/spike/sounds.ts`, `audio.ts` |
 | Hintergründe | drei Szenen als Entwurf, für gut befunden | `public/durchstich/hintergruende/` |
-| UI und UX | Richtung entschieden (B, ergänzt um C); klickbarer Entwurf offen | – |
+| UI und UX | Richtung entschieden (B, ergänzt um C); Hauptbildschirm als klickbarer Entwurf gebaut, Abläufe offen | – |
 | Liste der Animationen | offen | – |
 
 ## Klang
@@ -74,5 +74,17 @@ Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction
 | Status | kleine Symbole oben, Einzelheiten auf eigenem Bildschirm | steckt in den Blasen | Mochipo zeigt es selbst, bei Bedarf eine Gedankenblase über dem Kopf |
 | Stärke | vertraut, alles sofort erreichbar | wenig auf dem Bildschirm, ohne Lesen klar, Status immer sichtbar | am lebendigsten, nutzt das Anfassen des Gelees |
 | Schwäche | viele kleine Symbole, Status getrennt von der Aktion | Erziehen und Medizin brauchen einen eigenen Platz | schwerer zu entdecken, Ziehen ist für kleine Kinder schwierig, mehr Grafik |
+
+### Klickbarer Entwurf des Hauptbildschirms
+
+In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Dahinter läuft eine Attrappe mit schnellem Zeitablauf (`src/spike/mock.ts`, ein Takt alle vier Sekunden) – nicht der Spielkern.
+
+- **Vier Blasen unten:** Hunger, Laune, Sauberkeit, Schlaf. Der Füllstand steht wie Flüssigkeit in einer Glaskugel; ist eine fast leer, hüpft sie. Hunger öffnet die Wahl zwischen Mahlzeit und Snack, Laune spielt (die Szene wechselt kurz auf die Wiese), Sauberkeit räumt die Häufchen weg, Schlaf schaltet das Licht.
+- **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
+- **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
+- **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
+- **Grenze zwischen Zustand und Ausdruck:** Die Attrappe kennt keine Animationen. `moodFor()` übersetzt ihren Zustand in eine Stimmung, ein Katalog in der Szene wählt die Reaktion je Ergebnis einer Aktion.
+
+Beobachtungen aus dem Bau: Die Blasen messen 84 px, auf einem großen Handy rund 1,6 cm – etwas unter den 2 cm, die für kleine Kinder empfohlen werden; vier Blasen mit 2 cm passen nicht nebeneinander. Ein Ball als Symbol für die Laune sah dem Schimpfen-Symbol zu ähnlich; jetzt steht dort ein lachendes Gesicht.
 
 Claudes Empfehlung: B als Gerüst, ergänzt um das Anfassen aus C für das, was schon da ist (Streicheln, Ziehen) und für den Lichtschalter in der Szene. Erziehen erscheint nur im passenden Moment als Blase bei Mochipo, Medizin nur bei Krankheit.

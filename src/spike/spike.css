@@ -162,6 +162,11 @@
 	left: 84px;
 }
 
+/* Wechsel zum Entwurf des Hauptbildschirms */
+.spike-game {
+	left: 156px;
+}
+
 .spike-controls[hidden] {
 	display: none;
 }
