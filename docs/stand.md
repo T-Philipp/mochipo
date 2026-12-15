@@ -5,7 +5,7 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **Zuletzt erledigt:** M0.3 – i18n-Grundlage: typisiertes `t()`, Mehrzahl und Formatierung über `Intl`, Sprachwahl als Signal, Prüfskript gegen Text im JSX
+- **Zuletzt erledigt:** M0.4 – live unter https://mochipo.tavra.de (Vercel, Node 26.x), Bot- und KI-Sperre aktiv
 - **Code:** Grundgerüst. App-Shell mit dunklem Rahmen und heller Szene im Format 9:16, i18n-System in `src/i18n/` (19 Tests). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format`
@@ -14,10 +14,8 @@
 
 ## Nächste Schritte
 
-1. Philipp: `git push` (löst das erste Deployment aus) und Firewall im Vercel-Dashboard einstellen (siehe Beobachtungen)
-2. M0.4 abschließen: Domain, HTTPS, Header und robots.txt live prüfen
-3. M0.5 CI und Doku-Wächter
-4. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
+1. M0.5 CI und Doku-Wächter
+2. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
 
 ## Offene Fragen an Philipp
 
@@ -30,16 +28,16 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - Biome 2.6 formatiert auch Markdown. Markdown und Python sind in `biome.json` ausgenommen, damit die Doku von Hand editierbar bleibt.
 - `@preact/preset-vite` zieht über `vite-prerender-plugin` eine verwundbare `node-html-parser`-Version. Behoben per `overrides` in `package.json` (`node-html-parser ^9.0.22`); `npm audit` meldet 0 Lücken. Override entfernen, sobald das Plugin selbst aktualisiert ist.
 - In der Cloud-Arbeitsumgebung von Claude Chat dürfen Playwright-Browser nicht heruntergeladen werden; dort wird ein vorinstalliertes Chromium verwendet. Lokal: einmal `npx playwright install chromium`.
-- **Vercel-Firewall per API gesperrt:** Die Vercel-Anbindung von Claude darf die Firewall nicht ändern (403). Einstellungen im Dashboard unter Projekt `mochipo` → Firewall:
-  - Bot Management: **AI Bots → Deny**, **Bot Protection → Challenge**
-  - Die eigene Regel „Suchmaschinen und Archive sperren“ ist im Dashboard erst ab Pro verfügbar. Sie steht deshalb als Route mit `mitigate: deny` in `vercel.json` (User-Agent-Regex) und ist damit versioniert.
-  - Link-Vorschauen von Messengern sind bewusst nicht gesperrt, damit geteilte Links in der Familie eine Vorschau zeigen. Sperren, falls gewünscht.
+- **Vercel:** Projekt `mochipo` (ID `prj_E1nDLn0FTN92HBCS98XZmFsEXAAt`), jeder Push auf `main` deployt nach https://mochipo.tavra.de. Vorschauen hinter Vercel Authentication.
+- **Vercel-Firewall nur im Dashboard änderbar:** Claudes Vercel-Anbindung darf die Firewall nicht ändern (403). Eingestellt: AI Crawlers und AI Assistants → Deny, Bot Protection → Challenge. Eigene Firewall-Regeln gibt es im Dashboard erst ab Pro – die Sperre für Such- und Archiv-Crawler steht deshalb als Route mit `mitigate: deny` in `vercel.json`.
+- **Bot Protection fängt alle Clients ohne JavaScript ab** (Antwort 429), auch `curl` und vermutlich Link-Vorschauen von Messengern. Zum Prüfen von Headern daher den Browser nehmen (DevTools → Netzwerk).
 - `tsconfig.json` erlaubt Importe mit `.ts`-Endung (`allowImportingTsExtensions`), damit Skripte in `tools/` direkt mit Node 26 laufen (`node tools/…ts`).
 
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.4 erledigt** · Live geprüft: HTTPS, Seite lädt, `X-Robots-Tag` auf `/` und `/robots.txt`, `robots.txt` sperrt alles, 404 für unbekannte Pfade; Firewall von Philipp gesetzt; `curl` bekommt 429 (Challenge) · offen: M0.5
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.4 begonnen** · `robots.txt`, `X-Robots-Tag` in `vercel.json`, `engines.node` auf `26.x` (Vercel-Vorgabe); Vercel-Projekt `mochipo` angelegt und mit GitHub verbunden, Domain `mochipo.tavra.de` verifiziert, Vorschauen geschützt · offen: Firewall (Philipp, Dashboard), erstes Deployment und Live-Prüfung
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.3 erledigt** · i18n-System mit Typprüfung von Schlüsseln und Parametern, Mehrzahl, `fmt`, Sprach-Signal; `check:i18n` in `npm run check`; App nutzt `t()` für Titel und Szenen-Label; 19 Tests grün, Build grün · offen: Push durch Philipp, dann M0.4
 - **2026-12-15 · Claude Chat (claude.ai) · M0.2 erledigt** · Grundgerüst angelegt, `npm run check` und `npm run build` grün, Darstellung mobil und Desktop per Screenshot geprüft (Szene 9:16) · offen: M0.3

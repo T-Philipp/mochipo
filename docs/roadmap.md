@@ -19,7 +19,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
 | M0.2 | Projekt-Grundgerüst | M0.1 | erledigt · 2026-12-15 |
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
-| M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | in Arbeit · Claude Chat · 2026-12-15 · wartet auf Firewall-Einstellung durch Philipp und erstes Deployment |
+| M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | offen |
 | M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
@@ -103,10 +103,10 @@ Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
 ### M0.4 Vercel, Domain, Bot-Sperre
 
 - [x] Vercel-Projekt `mochipo`, verbunden mit dem GitHub-Repository (Projekt-ID `prj_E1nDLn0FTN92HBCS98XZmFsEXAAt`, Node 26.x)
-- [ ] Domain `mochipo.tavra.de` mit HTTPS – im Projekt eingetragen und verifiziert (tavra.de liegt per NS bei Vercel, kein DNS-Eintrag bei INWX nötig); HTTPS nach dem ersten Deployment prüfen
+- [x] Domain `mochipo.tavra.de` mit HTTPS (tavra.de liegt per NS bei Vercel, kein DNS-Eintrag bei INWX nötig) – live geprüft 2026-12-15
 - [x] `public/robots.txt` mit `Disallow: /` für alle
-- [ ] Header `X-Robots-Tag: noindex, nofollow, …` für alle Pfade (in `vercel.json`) – live prüfen nach dem ersten Deployment
-- [ ] KI-Bots und Crawler in der Vercel-Firewall blockiert – Such- und Archiv-Crawler per Route in `vercel.json` (deny); AI Bots und Bot Protection stellt Philipp im Dashboard ein, weil die API-Änderung nicht erlaubt ist (siehe `docs/stand.md`)
+- [x] Header `X-Robots-Tag: noindex, nofollow, …` für alle Pfade (in `vercel.json`) – live geprüft für `/` und `/robots.txt`
+- [x] KI-Bots und Crawler blockiert: Firewall „AI Crawlers“ und „AI Assistants“ → Deny, „Bot Protection“ → Challenge (im Dashboard gesetzt); Such- und Archiv-Crawler zusätzlich per Route in `vercel.json` → Deny. Geprüft: Clients ohne JavaScript (z. B. `curl`) bekommen 429 (Challenge)
 - [x] Vorschau-Deployments geschützt (Vercel Authentication für alles außer der eigenen Domain)
 
 ### M0.5 CI und Doku-Wächter
