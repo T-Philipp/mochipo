@@ -5,7 +5,7 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.6 Grunddesign als Entwurf. Erster Baustein fertig und live: Ausdrucks-Baukasten in der Werkbank https://mochipo.tavra.de/?durchstich (elf Stimmungen, Würfeln, drei Beispiel-Charaktere) – Philipps Urteil steht aus
+- **In Arbeit:** M0.6 Grunddesign als Entwurf. Erster Baustein fertig und live: Ausdrucks-Baukasten in der Werkbank https://mochipo.tavra.de/?durchstich (elf Stimmungen, Würfeln, drei Beispiel-Charaktere), von Philipp für gut befunden. Offen: Mochipo in ein bis zwei Formen, Hintergründe, UI und UX
 - **Zuletzt erledigt:** M0.8 Grafik-Durchstich (2026-12-15). Die Prüfung auf einem iPhone ist nach M2.12 verschoben, weil keins vorhanden ist
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Philipps Rückmeldung zum Ausdrucks-Baukasten einarbeiten, danach Hintergründe, UI und UX, Mochipo in ein bis zwei Formen
+1. M0.6: nächster Baustein nach Absprache mit Philipp – Vorschlag: eine zweite Form durch dieselbe Pipeline schicken, um das Format zu prüfen; danach Hintergründe, UI und UX
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -49,7 +49,7 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Schlaf-Symbol: aufsteigende Bläschen (jetzt so, ohne Schrift) oder ein „Z“ wie beim Emoji? Das „Z“ bräuchte eine Ausnahme von der Regel „keine Schrift in Grafiken“ in `docs/i18n.md`
+- Nächster Baustein von M0.6: zweite Form zuerst?
 - Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
 
 ## Beobachtungen
@@ -57,7 +57,6 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
 - Blender: Wer beim Durchlaufen von `scene.collection.all_objects` Eigenschaften setzt (etwa `hide_render`), bricht den Durchlauf nach wenigen Objekten ab – ohne Fehlermeldung. Immer erst eine Liste bilden. In `blender/durchstich.py` so gelöst.
-- Schlaf wird in der Werkbank mit aufsteigenden Bläschen gezeigt, nicht mit „Zzz“: `docs/i18n.md` verbietet Schrift in Grafiken. Soll es doch ein „Z“ wie beim Emoji sein, braucht es Philipps Entscheidung.
 - Die Wiese in der Werkbank ist ein Platzhalter aus CSS; im Querformat auf dem Handy überdeckt die Bedienleiste die Figur.
 - `blender/entwurf_testrender04.py` lief nur mit englischer Blender-Oberfläche: Blender übersetzt die Namen neuer Knoten („Hintergrund“ statt „Background“). Am 2026-12-15 behoben, das Skript sucht Knoten jetzt nach Typ. Für alle künftigen Blender-Skripte gilt: nie nach Knotennamen suchen.
 - `npm run check:i18n` meldet Fehlalarme, sobald in einer `.tsx`-Datei zwei Typangaben in spitzen Klammern ohne geschweifte Klammer dazwischen stehen (zum Beispiel zwei `signal<…>(…)` hintereinander) oder ein Pfeil direkt vor JSX steht (`=> render(<App />`). Im Durchstich umgangen (`src/spike/state.ts`). Die Textsuche sollte vor M2.1 einem echten Parser weichen.
@@ -80,6 +79,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Rückmeldung** · Philipp ist mit dem Ausdrucks-Baukasten sehr zufrieden; Schlaf-Symbol bleibt Bläschen; Leitlinie: jetzt nichts verbauen, Details später · offen: nächster Baustein von M0.6, Ergebnis der unabhängigen Prüfung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 erledigt** · Philipp: `CLAUDE.md` darf angepasst werden (WebGL 2, `public/figuren/`, Ebenen-Packer, `src/spike/`), die iPhone-Prüfung wird nach M2.12 verschoben · offen: M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Ausdrucks-Baukasten** · Werkbank erweitert: Mund als gezeichnete Kurve (sieben Formen, fließend, mit Zunge), vier Augenzustände und fünf Effekt-Bilder neu aus Blender, sechs Effekte als zeitgesteuerte Teilchen, elf Stimmungen als Kombinationen, Würfeln, drei Beispiel-Charaktere mit eigenem Tempo, eigener Wabbeligkeit, eigenen Einfällen und eigener Reaktion auf Antippen; Bildfolge entfernt; 71 Tests; in Chromium und WebKit geprüft · offen: Philipps Urteil, unabhängige Prüfung, danach Hintergründe und UI
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafikweg entschieden** · Philipp hat den Durchstich auf MacBook Pro und S23 Ultra angesehen: Ebenen laufen flüssig und gefallen, die Bildfolge ruckelt. Entschieden: Ebenen im Browser verformt, gezeichneter Mund, Ausdrucks-Baukasten, Charakter im Verhalten. Roadmap (M2.3, Phase 3) und Konzept angepasst · offen: iPhone-Test, `CLAUDE.md`; weiter mit M0.6
