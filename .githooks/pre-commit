@@ -1,0 +1,3 @@
+#!/bin/sh
+# Doku-Wächter: Code-Änderungen brauchen ein aktualisiertes docs/stand.md (siehe CLAUDE.md).
+exec node tools/doc-guard.ts --staged

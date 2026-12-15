@@ -5,17 +5,18 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **Zuletzt erledigt:** M0.4 – live unter https://mochipo.tavra.de (Vercel, Node 26.x), Bot- und KI-Sperre aktiv
+- **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter) und lokaler Git-Hook; davor M0.4: live unter https://mochipo.tavra.de
 - **Code:** Grundgerüst. App-Shell mit dunklem Rahmen und heller Szene im Format 9:16, i18n-System in `src/i18n/` (19 Tests). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
-- **Befehle:** `npm run dev` · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format`
+- **Befehle:** `npm run dev` · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · `npm run hooks:install` (einmal pro Klon)
 - **Arbeitsort:** Philipps Klon unter `~/Projekte/mochipo` (CachyOS). Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
 - **Grafik:** Look festgelegt (Testrender 04, Bilder in `docs/bilder/`). `blender/entwurf_testrender04.py` baut den Look reproduzierbar nach (in Blender 5.3.1 geprüft) – Ausgangspunkt für M3.1
 
 ## Nächste Schritte
 
-1. M0.5 CI und Doku-Wächter
-2. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
+1. Philipp: `git push`, erster Lauf der GitHub Action wird geprüft; einmalig `npm run hooks:install` im eigenen Klon
+2. M0.5 abschließen CI und Doku-Wächter
+3. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
 
 ## Offene Fragen an Philipp
 
@@ -37,6 +38,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.5** · Doku-Wächter (`tools/doc-guard.ts`, Regel mit 7 Tests), Git-Hook unter `.githooks/` (`npm run hooks:install`), GitHub Action `.github/workflows/check.yml` mit `actions/checkout@v7` und `actions/setup-node@v7` (Node aus `.nvmrc`); 26 Tests grün · offen: erster CI-Lauf auf GitHub
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.4 erledigt** · Live geprüft: HTTPS, Seite lädt, `X-Robots-Tag` auf `/` und `/robots.txt`, `robots.txt` sperrt alles, 404 für unbekannte Pfade; Firewall von Philipp gesetzt; `curl` bekommt 429 (Challenge) · offen: M0.5
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.4 begonnen** · `robots.txt`, `X-Robots-Tag` in `vercel.json`, `engines.node` auf `26.x` (Vercel-Vorgabe); Vercel-Projekt `mochipo` angelegt und mit GitHub verbunden, Domain `mochipo.tavra.de` verifiziert, Vorschauen geschützt · offen: Firewall (Philipp, Dashboard), erstes Deployment und Live-Prüfung
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.3 erledigt** · i18n-System mit Typprüfung von Schlüsseln und Parametern, Mehrzahl, `fmt`, Sprach-Signal; `check:i18n` in `npm run check`; App nutzt `t()` für Titel und Szenen-Label; 19 Tests grün, Build grün · offen: Push durch Philipp, dann M0.4

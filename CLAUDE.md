@@ -25,7 +25,7 @@ Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt n
 
 ### Beim Start
 
-1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein.
+1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein. In einem frischen Klon einmalig `npm install` und `npm run hooks:install` (aktiviert den Doku-Wächter vor jedem Commit).
 2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md` und `docs/entscheidungen.md`.
 3. Arbeite an der nächsten offenen Aufgabe in der Reihenfolge von `docs/roadmap.md`. Strikte Reihenfolge: Nichts beginnen, solange eine Aufgabe oder ein Prüfpunkt davor nicht erledigt ist. Prüfpunkte nimmt nur Philipp ab.
 4. Setze ihren Status in `docs/roadmap.md` auf `in Arbeit · <Werkzeug> · <Datum>`.
@@ -58,7 +58,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 - **Alle Balancing-Zahlen** stehen zentral in `src/core/balance.ts`, nirgends sonst.
 - **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `docs/i18n.md`.
 - **Nur für Menschen:** `robots.txt` sperrt alles, Header `X-Robots-Tag: noindex, nofollow`, KI-Bots in der Vercel-Firewall blockiert, kein Tracking, keine Analyse, keine Ressourcen von fremden Servern (auch keine Webfonts).
-- Vor jedem Commit: `npm run check` (Typprüfung, Biome, Tests) muss grün sein.
+- Vor jedem Commit: `npm run check` (Typprüfung, Biome, i18n, Tests) muss grün sein. Der Doku-Wächter (`tools/doc-guard.ts`) lässt Commits mit Änderungen in `src/`, `blender/` oder `tools/` nur zu, wenn `docs/stand.md` mitgeändert ist – lokal per Git-Hook, auf GitHub in der CI.
 
 ## Commits
 

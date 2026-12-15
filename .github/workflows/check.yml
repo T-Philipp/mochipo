@@ -1,0 +1,32 @@
+name: Prüfung
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typen, Biome, i18n, Tests
+        run: npm run check
+
+      - name: Doku-Wächter
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node tools/doc-guard.ts --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            node tools/doc-guard.ts --range "${{ github.event.before }}..${{ github.sha }}"
+          fi
