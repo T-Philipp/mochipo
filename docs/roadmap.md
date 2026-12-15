@@ -1,0 +1,391 @@
+# Roadmap Mochipo Version 1
+
+Fünf Phasen, jede endet mit einem Prüfpunkt, den Philipp abnimmt. Der Spielkern kommt vor der Grafik: Erst wenn ein ganzes Leben im Zeitraffer stimmt, lohnt sich die Arbeit an über hundert Animationen. Feste Termine gibt es bewusst nicht.
+
+Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließen kann. Phase 3 (Grafik) hängt nur an Phase 0 und kann parallel zu Phase 1 und 2 laufen.
+
+## Status-Regeln
+
+- Status-Werte: `offen` · `in Arbeit · <Wer> · <Datum>` · `blockiert: <Grund>` · `erledigt · <Datum>`
+- Eine Aufgabe startet erst, wenn alle Aufgaben unter „Abhängig von“ erledigt sind.
+- Vor Arbeitsbeginn Status auf `in Arbeit` setzen, committen, pushen (siehe `AGENTS.md`).
+- Akzeptanzkriterien als `- [x]` abhaken. Erst wenn alle abgehakt sind, ist die Aufgabe `erledigt`.
+- Neue Aufgaben werden mit der nächsten freien Nummer in der passenden Phase ergänzt – nie umnummerieren.
+
+## Übersicht
+
+| ID | Aufgabe | Abhängig von | Status |
+| --- | --- | --- | --- |
+| M0.1 | Repository und Agent-Dokumente | – | in Arbeit · Claude Chat · 2026-12-15 |
+| M0.2 | Projekt-Grundgerüst | M0.1 | offen |
+| M0.3 | i18n-Grundlage | M0.2 | offen |
+| M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
+| M0.5 | CI und Doku-Wächter | M0.2 | offen |
+| M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
+| M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
+| **P0** | **Prüfpunkt: Formen und offene Punkte abgenommen** | M0.1–M0.7 | offen |
+| M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
+| M1.2 | Deterministischer Zufall | M1.1 | offen |
+| M1.3 | Minutentakt | M1.2 | offen |
+| M1.4 | Aktionen einspielen | M1.3 | offen |
+| M1.5 | Pflegefehler | M1.4 | offen |
+| M1.6 | Krankheit, kritisch, Tod | M1.5 | offen |
+| M1.7 | Quengeln und Erziehung | M1.4 | offen |
+| M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | offen |
+| M1.9 | simulate() mit Snapshots | M1.6, M1.8 | offen |
+| M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
+| M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
+| M1.12 | Debug-Ansicht mit Zeitraffer | M1.9 | offen |
+| **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.12 | offen |
+| M2.1 | App-Shell und Screen-Navigation | P1 | offen |
+| M2.2 | Speicher-Adapter | P1 | offen |
+| M2.3 | Szene und Sprite-Player mit Platzhaltern | M2.1 | offen |
+| M2.4 | Aktionsleiste | M2.2, M2.3 | offen |
+| M2.5 | Status-Screen | M2.4 | offen |
+| M2.6 | Minispiel | M2.4 | offen |
+| M2.7 | Lebenszyklus-Screens | M2.4 | offen |
+| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
+| M2.9 | PWA: offline und installierbar | M2.1 | offen |
+| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
+| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10 | offen |
+| M2.12 | Produktiv-Deploy | M2.11, M0.4 | offen |
+| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** | M2.1–M2.12 | offen |
+| M3.1 | Grundfigur als Skript | P0 | offen |
+| M3.2 | Rig für Körper, Augen, Mund | M3.1 | offen |
+| M3.3 | Formen-Generator | M3.2, M0.6 | offen |
+| M3.4 | Animationen | M3.2 | offen |
+| M3.5 | Headless-Rendering | M3.3, M3.4 | offen |
+| M3.6 | Sprite-Packer | M3.5, M2.3 | offen |
+| M3.7 | Hintergründe und Requisiten | M3.1 | offen |
+| M3.8 | Einbau und Performance | M3.6, M3.7, M2.12 | offen |
+| **P3** | **Prüfpunkt: alle Sprites im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.8 | offen |
+| M4.1 | Geräusche | P3 | offen |
+| M4.2 | Balancing aus der Testwoche | P2 | offen |
+| M4.3 | Galerie „Bisherige Gefährten“ final | P3 | offen |
+| M4.4 | Barrierearmut | P3 | offen |
+| M4.5 | Abschlusstest | M4.1–M4.4 | offen |
+| M4.6 | Release Version 1.0 | M4.5 | offen |
+
+---
+
+## Phase 0 · Vorbereitung
+
+### M0.1 Repository und Agent-Dokumente
+
+Repository `T-Philipp/mochipo` (privat) mit `AGENTS.md`, `CLAUDE.md`, `README.md` und `docs/` anlegen. Damit hat jeder Agent auf jedem Gerät nach `git pull` den vollen Kontext.
+
+- [x] `AGENTS.md` mit Pflichtablauf, Konventionen, Commit-Regeln
+- [x] `CLAUDE.md` importiert `AGENTS.md`
+- [x] `docs/konzept.md`, `docs/roadmap.md`, `docs/entscheidungen.md`, `docs/stand.md`, `docs/i18n.md`
+- [ ] Repository auf GitHub angelegt, erster Commit als `Philipp <philipp@tavra.de>` gepusht
+
+### M0.2 Projekt-Grundgerüst
+
+Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`) und Preact auf Node 26. Ordnerstruktur laut `AGENTS.md`. Linter und Formatter einrichten (Vorschlag: Biome – vor Einbau kurz bei Philipp bestätigen). Vitest und Playwright installieren.
+
+- [ ] `npm run dev` startet eine leere Seite mit dunklem Rahmen rgb(18,18,18)
+- [ ] `npm run check` führt Typprüfung, Linter und Tests aus und ist grün
+- [ ] `npm run build` erzeugt einen statischen Build in `dist/`
+- [ ] `engines.node` in `package.json` auf `>=26`, `.nvmrc` mit `26`
+- [ ] Alle Abhängigkeiten in der neuesten Version
+- [ ] Ordner `src/core`, `src/i18n`, `src/store`, `src/scene`, `src/ui`, `blender`, `tools` angelegt (mit kurzer README je Ordner)
+
+### M0.3 i18n-Grundlage
+
+Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
+
+- [ ] `src/i18n/de.ts` als Referenz-Wörterbuch, typisiert
+- [ ] `t(key, params?)` mit Typprüfung der Schlüssel und Parameter
+- [ ] Mehrzahl über `Intl.PluralRules`, Zahlen und Daten über `Intl.NumberFormat` und `Intl.DateTimeFormat`
+- [ ] Sprache aus `navigator.languages`, Rückfall `de`
+- [ ] Prüfskript `npm run check:i18n`: findet Texte direkt in JSX und fehlende Schlüssel in anderen Sprachen; Teil von `npm run check`
+- [ ] Unit-Tests für `t()`, Platzhalter und Mehrzahl
+
+### M0.4 Vercel, Domain, Bot-Sperre
+
+- [ ] Vercel-Projekt `mochipo`, verbunden mit dem GitHub-Repository
+- [ ] Domain `mochipo.tavra.de` (CNAME bei INWX) mit HTTPS
+- [ ] `public/robots.txt` mit `Disallow: /` für alle
+- [ ] Header `X-Robots-Tag: noindex, nofollow` für alle Pfade (in `vercel.json`)
+- [ ] KI-Bots und Crawler in der Vercel-Firewall blockiert
+- [ ] Vorschau-Deployments geschützt (Vercel Authentication)
+
+### M0.5 CI und Doku-Wächter
+
+Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal welcher Agent arbeitet.
+
+- [ ] GitHub Action: `npm run check` bei jedem Push und Pull Request
+- [ ] Doku-Wächter (Skript `tools/doc-guard.ts`): Wenn ein Commit-Bereich Dateien unter `src/`, `blender/` oder `tools/` ändert, aber `docs/stand.md` nicht, schlägt die Prüfung fehl
+- [ ] Optionaler lokaler Git-Hook (`npm run hooks:install`), der dieselbe Prüfung vor dem Commit macht
+
+### M0.6 Design-Runde 3: die 14 Formen
+
+Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
+
+- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil, Schlafzeiten
+- [ ] Mindestens ein Testrender je Form aus Blender
+- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Geheimform besonders
+- [ ] Von Philipp abgenommen
+
+### M0.7 Offene Konzeptpunkte entscheiden
+
+Philipp entscheidet, der Agent bereitet Optionen vor. Ergebnisse in `docs/entscheidungen.md`.
+
+- [ ] Minispiel (Vorschlag: „Wohin hüpft Mochipo?“)
+- [ ] Sprite-Aufbau: jede Kombination fertig rendern oder Augen getrennt rendern und im Browser überlagern
+- [ ] Herkunft der Geräusche: selbst erzeugt oder freie Sounds (CC0)
+- [x] Gnadenfrist bis zum Tod: 30 Stunden bestätigt (2026-12-15)
+
+---
+
+## Phase 1 · Spielkern
+
+Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hier noch nicht.
+
+### M1.1 Typen und Balancing-Konfiguration
+
+- [ ] Typen `Pet`, `CareAction`, `PetState`, `Stage`, `Health`, `FormId`, `Companion` laut Konzept
+- [ ] `balance.ts` mit allen Zahlen aus dem Konzept (Abbauraten, Schwellen, Dauern, Wahrscheinlichkeiten)
+- [ ] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade)
+
+### M1.2 Deterministischer Zufall
+
+- [ ] Zählerbasierter Zufall `rand(seed, minute, channel) → [0,1)`, z. B. über einen schnellen Hash
+- [ ] Getrennte Kanäle je Ereignisart (Krankheit, Quengeln, …), damit neue Ereignisarten alte Würfe nicht verschieben
+- [ ] Tests: gleiche Eingabe gibt gleiche Ausgabe; Verteilung grob gleichmäßig
+
+### M1.3 Minutentakt
+
+- [ ] `tick(state, minute, pet) → state` für genau eine Minute
+- [ ] Abbau von Sattheit und Laune nach Stufe; im Schlaf 20 %
+- [ ] Häufchen nach Mahlzeiten mit Verzögerung
+- [ ] Schlafen und Aufwachen nach den Schlafzeiten der aktuellen Form
+- [ ] Tests für jede Regel
+
+### M1.4 Aktionen einspielen
+
+- [ ] `applyAction(state, action, pet) → state | Ablehnung`
+- [ ] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht nur bei Schlaf sinnvoll, Streicheln-Bonus höchstens einmal pro Stunde
+- [ ] Gewicht und Zuwendung werden mitgeführt
+- [ ] Tests für jede Aktion
+
+### M1.5 Pflegefehler
+
+- [ ] Sattheit oder Laune 3 Stunden auf 0 → Fehler, jeder weitere 3-Stunden-Block erneut
+- [ ] Häufchen 4 Stunden liegen → Fehler
+- [ ] Licht nach Schlafbeginn 1 Stunde an → Fehler
+- [ ] Zähler pro Stufe und gesamt
+- [ ] Tests
+
+### M1.6 Krankheit, kritisch, Tod
+
+- [ ] Auslöser würfeln über den Krankheitskanal
+- [ ] 12 Stunden krank → kritisch; 12 Stunden Sattheit 0 → kritisch
+- [ ] 18 Stunden kritisch → Tod mit Ursache
+- [ ] Natürliches Lebensende als Senior
+- [ ] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „Wochenende ohne Pflege nicht“
+
+### M1.7 Quengeln und Erziehung
+
+- [ ] Grundloses Quengeln würfeln, nur im Wachzustand
+- [ ] Schimpfen während des Quengelns: +25 % Erziehung; sonst Schimpfen −10 %
+- [ ] Loben nach gutem Verhalten richtig, sonst wirkungslos (Regeln im Konzept festhalten, falls noch unklar)
+- [ ] Tests
+
+### M1.8 Entwicklungsbaum und Lebensdauer
+
+- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Baum in `forms.ts`
+- [ ] Geheimform: ganzes Leben ohne Pflegefehler und Erziehung 100 %
+- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage, danach Senior ca. 5 Tage
+- [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
+
+### M1.9 simulate() mit Snapshots
+
+- [ ] `simulate(pet, log, snapshot, now) → { state, snapshot, events }`
+- [ ] Nachholen ab Snapshot, Aktionen zeitlich korrekt eingemischt
+- [ ] Uhr zurückgestellt → kein Rückwärtsrechnen
+- [ ] Test: Ergebnis identisch, egal in wie vielen Teilschritten nachgeholt wird
+- [ ] Test: 8 Wochen am Stück nachholen bleibt schnell genug (Zielwert in `docs/stand.md` notieren)
+
+### M1.10 Ereignisse und Vorausschau
+
+- [ ] `simulate` liefert eine Ereignisliste (Häufchen, Hunger, krank, Stufenwechsel, …) für „Während du weg warst“
+- [ ] `predict(pet, log, snapshot, from, horizon)` liefert die nächsten Ereignisse ohne Aktionen (Grundlage für spätere Push-Nachrichten)
+- [ ] Tests
+
+### M1.11 Lebenslauf-Simulator für das Balancing
+
+- [ ] `tools/lifesim.ts`: spielt automatische Spielerprofile (fürsorglich, normal, nachlässig, Snack-Fan) über ein ganzes Leben
+- [ ] Ausgabe: Lebensdauer, erreichte Formen, Pflegefehler, Ursache des Todes, als Tabelle
+- [ ] Viele Startwerte pro Profil, Verteilung der Endformen
+- [ ] Ergebnis-Tabelle in `docs/balancing.md`
+
+### M1.12 Debug-Ansicht mit Zeitraffer
+
+- [ ] Einfache Textansicht aller Werte im Browser, Knöpfe für alle Aktionen
+- [ ] Zeitraffer-Schalter (×1, ×60, ×3600) nur im Entwicklermodus
+- [ ] Nicht im Produktiv-Build sichtbar
+
+### Prüfpunkt P1
+
+- [ ] Lebenslauf-Simulator: nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen
+- [ ] Jede der 14 Formen wird von mindestens einem Profil erreicht
+- [ ] Philipp hat ein Leben im Zeitraffer durchgespielt und abgenommen
+
+---
+
+## Phase 2 · Spielbar (mit Platzhaltergrafik)
+
+### M2.1 App-Shell und Screen-Navigation
+
+- [ ] Hochformat-Layout, auf dem Desktop mittig, dunkler Rahmen, helle Szene
+- [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen)
+- [ ] Systemschriften, keine fremden Server
+
+### M2.2 Speicher-Adapter
+
+- [ ] IndexedDB über `idb`, Bereiche laut Konzept
+- [ ] `navigator.storage.persist()` beim ersten Start
+- [ ] Schema-Version mit Migrationsgerüst
+- [ ] Tests mit `fake-indexeddb`
+
+### M2.3 Szene und Sprite-Player mit Platzhaltern
+
+- [ ] Canvas-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo, Effekte
+- [ ] Sprite-Player liest Sprite-Sheet + JSON. **Hier wird das JSON-Format festgelegt** und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
+- [ ] Platzhalter: farbige Blobs je Form und Stimmung, aus Code erzeugt
+- [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten
+
+### M2.4 Aktionsleiste
+
+- [ ] Sieben Aktionen als große Symbole (mindestens 48 × 48 px), nicht mögliche ausgegraut
+- [ ] Antippen von Mochipo = Streicheln
+- [ ] Jede Aktion landet im Log und läuft durch `simulate`
+
+### M2.5 Status-Screen
+
+- [ ] Sattheit und Laune als Symbole, Alter, Gewicht, Erziehung, Stufe – ohne Lesen verständlich
+
+### M2.6 Minispiel
+
+- [ ] Nach Entscheidung aus M0.7, fünf Runden, Ergebnis als Aktion im Log
+
+### M2.7 Lebenszyklus-Screens
+
+- [ ] Schlüpfen mit Namensvergabe
+- [ ] Entwicklungsmoment mit Name der neuen Form
+- [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
+- [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette
+
+### M2.8 „Während du weg warst …“
+
+- [ ] Karte beim Öffnen nach längerer Pause, gebaut aus den Ereignissen von `simulate`
+- [ ] Texte über i18n mit Mehrzahl („einmal / zweimal / 3-mal“)
+
+### M2.9 PWA: offline und installierbar
+
+- [ ] Manifest, Icons (vorläufig aus Testrender 04), Service Worker
+- [ ] Startet offline nach dem ersten Besuch
+- [ ] Hinweis zur Installation, auf dem iPhone mit Anleitung „Zum Home-Bildschirm“
+
+### M2.10 Einstellungen und Töne (Platzhalter)
+
+- [ ] Ton an/aus, Info-Seite
+- [ ] Kurze Vibration bei Rufen auf Android
+
+### M2.11 End-to-End-Test im Zeitraffer
+
+- [ ] Playwright spielt ein Leben im Zeitraffer vom Ei bis zum Abschied
+- [ ] Läuft in CI
+
+### M2.12 Produktiv-Deploy
+
+- [ ] `mochipo.tavra.de` zeigt die spielbare Version
+- [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App
+
+### Prüfpunkt P2
+
+- [ ] Eine Woche Test in der Familie
+- [ ] Rückmeldungen gesammelt in `docs/feedback.md`
+
+---
+
+## Phase 3 · Grafik (Blender-Pipeline)
+
+Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`).
+
+### M3.1 Grundfigur als Skript
+
+- [ ] `blender/base.py` baut Körper, Augen, Bäckchen, Mund, Material, Licht, Kamera, Freestyle-Kontur
+- [ ] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82)
+
+### M3.2 Rig für Körper, Augen, Mund
+
+- [ ] Körper: Gitter (Lattice) und Shape Keys für Stauchen, Dehnen, Zerfließen, Aufplustern
+- [ ] Augen: Shape Keys für offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen; Blickrichtung, Blinzeln
+- [ ] Mund und Bäckchen: einfache Shape Keys
+
+### M3.3 Formen-Generator
+
+- [ ] `blender/forms.py` erzeugt alle 14 Formen aus `docs/formen.md` (Parameter als Daten)
+- [ ] Senior-Variante je Erwachsenenform
+
+### M3.4 Animationen
+
+- [ ] `blender/anims.py`: 9 Stimmungen, alle Aktions-Animationen, Lebenszyklus (siehe Konzept)
+- [ ] Gleiche Animation funktioniert für alle Formen
+
+### M3.5 Headless-Rendering
+
+- [ ] `blender -b -P blender/render.py -- --form X --anim Y` und Komplettlauf
+- [ ] 12 Bilder pro Sekunde, 512 × 512 px, transparent
+
+### M3.6 Sprite-Packer
+
+- [ ] `tools/pack.ts`: Einzelbilder → Sprite-Sheet (WebP) + JSON im Format aus M2.3
+- [ ] Ausgabe nach `public/sprites/`
+
+### M3.7 Hintergründe und Requisiten
+
+- [ ] Zimmer, Wiese, Nacht im selben Stil
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin, Zzz als eigene Sprites
+- [ ] Bodenschatten für Mochipo
+
+### M3.8 Einbau und Performance
+
+- [ ] Platzhalter ersetzt
+- [ ] Sprites je Form erst bei Bedarf laden
+- [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert
+
+---
+
+## Phase 4 · Feinschliff und Version 1
+
+### M4.1 Geräusche
+
+- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – Herkunft nach Entscheidung aus M0.7
+
+### M4.2 Balancing aus der Testwoche
+
+- [ ] Rückmeldungen aus `docs/feedback.md` ausgewertet, Werte in `balance.ts` angepasst
+- [ ] Lebenslauf-Simulator erneut laufen lassen, `docs/balancing.md` aktualisiert
+
+### M4.3 Galerie „Bisherige Gefährten“ final
+
+- [ ] Echte Sprites, Silhouetten für ungesehene Formen
+
+### M4.4 Barrierearmut
+
+- [ ] `prefers-reduced-motion`: weniger Hüpfen, keine Funken
+- [ ] Bedienelemente mit zugänglichen Namen (über i18n)
+- [ ] Ausreichende Kontraste im Rahmen
+
+### M4.5 Abschlusstest
+
+- [ ] Android und iPhone als installierte App, offline, ein vollständiges Leben im Zeitraffer
+- [ ] Ein echtes Leben läuft mindestens eine Woche ohne Fehler
+
+### M4.6 Release Version 1.0
+
+- [ ] Git-Tag `v1.0.0`, Abschnitt in `docs/stand.md`
+- [ ] Link an Familie und Freunde
