@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Philipps Urteil zur zweiten Form; danach Hintergründe, UI und UX
+1. M0.6: Klang-Skizze in der Werkbank (im Browser erzeugte Stimme); Philipps Urteil zur zweiten Form; danach Hintergründe, UI und UX
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)

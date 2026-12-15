@@ -146,6 +146,7 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 
 - [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15, von Philipp für gut befunden)
 - [x] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einem Blättchen als zusätzlicher Ebene), um das Format der Ebenen zu prüfen – beide laufen mit allen Stimmungen und Charakteren ohne Sonderfall im Code (2026-12-15; Philipps Urteil zum Aussehen steht aus)
+- [ ] Klang-Skizze in der Werkbank: im Browser erzeugte Stimme je Form und Charakter, einige Laute für Antippen, Hüpfen, Stimmungen und Schlaf, Mund bewegt sich zum Ton, Ton an und aus
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
 - [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
@@ -159,7 +160,7 @@ Philipp entscheidet, Claude bereitet Optionen vor. Ergebnisse in `docs/entscheid
 - [ ] Minispiel (noch nicht besprochen; der frühere Vorschlag „Wohin hüpft Mochipo?“ ist nicht gesetzt)
 - [ ] Stil-Baum als Daten: Formenliste mit IDs, Charakterzügen, Schwellen und Schlafzeiten; Bedingungen für Reifeform und Geheimformen
 - [ ] Urlaubs-Modus: Dauer und Grenzen
-- [ ] Herkunft der Geräusche: selbst erzeugt oder freie Sounds (CC0)
+- [ ] Herkunft der Geräusche: Richtung ist „im Browser erzeugt“ (siehe Entscheidungslog); endgültig nach dem Anhören der Klang-Skizze aus M0.6
 - [x] Gnadenfrist bis zum Tod: 30 wache Stunden bestätigt (2026-12-15), die Fristen ruhen im Schlaf
 - [x] Licht-Regel, Abwesenheit, Loben, Heilen, Zuwendungs-Bonus, Startwerte für Krankheit und Gewicht (2026-12-15, siehe `docs/entscheidungen.md`)
 - [x] Zeitzone über das Log, Snapshot als Wahrheit mit Regelversion (2026-12-15)
