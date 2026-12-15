@@ -21,9 +21,10 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
-| M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
+| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 |
+| M0.6 | Grunddesign als Entwurf | M0.8 | offen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
-| **P0** | **Prüfpunkt: Formen und offene Punkte abgenommen** | M0.1–M0.7 | offen |
+| **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
 | M1.2 | Deterministischer Zufall | M1.1 | offen |
 | M1.3 | Minutentakt | M1.2 | offen |
@@ -32,11 +33,12 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | offen |
 | M1.7 | Quengeln und Erziehung | M1.4 | offen |
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | offen |
-| M1.9 | simulate() mit Snapshots | M1.6, M1.8 | offen |
+| M1.13 | Urlaubs-Modus im Kern | M1.4 | offen |
+| M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | offen |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
 | M1.12 | Debug-Ansicht mit Zeitraffer | M1.9 | offen |
-| **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.12 | offen |
+| **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
 | M2.3 | Szene und Sprite-Player mit Platzhaltern | M2.1 | offen |
@@ -47,23 +49,27 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
-| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10 | offen |
-| M2.12 | Produktiv-Deploy | M2.11, M0.4 | offen |
-| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** | M2.1–M2.12 | offen |
+| M2.13 | Export und Import | M2.2, M2.10 | offen |
+| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
+| M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
+| M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
+| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** | M2.1–M2.14 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Rig für Körper, Augen, Mund | M3.1 | offen |
-| M3.3 | Formen-Generator | M3.2, M0.6 | offen |
+| M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
+| M3.3 | Formen-Generator | M3.2, M3.9 | offen |
 | M3.4 | Animationen | M3.2 | offen |
 | M3.5 | Headless-Rendering | M3.3, M3.4 | offen |
 | M3.6 | Sprite-Packer | M3.5, M2.3 | offen |
 | M3.7 | Hintergründe und Requisiten | M3.1 | offen |
 | M3.8 | Einbau und Performance | M3.6, M3.7, M2.12 | offen |
-| **P3** | **Prüfpunkt: alle Sprites im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.8 | offen |
+| **P3** | **Prüfpunkt: alle Sprites im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.9 | offen |
 | M4.1 | Geräusche | P3 | offen |
 | M4.2 | Balancing aus der Testwoche | P2 | offen |
+| M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
 | M4.3 | Galerie „Bisherige Gefährten“ final | P3 | offen |
 | M4.4 | Barrierearmut | P3 | offen |
-| M4.5 | Abschlusstest | M4.1–M4.4 | offen |
+| M4.5 | Abschlusstest | M4.1–M4.4, M4.7 | offen |
 | M4.6 | Release Version 1.0 | M4.5 | offen |
 
 ---
@@ -118,23 +124,40 @@ Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welch
 - [x] Lokaler Git-Hook, der dieselbe Prüfung vor dem Commit macht (in einer Testkopie geprüft: blockiert, bis `docs/stand.md` mit drin ist)
 - [x] Automatische Einrichtung: `npm install` aktiviert den Git-Hook und lädt Playwright-Chromium (`tools/setup.ts` als `prepare`), übersprungen in CI und auf Vercel, Fehler brechen die Installation nicht ab; `.npmrc` mit `engine-strict` stoppt bei falscher Node-Version
 
-### M0.6 Design-Runde 3: die 14 Formen
+### M0.8 Grafik-Durchstich: Ebenen im Browser verformen
 
-Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
+Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-15). Blender liefert die Figur aus Testrender 04 als Standbild-Ebenen, der Browser verformt sie. Zum Vergleich läuft dieselbe Figur als vorgerenderte Bildfolge nach bisherigem Plan. Steht in der Übersicht vor M0.6.
 
-- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil, Schlafzeiten
-- [ ] Mindestens ein Testrender je Form aus Blender
-- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Geheimform besonders
+- [ ] Ebenen aus Blender per Skript (Körper, Gesicht, Augen) samt Ankerpunkten
+- [ ] Prototyp im Browser: mehrere Stimmungen und Aktionen als Animationsdaten, Reaktion auf Antippen und Ziehen
+- [ ] Vergleich mit einer vorgerenderten Bildfolge derselben Figur
+- [ ] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit
+- [ ] Von Philipp auf iPhone und Android angesehen
+- [ ] Grafikweg von Philipp entschieden, Eintrag in `docs/entscheidungen.md`; Folgen für Phase 3 und M2.3 in dieser Roadmap nachgezogen
+
+### M0.6 Grunddesign als Entwurf
+
+Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht ausgearbeitet (Entscheidung vom 2026-12-15). Ergebnis in `docs/design.md` und Bildern in `docs/bilder/`. Das Aussehen aller Formen folgt erst in M3.9.
+
+- [ ] Mochipo in ein bis zwei Formen
+- [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
+- [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
+- [ ] Animationen: Liste und erster Entwurf der wichtigsten Stimmungen und Aktionen
 - [ ] Von Philipp abgenommen
 
 ### M0.7 Offene Konzeptpunkte entscheiden
 
 Philipp entscheidet, Claude bereitet Optionen vor. Ergebnisse in `docs/entscheidungen.md`.
 
-- [ ] Minispiel (Vorschlag: „Wohin hüpft Mochipo?“)
-- [ ] Sprite-Aufbau: jede Kombination fertig rendern oder Augen getrennt rendern und im Browser überlagern
+- [ ] Minispiel (noch nicht besprochen; der frühere Vorschlag „Wohin hüpft Mochipo?“ ist nicht gesetzt)
+- [ ] Stil-Baum als Daten: Formenliste mit IDs, Charakterzügen, Schwellen und Schlafzeiten; Bedingungen für Reifeform und Geheimformen
+- [ ] Urlaubs-Modus: Dauer und Grenzen
 - [ ] Herkunft der Geräusche: selbst erzeugt oder freie Sounds (CC0)
-- [x] Gnadenfrist bis zum Tod: 30 Stunden bestätigt (2026-12-15)
+- [x] Gnadenfrist bis zum Tod: 30 wache Stunden bestätigt (2026-12-15), die Fristen ruhen im Schlaf
+- [x] Licht-Regel, Abwesenheit, Loben, Heilen, Zuwendungs-Bonus, Startwerte für Krankheit und Gewicht (2026-12-15, siehe `docs/entscheidungen.md`)
+- [x] Zeitzone über das Log, Snapshot als Wahrheit mit Regelversion (2026-12-15)
+
+Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden.
 
 ---
 
@@ -145,6 +168,8 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 ### M1.1 Typen und Balancing-Konfiguration
 
 - [ ] Typen `Pet`, `CareAction`, `PetState`, `Stage`, `Health`, `FormId`, `Companion` laut Konzept
+- [ ] `PetState` vollständig: alle Timer, Pflegefehler je Stufe und gesamt, Charakterzüge, gelebte Minuten getrennt von der Uhrzeit
+- [ ] Snapshot mit Regelversion; Log-Einträge für UTC-Versatz und Urlaubs-Modus
 - [ ] `balance.ts` mit allen Zahlen aus dem Konzept (Abbauraten, Schwellen, Dauern, Wahrscheinlichkeiten)
 - [ ] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade)
 
@@ -159,13 +184,13 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 - [ ] `tick(state, minute, pet) → state` für genau eine Minute
 - [ ] Abbau von Sattheit und Laune nach Stufe; im Schlaf 20 %
 - [ ] Häufchen nach Mahlzeiten mit Verzögerung
-- [ ] Schlafen und Aufwachen nach den Schlafzeiten der aktuellen Form
+- [ ] Schlafen und Aufwachen nach den Schlafzeiten der aktuellen Form, in Ortszeit über den UTC-Versatz aus dem Log
 - [ ] Tests für jede Regel
 
 ### M1.4 Aktionen einspielen
 
 - [ ] `applyAction(state, action, pet) → state | Ablehnung`
-- [ ] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht nur bei Schlaf sinnvoll, Streicheln-Bonus höchstens einmal pro Stunde
+- [ ] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht aus ab „müde“ (morgens von selbst an), Streicheln-Bonus höchstens einmal pro Stunde
 - [ ] Gewicht und Zuwendung werden mitgeführt
 - [ ] Tests für jede Aktion
 
@@ -173,35 +198,46 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 - [ ] Sattheit oder Laune 3 Stunden auf 0 → Fehler, jeder weitere 3-Stunden-Block erneut
 - [ ] Häufchen 4 Stunden liegen → Fehler
-- [ ] Licht nach Schlafbeginn 1 Stunde an → Fehler
+- [ ] Licht nach Beginn des Nachtschlafs 1 Stunde an → Fehler (Nickerchen zählen nicht)
+- [ ] Deckel je Abwesenheit: höchstens ein Fehler je Art und Tag (Startwert)
 - [ ] Zähler pro Stufe und gesamt
 - [ ] Tests
 
 ### M1.6 Krankheit, kritisch, Tod
 
 - [ ] Auslöser würfeln über den Krankheitskanal
-- [ ] 12 Stunden krank → kritisch; 12 Stunden Sattheit 0 → kritisch
-- [ ] 18 Stunden kritisch → Tod mit Ursache
+- [ ] 12 wache Stunden krank → kritisch; 12 wache Stunden Sattheit 0 → kritisch; die Fristen ruhen im Schlaf
+- [ ] Heilen nach Ursache: Mahlzeit bei Hunger, Medizin bei Krankheit
+- [ ] 18 wache Stunden kritisch → Tod mit Ursache
 - [ ] Natürliches Lebensende als Senior
-- [ ] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „Wochenende ohne Pflege nicht“
+- [ ] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „vom ersten Problem bis zum Tod gut zwei Tage“
 
 ### M1.7 Quengeln und Erziehung
 
-- [ ] Grundloses Quengeln würfeln, nur im Wachzustand
+- [ ] Grundloses Quengeln würfeln, nur im Wachzustand; es wartet bis zum nächsten Besuch
 - [ ] Schimpfen während des Quengelns: +25 % Erziehung; sonst Schimpfen −10 %
-- [ ] Loben nach gutem Verhalten richtig, sonst wirkungslos (Regeln im Konzept festhalten, falls noch unklar)
+- [ ] Loben im „stolzen Moment“ (nach gewonnenem Spiel, nach Medizin): +25 %; sonst wirkungslos ohne Abzug
 - [ ] Tests
 
 ### M1.8 Entwicklungsbaum und Lebensdauer
 
-- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Baum in `forms.ts`
-- [ ] Geheimform: ganzes Leben ohne Pflegefehler und Erziehung 100 %
-- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage, danach Senior ca. 5 Tage
+- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge, Daten aus M0.7)
+- [ ] Reifeform im Erwachsenenalter und Geheimformen nach ihren Bedingungen
+- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
 - [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
+
+### M1.13 Urlaubs-Modus im Kern
+
+Steht in der Übersicht vor M1.9.
+
+- [ ] Aktionen für Pause an und aus im Log; in der Pause stehen gelebte Minuten und alle Werte
+- [ ] Grenzen laut Entscheidung aus M0.7
+- [ ] Tests
 
 ### M1.9 simulate() mit Snapshots
 
 - [ ] `simulate(pet, log, snapshot, now) → { state, snapshot, events }`
+- [ ] Der Snapshot ist die Wahrheit: nie über ihn hinaus neu durchrechnen; Regelversion wird mitgeführt
 - [ ] Nachholen ab Snapshot, Aktionen zeitlich korrekt eingemischt
 - [ ] Uhr zurückgestellt → kein Rückwärtsrechnen
 - [ ] Test: Ergebnis identisch, egal in wie vielen Teilschritten nachgeholt wird
@@ -215,7 +251,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.11 Lebenslauf-Simulator für das Balancing
 
-- [ ] `tools/lifesim.ts`: spielt automatische Spielerprofile (fürsorglich, normal, nachlässig, Snack-Fan) über ein ganzes Leben
+- [ ] `tools/lifesim.ts`: spielt Test-Bots mit festen Besuchszeiten (zum Beispiel Schulkind, berufstätig, dreimal am Tag, Snack-Fan) über ein ganzes Leben. Die Bots gibt es nur im Werkzeug, nicht im Spiel
 - [ ] Ausgabe: Lebensdauer, erreichte Formen, Pflegefehler, Ursache des Todes, als Tabelle
 - [ ] Viele Startwerte pro Profil, Verteilung der Endformen
 - [ ] Ergebnis-Tabelle in `docs/balancing.md`
@@ -228,8 +264,8 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### Prüfpunkt P1
 
-- [ ] Lebenslauf-Simulator: nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen
-- [ ] Jede der 14 Formen wird von mindestens einem Profil erreicht
+- [ ] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen
+- [ ] Jede Form wird von mindestens einem Test-Bot erreicht
 - [ ] Philipp hat ein Leben im Zeitraffer durchgespielt und abgenommen
 
 ---
@@ -244,7 +280,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M2.2 Speicher-Adapter
 
-- [ ] IndexedDB über `idb`, Bereiche laut Konzept
+- [ ] IndexedDB über `idb`, Bereiche laut Konzept; Snapshot mit Regelversion
 - [ ] `navigator.storage.persist()` beim ersten Start
 - [ ] Schema-Version mit Migrationsgerüst
 - [ ] Tests mit `fake-indexeddb`
@@ -272,10 +308,11 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M2.7 Lebenszyklus-Screens
 
+- [ ] Installationshinweis vor dem ersten Ei (iPhone: Safari und installierte App haben getrennte Speicher)
 - [ ] Schlüpfen mit Namensvergabe
 - [ ] Entwicklungsmoment mit Name der neuen Form
 - [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
-- [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette
+- [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis
 
 ### M2.8 „Während du weg warst …“
 
@@ -287,20 +324,38 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 - [ ] Manifest, Icons (vorläufig aus Testrender 04), Service Worker
 - [ ] Startet offline nach dem ersten Besuch
 - [ ] Hinweis zur Installation, auf dem iPhone mit Anleitung „Zum Home-Bildschirm“
+- [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten
 
 ### M2.10 Einstellungen und Töne (Platzhalter)
 
-- [ ] Ton an/aus, Info-Seite
+- [ ] Ton an/aus, Info-Seite, Urlaubs-Modus
 - [ ] Kurze Vibration bei Rufen auf Android
+
+### M2.13 Export und Import
+
+Steht in der Übersicht vor M2.11.
+
+- [ ] Eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen
+- [ ] Import prüft Schema- und Regelversion
+- [ ] Tests
 
 ### M2.11 End-to-End-Test im Zeitraffer
 
 - [ ] Playwright spielt ein Leben im Zeitraffer vom Ei bis zum Abschied
 - [ ] Läuft in CI
 
+### M2.14 Content-Security-Policy und Sicherheits-Header
+
+Steht in der Übersicht vor M2.12.
+
+- [ ] CSP in `vercel.json`: nur eigene Quellen, nichts von fremden Servern
+- [ ] `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`
+- [ ] Im Browser geprüft: keine CSP-Verstöße in App und Service Worker
+
 ### M2.12 Produktiv-Deploy
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
+- [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App
 
 ### Prüfpunkt P2
@@ -312,7 +367,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ## Phase 3 · Grafik (Blender-Pipeline)
 
-Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`).
+Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Die Aufgaben beschreiben den bisherigen Plan mit Vollbild-Sprites; nach der Entscheidung aus M0.8 werden sie angepasst.
 
 ### M3.1 Grundfigur als Skript
 
@@ -325,9 +380,18 @@ Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausga
 - [ ] Augen: Shape Keys für offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen; Blickrichtung, Blinzeln
 - [ ] Mund und Bäckchen: einfache Shape Keys
 
+### M3.9 Alle Formen ausgestalten
+
+Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
+
+- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
+- [ ] Mindestens ein Testrender je Form aus Blender
+- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
+- [ ] Von Philipp abgenommen
+
 ### M3.3 Formen-Generator
 
-- [ ] `blender/forms.py` erzeugt alle 14 Formen aus `docs/formen.md` (Parameter als Daten)
+- [ ] `blender/forms.py` erzeugt alle Formen aus `docs/formen.md` (Parameter als Daten)
 - [ ] Senior-Variante je Erwachsenenform
 
 ### M3.4 Animationen
@@ -369,6 +433,14 @@ Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausga
 
 - [ ] Rückmeldungen aus `docs/feedback.md` ausgewertet, Werte in `balance.ts` angepasst
 - [ ] Lebenslauf-Simulator erneut laufen lassen, `docs/balancing.md` aktualisiert
+
+### M4.7 Push-Nachrichten: Entscheidung nach der Testwoche
+
+Steht in der Übersicht nach M4.2.
+
+- [ ] Rückmeldungen aus der Testwoche zum Vergessen ausgewertet
+- [ ] Philipp entscheidet: Push vor oder nach Version 1.0
+- [ ] Falls davor: neue Aufgaben für den Fahrplan-Dienst (siehe `docs/konzept.md`, „Spätere Versionen“)
 
 ### M4.3 Galerie „Bisherige Gefährten“ final
 

@@ -12,13 +12,15 @@ Mochipo ist ein Tamagotchi-artiges Spiel als Web-App: Man zieht ein glibberiges 
 
 - ein Tier pro Gerät, vom Ei bis zum Tod, danach ein neues Ei
 - Pflege-Aktionen, Pflegefehler, Krankheit, Schlaf und Tod
-- Entwicklung über 6 Stufen mit insgesamt 14 Formen, je nach Pflege
+- Entwicklung über 6 Stufen, je nach Spielstil und Pflege (Zahl der Formen: siehe Lebenszyklus)
+- Urlaubs-Modus: Mochipo pausiert begrenzt
+- einfacher Export und Import der eigenen Daten
 - Ausdruck der Gefühle über Animationen (vorgerenderte Sprites aus Blender)
 - Galerie „Bisherige Gefährten“ mit freigeschalteten Formen
 - installierbar als PWA, offline-fähig
 - alle Texte übersetzbar angelegt (Version 1 nur Deutsch)
 
-**Nicht in Version 1:** Push-Nachrichten, Umzugs-Code oder Gerätewechsel, Besuche zwischen Tieren, Anmeldung oder Konten, Programmier-Features, Werbung, Tracking, SEO.
+**Nicht in Version 1:** Push-Nachrichten (Entscheidung nach der Testwoche, siehe „Spätere Versionen“), Umzugs-Code per QR, Besuche zwischen Tieren, Anmeldung oder Konten, Programmier-Features, Werbung, Tracking, SEO.
 
 ## Spielmechanik
 
@@ -32,19 +34,19 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 | Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Spielen +1, Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen, Saubermachen entfernt alle |
 | Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
-| Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, falsch −10 % |
+| Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
 | Gesundheit | gesund / krank / kritisch | ja, über Animation | siehe Krankheit |
 
-Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt) und **Zuwendung** (wie oft gespielt, gelobt und gestreichelt wurde).
+Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuwendung** (an wie vielen Tagen gespielt, gelobt oder gestreichelt wurde) und **Charakterzüge** (siehe Lebenszyklus).
 
 ### Aktionen
 
 1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer, das macht dick.
-2. **Spielen:** ein kurzes Minispiel (Vorschlag: In welche Richtung hüpft Mochipo? Drei von fünf richtig ergeben +1 Laune). Endgültig in M0.7.
+2. **Spielen:** ein kurzes Minispiel. Welches, ist offen und wird in M0.7 entschieden; der frühere Vorschlag „Wohin hüpft Mochipo?“ ist nicht gesetzt.
 3. **Saubermachen:** entfernt alle Häufchen.
-4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen.
-5. **Licht aus/an:** nur sinnvoll, wenn Mochipo schläft.
-6. **Schimpfen / Loben:** Antwort auf grundloses Quengeln (Schimpfen richtig) oder auf gutes Verhalten (Loben richtig).
+4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
+5. **Licht aus/an:** Licht aus ist erlaubt, sobald Mochipo müde ist (etwa zwei Stunden vor der Schlafzeit). Morgens geht das Licht von selbst an.
+6. **Schimpfen / Loben:** Schimpfen ist richtig bei grundlosem Quengeln. Loben ist richtig in einem „stolzen Moment“, den Mochipo sichtbar zeigt, etwa nach einem gewonnenen Spiel oder genommener Medizin. Loben außerhalb davon ist wirkungslos, aber ohne Abzug.
 7. **Streicheln:** Antippen von Mochipo. Es wabbelt und reagiert, zählt zur Zuwendung. Laune +1 höchstens einmal pro Stunde.
 
 ### Pflegefehler
@@ -53,28 +55,44 @@ Ein Pflegefehler entsteht, wenn …
 
 - Sattheit oder Laune länger als **3 Stunden** auf 0 stehen (jeder weitere 3-Stunden-Block zählt erneut),
 - Häufchen länger als **4 Stunden** liegen bleiben,
-- das Licht nach Schlafbeginn länger als **1 Stunde** an bleibt.
+- das Licht nach Beginn des Nachtschlafs länger als **1 Stunde** an bleibt (Nickerchen zählen nicht).
 
-Grundloses Quengeln, das nicht mit Schimpfen beantwortet wird, ist kein Pflegefehler, senkt aber die Erziehung.
+**Ohne Besuch passiert wenig.** Pflegefehler sind je Abwesenheit gedeckelt (Startwert: höchstens einer je Art und Tag). Grundloses Quengeln wartet bis zum nächsten Besuch und kostet in der Abwesenheit nichts. Wer es dann nicht mit Schimpfen beantwortet, verliert Erziehung; ein Pflegefehler ist das nicht.
+
+**Balancing-Ziel:** Wer dreimal am Tag schaut, pflegt gut. Vernachlässigung entsteht erst über Tage. Seltene Formen gibt es nur bei sehr guter Pflege.
 
 ### Schlaf
 
-Jede Form hat feste Schlafzeiten, wie im Original (Baby: mehrere Nickerchen am Tag; Erwachsene zum Beispiel 21–8 Uhr, eine Nachteulen-Form 1–10 Uhr). Keine Einstellung durch den Spieler. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Form hat feste Schlafzeiten, wie im Original (Baby: mehrere Nickerchen am Tag; Erwachsene zum Beispiel 21–8 Uhr, eine Nachteulen-Form 1–10 Uhr). Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+
+### Urlaubs-Modus
+
+Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und es passiert nichts. Dafür sind im Kern Lebenszeit und Uhrzeit getrennt: Alter und Stufen zählen gelebte Minuten, die Schlafzeiten hängen an der Uhr. Dauer und Grenzen werden in M0.7 festgelegt.
 
 ### Krankheit
 
-Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall). Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 Stunden** kritisch.
+Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall; Startwerte: 50 % bei liegen gelassenem Häufchen, 30 % je Snack über fünf, 25 % bei einem Pflegefehler bei Sattheit). Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 Stunden** kritisch.
 
 ### Tod
 
-- **Kritisch** wird Mochipo, wenn es seit 12 Stunden unbehandelt krank ist oder seit 12 Stunden Sattheit 0 hat.
-- **Stirbt**, wenn es danach weitere **18 Stunden** kritisch bleibt. Vom ersten Problem bis zum Tod vergehen mindestens 30 Stunden (bestätigt). Ein voller Arbeitstag gefährdet Mochipo nicht, ein vergessenes Wochenende schon.
+- **Kritisch** wird Mochipo, wenn es seit 12 wachen Stunden unbehandelt krank ist oder seit 12 wachen Stunden Sattheit 0 hat. Geheilt wird nach Ursache: eine Mahlzeit bei Hunger, Medizin bei Krankheit.
+- **Stirbt**, wenn es danach weitere **18 wache Stunden** kritisch bleibt. Die Fristen ruhen im Schlaf: Vom ersten Problem bis zum Tod vergehen 30 wache Stunden, das sind gut zwei Tage Uhrzeit. Ein voller Arbeitstag gefährdet Mochipo nicht. Für längere Abwesenheit gibt es den Urlaubs-Modus.
 - **Am Lebensende** stirbt es auch bei bester Pflege, als Senior und ganz friedlich.
 - **Darstellung:** Mochipo schläft ein und wird zu einem kleinen Licht, das nach oben schwebt. Kein Grab, nichts Gruseliges. Danach eine Erinnerungsseite (Name, Alter, Endform, Ursache in freundlichen Worten) und ein neues Ei.
 
 ## Lebenszyklus und Entwicklungsbaum
 
-Welche Form Mochipo als Nächstes annimmt, entscheidet sich am Ende jeder Stufe aus den Pflegefehlern dieser Stufe, ab der Jugend auch aus Erziehung und Gewicht. Die Schwellen sind Startwerte fürs Balancing.
+**Entschieden am 2026-12-15: Stil-Baum statt Fehlerleiter.**
+
+- Mochipo sammelt verdeckt **Charakterzüge** aus dem Spielstil: verspielt (viele Spiele), verfressen (Snacks), verschmust (Streicheln), brav oder frech (Erziehung), Frühaufsteher oder Nachteule (wann man vorbeischaut).
+- Der stärkste Zug bestimmt die **Erwachsenenform**. Die Pflegequalität bestimmt, wie gesund und alt Mochipo wird. Keine Form ist eine Strafe.
+- Im Erwachsenenalter gibt es eine **zweite Entwicklung** („Reifeform“), wenn eine Bedingung erfüllt ist.
+- Dazu kommen zwei bis drei **Geheimformen** mit versteckten Bedingungen (Ideen: sehr hohe Zuwendung über lange Zeit, Entwicklung in der Nacht oder in einer Jahreszeit, Siegesserie im Minispiel).
+- Der **Entwicklungsmoment** ist ein großes Ereignis: Leuchten, Silhouette, Enthüllung, Name der Form.
+- Die Galerie zeigt ungesehene Formen als Silhouette mit einem kleinen Hinweis.
+- Später: Erbe über Generationen (eine Form nur, wenn ein früherer Gefährte alt geworden ist).
+
+Formenliste, Charakterzüge und Bedingungen entstehen in M0.7 als Daten für den Kern. Bis dahin steht hier der **bisherige Entwurf (Fehlerleiter)**; er wird ersetzt:
 
 ```
 Ei (10 Min) → Baby (1 Tag)
@@ -97,7 +115,7 @@ Jede Erwachsenenform → Senior-Variante (ca. 5 Tage) → friedliches Lebensende
 - Pflegefehler werden pro Stufe gezählt und beim Stufenwechsel auf null gesetzt. Für die Lebensdauer zählt zusätzlich die Gesamtsumme.
 - Gewicht „hoch“ heißt: mehr als 30 % über dem Normalgewicht der Jugendform.
 - Die Geheimform ist die einzige Form, die man sich verdienen muss. Alle anderen sind gleichwertig, keine ist eine Strafe.
-- Jede Form hat eigene Farbe, Merkmale und Schlafzeiten. Details in `formen.md` (entsteht in M0.6).
+- Jede Form hat eigene Farbe, Merkmale und Schlafzeiten. Die Liste als Daten entsteht in M0.7, das Aussehen aller Formen in `formen.md` (M3.9).
 
 ## Zeit-Simulation und Balancing
 
@@ -106,7 +124,9 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 - **Takt:** Schritte von 1 Minute Spielzeit. Beim Öffnen werden alle Schritte seit dem letzten Stand nachgeholt (8 Wochen ≈ 80.000 Schritte).
 - **Zufall nach Minute, nicht nach Aufruf:** Jeder Wurf hängt nur von Startwert, Minutenindex und Kanal ab (zählerbasierter Zufall). Das Ergebnis ist unabhängig davon, wie oft die App geöffnet wurde.
 - **Aktionen** werden mit Zeitstempel ins Pflege-Log geschrieben und in den Takt eingespielt.
-- **Snapshots** speichern den zuletzt berechneten Zustand.
+- **Der Snapshot ist die Wahrheit.** Er speichert den zuletzt berechneten Zustand samt Regelversion. Das Log ist nur Tagebuch und wird nie über den Snapshot hinaus neu durchgerechnet. Ändern sich später Regeln oder Zahlen, gelten sie ab dem Snapshot – ein lebendes Tier verändert sich nicht rückwirkend.
+- **Ortszeit:** Der Kern kennt keine Uhr und keine Zeitzone. Die Oberfläche schreibt den UTC-Versatz beim Schlüpfen und bei jeder Änderung (Sommerzeit, Reise) als Eintrag ins Log.
+- **Lebenszeit und Uhrzeit sind getrennt:** Alter und Stufen zählen gelebte Minuten (im Urlaubs-Modus stehen sie), Schlafzeiten hängen an der Uhr.
 - **Uhr zurückgestellt:** kein Rückwärtsrechnen, die Simulation wartet. Vorstellen der Uhr wird nicht abgefangen.
 - **Vorausschau:** Die Simulation kann ohne Aktionen in die Zukunft rechnen – Grundlage für spätere Push-Nachrichten.
 - **Zeitraffer für Tests:** Entwickler-Schalter ×60 / ×3600.
@@ -140,7 +160,9 @@ Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler 
 D_erwachsen = 30 − min(1,5 · F, 14) + min(Z, 7)   [Tage]
 ```
 
-F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus in Tagen (aus Spielen, Loben, Streicheln, gedeckelt). Ergebnis: 16–37 Tage.
+F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fünf Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln), höchstens sieben. Ergebnis: 16–37 Tage. Weil Pflegefehler je Abwesenheit gedeckelt sind, muss der Simulator die Formel neu einstellen.
+
+Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen 30 g.
 
 ## Emotionen und Animationen
 
@@ -173,6 +195,8 @@ Mahlzeit (Happen wandert sichtbar durchs Gelee), Snack, Mahlzeit verweigern, Min
 
 ### Sprites
 
+> Offen: Der Grafik-Durchstich (M0.8) prüft, ob statt vorgerenderter Vollbild-Sprites Standbild-Ebenen aus Blender im Browser verformt werden. Der folgende Absatz beschreibt den bisherigen Plan.
+
 12 Bilder pro Sekunde, 8–24 Bilder pro Animation, 512 × 512 px, WebP mit Transparenz, je Form und Animation ein Sprite-Sheet plus JSON (Bildfolge, Ankerpunkte). Das genaue JSON-Format wird in M2.3 festgelegt und hier ergänzt.
 
 ## Look und Blender-Pipeline
@@ -197,7 +221,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 ## Architektur
 
-Statische Web-App ohne Backend. Vercel liefert nur Dateien aus.
+Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14).
 
 ```
 Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand──▶ Szene (Canvas)
@@ -221,7 +245,9 @@ Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 
 ## Datenmodell
 
-Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version.
+Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher; deshalb kommt der Installationshinweis vor dem ersten Ei. Export und Import sichern die eigenen Daten als Datei (M2.13).
+
+Die Typen unten sind der Stand der ersten Planung. M1.1 ergänzt, was die Entscheidungen vom 2026-12-15 verlangen: Regelversion im Snapshot, alle Timer und die Zähler je Stufe in `PetState`, Charakterzüge, gelebte Minuten getrennt von der Uhrzeit sowie Log-Einträge für UTC-Versatz und Urlaubs-Modus.
 
 | Bereich | Inhalt | Lebensdauer |
 | --- | --- | --- |
@@ -287,18 +313,19 @@ Hochformat fürs Handy, auf dem Desktop mittig. Rahmen dunkel (rgb(18,18,18)), S
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause.
 3. **Status:** Sattheit und Laune als Symbole, Alter, Gewicht, Erziehung, Stufe.
 4. **Minispiel:** Vollbild in der Wiesen-Umgebung, fünf Runden.
-5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben.
+5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben. Davor steht der Installationshinweis (wichtig auf dem iPhone).
 6. **Entwicklung:** Leuchten, neue Form, Name der Form.
 7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“.
-8. **Bisherige Gefährten:** Liste und Galerie, ungesehene Formen als Silhouette.
-9. **Einstellungen:** Ton, Infos, Installationshinweis.
+8. **Bisherige Gefährten:** Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis.
+9. **Einstellungen:** Ton, Infos, Installationshinweis, Urlaubs-Modus, Export und Import.
 
 Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne Lesen spielbar; Ton standardmäßig an mit Stummschalter; Vibration bei Rufen auf Android; Systemschriften; `prefers-reduced-motion` respektieren.
 
 ## Spätere Versionen
 
-- Push-Nachrichten über einen kleinen Server mit anonymem Fahrplan (Gerät schickt nur Zeitpunkte, Server sendet zur rechten Zeit)
-- Umzugs-Code per QR für Gerätewechsel und Backup
+- Push-Nachrichten: Entscheidung nach der Testwoche (M4.7). Ohne Server geht es nicht. Vorgesehen ist ein kleiner Dienst mit anonymem Fahrplan: Das Gerät schickt nur seine Push-Adresse und die Zeitpunkte aus `predict()`, der Dienst sendet zur rechten Zeit, der Text entsteht im Service Worker. Kein Sync, keine Konten, kein Spielstand auf dem Server
+- Umzugs-Code per QR für den Gerätewechsel
+- Erbe über Generationen als Bedingung für weitere Formen
 - Besuche: zwei Mochipos treffen sich per Link oder QR
 - weitere Minispiele, Jahreszeiten, Wetter, Tag-Nacht-Wechsel nach echter Uhrzeit
 - weitere Sprachen (Texte sind von Anfang an übersetzbar)
