@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, fingerprint } from "./character";
 import { CLIPS } from "./clips";
 import {
+	BASE_PITCH,
 	CLIP_CUES,
 	CUES,
 	type CueName,
@@ -21,9 +22,10 @@ describe("voiceFor", () => {
 	it("lässt kleine Figuren höher klingen", () => {
 		const adult = voiceFor(1, neutral, 1, 0.5);
 		const baby = voiceFor(0.62, neutral, 1, 0.5);
-		expect(adult.pitch).toBeCloseTo(540);
-		expect(baby.pitch / adult.pitch).toBeGreaterThan(1.3);
-		expect(baby.pitch / adult.pitch).toBeLessThan(1.6);
+		expect(adult.pitch).toBeCloseTo(BASE_PITCH);
+		// Deutlich höher, aber weniger als eine Quinte: sonst wird das Baby piepsig
+		expect(baby.pitch / adult.pitch).toBeGreaterThan(1.2);
+		expect(baby.pitch / adult.pitch).toBeLessThan(1.45);
 	});
 
 	it("gibt den Beispiel-Charakteren hörbar verschiedene Stimmen", () => {
@@ -70,8 +72,8 @@ describe("resolveCue", () => {
 	it("verschiebt den Beginn und staucht die Zeit mit dem Sprechtempo", () => {
 		const slow = resolveCue(CUES.giggle, voice, 2, middle);
 		const fast = resolveCue(CUES.giggle, { ...voice, tempo: 2 }, 2, middle);
-		expect(slow[1]?.start).toBeCloseTo(2.13);
-		expect(fast[1]?.start).toBeCloseTo(2.065);
+		expect(slow[1]?.start).toBeCloseTo(2.14);
+		expect(fast[1]?.start).toBeCloseTo(2.07);
 		expect(fast[1]?.length).toBeCloseTo((slow[1]?.length ?? 0) / 2);
 	});
 
@@ -90,8 +92,8 @@ describe("resolveCue", () => {
 					for (const event of resolveCue(cue, each, 0, () => 1)) {
 						for (const hertz of [event.fromHz, event.toHz]) {
 							expect(hertz, name).toBeGreaterThan(110);
-							// Über 2,4 kHz wird ein reiner Ton schnell schrill
-							expect(hertz, name).toBeLessThan(2400);
+							// Philipps Rückmeldung zur ersten Fassung: zu piepsig. Kein Grundton über 1,2 kHz
+							expect(hertz, name).toBeLessThan(1200);
 						}
 						expect(event.length, name).toBeGreaterThan(0.04);
 						expect(event.gain, name).toBeLessThanOrEqual(1);
@@ -112,7 +114,7 @@ describe("mouthLevel", () => {
 	});
 
 	it("schließt den Mund zwischen zwei Silben", () => {
-		expect(mouthLevel(events, 1.115)).toBe(0);
+		expect(mouthLevel(events, 1.125)).toBe(0);
 	});
 
 	it("bewegt den Mund nicht für Tropfen und Federn", () => {

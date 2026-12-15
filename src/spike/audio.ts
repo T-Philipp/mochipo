@@ -46,19 +46,28 @@ export function createChain(
 	);
 	const data = impulse.getChannelData(0);
 	let seed = 1;
+	let smoothed = 0;
 	for (let i = 0; i < data.length; i++) {
 		seed = (seed * 16807) % 2147483647;
 		const noise = (seed / 2147483647) * 2 - 1;
-		data[i] = noise * (1 - i / data.length) ** 3;
+		// Geglättetes Rauschen: ein dunkler, weicher Raum ohne Zischen
+		smoothed += (noise - smoothed) * 0.18;
+		data[i] = smoothed * 2.4 * (1 - i / data.length) ** 3;
 	}
 	const room = context.createConvolver();
 	room.buffer = impulse;
 	const roomLevel = context.createGain();
 	roomLevel.gain.value = 0.22;
 
+	// Höhen absenken: nimmt allen Lauten das Grelle
+	const warmth = context.createBiquadFilter();
+	warmth.type = "highshelf";
+	warmth.frequency.value = 1800;
+	warmth.gain.value = -9;
+
 	input.connect(limiter);
 	input.connect(room).connect(roomLevel).connect(limiter);
-	limiter.connect(output);
+	limiter.connect(warmth).connect(output);
 	return input;
 }
 
@@ -101,7 +110,13 @@ function playVoice(
 	shine.type = "sine";
 	glide(shine.frequency, event, 2);
 	const shineLevel = context.createGain();
-	shineLevel.gain.value = 0.2;
+	shineLevel.gain.value = 0.08;
+	// Tiefe Oktave für Wärme
+	const chest = context.createOscillator();
+	chest.type = "sine";
+	glide(chest.frequency, event, 0.5);
+	const chestLevel = context.createGain();
+	chestLevel.gain.value = 0.3;
 
 	const vibrato = context.createOscillator();
 	vibrato.frequency.value = 6.2;
@@ -110,28 +125,37 @@ function playVoice(
 	vibrato.connect(depth);
 	depth.connect(body.frequency);
 	depth.connect(shine.frequency);
+	depth.connect(chest.frequency);
 
 	const source = context.createGain();
-	body.connect(source);
+	// Die Dreieckschwingung vorab dämpfen: nimmt die harten Obertöne
+	const mellow = context.createBiquadFilter();
+	mellow.type = "lowpass";
+	mellow.frequency.value = Math.min(
+		2600,
+		Math.max(event.fromHz, event.toHz) * 2.6,
+	);
+	body.connect(mellow).connect(source);
 	shine.connect(shineLevel).connect(source);
+	chest.connect(chestLevel).connect(source);
 
 	const amp = envelope(
 		context,
 		event,
 		event.gain * 0.5,
-		Math.min(0.035, event.length * 0.3),
-		Math.min(0.09, event.length * 0.45),
+		Math.min(0.05, event.length * 0.35),
+		Math.min(0.11, event.length * 0.45),
 	);
 	// Drei Wege: gedämpfter Grundklang und zwei Resonanzen des Vokals
 	const soft = context.createBiquadFilter();
 	soft.type = "lowpass";
-	soft.frequency.value = Math.min(6000, event.formants[0] * 2.2);
+	soft.frequency.value = Math.min(2400, event.formants[0] * 1.6);
 	const softLevel = context.createGain();
-	softLevel.gain.value = 0.5;
+	softLevel.gain.value = 0.7;
 	source.connect(soft).connect(softLevel).connect(amp);
 	for (const [frequency, q, level] of [
-		[event.formants[0], 5, 0.9],
-		[event.formants[1], 7, 0.4],
+		[event.formants[0], 4, 0.8],
+		[event.formants[1], 5, 0.18],
 	] as const) {
 		const formant = context.createBiquadFilter();
 		formant.type = "bandpass";
@@ -143,7 +167,7 @@ function playVoice(
 	}
 	amp.connect(out);
 
-	for (const node of [body, shine, vibrato]) {
+	for (const node of [body, shine, chest, vibrato]) {
 		node.start(event.start);
 		node.stop(end + 0.05);
 	}
@@ -232,8 +256,8 @@ function playBreath(
 	noise.loop = true;
 	const filter = context.createBiquadFilter();
 	filter.type = "bandpass";
-	filter.frequency.value = 900;
-	filter.Q.value = 0.7;
+	filter.frequency.value = 600;
+	filter.Q.value = 0.8;
 	const amp = envelope(
 		context,
 		event,

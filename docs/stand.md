@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Philipps Urteil zur Klang-Skizze und zur zweiten Form; danach Hintergründe, UI und UX
+1. M0.6: Philipps Urteil zur zweiten Fassung der Klänge und zur zweiten Form; danach Hintergründe, UI und UX
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -42,7 +42,9 @@ Stand der Werkbank nach dem Ausdrucks-Baukasten (M0.6, 2026-12-15): Die Bildfolg
 
 Zweite Form (M0.6, 2026-12-15): Ein Baby mit 62 % der Größe, kugeligerer Kuppel, eigener Farbe und Kontur, größeren und tieferen Augen und einem Blättchen als dritter Ebene läuft durch dieselbe Pipeline und dieselbe Bühne – mit allen Stimmungen, Charakteren und der Reaktion auf den Finger, ohne Sonderfall im Code. Die Bühne liest nur noch `figur.json` (Entwurf des Ebenen-Formats, Version 1, `src/spike/figure.ts`): Liste der Ebenen, Augenbild mit Zuständen, Ankerpunkte, Konturfarbe. Bilddaten je Form samt Effekten: Groß 71 KB, Baby 61 KB. Zwanzigmal Umschalten zwischen den Formen läuft in Chromium und WebKit fehlerfrei; jede Form bekommt eine eigene Zeichenfläche, der alte Grafik-Kontext wird freigegeben.
 
-Klang-Skizze (M0.6, 2026-12-15): 13 Laute als Daten (`src/spike/sounds.ts`), erzeugt mit Web Audio ohne Tondateien (`src/spike/audio.ts`): gesungene Silben aus zwei weichen Schwingungen mit Vokalfärbung über Filter, dazu Tropfen, federnder Gelee-Ton und Atemrauschen, etwas Raumklang und ein Begrenzer. Die Stimme ergibt sich aus Größe (Baby rund 1,4-mal höher), Charakter (Tonhöhe, Zittern, Tempo) und Startwert; jeder Laut wird leicht verstimmt. Der Mund öffnet sich im Takt der Silben. **Claude kann die Klänge nicht hören.** Gemessen ist nur: keine Übersteuerung (Spitze höchstens 0,3 von 1), ähnliche Lautstärke der Laute, Tonhöhen zwischen 110 und 2.400 Hz, im Spektrum sichtbare Gleittöne, Zittern und Rauschen; fehlerfrei in Chromium und WebKit. Ob es gut klingt, entscheidet Philipp.
+Klang-Skizze (M0.6, 2026-12-15): 13 Laute als Daten (`src/spike/sounds.ts`), erzeugt mit Web Audio ohne Tondateien (`src/spike/audio.ts`): gesungene Silben aus zwei weichen Schwingungen mit Vokalfärbung über Filter, dazu Tropfen, federnder Gelee-Ton und Atemrauschen, etwas Raumklang und ein Begrenzer. Die Stimme ergibt sich aus Größe (Baby rund 1,3-mal höher), Charakter (Tonhöhe, Zittern, Tempo) und Startwert; jeder Laut wird leicht verstimmt. Der Mund öffnet sich im Takt der Silben. **Claude kann die Klänge nicht hören.** Gemessen ist nur: keine Übersteuerung (Spitze höchstens 0,55 von 1), im Spektrum sichtbare Gleittöne, Zittern und Rauschen; fehlerfrei in Chromium und WebKit. Ob es gut klingt, entscheidet Philipp.
+
+Zweite Fassung nach Philipps Urteil „gut, aber noch zu piepsig und grell“: Grundton von 540 auf 400 Hz gesenkt, Baby nur noch rund 1,3-mal höher, Kichern und Tropfen weniger hoch, kein Grundton über 1,2 kHz (per Test abgesichert), eine tiefe Oktave für Wärme, weniger Obertöne, tiefere Vokal-Resonanzen, Höhen der ganzen Kette um 9 dB abgesenkt, dunklerer Raumklang. Im Spektrum liegt die Energie jetzt unter etwa 1,5 kHz; der Anteil über 2 kHz ist rund 25 dB leiser als der Gesamtpegel.
 
 Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
@@ -88,6 +90,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, zweite Fassung** · Philipp: Web Audio ist das Richtige, die Töne sind gut, aber noch zu piepsig und grell. Entschieden: Klänge im Browser erzeugt. Töne tiefer und wärmer abgestimmt (Einzelheiten oben bei den Messwerten) · offen: Philipps Urteil zur zweiten Fassung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung der zweiten Form** · `figur.json` wird streng geprüft (Flächen, doppelte Namen, Augen im Augenbereich), Ebenen tragen stabile IDs, benannte Ankerpunkte (`top`, `tear`) – die Träne sitzt damit bei jeder Form am Auge; Welle und Anlehnen wachsen mit der Figur; Mundinneres wieder im früheren Dunkelblau; `blender/durchstich.sh` bricht bei Fehlern in Blender ab und ersetzt dann nichts; offene Punkte des Formats als Kriterium in M2.3 · offen: Philipps Urteil, Sprache der IDs
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang-Skizze** · Laute als Daten und Klangerzeugung mit Web Audio; eigene Stimme je Form, Charakter und Startwert; Laute bei Antippen, Hüpfen, Wackeln, Stimmungswechsel und im Schlaf; Mund bewegt sich zum Ton; Knopf „Ton“; Pegel und Spektrum gemessen, nicht gehört; 96 Tests · offen: Philipps Urteil nach dem Anhören, Befunde der Prüfung zur zweiten Form
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 zweite Form** · Blender-Entwurf über Stellgrößen abwandelbar; `blender/durchstich.py` rendert alle Formen aus einer Liste, `blender/durchstich.sh` erledigt Rendern und Umwandeln in einem Schritt; Baby mit Blättchen als zusätzlicher Ebene; Entwurf des Ebenen-Formats mit Versionsnummer (`figur.json`, `src/spike/figure.ts`); Bühne liest nur noch die Beschreibung der Figur; Form-Umschalter in der Werkbank; 83 Tests; in Chromium und WebKit geprüft · offen: Philipps Urteil, unabhängige Prüfung, danach Hintergründe und UI

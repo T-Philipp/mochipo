@@ -60,9 +60,9 @@ export const CUES = {
 	hum: [voice(0, 0.26, 0, 2, "u")],
 	/** Kichern: drei kurze, steigende Töne. */
 	giggle: [
-		voice(0, 0.1, 5, 7, "i", 0.95),
-		voice(0.13, 0.1, 7, 9, "i", 0.95),
-		voice(0.26, 0.13, 9, 12, "i", 1),
+		voice(0, 0.11, 2, 4, "e", 0.9),
+		voice(0.14, 0.11, 4, 6, "e", 0.9),
+		voice(0.28, 0.14, 5, 8, "a", 0.95),
 	],
 	/** Gurren: zwei weiche, fallende Töne. */
 	coo: [voice(0, 0.32, 4, 0, "u", 0.5), voice(0.38, 0.42, 5, 1, "o", 0.5)],
@@ -93,9 +93,9 @@ export const CUES = {
 	/** Kleines „hm-hm“ beim Wackeln. */
 	hmhm: [voice(0, 0.12, 0, 2, "u", 0.75), voice(0.18, 0.14, 2, 4, "u", 0.75)],
 	/** Absprung. */
-	boing: [{ kind: "boing", at: 0, length: 0.32, from: -14, to: -2, gain: 0.5 }],
+	boing: [{ kind: "boing", at: 0, length: 0.32, from: -15, to: -5, gain: 0.5 }],
 	/** Tropfen: beim Antippen und beim Landen. */
-	blub: [{ kind: "blub", at: 0, length: 0.12, from: 2, to: 16, gain: 0.45 }],
+	blub: [{ kind: "blub", at: 0, length: 0.13, from: -3, to: 8, gain: 0.45 }],
 } as const satisfies Record<string, readonly Note[]>;
 
 export type CueName = keyof typeof CUES;
@@ -128,8 +128,12 @@ export const CLIP_CUES: Readonly<
 	wiggle: [{ cue: "hmhm", at: 0.1 }],
 };
 
-/** Grundton einer Figur aus Testrender 04 mit neutralem Charakter. */
-const BASE_PITCH = 540;
+/**
+ * Grundton einer Figur aus Testrender 04 mit neutralem Charakter. Bewusst im Bereich
+ * einer hellen Sprechstimme statt eines Pfeiftons: Die erste Fassung mit 540 Hz war
+ * Philipp zu piepsig.
+ */
+export const BASE_PITCH = 400;
 
 /**
  * Stimme aus Größe, Charakter und Eigenheit.
@@ -145,7 +149,7 @@ export function voiceFor(
 	return {
 		pitch:
 			BASE_PITCH *
-			Math.max(0.3, size) ** -0.75 *
+			Math.max(0.3, size) ** -0.55 *
 			character.pitch *
 			(0.96 + 0.08 * quirk),
 		tempo,
@@ -153,13 +157,16 @@ export function voiceFor(
 	};
 }
 
-/** Resonanzen der Vokale in Hertz, für eine kleine Kehle etwas angehoben. */
+/**
+ * Resonanzen der Vokale in Hertz. Die oberen liegen tiefer als bei einer echten Stimme,
+ * damit „e“ und „i“ nicht grell werden.
+ */
 const FORMANTS: Readonly<Record<Vowel, readonly [number, number]>> = {
-	a: [1000, 1500],
-	e: [620, 2300],
-	i: [400, 2800],
-	o: [620, 1050],
-	u: [430, 900],
+	a: [850, 1250],
+	e: [560, 1650],
+	i: [380, 1900],
+	o: [540, 900],
+	u: [380, 760],
 };
 
 /** Ein Ton mit allen Zahlen, die die Klangerzeugung braucht. */
@@ -189,7 +196,7 @@ export function resolveCue(
 	jitter: () => number,
 ): SoundEvent[] {
 	const tempo = Math.max(0.25, voiceOf.tempo);
-	const throat = (voiceOf.pitch / BASE_PITCH) ** 0.4;
+	const throat = (voiceOf.pitch / BASE_PITCH) ** 0.25;
 	return cue.map((note) => {
 		const detune = 0.985 + 0.03 * jitter();
 		const [first, second] = FORMANTS[note.vowel ?? "a"];
@@ -206,7 +213,7 @@ export function resolveCue(
 	});
 }
 
-const ATTACK = 0.04;
+const ATTACK = 0.05;
 const RELEASE = 0.08;
 
 /** Wie weit der Mund zum Zeitpunkt `time` vom Sprechen offen steht, 0..1. */
