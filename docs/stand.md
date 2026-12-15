@@ -5,7 +5,8 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.8 Grafik-Durchstich. Der Prototyp ist fertig und liegt unter https://mochipo.tavra.de/?durchstich – es fehlen Philipps Blick auf iPhone und Android und seine Entscheidung über den Grafikweg
+- **In Arbeit:** M0.6 Grunddesign als Entwurf, erster Baustein: Ausdrucks-Baukasten in der Werkbank https://mochipo.tavra.de/?durchstich. Von M0.8 sind noch offen: Prüfung auf einem iPhone, Stack in `CLAUDE.md`
+- **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
 - **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Grafik-Durchstich in `src/spike/` (45 Tests insgesamt). Noch kein Spielcode.
@@ -16,8 +17,8 @@
 
 ## Nächste Schritte
 
-1. M0.8: Philipp sieht sich den Durchstich auf iPhone und Android an und entscheidet den Grafikweg. Danach Eintrag in `docs/entscheidungen.md`, Phase 3 und M2.3 in der Roadmap anpassen, `src/spike/` auflösen
-2. M0.6 Grunddesign als Entwurf (Hintergründe, UI, UX, Animationen, Mochipo in ein bis zwei Formen)
+1. M0.6: Ausdrucks-Baukasten in der Werkbank bauen (gezeichneter Mund, Augenzustände, Effekt-Elemente, zwei Beispiel-Charaktere), danach Hintergründe, UI und UX, Mochipo in ein bis zwei Formen
+2. M0.8 abschließen: Prüfung auf einem iPhone; `CLAUDE.md` nach Absprache anpassen (dort steht noch „Canvas 2D“, „Sprite-Player“ und `public/sprites/`)
 3. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -47,7 +48,8 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Grafikweg nach dem Durchstich (M0.8)
+- `CLAUDE.md`: Darf der Stack von „Canvas 2D“ auf „WebGL 2“ und die Ordnerstruktur (Sprite-Player, Sprite-Packer, `public/sprites/`) an den Ebenen-Weg angepasst werden?
+- Gibt es ein iPhone für den Test der Werkbank?
 - Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
 
 ## Beobachtungen
@@ -75,6 +77,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafikweg entschieden** · Philipp hat den Durchstich auf MacBook Pro und S23 Ultra angesehen: Ebenen laufen flüssig und gefallen, die Bildfolge ruckelt. Entschieden: Ebenen im Browser verformt, gezeichneter Mund, Ausdrucks-Baukasten, Charakter im Verhalten. Roadmap (M2.3, Phase 3) und Konzept angepasst · offen: iPhone-Test, `CLAUDE.md`; weiter mit M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Nachbesserung nach unabhängiger Prüfung** · Nur noch ein Finger greift, Bedienleiste und Bühne bleiben gleich (auch nach dem Hüpfer und bei Klicks während des Ladens), Shader mit hoher Genauigkeit für Android, Messwerte im neuen Layout neu erhoben und genauer beschrieben, überholte Einträge im Entscheidungslog markiert · offen: Philipps Urteil
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafik-Durchstich** · `blender/durchstich.py` rendert Ebenen und eine Vergleichs-Bildfolge; Prototyp in `src/spike/` (Verformung und Animationen als reine Funktionen mit 19 Tests, WebGL-Darstellung, Bedienleiste) unter `/?durchstich`, vollflächig auf Handy und Desktop; App-Shell auf dem Handy ebenfalls vollflächig (Philipps Vorgabe); im Browser automatisch durchgeklickt, Messwerte siehe oben; `entwurf_testrender04.py` sprachunabhängig gemacht · offen: Philipp prüft auf iPhone und Android und entscheidet den Grafikweg
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Überprüfung der Entscheidungen** · Alle bisherigen Entscheidungen hinterfragt und mit Philipp neu abgestimmt; 13 Einträge in `docs/entscheidungen.md`, Konzept und Roadmap angepasst (neu: M0.8, M1.13, M2.13, M2.14, M3.9, M4.7; M0.6 neu geschnitten); `package-lock.json` nachgezogen · offen: M0.8 Grafik-Durchstich

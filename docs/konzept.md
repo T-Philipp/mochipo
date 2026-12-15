@@ -15,7 +15,7 @@ Mochipo ist ein Tamagotchi-artiges Spiel als Web-App: Man zieht ein glibberiges 
 - Entwicklung über 6 Stufen, je nach Spielstil und Pflege (Zahl der Formen: siehe Lebenszyklus)
 - Urlaubs-Modus: Mochipo pausiert begrenzt
 - einfacher Export und Import der eigenen Daten
-- Ausdruck der Gefühle über Animationen (vorgerenderte Sprites aus Blender)
+- Ausdruck der Gefühle über Animationen und einen Ausdrucks-Baukasten (Ebenen aus Blender, im Browser verformt)
 - Galerie „Bisherige Gefährten“ mit freigeschalteten Formen
 - installierbar als PWA, offline-fähig
 - alle Texte übersetzbar angelegt (Version 1 nur Deutsch)
@@ -166,7 +166,22 @@ Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen
 
 ## Emotionen und Animationen
 
-Mochipo zeigt jeden Zustand über Körper und Augen, nicht über Balken oder ein Symbol. Der Gelee-Körper darf stark stauchen, dehnen und zerfließen.
+Mochipo zeigt jeden Zustand über Körper und Gesicht, nicht über Balken. Der Gelee-Körper darf stark stauchen, dehnen und zerfließen, und er reagiert auf den Finger: Man kann Mochipo antippen und daran ziehen, es wabbelt nach.
+
+### Ausdrucks-Baukasten
+
+Ein Ausdruck entsteht aus vier Teilen, die sich frei kombinieren lassen (Entscheidung vom 2026-12-15):
+
+- **Haltung:** Animation des Körpers als Daten (Stauchen, Dehnen, Neigen, Zerfließen, Aufplustern, Springen)
+- **Augen:** Zustände als Bilder aus Blender (offen, Bogen-Lachen, halb zu, zu, feucht, Spirale …), dazu Blinzeln und Blickrichtung
+- **Mund:** im Browser gezeichnete Kurve mit Krümmung, Öffnung und Breite – fließende Übergänge, auch Kauen und Gähnen
+- **Effekt-Elemente:** kleine eigene Bilder mit eigener Bewegung an Ankerpunkten (Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen …). Von Emojis inspiriert, aber selbst im Mochipo-Look gestaltet; keine echten Emoji-Zeichen und keine Schrift
+
+Die folgende Tabelle nennt die wichtigsten Stimmungen. Sie sind Kombinationen aus dem Baukasten, keine eigenen Bildfolgen.
+
+### Charakter
+
+Die Charakterzüge aus dem Stil-Baum sieht man: was Mochipo von sich aus tut (ein verspieltes hüpft öfter spontan), wie es sich bewegt (Tempo, Sprunghöhe, Wabbeligkeit), wie es auf den Finger reagiert (ein verschmustes lehnt sich in die Berührung) und wie es beim Öffnen begrüßt. Aus dem Startwert bekommt jedes Mochipo zusätzlich einen kleinen Bewegungs-Fingerabdruck. Der Kern berechnet nur die Charakterzüge; die Szene setzt sie um.
 
 ### Stimmungen (Schleife)
 
@@ -186,18 +201,11 @@ Mochipo zeigt jeden Zustand über Körper und Augen, nicht über Balken oder ein
 
 Mahlzeit (Happen wandert sichtbar durchs Gelee), Snack, Mahlzeit verweigern, Minispiel (Hüpfen links/rechts, Jubeln, Enttäuschung), Saubermachen (Schaumbad), Medizin, Loben, Schimpfen, Streicheln (Wabbelwelle), Einschlafen, Aufwachen, Schlüpfen, Entwicklung, Lebensende (wird zum Licht).
 
-### Rig
+### Ebenen
 
-- Körper: Lattice + Shape Keys (Stauchen, Dehnen, Zerfließen, Aufplustern), Nachwabbeln über Animationskurven
-- Augen: eigenes Element mit Shape Keys (offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen), Blickrichtung, Blinzeln
-- Mund und Bäckchen: einfache Shape Keys
-- Requisiten (Napf, Snack, Häufchen, Schaum, Medizin, Zzz) als eigene Sprites
+Blender liefert je Form Standbilder mit 1.024 px und Transparenz: Körper (mit Kontur und Blasen), Gesicht (Bäckchen), Augen je Zustand. Dazu ein JSON mit den Ankerpunkten (Körperumriss, Augen, Mund). Der Browser legt ein Gitter über den Körper und verformt es mit WebGL 2; die Augen sitzen an ihren Ankerpunkten und verzerren sich nur zum Teil mit. Animationen sind Daten (Stützpunkte je Größe, Federn für das Nachwabbeln) und gelten für jede Form.
 
-### Sprites
-
-> Offen: Der Grafik-Durchstich (M0.8) prüft, ob statt vorgerenderter Vollbild-Sprites Standbild-Ebenen aus Blender im Browser verformt werden. Der folgende Absatz beschreibt den bisherigen Plan.
-
-12 Bilder pro Sekunde, 8–24 Bilder pro Animation, 512 × 512 px, WebP mit Transparenz, je Form und Animation ein Sprite-Sheet plus JSON (Bildfolge, Ankerpunkte). Das genaue JSON-Format wird in M2.3 festgelegt und hier ergänzt.
+Das genaue Format wird in M2.3 festgelegt und hier ergänzt. Messwerte und Grenzen des Wegs stehen in `docs/stand.md`. Vorgerenderte Vollbild-Sprites (12 Bilder pro Sekunde, 512 px) wurden im Durchstich M0.8 verglichen und verworfen.
 
 ## Look und Blender-Pipeline
 
@@ -215,7 +223,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 **Erkenntnisse:** Echte Refraktion macht das Innere milchig, deshalb Alpha-Blending. Eckige Lichter erzeugen eckige Glanzflecken, deshalb runde. Vor dunklem Hintergrund wirkt das Gelee trüb, darum lebt Mochipo immer in einer hellen Umgebung, die durchschimmern darf. Ein Herzkern wurde getestet und verworfen.
 
-**Pipeline:** `blender/base.py` (Grundfigur, Rig, Material, Licht, Kamera) → `blender/forms.py` (Formen als Parameter) → `blender/anims.py` (Animationen am Rig) → `blender/render.py` (headless) → `tools/pack.ts` (Sprite-Sheets, WebP, JSON nach `public/sprites/`). Läuft lokal auf Philipps Rechner (CachyOS, Werkzeuge über paru).
+**Pipeline:** `blender/base.py` (Grundfigur, Augenzustände, Material, Licht, Kamera) → `blender/forms.py` (Formen als Parameter) → `blender/render.py` (Ebenen, headless) → `tools/pack.ts` (zuschneiden, WebP, JSON nach `public/figuren/`). Animationen entstehen nicht in Blender, sondern als Daten im Browser. Läuft lokal auf Philipps Rechnern (CachyOS, Arbeits-Mac).
 
 **Hintergründe:** Zimmer (Standard), Wiese (Spielen), Nacht (Schlaf). Bodenschatten wird mitgerendert.
 
@@ -228,7 +236,7 @@ Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand�
                                         ▲ │
                                 laden   │ ▼ speichern
                                    Speicher (IndexedDB)
-Service Worker: Offline-Cache für App und Sprites
+Service Worker: Offline-Cache für App und Ebenen
 Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 ```
 
@@ -236,7 +244,7 @@ Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 | --- | --- |
 | Laufzeit / Build | Node 26, Vite, TypeScript (strict) |
 | Oberfläche | Preact mit `@preact/signals` |
-| Szene | Canvas 2D mit eigenem Sprite-Player |
+| Szene | WebGL 2: Ebenen aus Blender, im Browser verformt |
 | Speicher | IndexedDB über `idb` |
 | Offline / Installation | Service Worker + Web-App-Manifest |
 | Tests | Vitest (Kern), Playwright (Ende-zu-Ende im Zeitraffer) |

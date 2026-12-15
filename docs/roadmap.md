@@ -21,8 +21,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
-| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Prototyp fertig, wartet auf Philipps Urteil |
-| M0.6 | Grunddesign als Entwurf | M0.8 | offen |
+| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Grafikweg entschieden; offen: Prüfung auf einem iPhone, Stack in `CLAUDE.md` |
+| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · auf Philipps Ansage vor dem iPhone-Test aus M0.8 begonnen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
@@ -41,7 +41,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
-| M2.3 | Szene und Sprite-Player mit Platzhaltern | M2.1 | offen |
+| M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
 | M2.4 | Aktionsleiste | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -55,15 +55,15 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
 | **P2** | **Prüfpunkt: eine Testwoche mit der Familie** | M2.1–M2.14 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
-| M3.2 | Rig für Körper, Augen, Mund | M3.1 | offen |
+| M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
 | M3.3 | Formen-Generator | M3.2, M3.9 | offen |
-| M3.4 | Animationen | M3.2 | offen |
-| M3.5 | Headless-Rendering | M3.3, M3.4 | offen |
-| M3.6 | Sprite-Packer | M3.5, M2.3 | offen |
-| M3.7 | Hintergründe und Requisiten | M3.1 | offen |
-| M3.8 | Einbau und Performance | M3.6, M3.7, M2.12 | offen |
-| **P3** | **Prüfpunkt: alle Sprites im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.9 | offen |
+| M3.4 | Animationen und Ausdrücke als Daten | M2.3 | offen |
+| M3.5 | Headless-Rendering der Ebenen | M3.3 | offen |
+| M3.6 | Ebenen-Packer | M3.5, M2.3 | offen |
+| M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
+| M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
+| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.9 | offen |
 | M4.1 | Geräusche | P3 | offen |
 | M4.2 | Balancing aus der Testwoche | P2 | offen |
 | M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
@@ -132,13 +132,19 @@ Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-1
 - [x] Prototyp im Browser: mehrere Stimmungen und Aktionen als Animationsdaten, Reaktion auf Antippen und Ziehen – `src/spike/`, erreichbar über `/?durchstich`
 - [x] Vergleich mit einer vorgerenderten Bildfolge derselben Figur (Hüpfen, 16 Bilder)
 - [x] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit (bisher nur am Desktop gemessen)
-- [ ] Von Philipp auf iPhone und Android angesehen
-- [ ] Grafikweg von Philipp entschieden, Eintrag in `docs/entscheidungen.md`; Folgen nachgezogen: Phase 3 und M2.3 in dieser Roadmap, Abschnitte Sprites, Pipeline und Architektur in `docs/konzept.md`, Stack in `CLAUDE.md` (nach Absprache); `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
+- [x] Von Philipp angesehen: MacBook Pro und Android (S23 Ultra), 2026-12-15
+- [ ] Auf einem iPhone (Safari) geprüft
+- [x] Grafikweg von Philipp entschieden: Ebenen, im Browser verformt (2026-12-15, siehe `docs/entscheidungen.md`)
+- [x] Folgen nachgezogen: Phase 3 und M2.3 in dieser Roadmap, Abschnitte Emotionen, Ebenen, Pipeline und Architektur in `docs/konzept.md`
+- [ ] Stack und Ordnerstruktur in `CLAUDE.md` angepasst (nur nach Absprache mit Philipp)
+
+Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkbank; dort wird er in `src/scene/` überführt und aufgelöst.
 
 ### M0.6 Grunddesign als Entwurf
 
 Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht ausgearbeitet (Entscheidung vom 2026-12-15). Ergebnis in `docs/design.md` und Bildern in `docs/bilder/`. Das Aussehen aller Formen folgt erst in M3.9.
 
+- [ ] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit fließenden Ausdrücken, drei bis vier Augenzustände aus Blender, vier bis fünf Effekt-Elemente, zwei Beispiel-Charaktere zum Umschalten
 - [ ] Mochipo in ein bis zwei Formen
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
@@ -292,12 +298,13 @@ Steht in der Übersicht vor M1.9.
 - [ ] Schema-Version mit Migrationsgerüst
 - [ ] Tests mit `fake-indexeddb`
 
-### M2.3 Szene und Sprite-Player mit Platzhaltern
+### M2.3 Szene mit verformten Ebenen
 
-- [ ] Canvas-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo, Effekte
-- [ ] Sprite-Player liest Sprite-Sheet + JSON. **Hier wird das JSON-Format festgelegt** und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
-- [ ] Platzhalter: farbige Blobs je Form und Stimmung, aus Code erzeugt
-- [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten
+- [ ] WebGL-2-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente
+- [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
+- [ ] **Hier wird das Format der Ebenen festgelegt** (Bilder plus JSON mit Ankerpunkten) und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
+- [ ] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind
+- [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt
 
 ### M2.4 Aktionsleiste
 
@@ -374,18 +381,19 @@ Steht in der Übersicht vor M2.12.
 
 ## Phase 3 · Grafik (Blender-Pipeline)
 
-Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Die Aufgaben beschreiben den bisherigen Plan mit Vollbild-Sprites; nach der Entscheidung aus M0.8 werden sie angepasst.
+Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Seit der Entscheidung vom 2026-12-15 liefert Blender je Form nur Standbild-Ebenen; verformt und animiert wird im Browser.
 
 ### M3.1 Grundfigur als Skript
 
-- [ ] `blender/base.py` baut Körper, Augen, Bäckchen, Mund, Material, Licht, Kamera, Freestyle-Kontur
-- [ ] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82)
+- [ ] `blender/base.py` baut Körper, Augen, Bäckchen, Material, Licht, Kamera, Freestyle-Kontur und rendert die Ebenen (Körper, Gesicht, Augen)
+- [ ] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82); der Mund wird nicht gerendert, sondern im Browser gezeichnet
+- [ ] Knoten werden nach Typ gesucht, nie nach Name (Blender übersetzt Namen)
 
-### M3.2 Rig für Körper, Augen, Mund
+### M3.2 Augenzustände und Ankerpunkte
 
-- [ ] Körper: Gitter (Lattice) und Shape Keys für Stauchen, Dehnen, Zerfließen, Aufplustern
-- [ ] Augen: Shape Keys für offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen; Blickrichtung, Blinzeln
-- [ ] Mund und Bäckchen: einfache Shape Keys
+- [ ] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen
+- [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
+- [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
 
 ### M3.9 Alle Formen ausgestalten
 
@@ -394,6 +402,7 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
 - [ ] Mindestens ein Testrender je Form aus Blender
 - [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
+- [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
 - [ ] Von Philipp abgenommen
 
 ### M3.3 Formen-Generator
@@ -401,32 +410,42 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] `blender/forms.py` erzeugt alle Formen aus `docs/formen.md` (Parameter als Daten)
 - [ ] Senior-Variante je Erwachsenenform
 
-### M3.4 Animationen
+### M3.4 Animationen und Ausdrücke als Daten
 
-- [ ] `blender/anims.py`: 9 Stimmungen, alle Aktions-Animationen, Lebenszyklus (siehe Konzept)
+Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
+
+- [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen
+- [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen
 - [ ] Gleiche Animation funktioniert für alle Formen
 
-### M3.5 Headless-Rendering
+### M3.5 Headless-Rendering der Ebenen
 
-- [ ] `blender -b -P blender/render.py -- --form X --anim Y` und Komplettlauf
-- [ ] 12 Bilder pro Sekunde, 512 × 512 px, transparent
+- [ ] `blender -b -P blender/render.py -- --form X` und Komplettlauf über alle Formen
+- [ ] Ebenen mit 1.024 px, transparent
 
-### M3.6 Sprite-Packer
+### M3.6 Ebenen-Packer
 
-- [ ] `tools/pack.ts`: Einzelbilder → Sprite-Sheet (WebP) + JSON im Format aus M2.3
-- [ ] Ausgabe nach `public/sprites/`
+- [ ] `tools/pack.ts`: Ebenen zuschneiden, zu WebP wandeln, JSON im Format aus M2.3 schreiben
+- [ ] Ausgabe nach `public/figuren/`
 
-### M3.7 Hintergründe und Requisiten
+### M3.7 Hintergründe, Requisiten und Effekt-Elemente
 
-- [ ] Zimmer, Wiese, Nacht im selben Stil
-- [ ] Napf, Snack, Häufchen, Schaum, Medizin, Zzz als eigene Sprites
+- [ ] Zimmer, Wiese, Nacht im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder
+- [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
 - [ ] Bodenschatten für Mochipo
 
 ### M3.8 Einbau und Performance
 
 - [ ] Platzhalter ersetzt
-- [ ] Sprites je Form erst bei Bedarf laden
+- [ ] Ebenen je Form erst bei Bedarf laden
 - [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert
+
+### Prüfpunkt P3
+
+- [ ] Alle Formen im Spiel
+- [ ] Läuft flüssig auf Android und iPhone
+- [ ] Von Philipp abgenommen
 
 ---
 
