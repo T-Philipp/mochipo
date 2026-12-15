@@ -4,6 +4,7 @@ Alle Entscheidungen trifft Philipp. Neue Einträge **oben** in der Tabelle ergä
 
 | Datum | Thema | Entscheidung | Begründung / Folge |
 | --- | --- | --- | --- |
+| 2026-12-15 | Layout | Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Der Desktop ist noch nicht entschieden; Philipps Tendenz: den gegebenen Platz nutzen. Klärung in M0.6 | ein Rahmen auf dem Handy verschenkt Platz. Ersetzt für das Handy „dunkler Rahmen, helle Szene im Format 9:16“ |
 | 2026-12-15 | Deploy und Repository | Repository bleibt öffentlich (Open Source). Jeder Push auf `main` deployt weiter nach `mochipo.tavra.de`, bis jemand spielt; zu P2 wird neu bewertet (M2.12). Eine Content-Security-Policy kommt dazu (M2.14) | Bots dürfen den Code sehen; die Sperre auf der Seite heißt „kein SEO, kein Bot-Traffic“, nicht „geheim“ |
 | 2026-12-15 | Daten auf dem Gerät | Installationshinweis kommt vor dem ersten Ei (iPhone: Safari und installierte App haben getrennte Speicher). Einfacher Export und Import schon in Version 1 (M2.13). Ergänzt „Umzugs-Code: später“ – der QR-Umzug bleibt später | Galerie und Gefährten sollen Jahre halten, lokaler Speicher allein ist dafür zu fragil |
 | 2026-12-15 | Grunddesign | M0.6 ist jetzt „Grunddesign als Entwurf“: Hintergründe, UI, UX, Animationen und Mochipo in ein bis zwei Formen, bewusst nicht ausgearbeitet. Alle Formen werden erst in Phase 3 ausgestaltet (M3.9). Der Kern bekommt vorab nur die Formenliste als Daten | Richtung muss stehen, bevor M1 losgeht; der Kern braucht kein Aussehen |

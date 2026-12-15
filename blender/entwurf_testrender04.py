@@ -28,10 +28,15 @@ def link(o, col=None):
     return o
 
 
+def node_of_type(tree, idname):
+    # Nach Typ suchen, nicht nach Name: Blender übersetzt Knotennamen je nach Sprache der Oberfläche
+    return next(n for n in tree.nodes if n.bl_idname == idname)
+
+
 def mat(name, color, rough=0.4, emit=0.0, alpha=1.0, coat=0.0, method="DITHERED"):
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
-    p = m.node_tree.nodes.get("Principled BSDF")
+    p = node_of_type(m.node_tree, "ShaderNodeBsdfPrincipled")
     p.inputs["Base Color"].default_value = (*color, 1)
     p.inputs["Roughness"].default_value = rough
     p.inputs["Alpha"].default_value = alpha
@@ -159,7 +164,7 @@ sc.camera = cam
 
 w = bpy.data.worlds.get("MochiWorld") or bpy.data.worlds.new("MochiWorld")
 w.use_nodes = True
-bg = w.node_tree.nodes["Background"]
+bg = node_of_type(w.node_tree, "ShaderNodeBackground")
 bg.inputs[0].default_value = (0.85, 0.9, 1.0, 1)
 bg.inputs[1].default_value = 0.35
 sc.world = w

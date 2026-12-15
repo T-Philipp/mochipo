@@ -11,5 +11,12 @@ effect(() => {
 
 const root = document.getElementById("app");
 if (root) {
-	render(<App />, root);
+	if (new URLSearchParams(location.search).has("durchstich")) {
+		// Grafik-Durchstich (M0.8): eigener Baustein, wird nur bei Bedarf geladen
+		import("./spike/Spike").then((module) => {
+			render(<module.Spike />, root);
+		});
+	} else {
+		render(<App />, root);
+	}
 }

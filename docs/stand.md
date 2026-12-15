@@ -5,20 +5,43 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.8 Grafik-Durchstich (Ebenen im Browser verformen statt Vollbild-Sprites)
+- **In Arbeit:** M0.8 Grafik-Durchstich. Der Prototyp ist fertig und liegt unter https://mochipo.tavra.de/?durchstich – es fehlen Philipps Blick auf iPhone und Android und seine Entscheidung über den Grafikweg
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell mit dunklem Rahmen und heller Szene im Format 9:16, i18n-System in `src/i18n/` (19 Tests). Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Grafik-Durchstich in `src/spike/` (45 Tests insgesamt). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
-- **Befehle:** `npm run dev` · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
+- **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
 - **Grafik:** Look festgelegt (Testrender 04, Bilder in `docs/bilder/`). `blender/entwurf_testrender04.py` baut den Look reproduzierbar nach (in Blender 5.3.1 geprüft) – Ausgangspunkt für M3.1
 
 ## Nächste Schritte
 
-1. M0.8 Grafik-Durchstich fertigstellen; Philipp sieht ihn sich auf iPhone und Android an und entscheidet den Grafikweg
+1. M0.8: Philipp sieht sich den Durchstich auf iPhone und Android an und entscheidet den Grafikweg. Danach Eintrag in `docs/entscheidungen.md`, Phase 3 und M2.3 in der Roadmap anpassen, `src/spike/` auflösen
 2. M0.6 Grunddesign als Entwurf (Hintergründe, UI, UX, Animationen, Mochipo in ein bis zwei Formen)
 3. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
+
+## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
+
+Gemessen am Arbeits-Mac (M2 Pro, Chromium, Szene 1.074 × 1.908 px). **Auf einem Handy ist noch nichts gemessen.**
+
+| Größe | Ebenen, im Browser verformt | Bildfolge, vorgerendert (bisheriger Plan) |
+| --- | --- | --- |
+| Bilddaten | 36 KB für die ganze Figur (drei Bilder mit 1.024 px), gilt für alle Animationen | 163 KB für eine Animation (16 Bilder mit 512 px), also rund 10 KB je Bild |
+| Hochrechnung auf rund 20 Erscheinungen × 25 Animationen | unter 1 MB Bilder, Animationen sind Daten | rund 80 bis 140 MB (rund 8.000 Bilder) |
+| Grafikspeicher, gerechnet | rund 13 MB je Form, egal wie viele Animationen; durch Zuschneiden von Augen und Gesicht geschätzt unter 6 MB | rund 17 MB je geladener Animation |
+| Bilder pro Sekunde | 60 (Anzeigetakt) | 60 gezeichnet, aber nur 12 verschiedene Bilder pro Sekunde |
+| Rechenzeit im Skript je Bild | 0,2 bis 0,3 ms, auch bei sechsfach gedrosselter CPU | unter 0,1 ms |
+| Schärfe bei dreifacher Pixeldichte | scharf (1.024 px Vorlage) | sichtbar weicher (512 px, etwa doppelt vergrößert) |
+| Reaktion auf den Finger | Delle folgt dem Finger, wabbelt nach | keine |
+| Aufwand je neuer Animation | ein Eintrag in `src/spike/clips.ts`, gilt für jede Form | neu rendern für jede Form (rund 1,5 s je Bild in Blender) |
+
+Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
+
+- Glanzlichter sind im Körperbild eingebrannt und verzerren sich mit, statt über die Oberfläche zu gleiten.
+- Augenzustände wie Bogen-Lachen oder Spiralen brauchen eigene Bilder; bisher gibt es nur offene Augen, Blinzeln und Schließen entstehen durch Stauchen.
+- Im Querformat auf dem Handy überdeckt die Bedienleiste des Durchstichs die Figur.
+- Formen mit Zipfeln, Tropfrand oder Accessoires und der „Happen, der durchs Gelee wandert“ sind nicht erprobt.
+- Geprüft ist nur eine Form. WebGL 2 ist Voraussetzung.
 
 ## Offene Fragen an Philipp
 
@@ -29,6 +52,10 @@
 
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
+- `blender/entwurf_testrender04.py` lief nur mit englischer Blender-Oberfläche: Blender übersetzt die Namen neuer Knoten („Hintergrund“ statt „Background“). Am 2026-12-15 behoben, das Skript sucht Knoten jetzt nach Typ. Für alle künftigen Blender-Skripte gilt: nie nach Knotennamen suchen.
+- `npm run check:i18n` meldet Fehlalarme, sobald in einer `.tsx`-Datei zwei Typangaben in spitzen Klammern ohne geschweifte Klammer dazwischen stehen (zum Beispiel zwei `signal<…>(…)` hintereinander) oder ein Pfeil direkt vor JSX steht (`=> render(<App />`). Im Durchstich umgangen (`src/spike/state.ts`). Die Textsuche sollte vor M2.1 einem echten Parser weichen.
+- `public/README.md` wird mit ausgeliefert (liegt in `dist/`). Harmlos, aber unnötig.
+- `blender/durchstich.py` schreibt `ebenen.json` anders formatiert als Biome es will; nach dem Kopieren nach `public/durchstich/` einmal `npm run format`.
 - `package-lock.json` war seit M0.4 nicht synchron mit `package.json` (`engines.node`: `>=26` statt `26.x`). Am 2026-12-15 nachgezogen.
 - Nicht entschieden, nur notiert: Das Gewicht wirkt bisher nur in einem Ast des alten Baums; der Name „Mochipo“ ist nicht gegen Markenregister geprüft; die Aufgaben in Phase 3 sind gröber geschnitten als „eine Sitzung“.
 - iPhone, aus Claudes Wissen und noch nicht am Gerät geprüft: Safari und die installierte App haben getrennte Speicher; ohne Installation löscht Safari Website-Daten nach sieben Tagen ohne Besuch. Vor M2.9 am Gerät prüfen.
@@ -45,6 +72,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafik-Durchstich** · `blender/durchstich.py` rendert Ebenen und eine Vergleichs-Bildfolge; Prototyp in `src/spike/` (Verformung und Animationen als reine Funktionen mit 19 Tests, WebGL-Darstellung, Bedienleiste) unter `/?durchstich`, vollflächig auf Handy und Desktop; App-Shell auf dem Handy ebenfalls vollflächig (Philipps Vorgabe); im Browser automatisch durchgeklickt, Messwerte siehe oben; `entwurf_testrender04.py` sprachunabhängig gemacht · offen: Philipp prüft auf iPhone und Android und entscheidet den Grafikweg
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Überprüfung der Entscheidungen** · Alle bisherigen Entscheidungen hinterfragt und mit Philipp neu abgestimmt; 13 Einträge in `docs/entscheidungen.md`, Konzept und Roadmap angepasst (neu: M0.8, M1.13, M2.13, M2.14, M3.9, M4.7; M0.6 neu geschnitten); `package-lock.json` nachgezogen · offen: M0.8 Grafik-Durchstich
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.5 erledigt** · Push mit Workflow-Berechtigung durch (GitHub CLI, Token-Scope `workflow`), erster Lauf der Action „Prüfung“ grün · weiter mit M0.6
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.5 Einrichtung** · `npm install` richtet Git-Hook und Playwright-Chromium automatisch ein (`tools/setup.ts`, `prepare`), `.npmrc` mit `engine-strict`, README mit Einrichtungsschritten · offen: Push mit Workflow-Berechtigung, erster CI-Lauf

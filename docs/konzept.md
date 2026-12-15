@@ -307,7 +307,7 @@ interface Companion {
 
 ## UI und Screens
 
-Hochformat fürs Handy, auf dem Desktop mittig. Rahmen dunkel (rgb(18,18,18)), Szene hell.
+Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Der Desktop ist offen (Tendenz: den gegebenen Platz nutzen) und wird in M0.6 entschieden; bis dahin steht die Szene dort mittig im Hochformat mit dunklem Rahmen (rgb(18,18,18)).
 
 1. **Hauptbildschirm:** Szene, Aktionsleiste mit sieben Symbolen (Füttern, Spielen, Saubermachen, Medizin, Licht, Erziehen, Status). Antippen von Mochipo = Streicheln.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause.

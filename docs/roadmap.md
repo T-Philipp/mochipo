@@ -21,7 +21,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
-| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 |
+| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Prototyp fertig, wartet auf Philipps Urteil |
 | M0.6 | Grunddesign als Entwurf | M0.8 | offen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
@@ -128,10 +128,10 @@ Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welch
 
 Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-15). Blender liefert die Figur aus Testrender 04 als Standbild-Ebenen, der Browser verformt sie. Zum Vergleich läuft dieselbe Figur als vorgerenderte Bildfolge nach bisherigem Plan. Steht in der Übersicht vor M0.6.
 
-- [ ] Ebenen aus Blender per Skript (Körper, Gesicht, Augen) samt Ankerpunkten
-- [ ] Prototyp im Browser: mehrere Stimmungen und Aktionen als Animationsdaten, Reaktion auf Antippen und Ziehen
-- [ ] Vergleich mit einer vorgerenderten Bildfolge derselben Figur
-- [ ] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit
+- [x] Ebenen aus Blender per Skript (Körper, Gesicht, Augen) samt Ankerpunkten – `blender/durchstich.py`
+- [x] Prototyp im Browser: mehrere Stimmungen und Aktionen als Animationsdaten, Reaktion auf Antippen und Ziehen – `src/spike/`, erreichbar über `/?durchstich`
+- [x] Vergleich mit einer vorgerenderten Bildfolge derselben Figur (Hüpfen, 16 Bilder)
+- [x] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit (bisher nur am Desktop gemessen)
 - [ ] Von Philipp auf iPhone und Android angesehen
 - [ ] Grafikweg von Philipp entschieden, Eintrag in `docs/entscheidungen.md`; Folgen für Phase 3 und M2.3 in dieser Roadmap nachgezogen
 
@@ -142,6 +142,7 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 - [ ] Mochipo in ein bis zwei Formen
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
+- [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
 - [ ] Animationen: Liste und erster Entwurf der wichtigsten Stimmungen und Aktionen
 - [ ] Von Philipp abgenommen
 
@@ -274,7 +275,7 @@ Steht in der Übersicht vor M1.9.
 
 ### M2.1 App-Shell und Screen-Navigation
 
-- [ ] Hochformat-Layout, auf dem Desktop mittig, dunkler Rahmen, helle Szene
+- [ ] Auf dem Handy vollflächig, ohne Rahmen; Desktop laut Entscheidung aus M0.6
 - [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen)
 - [ ] Systemschriften, keine fremden Server
 
