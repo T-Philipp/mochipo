@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Philipps Urteil zur zweiten Fassung der Klänge und zur zweiten Form; danach Hintergründe, UI und UX
+1. M0.6: Hintergründe (Zimmer, Wiese, Nacht), UI und UX, Liste der Animationen; Philipps Urteil zum Aussehen des Babys steht noch aus
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -89,6 +89,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang abgehakt** · Philipp: Die zweite Fassung gefällt besser, Feinschliff später · offen: Hintergründe, UI und UX
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Sprache der IDs** · Philipp: englische IDs überall. Form `erwachsen` in der Werkbank heißt jetzt `adult` (Ordner, `figur.json`, Blender-Skript, Texte); Regel im Konzept ergänzt · offen: Philipps Urteil zur zweiten Fassung der Klänge
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, zweite Fassung** · Philipp: Web Audio ist das Richtige, die Töne sind gut, aber noch zu piepsig und grell. Entschieden: Klänge im Browser erzeugt. Töne tiefer und wärmer abgestimmt (Einzelheiten oben bei den Messwerten) · offen: Philipps Urteil zur zweiten Fassung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung der zweiten Form** · `figur.json` wird streng geprüft (Flächen, doppelte Namen, Augen im Augenbereich), Ebenen tragen stabile IDs, benannte Ankerpunkte (`top`, `tear`) – die Träne sitzt damit bei jeder Form am Auge; Welle und Anlehnen wachsen mit der Figur; Mundinneres wieder im früheren Dunkelblau; `blender/durchstich.sh` bricht bei Fehlern in Blender ab und ersetzt dann nichts; offene Punkte des Formats als Kriterium in M2.3 · offen: Philipps Urteil, Sprache der IDs
