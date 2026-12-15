@@ -16,7 +16,7 @@ Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließe
 
 | ID | Aufgabe | Abhängig von | Status |
 | --- | --- | --- | --- |
-| M0.1 | Repository und Agent-Dokumente | – | in Arbeit · Claude Chat · 2026-12-15 |
+| M0.1 | Repository und Agent-Dokumente | – | erledigt · 2026-12-15 |
 | M0.2 | Projekt-Grundgerüst | M0.1 | offen |
 | M0.3 | i18n-Grundlage | M0.2 | offen |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
@@ -72,12 +72,12 @@ Jede Aufgabe ist so geschnitten, dass ein Agent sie in einer Sitzung abschließe
 
 ### M0.1 Repository und Agent-Dokumente
 
-Repository `T-Philipp/mochipo` (privat) mit `AGENTS.md`, `CLAUDE.md`, `README.md` und `docs/` anlegen. Damit hat jeder Agent auf jedem Gerät nach `git pull` den vollen Kontext.
+Repository `T-Philipp/mochipo` (öffentlich) mit `AGENTS.md`, `CLAUDE.md`, `README.md` und `docs/` anlegen. Damit hat jeder Agent auf jedem Gerät nach `git pull` den vollen Kontext.
 
 - [x] `AGENTS.md` mit Pflichtablauf, Konventionen, Commit-Regeln
 - [x] `CLAUDE.md` importiert `AGENTS.md`
 - [x] `docs/konzept.md`, `docs/roadmap.md`, `docs/entscheidungen.md`, `docs/stand.md`, `docs/i18n.md`
-- [ ] Repository auf GitHub angelegt, erster Commit als `Philipp <philipp@tavra.de>` gepusht
+- [x] Repository auf GitHub angelegt (öffentlich), erster Commit als `Philipp <philipp@tavra.de>` gepusht
 
 ### M0.2 Projekt-Grundgerüst
 
