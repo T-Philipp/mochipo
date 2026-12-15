@@ -25,7 +25,7 @@ export const panel = signal(true);
 export const TABS = ["mood", "look", "sound"] as const;
 export const tab = signal<(typeof TABS)[number]>("mood");
 
-export const timbre = signal<Timbre>("soft");
+export const timbre = signal<Timbre>("pure");
 /** Tonlagen zum Vergleich: Faktor auf die berechnete Tonhöhe. */
 export const PITCHES = { low: 0.8, mid: 1, high: 1.2 } as const;
 export const pitch = signal<keyof typeof PITCHES>("mid");

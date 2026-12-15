@@ -22,7 +22,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
-| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten, zwei Formen und Klang-Skizze fertig; offen: Hintergründe, UI und UX |
+| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten, zwei Formen, Klang und Hintergründe fertig; offen: UI und UX als klickbarer Entwurf, Liste der Animationen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
@@ -147,8 +147,8 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 - [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15, von Philipp für gut befunden)
 - [x] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einem Blättchen als zusätzlicher Ebene), um das Format der Ebenen zu prüfen – beide laufen mit allen Stimmungen und Charakteren ohne Sonderfall im Code (2026-12-15; Philipps Urteil zum Aussehen steht aus)
 - [x] Klang-Skizze in der Werkbank: im Browser erzeugte Stimme je Form und Charakter, 13 Laute für Antippen, Hüpfen, Wackeln, alle Stimmungen und Schlaf, Mund bewegt sich zum Ton, Ton an und aus (2026-12-15; von Philipp angehört und in der zweiten, tieferen und wärmeren Fassung für gut befunden – Feinschliff später in M4.1)
-- [x] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken) – drei Szenen als Entwurf, umschaltbar in der Werkbank (2026-12-15; Philipps Urteil steht aus)
-- [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
+- [x] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken) – drei Szenen als Entwurf, umschaltbar in der Werkbank (2026-12-15, von Philipp für gut befunden)
+- [ ] UI und UX: Hauptbildschirm, Status, Abläufe für Schlüpfen, Entwicklung und Abschied – Richtung entschieden (2026-12-15): vier Bedürfnis-Blasen unten plus direktes Anfassen in der Szene, siehe `docs/design.md`; als klickbarer Entwurf in der Werkbank noch zu bauen
 - [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
 - [ ] Animationen: Liste und erster Entwurf der wichtigsten Stimmungen und Aktionen
 - [ ] Von Philipp abgenommen

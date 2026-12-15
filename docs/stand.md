@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Philipps Urteil zu den fünf Klangbildern und den drei Hintergründen (erst lokal ansehen und anhören, dann pushen); danach UI und UX (drei Vorschläge in `docs/design.md`) und die Liste der Animationen; Urteil zum Aussehen des Babys steht noch aus
+1. M0.6: UI und UX als klickbarer Entwurf in der Werkbank bauen (vier Bedürfnis-Blasen unten plus Anfassen in der Szene, siehe `docs/design.md`), dazu die Abläufe für Schlüpfen, Entwicklung und Abschied und die Liste der Animationen; Urteil zum Aussehen des Babys steht noch aus. Am besten in einer neuen Sitzung
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -91,7 +91,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
-- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Hintergründe und Klang-Varianten** · Drei Szenen als Vektor-Entwurf (Zimmer, Wiese, Nacht mit Mondlicht hinter der Figur); Figur vorläufig auf 72 % der Szenenbreite; Bedienleiste der Werkbank in drei Reiter gegliedert und ausblendbar; fünf Klangbilder und drei Tonlagen zum Vergleich; Recherche zu anderen Haustier-Spielen und drei UI-Vorschläge in `docs/design.md`. Philipps Ansage: Klang erst anhören lassen, dann pushen – dieser Stand ist lokal committet und **nicht gepusht** · offen: Philipps Urteil, dann Push
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Urteile** · Philipp nach lokalem Ansehen und Anhören: Klangbild „Rein“ (doppelte Tonspur ganz weg), Hintergründe gefallen, UI-Richtung B ergänzt um C, ausdrücklich vorläufig. „Rein“ ist jetzt Vorgabe; Stand gepusht · offen: UI und UX als klickbarer Entwurf
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Hintergründe und Klang-Varianten** · Drei Szenen als Vektor-Entwurf (Zimmer, Wiese, Nacht mit Mondlicht hinter der Figur); Figur vorläufig auf 72 % der Szenenbreite; Bedienleiste der Werkbank in drei Reiter gegliedert und ausblendbar; fünf Klangbilder und drei Tonlagen zum Vergleich; Recherche zu anderen Haustier-Spielen und drei UI-Vorschläge in `docs/design.md`. Philipps Ansage: Klang erst anhören lassen, dann pushen – dieser Stand wurde zuerst nur lokal committet · offen: Philipps Urteil, dann Push
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, dritte Fassung** · Philipps Hinweis auf doppelt und roboterhaft klingende Töne: Zittern über Verstimmung in Cent, Hall entfernt, Filter in Reihe, Begrenzer nur noch als Notbremse · offen: Philipps Urteil; Hintergründe
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang abgehakt** · Philipp: Die zweite Fassung gefällt besser, Feinschliff später · offen: Hintergründe, UI und UX
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Sprache der IDs** · Philipp: englische IDs überall. Form `erwachsen` in der Werkbank heißt jetzt `adult` (Ordner, `figur.json`, Blender-Skript, Texte); Regel im Konzept ergänzt · offen: Philipps Urteil zur zweiten Fassung der Klänge

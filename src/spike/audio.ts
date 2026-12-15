@@ -80,7 +80,8 @@ function glide(param: AudioParam, event: SoundEvent, factor = 1) {
 }
 
 /**
- * Klangbilder der Stimme zum Vergleich. Dieselben Laute, anders erzeugt:
+ * Klangbilder der Stimme. Entschieden ist „pure“ (Philipp, 2026-12-15); die anderen
+ * bleiben bis M2.3 zum Vergleich in der Werkbank. Dieselben Laute, anders erzeugt:
  * - soft: zwei weiche Schwingungen mit tiefer Oktave und Vokalfärbung
  * - pure: fast reiner Ton, wie eine Okarina
  * - jelly: blubbrig – jede Silbe schwappt von unten an und wabbelt
@@ -440,7 +441,7 @@ export function renderEvents(
 	context: BaseAudioContext,
 	out: AudioNode,
 	events: readonly SoundEvent[],
-	timbre: Timbre = "soft",
+	timbre: Timbre = "pure",
 ): void {
 	for (const event of events) {
 		if (event.kind === "voice") VOICES[timbre](context, out, event);
@@ -455,7 +456,7 @@ export function createSound(): Sound {
 	let chain: AudioNode | undefined;
 	let master: GainNode | undefined;
 	let muted = false;
-	let timbre: Timbre = "soft";
+	let timbre: Timbre = "pure";
 	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];

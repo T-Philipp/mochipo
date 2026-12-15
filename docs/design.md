@@ -9,14 +9,14 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Ausdrucks-Baukasten (Haltung, Augen, Mund, Effekte) | für gut befunden | `src/spike/clips.ts`, `face.ts`, `effects.ts`, `moods.ts` |
 | Charakter im Verhalten | für gut befunden | `src/spike/character.ts` |
 | Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/durchstich/figuren/` |
-| Klang | Web Audio entschieden; Klangbild offen, fünf Varianten zum Vergleich | `src/spike/sounds.ts`, `audio.ts` |
-| Hintergründe | drei Szenen als Entwurf | `public/durchstich/hintergruende/` |
-| UI und UX | offen, Vorschläge unten | – |
+| Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/spike/sounds.ts`, `audio.ts` |
+| Hintergründe | drei Szenen als Entwurf, für gut befunden | `public/durchstich/hintergruende/` |
+| UI und UX | Richtung entschieden (B, ergänzt um C); klickbarer Entwurf offen | – |
 | Liste der Animationen | offen | – |
 
 ## Klang
 
-Erzeugt im Browser, ohne Tondateien. Die Laute sind Daten; die Stimme ergibt sich aus Größe, Charakter und Startwert. Fünf Klangbilder stehen in der Werkbank zum Vergleich (Reiter „Klang“), dazu drei Tonlagen:
+Erzeugt im Browser, ohne Tondateien. Die Laute sind Daten; die Stimme ergibt sich aus Größe, Charakter und Startwert. Fünf Klangbilder standen in der Werkbank zum Vergleich (Reiter „Klang“), dazu drei Tonlagen. **Entschieden ist „Rein“** (Philipp, 2026-12-15): Nur dort war die doppelt klingende Tonspur ganz weg. Die übrigen bleiben bis M2.3 zum Vergleich in der Werkbank.
 
 | Klangbild | Idee |
 | --- | --- |
@@ -66,7 +66,7 @@ Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction
 
 ## UI und UX: drei Vorschläge zum Vergleich
 
-Noch nichts davon ist gebaut oder entschieden.
+**Entschieden (Philipp, 2026-12-15): B, ergänzt um C.** Ausdrücklich vorläufig – zeigt sich, dass die vier Blasen unnötig sind oder anders besser wirken, wird das nachträglich geändert. Gebaut ist davon noch nichts.
 
 | | A · Leiste unten | B · Bedürfnis-Blasen | C · Alles zum Anfassen |
 | --- | --- | --- | --- |
