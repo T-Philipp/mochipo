@@ -20,7 +20,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.2 | Projekt-Grundgerüst | M0.1 | erledigt · 2026-12-15 |
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
-| M0.5 | CI und Doku-Wächter | M0.2 | in Arbeit · Claude Chat · 2026-12-15 |
+| M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Formen und offene Punkte abgenommen** | M0.1–M0.7 | offen |
@@ -113,7 +113,7 @@ Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
 
 Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welchem Gerät gearbeitet wird.
 
-- [ ] GitHub Action: `npm run check` bei jedem Push und Pull Request (`.github/workflows/check.yml`) – erster Lauf nach dem Push prüfen
+- [x] GitHub Action: `npm run check` bei jedem Push und Pull Request (`.github/workflows/check.yml`) – erster Lauf am 2026-12-15 grün
 - [x] Doku-Wächter (Skript `tools/doc-guard.ts`): Wenn ein Commit-Bereich Dateien unter `src/`, `blender/` oder `tools/` ändert, aber `docs/stand.md` nicht, schlägt die Prüfung fehl (Regel getestet in `tools/doc-guard-rule.test.ts`)
 - [x] Lokaler Git-Hook, der dieselbe Prüfung vor dem Commit macht (in einer Testkopie geprüft: blockiert, bis `docs/stand.md` mit drin ist)
 - [x] Automatische Einrichtung: `npm install` aktiviert den Git-Hook und lädt Playwright-Chromium (`tools/setup.ts` als `prepare`), übersprungen in CI und auf Vercel, Fehler brechen die Installation nicht ab; `.npmrc` mit `engine-strict` stoppt bei falscher Node-Version
