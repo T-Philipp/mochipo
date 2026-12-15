@@ -21,8 +21,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
-| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Grafikweg entschieden; offen: Prüfung auf einem iPhone, Stack in `CLAUDE.md` |
-| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · auf Philipps Ansage vor dem iPhone-Test aus M0.8 begonnen |
+| M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
+| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten fertig, wartet auf Philipps Urteil |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
@@ -133,10 +133,10 @@ Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-1
 - [x] Vergleich mit einer vorgerenderten Bildfolge derselben Figur (Hüpfen, 16 Bilder)
 - [x] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit (bisher nur am Desktop gemessen)
 - [x] Von Philipp angesehen: MacBook Pro und Android (S23 Ultra), 2026-12-15
-- [ ] Auf einem iPhone (Safari) geprüft
+- [x] iPhone: Prüfung nach M2.12 verschoben – Philipp hat kein iPhone (Entscheidung vom 2026-12-15). Mit der Safari-Engine am Mac läuft die Werkbank fehlerfrei
 - [x] Grafikweg von Philipp entschieden: Ebenen, im Browser verformt (2026-12-15, siehe `docs/entscheidungen.md`)
 - [x] Folgen nachgezogen: Phase 3 und M2.3 in dieser Roadmap, Abschnitte Emotionen, Ebenen, Pipeline und Architektur in `docs/konzept.md`
-- [ ] Stack und Ordnerstruktur in `CLAUDE.md` angepasst (nur nach Absprache mit Philipp)
+- [x] Stack und Ordnerstruktur in `CLAUDE.md` angepasst (mit Philipps Zustimmung, 2026-12-15)
 
 Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkbank; dort wird er in `src/scene/` überführt und aufgelöst.
 
@@ -168,7 +168,7 @@ Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden. Die abgeha
 
 ### Prüfpunkt P0
 
-- [ ] Grafikweg entschieden (M0.8)
+- [x] Grafikweg entschieden (M0.8, 2026-12-15)
 - [ ] Grunddesign als Entwurf abgenommen (M0.6)
 - [ ] Offene Konzeptpunkte entschieden (M0.7)
 
@@ -370,7 +370,7 @@ Steht in der Übersicht vor M2.12.
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
-- [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App
+- [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
 
 ### Prüfpunkt P2
 

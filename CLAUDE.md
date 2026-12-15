@@ -53,7 +53,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 ## Technische Konventionen
 
 - **Immer die neuesten Versionen:** Node 26, aktuelles TypeScript im `strict`-Modus, aktuelle Abhängigkeiten. Keine veralteten Pakete einführen.
-- Stack: Vite, TypeScript, Preact mit `@preact/signals`, Canvas 2D, IndexedDB über `idb`, Service Worker/Manifest, Vitest, Playwright. Paketmanager **npm**, Linter und Formatter **Biome**. Hosting: Vercel, Domain `mochipo.tavra.de`.
+- Stack: Vite, TypeScript, Preact mit `@preact/signals`, WebGL 2 (Ebenen aus Blender, im Browser verformt), IndexedDB über `idb`, Service Worker/Manifest, Vitest, Playwright. Paketmanager **npm**, Linter und Formatter **Biome**. Hosting: Vercel, Domain `mochipo.tavra.de`.
 - **Der Spielkern (`src/core/`) ist rein:** keine Zugriffe auf DOM, Speicher, Uhr, `Math.random` oder Netzwerk. Alles kommt als Parameter herein. Jede Logikänderung im Kern braucht Tests.
 - **Alle Balancing-Zahlen** stehen zentral in `src/core/balance.ts`, nirgends sonst.
 - **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `docs/i18n.md`.
@@ -76,9 +76,10 @@ docs/        Konzept, Roadmap, Stand, Entscheidungen, i18n, Formen, Bilder
 src/core/    Spielkern: reine Funktionen + Tests
 src/i18n/    Texte je Sprache (de.ts ist die Referenz)
 src/store/   IndexedDB-Adapter
-src/scene/   Canvas-Renderer, Sprite-Player
+src/scene/   Szene in WebGL 2: verformte Ebenen, Animationen und Ausdrücke als Daten
+src/spike/   Werkbank für Grafik und Ausdruck (/?durchstich), geht in M2.3 in src/scene/ auf
 src/ui/      Preact-Screens und Komponenten
-public/      Manifest, Icons, robots.txt, sprites/
+public/      Manifest, Icons, robots.txt, figuren/
 blender/     Python-Skripte der Grafik-Pipeline
-tools/       Hilfsskripte (Sprite-Packer, Lebenslauf-Simulator, Doku-Wächter)
+tools/       Hilfsskripte (Ebenen-Packer, Lebenslauf-Simulator, Doku-Wächter)
 ```
