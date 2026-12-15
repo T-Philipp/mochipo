@@ -104,7 +104,8 @@ bpy.context.view_layer.update()
 
 
 def surf(x, z):
-    _, loc, n, _ = body.ray_cast(Vector((x, -5, z)), Vector((0, 1, 0)))
+    hit, loc, n, _ = body.ray_cast(Vector((x, -5, z)), Vector((0, 1, 0)))
+    assert hit, f"Punkt ({x:.2f}, {z:.2f}) liegt nicht auf dem Körper – Stellgrößen der Form prüfen"
     return loc, n
 
 

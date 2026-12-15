@@ -17,6 +17,7 @@ import {
 	deformPoint,
 	type Grab,
 	type Pose,
+	REFERENCE_WIDTH,
 	type Ripple,
 	rigFromBox,
 	type Spring,
@@ -67,12 +68,12 @@ const MAX_PIXEL_RATIO = 3;
 /** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
 const MAX_GRAB = 0.2;
 const GRAB_RADIUS = 0.29;
-/** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
-const REFERENCE_WIDTH = 0.6925;
 /** Die Figur ist so breit wie die Szene, höchstens aber 9/16 ihrer Höhe (Querformat, Desktop). */
 const FIGURE_PER_HEIGHT = 9 / 16;
 /** Strichstärke des Mundes in Bildkoordinaten, passend zur Kontur aus Blender. */
 const MOUTH_THICKNESS = 0.0115;
+/** Das Mundinnere ist die abgedunkelte Kontur; die Anteile ergeben bei Testrender 04 das frühere Dunkelblau. */
+const MOUTH_INSIDE = [0.417, 0.435, 0.52] as const;
 const TONGUE = [240, 142, 164] as const;
 /** Dauer des Wechsels zwischen zwei Augenzuständen: zu, tauschen, auf. */
 const EYE_SWAP = 0.16;
@@ -125,18 +126,31 @@ export async function createStage(
 	const painter = createPainter(canvas);
 
 	// Die Beschreibung der Figur sagt, welche Bilder es gibt; nichts davon ist fest verdrahtet
-	const figure = parseFigure(
-		await fetch(`${folder}figur.json`).then(
-			(r) => r.json() as Promise<unknown>,
-		),
-	);
-	const [layerTextures, eyesTexture, effectsTexture] = await Promise.all([
-		Promise.all(
-			figure.layers.map((layer) => painter.loadTexture(folder + layer.image)),
-		),
-		painter.loadTexture(folder + figure.eyes.image),
-		painter.loadTexture(`${base}effekte.webp`),
-	]);
+	const load = async () => {
+		const described = parseFigure(
+			await fetch(`${folder}figur.json`).then(
+				(r) => r.json() as Promise<unknown>,
+			),
+		);
+		const textures = await Promise.all([
+			Promise.all(
+				described.layers.map((layer) =>
+					painter.loadTexture(folder + layer.image),
+				),
+			),
+			painter.loadTexture(folder + described.eyes.image),
+			painter.loadTexture(`${base}effekte.webp`),
+		]);
+		return [described, ...textures] as const;
+	};
+	const [figure, layerTextures, eyesTexture, effectsTexture] =
+		await load().catch((error: unknown) => {
+			// Scheitert das Laden, den Grafik-Kontext nicht liegen lassen
+			painter.gl.getExtension("WEBGL_lose_context")?.loseContext();
+			throw error;
+		});
+	for (const skipped of figure.skipped)
+		console.warn(`Figur ${figure.id}: Ebene „${skipped}“ übersprungen`);
 	const shadowTexture = painter.textureFromCanvas(shadowCanvas());
 	const kilobytes = Math.round(
 		[
@@ -152,9 +166,9 @@ export async function createStage(
 	const unit = rig.width / REFERENCE_WIDTH;
 	const mouthThickness = MOUTH_THICKNESS * (0.5 + 0.5 * unit);
 	const mouthInside = [
-		figure.line[0] * 0.42,
-		figure.line[1] * 0.42,
-		figure.line[2] * 0.42,
+		figure.line[0] * MOUTH_INSIDE[0],
+		figure.line[1] * MOUTH_INSIDE[1],
+		figure.line[2] * MOUTH_INSIDE[2],
 	] as const;
 
 	// --- Geometrie ---
@@ -370,7 +384,7 @@ export async function createStage(
 
 		const leanIn =
 			character.leansIntoTouch && finger
-				? clamp((finger.x - rig.groundX) * 0.35, 0.06)
+				? clamp(((finger.x - rig.groundX) / rig.width) * 0.24, 0.06)
 				: 0;
 		stepSpring(
 			squash,
@@ -568,9 +582,13 @@ export async function createStage(
 			const level = effectLevels.get(name) ?? 0;
 			if (level < 0.01) continue;
 			for (const particle of sampleEffect(EFFECTS[name], time)) {
+				// Benannter Ankerpunkt der Figur, sonst der Ort relativ zum Körper
+				const named = particle.anchorName
+					? figure.anchors[particle.anchorName]
+					: undefined;
 				transform(
-					rig.groundX + particle.anchorX * rig.width,
-					rig.groundY + particle.anchorY * rig.height,
+					named ? named[0] : rig.groundX + particle.anchorX * rig.width,
+					named ? named[1] : rig.groundY + particle.anchorY * rig.height,
 					point,
 				);
 				const x = (point[0] ?? 0) + particle.x * rig.width;

@@ -10,7 +10,7 @@
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (96 Tests insgesamt). Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (100 Tests insgesamt). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -53,6 +53,7 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
+- Sprache der stabilen IDs: Die Werkbank nutzt deutsche Namen (`erwachsen`, `baby`), das Konzept nennt für Stufen englische (`'adult'`) und als Beispiel `kind-a`. IDs dürfen später nie umbenannt werden – vor M0.7 festlegen: deutsch oder englisch?
 - Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen), Grenzen des Urlaubs-Modus, Herkunft der Geräusche (M0.7)
 
 ## Beobachtungen
@@ -87,6 +88,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung der zweiten Form** · `figur.json` wird streng geprüft (Flächen, doppelte Namen, Augen im Augenbereich), Ebenen tragen stabile IDs, benannte Ankerpunkte (`top`, `tear`) – die Träne sitzt damit bei jeder Form am Auge; Welle und Anlehnen wachsen mit der Figur; Mundinneres wieder im früheren Dunkelblau; `blender/durchstich.sh` bricht bei Fehlern in Blender ab und ersetzt dann nichts; offene Punkte des Formats als Kriterium in M2.3 · offen: Philipps Urteil, Sprache der IDs
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang-Skizze** · Laute als Daten und Klangerzeugung mit Web Audio; eigene Stimme je Form, Charakter und Startwert; Laute bei Antippen, Hüpfen, Wackeln, Stimmungswechsel und im Schlaf; Mund bewegt sich zum Ton; Knopf „Ton“; Pegel und Spektrum gemessen, nicht gehört; 96 Tests · offen: Philipps Urteil nach dem Anhören, Befunde der Prüfung zur zweiten Form
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 zweite Form** · Blender-Entwurf über Stellgrößen abwandelbar; `blender/durchstich.py` rendert alle Formen aus einer Liste, `blender/durchstich.sh` erledigt Rendern und Umwandeln in einem Schritt; Baby mit Blättchen als zusätzlicher Ebene; Entwurf des Ebenen-Formats mit Versionsnummer (`figur.json`, `src/spike/figure.ts`); Bühne liest nur noch die Beschreibung der Figur; Form-Umschalter in der Werkbank; 83 Tests; in Chromium und WebKit geprüft · offen: Philipps Urteil, unabhängige Prüfung, danach Hintergründe und UI
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Erweiterbarkeit festgehalten** · Philipps Leitlinie „nichts festnageln, auch wenn schon jemand spielt“ als sechs Regeln im Konzept und als Kriterien in M1.1, M1.8, M2.2, M2.3 und M2.9; Play Store als Möglichkeit notiert (Trusted Web Activity) · offen: zweite Form

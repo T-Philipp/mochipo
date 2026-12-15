@@ -199,10 +199,11 @@ def render_form(name, form):
         box = image_box(sc, group(f"Eye{sx}"))
         centers.append([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
 
-    layers = [("koerper", group("Body", "Bubble")), ("gesicht", group("Blush"))]
+    # (stabile ID, Bildname, Objekte) – die ID bleibt, auch wenn ein Skin das Bild tauscht
+    layers = [("body", "koerper", group("Body", "Bubble")), ("face", "gesicht", group("Blush"))]
     if group("Sprout"):
-        layers.append(("extra", group("Sprout")))
-    for image, objects in layers:
+        layers.append(("sprout", "blatt", group("Sprout")))
+    for _, image, objects in layers:
         render(sc, os.path.join(target, f"{image}.png"), objects)
 
     # Augen je Zustand, zugeschnitten auf den Augenbereich
@@ -216,14 +217,15 @@ def render_form(name, form):
     r.use_border = False
     r.use_crop_to_border = False
 
+    body_box = image_box(sc, group("Body"))
+    left_eye = image_box(sc, group("Eye-1"))
     meta = {
         "version": 1,
         "id": name,
-        "size": SIZE,
-        "body": image_box(sc, group("Body")),
+        "body": body_box,
         "line": srgb(F["line"]),
         # Reihenfolge = Zeichenreihenfolge. "grid": wird mit dem Körper verformt.
-        "layers": [{"image": f"{image}.webp", "kind": "grid"} for image, _ in layers],
+        "layers": [{"id": layer_id, "image": f"{image}.webp", "kind": "grid"} for layer_id, image, _ in layers],
         "eyes": {
             "image": "augen.webp",
             "states": EYE_STATE_NAMES,
@@ -235,6 +237,11 @@ def render_form(name, form):
             "centers": centers,
         },
         "mouth": image_box(sc, group("Mouth")),
+        # Benannte Ankerpunkte, an die der Browser Effekte und später Accessoires hängt
+        "anchors": {
+            "top": [(body_box[0] + body_box[2]) / 2, body_box[3]],
+            "tear": [left_eye[0] + 0.2 * (left_eye[2] - left_eye[0]), left_eye[1]],
+        },
     }
     with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent="\t")

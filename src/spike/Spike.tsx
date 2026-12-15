@@ -52,6 +52,8 @@ export function Spike() {
 				else created.shuffle();
 			})
 			.catch((error: unknown) => {
+				// Wurde die Form inzwischen gewechselt, ist das nicht mehr der Fehler der Anzeige
+				if (cancelled) return;
 				console.error(error);
 				failed.value = true;
 			});

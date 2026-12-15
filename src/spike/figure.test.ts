@@ -46,14 +46,28 @@ describe("Figuren aus Blender", () => {
 		}
 	});
 
-	it("unterscheiden sich in Größe und Zahl der Ebenen – ohne Sonderfall im Code", () => {
-		const adult = parseFigure(read("erwachsen"));
-		const baby = parseFigure(read("baby"));
-		expect(baby.body[2] - baby.body[0]).toBeLessThan(
-			(adult.body[2] - adult.body[0]) * 0.75,
-		);
-		expect(baby.layers.length).toBeGreaterThan(adult.layers.length);
-		expect(baby.line).not.toEqual(adult.line);
+	it("nennen die Ankerpunkte, die Effekte brauchen", () => {
+		for (const form of FORMS) {
+			const figure = parseFigure(read(form));
+			const tear = figure.anchors.tear;
+			const [, eyeY] = figure.eyes.centers[0] ?? [0, 0];
+			// Die Träne beginnt bei jeder Form knapp unter der Augenmitte
+			expect(tear?.[1]).toBeLessThan(eyeY);
+			expect(tear?.[1]).toBeGreaterThan(figure.mouth[1]);
+			expect(figure.anchors.top?.[1]).toBeCloseTo(figure.body[3]);
+		}
+	});
+
+	it("geben jeder Ebene eine eigene, stabile ID", () => {
+		expect(parseFigure(read("erwachsen")).layers.map((l) => l.id)).toEqual([
+			"body",
+			"face",
+		]);
+		expect(parseFigure(read("baby")).layers.map((l) => l.id)).toEqual([
+			"body",
+			"face",
+			"sprout",
+		]);
 	});
 });
 
@@ -63,24 +77,59 @@ describe("parseFigure", () => {
 		expect(() => parseFigure(null)).toThrow();
 	});
 
-	it("überspringt Ebenen unbekannter Art, statt zu scheitern", () => {
+	it("überspringt Ebenen unbekannter Art und meldet sie, statt zu scheitern", () => {
 		const data = sample();
 		const layers = data.layers as unknown[];
 		const figure = parseFigure({
 			...data,
-			layers: [...layers, { image: "hut.webp", kind: "starr-am-anker" }],
+			layers: [...layers, { id: "hut", image: "hut.webp", kind: "starr" }],
 		});
 		expect(figure.layers).toHaveLength(layers.length);
+		expect(figure.skipped).toEqual(["hut"]);
 	});
 
 	it("meldet fehlende oder kaputte Angaben", () => {
-		expect(() => parseFigure({ ...sample(), body: [0, 0, 1] })).toThrow(
-			/Körper/,
+		const broken = (change: Record<string, unknown>) => () =>
+			parseFigure({ ...sample(), ...change });
+		const eyes = sample().eyes as Record<string, unknown>;
+		expect(broken({ body: [0, 0, 1] })).toThrow(/Körper/);
+		expect(broken({ body: [0.5, 0.2, 0.5, 0.8] })).toThrow(/keine Fläche/);
+		expect(broken({ layers: [] })).toThrow(/Ebene/);
+		expect(broken({ layers: ["koerper.webp"] })).toThrow(/Ebene/);
+		expect(
+			broken({
+				layers: [
+					{ id: "body", image: "a.webp", kind: "grid" },
+					{ id: "body", image: "b.webp", kind: "grid" },
+				],
+			}),
+		).toThrow(/doppelt/);
+		expect(broken({ line: [300, 0, 0] })).toThrow(/Konturfarbe/);
+		expect(broken({ eyes: undefined })).toThrow(/Augen/);
+		expect(broken({ eyes: { ...eyes, states: [] } })).toThrow(/Augenzustände/);
+		expect(broken({ eyes: { ...eyes, states: ["open", "open"] } })).toThrow(
+			/doppelt/,
 		);
-		expect(() => parseFigure({ ...sample(), layers: [] })).toThrow(/Ebene/);
-		expect(() => parseFigure({ ...sample(), eyes: undefined })).toThrow(
-			/Augen/,
+		expect(broken({ eyes: { ...eyes, centers: [[0.4, 0.5]] } })).toThrow(
+			/passen nicht/,
 		);
+		expect(
+			broken({
+				eyes: {
+					...eyes,
+					boxes: [
+						[0, 0, 1, 1],
+						[0, 0, 1, 1],
+					],
+				},
+			}),
+		).toThrow(/außerhalb/);
+		expect(broken({ anchors: { top: [1] } })).toThrow(/Ankerpunkt/);
+	});
+
+	it("kommt ohne Ankerpunkte aus", () => {
+		const { anchors: _, ...rest } = sample();
+		expect(parseFigure(rest).anchors).toEqual({});
 	});
 });
 

@@ -22,6 +22,11 @@ export interface EffectDef {
 	readonly sprite: EffectSprite;
 	/** Ankerpunkt, an dem die Teilchen entstehen. Er wandert mit dem verformten Körper mit. */
 	readonly anchor: { readonly x: number; readonly y: number };
+	/**
+	 * Benannter Ankerpunkt der Figur (etwa „tear“ unter dem Auge). Kennt die Figur ihn,
+	 * gilt er statt `anchor` – so sitzt die Träne bei jeder Form am Auge.
+	 */
+	readonly anchorName?: string;
 	/** Jedes zweite Teilchen entsteht gespiegelt auf der anderen Seite. */
 	readonly mirror?: boolean;
 	/** Sekunden zwischen zwei Teilchen. */
@@ -72,6 +77,7 @@ export const EFFECTS = {
 	tear: {
 		sprite: "drop",
 		anchor: { x: -0.24, y: 0.33 },
+		anchorName: "tear",
 		every: 2.2,
 		life: 1.9,
 		size: [0.06, 0.12],
@@ -125,6 +131,8 @@ export interface Particle {
 	/** Ankerpunkt dieses Teilchens (bei `mirror` wechselt die Seite). */
 	readonly anchorX: number;
 	readonly anchorY: number;
+	/** Benannter Ankerpunkt der Figur, falls der Effekt einen nennt. */
+	readonly anchorName: string | undefined;
 	readonly x: number;
 	readonly y: number;
 	readonly size: number;
@@ -174,6 +182,7 @@ export function sampleEffect(effect: EffectDef, time: number): Particle[] {
 			sprite: effect.sprite,
 			anchorX: effect.anchor.x * side,
 			anchorY: effect.anchor.y,
+			anchorName: effect.anchorName,
 			x: (startX + effect.velocity.x * age) * side + sway,
 			y:
 				startY +

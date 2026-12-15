@@ -63,6 +63,11 @@ describe("sampleEffect", () => {
 		}
 	});
 
+	it("reicht den benannten Ankerpunkt eines Effekts an seine Teilchen weiter", () => {
+		expect(sampleEffect(EFFECTS.tear, 1)[0]?.anchorName).toBe("tear");
+		expect(sampleEffect(EFFECTS.hearts, 1)[0]?.anchorName).toBeUndefined();
+	});
+
 	it("wechselt bei gespiegelten Effekten die Seite", () => {
 		const sides = [0.1, 0.5, 0.9, 1.3].map(
 			(time) => sampleEffect(EFFECTS.steam, time).at(-1)?.anchorX ?? 0,

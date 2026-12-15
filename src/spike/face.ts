@@ -3,7 +3,7 @@
  * Reine Funktionen, ohne Browser.
  */
 
-/** Augenzustände in der Reihenfolge der Zeilen in `public/durchstich/augen.webp`. */
+/** Augenzustände, die der Baukasten kennt. Welche Zeile im Bild zu welchem gehört, sagt `figur.json`. */
 export const EYE_STATES = ["open", "happy", "closed", "spiral"] as const;
 export type EyeState = (typeof EYE_STATES)[number];
 

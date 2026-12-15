@@ -96,6 +96,37 @@ describe("deformPoint", () => {
 	});
 });
 
+describe("Welle bei kleinen Figuren", () => {
+	it("reicht relativ zur Körperbreite gleich weit", () => {
+		const big = rigFromBox([0.15, 0.3, 0.85, 0.8]);
+		const small = rigFromBox([0.325, 0.3, 0.675, 0.55]);
+		const shift = (target: typeof big, fromCenter: number) => {
+			const out = [0, 0];
+			const x = target.groundX + fromCenter * target.width;
+			const y = target.groundY + 0.6 * target.height;
+			deformPoint(
+				target,
+				REST_POSE,
+				undefined,
+				[
+					{
+						x: target.groundX,
+						y: target.groundY + 0.5 * target.height,
+						age: 0.1,
+						strength: 0.02 * target.width,
+					},
+				],
+				x,
+				y,
+				out,
+			);
+			return Math.hypot((out[0] ?? 0) - x, (out[1] ?? 0) - y) / target.width;
+		};
+		// Gleiche Stelle im Körper, gleiche Auslenkung in Körperbreiten
+		expect(shift(small, 0.3)).toBeCloseTo(shift(big, 0.3), 2);
+	});
+});
+
 describe("stepSpring", () => {
 	it("schwingt über das Ziel hinaus und kommt dort zur Ruhe", () => {
 		const spring: Spring = { value: 0, velocity: 0 };

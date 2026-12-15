@@ -53,6 +53,9 @@ export const REST_POSE: Pose = {
 	jump: 0,
 };
 
+/** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
+export const REFERENCE_WIDTH = 0.6925;
+
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Lage des Körpers aus seinem Umriss [links, unten, rechts, oben]. */
@@ -117,11 +120,13 @@ export function deformPoint(
 		const ry = y - ripple.y;
 		const distance = Math.hypot(rx, ry);
 		if (distance < 1e-6) continue;
+		// Wellenlänge und Reichweite wachsen mit der Figur
+		const reach = (distance * REFERENCE_WIDTH) / rig.width;
 		const wave =
 			ripple.strength *
 			Math.exp(-4 * ripple.age) *
-			Math.sin(18 * ripple.age - 14 * distance) *
-			Math.exp(-((distance / 0.5) ** 2)) *
+			Math.sin(18 * ripple.age - 14 * reach) *
+			Math.exp(-((reach / 0.5) ** 2)) *
 			planted;
 		px += (rx / distance) * wave;
 		py += (ry / distance) * wave;

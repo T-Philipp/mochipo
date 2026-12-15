@@ -16,7 +16,9 @@ Dazu einmal für alle Formen fünf Effekt-Bilder mit 256 px (Herz, Tropfen, Funk
 sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, legt alles nach public/durchstich/
 ```
 
-Das Skript braucht `blender`, `ffmpeg` und `cwebp`. Die Reihenfolge der Augenzustände und Effekt-Bilder muss zu `EYE_STATES` in `src/spike/face.ts` und `EFFECT_SPRITES` in `src/spike/effects.ts` passen; Tests prüfen das.
+Das Skript braucht `blender`, `ffmpeg` und `cwebp`. Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/spike/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/spike/effects.ts` passen. Tests prüfen beides.
+
+Scheitert Blender, bricht das Skript ab und ersetzt nichts.
 
 Wichtig für alle Skripte:
 

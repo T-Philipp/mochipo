@@ -308,6 +308,7 @@ Steht in der Übersicht vor M1.9.
 - [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
 - [ ] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten)
 - [ ] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt
+- [ ] Offene Punkte des Format-Entwurfs entschieden (aus der Prüfung vom 2026-12-15): Augen und Mund als Einträge in der Ebenen-Reihenfolge, damit etwas davor liegen kann (Brille, Hutkrempe); Augenzustände mit Eigenschaften statt nur Namen (blinzelt oder nicht); Augen und Mund optional (Ei); Ausschnitt je Ebene statt Vollbild; starre Ebenen an Ankerpunkten; Gitter über dem Körperumriss statt über dem ganzen Bild; Dateinamen mit Prüfsumme, damit Bild und Beschreibung nach einem Update zusammenpassen
 - [ ] **Hier wird das Format der Ebenen festgelegt** (Bilder plus JSON mit Ankerpunkten) und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
 - [ ] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind
 - [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt
