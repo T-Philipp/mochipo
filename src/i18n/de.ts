@@ -11,7 +11,8 @@ export const de = {
 	},
 	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt in M2.3.
 	spike: {
-		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert anders.",
+		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",
+		sound: "Ton",
 		error: "Dieser Browser kann die Vorschau nicht darstellen.",
 		stats:
 			"{fps} Bilder/s · {ms} ms Rechenzeit je Bild · {kb} KB Bilddaten · {width} × {height} px",

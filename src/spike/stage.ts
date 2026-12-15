@@ -3,6 +3,7 @@
  * aus und zeichnet sie mit WebGL – Körper und Gesicht als verformtes Gitter, Augen an
  * Ankerpunkten, Mund als gezeichnete Kurve, Effekt-Elemente als kleine Bilder.
  */
+import type { Sound } from "./audio";
 import {
 	CHARACTERS,
 	type Character,
@@ -38,6 +39,7 @@ import {
 import { eyeRow, eyeUvs, type FormName, parseFigure } from "./figure";
 import { createPainter, gridGeometry, QUAD_INDICES } from "./gl";
 import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
+import { CLIP_CUES, CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
 
 export interface Stats {
 	/** Gezeichnete Bilder pro Sekunde. */
@@ -115,6 +117,7 @@ const quadUvs = (box: readonly number[]) => {
 export async function createStage(
 	canvas: HTMLCanvasElement,
 	form: FormName,
+	sound: Sound,
 	onStats: (stats: Stats) => void,
 ): Promise<Stage> {
 	const base = `${import.meta.env.BASE_URL}durchstich/`;
@@ -197,6 +200,12 @@ export async function createStage(
 	let isContent = true;
 	let character: Character = CHARACTERS.calm;
 	let print = fingerprint(character.seed);
+	const voiceNow = () =>
+		voiceFor(unit, character.voice, character.tempo * print.tempo, print.voice);
+	let voice = voiceNow();
+	/** Laut der Stimmung, der bei jedem Durchlauf der Haltung wiederkehrt (Schlaf-Atem). */
+	let repeating: CueName | undefined;
+	let loopsHeard = 0;
 	let time = 0;
 
 	/** Laufende einmalige Animation (Hüpfer, Wackeln); danach geht es mit der Stimmung weiter. */
@@ -263,11 +272,14 @@ export async function createStage(
 	function playOnce(clip: ClipName) {
 		// Läuft dieselbe Animation schon, nicht neu starten: Sonst bricht ein Hüpfer mitten im Sprung ab
 		if (once?.clip === clip) return;
+		for (const { cue, at } of CLIP_CUES[clip] ?? [])
+			sound.play(cue, voice, at / voice.tempo);
 		once = { clip, time: 0 };
 	}
 
 	function react(next: Reaction) {
 		reaction = { ...next, until: time + next.seconds };
+		if (next.sound) sound.play(next.sound, voice, 0.05);
 		if (next.clip) playOnce(next.clip);
 	}
 
@@ -308,6 +320,7 @@ export async function createStage(
 				strength: 0.022 * unit,
 			});
 			squash.velocity -= 1.6;
+			sound.play("blub", voice);
 			react(character.onPet);
 		}
 		finger = undefined;
@@ -324,6 +337,13 @@ export async function createStage(
 		const tempo = character.tempo * print.tempo;
 		clipTime += seconds * tempo;
 		if (reaction && time >= reaction.until) reaction = undefined;
+
+		// Wiederkehrender Laut: einmal je Durchlauf der Haltung
+		const loops = Math.floor(clipTime / CLIPS[mood.clip].duration);
+		if (loops > loopsHeard) {
+			loopsHeard = loops;
+			if (repeating) sound.play(repeating, voice);
+		}
 
 		// Einfälle: nur wenn Mochipo zufrieden ist und gerade nichts anderes passiert
 		if (isContent && !finger && !once && !reaction) {
@@ -503,8 +523,10 @@ export async function createStage(
 		// Der Mund atmet im Takt der Haltung: am weitesten offen in der Mitte der Schleife
 		const phase = (clipTime / CLIPS[mood.clip].duration) * 2 * Math.PI;
 		const breath = breathe * (0.5 - 0.5 * Math.cos(phase));
+		// Beim Sprechen geht der Mund im Takt der Silben auf
+		const opening = breath + sound.level() * 0.75;
 		const geometry = buildMouth(
-			breath > 0.001 ? { ...mouth, open: mouth.open + breath } : mouth,
+			opening > 0.001 ? { ...mouth, open: mouth.open + opening } : mouth,
 			mouthAnchor,
 			mouthThickness,
 			transform,
@@ -618,8 +640,11 @@ export async function createStage(
 	}
 	handle = requestAnimationFrame(frame);
 
-	function show(next: Mood, content: boolean) {
+	function show(next: Mood, content: boolean, cue: CueName, repeat = false) {
 		mood = next;
+		repeating = repeat ? cue : undefined;
+		loopsHeard = 0;
+		sound.play(cue, voice, 0.12);
 		isContent = content;
 		clipTime = 0;
 		lookUntil = 0;
@@ -629,14 +654,20 @@ export async function createStage(
 
 	return {
 		setMood(name) {
-			show(MOODS[name], name === "content");
+			const { cue, repeat } = MOOD_CUES[name];
+			show(MOODS[name], name === "content", cue, repeat);
 		},
 		shuffle() {
-			show(randomMood(Math.random), false);
+			const cues = (Object.keys(CUES) as CueName[]).filter((name) =>
+				CUES[name].some((note) => note.kind === "voice"),
+			);
+			const cue = cues[Math.floor(Math.random() * cues.length)] ?? "hum";
+			show(randomMood(Math.random), false, cue);
 		},
 		setCharacter(name) {
 			character = CHARACTERS[name];
 			print = fingerprint(character.seed);
+			voice = voiceNow();
 			idleIn = 1.5;
 		},
 		destroy() {

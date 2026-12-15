@@ -10,6 +10,8 @@ Prototyp, erreichbar über `/?durchstich`. Hier wird der Grafikweg erprobt, der 
 | `effects.ts` | Effekt-Elemente als zeitgesteuerte Teilchen (rein) |
 | `moods.ts` | Stimmungen als Kombination aus Haltung, Augen, Mund und Effekten (rein) |
 | `character.ts` | Beispiel-Charaktere und Bewegungs-Fingerabdruck (rein) |
+| `sounds.ts` | Laute als Daten, Stimme aus Größe und Charakter, Mundbewegung zum Ton (rein) |
+| `audio.ts` | Klangerzeugung mit Web Audio, ohne Tondateien |
 | `figure.ts` | Entwurf des Ebenen-Formats: liest und prüft `figur.json` (rein) |
 | `gl.ts` | WebGL-Hilfen |
 | `stage.ts` | Bühne: lädt die Bilder, rechnet und zeichnet je Bild, verarbeitet den Finger |

@@ -1,14 +1,18 @@
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
+import { createSound } from "./audio";
 import { CHARACTERS, type CharacterName } from "./character";
 import { FORMS } from "./figure";
 import { MOODS, type MoodName } from "./moods";
 import { createStage, type Stage } from "./stage";
-import { character, failed, form, mood, stats } from "./state";
+import { character, failed, form, mood, muted, stats } from "./state";
 import "./spike.css";
 
 const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
 const CHARACTER_NAMES = Object.keys(CHARACTERS) as CharacterName[];
+
+/** Klang für alle Formen; wird bei der ersten Berührung freigeschaltet. */
+const sound = createSound();
 
 /** Die laufende Bühne. Es gibt immer nur eine. */
 let stage: Stage | undefined;
@@ -21,12 +25,19 @@ export function Spike() {
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const shown = form.value;
 
+	// Der Browser lässt Ton erst nach einer Berührung zu
+	useEffect(() => {
+		const unlock = () => sound.unlock();
+		window.addEventListener("pointerdown", unlock);
+		return () => window.removeEventListener("pointerdown", unlock);
+	}, []);
+
 	// Je Form eine eigene Bühne auf einer eigenen Zeichenfläche
 	useEffect(() => {
 		let cancelled = false;
 		if (!canvas.current) return;
 		failed.value = false;
-		createStage(canvas.current, shown, (next) => {
+		createStage(canvas.current, shown, sound, (next) => {
 			stats.value = next;
 		})
 			.then((created) => {
@@ -75,6 +86,17 @@ export function Spike() {
 								})
 							: ""}
 				</p>
+				<button
+					type="button"
+					class="spike-sound"
+					aria-pressed={!muted.value}
+					onClick={() => {
+						muted.value = !muted.value;
+						sound.setMuted(muted.value);
+					}}
+				>
+					{t("spike.sound")}
+				</button>
 				<div class="spike-controls">
 					<p class="spike-hint">{t("spike.hint")}</p>
 					<fieldset class="spike-row" aria-label={t("spike.mood.label")}>

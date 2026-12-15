@@ -10,7 +10,7 @@
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (83 Tests insgesamt). Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (96 Tests insgesamt). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -18,7 +18,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Klang-Skizze in der Werkbank (im Browser erzeugte Stimme); Philipps Urteil zur zweiten Form; danach Hintergründe, UI und UX
+1. M0.6: Philipps Urteil zur Klang-Skizze und zur zweiten Form; danach Hintergründe, UI und UX
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -42,6 +42,8 @@ Stand der Werkbank nach dem Ausdrucks-Baukasten (M0.6, 2026-12-15): Die Bildfolg
 
 Zweite Form (M0.6, 2026-12-15): Ein Baby mit 62 % der Größe, kugeligerer Kuppel, eigener Farbe und Kontur, größeren und tieferen Augen und einem Blättchen als dritter Ebene läuft durch dieselbe Pipeline und dieselbe Bühne – mit allen Stimmungen, Charakteren und der Reaktion auf den Finger, ohne Sonderfall im Code. Die Bühne liest nur noch `figur.json` (Entwurf des Ebenen-Formats, Version 1, `src/spike/figure.ts`): Liste der Ebenen, Augenbild mit Zuständen, Ankerpunkte, Konturfarbe. Bilddaten je Form samt Effekten: Groß 71 KB, Baby 61 KB. Zwanzigmal Umschalten zwischen den Formen läuft in Chromium und WebKit fehlerfrei; jede Form bekommt eine eigene Zeichenfläche, der alte Grafik-Kontext wird freigegeben.
 
+Klang-Skizze (M0.6, 2026-12-15): 13 Laute als Daten (`src/spike/sounds.ts`), erzeugt mit Web Audio ohne Tondateien (`src/spike/audio.ts`): gesungene Silben aus zwei weichen Schwingungen mit Vokalfärbung über Filter, dazu Tropfen, federnder Gelee-Ton und Atemrauschen, etwas Raumklang und ein Begrenzer. Die Stimme ergibt sich aus Größe (Baby rund 1,4-mal höher), Charakter (Tonhöhe, Zittern, Tempo) und Startwert; jeder Laut wird leicht verstimmt. Der Mund öffnet sich im Takt der Silben. **Claude kann die Klänge nicht hören.** Gemessen ist nur: keine Übersteuerung (Spitze höchstens 0,3 von 1), ähnliche Lautstärke der Laute, Tonhöhen zwischen 110 und 2.400 Hz, im Spektrum sichtbare Gleittöne, Zittern und Rauschen; fehlerfrei in Chromium und WebKit. Ob es gut klingt, entscheidet Philipp.
+
 Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 - Glanzlichter sind im Körperbild eingebrannt und verzerren sich mit, statt über die Oberfläche zu gleiten.
@@ -60,6 +62,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - Blender: Wer beim Durchlaufen von `scene.collection.all_objects` Eigenschaften setzt (etwa `hide_render`), bricht den Durchlauf nach wenigen Objekten ab – ohne Fehlermeldung. Immer erst eine Liste bilden. In `blender/durchstich.py` so gelöst.
 - Die Kanten des gezeichneten Mundes sind nur durch die Kantenglättung des Grafik-Kontexts weich (`antialias`), und die ist auf manchen Geräten nur ein Wunsch. Am S23 Ultra sah es gut aus; in M2.3 braucht der Mund eine eigene Kantenglättung im Shader.
 - Die Bühne der Werkbank (`src/spike/stage.ts`) hat keine Tests und legt je Bild viele kleine Arrays an. Für den Prototyp unkritisch; in M2.3 Augenwechsel und Bildzuordnung als reine Funktionen herausziehen.
+- Klang: Im Browser gibt es Ton erst nach der ersten Berührung. Auf dem iPhone schaltet der Stummschalter vermutlich auch Web-Töne ab (aus Claudes Wissen, nicht geprüft). Solange die App geschlossen ist, kann Mochipo nicht rufen.
 - Farbe und Hintergrund: Das rosa Baby wirkt vor der grünen Wiese im unteren Teil gräulich, weil das Gelee den Hintergrund durchscheinen lässt. Farben der Formen und Hintergründe müssen in M0.6 und M3.7 zusammen entworfen werden.
 - `blender/entwurf_testrender04.py` nimmt jetzt Stellgrößen über die Variable `FORM` an (Größe, Höhe, Farbe, Kontur, Augen, Bäckchen, Mund). Ohne Angaben entsteht weiter Testrender 04.
 - Die Wiese in der Werkbank ist ein Platzhalter aus CSS; im Querformat auf dem Handy überdeckt die Bedienleiste die Figur.
@@ -84,6 +87,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang-Skizze** · Laute als Daten und Klangerzeugung mit Web Audio; eigene Stimme je Form, Charakter und Startwert; Laute bei Antippen, Hüpfen, Wackeln, Stimmungswechsel und im Schlaf; Mund bewegt sich zum Ton; Knopf „Ton“; Pegel und Spektrum gemessen, nicht gehört; 96 Tests · offen: Philipps Urteil nach dem Anhören, Befunde der Prüfung zur zweiten Form
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 zweite Form** · Blender-Entwurf über Stellgrößen abwandelbar; `blender/durchstich.py` rendert alle Formen aus einer Liste, `blender/durchstich.sh` erledigt Rendern und Umwandeln in einem Schritt; Baby mit Blättchen als zusätzlicher Ebene; Entwurf des Ebenen-Formats mit Versionsnummer (`figur.json`, `src/spike/figure.ts`); Bühne liest nur noch die Beschreibung der Figur; Form-Umschalter in der Werkbank; 83 Tests; in Chromium und WebKit geprüft · offen: Philipps Urteil, unabhängige Prüfung, danach Hintergründe und UI
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Erweiterbarkeit festgehalten** · Philipps Leitlinie „nichts festnageln, auch wenn schon jemand spielt“ als sechs Regeln im Konzept und als Kriterien in M1.1, M1.8, M2.2, M2.3 und M2.9; Play Store als Möglichkeit notiert (Trusted Web Activity) · offen: zweite Form
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach unabhängiger Prüfung** · Ein Hüpfer richtet ein zerflossenes oder aufgeplustertes Mochipo nicht mehr auf und bricht bei erneutem Antippen nicht mehr mitten im Sprung ab; der Mund atmet im Takt der Haltung und blendet weich ein; Anzeige und Doku nennen dieselbe Größe (71 KB); Wächter gegen unsinnige Effekt-Daten; Tests geschärft, darunter ein Abgleich der Bildreihenfolge mit `ebenen.json`; veraltete Ordner-Beschreibungen angepasst · offen: nächster Baustein von M0.6

@@ -11,3 +11,4 @@ export const character = signal<CharacterName>("calm");
 export const form = signal<FormName>("erwachsen");
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
+export const muted = signal(false);

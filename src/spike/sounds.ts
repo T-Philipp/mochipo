@@ -1,0 +1,229 @@
+/**
+ * Klang-Skizze (M0.6): Laute als Daten. Reine Funktionen, ohne Browser.
+ *
+ * Ein Laut ist eine Folge von Tönen relativ zur Stimme eines Mochipos. Die Stimme ergibt
+ * sich aus Größe, Charakter und Startwert – dieselben Laute klingen bei jedem anders.
+ * Erzeugt wird der Klang in `audio.ts`; hier steht nur, was erklingen soll.
+ */
+import type { ClipName } from "./clips";
+import type { MoodName } from "./moods";
+
+/** Stimme eines Mochipos. */
+export interface Voice {
+	/** Grundton in Hertz. */
+	readonly pitch: number;
+	/** Sprechtempo, 1 = normal. */
+	readonly tempo: number;
+	/** Zittern der Tonhöhe, 1 = normal. */
+	readonly vibrato: number;
+}
+
+export type Vowel = "a" | "e" | "i" | "o" | "u";
+
+/**
+ * Ein Ton eines Lauts.
+ * - „voice“: gesungene Silbe mit Vokalfärbung
+ * - „blub“: Wassertropfen
+ * - „boing“: federnder Gelee-Ton
+ * - „breath“: Atemgeräusch
+ */
+export interface Note {
+	readonly kind: "voice" | "blub" | "boing" | "breath";
+	/** Beginn in Sekunden ab Start des Lauts. */
+	readonly at: number;
+	readonly length: number;
+	/** Tonhöhe am Anfang und am Ende, in Halbtönen über dem Grundton der Stimme. */
+	readonly from: number;
+	readonly to: number;
+	readonly vowel?: Vowel;
+	/** Lautstärke 0..1. */
+	readonly gain: number;
+	/** Zusätzliches Zittern, etwa für „mulmig“. */
+	readonly wobble?: number;
+}
+
+const voice = (
+	at: number,
+	length: number,
+	from: number,
+	to: number,
+	vowel: Vowel,
+	gain = 0.7,
+	wobble?: number,
+): Note =>
+	wobble === undefined
+		? { kind: "voice", at, length, from, to, vowel, gain }
+		: { kind: "voice", at, length, from, to, vowel, gain, wobble };
+
+export const CUES = {
+	/** Zufriedenes „mh“. */
+	hum: [voice(0, 0.26, 0, 2, "u")],
+	/** Kichern: drei kurze, steigende Töne. */
+	giggle: [
+		voice(0, 0.1, 5, 7, "i", 0.95),
+		voice(0.13, 0.1, 7, 9, "i", 0.95),
+		voice(0.26, 0.13, 9, 12, "i", 1),
+	],
+	/** Gurren: zwei weiche, fallende Töne. */
+	coo: [voice(0, 0.32, 4, 0, "u", 0.5), voice(0.38, 0.42, 5, 1, "o", 0.5)],
+	/** Verlegenes „e-he“. */
+	eheh: [voice(0, 0.12, 2, 1, "e", 0.8), voice(0.17, 0.18, 2, -1, "e", 0.8)],
+	/** Erleichtertes Seufzen. */
+	sigh: [
+		{ kind: "breath", at: 0, length: 0.6, from: 0, to: 0, gain: 0.35 },
+		voice(0.05, 0.5, 3, -4, "a", 0.65),
+	],
+	/** Wimmern: zwei fallende Töne. */
+	whimper: [voice(0, 0.3, 3, 0, "u", 0.5), voice(0.4, 0.46, 1, -4, "u", 0.45)],
+	/** Gähnen: hoch und lang wieder herunter. */
+	yawn: [voice(0, 0.36, -3, 4, "a", 0.55), voice(0.36, 0.62, 4, -6, "o", 0.5)],
+	/** Schlaf-Atem: leise und tief. */
+	snore: [
+		{ kind: "breath", at: 0, length: 1.2, from: 0, to: 0, gain: 0.22 },
+		voice(0.1, 1, -10, -12, "o", 0.4),
+	],
+	/** Grummeln mit „hmpf“. */
+	grumble: [
+		voice(0, 0.18, -5, -6, "e", 0.6),
+		voice(0.22, 0.18, -5, -6, "e", 0.6),
+		voice(0.46, 0.3, -4, 3, "e", 0.75),
+	],
+	/** Mulmig: ein schwankender Ton. */
+	woozy: [voice(0, 0.7, 1, -2, "o", 0.5, 3)],
+	/** Kleines „hm-hm“ beim Wackeln. */
+	hmhm: [voice(0, 0.12, 0, 2, "u", 0.75), voice(0.18, 0.14, 2, 4, "u", 0.75)],
+	/** Absprung. */
+	boing: [{ kind: "boing", at: 0, length: 0.32, from: -14, to: -2, gain: 0.5 }],
+	/** Tropfen: beim Antippen und beim Landen. */
+	blub: [{ kind: "blub", at: 0, length: 0.12, from: 2, to: 16, gain: 0.45 }],
+} as const satisfies Record<string, readonly Note[]>;
+
+export type CueName = keyof typeof CUES;
+
+/** Laut je Stimmung. `repeat`: erklingt bei jedem Durchlauf der Haltung erneut. */
+export const MOOD_CUES: Readonly<
+	Record<MoodName, { readonly cue: CueName; readonly repeat?: boolean }>
+> = {
+	content: { cue: "hum" },
+	happy: { cue: "giggle" },
+	love: { cue: "coo" },
+	awkward: { cue: "eheh" },
+	relieved: { cue: "sigh" },
+	touched: { cue: "coo" },
+	sad: { cue: "whimper" },
+	tired: { cue: "yawn" },
+	asleep: { cue: "snore", repeat: true },
+	whiny: { cue: "grumble" },
+	sick: { cue: "woozy" },
+};
+
+/** Laute zu einmaligen Animationen, mit Zeitpunkt in der Animation. */
+export const CLIP_CUES: Readonly<
+	Partial<Record<ClipName, readonly { cue: CueName; at: number }[]>>
+> = {
+	hop: [
+		{ cue: "boing", at: 0.24 },
+		{ cue: "blub", at: 0.86 },
+	],
+	wiggle: [{ cue: "hmhm", at: 0.1 }],
+};
+
+/** Grundton einer Figur aus Testrender 04 mit neutralem Charakter. */
+const BASE_PITCH = 540;
+
+/**
+ * Stimme aus Größe, Charakter und Eigenheit.
+ * `size`: Größe relativ zur Figur aus Testrender 04 – kleine Figuren klingen höher.
+ */
+export function voiceFor(
+	size: number,
+	character: { readonly pitch: number; readonly vibrato: number },
+	tempo: number,
+	/** Eigenheit aus dem Startwert, 0..1. */
+	quirk: number,
+): Voice {
+	return {
+		pitch:
+			BASE_PITCH *
+			Math.max(0.3, size) ** -0.75 *
+			character.pitch *
+			(0.96 + 0.08 * quirk),
+		tempo,
+		vibrato: character.vibrato,
+	};
+}
+
+/** Resonanzen der Vokale in Hertz, für eine kleine Kehle etwas angehoben. */
+const FORMANTS: Readonly<Record<Vowel, readonly [number, number]>> = {
+	a: [1000, 1500],
+	e: [620, 2300],
+	i: [400, 2800],
+	o: [620, 1050],
+	u: [430, 900],
+};
+
+/** Ein Ton mit allen Zahlen, die die Klangerzeugung braucht. */
+export interface SoundEvent {
+	readonly kind: Note["kind"];
+	/** Beginn in Sekunden. */
+	readonly start: number;
+	readonly length: number;
+	readonly fromHz: number;
+	readonly toHz: number;
+	readonly formants: readonly [number, number];
+	readonly gain: number;
+	readonly vibrato: number;
+}
+
+const semitones = (pitch: number, steps: number) => pitch * 2 ** (steps / 12);
+
+/**
+ * Rechnet einen Laut für eine Stimme aus.
+ * `jitter` liefert Zahlen in 0..1 und verstimmt jeden Ton ganz leicht, damit kein
+ * Laut zweimal genau gleich klingt.
+ */
+export function resolveCue(
+	cue: readonly Note[],
+	voiceOf: Voice,
+	start: number,
+	jitter: () => number,
+): SoundEvent[] {
+	const tempo = Math.max(0.25, voiceOf.tempo);
+	const throat = (voiceOf.pitch / BASE_PITCH) ** 0.4;
+	return cue.map((note) => {
+		const detune = 0.985 + 0.03 * jitter();
+		const [first, second] = FORMANTS[note.vowel ?? "a"];
+		return {
+			kind: note.kind,
+			start: start + note.at / tempo,
+			length: note.length / tempo,
+			fromHz: semitones(voiceOf.pitch, note.from) * detune,
+			toHz: semitones(voiceOf.pitch, note.to) * detune,
+			formants: [first * throat, second * throat],
+			gain: note.gain,
+			vibrato: voiceOf.vibrato * (note.wobble ?? 1),
+		};
+	});
+}
+
+const ATTACK = 0.04;
+const RELEASE = 0.08;
+
+/** Wie weit der Mund zum Zeitpunkt `time` vom Sprechen offen steht, 0..1. */
+export function mouthLevel(
+	events: readonly SoundEvent[],
+	time: number,
+): number {
+	let level = 0;
+	for (const event of events) {
+		if (event.kind !== "voice") continue;
+		const since = time - event.start;
+		const until = event.start + event.length - time;
+		if (since < 0 || until < 0) continue;
+		level = Math.max(
+			level,
+			Math.min(1, since / ATTACK, until / RELEASE) * event.gain,
+		);
+	}
+	return level;
+}

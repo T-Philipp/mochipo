@@ -111,3 +111,22 @@
 .spike-row .spike-action {
 	border-style: dashed;
 }
+
+/* Ton an und aus: oben rechts, unter der Messzeile */
+.spike-sound {
+	position: absolute;
+	inset: max(52px, calc(env(safe-area-inset-top) + 40px)) auto auto 12px;
+	min-width: 64px;
+	min-height: 48px;
+	border: 2px solid rgb(31 66 102);
+	border-radius: 14px;
+	font: inherit;
+	font-size: 12px;
+	color: rgb(24 44 60);
+	background: rgb(255 255 255 / 0.82);
+}
+
+.spike-sound[aria-pressed="true"] {
+	color: rgb(255 255 255);
+	background: rgb(31 66 102);
+}

@@ -6,6 +6,7 @@
 import type { ClipName } from "./clips";
 import type { EffectName } from "./effects";
 import type { EyeState, MouthName } from "./face";
+import type { CueName } from "./sounds";
 
 /** Kurzer Ausdruck als Antwort auf eine Berührung. */
 export interface Reaction {
@@ -15,6 +16,8 @@ export interface Reaction {
 	readonly effects?: readonly EffectName[];
 	/** Einmalige Animation dazu. */
 	readonly clip?: ClipName;
+	/** Laut dazu. */
+	readonly sound?: CueName;
 }
 
 /** Was Mochipo von sich aus tun kann, wenn es zufrieden ist. */
@@ -33,6 +36,8 @@ export interface Character {
 	readonly idleEvery: readonly [number, number];
 	/** Gewichte der Einfälle. */
 	readonly idle: Readonly<Record<IdleAct, number>>;
+	/** Stimme: Tonhöhe relativ zum Grundton der Form und Stärke des Zitterns. */
+	readonly voice: { readonly pitch: number; readonly vibrato: number };
 	/** Lehnt sich in die Berührung, solange der Finger hält. */
 	readonly leansIntoTouch: boolean;
 	/** Reaktion auf Antippen (Streicheln). */
@@ -48,8 +53,9 @@ export const CHARACTERS = {
 		softness: 0.85,
 		idleEvery: [6, 10],
 		idle: { hop: 0, wiggle: 0.3, look: 0.7 },
+		voice: { pitch: 0.88, vibrato: 0.6 },
 		leansIntoTouch: false,
-		onPet: { seconds: 1.6, eyes: "closed", mouth: "smile" },
+		onPet: { seconds: 1.6, eyes: "closed", mouth: "smile", sound: "hum" },
 	},
 	/** Verspielt: schnell, sprunghaft, hüpft bei jeder Gelegenheit. */
 	playful: {
@@ -59,6 +65,7 @@ export const CHARACTERS = {
 		softness: 1.1,
 		idleEvery: [2.5, 5],
 		idle: { hop: 0.6, wiggle: 0.3, look: 0.1 },
+		voice: { pitch: 1.1, vibrato: 0.9 },
 		leansIntoTouch: false,
 		onPet: {
 			seconds: 1.6,
@@ -66,6 +73,7 @@ export const CHARACTERS = {
 			mouth: "grin",
 			effects: ["sparkles"],
 			clip: "hop",
+			sound: "giggle",
 		},
 	},
 	/** Verschmust: weich, lehnt sich in die Hand, zeigt Herzen. */
@@ -76,6 +84,7 @@ export const CHARACTERS = {
 		softness: 1.4,
 		idleEvery: [4, 7],
 		idle: { hop: 0.05, wiggle: 0.6, look: 0.35 },
+		voice: { pitch: 1, vibrato: 1.5 },
 		leansIntoTouch: true,
 		onPet: {
 			seconds: 2.2,
@@ -83,6 +92,7 @@ export const CHARACTERS = {
 			mouth: "smile",
 			effects: ["hearts"],
 			clip: "wiggle",
+			sound: "coo",
 		},
 	},
 } as const satisfies Record<string, Character>;
@@ -97,6 +107,8 @@ export interface Fingerprint {
 	readonly tempo: number;
 	/** Leichte Schieflage in Ruhe, in Körperbreiten. */
 	readonly tilt: number;
+	/** Eigenheit der Stimme, 0..1: verschiebt die Tonhöhe ein wenig. */
+	readonly voice: number;
 }
 
 function hash(seed: number, channel: number): number {
@@ -111,6 +123,7 @@ export function fingerprint(seed: number): Fingerprint {
 		blinkEvery: 2.4 + hash(seed, 0) * 2.8,
 		tempo: 0.93 + hash(seed, 1) * 0.14,
 		tilt: (hash(seed, 2) - 0.5) * 0.016,
+		voice: hash(seed, 3),
 	};
 }
 
