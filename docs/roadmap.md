@@ -133,7 +133,7 @@ Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-1
 - [x] Vergleich mit einer vorgerenderten Bildfolge derselben Figur (Hüpfen, 16 Bilder)
 - [x] Messwerte in `docs/stand.md`: Datenmenge, Bilder pro Sekunde, Rechenzeit (bisher nur am Desktop gemessen)
 - [ ] Von Philipp auf iPhone und Android angesehen
-- [ ] Grafikweg von Philipp entschieden, Eintrag in `docs/entscheidungen.md`; Folgen für Phase 3 und M2.3 in dieser Roadmap nachgezogen
+- [ ] Grafikweg von Philipp entschieden, Eintrag in `docs/entscheidungen.md`; Folgen nachgezogen: Phase 3 und M2.3 in dieser Roadmap, Abschnitte Sprites, Pipeline und Architektur in `docs/konzept.md`, Stack in `CLAUDE.md` (nach Absprache); `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
 
 ### M0.6 Grunddesign als Entwurf
 
@@ -158,7 +158,13 @@ Philipp entscheidet, Claude bereitet Optionen vor. Ergebnisse in `docs/entscheid
 - [x] Licht-Regel, Abwesenheit, Loben, Heilen, Zuwendungs-Bonus, Startwerte für Krankheit und Gewicht (2026-12-15, siehe `docs/entscheidungen.md`)
 - [x] Zeitzone über das Log, Snapshot als Wahrheit mit Regelversion (2026-12-15)
 
-Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden.
+Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden. Die abgehakten Punkte wurden am 2026-12-15 in der Überprüfung aller Entscheidungen vorgezogen; die Aufgabe selbst bleibt offen, bis die übrigen Punkte entschieden sind.
+
+### Prüfpunkt P0
+
+- [ ] Grafikweg entschieden (M0.8)
+- [ ] Grunddesign als Entwurf abgenommen (M0.6)
+- [ ] Offene Konzeptpunkte entschieden (M0.7)
 
 ---
 

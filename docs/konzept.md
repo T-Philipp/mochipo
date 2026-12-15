@@ -24,7 +24,7 @@ Mochipo ist ein Tamagotchi-artiges Spiel als Web-App: Man zieht ein glibberiges 
 
 ## Spielmechanik
 
-Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält sie mit sieben Aktionen im grünen Bereich. Wer zu lange nicht reagiert, sammelt Pflegefehler. Die Fehler steuern die Entwicklung und am Ende die Lebensdauer.
+Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält sie mit sieben Aktionen im grünen Bereich. Wer zu lange nicht reagiert, sammelt Pflegefehler. Die Fehler steuern Gesundheit und Lebensdauer; die Form bestimmt der Spielstil (siehe Lebenszyklus).
 
 ### Werte
 
@@ -71,7 +71,7 @@ Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und e
 
 ### Krankheit
 
-Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall; Startwerte: 50 % bei liegen gelassenem Häufchen, 30 % je Snack über fünf, 25 % bei einem Pflegefehler bei Sattheit). Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 Stunden** kritisch.
+Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall; Startwerte: 50 % bei liegen gelassenem Häufchen, 30 % je Snack über fünf, 25 % bei einem Pflegefehler bei Sattheit). Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 wachen Stunden** kritisch.
 
 ### Tod
 
@@ -139,7 +139,7 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 | Baby | 1 Tag | 1 |
 | Kind | 3 Tage | 2 |
 | Jugend | 7 Tage | 3 |
-| Erwachsen | 16–37 Tage, je nach Pflege | 6 + 1 Geheimform |
+| Erwachsen | 16–37 Tage, je nach Pflege | offen, siehe Stil-Baum (bisheriger Entwurf: 6 + 1 Geheimform) |
 | Senior | ca. 5 Tage | Altersvariante der jeweiligen Erwachsenenform |
 
 Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter.
@@ -152,7 +152,7 @@ Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter
 | Laune −1 alle | 40 Min | 90 Min |
 | Häufchen nach Mahlzeit | nach 30 Min | nach 60 Min |
 
-Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 8–9 Stunden ohne Zuwendung. Drei bis vier Blicke am Tag reichen für gute Pflege.
+Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 8–9 Stunden ohne Zuwendung. Drei Blicke am Tag reichen für gute Pflege.
 
 ### Dauer der Erwachsenenphase
 

@@ -78,12 +78,17 @@ function loadedBytes(url: string): number {
 	const entry = performance
 		.getEntriesByName(new URL(url, location.href).href)
 		.at(-1);
-	return entry instanceof PerformanceResourceTiming ? entry.encodedBodySize : 0;
+	// Ältere Browser kennen die Größe nicht: dann 0 statt einer ungültigen Zahl
+	return entry instanceof PerformanceResourceTiming
+		? entry.encodedBodySize || 0
+		: 0;
 }
 
 export async function createStage(
 	canvas: HTMLCanvasElement,
 	onStats: (stats: Stats) => void,
+	/** Meldet, wenn die Bühne von selbst die Animation wechselt (Ende einer einmaligen). */
+	onClip: (name: ClipName) => void,
 ): Promise<Stage> {
 	const base = `${import.meta.env.BASE_URL}durchstich/`;
 	const url = (name: string) => `${base}${name}`;
@@ -177,6 +182,8 @@ export async function createStage(
 	const grabY: Spring = { value: 0, velocity: 0 };
 	let grabOrigin: { x: number; y: number } | undefined;
 	let finger: { x: number; y: number } | undefined;
+	/** Nur ein Finger greift: Alle anderen Zeiger werden ignoriert. */
+	let activePointer: number | undefined;
 	let fingerMoved = 0;
 	let ripples: Ripple[] = [];
 	let gazeX = 0;
@@ -210,12 +217,14 @@ export async function createStage(
 	}
 
 	function onPointerDown(event: PointerEvent) {
-		if (mode !== "layers") return;
+		if (mode !== "layers" || activePointer !== undefined) return;
+		if (event.button !== 0) return;
 		const point = toFigure(event);
 		const dx = (point.x - rig.groundX) / (rig.width * 0.52);
 		const dy = (point.y - (rig.groundY + rig.height / 2)) / (rig.height * 0.55);
 		if (dx * dx + dy * dy > 1) return;
 		canvas.setPointerCapture(event.pointerId);
+		activePointer = event.pointerId;
 		grabOrigin = point;
 		finger = point;
 		fingerMoved = 0;
@@ -226,15 +235,17 @@ export async function createStage(
 	}
 
 	function onPointerMove(event: PointerEvent) {
-		if (!finger || !grabOrigin) return;
+		if (event.pointerId !== activePointer || !finger || !grabOrigin) return;
 		const point = toFigure(event);
 		fingerMoved += Math.hypot(point.x - finger.x, point.y - finger.y);
 		finger = point;
 	}
 
-	function onPointerUp() {
+	function onPointerUp(event: PointerEvent) {
+		if (event.pointerId !== activePointer) return;
+		activePointer = undefined;
 		if (!finger || !grabOrigin) return;
-		if (fingerMoved < 0.02) {
+		if (event.type === "pointerup" && fingerMoved < 0.02) {
 			// Antippen = Streicheln: Welle vom Finger aus, dazu ein kleiner Stups
 			ripples.push({ x: finger.x, y: finger.y, age: 0, strength: 0.022 });
 			squash.velocity -= 1.6;
@@ -255,6 +266,7 @@ export async function createStage(
 		if (!clip.loop && clipTime >= clip.duration) {
 			clipName = "idle";
 			clipTime = 0;
+			onClip(clipName);
 		}
 		const targets = sampleClip(CLIPS[clipName], clipTime);
 
@@ -469,6 +481,7 @@ export async function createStage(
 			mode = next;
 			spriteTime = 0;
 			finger = undefined;
+			activePointer = undefined;
 		},
 		destroy() {
 			cancelAnimationFrame(handle);

@@ -128,7 +128,7 @@ export const CLIPS = {
 			},
 			{ at: 0.58, ease: "in", values: { squash: 1.12, jump: 0, lean: 0 } },
 			{ at: 0.66, ease: "out", values: { squash: 0.76 } },
-			{ at: 0.9, ease: "sine", values: { squash: 0.8, jump: 0 } },
+			{ at: 0.9, ease: "sine", values: { squash: 0.8, jump: 0, lean: 0 } },
 			{ at: 1.0, ease: "in", values: { squash: 1.2 } },
 			{
 				at: 1.24,

@@ -21,12 +21,24 @@ export function Spike() {
 	useEffect(() => {
 		let cancelled = false;
 		if (!canvas.current) return;
-		createStage(canvas.current, (next) => {
-			stats.value = next;
-		})
+		createStage(
+			canvas.current,
+			(next) => {
+				stats.value = next;
+			},
+			(name) => {
+				clip.value = name;
+			},
+		)
 			.then((created) => {
-				if (cancelled) created.destroy();
-				else stage = created;
+				if (cancelled) {
+					created.destroy();
+					return;
+				}
+				stage = created;
+				// Klicks während des Ladens nachholen, damit Knöpfe und Bühne übereinstimmen
+				created.setMode(mode.value);
+				created.setClip(clip.value);
 			})
 			.catch((error: unknown) => {
 				console.error(error);
