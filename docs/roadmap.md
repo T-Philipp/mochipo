@@ -106,7 +106,7 @@ Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
 - [ ] Domain `mochipo.tavra.de` mit HTTPS – im Projekt eingetragen und verifiziert (tavra.de liegt per NS bei Vercel, kein DNS-Eintrag bei INWX nötig); HTTPS nach dem ersten Deployment prüfen
 - [x] `public/robots.txt` mit `Disallow: /` für alle
 - [ ] Header `X-Robots-Tag: noindex, nofollow, …` für alle Pfade (in `vercel.json`) – live prüfen nach dem ersten Deployment
-- [ ] KI-Bots und Crawler in der Vercel-Firewall blockiert – über die API nicht erlaubt (403), Philipp stellt es im Dashboard ein (siehe `docs/stand.md`)
+- [ ] KI-Bots und Crawler in der Vercel-Firewall blockiert – Such- und Archiv-Crawler per Route in `vercel.json` (deny); AI Bots und Bot Protection stellt Philipp im Dashboard ein, weil die API-Änderung nicht erlaubt ist (siehe `docs/stand.md`)
 - [x] Vorschau-Deployments geschützt (Vercel Authentication für alles außer der eigenen Domain)
 
 ### M0.5 CI und Doku-Wächter

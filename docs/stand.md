@@ -32,7 +32,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - In der Cloud-Arbeitsumgebung von Claude Chat dürfen Playwright-Browser nicht heruntergeladen werden; dort wird ein vorinstalliertes Chromium verwendet. Lokal: einmal `npx playwright install chromium`.
 - **Vercel-Firewall per API gesperrt:** Die Vercel-Anbindung von Claude darf die Firewall nicht ändern (403). Einstellungen im Dashboard unter Projekt `mochipo` → Firewall:
   - Bot Management: **AI Bots → Deny**, **Bot Protection → Challenge**
-  - eigene Regel „Suchmaschinen und Archive sperren“: User-Agent passt auf `(?i)(googlebot|google-inspectiontool|bingbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|slurp|petalbot|seznambot|sogou|exabot|mojeekbot|qwantify|ia_archiver|archive\.org_bot|semrushbot|ahrefsbot|mj12bot|dotbot|bytespider|ccbot)` → **Deny**
+  - Die eigene Regel „Suchmaschinen und Archive sperren“ ist im Dashboard erst ab Pro verfügbar. Sie steht deshalb als Route mit `mitigate: deny` in `vercel.json` (User-Agent-Regex) und ist damit versioniert.
   - Link-Vorschauen von Messengern sind bewusst nicht gesperrt, damit geteilte Links in der Familie eine Vorschau zeigen. Sperren, falls gewünscht.
 - `tsconfig.json` erlaubt Importe mit `.ts`-Endung (`allowImportingTsExtensions`), damit Skripte in `tools/` direkt mit Node 26 laufen (`node tools/…ts`).
 
