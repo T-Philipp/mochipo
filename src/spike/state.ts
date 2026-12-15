@@ -28,6 +28,8 @@ export const muted = signal(false);
 export const SCENES = ["room", "meadow", "night"] as const;
 export type SceneName = (typeof SCENES)[number];
 export const scene = signal<SceneName>("room");
+/** In der Werkbank gewählte Szene; der Spiel-Entwurf stellt sie beim Verlassen wieder her. */
+export const benchScene = signal<SceneName>("room");
 /** Bedienleiste ein- oder ausgeblendet, um die Szene frei zu sehen. */
 export const panel = signal(true);
 

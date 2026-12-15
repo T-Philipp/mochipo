@@ -1,4 +1,4 @@
-/* Grafik-Durchstich (M0.8): Wiese als Platzhalter, Bedienleiste unten in der Szene. */
+/* Werkbank (M0.8, M0.6): Szene mit Hintergrundbild, Bedienleiste unten. */
 
 .spike-scene {
 	position: relative;
@@ -6,29 +6,38 @@
 	color: rgb(24 44 60);
 	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
 	--unit: min(100vw, 100dvh * 0.5625);
+	/* Kante zwischen Wand und Boden: etwas über dem Punkt, auf dem die Figur steht */
+	--edge: calc(62% - var(--unit) * 0.16);
 }
 
-/* Farben jenseits des Hintergrundbilds: oben Himmel oder Wand, unten Boden; Grenze am Boden der Figur */
+/* Farben jenseits des Hintergrundbilds: oben Himmel oder Wand, unten Boden; Grenze an der Bodenkante */
 .spike-scene[data-scene="meadow"] {
 	background: linear-gradient(
-		rgb(185 226 248) 0 62%,
-		rgb(143 202 118) 62% 100%
+		rgb(185 226 248) 0 var(--edge),
+		rgb(143 202 118) var(--edge) 100%
 	);
 }
 
 .spike-scene[data-scene="room"] {
 	background: linear-gradient(
-		rgb(251 233 210) 0 62%,
-		rgb(236 201 155) 62% 100%
+		rgb(251 233 210) 0 var(--edge),
+		rgb(236 201 155) var(--edge) 100%
 	);
 }
 
 .spike-scene[data-scene="night"] {
 	color: rgb(226 232 255);
-	background: linear-gradient(rgb(45 55 100) 0 62%, rgb(59 64 104) 62% 100%);
+	background: linear-gradient(
+		rgb(45 55 100) 0 var(--edge),
+		rgb(59 64 104) var(--edge) 100%
+	);
 }
 
-/* Das Bild ist 4,4 × 2,4 Einheiten groß; sein Boden (62,5 % der Höhe) liegt auf dem Boden der Figur */
+/*
+ * Das Bild ist 4,4 × 2,4 Einheiten groß. Die Figur steht nicht auf der Kante zwischen Wand
+ * und Boden (y = 150 im Bild), sondern 0,16 Einheiten davor: auf dem Teppich oder der
+ * Lichtung (y = 166, das sind 69,2 % der Bildhöhe).
+ */
 .spike-backdrop {
 	position: absolute;
 	left: 50%;
@@ -36,7 +45,7 @@
 	width: calc(var(--unit) * 4.4);
 	height: calc(var(--unit) * 2.4);
 	max-width: none;
-	transform: translate(-50%, -62.5%);
+	transform: translate(-50%, -69.2%);
 	pointer-events: none;
 	user-select: none;
 }
@@ -107,17 +116,6 @@
 	grid-template-columns: repeat(5, 1fr);
 }
 
-/* Reiter der Bedienleiste: wählen, welche Gruppe von Reglern sichtbar ist */
-.spike-tabs button {
-	border-radius: 14px 14px 4px 4px;
-	background: rgb(255 255 255 / 0.55);
-}
-
-.spike-tabs button[aria-selected="true"] {
-	color: rgb(255 255 255);
-	background: rgb(31 66 102);
-}
-
 .spike-row button {
 	min-height: 48px;
 	padding: 4px 2px;
@@ -138,7 +136,18 @@
 	border-style: dashed;
 }
 
-/* Ton an und aus: oben rechts, unter der Messzeile */
+/* Reiter der Bedienleiste: wählen, welche Gruppe von Reglern sichtbar ist */
+.spike-tabs button {
+	border-radius: 14px 14px 4px 4px;
+	background: rgb(255 255 255 / 0.55);
+}
+
+.spike-tabs button[aria-selected="true"] {
+	color: rgb(255 255 255);
+	background: rgb(31 66 102);
+}
+
+/* Ton an und aus: oben links, unter der Messzeile */
 .spike-sound {
 	position: absolute;
 	inset: max(52px, calc(env(safe-area-inset-top) + 40px)) auto auto 12px;

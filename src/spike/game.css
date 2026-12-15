@@ -155,7 +155,7 @@
 	position: absolute;
 	left: calc(50% + var(--unit) * 0.38);
 	top: 62%;
-	width: calc(var(--unit) * 0.2);
+	width: max(48px, calc(var(--unit) * 0.2));
 	height: calc(var(--unit) * 0.42);
 	padding: 0;
 	border: 0;
@@ -191,8 +191,11 @@
 .game-poop {
 	position: absolute;
 	left: calc(50% + var(--unit) * var(--spot));
-	top: calc(62% + var(--unit) * 0.035);
+	top: calc(62% + var(--unit) * (0.035 + var(--row)));
+	display: grid;
+	align-items: end;
 	width: max(48px, calc(var(--unit) * 0.13));
+	min-height: 48px;
 	padding: 0;
 	border: 0;
 	background: none;

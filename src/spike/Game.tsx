@@ -2,7 +2,7 @@ import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { fmt, t } from "../i18n";
-import type { Reaction } from "./character";
+import { moodFor, REACTIONS, speaks } from "./expression";
 import {
 	IconAge,
 	IconBench,
@@ -30,12 +30,19 @@ import {
 	type MockAction,
 	mockAgeDays,
 	mockWeight,
-	moodFor,
-	type Outcome,
 	tick,
 } from "./mock";
 import type { MoodName } from "./moods";
-import { game, live, mode, mood, muted, ready, scene } from "./state";
+import {
+	benchScene,
+	game,
+	live,
+	mode,
+	mood,
+	muted,
+	ready,
+	scene,
+} from "./state";
 import "./game.css";
 
 /** Ein Takt der Attrappe in Millisekunden: schnell, damit man alles in einer Minute sieht. */
@@ -43,80 +50,94 @@ const TICK_MS = 4000;
 /** So lange zeigt die Szene nach dem Spielen die Wiese. */
 const PLAY_MS = 3600;
 
-/** Mochipos Reaktion je Ergebnis einer Aktion. Katalog der Szene, nicht der Spiellogik. */
-const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
-	ate: { seconds: 1.7, mouth: "tiny", clip: "chew" },
-	snacked: { seconds: 1.7, eyes: "happy", mouth: "tiny", clip: "chew" },
-	refused: { seconds: 1.4, mouth: "flat", clip: "wiggle" },
-	played: {
-		seconds: 2.8,
-		eyes: "happy",
-		mouth: "grin",
-		effects: ["sparkles"],
-		clip: "hop",
-		sound: "giggle",
-	},
-	cleaned: {
-		seconds: 2.2,
-		eyes: "closed",
-		mouth: "smile",
-		effects: ["sleep", "sparkles"],
-		sound: "hum",
-	},
-	healed: {
-		seconds: 2.2,
-		eyes: "closed",
-		mouth: "smile",
-		effects: ["sparkles"],
-		sound: "sigh",
-	},
-	scolded: { seconds: 1.8, eyes: "closed", mouth: "flat", sound: "whimper" },
-	praised: {
-		seconds: 2.2,
-		eyes: "happy",
-		mouth: "smile",
-		effects: ["hearts"],
-		sound: "coo",
-	},
-};
-
-/** Plätze der Häufchen neben Mochipo, in Szenen-Einheiten ab der Mitte. */
-const POOP_SPOTS = [-0.36, -0.22, -0.44] as const;
+/**
+ * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn,
+ * in Szenen-Einheiten. Sie liegen außerhalb des Körpers der großen Form (Rand bei 0,25),
+ * damit sie dem Streicheln keinen Tipp wegnehmen.
+ */
+const POOP_SPOTS = [
+	{ x: -0.33, row: 0 },
+	{ x: -0.43, row: 0 },
+	{ x: -0.38, row: 0.07 },
+] as const;
 
 const chooser = signal(false);
 const statusOpen = signal(false);
 let shownMood: MoodName | undefined;
 let playUntil = 0;
+/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel: Sonst bräche er sie ab. */
+let busyUntil = 0;
+const timers = new Set<number>();
 
-/** Bringt Stimmung und Szene auf den Stand der Attrappe. */
-function sync() {
+function later(action: () => void, milliseconds: number) {
+	const id = window.setTimeout(() => {
+		timers.delete(id);
+		action();
+	}, milliseconds);
+	timers.add(id);
+}
+
+/**
+ * Bringt Stimmung und Szene auf den Stand der Attrappe.
+ * `quiet`: ohne Stimmungslaut, weil gleich eine Reaktion mit eigenem Laut folgt.
+ * `now`: auch während einer laufenden Reaktion (bei einer neuen Aktion).
+ */
+function sync(quiet = false, now = false) {
+	if (mode.value !== "game") return;
 	const state = game.value;
-	const next = moodFor(state);
-	if (next !== shownMood && live.stage) {
-		shownMood = next;
-		live.stage.setMood(next);
-	}
 	if (isAsleep(state)) scene.value = "night";
 	else scene.value = performance.now() < playUntil ? "meadow" : "room";
+
+	const next = moodFor(state);
+	if (next === shownMood || !live.stage) return;
+	const wait = busyUntil - performance.now();
+	if (!now && wait > 0) {
+		later(sync, wait + 50);
+		return;
+	}
+	shownMood = next;
+	live.stage.setMood(next, quiet);
 }
 
 function perform(action: MockAction) {
 	chooser.value = false;
 	const { state, outcome } = act(game.value, action);
 	game.value = state;
+	const reaction = REACTIONS[outcome];
 	if (outcome === "played") {
 		playUntil = performance.now() + PLAY_MS;
-		window.setTimeout(sync, PLAY_MS + 50);
+		later(sync, PLAY_MS + 50);
 	}
-	sync();
-	const reaction = REACTIONS[outcome];
-	if (reaction) live.stage?.react(reaction);
+	// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
+	sync(speaks(reaction), true);
+	if (reaction) {
+		busyUntil = performance.now() + reaction.seconds * 1000;
+		live.stage?.react(reaction);
+	}
+}
+
+/** Verlässt den Entwurf: Zeitgeber stoppen, Werkbank so zeigen, wie sie war. */
+function leave() {
+	for (const id of timers) window.clearTimeout(id);
+	timers.clear();
+	chooser.value = false;
+	statusOpen.value = false;
+	shownMood = undefined;
+	busyUntil = 0;
+	playUntil = 0;
+	mode.value = "bench";
+	scene.value = benchScene.value;
+	if (mood.value) live.stage?.setMood(mood.value);
 }
 
 interface NeedProps {
 	readonly kind: string;
 	readonly level: Level;
 	readonly label: string;
+	/** Füllstand in Worten, für Vorlesehilfen. */
+	readonly filled: string;
+	/** Bei Blasen, die eine Auswahl öffnen: ob sie gerade offen ist. */
+	readonly expanded?: boolean;
 	readonly onPress: () => void;
 	readonly children: ComponentChildren;
 }
@@ -131,6 +152,8 @@ function Need(props: NeedProps) {
 			data-low={isLow(props.level)}
 			style={`--fill:${props.level * 25}%`}
 			aria-label={props.label}
+			aria-description={props.filled}
+			aria-expanded={props.expanded}
 			onClick={props.onPress}
 		>
 			{props.children}
@@ -157,13 +180,26 @@ function Pips(props: { level: Level }) {
 export function Game() {
 	const state = game.value;
 	const asleep = isAsleep(state);
+	// Füllstände in Worten, für Vorlesehilfen: Die Blasen zeigen sie sonst nur als Farbe
+	const levels = {
+		hunger: t("game.level.hunger", { level: state.fullness }),
+		mood: t("game.level.mood", { level: state.mood }),
+		clean: t("game.level.clean", { level: cleanliness(state) }),
+		sleep: t("game.level.sleep", { level: state.energy }),
+	};
 
 	useEffect(() => {
 		const timer = window.setInterval(() => {
 			game.value = tick(game.value);
+			// Ein neuer Moment (Quengeln, Krankheit) darf nicht hinter der Status-Karte liegen
+			if (game.value.whining || game.value.sick) statusOpen.value = false;
 			sync();
 		}, TICK_MS);
-		return () => window.clearInterval(timer);
+		return () => {
+			window.clearInterval(timer);
+			for (const id of timers) window.clearTimeout(id);
+			timers.clear();
+		};
 	}, []);
 
 	// Neue Bühne (etwa nach einem Formwechsel): Stimmung neu setzen
@@ -204,12 +240,7 @@ export function Game() {
 					type="button"
 					class="game-round"
 					aria-label={t("game.bench")}
-					onClick={() => {
-						// Zurück in der Werkbank gilt wieder die dort gewählte Stimmung
-						mode.value = "bench";
-						shownMood = undefined;
-						if (mood.value) live.stage?.setMood(mood.value);
-					}}
+					onClick={leave}
 				>
 					<IconBench />
 				</button>
@@ -228,10 +259,10 @@ export function Game() {
 
 			{POOP_SPOTS.slice(0, state.poops).map((spot) => (
 				<button
-					key={spot}
+					key={spot.x}
 					type="button"
 					class="game-poop"
-					style={`--spot:${spot}`}
+					style={`--spot:${spot.x};--row:${spot.row}`}
 					aria-label={t("game.clean")}
 					onClick={() => perform("clean")}
 				>
@@ -298,6 +329,8 @@ export function Game() {
 						kind="hunger"
 						level={state.fullness}
 						label={t("game.feed")}
+						filled={levels.hunger}
+						expanded={chooser.value}
 						onPress={() => {
 							chooser.value = !chooser.value;
 						}}
@@ -310,6 +343,7 @@ export function Game() {
 						kind="mood"
 						level={state.mood}
 						label={t("game.play")}
+						filled={levels.mood}
 						onPress={() => perform("play")}
 					>
 						<IconPlay />
@@ -320,6 +354,7 @@ export function Game() {
 						kind="clean"
 						level={cleanliness(state)}
 						label={t("game.clean")}
+						filled={levels.clean}
 						onPress={() => perform("clean")}
 					>
 						<IconClean />
@@ -329,7 +364,8 @@ export function Game() {
 					<Need
 						kind="sleep"
 						level={state.energy}
-						label={t("game.light")}
+						label={t("game.sleep")}
+						filled={levels.sleep}
 						onPress={() => perform("light")}
 					>
 						<IconSleep />
@@ -350,19 +386,19 @@ export function Game() {
 						<IconClose />
 					</button>
 					<ul>
-						<li>
+						<li aria-label={levels.hunger}>
 							<IconFood />
 							<Pips level={state.fullness} />
 						</li>
-						<li>
+						<li aria-label={levels.mood}>
 							<IconPlay />
 							<Pips level={state.mood} />
 						</li>
-						<li>
+						<li aria-label={levels.clean}>
 							<IconClean />
 							<Pips level={cleanliness(state)} />
 						</li>
-						<li>
+						<li aria-label={levels.sleep}>
 							<IconSleep />
 							<Pips level={state.energy} />
 						</li>
@@ -373,7 +409,7 @@ export function Game() {
 						<li>
 							<IconWeight />
 							<span>
-								{t("game.grams", { grams: fmt.number(mockWeight(state)) })}
+								{fmt.number(mockWeight(state), { style: "unit", unit: "gram" })}
 							</span>
 						</li>
 					</ul>

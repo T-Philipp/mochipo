@@ -4,9 +4,9 @@
  *
  * Das ist NICHT der Spielkern. Die echten Regeln, Zahlen und Zeiten entstehen in Phase 1
  * in `src/core/`; hier steht nur so viel, dass man die Bedienung ausprobieren kann.
+ * Wie beim Kern gilt: Der Zustand kennt keine Animationen, Stimmungen oder Laute –
+ * die Übersetzung in einen Ausdruck steht in `expression.ts`.
  */
-import type { MoodName } from "./moods";
-
 export type Level = 0 | 1 | 2 | 3 | 4;
 
 export interface MockState {
@@ -159,24 +159,11 @@ export function act(
 			if (!state.whining) return refused;
 			return { state: { ...state, whining: false }, outcome: "scolded" };
 		case "praise":
+			// In der Attrappe gibt es Loben nur als zweite Antwort auf das Quengeln
+			if (!state.whining) return refused;
 			return {
 				state: { ...state, whining: false, mood: level(state.mood + 1) },
 				outcome: "praised",
 			};
 	}
-}
-
-/**
- * Übersetzt den Zustand in eine Stimmung. Das ist die Grenze aus der Leitlinie
- * „Erweiterbarkeit“: Der Zustand kennt keine Animationen, die Szene wählt den Ausdruck.
- */
-export function moodFor(state: MockState): MoodName {
-	if (isAsleep(state)) return "asleep";
-	if (state.sick) return "sick";
-	if (state.whining) return "whiny";
-	if (state.fullness === 0 || state.mood === 0) return "sad";
-	if (state.energy <= 1) return "tired";
-	if (state.fullness <= 1) return "touched";
-	if (state.mood === 4 && state.fullness >= 3) return "happy";
-	return "content";
 }

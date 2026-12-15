@@ -330,7 +330,7 @@ interface Companion {
 
 Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Der Desktop ist offen (Tendenz: den gegebenen Platz nutzen) und wird in M0.6 entschieden; bis dahin steht die Szene dort mittig im Hochformat mit dunklem Rahmen (rgb(18,18,18)).
 
-1. **Hauptbildschirm:** Szene, Aktionsleiste mit sieben Symbolen (Füttern, Spielen, Saubermachen, Medizin, Licht, Erziehen, Status). Antippen von Mochipo = Streicheln.
+1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause.
 3. **Status:** Sattheit und Laune als Symbole, Alter, Gewicht, Erziehung, Stufe.
 4. **Minispiel:** Vollbild in der Wiesen-Umgebung, fünf Runden.

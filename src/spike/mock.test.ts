@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, cleanliness, isAsleep, moodFor, START, tick } from "./mock";
+import { act, cleanliness, isAsleep, START, tick } from "./mock";
 
 const advance = (ticks: number, from = START) => {
 	let state = from;
@@ -83,6 +83,30 @@ describe("act", () => {
 		expect(act(whining, "scold").state.whining).toBe(false);
 	});
 
+	it("lässt Loben nur als Antwort auf das Quengeln gelten", () => {
+		expect(act(START, "praise").outcome).toBe("refused");
+		const whining = { ...START, whining: true, mood: 2 as const };
+		const praised = act(whining, "praise");
+		expect(praised.outcome).toBe("praised");
+		expect(praised.state.whining).toBe(false);
+		expect(praised.state.mood).toBe(3);
+	});
+
+	it("zählt eine zweite Mahlzeit neu und lässt höchstens drei Häufchen liegen", () => {
+		const twice = act(
+			act({ ...START, fullness: 1 }, "meal").state,
+			"meal",
+		).state;
+		expect(advance(2, twice).poops).toBe(1);
+		const dirty = { ...START, poops: 3 as const, digesting: 1 };
+		expect(tick(dirty).poops).toBe(3);
+	});
+
+	it("lässt ohne Kraft nicht spielen und beendet das Quengeln mit dem Licht", () => {
+		expect(act({ ...START, energy: 0 }, "play").outcome).toBe("refused");
+		expect(act({ ...START, whining: true }, "light").state.whining).toBe(false);
+	});
+
 	it("schaltet mit dem Licht zwischen Schlafen und Wachen", () => {
 		const asleep = act(START, "light");
 		expect(asleep.outcome).toBe("sleeps");
@@ -97,17 +121,5 @@ describe("cleanliness", () => {
 		expect(cleanliness(START)).toBe(4);
 		expect(cleanliness({ ...START, poops: 1 })).toBe(3);
 		expect(cleanliness({ ...START, poops: 3 })).toBe(0);
-	});
-});
-
-describe("moodFor", () => {
-	it("wählt die dringendste Stimmung zuerst", () => {
-		expect(moodFor(START)).toBe("content");
-		expect(moodFor({ ...START, mood: 4 })).toBe("happy");
-		expect(moodFor({ ...START, energy: 1 })).toBe("tired");
-		expect(moodFor({ ...START, fullness: 0 })).toBe("sad");
-		expect(moodFor({ ...START, whining: true, fullness: 0 })).toBe("whiny");
-		expect(moodFor({ ...START, sick: true, whining: true })).toBe("sick");
-		expect(moodFor({ ...START, lightOn: false, sick: true })).toBe("asleep");
 	});
 });

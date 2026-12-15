@@ -22,7 +22,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
-| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · Ausdrucks-Baukasten, zwei Formen, Klang und Hintergründe fertig; offen: UI und UX als klickbarer Entwurf, Liste der Animationen |
+| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · alle Bausteine als Entwurf fertig und in `docs/design.md` gesammelt; offen: Abnahme durch Philipp |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
@@ -42,7 +42,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
-| M2.4 | Aktionsleiste | M2.2, M2.3 | offen |
+| M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
@@ -148,9 +148,9 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 - [x] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einem Blättchen als zusätzlicher Ebene), um das Format der Ebenen zu prüfen – beide laufen mit allen Stimmungen und Charakteren ohne Sonderfall im Code (2026-12-15; Philipps Urteil zum Aussehen steht aus)
 - [x] Klang-Skizze in der Werkbank: im Browser erzeugte Stimme je Form und Charakter, 13 Laute für Antippen, Hüpfen, Wackeln, alle Stimmungen und Schlaf, Mund bewegt sich zum Ton, Ton an und aus (2026-12-15; von Philipp angehört und in der zweiten, tieferen und wärmeren Fassung für gut befunden – Feinschliff später in M4.1)
 - [x] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken) – drei Szenen als Entwurf, umschaltbar in der Werkbank (2026-12-15, von Philipp für gut befunden)
-- [ ] UI und UX: Hauptbildschirm, Status, Abläufe für Schlüpfen, Entwicklung und Abschied – Richtung entschieden (2026-12-15): vier Bedürfnis-Blasen unten plus direktes Anfassen in der Szene, siehe `docs/design.md`. Stand: Hauptbildschirm und Status als klickbarer Entwurf in der Werkbank gebaut (Knopf „Spiel“, 2026-12-15); offen: Abläufe für Schlüpfen, Entwicklung und Abschied, Layout auf dem Desktop
-- [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
-- [ ] Animationen: Liste und erster Entwurf der wichtigsten Stimmungen und Aktionen
+- [x] UI und UX: Hauptbildschirm, Status, Abläufe für Schlüpfen, Entwicklung und Abschied – Richtung entschieden (2026-12-15): Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort mit der Hand. Hauptbildschirm und Status als klickbarer Entwurf in der Werkbank (Knopf „Spiel“), die Abläufe beschrieben in `docs/design.md`
+- [x] Layout auf dem Desktop und im Querformat: als Vorschlag beschrieben in `docs/design.md` (Szene füllt die Fläche, Bedienung in einer mittleren Spalte); gilt mit der Abnahme von M0.6
+- [x] Animationen: Liste für Version 1 in `docs/design.md`, erster Entwurf der wichtigsten Stimmungen und Aktionen in der Werkbank
 - [ ] Von Philipp abgenommen
 
 ### M0.7 Offene Konzeptpunkte entscheiden
@@ -313,10 +313,15 @@ Steht in der Übersicht vor M1.9.
 - [ ] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind
 - [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt
 
-### M2.4 Aktionsleiste
+### M2.4 Bedürfnis-Blasen und Pflege am Ort
 
-- [ ] Sieben Aktionen als große Symbole (mindestens 48 × 48 px), nicht mögliche ausgegraut
+Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 2026-12-15).
+
+- [ ] Vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf) zeigen den Füllstand und führen an den passenden Ort; Tippflächen mindestens 48 × 48 px, für Vorlesehilfen benannt
+- [ ] Pflege am Ort mit einem Handgriff: Futter zum Mund, Schwamm, Lampe; Antippen bewirkt dasselbe wie Ziehen
+- [ ] Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit
 - [ ] Antippen von Mochipo = Streicheln
+- [ ] Orte als Daten: Hintergrund, Gegenstände, Handgriff
 - [ ] Jede Aktion landet im Log und läuft durch `simulate`
 
 ### M2.5 Status-Screen

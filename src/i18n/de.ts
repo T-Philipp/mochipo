@@ -57,6 +57,7 @@ export const de = {
 			asleep: "Schläft",
 			whiny: "Quengelig",
 			sick: "Krank",
+			hungry: "Hungrig",
 		},
 		character: {
 			label: "Charakter",
@@ -80,12 +81,18 @@ export const de = {
 		play: "Spielen",
 		clean: "Saubermachen",
 		light: "Licht",
+		sleep: "Schlafen legen oder wecken",
+		level: {
+			hunger: "Sattheit {level} von 4",
+			mood: "Laune {level} von 4",
+			clean: "Sauberkeit {level} von 4",
+			sleep: "Kraft {level} von 4",
+		},
 		medicine: "Medizin",
 		scold: "Schimpfen",
 		praise: "Loben",
 		close: "Schließen",
 		days: { one: "{count} Tag", other: "{count} Tage" },
-		grams: "{grams} g",
 	},
 	away: {
 		poops: {

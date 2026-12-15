@@ -54,7 +54,8 @@ export interface Stats {
 }
 
 export interface Stage {
-	setMood(name: MoodName): void;
+	/** `quiet`: ohne den Laut der Stimmung, wenn gleich eine Reaktion mit eigenem Laut folgt. */
+	setMood(name: MoodName, quiet?: boolean): void;
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
 	setCharacter(name: CharacterName): void;
@@ -667,11 +668,17 @@ export async function createStage(
 	}
 	handle = requestAnimationFrame(frame);
 
-	function show(next: Mood, content: boolean, cue: CueName, repeat = false) {
+	function show(
+		next: Mood,
+		content: boolean,
+		cue: CueName,
+		repeat = false,
+		quiet = false,
+	) {
 		mood = next;
 		repeating = repeat ? cue : undefined;
 		loopsHeard = 0;
-		sound.play(cue, voice, 0.12);
+		if (!quiet) sound.play(cue, voice, 0.12);
 		isContent = content;
 		clipTime = 0;
 		lookUntil = 0;
@@ -680,9 +687,9 @@ export async function createStage(
 	}
 
 	return {
-		setMood(name) {
+		setMood(name, quiet = false) {
 			const { cue, repeat } = MOOD_CUES[name];
-			show(MOODS[name], name === "content", cue, repeat);
+			show(MOODS[name], name === "content", cue, repeat, quiet);
 		},
 		shuffle() {
 			const cues = (Object.keys(CUES) as CueName[]).filter((name) =>
@@ -693,6 +700,8 @@ export async function createStage(
 		},
 		react,
 		demo() {
+			// Altes verstummen lassen, damit sich zwei Hörproben nicht mischen
+			sound.hush();
 			sound.play("hum", voice, 0);
 			sound.play("giggle", voice, 0.55);
 			sound.play("coo", voice, 1.3);

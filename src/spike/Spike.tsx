@@ -7,6 +7,7 @@ import { Game } from "./Game";
 import { MOODS, type MoodName } from "./moods";
 import { createStage } from "./stage";
 import {
+	benchScene,
 	character,
 	failed,
 	form,
@@ -292,6 +293,7 @@ export function Spike() {
 							type="button"
 							class="spike-sound spike-game"
 							onClick={() => {
+								benchScene.value = scene.value;
 								mode.value = "game";
 							}}
 						>

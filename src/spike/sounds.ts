@@ -115,6 +115,7 @@ export const MOOD_CUES: Readonly<
 	asleep: { cue: "snore", repeat: true },
 	whiny: { cue: "grumble" },
 	sick: { cue: "woozy" },
+	hungry: { cue: "hmhm" },
 };
 
 /** Laute zu einmaligen Animationen, mit Zeitpunkt in der Animation. */
@@ -237,4 +238,31 @@ export function mouthLevel(
 		);
 	}
 	return level;
+}
+
+/** Zeitspanne, in der ein Laut spricht: vom Beginn der ersten bis zum Ende der letzten Silbe. */
+export interface Phrase {
+	readonly start: number;
+	readonly end: number;
+}
+
+/** Sprechspanne eines Lauts; `undefined`, wenn er keine Silben hat (Tropfen, Federn). */
+export function phraseOf(events: readonly SoundEvent[]): Phrase | undefined {
+	const spoken = events.filter((event) => event.kind === "voice");
+	if (spoken.length === 0) return undefined;
+	return {
+		start: Math.min(...spoken.map((event) => event.start)),
+		end: Math.max(...spoken.map((event) => event.start + event.length)),
+	};
+}
+
+/**
+ * Würde der neue Laut in einen laufenden oder schon geplanten hineinreden? Geprüft wird
+ * die ganze Spanne samt der Pausen zwischen den Silben – nicht nur der Startmoment.
+ * Zwei Laute kurz nacheinander klingen sonst wie zwei versetzte Tonspuren.
+ */
+export function talksOver(phrase: Phrase, others: readonly Phrase[]): boolean {
+	return others.some(
+		(other) => phrase.start < other.end && phrase.end > other.start,
+	);
 }

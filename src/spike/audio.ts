@@ -8,8 +8,11 @@ import {
 	CUES,
 	type CueName,
 	mouthLevel,
+	type Phrase,
+	phraseOf,
 	resolveCue,
 	type SoundEvent,
+	talksOver,
 	type Voice,
 } from "./sounds";
 
@@ -20,6 +23,8 @@ export interface Sound {
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
+	/** Bricht alle laufenden und geplanten Laute ab, etwa vor einer neuen Hörprobe. */
+	hush(): void;
 	/** Klangbild der Stimme, zum Vergleichen in der Werkbank. */
 	setTimbre(timbre: Timbre): void;
 	/** Verschiebt alle Stimmen: 1 = wie berechnet, kleiner ist tiefer. */
@@ -142,7 +147,8 @@ function filter(
 	const node = context.createBiquadFilter();
 	node.type = type;
 	node.frequency.value = frequency;
-	node.Q.value = q;
+	// Beim Tiefpass ist Q eine Resonanz in Dezibel: -3 ergibt einen glatten Verlauf ohne Überhöhung
+	node.Q.value = type === "lowpass" ? -3 : q;
 	node.gain.value = boost;
 	return node;
 }
@@ -460,6 +466,10 @@ export function createSound(): Sound {
 	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];
+	/** Sprechspannen der laufenden und geplanten Laute. */
+	let phrases: Phrase[] = [];
+	/** Sammelschiene der Laute; `hush` ersetzt sie, damit Altes verstummt. */
+	let bus: GainNode | undefined;
 
 	return {
 		unlock() {
@@ -469,23 +479,29 @@ export function createSound(): Sound {
 				master.gain.value = muted ? 0 : 0.8;
 				master.connect(context.destination);
 				chain = createChain(context, master);
+				bus = context.createGain();
+				bus.connect(chain);
 			}
 			if (context.state === "suspended") void context.resume();
 		},
 		play(cue, voice, delay = 0) {
-			if (!context || !chain || muted || context.state !== "running") return;
+			if (!context || !bus || muted || context.state !== "running") return;
 			const now = context.currentTime;
 			pending = pending.filter((event) => event.start + event.length > now);
-			// Nicht durcheinanderreden: Spricht Mochipo schon, entfällt die neue Silbe
-			const speaks = CUES[cue].some((note) => note.kind === "voice");
-			if (speaks && mouthLevel(pending, now + delay + 0.02) > 0) return;
+			phrases = phrases.filter((phrase) => phrase.end > now);
 			const events = resolveCue(
 				CUES[cue],
 				{ ...voice, pitch: voice.pitch * pitch },
 				now + 0.02 + delay,
 				Math.random,
 			);
-			renderEvents(context, chain, events, timbre);
+			// Nicht durcheinanderreden: Redet der Laut in einen anderen hinein, entfällt er ganz
+			const phrase = phraseOf(events);
+			if (phrase) {
+				if (talksOver(phrase, phrases)) return;
+				phrases.push(phrase);
+			}
+			renderEvents(context, bus, events, timbre);
 			pending.push(...events);
 		},
 		level() {
@@ -496,6 +512,14 @@ export function createSound(): Sound {
 			muted = next;
 			if (context && master)
 				master.gain.setTargetAtTime(next ? 0 : 0.8, context.currentTime, 0.03);
+		},
+		hush() {
+			if (!context || !chain) return;
+			bus?.gain.setTargetAtTime(0, context.currentTime, 0.012);
+			bus = context.createGain();
+			bus.connect(chain);
+			pending = [];
+			phrases = [];
 		},
 		setTimbre(next) {
 			timbre = next;

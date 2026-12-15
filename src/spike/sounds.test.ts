@@ -8,7 +8,9 @@ import {
 	type CueName,
 	MOOD_CUES,
 	mouthLevel,
+	phraseOf,
 	resolveCue,
+	talksOver,
 	type Voice,
 	voiceFor,
 } from "./sounds";
@@ -120,6 +122,32 @@ describe("mouthLevel", () => {
 	it("bewegt den Mund nicht für Tropfen und Federn", () => {
 		const boing = resolveCue(CUES.boing, voice, 0, middle);
 		expect(mouthLevel(boing, 0.1)).toBe(0);
+	});
+});
+
+describe("phraseOf und talksOver", () => {
+	const giggle = phraseOf(resolveCue(CUES.giggle, voice, 1, middle));
+
+	it("fasst alle Silben eines Lauts samt Pausen zu einer Spanne zusammen", () => {
+		expect(giggle?.start).toBeCloseTo(1);
+		expect(giggle?.end).toBeCloseTo(1.42);
+		expect(phraseOf(resolveCue(CUES.blub, voice, 0, middle))).toBeUndefined();
+	});
+
+	it("erkennt einen Laut, der kurz danach in denselben hineinredet", () => {
+		const second = phraseOf(resolveCue(CUES.giggle, voice, 1.07, middle));
+		if (!giggle || !second) throw new Error("Laut ohne Silben");
+		// Genau der Fall aus dem Spiel-Entwurf: derselbe Laut, 70 ms versetzt
+		expect(talksOver(second, [giggle])).toBe(true);
+		// Auch in der Pause zwischen zwei Silben
+		expect(talksOver({ start: 1.115, end: 1.13 }, [giggle])).toBe(true);
+	});
+
+	it("lässt Laute davor und danach zu", () => {
+		if (!giggle) throw new Error("Laut ohne Silben");
+		expect(talksOver({ start: 0.2, end: 0.9 }, [giggle])).toBe(false);
+		expect(talksOver({ start: 1.5, end: 1.9 }, [giggle])).toBe(false);
+		expect(talksOver({ start: 0, end: 5 }, [])).toBe(false);
 	});
 });
 

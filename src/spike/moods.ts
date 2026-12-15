@@ -44,6 +44,14 @@ export const MOODS = {
 	},
 	whiny: { clip: "huff", eyes: "open", mouth: "frown", effects: ["steam"] },
 	sick: { clip: "shiver", eyes: "spiral", mouth: "wavy", effects: [] },
+	/** Hungrig: sackt etwas zusammen, der Mund geht auf und zu. */
+	hungry: {
+		clip: "relax",
+		eyes: "open",
+		mouth: "tiny",
+		effects: [],
+		breathe: 0.55,
+	},
 } as const satisfies Record<string, Mood>;
 
 export type MoodName = keyof typeof MOODS;

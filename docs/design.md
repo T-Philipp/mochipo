@@ -11,8 +11,8 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/durchstich/figuren/` |
 | Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/spike/sounds.ts`, `audio.ts` |
 | Hintergründe | drei Szenen als Entwurf, für gut befunden | `public/durchstich/hintergruende/` |
-| UI und UX | Richtung entschieden (B, ergänzt um C); Hauptbildschirm als klickbarer Entwurf gebaut, Abläufe offen | – |
-| Liste der Animationen | offen | – |
+| UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
+| Liste der Animationen | beschrieben, siehe unten | – |
 
 ## Klang
 
@@ -32,7 +32,7 @@ Was Philipp bisher gesagt hat: nicht piepsig, nicht grell, kein MIDI-Gepiepe, ke
 
 ## Hintergründe
 
-Drei Szenen als Vektorbilder im Stil der Wiese aus Testrender 04: flach, pastellig, ohne Schrift. Jedes Bild ist 4,4 × 2,4 Szenen-Einheiten groß (eine Einheit = Breite eines Handys im Hochformat) und wird so gelegt, dass sein Boden auf dem Boden der Figur liegt. Auf dem Handy sieht man die mittlere Spalte, auf dem Desktop den ganzen Raum.
+Drei Szenen als Vektorbilder im Stil der Wiese aus Testrender 04: flach, pastellig, ohne Schrift. Jedes Bild ist 4,4 × 2,4 Szenen-Einheiten groß (eine Einheit = Breite eines Handys im Hochformat) und wird so gelegt, dass Mochipo auf dem Boden steht: 0,16 Einheiten vor der Kante zwischen Wand und Boden, also auf dem Teppich oder der Lichtung, nicht auf der Fußleiste. Auf dem Handy sieht man die mittlere Spalte, auf dem Desktop einen breiteren Ausschnitt (bei 16:9 rund 70 % der Bildbreite; Pflanze und Spielzeug am Rand liegen dann außerhalb).
 
 - **Zimmer** (Standard): cremefarbene Wand, Fenster, Regal, Bild, Hängelampe, Holzboden mit Teppich.
 - **Wiese** (Spielen): Himmel, Sonne, Wolken, blasse Hügel, Blumen.
@@ -51,22 +51,23 @@ Vorläufig nimmt das Bild der Figur 72 % der Szenenbreite ein; der Körper der g
 
 ## Muster anderer Haustier-Spiele (Recherche vom 2026-12-15)
 
-Kein Vorbild zum Kopieren, sondern Überblick über das Genre. Belegt aus Quellen, soweit nicht anders vermerkt; Layout-Details vor einer Übernahme an Bildern gegenprüfen.
+Kein Vorbild zum Kopieren, sondern Überblick über das Genre. Hinter jeder Aussage steht in Klammern die Quelle; „Suchauszug“ heißt, dass nur der Auszug der Suchmaschine gelesen wurde, nicht die Seite. Die Recherche lief über eine Websuche; Claude hat die Quellen nicht einzeln nachgeprüft. Layout-Details vor einer Übernahme an Bildern gegenprüfen.
 
-- **Aktionen:** Das Original zeigt sieben Aktionssymbole und ein Aufmerksamkeitssymbol. Neuere Apps bündeln stärker: bei My Talking Tom 2 vier Bedürfnis-Symbole unten, die zugleich Anzeige und Weg zur Pflege sind; bei Pou eine Leiste unten für die Bereiche und Gegenstände am Rand, die man zur Figur zieht.
-- **Status:** Herzen und Balken auf einem eigenen Bildschirm (Original), Symbole mit Füllstand (Tom), Bedürfnisse direkt über dem Kopf der Figur (Adopt Me). Wörter als Status setzen Lesen voraus (Nintendogs).
-- **Räume:** mehrere Räume je Bedürfnis (Pou, Tom) oder eine einzige, umbaubare Szene (Neko Atsume).
-- **Rufe:** Ton und leuchtendes Symbol. Kritik gibt es an klagenden Pieptönen und an zu vielen Benachrichtigungen. Bitzee pausiert, solange es zu ist.
-- **Abschied:** je nach Markt Geist oder Engel, Rückkehr in die eigene Welt, Weglaufen mit Zurücklocken, neuerdings ein friedliches Ende mit leuchtendem Stern.
-- **Stolperfallen:** Werbung, künstlicher Zeitdruck, unzuverlässige Gesten, überladene Bildschirme, Elemente, die tippbar aussehen und es nicht sind.
-- **Kinder:** Tippflächen mindestens 2 × 2 cm, großzügige Ziehziele, Tippen und Ziehen beide anbieten (Nielsen Norman Group); keine reinen Textknöpfe, Navigation immer sichtbar, Rückmeldung mit Ton und Bild (Google, „Designing engaging apps“ für Kinder).
-- **Querformat und Desktop:** kaum Vorbilder gefunden.
+- **Aktionen:** Das Original zeigt sieben Aktionssymbole und ein Aufmerksamkeitssymbol (tamatalk.com). My Talking Tom 2 hat unten vier Bedürfnis-Symbole, die zugleich Anzeige und Weg zur Pflege sind (talkandroid.com, Stand 2018). Pou hat eine Leiste unten für die Bereiche und Gegenstände am Rand, die man zur Figur zieht (commonsensemedia.org, appamped.com).
+- **Status:** Herzen und Erziehungsbalken auf einem eigenen Bildschirm im Original (tamatalk.com), Symbole mit Füllstand bei Tom (talkandroid.com), Bedürfnisse direkt über dem Kopf der Figur bei Adopt Me (playadopt.me). Nintendogs zeigt Wörter wie „Famished“, das setzt Lesen voraus (en.wikipedia.org/wiki/Nintendogs).
+- **Räume:** mehrere Räume je Bedürfnis bei Pou (appamped.com) und Tom (talkandroid.com), eine einzige, umbaubare Szene bei Neko Atsume (en.wikipedia.org/wiki/Neko_Atsume).
+- **Rufe:** Ton und leuchtendes Symbol im Original (en.wikipedia.org/wiki/Tamagotchi). Kritik an klagenden Pieptönen beim Tamagotchi Pix (engadget.com) und an sehr vielen Benachrichtigungen bei My Tamagotchi Forever (digitaltrends.com). Bitzee pausiert ohne Nachteil, solange es zu ist (elternguide.online).
+- **Abschied:** in Japan Geist und Grabstein, in englischen Fassungen ein Engel (en.wikipedia.org/wiki/Tamagotchi); Digimon kehren in ihre Welt zurück (en.wikipedia.org/wiki/Digital_Monster_(virtual_pet)); Bitzee läuft weg und lässt sich zurücklocken (elternguide.online); Tamagotchi Paradise kennt ein friedliches Ende mit leuchtendem Stern (tamagotchi-official.com).
+- **Stolperfallen:** Werbung (commonsensemedia.org zu My Talking Tom 2, Suchauszug), künstlicher Zeitdruck durch Kontrollen alle 20 bis 30 Minuten (screenwiseapp.com, aus zweiter Hand), unzuverlässige Gesten beim Pix (engadget.com), überladene Bildschirme und Elemente, die tippbar aussehen und es nicht sind (Design-Kritiken auf ixd.prattsi.org zu Neko Atsume und Finch).
+- **Kinder:** Tippflächen mindestens 2 × 2 cm, großzügige Ziehziele, Tippen und Ziehen beide anbieten (nngroup.com); keine reinen Textknöpfe, Navigation immer sichtbar, Rückmeldung mit Ton und Bild (developers.google.com).
+- **Querformat und Desktop:** kein belegtes Beispiel eines Pflegespiels im Querformat gefunden.
+- **Größe der Figur:** keine belegten Zahlen gefunden. Die Annahme „ein Drittel bis die Hälfte der Breite“ ist eine Einschätzung, keine Quelle.
 
-Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction-to-the-original-tamagotchi.177784 · talkandroid.com/4687-how-to-play-my-talking-tom-2-walkthrough-tips-hints · commonsensemedia.org/app-reviews/pou · playadopt.me/news/pet-needs-revamp · en.wikipedia.org/wiki/Neko_Atsume · elternguide.online/en/bitzee-a-digital-pet-for-my-child · engadget.com/tamagotchi-pix-hands-on-133027822.html · tamagotchi-official.com/us/news/01_1496 · nngroup.com/articles/children-ux-physical-development · developers.google.com/building-for-kids/designing-engaging-apps
+Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction-to-the-original-tamagotchi.177784 · talkandroid.com/4687-how-to-play-my-talking-tom-2-walkthrough-tips-hints · commonsensemedia.org/app-reviews/pou · appamped.com/pou-game-cheats-tips-tricks-and-strategy-guide · playadopt.me/news/pet-needs-revamp · en.wikipedia.org/wiki/Nintendogs · en.wikipedia.org/wiki/Neko_Atsume · en.wikipedia.org/wiki/Digital_Monster_(virtual_pet) · elternguide.online/en/bitzee-a-digital-pet-for-my-child · engadget.com/tamagotchi-pix-hands-on-133027822.html · digitaltrends.com/mobile/app-attack-my-tamagotchi-forever · tamagotchi-official.com/us/news/01_1496 · screenwiseapp.com/media/my-tamagotchi-forever-game · ixd.prattsi.org/2025/09/design-critique-kitty-collector · ixd.prattsi.org/2026/02/design-critique-finch-self-care-pet-ios-app · nngroup.com/articles/children-ux-physical-development · developers.google.com/building-for-kids/designing-engaging-apps
 
 ## UI und UX: drei Vorschläge zum Vergleich
 
-**Entschieden (Philipp, 2026-12-15): B, ergänzt um C.** Ausdrücklich vorläufig – zeigt sich, dass die vier Blasen unnötig sind oder anders besser wirken, wird das nachträglich geändert. Gebaut ist davon noch nichts.
+**Entschieden (Philipp, 2026-12-15): B, ergänzt um C.** Ausdrücklich vorläufig – zeigt sich, dass die vier Blasen unnötig sind oder anders besser wirken, wird das nachträglich geändert. Gebaut sind Hauptbildschirm und Status als klickbarer Entwurf (siehe unten); offen sind die Abläufe für Schlüpfen, Entwicklung und Abschied.
 
 | | A · Leiste unten | B · Bedürfnis-Blasen | C · Alles zum Anfassen |
 | --- | --- | --- | --- |
@@ -83,8 +84,94 @@ In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Dahinter lä
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
 - **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
-- **Grenze zwischen Zustand und Ausdruck:** Die Attrappe kennt keine Animationen. `moodFor()` übersetzt ihren Zustand in eine Stimmung, ein Katalog in der Szene wählt die Reaktion je Ergebnis einer Aktion.
+- **Grenze zwischen Zustand und Ausdruck:** Die Attrappe kennt keine Animationen, Stimmungen oder Laute. `src/spike/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
 
-Beobachtungen aus dem Bau: Die Blasen messen 84 px, auf einem großen Handy rund 1,6 cm – etwas unter den 2 cm, die für kleine Kinder empfohlen werden; vier Blasen mit 2 cm passen nicht nebeneinander. Ein Ball als Symbol für die Laune sah dem Schimpfen-Symbol zu ähnlich; jetzt steht dort ein lachendes Gesicht.
+Beobachtungen aus dem Bau: Die Blasen messen höchstens 84 px (bei 384 px Bildschirmbreite rund 82 px, bei 320 px rund 66 px), auf einem großen Handy also rund 1,6 cm – etwas unter den 2 cm, die für kleine Kinder empfohlen werden; vier Blasen mit 2 cm passen nicht nebeneinander. Ändert eine Aktion die Stimmung, erklingt nur der Laut der Reaktion, nicht zusätzlich der Laut der Stimmung; ein Stimmungswechsel wartet, bis eine laufende Reaktion vorbei ist. Ein Ball als Symbol für die Laune sah dem Schimpfen-Symbol zu ähnlich; jetzt steht dort ein lachendes Gesicht.
 
-Claudes Empfehlung: B als Gerüst, ergänzt um das Anfassen aus C für das, was schon da ist (Streicheln, Ziehen) und für den Lichtschalter in der Szene. Erziehen erscheint nur im passenden Moment als Blase bei Mochipo, Medizin nur bei Krankheit.
+Claudes Empfehlung war: B als Gerüst, ergänzt um das Anfassen aus C. Daraus ist die folgende Verfeinerung geworden.
+
+### Pflege am Ort (entschieden am 2026-12-15)
+
+Philipps Einwand zum klickbaren Entwurf: Viermal eine Blase antippen, damit Mochipo zufrieden ist, ist langweilig. Deshalb:
+
+- **Die Blasen zeigen und führen.** Jede Blase zeigt ihren Füllstand und wechselt beim Antippen an den passenden Ort. Sie löst die Pflege nicht selbst aus.
+- **Gehandelt wird am Ort, mit der Hand:**
+
+| Blase | Ort | Handgriff |
+| --- | --- | --- |
+| Hunger | Küche | Mahlzeit oder Snack zum Mund ziehen; der Mund geht auf, wenn das Futter nah kommt |
+| Laune | Wiese | Spielen (Minispiel, offen in M0.7) |
+| Sauberkeit | Bad | mit dem Schwamm über Mochipo rubbeln, Schaum entsteht; Häufchen antippen |
+| Schlaf | Schlafplatz | das Licht an der Lampe ausmachen |
+
+- **Kurz bleiben:** ein Handgriff je Pflege, rund zehn Sekunden. Wer dreimal am Tag schaut, soll nicht jedes Mal Minuten brauchen.
+- **Für kleine Kinder:** Antippen bewirkt dasselbe wie Ziehen – das Futter fliegt dann von selbst zum Mund.
+- **Überall möglich:** Streicheln und Ziehen an Mochipo. Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit.
+- **Erweiterbar:** Jeder Ort ist ein Eintrag aus Hintergrund, Gegenständen und Handgriff.
+
+Der klickbare Entwurf unten zeigt noch den Stand davor (Blase antippen löst die Pflege aus). Er bleibt als Skizze von Blasen, Status und Momenten gültig; die Pflege am Ort wird mit dem echten Kern in Phase 2 gebaut (M2.4).
+
+## Abläufe (Entwurf, beschrieben statt gebaut)
+
+Gemeinsamer Grundsatz, als Vorschlag: **Besondere Momente warten auf den Besuch.** Schlüpfen, Entwicklung und Abschied laufen erst ab, wenn die App offen ist – niemand verpasst sie, passend zu „ohne Besuch passiert wenig“. Der Kern rechnet den Zeitpunkt aus, die Szene spielt den Moment beim nächsten Öffnen.
+
+**Schlüpfen**
+
+1. Davor, vor allem auf dem iPhone: der Hinweis, die App zuerst auf den Home-Bildschirm zu legen (sonst beginnt man nach der Installation mit einem neuen Ei).
+2. Das Ei liegt auf dem Teppich und wackelt ab und zu. Antippen lässt es stärker wackeln; nach einigen Tipps oder nach der Schlüpfzeit zeigen sich Risse.
+3. Ein heller Schein, die Schale fällt ab, das Baby sitzt da, blinzelt und gibt seinen ersten Laut von sich.
+4. Namen vergeben: ein Feld mit Tastatur, daneben ein Würfel für Vorschläge, damit auch Kinder ohne Tippen weiterkommen.
+5. Danach kurz zeigen, wofür die Blasen da sind: Die Hunger-Blase hüpft, ein Tipp führt in die Küche.
+
+**Entwicklung**
+
+1. Mochipo hält inne und beginnt von innen zu leuchten; die Szene wird etwas dunkler.
+2. Die Figur wird zur hellen Silhouette und wabbelt immer schneller.
+3. Ein Funkenregen, die Silhouette nimmt die neue Form an, das Licht fällt ab.
+4. Die neue Form zeigt sich mit einem Freudenhüpfer; ihr Name erscheint, in der Galerie wird die Silhouette aufgedeckt.
+5. Ein eigener, kurzer Klang (Fanfare) – der einzige Moment, für den eine Aufnahme statt erzeugtem Klang in Frage kommt.
+
+Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen mit Überblendung; der Formwechsel in der Werkbank zeigt, dass der Tausch selbst funktioniert.
+
+**Abschied**
+
+1. Der Senior wird über Tage ruhiger; am Ende schläft Mochipo friedlich ein.
+2. Es wird zu einem kleinen Licht, das langsam nach oben schwebt. Kein Grab, nichts Gruseliges.
+3. Eine Erinnerungskarte: Name, Alter, Form, ein freundlicher Satz zur gemeinsamen Zeit.
+4. „Neues Ei“ – erst nach einem Moment, nicht sofort als Knopf unter dem Abschied.
+
+Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte nennt die Ursache in freundlichen Worten.
+
+## Layout auf dem Desktop und im Querformat (Vorschlag)
+
+- Die Szene füllt die ganze Fläche; auf breiten Bildschirmen sieht man mehr vom Raum (Fenster, Regal) statt eines Rahmens.
+- Figur und Bedienung behalten ihre Größe relativ zur Szenen-Einheit (so breit wie ein Handy im Hochformat). Die Blasen stehen unten in einer mittleren Spalte dieser Breite.
+- Karten (Status, Erinnerung) öffnen sich neben der Figur statt über ihr, wenn Platz ist.
+- Im Querformat auf dem Handy ist die Fläche niedrig: Die Blasen wandern an den rechten Rand, senkrecht untereinander.
+
+Die Werkbank verhält sich in den ersten beiden Punkten schon so. Das passt zu Philipps Tendenz, den gegebenen Platz zu nutzen; entschieden wird mit der Abnahme von M0.6.
+
+## Liste der Animationen und Ausdrücke für Version 1
+
+Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut). „Entwurf“ heißt: in der Werkbank vorhanden. „fehlt“ heißt: noch zu gestalten (M3.4).
+
+| Gruppe | Ausdruck | Stand |
+| --- | --- | --- |
+| Stimmung | zufrieden, fröhlich, verliebt, verlegen, erleichtert, gerührt, traurig, hungrig, müde, schläft, quengelig, krank | Entwurf |
+| Stimmung | kritisch (sehr blass, kaum Bewegung) | fehlt |
+| Stimmung | stolz (der Moment, in dem Loben zählt) | fehlt |
+| Pflege | kauen, Mahlzeit verweigern | Entwurf |
+| Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | fehlt |
+| Pflege | Schaumbad beim Rubbeln | fehlt (als Skizze: Bläschen und Funkeln) |
+| Pflege | Medizin nehmen, gesund werden | fehlt (als Skizze: erleichtert mit Funkeln) |
+| Erziehung | geschimpft, gelobt | Entwurf |
+| Berührung | Antippen je Charakter (genießen, hüpfen, Herzen), Ziehen und Nachwabbeln, in die Hand lehnen | Entwurf |
+| Spiel | hüpfen, jubeln | Entwurf |
+| Spiel | enttäuscht nach verlorenem Spiel | fehlt |
+| Schlaf | einschlafen, aufwachen, gähnen | fehlt (gähnen als Laut vorhanden) |
+| Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
+| Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen, schmollen, weiterschlafen | fehlt |
+| Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | fehlt (Abläufe oben beschrieben) |
+| Urlaub | Mochipo ruht im Urlaubs-Modus | fehlt |
+
+Augenzustände, die dafür noch fehlen: halb zu (bisher durch Stauchen), feucht, zusammengekniffen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.
