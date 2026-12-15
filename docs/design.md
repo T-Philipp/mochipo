@@ -115,7 +115,7 @@ Der klickbare Entwurf unten zeigt noch den Stand davor (Blase antippen löst die
 
 ## Abläufe (Entwurf, beschrieben statt gebaut)
 
-Gemeinsamer Grundsatz, als Vorschlag: **Besondere Momente warten auf den Besuch.** Schlüpfen, Entwicklung und Abschied laufen erst ab, wenn die App offen ist – niemand verpasst sie, passend zu „ohne Besuch passiert wenig“. Der Kern rechnet den Zeitpunkt aus, die Szene spielt den Moment beim nächsten Öffnen.
+Gemeinsamer Grundsatz (entschieden am 2026-12-15): **Besondere Momente warten auf den Besuch.** Schlüpfen, Entwicklung, Reifeform und Abschied laufen erst ab, wenn die App offen ist – niemand verpasst sie, passend zu „ohne Besuch passiert wenig“. Der Kern rechnet den Zeitpunkt aus, die Szene spielt den Moment beim nächsten Öffnen.
 
 **Schlüpfen**
 

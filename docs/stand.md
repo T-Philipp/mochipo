@@ -4,8 +4,8 @@
 
 ## Aktueller Stand
 
-- **Phase:** 0 · Vorbereitung – alle Aufgaben erledigt, es fehlt nur die Abnahme des Prüfpunkts P0 durch Philipp
-- **In Arbeit:** nichts. Nächster Schritt ist der Prüfpunkt P0, danach Phase 1 (Spielkern) ab M1.1
+- **Phase:** 1 · Spielkern – noch nicht begonnen. Phase 0 (Vorbereitung) ist abgeschlossen, Prüfpunkt P0 von Philipp am 2026-12-15 abgenommen
+- **In Arbeit:** nichts. Nächste Aufgabe: M1.1 Typen und Balancing-Konfiguration
 - **Zuletzt erledigt:** M0.7 Offene Konzeptpunkte (2026-12-15): Minispiel „Blüten fangen“, Stil-Baum mit Blättchen-Motiv und 15 Figuren, Urlaubs-Modus mit höchstens 14 Tagen, Zielgruppe ab etwa acht Jahren
 - **Zuletzt erledigt:** M0.6 Grunddesign als Entwurf, von Philipp abgenommen (2026-12-15). Alles gesammelt in `docs/design.md`, zu sehen und zu hören in der Werkbank https://mochipo.tavra.de/?durchstich
 - **Zuletzt erledigt:** M0.8 Grafik-Durchstich (2026-12-15). Die Prüfung auf einem iPhone ist nach M2.12 verschoben, weil keins vorhanden ist
@@ -20,8 +20,9 @@
 
 ## Nächste Schritte
 
-1. Prüfpunkt P0: Abnahme durch Philipp
-2. Danach, am besten in einer neuen Sitzung: Phase 1 ab M1.1 (Typen und Balancing-Konfiguration). Vorher `docs/konzept.md` lesen, vor allem „Erweiterbarkeit“, „Lebenszyklus“ und „Zeit-Simulation“
+1. Neue Sitzung starten (Philipps Wunsch nach Phase 0) und mit M1.1 beginnen: Typen und Balancing-Konfiguration in `src/core/`
+2. Vorher lesen: `docs/konzept.md` – vor allem „Spielmechanik“, „Lebenszyklus und Entwicklungsbaum“, „Zeit-Simulation und Balancing“, „Erweiterbarkeit“ und „Datenmodell“ – sowie die Kriterien von M1.1 in `docs/roadmap.md`
+3. Für M1.1 zu beachten: Der Kern ist rein und kennt keine Darstellung; gespeichert werden englische, stabile IDs; `PetState` braucht alle Timer, Pflegefehler je Stufe und gesamt, Charakterzüge und gelebte Minuten getrennt von der Uhrzeit; der Snapshot trägt eine Regelversion; die Formeln der Charakterzüge sind noch festzulegen (Startwerte in `balance.ts`). Die Attrappe `src/spike/mock.ts` ist kein Vorbild für die Regeln
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
 
@@ -59,8 +60,7 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 ## Offene Fragen an Philipp
 
-- Nimmst du den Prüfpunkt P0 ab? Alle Aufgaben der Phase 0 sind erledigt.
-- Aus den Abläufen in `docs/design.md`, noch nicht ausdrücklich entschieden: Besondere Momente (Schlüpfen, Entwicklung, Abschied) warten auf den Besuch.
+_(keine)_
 
 ## Beobachtungen
 
@@ -97,6 +97,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Prüfpunkt P0 abgenommen** · Philipp: besondere Momente warten auf den Besuch; P0 ist abgeschlossen. Phase 0 damit fertig · offen: Phase 1 ab M1.1, in einer neuen Sitzung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.7 erledigt** · Philipp hat entschieden: Minispiel „Blüten fangen“; Stil-Baum mit Blättchen-Motiv, sechs Erwachsenenformen nach Charakterzug und drei Geheimformen; Urlaubs-Modus höchstens 14 Tage, nicht im kritischen Zustand; Zielgruppe ab etwa acht Jahren. Konzept, Roadmap und Entscheidungslog angepasst · offen: Prüfpunkt P0
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 erledigt** · Philipp hat das Grunddesign abgenommen und den Stand nach lokalem Anhören zum Push freigegeben · offen: M0.7
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Abschluss des Entwurfs** · Philipp zum Hauptbildschirm: Blasen passen, aber sie sollen nur an den Ort führen, gehandelt wird dort mit der Hand („Pflege am Ort“, entschieden); Mochipo stand auf der Fußleiste – Hintergrund verschoben, es steht jetzt auf dem Teppich. Abläufe, Desktop-Layout und Animationsliste in `docs/design.md` beschrieben statt gebaut; M2.4 neu gefasst · offen: Abnahme von M0.6

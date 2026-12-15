@@ -145,7 +145,7 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 Weitere Regeln:
 
 - Pflegefehler werden je Stufe und insgesamt gezählt; für die Lebensdauer zählt die Gesamtsumme.
-- Der Entwicklungsmoment ist ein großes Ereignis und wartet auf den Besuch (Ablauf in `docs/design.md`).
+- Besondere Momente warten auf den Besuch (entschieden am 2026-12-15): Schlüpfen, Entwicklung, Reifeform und Abschied rechnet der Kern zum richtigen Zeitpunkt aus; gespielt werden sie beim nächsten Öffnen der App. Die Abläufe stehen in `docs/design.md`.
 - Die Galerie zeigt ungesehene Formen als Silhouette mit einem kleinen Hinweis; die Reifeform zählt dort als eigene Entdeckung.
 - Der Baum ist ein Graph aus Daten (`forms.ts`): Eine weitere Form oder Stufe ist ein neuer Eintrag. Später möglich: Erbe über Generationen.
 - Alle Schwellen sind Startwerte; der Lebenslauf-Simulator justiert sie in Phase 1. Das Aussehen der Figuren entsteht in `formen.md` (M3.9).

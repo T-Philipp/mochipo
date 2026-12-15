@@ -24,7 +24,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
 | M0.6 | Grunddesign als Entwurf | M0.8 | erledigt · 2026-12-15 |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | erledigt · 2026-12-15 |
-| **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
+| **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | erledigt · 2026-12-15 |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
 | M1.2 | Deterministischer Zufall | M1.1 | offen |
 | M1.3 | Minutentakt | M1.2 | offen |
@@ -172,6 +172,7 @@ Der Grafikweg (früher „Sprite-Aufbau“) wurde in M0.8 entschieden. Dazu kam 
 - [x] Grafikweg entschieden (M0.8, 2026-12-15)
 - [x] Grunddesign als Entwurf abgenommen (M0.6, 2026-12-15)
 - [x] Offene Konzeptpunkte entschieden (M0.7, 2026-12-15)
+- [x] Von Philipp abgenommen (2026-12-15)
 
 ---
 
@@ -262,6 +263,7 @@ Steht in der Übersicht vor M1.9.
 ### M1.10 Ereignisse und Vorausschau
 
 - [ ] `simulate` liefert eine Ereignisliste (Häufchen, Hunger, krank, Stufenwechsel, …) für „Während du weg warst“
+- [ ] Besondere Momente (Schlüpfen, Entwicklung, Reifeform, Abschied) stehen als eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann
 - [ ] `predict(pet, log, snapshot, from, horizon)` liefert die nächsten Ereignisse ohne Aktionen (Grundlage für spätere Push-Nachrichten)
 - [ ] Tests
 
@@ -337,6 +339,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [ ] Installationshinweis vor dem ersten Ei (iPhone: Safari und installierte App haben getrennte Speicher)
 - [ ] Schlüpfen mit Namensvergabe
 - [ ] Entwicklungsmoment mit Name der neuen Form
+- [ ] Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt
 - [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
 - [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis
 
