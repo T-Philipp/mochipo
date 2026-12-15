@@ -46,6 +46,8 @@ Klang-Skizze (M0.6, 2026-12-15): 13 Laute als Daten (`src/spike/sounds.ts`), erz
 
 Zweite Fassung nach Philipps Urteil „gut, aber noch zu piepsig und grell“: Grundton von 540 auf 400 Hz gesenkt, Baby nur noch rund 1,3-mal höher, Kichern und Tropfen weniger hoch, kein Grundton über 1,2 kHz (per Test abgesichert), eine tiefe Oktave für Wärme, weniger Obertöne, tiefere Vokal-Resonanzen, Höhen der ganzen Kette um 9 dB abgesenkt, dunklerer Raumklang. Im Spektrum liegt die Energie jetzt unter etwa 1,5 kHz; der Anteil über 2 kHz ist rund 25 dB leiser als der Gesamtpegel.
 
+Dritte Fassung nach Philipps Hinweis „klingt wie zwei leicht verzögerte Tonspuren, roboterartig und leicht verzerrt“. Drei Ursachen behoben: Das Zittern verstimmte die drei Teiltöne einer Silbe gegeneinander (es wirkte in Hertz statt im Verhältnis; jetzt in Cent). Die kurze Hallfahne klang wie eine zweite Spur (entfernt). Die Vokalfärbung lief über parallele Filter, die sich stellenweise auslöschen (jetzt in Reihe). Der Begrenzer griff dauernd ein und färbte den Klang; er wirkt jetzt nur noch kurz vor der Übersteuerung. Merksatz für später: Zittern immer über `detune`, Filter für Klangfarbe in Reihe, Hall nur sehr sparsam.
+
 Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 - Glanzlichter sind im Körperbild eingebrannt und verzerren sich mit, statt über die Oberfläche zu gleiten.
@@ -89,6 +91,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, dritte Fassung** · Philipps Hinweis auf doppelt und roboterhaft klingende Töne: Zittern über Verstimmung in Cent, Hall entfernt, Filter in Reihe, Begrenzer nur noch als Notbremse · offen: Philipps Urteil; Hintergründe
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang abgehakt** · Philipp: Die zweite Fassung gefällt besser, Feinschliff später · offen: Hintergründe, UI und UX
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Sprache der IDs** · Philipp: englische IDs überall. Form `erwachsen` in der Werkbank heißt jetzt `adult` (Ordner, `figur.json`, Blender-Skript, Texte); Regel im Konzept ergänzt · offen: Philipps Urteil zur zweiten Fassung der Klänge
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Klang, zweite Fassung** · Philipp: Web Audio ist das Richtige, die Töne sind gut, aber noch zu piepsig und grell. Entschieden: Klänge im Browser erzeugt. Töne tiefer und wärmer abgestimmt (Einzelheiten oben bei den Messwerten) · offen: Philipps Urteil zur zweiten Fassung

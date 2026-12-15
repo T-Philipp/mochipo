@@ -2,7 +2,7 @@
  * Klangerzeugung der Klang-Skizze (M0.6) mit Web Audio – ohne Tondateien.
  *
  * Gegen den Eindruck von „MIDI-Gepiepe“: weiche Wellenformen, gleitende Tonhöhen,
- * Vokalfärbung über Filter, etwas Raumklang, leichte Verstimmung bei jedem Laut.
+ * Vokalfärbung über Filter, leichte Verstimmung bei jedem Laut. Kein Hall.
  */
 import {
 	CUES,
@@ -23,52 +23,31 @@ export interface Sound {
 }
 
 /**
- * Baut die Kette hinter allen Lauten: etwas Raumklang, ein Begrenzer gegen Übersteuern.
+ * Baut die Kette hinter allen Lauten: Höhen absenken, dazu ein Begrenzer, der nur im
+ * Notfall eingreift. Bewusst ohne Hall: Die erste Fassung hatte eine kurze Hallfahne,
+ * und die klang wie eine zweite, leicht verzögerte Tonspur.
  * Gibt den Eingang zurück, an den die Laute angeschlossen werden.
  */
 export function createChain(
 	context: BaseAudioContext,
 	output: AudioNode,
 ): AudioNode {
-	const input = context.createGain();
-	const limiter = context.createDynamicsCompressor();
-	limiter.threshold.value = -14;
-	limiter.ratio.value = 6;
-	limiter.attack.value = 0.004;
-	limiter.release.value = 0.12;
-
-	// Raumklang: kurzes, abklingendes Rauschen als Hallfahne
-	const seconds = 0.4;
-	const impulse = context.createBuffer(
-		1,
-		Math.ceil(context.sampleRate * seconds),
-		context.sampleRate,
-	);
-	const data = impulse.getChannelData(0);
-	let seed = 1;
-	let smoothed = 0;
-	for (let i = 0; i < data.length; i++) {
-		seed = (seed * 16807) % 2147483647;
-		const noise = (seed / 2147483647) * 2 - 1;
-		// Geglättetes Rauschen: ein dunkler, weicher Raum ohne Zischen
-		smoothed += (noise - smoothed) * 0.18;
-		data[i] = smoothed * 2.4 * (1 - i / data.length) ** 3;
-	}
-	const room = context.createConvolver();
-	room.buffer = impulse;
-	const roomLevel = context.createGain();
-	roomLevel.gain.value = 0.22;
-
 	// Höhen absenken: nimmt allen Lauten das Grelle
 	const warmth = context.createBiquadFilter();
 	warmth.type = "highshelf";
 	warmth.frequency.value = 1800;
 	warmth.gain.value = -9;
 
-	input.connect(limiter);
-	input.connect(room).connect(roomLevel).connect(limiter);
-	limiter.connect(warmth).connect(output);
-	return input;
+	// Greift erst kurz vor der Übersteuerung ein; im Normalfall bleibt der Klang unberührt
+	const limiter = context.createDynamicsCompressor();
+	limiter.threshold.value = -2;
+	limiter.knee.value = 0;
+	limiter.ratio.value = 20;
+	limiter.attack.value = 0.002;
+	limiter.release.value = 0.08;
+
+	warmth.connect(limiter).connect(output);
+	return warmth;
 }
 
 /** Hüllkurve: weich an, halten, weich aus. */
@@ -118,14 +97,16 @@ function playVoice(
 	const chestLevel = context.createGain();
 	chestLevel.gain.value = 0.3;
 
+	// Zittern über die Verstimmung in Cent: So bleiben alle Teiltöne im selben Verhältnis.
+	// (Ein Zittern in Hertz verstimmt sie gegeneinander – das klang nach zwei Tonspuren.)
 	const vibrato = context.createOscillator();
-	vibrato.frequency.value = 6.2;
+	vibrato.frequency.value = 5.6;
 	const depth = context.createGain();
-	depth.gain.value = event.fromHz * 0.012 * event.vibrato;
+	depth.gain.value = 16 * event.vibrato;
 	vibrato.connect(depth);
-	depth.connect(body.frequency);
-	depth.connect(shine.frequency);
-	depth.connect(chest.frequency);
+	depth.connect(body.detune);
+	depth.connect(shine.detune);
+	depth.connect(chest.detune);
 
 	const source = context.createGain();
 	// Die Dreieckschwingung vorab dämpfen: nimmt die harten Obertöne
@@ -142,30 +123,28 @@ function playVoice(
 	const amp = envelope(
 		context,
 		event,
-		event.gain * 0.5,
+		event.gain * 0.27,
 		Math.min(0.05, event.length * 0.35),
 		Math.min(0.11, event.length * 0.45),
 	);
-	// Drei Wege: gedämpfter Grundklang und zwei Resonanzen des Vokals
+	// Vokalfärbung in einer Reihe statt auf parallelen Wegen: Parallele Filter löschen
+	// sich stellenweise aus, und das klingt hohl und roboterhaft.
 	const soft = context.createBiquadFilter();
 	soft.type = "lowpass";
-	soft.frequency.value = Math.min(2400, event.formants[0] * 1.6);
-	const softLevel = context.createGain();
-	softLevel.gain.value = 0.7;
-	source.connect(soft).connect(softLevel).connect(amp);
-	for (const [frequency, q, level] of [
-		[event.formants[0], 4, 0.8],
-		[event.formants[1], 5, 0.18],
+	soft.frequency.value = Math.min(2400, event.formants[0] * 2);
+	let last: AudioNode = source.connect(soft);
+	for (const [frequency, q, boost] of [
+		[event.formants[0], 1.6, 7],
+		[event.formants[1], 2, 3],
 	] as const) {
 		const formant = context.createBiquadFilter();
-		formant.type = "bandpass";
+		formant.type = "peaking";
 		formant.frequency.value = frequency;
 		formant.Q.value = q;
-		const formantLevel = context.createGain();
-		formantLevel.gain.value = level;
-		source.connect(formant).connect(formantLevel).connect(amp);
+		formant.gain.value = boost;
+		last = last.connect(formant);
 	}
-	amp.connect(out);
+	last.connect(amp).connect(out);
 
 	for (const node of [body, shine, chest, vibrato]) {
 		node.start(event.start);
