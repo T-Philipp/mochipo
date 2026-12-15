@@ -20,6 +20,10 @@ export interface Sound {
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
+	/** Klangbild der Stimme, zum Vergleichen in der Werkbank. */
+	setTimbre(timbre: Timbre): void;
+	/** Verschiebt alle Stimmen: 1 = wie berechnet, kleiner ist tiefer. */
+	setPitch(factor: number): void;
 }
 
 /**
@@ -75,82 +79,264 @@ function glide(param: AudioParam, event: SoundEvent, factor = 1) {
 	);
 }
 
-/** Gesungene Silbe: zwei weiche Schwingungen, durch Vokal-Filter gefärbt, mit leichtem Zittern. */
-function playVoice(
+/**
+ * Klangbilder der Stimme zum Vergleich. Dieselben Laute, anders erzeugt:
+ * - soft: zwei weiche Schwingungen mit tiefer Oktave und Vokalfärbung
+ * - pure: fast reiner Ton, wie eine Okarina
+ * - jelly: blubbrig – jede Silbe schwappt von unten an und wabbelt
+ * - pluck: gezupft wie eine Kalimba, klingt aus statt zu singen
+ * - vocal: obertonreicher, mit kräftiger Vokalfärbung, näher an einer Stimme
+ */
+export const TIMBRES = ["soft", "pure", "jelly", "pluck", "vocal"] as const;
+export type Timbre = (typeof TIMBRES)[number];
+
+/** Schwingung, deren Tonhöhe über die Silbe gleitet. `factor` wählt den Teilton. */
+function tone(
+	context: BaseAudioContext,
+	event: SoundEvent,
+	type: OscillatorType,
+	factor = 1,
+): OscillatorNode {
+	const oscillator = context.createOscillator();
+	oscillator.type = type;
+	glide(oscillator.frequency, event, factor);
+	oscillator.start(event.start);
+	oscillator.stop(event.start + event.length + 0.05);
+	return oscillator;
+}
+
+/**
+ * Zittern über die Verstimmung in Cent: So bleiben alle Teiltöne im selben Verhältnis.
+ * (Ein Zittern in Hertz verstimmt sie gegeneinander – das klang nach zwei Tonspuren.)
+ */
+function addVibrato(
+	context: BaseAudioContext,
+	event: SoundEvent,
+	cents: number,
+	oscillators: readonly OscillatorNode[],
+) {
+	const vibrato = context.createOscillator();
+	vibrato.frequency.value = 5.6;
+	const depth = context.createGain();
+	depth.gain.value = cents * event.vibrato;
+	vibrato.connect(depth);
+	for (const oscillator of oscillators) depth.connect(oscillator.detune);
+	vibrato.start(event.start);
+	vibrato.stop(event.start + event.length + 0.05);
+}
+
+function level(context: BaseAudioContext, value: number): GainNode {
+	const gain = context.createGain();
+	gain.gain.value = value;
+	return gain;
+}
+
+function filter(
+	context: BaseAudioContext,
+	type: BiquadFilterType,
+	frequency: number,
+	q = 0.7,
+	boost = 0,
+): BiquadFilterNode {
+	const node = context.createBiquadFilter();
+	node.type = type;
+	node.frequency.value = frequency;
+	node.Q.value = q;
+	node.gain.value = boost;
+	return node;
+}
+
+/** Weich: gedämpftes Dreieck, tiefe Oktave für Wärme, Vokalfärbung in einer Reihe. */
+function voiceSoft(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
+	const body = tone(context, event, "triangle");
+	const shine = tone(context, event, "sine", 2);
+	const chest = tone(context, event, "sine", 0.5);
+	addVibrato(context, event, 16, [body, shine, chest]);
+
+	const source = context.createGain();
+	const highest = Math.max(event.fromHz, event.toHz);
+	body
+		.connect(filter(context, "lowpass", Math.min(2600, highest * 2.6)))
+		.connect(source);
+	shine.connect(level(context, 0.08)).connect(source);
+	chest.connect(level(context, 0.3)).connect(source);
+
+	// Filter in Reihe: Parallele Wege löschen sich stellenweise aus und klingen hohl
+	source
+		.connect(filter(context, "lowpass", Math.min(2400, event.formants[0] * 2)))
+		.connect(filter(context, "peaking", event.formants[0], 1.6, 7))
+		.connect(filter(context, "peaking", event.formants[1], 2, 3))
+		.connect(
+			envelope(
+				context,
+				event,
+				event.gain * 0.27,
+				Math.min(0.05, event.length * 0.35),
+				Math.min(0.11, event.length * 0.45),
+			),
+		)
+		.connect(out);
+}
+
+/** Rein: fast nur der Grundton, sehr weicher Einsatz. */
+function voicePure(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
+	const body = tone(context, event, "sine");
+	const shine = tone(context, event, "sine", 2);
+	addVibrato(context, event, 12, [body, shine]);
+	const source = context.createGain();
+	body.connect(source);
+	shine.connect(level(context, 0.06)).connect(source);
+	source
+		.connect(
+			envelope(
+				context,
+				event,
+				event.gain * 0.5,
+				Math.min(0.07, event.length * 0.4),
+				Math.min(0.12, event.length * 0.45),
+			),
+		)
+		.connect(out);
+}
+
+/** Gelee: schwappt von unten in den Ton und wabbelt in der Lautstärke aus. */
+function voiceJelly(
 	context: BaseAudioContext,
 	out: AudioNode,
 	event: SoundEvent,
 ) {
 	const end = event.start + event.length;
-	const body = context.createOscillator();
-	body.type = "triangle";
-	glide(body.frequency, event);
-	const shine = context.createOscillator();
-	shine.type = "sine";
-	glide(shine.frequency, event, 2);
-	const shineLevel = context.createGain();
-	shineLevel.gain.value = 0.08;
-	// Tiefe Oktave für Wärme
-	const chest = context.createOscillator();
-	chest.type = "sine";
-	glide(chest.frequency, event, 0.5);
-	const chestLevel = context.createGain();
-	chestLevel.gain.value = 0.3;
-
-	// Zittern über die Verstimmung in Cent: So bleiben alle Teiltöne im selben Verhältnis.
-	// (Ein Zittern in Hertz verstimmt sie gegeneinander – das klang nach zwei Tonspuren.)
-	const vibrato = context.createOscillator();
-	vibrato.frequency.value = 5.6;
-	const depth = context.createGain();
-	depth.gain.value = 16 * event.vibrato;
-	vibrato.connect(depth);
-	depth.connect(body.detune);
-	depth.connect(shine.detune);
-	depth.connect(chest.detune);
+	const scoop = Math.min(0.06, event.length * 0.3);
+	const oscillators = [1, 0.5].map((factor) => {
+		const oscillator = context.createOscillator();
+		oscillator.type = "sine";
+		oscillator.frequency.setValueAtTime(
+			event.fromHz * factor * 0.8,
+			event.start,
+		);
+		oscillator.frequency.exponentialRampToValueAtTime(
+			event.fromHz * factor,
+			event.start + scoop,
+		);
+		oscillator.frequency.exponentialRampToValueAtTime(
+			Math.max(20, event.toHz * factor),
+			end,
+		);
+		oscillator.start(event.start);
+		oscillator.stop(end + 0.05);
+		return oscillator;
+	});
+	const [body, chest] = oscillators;
+	if (!body || !chest) return;
+	addVibrato(context, event, 10, oscillators);
 
 	const source = context.createGain();
-	// Die Dreieckschwingung vorab dämpfen: nimmt die harten Obertöne
-	const mellow = context.createBiquadFilter();
-	mellow.type = "lowpass";
-	mellow.frequency.value = Math.min(
-		2600,
-		Math.max(event.fromHz, event.toHz) * 2.6,
-	);
-	body.connect(mellow).connect(source);
-	shine.connect(shineLevel).connect(source);
-	chest.connect(chestLevel).connect(source);
+	body.connect(source);
+	chest.connect(level(context, 0.4)).connect(source);
 
-	const amp = envelope(
-		context,
-		event,
-		event.gain * 0.27,
-		Math.min(0.05, event.length * 0.35),
-		Math.min(0.11, event.length * 0.45),
-	);
-	// Vokalfärbung in einer Reihe statt auf parallelen Wegen: Parallele Filter löschen
-	// sich stellenweise aus, und das klingt hohl und roboterhaft.
-	const soft = context.createBiquadFilter();
-	soft.type = "lowpass";
-	soft.frequency.value = Math.min(2400, event.formants[0] * 2);
-	let last: AudioNode = source.connect(soft);
-	for (const [frequency, q, boost] of [
-		[event.formants[0], 1.6, 7],
-		[event.formants[1], 2, 3],
+	// Wabbeln: die Lautstärke schwingt schnell und beruhigt sich zum Ende der Silbe
+	const wobbled = context.createGain();
+	wobbled.gain.value = 1;
+	const wobble = context.createOscillator();
+	wobble.frequency.value = 15;
+	const amount = context.createGain();
+	amount.gain.setValueAtTime(0.38, event.start);
+	amount.gain.linearRampToValueAtTime(0.04, end);
+	wobble.connect(amount).connect(wobbled.gain);
+	wobble.start(event.start);
+	wobble.stop(end + 0.05);
+
+	source
+		.connect(filter(context, "lowpass", 1500))
+		.connect(wobbled)
+		.connect(
+			envelope(
+				context,
+				event,
+				event.gain * 0.4,
+				Math.min(0.03, event.length * 0.3),
+				Math.min(0.1, event.length * 0.45),
+			),
+		)
+		.connect(out);
+}
+
+/** Gezupft: Der Ton wird angeschlagen und klingt aus, statt gesungen zu werden. */
+function voicePluck(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
+	const ring = Math.max(0.3, event.length * 1.7);
+	const end = event.start + ring;
+	for (const [factor, gain, share] of [
+		[1, 0.62, 1],
+		[3, 0.1, 0.35],
 	] as const) {
-		const formant = context.createBiquadFilter();
-		formant.type = "peaking";
-		formant.frequency.value = frequency;
-		formant.Q.value = q;
-		formant.gain.value = boost;
-		last = last.connect(formant);
-	}
-	last.connect(amp).connect(out);
-
-	for (const node of [body, shine, chest, vibrato]) {
-		node.start(event.start);
-		node.stop(end + 0.05);
+		const oscillator = context.createOscillator();
+		oscillator.type = "sine";
+		// Kein Gleiten: gezupft wird der Ton, auf dem die Silbe ankommt
+		oscillator.frequency.value = event.toHz * factor;
+		const amp = context.createGain();
+		amp.gain.setValueAtTime(0, event.start);
+		amp.gain.linearRampToValueAtTime(event.gain * gain, event.start + 0.005);
+		amp.gain.exponentialRampToValueAtTime(0.0006, event.start + ring * share);
+		oscillator.connect(amp).connect(out);
+		oscillator.start(event.start);
+		oscillator.stop(end + 0.02);
 	}
 }
+
+/** Stimme: obertonreiche Quelle, kräftige Vokalfärbung, etwas tiefer. */
+function voiceVocal(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
+	const lower = 0.84;
+	const body = tone(context, event, "sawtooth", lower);
+	const chest = tone(context, event, "sine", lower * 0.5);
+	addVibrato(context, event, 18, [body, chest]);
+	const source = context.createGain();
+	body.connect(level(context, 0.5)).connect(source);
+	chest.connect(level(context, 0.35)).connect(source);
+	source
+		.connect(filter(context, "lowpass", 1500, 0.5))
+		.connect(filter(context, "peaking", event.formants[0], 3, 11))
+		.connect(filter(context, "peaking", event.formants[1], 4, 8))
+		.connect(filter(context, "lowpass", 2600, 0.5))
+		.connect(
+			envelope(
+				context,
+				event,
+				event.gain * 0.46,
+				Math.min(0.045, event.length * 0.35),
+				Math.min(0.11, event.length * 0.45),
+			),
+		)
+		.connect(out);
+}
+
+const VOICES: Readonly<
+	Record<
+		Timbre,
+		(context: BaseAudioContext, out: AudioNode, event: SoundEvent) => void
+	>
+> = {
+	soft: voiceSoft,
+	pure: voicePure,
+	jelly: voiceJelly,
+	pluck: voicePluck,
+	vocal: voiceVocal,
+};
 
 /** Wassertropfen: ein Sinus, der schnell nach oben gleitet und sofort ausklingt. */
 function playBlub(
@@ -254,9 +440,10 @@ export function renderEvents(
 	context: BaseAudioContext,
 	out: AudioNode,
 	events: readonly SoundEvent[],
+	timbre: Timbre = "soft",
 ): void {
 	for (const event of events) {
-		if (event.kind === "voice") playVoice(context, out, event);
+		if (event.kind === "voice") VOICES[timbre](context, out, event);
 		else if (event.kind === "blub") playBlub(context, out, event);
 		else if (event.kind === "boing") playBoing(context, out, event);
 		else playBreath(context, out, event);
@@ -268,6 +455,8 @@ export function createSound(): Sound {
 	let chain: AudioNode | undefined;
 	let master: GainNode | undefined;
 	let muted = false;
+	let timbre: Timbre = "soft";
+	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];
 
@@ -291,11 +480,11 @@ export function createSound(): Sound {
 			if (speaks && mouthLevel(pending, now + delay + 0.02) > 0) return;
 			const events = resolveCue(
 				CUES[cue],
-				voice,
+				{ ...voice, pitch: voice.pitch * pitch },
 				now + 0.02 + delay,
 				Math.random,
 			);
-			renderEvents(context, chain, events);
+			renderEvents(context, chain, events, timbre);
 			pending.push(...events);
 		},
 		level() {
@@ -306,6 +495,12 @@ export function createSound(): Sound {
 			muted = next;
 			if (context && master)
 				master.gain.setTargetAtTime(next ? 0 : 0.8, context.currentTime, 0.03);
+		},
+		setTimbre(next) {
+			timbre = next;
+		},
+		setPitch(factor) {
+			pitch = factor;
 		},
 	};
 }

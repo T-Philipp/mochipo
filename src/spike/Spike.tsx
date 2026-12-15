@@ -1,15 +1,31 @@
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
-import { createSound } from "./audio";
+import { createSound, TIMBRES } from "./audio";
 import { CHARACTERS, type CharacterName } from "./character";
 import { FORMS } from "./figure";
 import { MOODS, type MoodName } from "./moods";
 import { createStage, type Stage } from "./stage";
-import { character, failed, form, mood, muted, stats } from "./state";
+import {
+	character,
+	failed,
+	form,
+	mood,
+	muted,
+	PITCHES,
+	panel,
+	pitch,
+	SCENES,
+	scene,
+	stats,
+	TABS,
+	tab,
+	timbre,
+} from "./state";
 import "./spike.css";
 
 const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
 const CHARACTER_NAMES = Object.keys(CHARACTERS) as CharacterName[];
+const PITCH_NAMES = Object.keys(PITCHES) as (keyof typeof PITCHES)[];
 
 /** Klang für alle Formen; wird bei der ersten Berührung freigeschaltet. */
 const sound = createSound();
@@ -67,7 +83,12 @@ export function Spike() {
 	const current = stats.value;
 	return (
 		<main class="frame spike-frame">
-			<div class="scene spike-scene">
+			<div class="scene spike-scene" data-scene={scene.value}>
+				<img
+					class="spike-backdrop"
+					src={`${import.meta.env.BASE_URL}durchstich/hintergruende/${scene.value}.svg`}
+					alt=""
+				/>
 				<canvas
 					key={shown}
 					ref={canvas}
@@ -99,69 +120,159 @@ export function Spike() {
 				>
 					{t("spike.sound")}
 				</button>
-				<div class="spike-controls">
+				<button
+					type="button"
+					class="spike-sound spike-panel"
+					aria-pressed={panel.value}
+					onClick={() => {
+						panel.value = !panel.value;
+					}}
+				>
+					{t("spike.panel")}
+				</button>
+				<div class="spike-controls" hidden={!panel.value}>
 					<p class="spike-hint">{t("spike.hint")}</p>
-					<fieldset class="spike-row" aria-label={t("spike.mood.label")}>
-						{MOOD_NAMES.map((name) => (
+					{tab.value === "mood" && (
+						<>
+							<fieldset class="spike-row" aria-label={t("spike.mood.label")}>
+								{MOOD_NAMES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={mood.value === name}
+										onClick={() => {
+											mood.value = name;
+											stage?.setMood(name);
+										}}
+									>
+										{t(`spike.mood.${name}`)}
+									</button>
+								))}
+								<button
+									type="button"
+									class="spike-action"
+									onClick={() => {
+										mood.value = undefined;
+										stage?.shuffle();
+									}}
+								>
+									{t("spike.shuffle")}
+								</button>
+							</fieldset>
+							<fieldset
+								class="spike-row spike-row-three"
+								aria-label={t("spike.character.label")}
+							>
+								{CHARACTER_NAMES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={character.value === name}
+										onClick={() => {
+											character.value = name;
+											stage?.setCharacter(name);
+										}}
+									>
+										{t(`spike.character.${name}`)}
+									</button>
+								))}
+							</fieldset>
+						</>
+					)}
+					{tab.value === "look" && (
+						<>
+							<fieldset
+								class="spike-row spike-row-three"
+								aria-label={t("spike.scene.label")}
+							>
+								{SCENES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={scene.value === name}
+										onClick={() => {
+											scene.value = name;
+										}}
+									>
+										{t(`spike.scene.${name}`)}
+									</button>
+								))}
+							</fieldset>
+							<fieldset
+								class="spike-row spike-row-two"
+								aria-label={t("spike.form.label")}
+							>
+								{FORMS.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={shown === name}
+										onClick={() => {
+											form.value = name;
+										}}
+									>
+										{t(`spike.form.${name}`)}
+									</button>
+								))}
+							</fieldset>
+						</>
+					)}
+					{tab.value === "sound" && (
+						<>
+							<fieldset
+								class="spike-row spike-row-five"
+								aria-label={t("spike.timbre.label")}
+							>
+								{TIMBRES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={timbre.value === name}
+										onClick={() => {
+											timbre.value = name;
+											sound.setTimbre(name);
+											stage?.demo();
+										}}
+									>
+										{t(`spike.timbre.${name}`)}
+									</button>
+								))}
+							</fieldset>
+							<fieldset
+								class="spike-row spike-row-three"
+								aria-label={t("spike.pitch.label")}
+							>
+								{PITCH_NAMES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={pitch.value === name}
+										onClick={() => {
+											pitch.value = name;
+											sound.setPitch(PITCHES[name]);
+											stage?.demo();
+										}}
+									>
+										{t(`spike.pitch.${name}`)}
+									</button>
+								))}
+							</fieldset>
+						</>
+					)}
+					<div class="spike-row spike-row-three spike-tabs" role="tablist">
+						{TABS.map((name) => (
 							<button
 								key={name}
 								type="button"
-								aria-pressed={mood.value === name}
+								role="tab"
+								aria-selected={tab.value === name}
 								onClick={() => {
-									mood.value = name;
-									stage?.setMood(name);
+									tab.value = name;
 								}}
 							>
-								{t(`spike.mood.${name}`)}
+								{t(`spike.tab.${name}`)}
 							</button>
 						))}
-						<button
-							type="button"
-							class="spike-action"
-							onClick={() => {
-								mood.value = undefined;
-								stage?.shuffle();
-							}}
-						>
-							{t("spike.shuffle")}
-						</button>
-					</fieldset>
-					<div class="spike-pair">
-						<fieldset
-							class="spike-row spike-row-three"
-							aria-label={t("spike.character.label")}
-						>
-							{CHARACTER_NAMES.map((name) => (
-								<button
-									key={name}
-									type="button"
-									aria-pressed={character.value === name}
-									onClick={() => {
-										character.value = name;
-										stage?.setCharacter(name);
-									}}
-								>
-									{t(`spike.character.${name}`)}
-								</button>
-							))}
-						</fieldset>
-						<fieldset
-							class="spike-row spike-row-two"
-							aria-label={t("spike.form.label")}
-						>
-							{FORMS.map((name) => (
-								<button
-									key={name}
-									type="button"
-									aria-pressed={shown === name}
-									onClick={() => {
-										form.value = name;
-									}}
-								>
-									{t(`spike.form.${name}`)}
-								</button>
-							))}
-						</fieldset>
 					</div>
 				</div>
 			</div>

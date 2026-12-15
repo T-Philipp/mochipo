@@ -58,6 +58,8 @@ export interface Stage {
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
 	setCharacter(name: CharacterName): void;
+	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
+	demo(): void;
 	destroy(): void;
 }
 
@@ -78,8 +80,13 @@ const TONGUE = [240, 142, 164] as const;
 /** Dauer des Wechsels zwischen zwei Augenzuständen: zu, tauschen, auf. */
 const EYE_SWAP = 0.16;
 
+/**
+ * Anteil der Szene, den das Bild der Figur einnimmt. Vorläufig: Die endgültige Größe
+ * entscheidet der Entwurf von UI und UX.
+ */
+const FIGURE_SCALE = 0.72;
 const figureSize = (width: number, height: number) =>
-	Math.min(width, height * FIGURE_PER_HEIGHT);
+	Math.min(width, height * FIGURE_PER_HEIGHT) * FIGURE_SCALE;
 const smooth = (from: number, to: number, rate: number, seconds: number) =>
 	from + (to - from) * (1 - Math.exp(-rate * seconds));
 const clamp = (value: number, limit: number) =>
@@ -681,6 +688,11 @@ export async function createStage(
 			);
 			const cue = cues[Math.floor(Math.random() * cues.length)] ?? "hum";
 			show(randomMood(Math.random), false, cue);
+		},
+		demo() {
+			sound.play("hum", voice, 0);
+			sound.play("giggle", voice, 0.55);
+			sound.play("coo", voice, 1.3);
 		},
 		setCharacter(name) {
 			character = CHARACTERS[name];

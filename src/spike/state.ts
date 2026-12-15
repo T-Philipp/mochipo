@@ -1,5 +1,6 @@
 /** Zustand der Bedienleiste der Werkbank (M0.8, M0.6). */
 import { signal } from "@preact/signals";
+import type { Timbre } from "./audio";
 import type { CharacterName } from "./character";
 import type { FormName } from "./figure";
 import type { MoodName } from "./moods";
@@ -12,3 +13,19 @@ export const form = signal<FormName>("adult");
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
 export const muted = signal(false);
+
+/** Hintergründe der Werkbank: Dateien unter `public/durchstich/hintergruende/`. */
+export const SCENES = ["room", "meadow", "night"] as const;
+export type SceneName = (typeof SCENES)[number];
+export const scene = signal<SceneName>("room");
+/** Bedienleiste ein- oder ausgeblendet, um die Szene frei zu sehen. */
+export const panel = signal(true);
+
+/** Gruppen der Bedienleiste; es ist immer nur eine sichtbar. */
+export const TABS = ["mood", "look", "sound"] as const;
+export const tab = signal<(typeof TABS)[number]>("mood");
+
+export const timbre = signal<Timbre>("soft");
+/** Tonlagen zum Vergleich: Faktor auf die berechnete Tonhöhe. */
+export const PITCHES = { low: 0.8, mid: 1, high: 1.2 } as const;
+export const pitch = signal<keyof typeof PITCHES>("mid");

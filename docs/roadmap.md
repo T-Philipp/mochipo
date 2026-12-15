@@ -147,7 +147,7 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 - [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15, von Philipp für gut befunden)
 - [x] Mochipo in zwei Formen durch dieselbe Pipeline (Erwachsen aus Testrender 04 und ein Baby mit anderen Proportionen, anderer Farbe und einem Blättchen als zusätzlicher Ebene), um das Format der Ebenen zu prüfen – beide laufen mit allen Stimmungen und Charakteren ohne Sonderfall im Code (2026-12-15; Philipps Urteil zum Aussehen steht aus)
 - [x] Klang-Skizze in der Werkbank: im Browser erzeugte Stimme je Form und Charakter, 13 Laute für Antippen, Hüpfen, Wackeln, alle Stimmungen und Schlaf, Mund bewegt sich zum Ton, Ton an und aus (2026-12-15; von Philipp angehört und in der zweiten, tieferen und wärmeren Fassung für gut befunden – Feinschliff später in M4.1)
-- [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
+- [x] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken) – drei Szenen als Entwurf, umschaltbar in der Werkbank (2026-12-15; Philipps Urteil steht aus)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied
 - [ ] Layout auf dem Desktop und im Querformat (Handy ist entschieden: vollflächig; Tendenz für den Desktop: Platz nutzen)
 - [ ] Animationen: Liste und erster Entwurf der wichtigsten Stimmungen und Aktionen

@@ -13,6 +13,32 @@ export const de = {
 	spike: {
 		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",
 		sound: "Ton",
+		panel: "Regler",
+		tab: {
+			mood: "Ausdruck",
+			look: "Figur und Szene",
+			sound: "Klang",
+		},
+		timbre: {
+			label: "Klangbild",
+			soft: "Weich",
+			pure: "Rein",
+			jelly: "Gelee",
+			pluck: "Gezupft",
+			vocal: "Stimme",
+		},
+		pitch: {
+			label: "Tonlage",
+			low: "Tiefer",
+			mid: "Mittel",
+			high: "Höher",
+		},
+		scene: {
+			label: "Szene",
+			room: "Zimmer",
+			meadow: "Wiese",
+			night: "Nacht",
+		},
 		error: "Dieser Browser kann die Vorschau nicht darstellen.",
 		stats:
 			"{fps} Bilder/s · {ms} ms Rechenzeit je Bild · {kb} KB Bilddaten · {width} × {height} px",

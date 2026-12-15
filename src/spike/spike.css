@@ -4,24 +4,41 @@
 	position: relative;
 	overflow: hidden;
 	color: rgb(24 44 60);
-	background:
-		radial-gradient(circle at 78% 13%, rgb(255 238 158) 0 7%, transparent 7.4%),
-		radial-gradient(
-			ellipse 34% 9% at 14% 58%,
-			rgb(122 184 104) 0 99%,
-			transparent 100%
-		),
-		radial-gradient(
-			ellipse 40% 10% at 52% 59%,
-			rgb(122 184 104) 0 99%,
-			transparent 100%
-		),
-		radial-gradient(
-			ellipse 34% 9% at 90% 58%,
-			rgb(122 184 104) 0 99%,
-			transparent 100%
-		),
-		linear-gradient(rgb(191 230 249) 0 58%, rgb(152 207 124) 58% 100%);
+	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
+	--unit: min(100vw, 100dvh * 0.5625);
+}
+
+/* Farben jenseits des Hintergrundbilds: oben Himmel oder Wand, unten Boden; Grenze am Boden der Figur */
+.spike-scene[data-scene="meadow"] {
+	background: linear-gradient(
+		rgb(185 226 248) 0 62%,
+		rgb(143 202 118) 62% 100%
+	);
+}
+
+.spike-scene[data-scene="room"] {
+	background: linear-gradient(
+		rgb(251 233 210) 0 62%,
+		rgb(236 201 155) 62% 100%
+	);
+}
+
+.spike-scene[data-scene="night"] {
+	color: rgb(226 232 255);
+	background: linear-gradient(rgb(45 55 100) 0 62%, rgb(59 64 104) 62% 100%);
+}
+
+/* Das Bild ist 4,4 × 2,4 Einheiten groß; sein Boden (62,5 % der Höhe) liegt auf dem Boden der Figur */
+.spike-backdrop {
+	position: absolute;
+	left: 50%;
+	top: 62%;
+	width: calc(var(--unit) * 4.4);
+	height: calc(var(--unit) * 2.4);
+	max-width: none;
+	transform: translate(-50%, -62.5%);
+	pointer-events: none;
+	user-select: none;
 }
 
 /* Der Durchstich nutzt immer den ganzen Platz, auch auf dem Desktop. */
@@ -86,10 +103,19 @@
 	grid-template-columns: repeat(2, 1fr);
 }
 
-.spike-pair {
-	display: grid;
-	grid-template-columns: 3fr 2fr;
-	gap: 12px;
+.spike-row-five {
+	grid-template-columns: repeat(5, 1fr);
+}
+
+/* Reiter der Bedienleiste: wählen, welche Gruppe von Reglern sichtbar ist */
+.spike-tabs button {
+	border-radius: 14px 14px 4px 4px;
+	background: rgb(255 255 255 / 0.55);
+}
+
+.spike-tabs button[aria-selected="true"] {
+	color: rgb(255 255 255);
+	background: rgb(31 66 102);
 }
 
 .spike-row button {
@@ -129,4 +155,13 @@
 .spike-sound[aria-pressed="true"] {
 	color: rgb(255 255 255);
 	background: rgb(31 66 102);
+}
+
+/* Regler ein und aus: rechts neben dem Ton-Knopf */
+.spike-panel {
+	left: 84px;
+}
+
+.spike-controls[hidden] {
+	display: none;
 }

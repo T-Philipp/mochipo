@@ -17,4 +17,4 @@ Prototyp, erreichbar über `/?durchstich`. Hier wird der Grafikweg erprobt, der 
 | `stage.ts` | Bühne: lädt die Bilder, rechnet und zeichnet je Bild, verarbeitet den Finger |
 | `Spike.tsx`, `state.ts`, `spike.css` | Bedienleiste |
 
-Die Bilder liegen in `public/durchstich/` (je Form ein Ordner unter `figuren/`) und entstehen mit `sh blender/durchstich.sh`. In M2.3 wandert das Brauchbare nach `src/scene/`, der Ordner entfällt.
+Hintergründe liegen als Vektorbilder in `public/durchstich/hintergruende/`. Die Bilder der Figuren liegen in `public/durchstich/` (je Form ein Ordner unter `figuren/`) und entstehen mit `sh blender/durchstich.sh`. In M2.3 wandert das Brauchbare nach `src/scene/`, der Ordner entfällt.
