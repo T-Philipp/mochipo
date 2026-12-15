@@ -58,6 +58,16 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 - Ein Accessoire als mitverformte Ebene ist erprobt (Blättchen). Starre Accessoires (etwa ein Hut, der sich nicht dehnen soll), Formen mit Tropfrand und der „Happen, der durchs Gelee wandert“ sind es nicht.
 - Geprüft sind zwei Formen. WebGL 2 ist Voraussetzung.
 
+## So wurde die Werkbank geprüft
+
+Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Phase 2 wieder Sichtbares oder Klang prüft, baut sie so nach:
+
+- **Server:** `npx vite --port 5199 --strictPort`, Werkbank unter `http://localhost:5199/?durchstich`.
+- **Durchklicken und fotografieren:** ein Node-Skript mit Playwright (`import { chromium, webkit } from "@playwright/test"`), Bildschirm 384 × 824 mit doppelter Pixeldichte, Knöpfe über ihre Namen ansprechen (`page.getByRole("button", { name: "…" })`), `page.screenshot()`, Fehler über `pageerror` und Konsole sammeln. Auf dem Mac nutzt Chromium mit `--use-angle=metal --enable-gpu --ignore-gpu-blocklist` die echte Grafikkarte.
+- **Safari-Engine:** einmal `npx playwright install webkit`. `npm install` lädt nur Chromium; auf dem Arbeits-Mac ist WebKit seit dem 2026-12-15 installiert. Das ersetzt keinen Test auf einem iPhone.
+- **Klang messen (nicht hören):** in `page.evaluate` die Module `/src/spike/audio.ts` und `/src/spike/sounds.ts` laden, die Laute mit `createChain` und `renderEvents` in einen `OfflineAudioContext` rechnen, Spitze und Effektivwert auslesen; als WAV speichern und mit `ffmpeg -lavfi showspectrumpic` ein Spektrum als Bild erzeugen. Ob es gut klingt, beurteilt nur Philipp – lokal über `npm run dev`, vor dem Push.
+- **Bilder zusammensetzen:** `ffmpeg` mit `hstack` und `vstack`.
+
 ## Offene Fragen an Philipp
 
 _(keine)_
@@ -69,6 +79,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - Blender: Wer beim Durchlaufen von `scene.collection.all_objects` Eigenschaften setzt (etwa `hide_render`), bricht den Durchlauf nach wenigen Objekten ab – ohne Fehlermeldung. Immer erst eine Liste bilden. In `blender/durchstich.py` so gelöst.
 - Die Kanten des gezeichneten Mundes sind nur durch die Kantenglättung des Grafik-Kontexts weich (`antialias`), und die ist auf manchen Geräten nur ein Wunsch. Am S23 Ultra sah es gut aus; in M2.3 braucht der Mund eine eigene Kantenglättung im Shader.
 - Die Bühne der Werkbank (`src/spike/stage.ts`) hat keine Tests und legt je Bild viele kleine Arrays an. Für den Prototyp unkritisch; in M2.3 Augenwechsel und Bildzuordnung als reine Funktionen herausziehen.
+- Push-Dienst, für M4.7 (Philipp: darf nichts kosten, muss sicher sein, möglichst kein zweiter Hoster). Aus Claudes Wissen, vor der Entscheidung prüfen: Vercel erlaubt im kostenlosen Tarif Cron vermutlich nur einmal täglich. Drei Wege: (A) bei Vercel bleiben und die Zeitpunkte über einen Dienst für verzögerte Aufrufe planen, etwa Upstash QStash aus dem Vercel-Marketplace – kein zweiter Hoster für Code, aber ein Dritter sieht die verschlüsselten Aufträge, und die kostenlosen Grenzen sind zu prüfen; (B) alles zu Cloudflare umziehen – ein Hoster, Cron im Minutentakt kostenlos, dafür Umzug von Hosting, DNS und Bot-Regeln; (C) Seite bei Vercel, kleiner Worker bei Cloudflare – zwei Hoster.
 - Klang: Im Browser gibt es Ton erst nach der ersten Berührung. Auf dem iPhone schaltet der Stummschalter vermutlich auch Web-Töne ab (aus Claudes Wissen, nicht geprüft). Solange die App geschlossen ist, kann Mochipo nicht rufen.
 - Farbe und Hintergrund: Das rosa Baby wirkt vor der grünen Wiese im unteren Teil gräulich, weil das Gelee den Hintergrund durchscheinen lässt. Farben der Formen und Hintergründe müssen in M0.6 und M3.7 zusammen entworfen werden.
 - `blender/entwurf_testrender04.py` nimmt jetzt Stellgrößen über die Variable `FORM` an (Größe, Höhe, Farbe, Kontur, Augen, Bäckchen, Mund). Ohne Angaben entsteht weiter Testrender 04.
@@ -97,6 +108,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Abschluss der Sitzung** · Prüfweise der Werkbank und die Wege für einen kostenlosen Push-Dienst notiert · offen: Phase 1 ab M1.1
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Prüfpunkt P0 abgenommen** · Philipp: besondere Momente warten auf den Besuch; P0 ist abgeschlossen. Phase 0 damit fertig · offen: Phase 1 ab M1.1, in einer neuen Sitzung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.7 erledigt** · Philipp hat entschieden: Minispiel „Blüten fangen“; Stil-Baum mit Blättchen-Motiv, sechs Erwachsenenformen nach Charakterzug und drei Geheimformen; Urlaubs-Modus höchstens 14 Tage, nicht im kritischen Zustand; Zielgruppe ab etwa acht Jahren. Konzept, Roadmap und Entscheidungslog angepasst · offen: Prüfpunkt P0
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 erledigt** · Philipp hat das Grunddesign abgenommen und den Stand nach lokalem Anhören zum Push freigegeben · offen: M0.7
