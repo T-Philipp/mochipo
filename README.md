@@ -5,6 +5,20 @@ Ein glibberiges Gelee-Mochi zum Großziehen – Tamagotchi-artig, als Web-App f�
 - Spielen: https://mochipo.tavra.de (sobald veröffentlicht)
 - Für jede Claude-Sitzung: zuerst [`CLAUDE.md`](CLAUDE.md) lesen, dann [`docs/stand.md`](docs/stand.md).
 
+## Einrichtung
+
+Voraussetzung: Node 26 (`node -v`) und git.
+
+```bash
+git clone https://github.com/T-Philipp/mochipo.git
+cd mochipo
+npm install        # richtet automatisch Git-Hook und Playwright-Chromium ein
+npm run dev        # Entwicklungsserver
+npm run check      # Typen, Biome, i18n, Tests
+```
+
+## Dokumente
+
 | Dokument | Inhalt |
 | --- | --- |
 | [docs/stand.md](docs/stand.md) | wo das Projekt gerade steht |

@@ -18,7 +18,8 @@
 		"check": "npm run typecheck && npm run lint && npm run check:i18n && npm run test",
 		"check:i18n": "node tools/check-i18n.ts",
 		"check:docs": "node tools/doc-guard.ts",
-		"hooks:install": "git config core.hooksPath .githooks"
+		"hooks:install": "git config core.hooksPath .githooks",
+		"prepare": "node tools/setup.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",

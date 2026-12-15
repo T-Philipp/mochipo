@@ -25,7 +25,7 @@ Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt n
 
 ### Beim Start
 
-1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein. In einem frischen Klon einmalig `npm install` und `npm run hooks:install` (aktiviert den Doku-Wächter vor jedem Commit).
+1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein. In einem frischen Klon reicht `npm install`: Es richtet automatisch den Git-Hook (Doku-Wächter) ein und lädt Chromium für Playwright (`tools/setup.ts` über das npm-Skript `prepare`). Läuft Node nicht in Version 26, bricht `npm install` mit einer klaren Meldung ab (`.npmrc`: `engine-strict`).
 2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md` und `docs/entscheidungen.md`.
 3. Arbeite an der nächsten offenen Aufgabe in der Reihenfolge von `docs/roadmap.md`. Strikte Reihenfolge: Nichts beginnen, solange eine Aufgabe oder ein Prüfpunkt davor nicht erledigt ist. Prüfpunkte nimmt nur Philipp ab.
 4. Setze ihren Status in `docs/roadmap.md` auf `in Arbeit · <Werkzeug> · <Datum>`.

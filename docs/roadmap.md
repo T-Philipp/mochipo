@@ -115,7 +115,8 @@ Sorgt dafür, dass die Dokumentation automatisch mitgezogen wird, egal auf welch
 
 - [ ] GitHub Action: `npm run check` bei jedem Push und Pull Request (`.github/workflows/check.yml`) – erster Lauf nach dem Push prüfen
 - [x] Doku-Wächter (Skript `tools/doc-guard.ts`): Wenn ein Commit-Bereich Dateien unter `src/`, `blender/` oder `tools/` ändert, aber `docs/stand.md` nicht, schlägt die Prüfung fehl (Regel getestet in `tools/doc-guard-rule.test.ts`)
-- [x] Optionaler lokaler Git-Hook (`npm run hooks:install`), der dieselbe Prüfung vor dem Commit macht (in einer Testkopie geprüft: blockiert, bis `docs/stand.md` mit drin ist)
+- [x] Lokaler Git-Hook, der dieselbe Prüfung vor dem Commit macht (in einer Testkopie geprüft: blockiert, bis `docs/stand.md` mit drin ist)
+- [x] Automatische Einrichtung: `npm install` aktiviert den Git-Hook und lädt Playwright-Chromium (`tools/setup.ts` als `prepare`), übersprungen in CI und auf Vercel, Fehler brechen die Installation nicht ab; `.npmrc` mit `engine-strict` stoppt bei falscher Node-Version
 
 ### M0.6 Design-Runde 3: die 14 Formen
 
