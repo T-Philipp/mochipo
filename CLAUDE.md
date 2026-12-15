@@ -27,7 +27,7 @@ Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt n
 
 1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein.
 2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md` und `docs/entscheidungen.md`.
-3. Arbeite an der Aufgabe, die Philipp nennt – oder schlage die nächste Aufgabe vor, deren Abhängigkeiten erledigt sind, und warte auf sein Okay.
+3. Arbeite an der nächsten offenen Aufgabe in der Reihenfolge von `docs/roadmap.md`. Strikte Reihenfolge: Nichts beginnen, solange eine Aufgabe oder ein Prüfpunkt davor nicht erledigt ist. Prüfpunkte nimmt nur Philipp ab.
 4. Setze ihren Status in `docs/roadmap.md` auf `in Arbeit · <Werkzeug> · <Datum>`.
 
 ### Während der Arbeit

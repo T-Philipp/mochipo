@@ -4,6 +4,7 @@ Alle Entscheidungen trifft Philipp. Neue Einträge **oben** in der Tabelle ergä
 
 | Datum | Thema | Entscheidung | Begründung / Folge |
 | --- | --- | --- | --- |
+| 2026-12-15 | Reihenfolge | Meilensteine strikt in der Reihenfolge der Roadmap; nichts beginnen, bevor alles davor erledigt ist | klarer, vorhersehbarer Fortschritt |
 | 2026-12-15 | Arbeitsweise | Nur Claude arbeitet am Projekt (Chat, Claude CLI, Fable am Arbeits-Mac), nie parallel; direkt auf `main`. `CLAUDE.md` ist die einzige Regeldatei, `AGENTS.md` entfällt | einfache Struktur, keine Branch- und Belegungsregeln nötig |
 | 2026-12-15 | Paketmanager | npm | in Node 26 enthalten, auf allen Rechnern ohne Zusatzinstallation |
 | 2026-12-15 | Linter/Formatter | Biome | ein Werkzeug für beides, schnell, wenig Konfiguration |

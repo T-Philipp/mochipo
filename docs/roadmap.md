@@ -2,12 +2,12 @@
 
 Fünf Phasen, jede endet mit einem Prüfpunkt, den Philipp abnimmt. Der Spielkern kommt vor der Grafik: Erst wenn ein ganzes Leben im Zeitraffer stimmt, lohnt sich die Arbeit an über hundert Animationen. Feste Termine gibt es bewusst nicht.
 
-Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann. Phase 3 (Grafik) hängt nur an Phase 0 und kann auch zwischen Phase 1 und 2 vorgezogen werden – gearbeitet wird aber immer nur an einer Aufgabe gleichzeitig.
+Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann. Die Phasen werden der Reihe nach abgearbeitet, auch wenn Phase 3 fachlich nur an Phase 0 hängt.
 
 ## Status-Regeln
 
 - Status-Werte: `offen` · `in Arbeit · <Wer> · <Datum>` · `blockiert: <Grund>` · `erledigt · <Datum>`
-- Eine Aufgabe startet erst, wenn alle Aufgaben unter „Abhängig von“ erledigt sind.
+- **Strikte Reihenfolge:** Aufgaben werden genau in der Reihenfolge der Übersicht abgearbeitet. Eine Aufgabe startet erst, wenn **alle** Aufgaben und Prüfpunkte davor erledigt sind – nicht nur die unter „Abhängig von“. Die Spalte „Abhängig von“ zeigt nur die fachlichen Abhängigkeiten.
 - Zu Beginn den Status auf `in Arbeit` setzen (siehe `CLAUDE.md`). Es arbeitet immer nur eine Sitzung gleichzeitig.
 - Akzeptanzkriterien als `- [x]` abhaken. Erst wenn alle abgehakt sind, ist die Aufgabe `erledigt`.
 - Neue Aufgaben werden mit der nächsten freien Nummer in der passenden Phase ergänzt – nie umnummerieren.
@@ -17,7 +17,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | ID | Aufgabe | Abhängig von | Status |
 | --- | --- | --- | --- |
 | M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
-| M0.2 | Projekt-Grundgerüst | M0.1 | offen |
+| M0.2 | Projekt-Grundgerüst | M0.1 | in Arbeit · Claude Chat · 2026-12-15 |
 | M0.3 | i18n-Grundlage | M0.2 | offen |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
 | M0.5 | CI und Doku-Wächter | M0.2 | offen |
