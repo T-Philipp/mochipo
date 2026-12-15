@@ -22,8 +22,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | erledigt · 2026-12-15 |
 | M0.5 | CI und Doku-Wächter | M0.2 | erledigt · 2026-12-15 |
 | M0.8 | Grafik-Durchstich: Ebenen im Browser verformen | M0.2 | erledigt · 2026-12-15 |
-| M0.6 | Grunddesign als Entwurf | M0.8 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 · alle Bausteine als Entwurf fertig und in `docs/design.md` gesammelt; offen: Abnahme durch Philipp |
-| M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | offen |
+| M0.6 | Grunddesign als Entwurf | M0.8 | erledigt · 2026-12-15 |
+| M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-15 |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | offen |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
 | M1.2 | Deterministischer Zufall | M1.1 | offen |
@@ -151,7 +151,7 @@ Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht a
 - [x] UI und UX: Hauptbildschirm, Status, Abläufe für Schlüpfen, Entwicklung und Abschied – Richtung entschieden (2026-12-15): Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort mit der Hand. Hauptbildschirm und Status als klickbarer Entwurf in der Werkbank (Knopf „Spiel“), die Abläufe beschrieben in `docs/design.md`
 - [x] Layout auf dem Desktop und im Querformat: als Vorschlag beschrieben in `docs/design.md` (Szene füllt die Fläche, Bedienung in einer mittleren Spalte); gilt mit der Abnahme von M0.6
 - [x] Animationen: Liste für Version 1 in `docs/design.md`, erster Entwurf der wichtigsten Stimmungen und Aktionen in der Werkbank
-- [ ] Von Philipp abgenommen
+- [x] Von Philipp abgenommen (2026-12-15)
 
 ### M0.7 Offene Konzeptpunkte entscheiden
 
@@ -170,7 +170,7 @@ Der Grafikweg (früher „Sprite-Aufbau“) wird in M0.8 entschieden. Die abgeha
 ### Prüfpunkt P0
 
 - [x] Grafikweg entschieden (M0.8, 2026-12-15)
-- [ ] Grunddesign als Entwurf abgenommen (M0.6)
+- [x] Grunddesign als Entwurf abgenommen (M0.6, 2026-12-15)
 - [ ] Offene Konzeptpunkte entschieden (M0.7)
 
 ---

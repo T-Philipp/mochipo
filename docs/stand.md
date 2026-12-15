@@ -5,7 +5,8 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.6 Grunddesign als Entwurf, gesammelt in `docs/design.md`. Alle Bausteine stehen als Entwurf: Ausdrucks-Baukasten, zwei Formen, Klang (Klangbild „Rein“), drei Hintergründe, Hauptbildschirm (klickbar in der Werkbank https://mochipo.tavra.de/?durchstich), Pflege am Ort als Richtung, Abläufe, Desktop-Layout und Animationsliste als Beschreibung. Offen: Abnahme durch Philipp, darin auch das Aussehen des Babys
+- **In Arbeit:** M0.7 Offene Konzeptpunkte: Minispiel, Stil-Baum als Daten, Grenzen des Urlaubs-Modus – Claude bereitet Optionen vor, Philipp entscheidet
+- **Zuletzt erledigt:** M0.6 Grunddesign als Entwurf, von Philipp abgenommen (2026-12-15). Alles gesammelt in `docs/design.md`, zu sehen und zu hören in der Werkbank https://mochipo.tavra.de/?durchstich
 - **Zuletzt erledigt:** M0.8 Grafik-Durchstich (2026-12-15). Die Prüfung auf einem iPhone ist nach M2.12 verschoben, weil keins vorhanden ist
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
@@ -18,7 +19,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Abnahme durch Philipp. Danach M0.7 (Minispiel, Stil-Baum als Daten, Grenzen des Urlaubs-Modus) und der Prüfpunkt P0. Philipp: neue Sitzung erst nach Phase 0
+1. M0.7: Philipp entscheidet Minispiel, Stil-Baum (Formenliste, Charakterzüge, Bedingungen für Reife- und Geheimformen, Schlafzeiten) und die Grenzen des Urlaubs-Modus; danach Prüfpunkt P0. Philipp: neue Sitzung nach Phase 0
 2. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
@@ -94,6 +95,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 erledigt** · Philipp hat das Grunddesign abgenommen und den Stand nach lokalem Anhören zum Push freigegeben · offen: M0.7
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Abschluss des Entwurfs** · Philipp zum Hauptbildschirm: Blasen passen, aber sie sollen nur an den Ort führen, gehandelt wird dort mit der Hand („Pflege am Ort“, entschieden); Mochipo stand auf der Fußleiste – Hintergrund verschoben, es steht jetzt auf dem Teppich. Abläufe, Desktop-Layout und Animationsliste in `docs/design.md` beschrieben statt gebaut; M2.4 neu gefasst · offen: Abnahme von M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Nachbesserung nach Prüfung des UI-Entwurfs** · Zwei Laute überlagern sich nicht mehr (Stimmungslaut entfällt, wenn eine Reaktion mit eigenem Laut folgt; Sperre prüft die ganze Sprechspanne; Hörproben brechen Altes ab); Stimmungswechsel wartet auf laufende Reaktionen; Zeitgeber enden mit dem Entwurf, die Werkbank kommt zurück, wie sie war; neue Stimmung „hungrig“; Übersetzung von Zustand in Ausdruck in `expression.ts`; Füllstände für Vorlesehilfen benannt; Tippflächen von Lampe und Häufchen mindestens 48 px; Recherche in `docs/design.md` mit Quelle je Aussage; 121 Tests. Klang betroffen, daher zuerst lokal zum Anhören · offen: Philipps Okay, dann Push
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Hauptbildschirm als Entwurf** · Klickbarer Entwurf in der Werkbank: vier Bedürfnis-Blasen mit Füllstand, Wahl zwischen Mahlzeit und Snack, Stehlampe und Häufchen zum Antippen, Schimpfen, Loben und Medizin nur im passenden Moment, Status-Karte; Attrappe mit schnellem Zeitablauf (`mock.ts`, 13 Tests), `moodFor()` als Grenze zwischen Zustand und Ausdruck; keine neuen Klänge; in Chromium und WebKit durchgespielt · offen: Philipps Urteil, Abläufe
