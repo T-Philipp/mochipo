@@ -18,7 +18,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | --- | --- | --- | --- |
 | M0.1 | Repository und Projekt-Dokumente | – | erledigt · 2026-12-15 |
 | M0.2 | Projekt-Grundgerüst | M0.1 | erledigt · 2026-12-15 |
-| M0.3 | i18n-Grundlage | M0.2 | offen |
+| M0.3 | i18n-Grundlage | M0.2 | erledigt · 2026-12-15 |
 | M0.4 | Vercel, Domain, Bot-Sperre | M0.2 | offen |
 | M0.5 | CI und Doku-Wächter | M0.2 | offen |
 | M0.6 | Design-Runde 3: die 14 Formen | M0.1 | offen |
@@ -93,12 +93,12 @@ Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`), Preact und `
 
 Textsystem nach `docs/i18n.md` bauen, bevor der erste UI-Text entsteht.
 
-- [ ] `src/i18n/de.ts` als Referenz-Wörterbuch, typisiert
-- [ ] `t(key, params?)` mit Typprüfung der Schlüssel und Parameter
-- [ ] Mehrzahl über `Intl.PluralRules`, Zahlen und Daten über `Intl.NumberFormat` und `Intl.DateTimeFormat`
-- [ ] Sprache aus `navigator.languages`, Rückfall `de`
-- [ ] Prüfskript `npm run check:i18n`: findet Texte direkt in JSX und fehlende Schlüssel in anderen Sprachen; Teil von `npm run check`
-- [ ] Unit-Tests für `t()`, Platzhalter und Mehrzahl
+- [x] `src/i18n/de.ts` als Referenz-Wörterbuch, typisiert
+- [x] `t(key, params?)` mit Typprüfung der Schlüssel und Parameter
+- [x] Mehrzahl über `Intl.PluralRules`, Zahlen und Daten über `Intl.NumberFormat` und `Intl.DateTimeFormat`
+- [x] Sprache aus `navigator.languages`, Rückfall `de`
+- [x] Prüfskript `npm run check:i18n`: findet Texte direkt in JSX (fehlende Schlüssel in anderen Sprachen prüfen Typ `Messages` und ein Vollständigkeitstest); Teil von `npm run check`
+- [x] Unit-Tests für `t()`, Platzhalter und Mehrzahl
 
 ### M0.4 Vercel, Domain, Bot-Sperre
 

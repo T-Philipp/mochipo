@@ -1,0 +1,55 @@
+import { signal } from "@preact/signals";
+import { de } from "./de";
+import { createTranslator, detectLocale } from "./translate";
+import type { MessageKey, ParamsFor, Widen } from "./types";
+
+/** Struktur aller Sprachen. Die Texte selbst sind frei, nur die Schlüssel sind fest. */
+export type Messages = Widen<typeof de>;
+
+/** Alle verfügbaren Sprachen. Neue Sprache: Datei anlegen und hier eintragen (siehe docs/i18n.md). */
+export const locales = { de } as const satisfies Record<string, Messages>;
+export type Locale = keyof typeof locales;
+
+export const defaultLocale: Locale = "de";
+
+const browserLanguages =
+	typeof navigator === "undefined" ? [] : navigator.languages;
+
+/** Aktuelle Sprache als Signal – Komponenten, die t() nutzen, aktualisieren sich bei Wechsel. */
+export const locale = signal<Locale>(
+	detectLocale(
+		browserLanguages,
+		Object.keys(locales) as Locale[],
+		defaultLocale,
+	),
+);
+
+const translators = Object.fromEntries(
+	Object.entries(locales).map(([code, messages]) => [
+		code,
+		createTranslator(code, messages),
+	]),
+) as Record<Locale, ReturnType<typeof createTranslator>>;
+
+export type Key = MessageKey<typeof de>;
+
+/** Übersetzt einen Schlüssel. Schlüssel und Parameter sind typgeprüft. */
+export function t<K extends Key>(
+	key: K,
+	...args: ParamsFor<typeof de, K>
+): string {
+	return translators[locale.value](key, args[0] ?? {});
+}
+
+/** Zahlen, Daten und Zeitspannen immer über Intl in der aktuellen Sprache formatieren. */
+export const fmt = {
+	number: (value: number, options?: Intl.NumberFormatOptions) =>
+		new Intl.NumberFormat(locale.value, options).format(value),
+	date: (value: Date | number, options?: Intl.DateTimeFormatOptions) =>
+		new Intl.DateTimeFormat(locale.value, options).format(value),
+	relative: (
+		value: number,
+		unit: Intl.RelativeTimeFormatUnit,
+		options?: Intl.RelativeTimeFormatOptions,
+	) => new Intl.RelativeTimeFormat(locale.value, options).format(value, unit),
+};

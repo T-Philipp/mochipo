@@ -1,12 +1,13 @@
+import { t } from "../i18n";
+
 /**
- * App-Shell (Grundgerüst aus M0.2).
- * Dunkler Rahmen, darin die helle Szene im Hochformat.
- * Sichtbare Texte kommen erst ab M0.3 über src/i18n hinzu.
+ * App-Shell: dunkler Rahmen, darin die helle Szene im Hochformat.
+ * Alle sichtbaren Texte kommen über t() aus src/i18n.
  */
 export function App() {
 	return (
 		<main class="frame">
-			<div class="scene" />
+			<div class="scene" role="img" aria-label={t("scene.label")} />
 		</main>
 	);
 }
