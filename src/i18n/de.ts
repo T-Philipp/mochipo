@@ -9,26 +9,32 @@ export const de = {
 	scene: {
 		label: "Mochipos Zuhause",
 	},
-	// Grafik-Durchstich (M0.8), nur unter /?durchstich sichtbar. Entfällt mit dem Durchstich.
+	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt in M2.3.
 	spike: {
-		hint: "Tippe Mochipo an oder zieh daran.",
-		spriteHint: "Vorgerendert: 16 Bilder mit 512 px, 12 Bilder pro Sekunde.",
+		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert anders.",
 		error: "Dieser Browser kann die Vorschau nicht darstellen.",
 		stats:
 			"{fps} Bilder/s · {ms} ms Rechenzeit je Bild · {kb} KB Bilddaten · {width} × {height} px",
-		mode: {
-			label: "Darstellung",
-			layers: "Ebenen, verformt",
-			sprite: "Bildfolge, vorgerendert",
-		},
-		clip: {
-			label: "Animation",
-			idle: "Ruhe",
-			hop: "Hüpfen",
+		shuffle: "Würfeln",
+		mood: {
+			label: "Stimmung",
+			content: "Zufrieden",
 			happy: "Fröhlich",
+			love: "Verliebt",
+			awkward: "Verlegen",
+			relieved: "Erleichtert",
+			touched: "Gerührt",
 			sad: "Traurig",
-			whine: "Quengelig",
-			sleep: "Schlafen",
+			tired: "Müde",
+			asleep: "Schläft",
+			whiny: "Quengelig",
+			sick: "Krank",
+		},
+		character: {
+			label: "Charakter",
+			calm: "Ruhig",
+			playful: "Verspielt",
+			cuddly: "Verschmust",
 		},
 	},
 	away: {

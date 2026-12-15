@@ -1,19 +1,20 @@
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
-import { CLIPS, type ClipName } from "./clips";
-import { createStage, type Mode, type Stage } from "./stage";
-import { clip, failed, mode, stats } from "./state";
+import { CHARACTERS, type CharacterName } from "./character";
+import { MOODS, type MoodName } from "./moods";
+import { createStage, type Stage } from "./stage";
+import { character, failed, mood, stats } from "./state";
 import "./spike.css";
 
-const MODES: readonly Mode[] = ["layers", "sprite"];
-const CLIP_NAMES = Object.keys(CLIPS) as ClipName[];
+const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
+const CHARACTER_NAMES = Object.keys(CHARACTERS) as CharacterName[];
 
 /** Die laufende Bühne. Es gibt immer nur eine. */
 let stage: Stage | undefined;
 
 /**
- * Grafik-Durchstich (M0.8), erreichbar über `/?durchstich`.
- * Vergleicht verformte Ebenen mit einer vorgerenderten Bildfolge und zeigt Messwerte.
+ * Werkbank für Grafik und Ausdruck (M0.8, M0.6), erreichbar über `/?durchstich`.
+ * Zeigt den Ausdrucks-Baukasten: Stimmungen, Zufallskombinationen und Beispiel-Charaktere.
  */
 export function Spike() {
 	const canvas = useRef<HTMLCanvasElement>(null);
@@ -21,15 +22,9 @@ export function Spike() {
 	useEffect(() => {
 		let cancelled = false;
 		if (!canvas.current) return;
-		createStage(
-			canvas.current,
-			(next) => {
-				stats.value = next;
-			},
-			(name) => {
-				clip.value = name;
-			},
-		)
+		createStage(canvas.current, (next) => {
+			stats.value = next;
+		})
 			.then((created) => {
 				if (cancelled) {
 					created.destroy();
@@ -37,8 +32,9 @@ export function Spike() {
 				}
 				stage = created;
 				// Klicks während des Ladens nachholen, damit Knöpfe und Bühne übereinstimmen
-				created.setMode(mode.value);
-				created.setClip(clip.value);
+				created.setCharacter(character.value);
+				if (mood.value) created.setMood(mood.value);
+				else created.shuffle();
 			})
 			.catch((error: unknown) => {
 				console.error(error);
@@ -75,41 +71,47 @@ export function Spike() {
 							: ""}
 				</p>
 				<div class="spike-controls">
-					<p class="spike-hint">
-						{mode.value === "layers" ? t("spike.hint") : t("spike.spriteHint")}
-					</p>
-					<fieldset class="spike-row" aria-label={t("spike.mode.label")}>
-						{MODES.map((name) => (
+					<p class="spike-hint">{t("spike.hint")}</p>
+					<fieldset class="spike-row" aria-label={t("spike.mood.label")}>
+						{MOOD_NAMES.map((name) => (
 							<button
 								key={name}
 								type="button"
-								aria-pressed={mode.value === name}
+								aria-pressed={mood.value === name}
 								onClick={() => {
-									mode.value = name;
-									stats.value = undefined;
-									stage?.setMode(name);
+									mood.value = name;
+									stage?.setMood(name);
 								}}
 							>
-								{t(`spike.mode.${name}`)}
+								{t(`spike.mood.${name}`)}
 							</button>
 						))}
+						<button
+							type="button"
+							class="spike-action"
+							onClick={() => {
+								mood.value = undefined;
+								stage?.shuffle();
+							}}
+						>
+							{t("spike.shuffle")}
+						</button>
 					</fieldset>
 					<fieldset
-						class="spike-row"
-						aria-label={t("spike.clip.label")}
-						disabled={mode.value !== "layers"}
+						class="spike-row spike-row-three"
+						aria-label={t("spike.character.label")}
 					>
-						{CLIP_NAMES.map((name) => (
+						{CHARACTER_NAMES.map((name) => (
 							<button
 								key={name}
 								type="button"
-								aria-pressed={clip.value === name}
+								aria-pressed={character.value === name}
 								onClick={() => {
-									clip.value = name;
-									stage?.setClip(name);
+									character.value = name;
+									stage?.setCharacter(name);
 								}}
 							>
-								{t(`spike.clip.${name}`)}
+								{t(`spike.character.${name}`)}
 							</button>
 						))}
 					</fieldset>

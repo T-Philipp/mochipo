@@ -1,8 +1,16 @@
 /**
- * Bühne des Grafik-Durchstichs (M0.8): lädt die Ebenen, rechnet je Bild die Haltung aus
- * und zeichnet sie mit WebGL. Zum Vergleich spielt sie dieselbe Figur als vorgerenderte
- * Bildfolge ab (alter Plan).
+ * Bühne der Werkbank (M0.8, M0.6): lädt die Ebenen, rechnet je Bild Haltung und Ausdruck
+ * aus und zeichnet sie mit WebGL – Körper und Gesicht als verformtes Gitter, Augen an
+ * Ankerpunkten, Mund als gezeichnete Kurve, Effekt-Elemente als kleine Bilder.
  */
+import {
+	CHARACTERS,
+	type Character,
+	type CharacterName,
+	fingerprint,
+	pickIdleAct,
+	type Reaction,
+} from "./character";
 import { CLIPS, type ClipName, sampleClip } from "./clips";
 import {
 	deformPoint,
@@ -13,51 +21,74 @@ import {
 	type Spring,
 	stepSpring,
 } from "./deform";
+import {
+	EFFECT_SPRITES,
+	EFFECTS,
+	type EffectName,
+	sampleEffect,
+} from "./effects";
+import {
+	buildMouth,
+	EYE_STATES,
+	type EyeState,
+	MOUTHS,
+	type MouthShape,
+	mixMouth,
+	mouthAnchorFromBox,
+} from "./face";
 import { createPainter, gridGeometry, QUAD_INDICES } from "./gl";
-
-export type Mode = "layers" | "sprite";
+import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
 
 export interface Stats {
 	/** Gezeichnete Bilder pro Sekunde. */
 	readonly fps: number;
 	/** Mittlere Rechenzeit je Bild in Millisekunden (Skript, ohne Grafikkarte). */
 	readonly frameMs: number;
-	/** Geladene Bilddaten der aktuellen Darstellung in Kilobyte. */
+	/** Geladene Bilddaten in Kilobyte. */
 	readonly kilobytes: number;
 	readonly width: number;
 	readonly height: number;
 }
 
 export interface Stage {
-	setClip(name: ClipName): void;
-	setMode(mode: Mode): void;
+	setMood(name: MoodName): void;
+	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
+	shuffle(): void;
+	hop(): void;
+	setCharacter(name: CharacterName): void;
 	destroy(): void;
 }
 
-/** Aus `blender/durchstich.py`: Lage von Körper und Augen in den Bildern. */
+/** Aus `blender/durchstich.py`: Lage von Körper, Augen und Mund in den Bildern. */
 interface Meta {
 	readonly body: readonly number[];
 	readonly eyes: readonly (readonly number[])[];
-	readonly sprite: {
-		readonly columns: number;
-		readonly count: number;
-		readonly fps: number;
-		readonly body: readonly number[];
-	};
+	readonly eyeRegion: readonly number[];
+	readonly mouth: readonly number[];
 }
 
 const GRID_CELLS = 24;
 /** Boden der Figur: Anteil der Höhe von oben. */
 const GROUND = 0.62;
 const MAX_PIXEL_RATIO = 3;
+const MAX_GRAB = 0.14;
 /** Die Figur ist so breit wie die Szene, höchstens aber 9/16 ihrer Höhe (Querformat, Desktop). */
 const FIGURE_PER_HEIGHT = 9 / 16;
+/** Strichstärke des Mundes in Bildkoordinaten, passend zur Kontur aus Blender. */
+const MOUTH_THICKNESS = 0.0115;
+const CONTOUR = [96, 138, 169] as const;
+const MOUTH_INSIDE = [40, 60, 88] as const;
+const TONGUE = [240, 142, 164] as const;
+/** Dauer des Wechsels zwischen zwei Augenzuständen: zu, tauschen, auf. */
+const EYE_SWAP = 0.16;
+const IMAGES = ["koerper", "gesicht", "augen", "effekte"] as const;
+
 const figureSize = (width: number, height: number) =>
 	Math.min(width, height * FIGURE_PER_HEIGHT);
-const MAX_GRAB = 0.14;
-
 const smooth = (from: number, to: number, rate: number, seconds: number) =>
 	from + (to - from) * (1 - Math.exp(-rate * seconds));
+const clamp = (value: number, limit: number) =>
+	Math.max(-limit, Math.min(limit, value));
 
 function shadowCanvas(): HTMLCanvasElement {
 	const canvas = document.createElement("canvas");
@@ -84,91 +115,100 @@ function loadedBytes(url: string): number {
 		: 0;
 }
 
+const quadUvs = (box: readonly number[]) => {
+	const [left = 0, bottom = 0, right = 1, top = 1] = box;
+	return new Float32Array([left, bottom, right, bottom, left, top, right, top]);
+};
+
 export async function createStage(
 	canvas: HTMLCanvasElement,
 	onStats: (stats: Stats) => void,
-	/** Meldet, wenn die Bühne von selbst die Animation wechselt (Ende einer einmaligen). */
-	onClip: (name: ClipName) => void,
 ): Promise<Stage> {
 	const base = `${import.meta.env.BASE_URL}durchstich/`;
 	const url = (name: string) => `${base}${name}`;
 	const painter = createPainter(canvas);
 
-	const [meta, bodyTexture, faceTexture, eyesTexture, spriteTexture] =
+	const [meta, bodyTexture, faceTexture, eyesTexture, effectsTexture] =
 		await Promise.all([
 			fetch(url("ebenen.json")).then((r) => r.json() as Promise<Meta>),
 			painter.loadTexture(url("koerper.webp")),
 			painter.loadTexture(url("gesicht.webp")),
 			painter.loadTexture(url("augen.webp")),
-			painter.loadTexture(url("huepfen.webp")),
+			painter.loadTexture(url("effekte.webp")),
 		]);
 	const shadowTexture = painter.textureFromCanvas(shadowCanvas());
-	const bytes: Record<Mode, number> = {
-		layers:
-			loadedBytes(url("koerper.webp")) +
-			loadedBytes(url("gesicht.webp")) +
-			loadedBytes(url("augen.webp")),
-		sprite: loadedBytes(url("huepfen.webp")),
-	};
+	const kilobytes = Math.round(
+		IMAGES.reduce((sum, name) => sum + loadedBytes(url(`${name}.webp`)), 0) /
+			1024,
+	);
 
 	const rig = rigFromBox(meta.body);
+	const mouthAnchor = mouthAnchorFromBox(meta.mouth);
 
 	// --- Geometrie ---
 	const grid = gridGeometry(GRID_CELLS);
 	const gridMesh = painter.createMesh(grid.uvs, grid.indices);
 	const gridPositions = new Float32Array(grid.uvs.length);
-
-	const quadUvs = (box: readonly number[]) => {
-		const [left = 0, bottom = 0, right = 1, top = 1] = box;
-		return new Float32Array([
-			left,
-			bottom,
-			right,
-			bottom,
-			left,
-			top,
-			right,
-			top,
-		]);
-	};
-	const eyes = meta.eyes.map((box) => {
-		const [left = 0, bottom = 0, right = 1, top = 1] = box;
-		return {
-			x: (left + right) / 2,
-			y: (bottom + top) / 2,
-			halfWidth: (right - left) / 2,
-			halfHeight: (top - bottom) / 2,
-			mesh: painter.createMesh(quadUvs(box), QUAD_INDICES),
-		};
-	});
 	const unitQuad = painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES);
-	const spriteMesh = painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES);
 	const quadPositions = new Float32Array(8);
 
-	// Bildfolge so legen, dass ihr Körper genau auf dem Körper der Ebenen steht
-	const spriteRig = rigFromBox(meta.sprite.body);
-	const spriteScale = rig.width / spriteRig.width;
-	const spritePositions = new Float32Array(8);
-	for (const [i, [u, v]] of (
-		[
-			[0, 0],
-			[1, 0],
-			[0, 1],
-			[1, 1],
-		] as const
-	).entries()) {
-		spritePositions[i * 2] =
-			rig.groundX + (u - spriteRig.groundX) * spriteScale;
-		spritePositions[i * 2 + 1] =
-			rig.groundY + (v - spriteRig.groundY) * spriteScale;
-	}
-	const spriteRows = Math.ceil(meta.sprite.count / meta.sprite.columns);
+	// Augen: Das Bild zeigt je Zeile einen Zustand und je Hälfte ein Auge.
+	const [regionLeft = 0, regionBottom = 0, regionRight = 1, regionTop = 1] =
+		meta.eyeRegion;
+	const regionMiddle = (regionLeft + regionRight) / 2;
+	const eyes = meta.eyes.map((box, side) => {
+		const [left = 0, bottom = 0, right = 1, top = 1] = box;
+		const x = (left + right) / 2;
+		const y = (bottom + top) / 2;
+		const from = side === 0 ? regionLeft : regionMiddle;
+		const to = side === 0 ? regionMiddle : regionRight;
+		return {
+			x,
+			y,
+			// Ecken des Bildausschnitts relativ zur Augenmitte
+			left: from - x,
+			right: to - x,
+			bottom: regionBottom - y,
+			top: regionTop - y,
+			mesh: painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES),
+			uvs: EYE_STATES.map((_, row) =>
+				quadUvs([
+					side / 2,
+					1 - (row + 1) / EYE_STATES.length,
+					(side + 1) / 2,
+					1 - row / EYE_STATES.length,
+				]),
+			),
+		};
+	});
+
+	// Effekt-Elemente: ein Bild je Spalte
+	const effectMesh = painter.createMesh(quadUvs([0, 0, 1, 1]), QUAD_INDICES);
+	const effectUvs = EFFECT_SPRITES.map((_, column) =>
+		quadUvs([
+			column / EFFECT_SPRITES.length,
+			0,
+			(column + 1) / EFFECT_SPRITES.length,
+			1,
+		]),
+	);
+	const effectNames = Object.keys(EFFECTS) as EffectName[];
 
 	// --- Zustand ---
-	let mode: Mode = "layers";
-	let clipName: ClipName = "idle";
+	let mood: Mood = MOODS.content;
+	let isContent = true;
+	let character: Character = CHARACTERS.calm;
+	let print = fingerprint(character.seed);
+	let time = 0;
+
+	/** Laufende einmalige Animation (Hüpfer, Wackeln); danach geht es mit der Stimmung weiter. */
+	let once: { clip: ClipName; time: number } | undefined;
 	let clipTime = 0;
-	let spriteTime = 0;
+	let reaction: (Reaction & { until: number }) | undefined;
+	let idleIn = 4;
+	let lookUntil = 0;
+	let lookSide = 1;
+
 	const squash: Spring = { value: 1, velocity: 0 };
 	const lean: Spring = { value: 0, velocity: 0 };
 	let melt = 0;
@@ -177,6 +217,10 @@ export async function createStage(
 	let eyesOpen = 1;
 	let blinkIn = 2;
 	let blink = 0;
+	let shownEyes: EyeState = "open";
+	let eyeSwap = 0;
+	let mouth: MouthShape = MOUTHS.smile;
+	const effectLevels = new Map<EffectName, number>();
 
 	const grabX: Spring = { value: 0, velocity: 0 };
 	const grabY: Spring = { value: 0, velocity: 0 };
@@ -216,9 +260,17 @@ export async function createStage(
 		};
 	}
 
+	function playOnce(clip: ClipName) {
+		once = { clip, time: 0 };
+	}
+
+	function react(next: Reaction) {
+		reaction = { ...next, until: time + next.seconds };
+		if (next.clip) playOnce(next.clip);
+	}
+
 	function onPointerDown(event: PointerEvent) {
-		if (mode !== "layers" || activePointer !== undefined) return;
-		if (event.button !== 0) return;
+		if (activePointer !== undefined || event.button !== 0) return;
 		const point = toFigure(event);
 		const dx = (point.x - rig.groundX) / (rig.width * 0.52);
 		const dy = (point.y - (rig.groundY + rig.height / 2)) / (rig.height * 0.55);
@@ -246,9 +298,10 @@ export async function createStage(
 		activePointer = undefined;
 		if (!finger || !grabOrigin) return;
 		if (event.type === "pointerup" && fingerMoved < 0.02) {
-			// Antippen = Streicheln: Welle vom Finger aus, dazu ein kleiner Stups
+			// Antippen = Streicheln: Welle vom Finger aus, ein kleiner Stups, Reaktion nach Charakter
 			ripples.push({ x: finger.x, y: finger.y, age: 0, strength: 0.022 });
 			squash.velocity -= 1.6;
+			react(character.onPet);
 		}
 		finger = undefined;
 	}
@@ -260,21 +313,55 @@ export async function createStage(
 
 	// --- Rechnen ---
 	function update(seconds: number) {
-		clipTime += seconds;
-		spriteTime += seconds;
-		const clip = CLIPS[clipName];
-		if (!clip.loop && clipTime >= clip.duration) {
-			clipName = "idle";
-			clipTime = 0;
-			onClip(clipName);
-		}
-		const targets = sampleClip(CLIPS[clipName], clipTime);
+		time += seconds;
+		const tempo = character.tempo * print.tempo;
+		clipTime += seconds * tempo;
+		if (reaction && time >= reaction.until) reaction = undefined;
 
-		stepSpring(squash, targets.squash, 520, 17, seconds);
-		stepSpring(lean, targets.lean, 300, 10, seconds);
+		// Einfälle: nur wenn Mochipo zufrieden ist und gerade nichts anderes passiert
+		if (isContent && !finger && !once && !reaction) {
+			idleIn -= seconds;
+			if (idleIn <= 0) {
+				const [from, to] = character.idleEvery;
+				idleIn = from + Math.random() * (to - from);
+				const act = pickIdleAct(character, Math.random());
+				if (act === "look") {
+					lookUntil = time + 1.4;
+					lookSide = Math.random() < 0.5 ? -1 : 1;
+				} else playOnce(act);
+			}
+		}
+
+		// Haltung: einmalige Animation hat Vorrang vor der Schleife der Stimmung
+		let targets = sampleClip(CLIPS[mood.clip], clipTime);
+		if (once) {
+			once.time += seconds * tempo;
+			const clip = CLIPS[once.clip];
+			if (once.time >= clip.duration) once = undefined;
+			else targets = sampleClip(clip, once.time);
+		}
+
+		const leanIn =
+			character.leansIntoTouch && finger
+				? clamp((finger.x - rig.groundX) * 0.35, 0.06)
+				: 0;
+		stepSpring(
+			squash,
+			1 + (targets.squash - 1) * character.bounce,
+			520 / character.softness,
+			17 / character.softness,
+			seconds,
+		);
+		stepSpring(
+			lean,
+			targets.lean * character.bounce + print.tilt + leanIn,
+			300 / character.softness,
+			10 / character.softness,
+			seconds,
+		);
 		melt = smooth(melt, targets.melt, 6, seconds);
 		puff = smooth(puff, targets.puff, 10, seconds);
-		jump = smooth(jump, targets.jump, 70, seconds);
+		jump = smooth(jump, targets.jump * character.bounce, 70, seconds);
 		eyesOpen = smooth(eyesOpen, targets.eyes, 10, seconds);
 
 		// Delle: folgt dem Finger straff, schwingt nach dem Loslassen aus
@@ -290,28 +377,60 @@ export async function createStage(
 			}
 		}
 		const held = finger !== undefined;
-		stepSpring(grabX, targetX, held ? 900 : 380, held ? 45 : 8, seconds);
-		stepSpring(grabY, targetY, held ? 900 : 380, held ? 45 : 8, seconds);
+		const stiffness = held ? 900 : 380 / character.softness;
+		const damping = held ? 45 : 8 / character.softness;
+		stepSpring(grabX, targetX, stiffness, damping, seconds);
+		stepSpring(grabY, targetY, stiffness, damping, seconds);
 
 		ripples = ripples
 			.map((ripple) => ({ ...ripple, age: ripple.age + seconds }))
 			.filter((ripple) => ripple.age < 1.5);
 
-		// Blinzeln in unregelmäßigen Abständen
+		// Augen: Wechsel des Zustands wie ein Blinzeln – zu, tauschen, auf
+		const wantedEyes = reaction?.eyes ?? mood.eyes;
+		if (eyeSwap > 0) {
+			const before = eyeSwap;
+			eyeSwap = Math.max(0, eyeSwap - seconds);
+			if (before > EYE_SWAP / 2 && eyeSwap <= EYE_SWAP / 2)
+				shownEyes = wantedEyes;
+		} else if (shownEyes !== wantedEyes) eyeSwap = EYE_SWAP;
+
+		// Blinzeln in unregelmäßigen Abständen, nur mit offenen Augen
 		blinkIn -= seconds;
 		if (blinkIn <= 0) {
 			blink = 0.16;
-			blinkIn = 2.5 + Math.random() * 3.5;
+			blinkIn = print.blinkEvery * (0.6 + Math.random() * 0.8);
 		}
 		blink = Math.max(0, blink - seconds);
 
-		// Blick: zum Finger, sonst ruhig wandernd
-		const lookX = finger ? (finger.x - rig.groundX) * 0.06 : 0;
-		const lookY = finger
-			? (finger.y - (rig.groundY + rig.height / 2)) * 0.06
-			: 0;
-		gazeX = smooth(gazeX, Math.max(-0.012, Math.min(0.012, lookX)), 8, seconds);
-		gazeY = smooth(gazeY, Math.max(-0.01, Math.min(0.01, lookY)), 8, seconds);
+		// Mund: gleitet zur gewünschten Form, atmet bei Bedarf mit
+		const wantedMouth = MOUTHS[reaction?.mouth ?? mood.mouth];
+		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
+
+		// Effekte blenden weich ein und aus
+		const wantedEffects = new Set<EffectName>([
+			...mood.effects,
+			...(reaction?.effects ?? []),
+		]);
+		for (const name of effectNames) {
+			const level = smooth(
+				effectLevels.get(name) ?? 0,
+				wantedEffects.has(name) ? 1 : 0,
+				5,
+				seconds,
+			);
+			effectLevels.set(name, level);
+		}
+
+		// Blick: zum Finger, bei einem Einfall zur Seite, sonst geradeaus
+		let lookX = 0;
+		let lookY = 0;
+		if (finger) {
+			lookX = (finger.x - rig.groundX) * 0.06;
+			lookY = (finger.y - (rig.groundY + rig.height / 2)) * 0.06;
+		} else if (time < lookUntil) lookX = lookSide * 0.012;
+		gazeX = smooth(gazeX, clamp(lookX, 0.012), 8, seconds);
+		gazeY = smooth(gazeY, clamp(lookY, 0.01), 8, seconds);
 	}
 
 	// --- Zeichnen ---
@@ -319,35 +438,24 @@ export async function createStage(
 	const pointX = [0, 0];
 	const pointY = [0, 0];
 
-	function setQuad(
-		centerX: number,
-		centerY: number,
-		halfWidth: number,
-		halfHeight: number,
-	) {
-		quadPositions.set([
-			centerX - halfWidth,
-			centerY - halfHeight,
-			centerX + halfWidth,
-			centerY - halfHeight,
-			centerX - halfWidth,
-			centerY + halfHeight,
-			centerX + halfWidth,
-			centerY + halfHeight,
-		]);
-	}
-
 	function drawShadow(widthFactor: number, lift: number) {
-		setQuad(
-			rig.groundX,
-			rig.groundY + 0.004,
-			rig.width * 0.56 * widthFactor * (1 - 0.3 * lift),
-			0.03 * (1 - 0.3 * lift),
-		);
+		const halfWidth = rig.width * 0.56 * widthFactor * (1 - 0.3 * lift);
+		const halfHeight = 0.03 * (1 - 0.3 * lift);
+		const y = rig.groundY + 0.004;
+		quadPositions.set([
+			rig.groundX - halfWidth,
+			y - halfHeight,
+			rig.groundX + halfWidth,
+			y - halfHeight,
+			rig.groundX - halfWidth,
+			y + halfHeight,
+			rig.groundX + halfWidth,
+			y + halfHeight,
+		]);
 		painter.draw(unitQuad, quadPositions, shadowTexture, 0.55 - 0.25 * lift);
 	}
 
-	function drawLayers() {
+	function draw() {
 		const pose: Pose = {
 			squash: squash.value,
 			lean: lean.value,
@@ -364,68 +472,98 @@ export async function createStage(
 					radius: 0.2,
 				}
 			: undefined;
+		const transform = (
+			x: number,
+			y: number,
+			out: Float32Array | number[],
+			offset = 0,
+		) => deformPoint(rig, pose, grab, ripples, x, y, out, offset);
 
 		drawShadow(
 			(1 / Math.sqrt(Math.max(0.2, pose.squash))) * (1 + 0.42 * melt),
-			Math.min(1, jump / 0.42),
+			Math.min(1, Math.max(0, jump) / 0.42),
 		);
 
-		for (let i = 0; i < grid.uvs.length; i += 2) {
-			deformPoint(
-				rig,
-				pose,
-				grab,
-				ripples,
-				grid.uvs[i] ?? 0,
-				grid.uvs[i + 1] ?? 0,
-				gridPositions,
-				i,
-			);
-		}
+		// Körper und Bäckchen: dasselbe verformte Gitter
+		for (let i = 0; i < grid.uvs.length; i += 2)
+			transform(grid.uvs[i] ?? 0, grid.uvs[i + 1] ?? 0, gridPositions, i);
 		painter.draw(gridMesh, gridPositions, bodyTexture, 1);
 		painter.draw(gridMesh, gridPositions, faceTexture, 1);
+
+		// Mund: gezeichnete Kurve, jeder Punkt wandert mit dem Körper
+		const breath = mood.breathe
+			? mood.breathe * (0.5 + 0.5 * Math.sin(clipTime * 1.3))
+			: 0;
+		const geometry = buildMouth(
+			breath ? { ...mouth, open: mouth.open + breath } : mouth,
+			mouthAnchor,
+			MOUTH_THICKNESS,
+			transform,
+		);
+		painter.fill(geometry.interior, MOUTH_INSIDE, 1);
+		painter.fill(geometry.tongue, TONGUE, 1);
+		painter.fill(geometry.outline, CONTOUR, 1);
 
 		// Augen: sitzen auf dem Gelee, verzerren sich aber nur zum Teil mit
 		const step = 0.01;
 		const follow = 0.6;
-		const open = Math.max(0.06, eyesOpen * (blink > 0 ? 0.06 : 1));
+		const swap = eyeSwap > 0 ? Math.abs(1 - (2 * eyeSwap) / EYE_SWAP) : 1;
+		const lid = shownEyes === "open" ? eyesOpen * (blink > 0 ? 0.06 : 1) : 1;
+		const open = Math.max(0.06, lid * swap);
+		const row = EYE_STATES.indexOf(shownEyes);
 		for (const eye of eyes) {
-			deformPoint(rig, pose, grab, ripples, eye.x, eye.y, point);
-			deformPoint(rig, pose, grab, ripples, eye.x + step, eye.y, pointX);
-			deformPoint(rig, pose, grab, ripples, eye.x, eye.y + step, pointY);
+			transform(eye.x, eye.y, point);
+			transform(eye.x + step, eye.y, pointX);
+			transform(eye.x, eye.y + step, pointY);
 			const [cx = 0, cy = 0] = point;
 			const ax = 1 + (((pointX[0] ?? 0) - cx) / step - 1) * follow;
 			const ay = (((pointX[1] ?? 0) - cy) / step) * follow;
 			const bx = (((pointY[0] ?? 0) - cx) / step) * follow;
 			const by = 1 + (((pointY[1] ?? 0) - cy) / step - 1) * follow;
 			let n = 0;
-			for (const sy of [-1, 1]) {
-				for (const sx of [-1, 1]) {
-					const ox = sx * eye.halfWidth;
-					const oy = sy * eye.halfHeight * open;
+			for (const oy of [eye.bottom * open, eye.top * open]) {
+				for (const ox of [eye.left, eye.right]) {
 					quadPositions[n++] = cx + gazeX + ax * ox + bx * oy;
 					quadPositions[n++] = cy + gazeY + ay * ox + by * oy;
 				}
 			}
+			const uvs = eye.uvs[row];
+			if (uvs) painter.setUvs(eye.mesh, uvs);
 			painter.draw(eye.mesh, quadPositions, eyesTexture, 1);
 		}
-	}
 
-	function drawSprite() {
-		drawShadow(1, 0);
-		const frame = Math.floor(spriteTime * meta.sprite.fps) % meta.sprite.count;
-		const column = frame % meta.sprite.columns;
-		const row = Math.floor(frame / meta.sprite.columns);
-		painter.setUvs(
-			spriteMesh,
-			quadUvs([
-				column / meta.sprite.columns,
-				1 - (row + 1) / spriteRows,
-				(column + 1) / meta.sprite.columns,
-				1 - row / spriteRows,
-			]),
-		);
-		painter.draw(spriteMesh, spritePositions, spriteTexture, 1);
+		// Effekt-Elemente: Der Ankerpunkt wandert mit dem Körper, die Bahn ist frei
+		for (const name of effectNames) {
+			const level = effectLevels.get(name) ?? 0;
+			if (level < 0.01) continue;
+			for (const particle of sampleEffect(EFFECTS[name], time)) {
+				transform(
+					rig.groundX + particle.anchorX * rig.width,
+					rig.groundY + particle.anchorY * rig.height,
+					point,
+				);
+				const x = (point[0] ?? 0) + particle.x * rig.width;
+				const y = (point[1] ?? 0) + particle.y * rig.height;
+				const half = (particle.size * rig.width) / 2;
+				const cos = Math.cos(particle.rotation) * half;
+				const sin = Math.sin(particle.rotation) * half;
+				let n = 0;
+				for (const sy of [-1, 1]) {
+					for (const sx of [-1, 1]) {
+						quadPositions[n++] = x + sx * cos - sy * sin;
+						quadPositions[n++] = y + sx * sin + sy * cos;
+					}
+				}
+				const uvs = effectUvs[EFFECT_SPRITES.indexOf(particle.sprite)];
+				if (uvs) painter.setUvs(effectMesh, uvs);
+				painter.draw(
+					effectMesh,
+					quadPositions,
+					effectsTexture,
+					particle.alpha * level,
+				);
+			}
+		}
 	}
 
 	// --- Schleife und Messung ---
@@ -451,8 +589,7 @@ export async function createStage(
 			-0.5 * scaleX,
 			1 - 2 * GROUND - rig.groundY * scaleY,
 		);
-		if (mode === "layers") drawLayers();
-		else drawSprite();
+		draw();
 
 		frames++;
 		scriptMs += performance.now() - started;
@@ -460,7 +597,7 @@ export async function createStage(
 			onStats({
 				fps: Math.round((frames * 1000) / (now - windowStart)),
 				frameMs: Math.round((scriptMs / frames) * 10) / 10,
-				kilobytes: Math.round(bytes[mode] / 1024),
+				kilobytes,
 				width: canvas.width,
 				height: canvas.height,
 			});
@@ -472,16 +609,28 @@ export async function createStage(
 	}
 	handle = requestAnimationFrame(frame);
 
+	function show(next: Mood, content: boolean) {
+		mood = next;
+		isContent = content;
+		clipTime = 0;
+		once = undefined;
+		reaction = undefined;
+	}
+
 	return {
-		setClip(name) {
-			clipName = name;
-			clipTime = 0;
+		setMood(name) {
+			show(MOODS[name], name === "content");
 		},
-		setMode(next) {
-			mode = next;
-			spriteTime = 0;
-			finger = undefined;
-			activePointer = undefined;
+		shuffle() {
+			show(randomMood(Math.random), false);
+		},
+		hop() {
+			playOnce("hop");
+		},
+		setCharacter(name) {
+			character = CHARACTERS[name];
+			print = fingerprint(character.seed);
+			idleIn = 1.5;
 		},
 		destroy() {
 			cancelAnimationFrame(handle);

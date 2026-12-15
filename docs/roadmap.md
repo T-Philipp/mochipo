@@ -144,7 +144,7 @@ Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkban
 
 Legt die Richtung fest, bevor der Kern entsteht – bewusst als Entwurf, nicht ausgearbeitet (Entscheidung vom 2026-12-15). Ergebnis in `docs/design.md` und Bildern in `docs/bilder/`. Das Aussehen aller Formen folgt erst in M3.9.
 
-- [ ] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit fließenden Ausdrücken, drei bis vier Augenzustände aus Blender, vier bis fünf Effekt-Elemente, zwei Beispiel-Charaktere zum Umschalten
+- [x] Ausdrucks-Baukasten in der Werkbank (`/?durchstich`): gezeichneter Mund mit sieben Formen und fließenden Übergängen, vier Augenzustände aus Blender (offen, Lachen, zu, Spirale), fünf Effekt-Bilder für sechs Effekte, elf Stimmungen, Würfeln, drei Beispiel-Charaktere (2026-12-15; Philipps Urteil steht aus)
 - [ ] Mochipo in ein bis zwei Formen
 - [ ] Hintergründe: Zimmer, Wiese, Nacht (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] UI und UX: Hauptbildschirm mit Aktionsleiste, Status, Abläufe für Schlüpfen, Entwicklung und Abschied

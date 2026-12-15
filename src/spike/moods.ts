@@ -1,0 +1,66 @@
+/**
+ * Stimmungen im Ausdrucks-Baukasten (M0.6): Eine Stimmung ist nur eine Kombination
+ * aus Haltung, Augen, Mund und Effekt-Elementen. Reine Daten und Funktionen.
+ */
+import { CLIPS, type ClipName } from "./clips";
+import { EFFECTS, type EffectName } from "./effects";
+import { EYE_STATES, type EyeState, MOUTHS, type MouthName } from "./face";
+
+export interface Mood {
+	readonly clip: ClipName;
+	readonly eyes: EyeState;
+	readonly mouth: MouthName;
+	readonly effects: readonly EffectName[];
+	/** Der Mund öffnet und schließt sich mit dem Atem um diesen Betrag. */
+	readonly breathe?: number;
+}
+
+export const MOODS = {
+	content: { clip: "idle", eyes: "open", mouth: "smile", effects: [] },
+	happy: {
+		clip: "bounce",
+		eyes: "happy",
+		mouth: "grin",
+		effects: ["sparkles"],
+	},
+	love: { clip: "sway", eyes: "happy", mouth: "smile", effects: ["hearts"] },
+	awkward: { clip: "idle", eyes: "happy", mouth: "grin", effects: ["sweat"] },
+	relieved: { clip: "relax", eyes: "closed", mouth: "smile", effects: [] },
+	touched: { clip: "idle", eyes: "open", mouth: "smile", effects: ["tear"] },
+	sad: { clip: "droop", eyes: "open", mouth: "frown", effects: ["tear"] },
+	tired: {
+		clip: "nod",
+		eyes: "open",
+		mouth: "tiny",
+		effects: [],
+		breathe: 0.5,
+	},
+	asleep: {
+		clip: "sleep",
+		eyes: "closed",
+		mouth: "tiny",
+		effects: ["sleep"],
+		breathe: 0.35,
+	},
+	whiny: { clip: "huff", eyes: "open", mouth: "frown", effects: ["steam"] },
+	sick: { clip: "shiver", eyes: "spiral", mouth: "wavy", effects: [] },
+} as const satisfies Record<string, Mood>;
+
+export type MoodName = keyof typeof MOODS;
+
+const pick = <T>(items: readonly T[], random: () => number): T =>
+	items[Math.min(items.length - 1, Math.floor(random() * items.length))] as T;
+
+/** Würfelt eine beliebige Kombination aus dem Baukasten. `random` liefert Zahlen in 0..1. */
+export function randomMood(random: () => number): Mood {
+	const loops = (Object.keys(CLIPS) as ClipName[]).filter(
+		(name) => CLIPS[name].loop,
+	);
+	const effects = Object.keys(EFFECTS) as EffectName[];
+	return {
+		clip: pick(loops, random),
+		eyes: pick(EYE_STATES, random),
+		mouth: pick(Object.keys(MOUTHS) as MouthName[], random),
+		effects: random() < 0.25 ? [] : [pick(effects, random)],
+	};
+}

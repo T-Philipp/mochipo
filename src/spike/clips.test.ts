@@ -70,8 +70,11 @@ describe("CLIPS", () => {
 	});
 
 	it("lässt einmalige Animationen in der Ruhe am Boden enden", () => {
-		const end = sampleClip(CLIPS.hop, CLIPS.hop.duration);
-		expect(end.squash).toBeCloseTo(1);
-		expect(end.jump).toBeCloseTo(0);
+		for (const clip of [CLIPS.hop, CLIPS.wiggle]) {
+			const end = sampleClip(clip, clip.duration);
+			expect(end.squash).toBeCloseTo(1);
+			expect(end.jump).toBeCloseTo(0);
+			expect(end.lean).toBeCloseTo(0);
+		}
 	});
 });

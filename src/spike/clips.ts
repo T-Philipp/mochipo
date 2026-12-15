@@ -81,14 +81,15 @@ export function sampleClip(clip: Clip, time: number): Targets {
 	return result;
 }
 
-/** Zittern für „quengelig“: schnelle kleine Ausschläge nach links und rechts. */
-const jitter: Key[] = Array.from({ length: 9 }, (_, i) => ({
-	at: i * 0.07,
-	values: { lean: i % 2 === 0 ? -0.012 : 0.012 },
-}));
+/** Zittern: schnelle kleine Ausschläge nach links und rechts. */
+const jitter = (amount: number): Key[] =>
+	Array.from({ length: 9 }, (_, i) => ({
+		at: i * 0.07,
+		values: { lean: i % 2 === 0 ? -amount : amount },
+	}));
 
 export const CLIPS = {
-	/** Zufrieden: ruhiges Atmen, leichtes Wiegen. */
+	/** Ruhiges Atmen, leichtes Wiegen. */
 	idle: {
 		duration: 3.4,
 		loop: true,
@@ -114,8 +115,20 @@ export const CLIPS = {
 			{ at: 1.02, ease: "sine", values: { squash: 1 } },
 		],
 	},
-	/** Fröhlich: hüpft abwechselnd nach links und rechts geneigt. */
-	happy: {
+	/** Einmal hin und her wackeln. */
+	wiggle: {
+		duration: 1.3,
+		loop: false,
+		keys: [
+			{ at: 0, values: { lean: 0, squash: 1 } },
+			{ at: 0.2, ease: "sine", values: { lean: 0.07, squash: 0.96 } },
+			{ at: 0.5, ease: "sine", values: { lean: -0.07 } },
+			{ at: 0.8, ease: "sine", values: { lean: 0.05 } },
+			{ at: 1.05, ease: "sine", values: { lean: 0, squash: 1 } },
+		],
+	},
+	/** Hüpft abwechselnd nach links und rechts geneigt. */
+	bounce: {
 		duration: 1.8,
 		loop: true,
 		keys: [
@@ -140,30 +153,80 @@ export const CLIPS = {
 			{ at: 1.8, ease: "sine", values: { squash: 0.8 } },
 		],
 	},
-	/** Traurig: zerfließt flach, Augen halb zu. */
-	sad: {
+	/** Wiegt sich verträumt von einer Seite zur anderen. */
+	sway: {
+		duration: 2.4,
+		loop: true,
+		keys: [
+			{ at: 0, values: { lean: -0.05, squash: 1 } },
+			{ at: 0.6, ease: "sine", values: { squash: 1.04 } },
+			{ at: 1.2, ease: "sine", values: { lean: 0.05, squash: 1 } },
+			{ at: 1.8, ease: "sine", values: { squash: 1.04 } },
+			{ at: 2.4, ease: "sine", values: { lean: -0.05, squash: 1 } },
+		],
+	},
+	/** Entspannt: sackt beim Ausatmen leicht zusammen. */
+	relax: {
+		duration: 4.2,
+		loop: true,
+		keys: [
+			{ at: 0, values: { melt: 0.12, squash: 1.03 } },
+			{ at: 2.6, ease: "sine", values: { melt: 0.2, squash: 0.96 } },
+			{ at: 4.2, ease: "sine", values: { melt: 0.12, squash: 1.03 } },
+		],
+	},
+	/** Zerfließt flach, Augen halb zu. */
+	droop: {
 		duration: 4,
 		loop: true,
 		keys: [
-			{ at: 0, values: { melt: 0.75, squash: 0.93, eyes: 0.6 } },
+			{ at: 0, values: { melt: 0.75, squash: 0.93, eyes: 0.62 } },
 			{ at: 2, ease: "sine", values: { squash: 0.96 } },
-			{ at: 4, ease: "sine", values: { melt: 0.75, squash: 0.93, eyes: 0.6 } },
+			{ at: 4, ease: "sine", values: { melt: 0.75, squash: 0.93, eyes: 0.62 } },
 		],
 	},
-	/** Quengelig: plustert sich auf und vibriert. */
-	whine: {
+	/** Müde: breiter und flacher, die Augen fallen zu und reißen wieder auf. */
+	nod: {
+		duration: 4.4,
+		loop: true,
+		keys: [
+			{ at: 0, values: { melt: 0.28, squash: 0.98, eyes: 0.6, lean: 0 } },
+			{
+				at: 2.4,
+				ease: "sine",
+				values: { eyes: 0.18, lean: 0.035, squash: 0.94 },
+			},
+			{ at: 2.7, ease: "out", values: { eyes: 0.75, lean: 0, squash: 1.02 } },
+			{
+				at: 4.4,
+				ease: "sine",
+				values: { melt: 0.28, squash: 0.98, eyes: 0.6 },
+			},
+		],
+	},
+	/** Plustert sich auf und vibriert. */
+	huff: {
 		duration: 0.56,
 		loop: true,
-		keys: [{ at: 0, values: { puff: 1, squash: 1.05, eyes: 0.45 } }, ...jitter],
+		keys: [
+			{ at: 0, values: { puff: 1, squash: 1.05, eyes: 0.5 } },
+			...jitter(0.012),
+		],
 	},
-	/** Schlafend: leicht zerflossen, langsames Atmen, Augen zu. */
+	/** Zittert schwach, leicht zusammengesackt. */
+	shiver: {
+		duration: 0.56,
+		loop: true,
+		keys: [{ at: 0, values: { melt: 0.22, squash: 0.97 } }, ...jitter(0.006)],
+	},
+	/** Leicht zerflossen, langsames Atmen. */
 	sleep: {
 		duration: 5,
 		loop: true,
 		keys: [
-			{ at: 0, values: { melt: 0.3, squash: 0.97, eyes: 0 } },
+			{ at: 0, values: { melt: 0.3, squash: 0.97 } },
 			{ at: 2.5, ease: "sine", values: { squash: 1.04 } },
-			{ at: 5, ease: "sine", values: { melt: 0.3, squash: 0.97, eyes: 0 } },
+			{ at: 5, ease: "sine", values: { melt: 0.3, squash: 0.97 } },
 		],
 	},
 } as const satisfies Record<string, Clip>;

@@ -15,10 +15,10 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uTexture;
-uniform float uAlpha;
+uniform vec4 uColor;
 out vec4 color;
 void main() {
-	color = texture(uTexture, vUv) * uAlpha;
+	color = texture(uTexture, vUv) * uColor;
 }`;
 
 function must<T>(value: T | null, what: string): T {
@@ -57,6 +57,12 @@ export interface Painter {
 		texture: WebGLTexture,
 		alpha: number,
 	): void;
+	/** Zeichnet einfarbige Dreiecke: `positions` sind x und y je Ecke, Farbe als 0..255. */
+	fill(
+		positions: readonly number[],
+		color: readonly [number, number, number],
+		alpha: number,
+	): void;
 }
 
 export function createPainter(canvas: HTMLCanvasElement): Painter {
@@ -75,7 +81,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 
 	const uScale = gl.getUniformLocation(program, "uScale");
 	const uOffset = gl.getUniformLocation(program, "uOffset");
-	const uAlpha = gl.getUniformLocation(program, "uAlpha");
+	const uColor = gl.getUniformLocation(program, "uColor");
 
 	gl.useProgram(program);
 	gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
@@ -100,6 +106,30 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 		return texture;
 	}
+
+	// Einfarbige Flächen (Mund): eigene Dreiecke je Bild, weiße Textur, Farbe über uColor
+	const white = must(gl.createTexture(), "Textur anlegen");
+	gl.bindTexture(gl.TEXTURE_2D, white);
+	gl.texImage2D(
+		gl.TEXTURE_2D,
+		0,
+		gl.RGBA,
+		1,
+		1,
+		0,
+		gl.RGBA,
+		gl.UNSIGNED_BYTE,
+		new Uint8Array([255, 255, 255, 255]),
+	);
+	const fillVao = must(gl.createVertexArray(), "Gitter anlegen");
+	const fillBuffer = must(gl.createBuffer(), "Puffer anlegen");
+	gl.bindVertexArray(fillVao);
+	gl.bindBuffer(gl.ARRAY_BUFFER, fillBuffer);
+	gl.enableVertexAttribArray(0);
+	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+	// Ohne UV-Puffer: Attribut 1 bleibt aus und liefert für jede Ecke (0, 0)
+	gl.bindVertexArray(null);
+	let fillData = new Float32Array(1024);
 
 	return {
 		gl,
@@ -151,8 +181,32 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 			gl.bufferSubData(gl.ARRAY_BUFFER, 0, positions);
 			gl.bindVertexArray(mesh.vao);
 			gl.bindTexture(gl.TEXTURE_2D, texture);
-			gl.uniform1f(uAlpha, alpha);
+			gl.uniform4f(uColor, alpha, alpha, alpha, alpha);
 			gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+			gl.bindVertexArray(null);
+		},
+		fill(positions, color, alpha) {
+			if (positions.length === 0) return;
+			if (positions.length > fillData.length)
+				fillData = new Float32Array(positions.length * 2);
+			fillData.set(positions);
+			gl.bindVertexArray(fillVao);
+			gl.bindBuffer(gl.ARRAY_BUFFER, fillBuffer);
+			gl.bufferData(
+				gl.ARRAY_BUFFER,
+				fillData.subarray(0, positions.length),
+				gl.DYNAMIC_DRAW,
+			);
+			gl.bindTexture(gl.TEXTURE_2D, white);
+			// Vormultipliziert: Farbe mal Deckkraft
+			gl.uniform4f(
+				uColor,
+				(color[0] / 255) * alpha,
+				(color[1] / 255) * alpha,
+				(color[2] / 255) * alpha,
+				alpha,
+			);
+			gl.drawArrays(gl.TRIANGLES, 0, positions.length / 2);
 			gl.bindVertexArray(null);
 		},
 	};

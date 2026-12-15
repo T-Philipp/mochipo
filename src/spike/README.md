@@ -1,8 +1,17 @@
-# src/spike – Grafik-Durchstich (M0.8)
+# src/spike – Werkbank für Grafik und Ausdruck (M0.8, M0.6)
 
-Prototyp, erreichbar über `/?durchstich`. Vergleicht zwei Grafikwege an der Figur aus Testrender 04:
+Prototyp, erreichbar über `/?durchstich`. Hier wird der Grafikweg erprobt, der am 2026-12-15 entschieden wurde: Blender liefert Standbild-Ebenen, der Browser verformt sie mit WebGL 2.
 
-- **Ebenen, verformt:** Blender liefert Standbilder (Körper, Gesicht, Augen), der Browser verformt sie mit WebGL. Animationen sind Daten (`clips.ts`) und gelten für jede Form.
-- **Bildfolge, vorgerendert:** bisheriger Plan, ein Sprite-Sheet je Form und Animation.
+| Datei | Inhalt |
+| --- | --- |
+| `deform.ts` | Verformung des Körpers und Federn für das Nachwabbeln (rein) |
+| `clips.ts` | Haltungen als Daten: Stützpunkte je Größe (rein) |
+| `face.ts` | Augenzustände und der gezeichnete Mund (rein) |
+| `effects.ts` | Effekt-Elemente als zeitgesteuerte Teilchen (rein) |
+| `moods.ts` | Stimmungen als Kombination aus Haltung, Augen, Mund und Effekten (rein) |
+| `character.ts` | Beispiel-Charaktere und Bewegungs-Fingerabdruck (rein) |
+| `gl.ts` | WebGL-Hilfen |
+| `stage.ts` | Bühne: lädt die Bilder, rechnet und zeichnet je Bild, verarbeitet den Finger |
+| `Spike.tsx`, `state.ts`, `spike.css` | Bedienleiste |
 
-Die Bilder liegen in `public/durchstich/` und entstehen mit `blender/durchstich.py`. Nach der Entscheidung über den Grafikweg wird der Ordner aufgelöst: Brauchbares wandert nach `src/scene/`, der Rest entfällt.
+Die Bilder liegen in `public/durchstich/` und entstehen mit `blender/durchstich.py`. In M2.3 wandert das Brauchbare nach `src/scene/`, der Ordner entfällt.

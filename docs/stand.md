@@ -5,11 +5,11 @@
 ## Aktueller Stand
 
 - **Phase:** 0 · Vorbereitung
-- **In Arbeit:** M0.6 Grunddesign als Entwurf, erster Baustein: Ausdrucks-Baukasten in der Werkbank https://mochipo.tavra.de/?durchstich. Von M0.8 sind noch offen: Prüfung auf einem iPhone, Stack in `CLAUDE.md`
+- **In Arbeit:** M0.6 Grunddesign als Entwurf. Erster Baustein fertig und live: Ausdrucks-Baukasten in der Werkbank https://mochipo.tavra.de/?durchstich (elf Stimmungen, Würfeln, drei Beispiel-Charaktere) – Philipps Urteil steht aus. Von M0.8 sind noch offen: Prüfung auf einem iPhone, Stack in `CLAUDE.md`
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Grafik-Durchstich in `src/spike/` (45 Tests insgesamt). Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (71 Tests insgesamt). Noch kein Spielcode.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -17,7 +17,7 @@
 
 ## Nächste Schritte
 
-1. M0.6: Ausdrucks-Baukasten in der Werkbank bauen (gezeichneter Mund, Augenzustände, Effekt-Elemente, zwei Beispiel-Charaktere), danach Hintergründe, UI und UX, Mochipo in ein bis zwei Formen
+1. M0.6: Philipps Rückmeldung zum Ausdrucks-Baukasten einarbeiten, danach Hintergründe, UI und UX, Mochipo in ein bis zwei Formen
 2. M0.8 abschließen: Prüfung auf einem iPhone; `CLAUDE.md` nach Absprache anpassen (dort steht noch „Canvas 2D“, „Sprite-Player“ und `public/sprites/`)
 3. M0.7 offene Punkte: Minispiel, Stil-Baum als Daten, Urlaubs-Modus, Geräusche
 
@@ -38,11 +38,12 @@ Gemessen am Arbeits-Mac (M2 Pro, Chromium, vollflächige Szene mit 1.170 × 2.53
 
 Zur Rechenzeit: Eine sechsfach gedrosselte CPU im Browser zeigte denselben Wert. Für so kurze Rechenschritte sagt diese Drosselung nichts aus; verlässlich ist erst die Anzeige auf einem echten Handy. Safari misst dabei nur auf 1 ms genau.
 
+Stand der Werkbank nach dem Ausdrucks-Baukasten (M0.6, 2026-12-15): Die Bildfolge ist entfernt. Die ganze Figur mit vier Augenzuständen und fünf Effekt-Bildern wiegt 71 KB (Körper 22, Gesicht 5, Augen 20, Effekte 24). Die Rechenzeit im Skript liegt bei 0,6 bis 0,7 ms je Bild, weil Mund und Effekte dazukommen. Mit der Safari-Engine (WebKit über Playwright, am Mac) läuft die Werkbank fehlerfrei; das ersetzt den Test auf einem echten iPhone nicht.
+
 Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 - Glanzlichter sind im Körperbild eingebrannt und verzerren sich mit, statt über die Oberfläche zu gleiten.
-- Augenzustände wie Bogen-Lachen oder Spiralen brauchen eigene Bilder; bisher gibt es nur offene Augen, Blinzeln und Schließen entstehen durch Stauchen.
-- Im Querformat auf dem Handy überdeckt die Bedienleiste des Durchstichs die Figur.
+- Augenzustände brauchen eigene Bilder. Vier gibt es (offen, Lachen, zu, Spirale); halb zu entsteht durch Stauchen, feucht und zusammengekniffen fehlen.
 - Formen mit Zipfeln, Tropfrand oder Accessoires und der „Happen, der durchs Gelee wandert“ sind nicht erprobt.
 - Geprüft ist nur eine Form. WebGL 2 ist Voraussetzung.
 
@@ -56,6 +57,9 @@ Grenzen des Ebenen-Wegs, die der Durchstich **nicht** beantwortet:
 
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
+- Blender: Wer beim Durchlaufen von `scene.collection.all_objects` Eigenschaften setzt (etwa `hide_render`), bricht den Durchlauf nach wenigen Objekten ab – ohne Fehlermeldung. Immer erst eine Liste bilden. In `blender/durchstich.py` so gelöst.
+- Schlaf wird in der Werkbank mit aufsteigenden Bläschen gezeigt, nicht mit „Zzz“: `docs/i18n.md` verbietet Schrift in Grafiken. Soll es doch ein „Z“ wie beim Emoji sein, braucht es Philipps Entscheidung.
+- Die Wiese in der Werkbank ist ein Platzhalter aus CSS; im Querformat auf dem Handy überdeckt die Bedienleiste die Figur.
 - `blender/entwurf_testrender04.py` lief nur mit englischer Blender-Oberfläche: Blender übersetzt die Namen neuer Knoten („Hintergrund“ statt „Background“). Am 2026-12-15 behoben, das Skript sucht Knoten jetzt nach Typ. Für alle künftigen Blender-Skripte gilt: nie nach Knotennamen suchen.
 - `npm run check:i18n` meldet Fehlalarme, sobald in einer `.tsx`-Datei zwei Typangaben in spitzen Klammern ohne geschweifte Klammer dazwischen stehen (zum Beispiel zwei `signal<…>(…)` hintereinander) oder ein Pfeil direkt vor JSX steht (`=> render(<App />`). Im Durchstich umgangen (`src/spike/state.ts`). Die Textsuche sollte vor M2.1 einem echten Parser weichen.
 - In `docs/roadmap.md` haben die Prüfpunkte P1 und P2 einen eigenen Abschnitt mit Kriterien, P3 nicht.
@@ -77,6 +81,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.6 Ausdrucks-Baukasten** · Werkbank erweitert: Mund als gezeichnete Kurve (sieben Formen, fließend, mit Zunge), vier Augenzustände und fünf Effekt-Bilder neu aus Blender, sechs Effekte als zeitgesteuerte Teilchen, elf Stimmungen als Kombinationen, Würfeln, drei Beispiel-Charaktere mit eigenem Tempo, eigener Wabbeligkeit, eigenen Einfällen und eigener Reaktion auf Antippen; Bildfolge entfernt; 71 Tests; in Chromium und WebKit geprüft · offen: Philipps Urteil, unabhängige Prüfung, danach Hintergründe und UI
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafikweg entschieden** · Philipp hat den Durchstich auf MacBook Pro und S23 Ultra angesehen: Ebenen laufen flüssig und gefallen, die Bildfolge ruckelt. Entschieden: Ebenen im Browser verformt, gezeichneter Mund, Ausdrucks-Baukasten, Charakter im Verhalten. Roadmap (M2.3, Phase 3) und Konzept angepasst · offen: iPhone-Test, `CLAUDE.md`; weiter mit M0.6
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Nachbesserung nach unabhängiger Prüfung** · Nur noch ein Finger greift, Bedienleiste und Bühne bleiben gleich (auch nach dem Hüpfer und bei Klicks während des Ladens), Shader mit hoher Genauigkeit für Android, Messwerte im neuen Layout neu erhoben und genauer beschrieben, überholte Einträge im Entscheidungslog markiert · offen: Philipps Urteil
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.8 Grafik-Durchstich** · `blender/durchstich.py` rendert Ebenen und eine Vergleichs-Bildfolge; Prototyp in `src/spike/` (Verformung und Animationen als reine Funktionen mit 19 Tests, WebGL-Darstellung, Bedienleiste) unter `/?durchstich`, vollflächig auf Handy und Desktop; App-Shell auf dem Handy ebenfalls vollflächig (Philipps Vorgabe); im Browser automatisch durchgeklickt, Messwerte siehe oben; `entwurf_testrender04.py` sprachunabhängig gemacht · offen: Philipp prüft auf iPhone und Android und entscheidet den Grafikweg
