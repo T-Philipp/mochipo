@@ -14,8 +14,8 @@
 
 ## Nächste Schritte
 
-1. Philipp: `git push`
-2. M0.4 Vercel, Domain, Bot-Sperre
+1. Philipp: `git push` (löst das erste Deployment aus) und Firewall im Vercel-Dashboard einstellen (siehe Beobachtungen)
+2. M0.4 abschließen: Domain, HTTPS, Header und robots.txt live prüfen
 3. M0.5 CI und Doku-Wächter
 4. M0.6 Design-Runde 3 (die 14 Formen) und M0.7 offene Punkte – Philipp entscheidet
 
@@ -30,12 +30,17 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - Biome 2.6 formatiert auch Markdown. Markdown und Python sind in `biome.json` ausgenommen, damit die Doku von Hand editierbar bleibt.
 - `@preact/preset-vite` zieht über `vite-prerender-plugin` eine verwundbare `node-html-parser`-Version. Behoben per `overrides` in `package.json` (`node-html-parser ^9.0.22`); `npm audit` meldet 0 Lücken. Override entfernen, sobald das Plugin selbst aktualisiert ist.
 - In der Cloud-Arbeitsumgebung von Claude Chat dürfen Playwright-Browser nicht heruntergeladen werden; dort wird ein vorinstalliertes Chromium verwendet. Lokal: einmal `npx playwright install chromium`.
+- **Vercel-Firewall per API gesperrt:** Die Vercel-Anbindung von Claude darf die Firewall nicht ändern (403). Einstellungen im Dashboard unter Projekt `mochipo` → Firewall:
+  - Bot Management: **AI Bots → Deny**, **Bot Protection → Challenge**
+  - eigene Regel „Suchmaschinen und Archive sperren“: User-Agent passt auf `(?i)(googlebot|google-inspectiontool|bingbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|slurp|petalbot|seznambot|sogou|exabot|mojeekbot|qwantify|ia_archiver|archive\.org_bot|semrushbot|ahrefsbot|mj12bot|dotbot|bytespider|ccbot)` → **Deny**
+  - Link-Vorschauen von Messengern sind bewusst nicht gesperrt, damit geteilte Links in der Familie eine Vorschau zeigen. Sperren, falls gewünscht.
 - `tsconfig.json` erlaubt Importe mit `.ts`-Endung (`allowImportingTsExtensions`), damit Skripte in `tools/` direkt mit Node 26 laufen (`node tools/…ts`).
 
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.4 begonnen** · `robots.txt`, `X-Robots-Tag` in `vercel.json`, `engines.node` auf `26.x` (Vercel-Vorgabe); Vercel-Projekt `mochipo` angelegt und mit GitHub verbunden, Domain `mochipo.tavra.de` verifiziert, Vorschauen geschützt · offen: Firewall (Philipp, Dashboard), erstes Deployment und Live-Prüfung
 - **2026-12-15 · Claude Chat (verbundener Ordner auf cachy) · M0.3 erledigt** · i18n-System mit Typprüfung von Schlüsseln und Parametern, Mehrzahl, `fmt`, Sprach-Signal; `check:i18n` in `npm run check`; App nutzt `t()` für Titel und Szenen-Label; 19 Tests grün, Build grün · offen: Push durch Philipp, dann M0.4
 - **2026-12-15 · Claude Chat (claude.ai) · M0.2 erledigt** · Grundgerüst angelegt, `npm run check` und `npm run build` grün, Darstellung mobil und Desktop per Screenshot geprüft (Szene 9:16) · offen: M0.3
 - **2026-12-15 · Claude Chat (claude.ai) · Entscheidungen zum Stack** · Preact + Signals, npm, Biome entschieden; nur Claude arbeitet am Projekt, nie parallel → `CLAUDE.md` ist die einzige Regeldatei, `AGENTS.md` entfernt · offen: M0.6, M0.7
