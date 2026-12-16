@@ -26,7 +26,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | erledigt · 2026-12-15 |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | erledigt · 2026-12-15 |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | erledigt · 2026-12-16 |
-| M1.2 | Deterministischer Zufall | M1.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
+| M1.2 | Deterministischer Zufall | M1.1 | erledigt · 2026-12-16 |
 | M1.3 | Minutentakt | M1.2 | offen |
 | M1.4 | Aktionen einspielen | M1.3 | offen |
 | M1.5 | Pflegefehler | M1.4 | offen |
@@ -191,9 +191,9 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.2 Deterministischer Zufall
 
-- [ ] Zählerbasierter Zufall `rand(seed, minute, channel) → [0,1)`, z. B. über einen schnellen Hash
-- [ ] Getrennte Kanäle je Ereignisart (Krankheit, Quengeln, …), damit neue Ereignisarten alte Würfe nicht verschieben
-- [ ] Tests: gleiche Eingabe gibt gleiche Ausgabe; Verteilung grob gleichmäßig
+- [x] Zählerbasierter Zufall `rand(seed, minute, channel) → [0,1)`, z. B. über einen schnellen Hash – `src/core/random.ts`; dazu ein vierter, freiwilliger Wert `index` für mehrere Würfe derselben Art in einer Minute
+- [x] Getrennte Kanäle je Ereignisart (Krankheit, Quengeln, …), damit neue Ereignisarten alte Würfe nicht verschieben – Kanäle sind Namen (`CHANNELS`), bisher vier
+- [x] Tests: gleiche Eingabe gibt gleiche Ausgabe; Verteilung grob gleichmäßig – dazu feste Werte, seltene Ereignisse und Unabhängigkeit von Minuten, Kanälen und Startwerten
 
 ### M1.3 Minutentakt
 
