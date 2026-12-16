@@ -38,7 +38,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | erledigt · 2026-12-16 |
 | M3.10 | Ei: Entwurf in Blender (vorgezogen) | P0 | erledigt · 2026-12-16 |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | erledigt · 2026-12-16 |
-| M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
+| M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | erledigt · 2026-12-16 |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
@@ -277,10 +277,13 @@ Abgestimmt mit Philipp am 2026-12-16: Der Kern liefert alle Ereignisse ungefilte
 
 ### M1.11 Lebenslauf-Simulator für das Balancing
 
-- [ ] `tools/lifesim.ts`: spielt Test-Bots mit festen Besuchszeiten (zum Beispiel Schulkind, berufstätig, dreimal am Tag, Snack-Fan) über ein ganzes Leben. Die Bots gibt es nur im Werkzeug, nicht im Spiel
-- [ ] Ausgabe: Lebensdauer, erreichte Formen, Pflegefehler, Ursache des Todes, als Tabelle
-- [ ] Viele Startwerte pro Profil, Verteilung der Endformen
-- [ ] Ergebnis-Tabelle in `docs/balancing.md`
+Abgestimmt mit Philipp am 2026-12-16: zusätzlich messen, ob es etwas zu tun gibt (Handgriffe je Besuch, leere Besuche), und zwei Profile, die „Abwesenheit wird nicht bestraft“ prüfen (vergesslich, Wochenendpause).
+
+- [x] `tools/lifesim.ts` (`npm run lifesim`): spielt sechs Bots mit festen, leicht verschobenen Besuchszeiten über ein ganzes Leben – Schulkind, berufstätig, dreimal am Tag, Snack-Fan, vergesslich, Wochenendpause. Rechnet mit dem echten `simulate` und wertet die Ereignisse aus. Bots und Profile nur im Werkzeug (`tools/lifesim/`)
+- [x] Ausgabe: Lebensdauer (gelebt und Kalender), Todesursachen, Pflegefehler gesamt und nach Art, Krankheiten, Reifeform, Handgriffe und beschäftigte Minuten je Besuch und Stufe, leere Besuche, Ablehnungen des Kerns
+- [x] 100 Startwerte je Profil (600 Leben in rund 15 Sekunden), Verteilung der Erwachsenenformen; reproduzierbar
+- [x] Ergebnis-Tabelle in `docs/balancing.md`, erzeugt, nicht von Hand gepflegt
+- [x] Tests in `tools/lifesim/lifesim.test.ts`; Gegenprobe mit vier eingebauten Fehlern (einer rutschte zuerst durch, Test nachgeschärft)
 
 ### M1.12 Werkbank am echten Kern, mit Zeitraffer
 

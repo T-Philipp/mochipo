@@ -1,0 +1,243 @@
+/**
+ * Bericht des Lebenslauf-Simulators (M1.11): fasst die Leben je Profil zu Tabellen in
+ * Markdown zusammen. Reine Funktionen; die Ausgabe hängt nur von den Ergebnissen ab.
+ */
+import type {
+	CareMistakeKind,
+	DeathCause,
+	StageId,
+} from "../../src/core/types";
+import type { LifeResult, StageVisits } from "./life";
+import type { Profile } from "./profiles";
+
+export function median(values: readonly number[]): number {
+	if (values.length === 0) return Number.NaN;
+	const sorted = [...values].sort((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	return sorted.length % 2
+		? (sorted[middle] ?? Number.NaN)
+		: ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
+}
+
+const mean = (values: readonly number[]) =>
+	values.length === 0
+		? Number.NaN
+		: values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/** Zahl im deutschen Format, mit fester Zahl an Nachkommastellen. */
+export const num = (value: number, digits = 0) =>
+	Number.isNaN(value) ? "–" : value.toFixed(digits).replace(".", ",");
+const percent = (part: number, whole: number) =>
+	whole === 0 ? "–" : `${num((100 * part) / whole)} %`;
+const clock = (minutes: number) =>
+	`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+
+const table = (head: readonly string[], rows: readonly (readonly string[])[]) =>
+	[
+		`| ${head.join(" | ")} |`,
+		`| ${head.map(() => "---").join(" | ")} |`,
+		...rows.map((row) => `| ${row.join(" | ")} |`),
+	].join("\n");
+
+const CAUSES: readonly [DeathCause | null, string][] = [
+	["old-age", "Alter"],
+	["hunger", "Hunger"],
+	["sickness", "Krankheit"],
+	[null, "lebt noch"],
+];
+const MISTAKES: readonly [CareMistakeKind, string][] = [
+	["hunger", "Hunger"],
+	["mood", "Laune"],
+	["poop", "Häufchen"],
+	["light", "Licht"],
+];
+const STAGES: readonly [StageId, string][] = [
+	["baby", "Baby"],
+	["child", "Kind"],
+	["teen", "Jugend"],
+	["adult", "Erwachsen"],
+	["senior", "Senior"],
+];
+
+function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
+	const sum: StageVisits = { visits: 0, useful: 0, empty: 0, busyMinutes: 0 };
+	for (const life of lives)
+		for (const [id, tally] of Object.entries(life.visits)) {
+			if (!tally || (stage && id !== stage)) continue;
+			sum.visits += tally.visits;
+			sum.useful += tally.useful;
+			sum.empty += tally.empty;
+			sum.busyMinutes += tally.busyMinutes;
+		}
+	return sum;
+}
+
+export function report(
+	profiles: readonly Profile[],
+	results: readonly LifeResult[],
+	seeds: number,
+	rules: number,
+): string {
+	const of = (profile: Profile) =>
+		results.filter((life) => life.profile === profile.id);
+	const out: string[] = [];
+
+	out.push(
+		"# Balancing – Lebenslauf-Simulator",
+		"",
+		"Erzeugt mit `npm run lifesim` (M1.11). **Nicht von Hand ändern** – nach jeder Änderung an `src/core/balance.ts` oder an den Regeln neu erzeugen und den Unterschied ansehen.",
+		"",
+		`Regelversion ${rules} · ${seeds} Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.`,
+		"",
+		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll, einmal Streicheln, Licht aus, wenn Mochipo müde ist. Danach bleiben sie drei Minuten (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`).",
+		"",
+		"## Profile",
+		"",
+		table(
+			[
+				"Profil",
+				"Besuche Mo–Fr",
+				"Besuche Sa–So",
+				"fällt aus",
+				"gewinnt",
+				"Snacks",
+				"erzieht",
+			],
+			profiles.map((profile) => [
+				profile.label,
+				profile.weekday.map(clock).join(", "),
+				profile.weekendPause
+					? "Pause Fr abends bis So abends"
+					: profile.weekend.map(clock).join(", "),
+				profile.skipVisit || profile.skipDay
+					? `${percent(profile.skipVisit, 1)} der Besuche, ${percent(profile.skipDay, 1)} der Tage`
+					: "nie",
+				percent(profile.winRate, 1),
+				percent(profile.snackShare, 1),
+				percent(profile.discipline, 1),
+			]),
+		),
+		"",
+		`Jeder Besuch verschiebt sich zufällig um bis zu ${profiles[0]?.jitterMinutes ?? 0} Minuten.`,
+		"",
+		"## Überblick",
+		"",
+	);
+
+	out.push(
+		table(
+			[
+				"Profil",
+				"Lebensdauer in Tagen (Median, Spanne)",
+				"Kalendertage (Median)",
+				...CAUSES.map(([, label]) => `Tod: ${label}`),
+				"Pflegefehler (Median)",
+				"krank (Mittel)",
+				"Reifeform",
+			],
+			profiles.map((profile) => {
+				const lives = of(profile);
+				const lived = lives.map((life) => life.livedDays);
+				return [
+					profile.label,
+					`${num(median(lived), 1)} (${num(Math.min(...lived), 1)}–${num(Math.max(...lived), 1)})`,
+					num(median(lives.map((life) => life.calendarDays)), 1),
+					...CAUSES.map(([cause]) =>
+						String(lives.filter((life) => life.died === cause).length),
+					),
+					num(
+						median(
+							lives.map((life) =>
+								Object.values(life.mistakes).reduce((a, b) => a + b, 0),
+							),
+						),
+					),
+					num(mean(lives.map((life) => life.sick)), 1),
+					percent(lives.filter((life) => life.bloom).length, lives.length),
+				];
+			}),
+		),
+		"",
+		"## Pflegefehler nach Art (Mittel je Leben)",
+		"",
+		table(
+			["Profil", ...MISTAKES.map(([, label]) => label)],
+			profiles.map((profile) => [
+				profile.label,
+				...MISTAKES.map(([kind]) =>
+					num(mean(of(profile).map((life) => life.mistakes[kind])), 1),
+				),
+			]),
+		),
+		"",
+		"## Etwas zu tun? Handgriffe je Besuch",
+		"",
+		"Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene Pflege außer Streicheln (das geht immer). „Beschäftigt“: Minuten vom Ankommen bis zum letzten Handgriff. „Leer“: Besuche ohne einen einzigen Handgriff.",
+		"",
+		table(
+			[
+				"Profil",
+				"Stufe",
+				"Besuche",
+				"Handgriffe je Besuch",
+				"beschäftigt, Minuten",
+				"leer",
+			],
+			profiles.flatMap((profile) =>
+				[...STAGES, [undefined, "alle"] as const].map(([stage, label]) => {
+					const sum = visitsOf(of(profile), stage);
+					return [
+						stage === "baby" ? profile.label : "",
+						label,
+						String(sum.visits),
+						num(sum.useful / sum.visits, 1),
+						num(sum.busyMinutes / sum.visits, 1),
+						percent(sum.empty, sum.visits),
+					];
+				}),
+			),
+		),
+		"",
+		"## Erwachsenenformen",
+		"",
+	);
+
+	const forms = [
+		...new Set(results.map((life) => life.adultForm ?? "nicht erreicht")),
+	].sort();
+	out.push(
+		table(
+			["Form", ...profiles.map((profile) => profile.label)],
+			forms.map((form) => [
+				`\`${form}\``,
+				...profiles.map((profile) => {
+					const lives = of(profile);
+					const count = lives.filter(
+						(life) => (life.adultForm ?? "nicht erreicht") === form,
+					).length;
+					return count ? `${count} (${percent(count, lives.length)})` : "";
+				}),
+			]),
+		),
+		"",
+		"## Prüfung der Bots",
+		"",
+	);
+
+	const refusals = new Map<string, number>();
+	for (const life of results)
+		for (const [key, count] of Object.entries(life.refused))
+			refusals.set(key, (refusals.get(key) ?? 0) + count);
+	out.push(
+		refusals.size === 0
+			? "Der Kern hat keinen Handgriff der Bots abgelehnt."
+			: `Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): ${[
+					...refusals,
+				]
+					.sort()
+					.map(([key, count]) => `\`${key}\` ${count}×`)
+					.join(", ")}.`,
+		"",
+	);
+	return out.join("\n");
+}

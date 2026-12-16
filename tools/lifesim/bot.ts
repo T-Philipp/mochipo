@@ -1,0 +1,88 @@
+/**
+ * Was ein Bot bei einem Besuch als Nächstes tut (M1.11). Reine Funktion.
+ *
+ * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: Licht im Schlaf aus,
+ * Schimpfen beim Quengeln, Loben im stolzen Moment, Medizin, Saubermachen, Füttern und
+ * Spielen bis voll, einmal Streicheln, zuletzt das Licht aus, wenn Mochipo müde ist.
+ * Beim Ei streichelt er, bis es schlüpft. Er pflegt als Spieler, nicht als Helfer:
+ * Seine Pflege prägt den Charakter.
+ */
+import { isProud } from "../../src/core/actions";
+import { isSleepTime, isTired } from "../../src/core/sleep";
+import type { CareAction, Pet, PetState } from "../../src/core/types";
+import type { Profile } from "./profiles";
+
+/** Was sich der Bot während eines Besuchs merkt. */
+export interface VisitMemory {
+	plays: number;
+	stroked: boolean;
+	eggStrokes: number;
+	/** Für dieses Quengeln (Minute) ist entschieden, ob geschimpft wird. */
+	whiningDecided: number | null;
+	/** Für diesen stolzen Moment (Ende) ist entschieden, ob gelobt wird. */
+	proudDecided: number | null;
+}
+
+export const newMemory = (): VisitMemory => ({
+	plays: 0,
+	stroked: false,
+	eggStrokes: 0,
+	whiningDecided: null,
+	proudDecided: null,
+});
+
+/** Mehr Spiele hintereinander probiert der Bot nicht, auch wenn er verliert. */
+export const MAX_PLAYS = 6;
+/** Beim Ei streichelt er höchstens so oft; das Ei braucht zehn. */
+export const MAX_EGG_STROKES = 15;
+const FULL = 4;
+
+type Who = Pick<Pet, "createdAt">;
+
+/** Ein Handgriff ohne Zeitpunkt; den setzt der Simulator. */
+export type CareDraft = CareAction extends infer A
+	? A extends CareAction
+		? Omit<A, "at">
+		: never
+	: never;
+
+/** Die nächste Handlung oder `null`, wenn gerade nichts zu tun ist. */
+export function nextAction(
+	state: PetState,
+	pet: Who,
+	profile: Profile,
+	memory: VisitMemory,
+	roll: () => number,
+): CareDraft | null {
+	if (state.death || state.vacation) return null;
+	if (state.stage === "egg") {
+		if (memory.eggStrokes >= MAX_EGG_STROKES) return null;
+		memory.eggStrokes++;
+		return { kind: "stroke" };
+	}
+	if (state.asleep) return state.lightOn ? { kind: "light-off" } : null;
+
+	if (state.whining && memory.whiningDecided !== state.whining.since) {
+		memory.whiningDecided = state.whining.since;
+		if (roll() < profile.discipline) return { kind: "scold" };
+	}
+	if (isProud(state) && memory.proudDecided !== state.proudUntil) {
+		memory.proudDecided = state.proudUntil;
+		if (roll() < profile.discipline) return { kind: "praise" };
+	}
+	if (state.illness) return { kind: "medicine" };
+	if (state.poops > 0) return { kind: "clean" };
+	if (state.fullness < FULL)
+		return { kind: roll() < profile.snackShare ? "snack" : "meal" };
+	if (state.mood < FULL && memory.plays < MAX_PLAYS) {
+		memory.plays++;
+		return { kind: "play", result: roll() < profile.winRate ? "won" : "lost" };
+	}
+	if (!memory.stroked) {
+		memory.stroked = true;
+		return { kind: "stroke" };
+	}
+	const bedtime = isTired(state, pet) || isSleepTime(state, pet, state.minute);
+	if (state.lightOn && bedtime) return { kind: "light-off" };
+	return null;
+}
