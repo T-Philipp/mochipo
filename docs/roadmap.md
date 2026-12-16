@@ -359,6 +359,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 ### M2.10 Einstellungen und Töne (Platzhalter)
 
 - [ ] Ton an/aus, Info-Seite, Urlaubs-Modus
+- [ ] Kurze Datenschutzerklärung auf der Info-Seite (Entscheidung vom 2026-12-16)
 - [ ] Kurze Vibration bei Rufen auf Android
 
 ### M2.13 Export und Import

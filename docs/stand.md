@@ -21,7 +21,7 @@
 
 ## Nächste Schritte
 
-1. Philipp sieht die Annahmen aus M1.1 unter „Offene Fragen an Philipp“ durch. Nichts davon hält M1.2 auf
+1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter und halten M1.2 nicht auf
 2. Neue Sitzung, dann M1.2: zählerbasierter Zufall `rand(seed, minute, channel)` in `src/core/`, Kanäle je Ereignisart. `Pet.seed` ist eine ganze Zahl von 0 bis 2^32 − 1
 3. Für M1.3 zu beachten: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Den Abbau im Schlaf ganzzahlig rechnen (ein Fünftel), nicht 0,2 aufsummieren: Als Kommazahl braucht das Baby 151 statt 150 Schlafminuten. Die Schlafzeit kommt aus `sleepOf(form, stage)`
 
@@ -71,14 +71,21 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 
 ## Offene Fragen an Philipp
 
-**A. Annahmen aus M1.1.** Das Konzept nennt dazu keine Zahl oder überlässt sie M1.1. Alles sind Startwerte in `src/core/balance.ts`, dort mit „Annahme“ markiert, und lässt sich ohne Umbau ändern.
+Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
+
+**A. Annahmen aus M1.1 – Platzhalter, nicht entschieden.** Das Konzept nennt dazu keine Zahl oder überlässt sie M1.1. Alles sind Startwerte in `src/core/balance.ts`, dort mit „Annahme“ markiert, und lässt sich ohne Umbau ändern.
 
 1. **Start beim Schlüpfen:** Sattheit 1 (die Hunger-Blase hüpft gleich und zeigt, wofür sie da ist), Laune 2, Erziehung 0 %. Folge von Erziehung 0: Jedes Mochipo ist anfangs voll „frech“ und wird durch Erziehen „brav“.
 2. **Charakterzüge**, gerechnet aus Rohdaten seit dem Schlüpfen: verspielt = Spiele je Tag (voll bei vier), verschmust = Streicheln je Tag (voll bei vier, höchstens eins je Stunde zählt), verfressen = Anteil der Snacks am Futter (voll bei der Hälfte), brav = Erziehung in Prozent, frech = der Rest bis 100, Nachteule = Anteil der Pflege zwischen 18 und 4 Uhr.
 3. **Wahl der Form:** Die Form mit der stärksten Neigung gewinnt. Brav und frech zählen mit 0,7, alles andere voll. In Jugend und Erwachsenenalter sticht ein Zug erst heraus ab 0,4 und mit 0,1 Vorsprung, sonst kommt `teen-round` oder `adult-balanced`. Beim Kind zählt allein, welche Seite überwiegt; bei Gleichstand `child-lively`.
 4. **Geheimformen:** `secret-moon` ab 70 % Pflege am Abend. `secret-star` wie im Konzept. `secret-heart`: an allen sieben Tagen der Jugend Zuwendung **und** verschmust ab 0,8 – „jeden Tag einmal gespielt oder gestreichelt“ allein schafft fast jeder, der gut pflegt, dann sähe kaum jemand die sechs normalen Formen. Vorrang, wenn mehrere passen: Stern, Herz, Mond.
 5. **Ei:** kein Abbau, kein Schlaf, wiegt wie das Baby. Senior: genau fünf Tage, Normalgewicht wie erwachsen.
-6. **Datenmodell weicht vom ersten Entwurf im Konzept ab:** `Pet.createdAt` (das Ei erscheint, Minute 0) statt `hatchedAt`; der Name ist bis zum Schlüpfen leer; `stroke` statt `pet` für Streicheln; IDs mit Bindestrich (`light-off`, `old-age`); Alter in gelebten Minuten; Reifeform als „Reifung“ `bloom` zusätzlich zur Form; neuer Log-Eintrag `visit` („der Spieler schaut hin“), weil das Quengeln auf den Besuch wartet. Im Konzept steht bisher nur ein Verweis auf `src/core/types.ts`. **Frage:** Soll der Abschnitt „Datenmodell“ im Konzept nachgezogen werden, und sollen die Formeln aus Punkt 2 bis 4 dort stehen?
+6. **Datenmodell weicht vom ersten Entwurf im Konzept ab:** `Pet.createdAt` (das Ei erscheint, Minute 0) statt `hatchedAt`; der Name ist bis zum Schlüpfen leer; `stroke` statt `pet` für Streicheln; IDs mit Bindestrich (`light-off`, `old-age`); Alter in gelebten Minuten; Reifeform als „Reifung“ `bloom` zusätzlich zur Form; neuer Log-Eintrag `visit` („der Spieler schaut hin“), weil das Quengeln auf den Besuch wartet. Im Konzept steht nur ein Verweis auf `src/core/types.ts`; nachgezogen wird es erst, wenn die Einzelheiten entschieden sind (Claudes Lesart von Philipps Antwort).
+
+**Zum Hinterfragen vorgemerkt** (Philipps Beispiele vom 2026-12-16, beide nicht durchdacht und nicht entschieden):
+
+- **Warten am Anfang:** Wie lange schaut ein neuer Spieler auf ein regloses Ei? Geplant sind zehn Minuten Ei und ein Tag Baby. Zu klären bei M1.8 und M2.7: Schlüpft es durch Antippen früher? Passiert in den ersten Minuten genug?
+- **Charakter am Anfang:** Statt dass jedes Mochipo voll „frech“ beginnt, könnte der Zufall (Startwert) ein kleines angeborenes Temperament mitgeben. Zu klären bei M1.8.
 
 **B. Lücken, die spätere Aufgaben brauchen.** Hier steht noch keine Zahl im Code.
 
@@ -88,17 +95,20 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 - **M1.7:** Wie oft quengelt Mochipo grundlos? Wie lange hat man nach dem Öffnen Zeit zu schimpfen, und wie viel Erziehung kostet es, wenn man es nicht tut? Wie lange dauert ein „stolzer Moment“?
 - **M1.8:** Das Baby schlüpft nach zehn Minuten auch ohne Besuch und wird dann hungrig. Gewollt?
 
-**C. Datenschutz und Impressum** (Philipps Frage vom 2026-12-16; Claudes Einschätzung, nachgelesen in Ratgebern, keine Rechtsberatung):
+**C. Datenschutz und Impressum** (Claudes Einschätzung, nachgelesen in Ratgebern und bei Vercel, keine Rechtsberatung):
 
-- Die Zielgruppe spielt eine Rolle: Sowohl die Impressumspflicht (§ 5 DDG: geschäftsmäßige Dienste; § 18 Abs. 1 MStV: alles, was nicht „ausschließlich persönlichen oder familiären Zwecken“ dient) als auch die DSGVO (Haushaltsausnahme, Art. 2 Abs. 2 c) kennen eine Ausnahme für rein Privates. Eine öffentlich erreichbare Seite schwächt diese Ausnahme (EuGH „Lindqvist“: Veröffentlichung für einen unbestimmten Kreis ist nicht mehr privat); spielt die ganze Schule, greift sie nicht mehr.
-- Version 1 speichert alles auf dem Gerät. Personenbezogen sind nur die IP-Adressen, die Vercel beim Ausliefern und in der Firewall verarbeitet. Der Spielstand im Browser braucht keine Einwilligung, weil er für das Spiel nötig ist (§ 25 TDDDG) – diese Aussage ist aus Claudes Wissen, nicht nachgelesen.
-- Push ändert das: Push-Adresse und Zeitpunkte liegen dann auf einem Server. Ab da gilt die DSGVO sicher, mit Datenschutzerklärung, Auftragsverarbeitung mit dem Hoster und der Frage nach der Einwilligung von Kindern (in Deutschland erst ab 16 allein wirksam, darunter mit den Eltern).
-- Claudes Empfehlung: schon für die Testwoche einen kurzen Datenschutzhinweis auf die Info-Seite (M2.10) – kostet nichts und stimmt immer. Impressum mit Name und Anschrift spätestens, bevor der Kreis über Familie und Freunde hinausgeht oder Push kommt; die private Anschrift stünde dann öffentlich, das ist die eigentliche Abwägung. Vor Push und vor der Schule fachlich prüfen lassen. **Offen:** Philipps Entscheidung; in der Roadmap steht dazu noch nichts.
+- **Entschieden (2026-12-16):** Eine kurze Datenschutzerklärung kommt auf die Info-Seite (M2.10).
+- **Impressum – offen.** Es hängt nicht an IP-Adressen, sondern am Zweck: § 5 DDG trifft geschäftsmäßige Dienste, § 18 Abs. 1 MStV alles, was nicht „ausschließlich persönlichen oder familiären Zwecken“ dient. Für Familie und Freunde ist „kein Impressum“ vertretbar; die öffentliche Erreichbarkeit schwächt das, und spielt die ganze Schule, gilt die Ausnahme nicht mehr. Keine IP-Adressen zu speichern ändert daran nichts.
+- **IP-Adressen:** Vercel verarbeitet laut eigener Datenschutzerklärung die IP-Adressen der Besucher; abschalten lässt sich das nicht. Wie lange sie im Hobby-Tarif gespeichert werden, war nicht zu finden.
+- **Anschrift in der Datenschutzerklärung:** Art. 13 DSGVO verlangt „Namen und Kontaktdaten des Verantwortlichen“. Ob für eine Privatperson eine E-Mail-Adresse genügt, ist nicht geklärt; eine strenge Lesart verlangt die Postanschrift. Vorschlag für die Testwoche: Name und E-Mail-Adresse. Vor Push oder einem größeren Kreis klären.
+- **Push:** Push-Adresse und Zeitpunkte liegen dann auf einem Server; ab da gilt die DSGVO sicher (Datenschutzerklärung, Vertrag zur Auftragsverarbeitung mit dem Hoster, Einwilligung von Kindern – in Deutschland erst ab 16 allein wirksam). Der Auftragsverarbeitungs-Vertrag von Vercel nennt die Enterprise-Bedingungen; ob er im Hobby-Tarif gilt, ist unklar.
+- **Wege, die eigene Anschrift nicht zu veröffentlichen** (aus Claudes Wissen): den Kreis wirklich geschlossen halten (Zugang nur mit Code), oder eine Anschrift über einen Impressums-Dienst – der kostet Geld. Ein Postfach genügt für ein Impressum nicht.
 
 ## Beobachtungen
 
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
+- Vercel, Hobby-Tarif (in den Nutzungsbedingungen nachgelesen am 2026-12-16, nicht im Dashboard geprüft): Vercel darf Inhalte von Hobby-Projekten zum Trainieren von KI-Modellen nutzen; abwählen lässt sich das in den Team-Einstellungen. Passt nicht zu „nur für Menschen“ – Philipp kann die Einstellung im Dashboard prüfen. Der Hobby-Tarif ist auf private, nicht kommerzielle Nutzung beschränkt.
 - `docs/konzept.md`, Abschnitt „UI und Screens“, nennt beim Minispiel „fünf Runden“. Entschieden sind acht Blüten in rund 15 Sekunden, ab fünf gefangenen gewonnen. Bei der nächsten Änderung am Konzept angleichen.
 - Formwahl, für den Simulator (M1.11): Weil die Erziehung bei 0 beginnt, ist „frech“ anfangs 1. Wer nie erzieht, bekommt deshalb `teen-wild` und `adult-rascal`, solange kein anderer Zug über 0,8 liegt. Ob die sechs Erwachsenenformen ähnlich oft vorkommen, zeigt erst der Simulator.
 - Kern: `BALANCE` und `CATALOG` sind zur Laufzeit nicht eingefroren. Der Typ verbietet das Ändern; wer den Typ umgeht, könnte sie verändern.
@@ -134,6 +144,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · Rückmeldung zu M1.1** · Philipp: Balancing und Details jetzt nicht festlegen, bei jeder Aufgabe hinterfragen statt den Plan stur abzuarbeiten (Entscheidungslog). Annahmen aus M1.1 bleiben Platzhalter. Kurze Datenschutzerklärung auf der Info-Seite entschieden (M2.10); Impressum offen · offen: M1.2
 - **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.1 erledigt** · Spielkern begonnen: Typen (`types.ts`), alle Zahlen samt Regelversion (`balance.ts`), Entwicklungsbaum als Daten mit Ersatz für unbekannte IDs und Prüfung des Katalogs (`forms.ts`), Charakterzüge (`traits.ts`), Startzustand (`state.ts`), Wächter für die Reinheit des Kerns; 80 neue Tests, 201 insgesamt. Unabhängig geprüft; daraus: Ersatz auch für den Senior, Katalog aus eigenen Zahlen baubar (`catalogFrom`), schärfere Prüfungen. Philipps Frage zu Datenschutz und Impressum beantwortet und oben festgehalten · offen: Annahmen und Lücken unter „Offene Fragen an Philipp“; weiter mit M1.2
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Abschluss der Sitzung** · Prüfweise der Werkbank und die Wege für einen kostenlosen Push-Dienst notiert · offen: Phase 1 ab M1.1
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Prüfpunkt P0 abgenommen** · Philipp: besondere Momente warten auf den Besuch; P0 ist abgeschlossen. Phase 0 damit fertig · offen: Phase 1 ab M1.1, in einer neuen Sitzung
