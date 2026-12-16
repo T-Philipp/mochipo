@@ -77,6 +77,8 @@ export function Scene(props: SceneProps) {
 			.prepare(FIGURES)
 			.then(() => {
 				if (ended) return;
+				// Die Figur kann sich während des Ladens geändert haben; bis hier kam das nicht an
+				created.setLook(latest.current.look);
 				stage.current = created;
 				latest.current.onStage?.(created);
 			})

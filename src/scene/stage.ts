@@ -267,9 +267,10 @@ export function createStage(options: StageOptions): Stage {
 	}
 
 	async function loadEffects(): Promise<void> {
-		const meta = (await fetch(`${base}effekte.json`).then((response) =>
-			response.json(),
-		)) as { image?: unknown };
+		const meta = (await fetch(`${base}effekte.json`).then((response) => {
+			if (!response.ok) throw new Error("Effekt-Beschreibung fehlt");
+			return response.json();
+		})) as { image?: unknown };
 		if (typeof meta.image !== "string") throw new Error("Effekt-Bilder fehlen");
 		effectsImage = await loadImage(base + meta.image);
 		effectsBytes = loadedBytes(base + meta.image);
@@ -916,31 +917,34 @@ export function createStage(options: StageOptions): Stage {
 	}
 
 	async function prepare(figures: readonly string[]): Promise<void> {
-		{
-			effectsLoading ??= loadEffects();
-			const pending = figures.map((name) => {
-				let figure = loading.get(name);
-				if (!figure) {
-					figure = loadFigure(name);
-					loading.set(name, figure);
-					// Ein gescheiterter Versuch soll den nächsten nicht blockieren
-					figure.catch(() => loading.delete(name));
-				}
-				return figure.then((ready) => {
-					if (destroyed || loaded.has(name)) return;
-					loaded.set(name, ready);
-					if (!lost) parts.set(name, buildParts(ready));
-				});
+		// Effekte sind Beiwerk: Fehlen sie, steht die Figur trotzdem da. Der nächste Aufruf versucht es neu
+		effectsLoading ??= loadEffects().catch((error: unknown) => {
+			effectsLoading = undefined;
+			console.error(error);
+		});
+		const effects = effectsLoading.then(() => {
+			if (destroyed || lost || effectsTexture || !effectsImage) return;
+			effectsTexture = painter.createTexture(effectsImage);
+		});
+		const pending = figures.map((name) => {
+			let figure = loading.get(name);
+			if (!figure) {
+				figure = loadFigure(name);
+				loading.set(name, figure);
+				// Ein gescheiterter Versuch soll den nächsten nicht blockieren
+				figure.catch(() => loading.delete(name));
+			}
+			return figure.then((ready) => {
+				if (destroyed || loaded.has(name)) return;
+				loaded.set(name, ready);
+				if (!lost) parts.set(name, buildParts(ready));
 			});
-			await Promise.all([
-				effectsLoading.then(() => {
-					if (destroyed || lost || effectsTexture || !effectsImage) return;
-					effectsTexture = painter.createTexture(effectsImage);
-				}),
-				...pending,
-			]);
-			applyLook();
-		}
+		});
+		// Was geladen ist, wird gezeigt – auch wenn eine andere Figur gescheitert ist
+		const results = await Promise.allSettled([effects, ...pending]);
+		applyLook();
+		for (const result of results)
+			if (result.status === "rejected") throw result.reason;
 	}
 
 	return {
