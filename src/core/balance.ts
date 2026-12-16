@@ -108,8 +108,11 @@ const values = {
 	},
 
 	sleep: {
-		/** Im Schlaf sinken Sattheit und Laune nur mit diesem Anteil der Geschwindigkeit. */
-		decayFactor: 0.2,
+		/**
+		 * Im Schlaf sinken Sattheit und Laune nur mit so viel Prozent der Geschwindigkeit.
+		 * Ganze Zahl, damit der Takt ohne Rundungsfehler rechnet.
+		 */
+		decayPercent: 20,
 		/** So lange vor der Schlafzeit ist Mochipo müde; ab dann darf das Licht aus. */
 		tiredBeforeMinutes: 2 * HOUR,
 	},

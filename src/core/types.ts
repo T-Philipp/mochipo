@@ -142,9 +142,12 @@ export interface Companion {
 
 /** Zähler, die an Zeit hängen. Alle in Minuten, sofern nichts anderes dasteht. */
 export interface Timers {
-	/** Weg bis zum nächsten Abbau der Sattheit, in wachen Minuten; Schlaf zählt anteilig. */
+	/**
+	 * Weg bis zum nächsten Abbau der Sattheit, in Hundertstel Minuten: Eine wache
+	 * Minute zählt 100, eine im Schlaf weniger. Ganze Zahlen, damit nichts verrutscht.
+	 */
 	readonly fullnessProgress: number;
-	/** Weg bis zum nächsten Abbau der Laune, in wachen Minuten; Schlaf zählt anteilig. */
+	/** Weg bis zum nächsten Abbau der Laune, gezählt wie bei der Sattheit. */
 	readonly moodProgress: number;
 	/** Wache Minuten am Stück mit Sattheit 0. */
 	readonly hungryMinutes: number;

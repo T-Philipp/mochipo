@@ -14,6 +14,7 @@
  * Schlüpfen nicht gleich „sehr verspielt“ heißt.
  */
 import { BALANCE, type Balance, DAY } from "./balance";
+import { inSpan } from "./time";
 import type { PetState, Traits } from "./types";
 
 /** Auf 0 bis 1 begrenzt; was sich nicht rechnen lässt (Teiler 0), zählt als 0. */
@@ -46,7 +47,5 @@ export function isEvening(
 	balance: Balance = BALANCE,
 ): boolean {
 	const { eveningFrom, eveningTo } = balance.traits;
-	return eveningFrom <= eveningTo
-		? minuteOfDay >= eveningFrom && minuteOfDay < eveningTo
-		: minuteOfDay >= eveningFrom || minuteOfDay < eveningTo;
+	return inSpan(minuteOfDay, eveningFrom, eveningTo);
 }

@@ -27,7 +27,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | erledigt · 2026-12-15 |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | erledigt · 2026-12-16 |
 | M1.2 | Deterministischer Zufall | M1.1 | erledigt · 2026-12-16 |
-| M1.3 | Minutentakt | M1.2 | offen |
+| M1.3 | Minutentakt | M1.2 | erledigt · 2026-12-16 |
 | M1.4 | Aktionen einspielen | M1.3 | offen |
 | M1.5 | Pflegefehler | M1.4 | offen |
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | offen |
@@ -197,11 +197,11 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.3 Minutentakt
 
-- [ ] `tick(state, minute, pet) → state` für genau eine Minute
-- [ ] Abbau von Sattheit und Laune nach Stufe; im Schlaf 20 %
-- [ ] Häufchen nach Mahlzeiten mit Verzögerung
-- [ ] Schlafen und Aufwachen nach den Schlafzeiten der aktuellen Form, in Ortszeit über den UTC-Versatz aus dem Log
-- [ ] Tests für jede Regel
+- [x] `tick(state, pet) → state` für genau eine Minute (`src/core/tick.ts`). Die Minute wird nicht übergeben: Sie steht im Zustand, ein zweiter Wert könnte nur widersprechen. Katalog und Zahlen kommen als weitere Parameter mit Vorgabewert
+- [x] Abbau von Sattheit und Laune nach Stufe; im Schlaf 20 % – ganzzahlig gerechnet
+- [x] Häufchen nach Mahlzeiten mit Verzögerung (die Mahlzeit selbst kommt in M1.4)
+- [x] Schlafen und Aufwachen nach den Schlafzeiten der aktuellen Form, in Ortszeit über den UTC-Versatz aus dem Log (`src/core/time.ts`); morgens geht das Licht an
+- [x] Tests für jede Regel
 
 ### M1.4 Aktionen einspielen
 

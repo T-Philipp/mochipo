@@ -8,6 +8,8 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `balance.ts` | alle Balancing-Zahlen und die Regelversion |
 | `forms.ts` | Entwicklungsbaum als Daten (Stufen, Formen, Reifungen), Nachschlagen mit Ersatz für unbekannte IDs, Prüfung des Katalogs |
 | `random.ts` | deterministischer Zufall aus Startwert, Minute und Kanal |
+| `time.ts` | Uhrzeit am Ort aus Startzeit, Minute und Abstand zu UTC |
+| `tick.ts` | Minutentakt: Abbau, Verdauung, Schlafen und Aufwachen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
 | `state.ts` | Startzustand, Zähler je Stufe |
 | `purity.test.ts` | Wächter: Der Kern bleibt rein und lädt nichts von außerhalb |

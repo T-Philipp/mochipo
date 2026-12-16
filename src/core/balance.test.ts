@@ -30,12 +30,18 @@ describe("Balancing-Zahlen", () => {
 		]);
 	});
 
+	it("geben den Abbau im Schlaf als ganze Prozentzahl an", () => {
+		expect(Number.isInteger(sleep.decayPercent)).toBe(true);
+		expect(sleep.decayPercent).toBeGreaterThanOrEqual(0);
+		expect(sleep.decayPercent).toBeLessThanOrEqual(100);
+	});
+
 	it("halten Wahrscheinlichkeiten und Anteile zwischen 0 und 1", () => {
 		for (const value of [
 			sickness.chanceFromPoop,
 			sickness.chancePerSnackOverLimit,
 			sickness.chanceFromHungerMistake,
-			sleep.decayFactor,
+			sleep.decayPercent / 100,
 			BALANCE.traits.snackShareForFull,
 			BALANCE.formChoice.disciplineWeight,
 			BALANCE.formChoice.minScore,
@@ -154,7 +160,7 @@ describe("Zusagen aus dem Konzept", () => {
 			lightMinutes: 1 * HOUR,
 			maxPerKindAndDay: 1,
 		});
-		expect(sleep).toEqual({ decayFactor: 0.2, tiredBeforeMinutes: 2 * HOUR });
+		expect(sleep).toEqual({ decayPercent: 20, tiredBeforeMinutes: 2 * HOUR });
 	});
 
 	it("nennen die Auslöser der Krankheit", () => {
