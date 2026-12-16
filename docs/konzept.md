@@ -316,6 +316,8 @@ Ausgeliefert wird so, dass Änderungen ankommen: Der Service Worker lädt neue V
 
 Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher; deshalb kommt der Installationshinweis vor dem ersten Ei. Export und Import sichern die eigenen Daten als Datei (M2.13).
 
+**Seit M2.2 (2026-12-16) steht der Aufbau der Datenbank in `src/store/schema.ts`** (Übersicht in `src/store/README.md`): Tier, Log und Snapshot hängen an der ID des Tiers, das Log liegt als ein Datensatz je Eintrag vor, jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen. Zwei offene Fenster überschreiben sich nicht; Daten einer neueren App werden nicht angefasst, sondern die App lädt sich neu.
+
 **Seit M1.1 (2026-12-16) stehen die gültigen Typen in `src/core/types.ts`.** Die Typen unten sind der Stand der ersten Planung. M1.1 ergänzt, was die Entscheidungen vom 2026-12-15 verlangen: Regelversion im Snapshot, alle Timer und die Zähler je Stufe in `PetState`, Charakterzüge, gelebte Minuten getrennt von der Uhrzeit sowie Log-Einträge für UTC-Versatz und Urlaubs-Modus.
 
 | Bereich | Inhalt | Lebensdauer |

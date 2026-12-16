@@ -41,7 +41,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | erledigt · 2026-12-16 |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
-| M2.2 | Speicher-Adapter | P1 | offen |
+| M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
@@ -317,11 +317,11 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 
 ### M2.2 Speicher-Adapter
 
-- [ ] IndexedDB über `idb`, Bereiche laut Konzept; Snapshot mit Regelversion
-- [ ] `navigator.storage.persist()` beim ersten Start
-- [ ] Schema-Version mit Migrationsgerüst
-- [ ] Test: Ein Spielstand mit unbekannter Form- oder Accessoire-ID wird geladen und fällt auf einen Ersatz zurück
-- [ ] Tests mit `fake-indexeddb`
+- [x] IndexedDB über `idb`, Bereiche laut Konzept; Snapshot mit Regelversion – `src/store/` (Übersicht in `src/store/README.md`). Jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen; zwei offene Fenster überschreiben sich nicht (`stale`)
+- [x] `navigator.storage.persist()` beim ersten Start – bei jedem Start, solange die Zusage fehlt (`src/store/persist.ts`, aufgerufen in `src/main.tsx`)
+- [x] Schema-Version mit Migrationsgerüst: Liste `MIGRATIONS` in `src/store/schema.ts`, dazu `schema` je Datensatz. Daten einer neueren App werden nicht angefasst (`newer`); ein gescheiterter Schritt lässt die Datenbank, wie sie war
+- [x] Test: Ein Spielstand mit unbekannter Form- oder Accessoire-ID wird geladen und fällt auf einen Ersatz zurück – der Kern wählt den Ersatz für die Form, die fremden IDs bleiben beim Speichern erhalten. Accessoires kennt der Kern noch nicht: Das fremde Feld reist unverändert mit
+- [x] Tests mit `fake-indexeddb` (`src/store/store.test.ts`); zusätzlich am echten IndexedDB in Chromium und der Safari-Engine geprüft
 
 ### M2.3 Szene mit verformten Ebenen
 
