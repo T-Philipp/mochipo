@@ -48,6 +48,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 
 - **Fragen sind Fragen, keine Entscheidungen.** Erst antworten, dann Philipps Entscheidung abwarten. Nicht vorab umsetzen.
 - Nichts bauen, was nicht in Roadmap, Konzept oder Entscheidungslog steht oder ausdrücklich abgestimmt ist.
+- **Hinterfragen statt festnageln.** Balancing und Details sind bis Version 1 vorläufig. Zu Beginn jeder Aufgabe sagen, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und Alternativen nennen – auch gegen frühere Festlegungen. Die Reihenfolge der Aufgaben bleibt, ihr Inhalt darf sich ändern. Einzelheiten nicht auf Vorrat entscheiden lassen: Annahmen als Platzhalter setzen, änderbar halten und erst fragen, wenn der Punkt ansteht und Philipp das Ergebnis sehen kann. Nichts so bauen, dass ein späterer Umbau wehtut.
 - Klartext, Duzen, Deutsch. Keine erfundenen Fakten – bei Unsicherheit nachfragen oder als offen markieren.
 
 ## Technische Konventionen

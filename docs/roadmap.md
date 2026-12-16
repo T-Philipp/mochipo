@@ -26,7 +26,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | erledigt · 2026-12-15 |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | erledigt · 2026-12-15 |
 | M1.1 | Typen und Balancing-Konfiguration | P0 | erledigt · 2026-12-16 |
-| M1.2 | Deterministischer Zufall | M1.1 | offen |
+| M1.2 | Deterministischer Zufall | M1.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
 | M1.3 | Minutentakt | M1.2 | offen |
 | M1.4 | Aktionen einspielen | M1.3 | offen |
 | M1.5 | Pflegefehler | M1.4 | offen |
