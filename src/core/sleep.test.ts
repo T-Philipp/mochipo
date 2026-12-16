@@ -34,9 +34,9 @@ describe("Schlafzeit", () => {
 });
 
 describe("Müdigkeit", () => {
-	it("beginnt zwei Stunden vor der Schlafzeit und endet mit ihr", () => {
-		expect(isTired(child(at(17, 59)), pet)).toBe(false);
-		expect(isTired(child(at(18)), pet)).toBe(true);
+	it("beginnt drei Stunden vor der Schlafzeit und endet mit ihr", () => {
+		expect(isTired(child(at(16, 59)), pet)).toBe(false);
+		expect(isTired(child(at(17)), pet)).toBe(true);
 		expect(isTired(child(at(19, 59)), pet)).toBe(true);
 		expect(isTired(child(at(20)), pet)).toBe(false);
 		expect(isTired(child(at(9)), pet)).toBe(false);
@@ -44,8 +44,8 @@ describe("Müdigkeit", () => {
 
 	it("richtet sich nach der Form", () => {
 		const moon = { stage: "adult", form: "secret-moon" };
-		expect(isTired(child(at(20, 59), moon), pet)).toBe(false);
-		expect(isTired(child(at(21), moon), pet)).toBe(true);
+		expect(isTired(child(at(19, 59), moon), pet)).toBe(false);
+		expect(isTired(child(at(20), moon), pet)).toBe(true);
 	});
 
 	it("reicht über Mitternacht zurück, wenn die Schlafzeit früh am Tag beginnt", () => {

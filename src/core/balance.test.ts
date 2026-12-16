@@ -144,7 +144,7 @@ describe("Zusagen aus dem Konzept", () => {
 			stages.adult,
 			stages.senior,
 		].map((stage) => stage.sleep.from);
-		expect(bedtimes).toEqual([19 * 60, 20 * 60, 21 * 60, 21.5 * 60, 21.5 * 60]);
+		expect(bedtimes).toEqual([19 * 60, 20 * 60, 21 * 60, 22 * 60, 22 * 60]);
 		expect(BALANCE.sleepByForm["secret-moon"]).toEqual({
 			from: 23 * 60,
 			to: 9 * 60,
@@ -175,7 +175,7 @@ describe("Zusagen aus dem Konzept", () => {
 			lightMinutes: 1 * HOUR,
 			maxPerKindAndDay: 1,
 		});
-		expect(sleep).toEqual({ decayPercent: 20, tiredBeforeMinutes: 2 * HOUR });
+		expect(sleep).toEqual({ decayPercent: 20, tiredBeforeMinutes: 3 * HOUR });
 	});
 
 	it("nennen die Auslöser der Krankheit", () => {

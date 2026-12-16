@@ -101,14 +101,18 @@ const values = {
 				maxBonusDays: 7,
 			},
 			...grownUp,
-			sleep: sleep(clock(21, 30), clock(6, 30)),
+			// Schlafen ab 22 Uhr entschieden am 2026-12-16 (vorher 21:30): Wer abends spät
+			// von der Arbeit kommt, soll noch füttern können.
+			sleep: sleep(clock(22), clock(6, 30)),
 			normalWeight: 30,
 		},
 		senior: {
 			// Konzept: „ca. 5 Tage“
 			duration: { kind: "fixed", minutes: 5 * DAY },
 			...grownUp,
-			sleep: sleep(clock(21, 30), clock(6, 30)),
+			// Schlafen ab 22 Uhr entschieden am 2026-12-16 (vorher 21:30): Wer abends spät
+			// von der Arbeit kommt, soll noch füttern können.
+			sleep: sleep(clock(22), clock(6, 30)),
 			// Annahme: wie erwachsen
 			normalWeight: 30,
 		},
@@ -125,8 +129,12 @@ const values = {
 		 * Ganze Zahl, damit der Takt ohne Rundungsfehler rechnet.
 		 */
 		decayPercent: 20,
-		/** So lange vor der Schlafzeit ist Mochipo müde; ab dann darf das Licht aus. */
-		tiredBeforeMinutes: 2 * HOUR,
+		/**
+		 * So lange vor der Schlafzeit ist Mochipo müde; ab dann darf das Licht aus.
+		 * Entschieden am 2026-12-16 (vorher 2 Stunden): Wer um 19 oder 20 Uhr zum letzten
+		 * Mal vorbeischaut, kann das Licht auch beim Erwachsenen schon ausmachen.
+		 */
+		tiredBeforeMinutes: 3 * HOUR,
 	},
 
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */

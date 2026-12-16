@@ -278,8 +278,8 @@ describe("Medizin", () => {
 describe("Licht", () => {
 	it("lässt sich tagsüber nicht ausmachen", () => {
 		expect(reason(apply(state(), "light-off"))).toBe("not-tired");
-		// Das Kind schläft ab 20 Uhr, müde ist es ab 18 Uhr.
-		expect(reason(apply(state({ minute: at(17, 59) }), "light-off"))).toBe(
+		// Das Kind schläft ab 20 Uhr, müde ist es ab 17 Uhr.
+		expect(reason(apply(state({ minute: at(16, 59) }), "light-off"))).toBe(
 			"not-tired",
 		);
 	});

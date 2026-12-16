@@ -45,7 +45,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Blüten fallen vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Weitere Spiele kommen später.
 3. **Saubermachen:** entfernt alle Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
-5. **Licht aus/an:** Licht aus ist erlaubt, sobald Mochipo müde ist (etwa zwei Stunden vor der Schlafzeit). Morgens geht das Licht von selbst an.
+5. **Licht aus/an:** Licht aus ist erlaubt, sobald Mochipo müde ist (drei Stunden vor der Schlafzeit; entschieden am 2026-12-16, vorher zwei). Morgens geht das Licht von selbst an.
 6. **Schimpfen / Loben:** Schimpfen ist richtig bei grundlosem Quengeln. Loben ist richtig in einem „stolzen Moment“, den Mochipo sichtbar zeigt, etwa nach einem gewonnenen Spiel oder genommener Medizin. Loben außerhalb davon ist wirkungslos, aber ohne Abzug.
 7. **Streicheln:** Antippen von Mochipo. Es wabbelt und reagiert, zählt zur Zuwendung. Laune +1 höchstens einmal pro Stunde.
 
@@ -67,7 +67,7 @@ Ein Pflegefehler entsteht, wenn …
 
 ### Schlaf
 
-Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 21:30–6:30 Uhr (Aufwachen um 6:30 entschieden am 2026-12-16, vorher 7:30: Wer vor der Schule oder Arbeit vorbeischaut, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 22–6:30 Uhr (entschieden am 2026-12-16, vorher 21:30–7:30: Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
 
 ### Urlaubs-Modus
 
