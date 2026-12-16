@@ -9,7 +9,7 @@ const state = (
 	style: Partial<StyleCounters> = {},
 	rest: Partial<PetState> = {},
 ): PetState => {
-	const start = initialState(60);
+	const start = initialState(60, null);
 	return { ...start, ...rest, style: { ...start.style, ...style } };
 };
 

@@ -118,10 +118,25 @@ export function catalogFrom(balance: Balance): Catalog {
 				requires: [
 					{
 						kind: "care-mistakes-at-most",
-						stages: ["child", "teen"],
+						stages: ["baby", "child", "teen"],
 						value: secrets.starMaxCareMistakes,
 					},
 					{ kind: "discipline-at-least", value: secrets.starMinDiscipline },
+					{
+						kind: "affection-days-at-least",
+						stages: ["child", "teen"],
+						value: secrets.starMinAffectionDays,
+					},
+					{
+						kind: "trait-at-least",
+						trait: "playful",
+						value: secrets.starMinActivity,
+					},
+					{
+						kind: "trait-at-least",
+						trait: "cuddly",
+						value: secrets.starMinActivity,
+					},
 				],
 			},
 			{
@@ -376,6 +391,13 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 			problems.push(`${name}: Schlafzeit ist ungültig`);
 		if (stage.duration.kind === "fixed" && !(stage.duration.minutes > 0))
 			problems.push(`${name}: Dauer muss größer als 0 sein`);
+		if (stage.duration.kind !== "fixed" && stage.duration.kind !== "by-care")
+			problems.push(`${name}: Art der Dauer ist unbekannt`);
+		for (const minutes of Object.values(stage.help ?? {}))
+			if (!(Number.isInteger(minutes) && minutes > 0))
+				problems.push(`${name}: Hilfe muss ganze Minuten sparen, mehr als 0`);
+		if (stage.help && stage.next === null)
+			problems.push(`${name}: Die letzte Stufe lässt sich nicht verkürzen`);
 		if (stage.duration.kind === "by-care") {
 			const { duration } = stage;
 			const sane =
@@ -448,6 +470,11 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 		if (form.affinity) {
 			if (form.affinity.traits.length === 0)
 				problems.push(`${name}: Neigung ohne Zug`);
+			if (
+				form.affinity.combine !== "together" &&
+				form.affinity.combine !== "strongest"
+			)
+				problems.push(`${name}: Art der Neigung ist unbekannt`);
 			for (const { trait, weight } of form.affinity.traits) {
 				if (!TRAIT_IDS.includes(trait))
 					problems.push(`${name}: Zug „${trait}“ ist unbekannt`);

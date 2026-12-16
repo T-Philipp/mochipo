@@ -11,6 +11,9 @@
  * Im Schlaf läuft nur die Frist für das Licht. Der Deckel („ohne Besuch passiert
  * wenig“) begrenzt, wie viele Fehler einer Art an einem Kalendertag am Ort zählen.
  *
+ * Nach einem Stufenwechsel beginnen die Blöcke neu (`hungryBlockFrom` und Geschwister):
+ * Was die alte Stufe angesammelt hat, fällt der neuen nicht als Fehler zu.
+ *
  * Platzhalter, nicht entschieden: Der Deckel gilt je Kalendertag, nicht je Abwesenheit.
  * Ein liegengebliebenes Häufchen zählt wie Hunger in Blöcken, nicht nur einmal.
  */
@@ -26,6 +29,10 @@ interface Neglect extends Pick<PetState, "timers" | "tallies" | "mistakeDays"> {
 	/** Davon gezählt. */
 	readonly counted: readonly CareMistakeKind[];
 }
+
+/** Ist seit dem Beginn der Zählung gerade wieder ein ganzer Block voll geworden? */
+const blockIsFull = (minutes: number, from: number, block: number) =>
+	minutes > from && (minutes - from) % block === 0;
 
 /**
  * Zählt die Fristen für die vergangene Minute weiter und trägt fällige Pflegefehler ein.
@@ -60,9 +67,18 @@ export function neglect(
 	};
 
 	const due: CareMistakeKind[] = [];
-	if (hungry && timers.hungryMinutes % emptyMinutes === 0) due.push("hunger");
-	if (sad && timers.sadMinutes % emptyMinutes === 0) due.push("mood");
-	if (dirty && timers.dirtyMinutes % poopMinutes === 0) due.push("poop");
+	if (
+		hungry &&
+		blockIsFull(timers.hungryMinutes, timers.hungryBlockFrom, emptyMinutes)
+	)
+		due.push("hunger");
+	if (sad && blockIsFull(timers.sadMinutes, timers.sadBlockFrom, emptyMinutes))
+		due.push("mood");
+	if (
+		dirty &&
+		blockIsFull(timers.dirtyMinutes, timers.dirtyBlockFrom, poopMinutes)
+	)
+		due.push("poop");
 	if (lit && timers.lightOnAsleepMinutes === lightMinutes) due.push("light");
 	const counted: CareMistakeKind[] = [];
 	if (due.length === 0) {

@@ -27,9 +27,13 @@ export function stageMinutes(
 	return Math.round((duration.baseDays - penalty + bonus) * DAY);
 }
 
-/** Ist die Zeit in der aktuellen Stufe um? */
+/** Ist die Zeit in der aktuellen Stufe um? Hilfe des Spielers zählt als gelebte Zeit. */
 export const stageIsOver = (
 	stage: Pick<StageDef, "duration">,
-	state: Pick<PetState, "tallies" | "livedMinutes" | "stageEnteredAt">,
+	state: Pick<
+		PetState,
+		"tallies" | "livedMinutes" | "stageEnteredAt" | "stageCredit"
+	>,
 ): boolean =>
-	state.livedMinutes - state.stageEnteredAt >= stageMinutes(stage, state);
+	state.livedMinutes - state.stageEnteredAt + state.stageCredit >=
+	stageMinutes(stage, state);

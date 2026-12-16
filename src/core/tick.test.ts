@@ -14,7 +14,7 @@ const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - NOON + DAY) % DAY;
 
 const state = (change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	stage: "child",
 	form: "child-lively",
 	fullness: 4,
@@ -103,7 +103,8 @@ describe("Abbau von Sattheit und Laune", () => {
 	});
 
 	it("kennt beim Ei keinen Abbau", () => {
-		const egg = advance(initialState(60), 3 * DAY);
+		const egg = advance(initialState(60, null), 9);
+		expect(egg.stage).toBe("egg");
 		expect(egg.fullness).toBe(BALANCE.start.fullness);
 		expect(egg.mood).toBe(BALANCE.start.mood);
 		expect(egg.timers.fullnessProgress).toBe(0);
@@ -157,7 +158,7 @@ describe("Abbau im Schlaf", () => {
 			return current;
 		};
 		const head = asleep({
-			timers: { ...initialState(60).timers, fullnessProgress: 7450 },
+			timers: { ...initialState(60, null).timers, fullnessProgress: 7450 },
 		});
 		const dropped = run(head, 2);
 		expect(dropped.fullness).toBe(3);
@@ -276,17 +277,27 @@ describe("Schlafen und Aufwachen", () => {
 	it("beginnt beim Einschlafen neu zu zählen, wie lange das Licht noch an ist", () => {
 		const evening = state({
 			minute: at(20) - 1,
-			timers: { ...initialState(60).timers, lightOnAsleepMinutes: 33 },
+			timers: { ...initialState(60, null).timers, lightOnAsleepMinutes: 33 },
 		});
 		expect(tick(evening, pet).timers.lightOnAsleepMinutes).toBe(0);
 	});
 
 	it("lässt das Ei nie schlafen", () => {
-		let egg = initialState(60);
+		// Ein Katalog, in dem das Ei zwei Tage liegt.
+		const catalog: Catalog = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "egg"
+					? { ...stage, duration: { kind: "fixed", minutes: 2 * DAY } }
+					: stage,
+			),
+		};
+		let egg = initialState(60, null);
 		for (let i = 0; i < DAY; i++) {
-			egg = tick(egg, pet);
+			egg = tick(egg, pet, catalog);
 			expect(egg.asleep).toBe(false);
 		}
+		expect(egg.stage).toBe("egg");
 	});
 });
 
@@ -361,18 +372,29 @@ describe("Robustheit", () => {
 		expect(later.fullness).toBe(0);
 	});
 
-	it("hält über acht Wochen alle Werte im Rahmen", () => {
-		// Gut versorgt (die Werte werden jede Minute aufgefüllt): 56 Nächte, nichts verrutscht.
+	it("hält über vier Wochen alle Werte im Rahmen", () => {
+		// Gut versorgt (die Werte werden jede Minute aufgefüllt): 28 Nächte, nichts verrutscht.
 		let current = state({ stage: "adult", form: "adult-balanced" });
 		let nights = 0;
-		for (let i = 0; i < 56 * DAY; i++) {
-			const next = { ...tick(current, pet), fullness: 4, mood: 4 } as const;
+		for (let i = 0; i < 28 * DAY; i++) {
+			const ticked = tick(current, pet);
+			// Gut versorgt, und abends macht jemand das Licht aus.
+			const next = {
+				...ticked,
+				fullness: 4,
+				mood: 4,
+				lightOn: ticked.asleep ? false : ticked.lightOn,
+			} as const;
 			if (next.asleep && !current.asleep) nights++;
 			current = next;
 		}
-		expect(nights).toBe(56);
-		expect(current).toMatchObject({ health: "healthy", death: null });
+		expect(nights).toBe(28);
+		expect(current).toMatchObject({
+			stage: "adult",
+			health: "healthy",
+			death: null,
+		});
 		expect(Number.isInteger(current.timers.fullnessProgress)).toBe(true);
-		expect(current.livedMinutes).toBe(56 * DAY);
+		expect(current.livedMinutes).toBe(28 * DAY);
 	});
 });

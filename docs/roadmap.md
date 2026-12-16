@@ -32,12 +32,12 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.5 | Pflegefehler | M1.4 | erledigt · 2026-12-16 |
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | erledigt · 2026-12-16 |
 | M1.7 | Quengeln und Erziehung | M1.4 | erledigt · 2026-12-16 |
-| M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | offen |
+| M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | erledigt · 2026-12-16 |
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | offen |
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | offen |
+| M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | offen |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
-| M1.12 | Debug-Ansicht mit Zeitraffer | M1.9 | offen |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
@@ -239,11 +239,12 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 
 ### M1.8 Entwicklungsbaum und Lebensdauer
 
-- [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge und Formen laut Konzept, Abschnitt Lebenszyklus)
-- [ ] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung) und die drei Geheimformen nach ihren Bedingungen
-- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage (die Formel steht seit M1.6 in `src/core/lifespan.ts`; hier fehlt der Stufenwechsel)
-- [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
-- [ ] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen
+- [x] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge und Formen laut Konzept, Abschnitt Lebenszyklus) – `src/core/evolve.ts`; ein fälliger Wechsel wartet, bis Mochipo wach ist
+- [x] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung) und die drei Geheimformen nach ihren Bedingungen – der Stern seit dem 2026-12-16 deutlich strenger
+- [x] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
+- [x] Tests: jede Form ist über einen definierten Spielverlauf erreichbar (über den Spielstil je Stufe; ganze Leben mit Bots spielt der Simulator in M1.11)
+- [x] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen (auch eine zweite Reifung)
+- [x] Dazu aus Philipps Entscheidungen vom 2026-12-16: Der Spieler hilft dem Ei beim Schlüpfen (Haken `help` je Stufe, Platzhalter: Antippen); angeborenes Temperament aus dem Startwert (`src/core/temperament.ts`)
 
 ### M1.13 Urlaubs-Modus im Kern
 
@@ -276,11 +277,15 @@ Steht in der Übersicht vor M1.9.
 - [ ] Viele Startwerte pro Profil, Verteilung der Endformen
 - [ ] Ergebnis-Tabelle in `docs/balancing.md`
 
-### M1.12 Debug-Ansicht mit Zeitraffer
+### M1.12 Werkbank am echten Kern, mit Zeitraffer
 
-- [ ] Einfache Textansicht aller Werte im Browser, Knöpfe für alle Aktionen
-- [ ] Zeitraffer-Schalter (×1, ×60, ×3600) nur im Entwicklermodus
-- [ ] Nicht im Produktiv-Build sichtbar
+Früher „Debug-Ansicht mit Zeitraffer“ als reine Textansicht. Entscheidung vom 2026-12-16: Stattdessen läuft der Spiel-Entwurf der Werkbank mit dem echten Kern, damit Philipp die Regeln antippen und beurteilen kann. Steht in der Übersicht direkt nach M1.9. Dass ein Teil davon in M2.3 wieder abgerissen wird, ist in Ordnung.
+
+- [ ] Der Spiel-Entwurf der Werkbank (`/?durchstich`, Knopf „Spiel“) läuft mit dem Kern statt mit der Attrappe `src/spike/mock.ts`: Zeit über `simulate`, Aktionen über das Log, Figur und Ausdruck folgen dem echten Zustand
+- [ ] Ein Leben lässt sich vom Ei an durchspielen: dem Ei beim Schlüpfen helfen, alle Aktionen, Entwicklung, Krankheit, Abschied, neues Ei
+- [ ] Zeitraffer-Schalter (×1, ×60, ×3600) und ein Sprung zur nächsten Stufe
+- [ ] Alle Werte auf einen Blick, auch die verborgenen (Pflegefehler, Charakterzüge, Fristen, Temperament)
+- [ ] Erreichbar nur über die Werkbank, nicht im eigentlichen Spiel. Der Spielstand lebt nur in der geöffneten Seite; gespeichert wird erst ab M2.2
 
 ### Prüfpunkt P1
 

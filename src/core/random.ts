@@ -19,6 +19,8 @@ export const CHANNELS = {
 	sicknessFromHunger: "sickness-hunger",
 	sicknessSeverity: "sickness-severity",
 	whining: "whining",
+	/** Vorsilbe: Je Zug würfelt das Temperament auf `temperament-<Zug>`. */
+	temperament: "temperament",
 } as const;
 
 export type Channel = (typeof CHANNELS)[keyof typeof CHANNELS];

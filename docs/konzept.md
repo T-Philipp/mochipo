@@ -107,7 +107,9 @@ Am Ende steigt das Licht wie ein Samen auf. Zusammen sind das 15 Figuren plus Ei
 
 ### Charakterzüge
 
-Mochipo sammelt verdeckt fünf Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, legt M1.1 als Startwerte in `balance.ts` fest.
+Mochipo sammelt verdeckt fünf Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, steht als Startwerte in `src/core/balance.ts` und `src/core/traits.ts`.
+
+**Angeborenes Temperament** (entschieden am 2026-12-16): Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Zug einen Zuschlag, dazu eine eigene Erziehung zu Beginn. Das sorgt für Abwechslung; mit Pflege und Erziehung bekommt man trotzdem jedes Mochipo dorthin, wo man es haben möchte. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
 
 | Zug | wächst durch |
 | --- | --- |
@@ -142,8 +144,10 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 | Form | Bedingung (Startwert) | Hinweis in der Galerie |
 | --- | --- | --- |
 | `secret-moon` | überwiegend am Abend gepflegt | etwas mit Mond und Sternen |
-| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend | etwas mit Herzen |
-| `secret-star` | Kindheit und Jugend ohne Pflegefehler und Erziehung 100 % | etwas mit einem Stern |
+| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an fast jedem Tag, und sehr verschmust | etwas mit Herzen |
+| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung 100 %, Zuwendung an fast jedem Tag, viel gespielt und gestreichelt | etwas mit einem Stern |
+
+Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 
 **Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler und mindestens zehn Tage mit Zuwendung gab. Sonst bleibt die Knospe – ohne Strafe.
 
@@ -173,7 +177,7 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 
 | Stufe | Dauer | Formen |
 | --- | --- | --- |
-| Ei | 10 Minuten | 1 |
+| Ei | höchstens 10 Minuten; der Spieler hilft beim Schlüpfen, dann geht es schneller | 1 |
 | Baby | 1 Tag | 1 |
 | Kind | 3 Tage | 2 |
 | Jugend | 7 Tage | 3 |

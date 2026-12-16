@@ -63,6 +63,10 @@ const values = {
 			sleep: null,
 			// Annahme: wie das Baby, damit das Gewicht beim Schlüpfen stimmt
 			normalWeight: 5,
+			// Entschieden am 2026-12-16: Der Spieler hilft dem Ei beim Schlüpfen, statt
+			// zu warten. Platzhalter: Jedes Antippen spart eine Minute. Welche Handgriffe
+			// es am Ende sind, entsteht mit der Szene (M2.7).
+			help: { stroke: 1 },
 		},
 		baby: {
 			duration: { kind: "fixed", minutes: 1 * DAY },
@@ -239,12 +243,35 @@ const values = {
 	secrets: {
 		/** „Überwiegend am Abend gepflegt.“ */
 		moonMinNightOwl: 0.7,
-		/** „Sehr hohe Zuwendung über die ganze Jugend“: jeden Tag, und sehr verschmust. */
-		heartMinAffectionDays: 7,
+		/**
+		 * „Sehr hohe Zuwendung über die ganze Jugend“: an fast jedem Tag, und sehr
+		 * verschmust. Ein Tag Spielraum, weil der Tag des Stufenwechsels je nach Uhrzeit
+		 * der alten oder der neuen Stufe zufällt.
+		 */
+		heartMinAffectionDays: 6,
 		heartMinCuddly: 0.8,
-		/** „Kindheit und Jugend ohne Pflegefehler und Erziehung 100 %.“ */
+		/**
+		 * Stern, die beste Geheimform. Entschieden am 2026-12-16: Es gibt sie nur für
+		 * etwas Besonderes und viel Arbeit – eine makellose Jugend vom Schlüpfen an,
+		 * volle Erziehung, jeden Tag Zuwendung, und viel gespielt und gestreichelt.
+		 */
 		starMaxCareMistakes: 0,
 		starMinDiscipline: 100,
+		// Kindheit und Jugend haben zehn Tage; ein Tag Spielraum wie beim Herz.
+		starMinAffectionDays: 9,
+		starMinActivity: 0.5,
+	},
+
+	/**
+	 * Angeborenes Temperament (entschieden am 2026-12-16, Zahlen sind Annahmen): Jedes
+	 * Mochipo bringt je Zug einen kleinen Zuschlag und eine eigene Erziehung mit.
+	 */
+	temperament: {
+		/** Der Zuschlag je Zug liegt zwischen 0 und diesem Wert. */
+		maxTrait: 0.3,
+		/** Die Erziehung beginnt zwischen 0 und diesem Wert, in Schritten. */
+		maxDiscipline: 50,
+		disciplineStep: 5,
 	},
 };
 

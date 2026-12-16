@@ -1,5 +1,5 @@
 /**
- * Der Minutentakt (M1.3, M1.5, M1.6, M1.7): rechnet den Zustand genau eine Minute weiter.
+ * Der Minutentakt (M1.3, M1.5 bis M1.8): rechnet den Zustand genau eine Minute weiter.
  * Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
@@ -7,9 +7,9 @@
  *    die Verdauung läuft, aus Mahlzeiten werden Häufchen. Die Fristen der Pflegefehler
  *    laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In wachen Minuten
  *    laufen auch die Fristen für Krankheit und den kritischen Zustand.
- * 2. Folgen: Ein gezählter Fehler bei Hunger oder Schmutz kann krank machen. Läuft
- *    die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn die letzte
- *    Stufe des Lebens zu Ende ist.
+ * 2. Folgen: Läuft die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn
+ *    die letzte Stufe des Lebens zu Ende ist. Sonst kann es sich entwickeln
+ *    (`evolve.ts`), und ein gezählter Fehler bei Hunger oder Schmutz kann krank machen.
  * 3. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf.
  *    Beim Aufwachen geht das Licht von selbst an.
  * 4. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
@@ -20,10 +20,10 @@
  *
  * Zu den Folgen gehört auch das Quengeln (`whining.ts`).
  *
- * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Die Entwicklung kommt mit ihrer
- * Aufgabe dazu (M1.8).
+ * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter.
  */
 import { BALANCE, type Balance } from "./balance";
+import { develop } from "./evolve";
 import { CATALOG, stageOf } from "./forms";
 import { causeOfDeath, maybeSick, settle } from "./health";
 import { stageIsOver } from "./lifespan";
@@ -129,6 +129,7 @@ export function tick(
 	else if (stage.next === null && stageIsOver(stage, next))
 		next = { ...next, death: { cause: "old-age", minute } };
 	if (next.death) next = { ...next, whining: null };
+	else next = develop(next, pet, catalog, balance);
 	if (neglected.counted.includes("poop"))
 		next = maybeSick(
 			next,

@@ -20,7 +20,7 @@ const at = (hours: number, minutes = 0) =>
 
 /** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 7 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	stage: "child",
 	form: "child-lively",
 	fullness: 4,
@@ -28,7 +28,7 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	...change,
 });
 const timers = (change: Partial<PetState["timers"]>) => ({
-	...initialState(60).timers,
+	...initialState(60, null).timers,
 	...change,
 });
 
@@ -681,10 +681,21 @@ describe("Dauer einer Stufe", () => {
 			tallies: {},
 			stageEnteredAt: 5760,
 			livedMinutes: 5760 + 7 * DAY,
+			stageCredit: 0,
 		};
 		expect(stageIsOver(stage, teen)).toBe(true);
 		expect(
 			stageIsOver(stage, { ...teen, livedMinutes: teen.livedMinutes - 1 }),
 		).toBe(false);
+	});
+
+	it("zählt Hilfe des Spielers wie gelebte Zeit", () => {
+		const egg = { tallies: {}, stageEnteredAt: 0, livedMinutes: 4 };
+		expect(stageIsOver(BALANCE.stages.egg, { ...egg, stageCredit: 5 })).toBe(
+			false,
+		);
+		expect(stageIsOver(BALANCE.stages.egg, { ...egg, stageCredit: 6 })).toBe(
+			true,
+		);
 	});
 });

@@ -12,7 +12,7 @@ const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
 const child = (minute: number, change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	stage: "child",
 	form: "child-gentle",
 	minute,
@@ -29,7 +29,7 @@ describe("Schlafzeit", () => {
 	});
 
 	it("gibt es für das Ei nicht", () => {
-		expect(isSleepTime(initialState(60), pet, at(23))).toBe(false);
+		expect(isSleepTime(initialState(60, null), pet, at(23))).toBe(false);
 	});
 });
 
@@ -61,7 +61,9 @@ describe("Müdigkeit", () => {
 	});
 
 	it("kennt das Ei nicht", () => {
-		expect(isTired({ ...initialState(60), minute: at(18) }, pet)).toBe(false);
+		expect(isTired({ ...initialState(60, null), minute: at(18) }, pet)).toBe(
+			false,
+		);
 	});
 });
 
@@ -81,7 +83,7 @@ describe("Kalendertag am Ort", () => {
 });
 
 describe("Gesundheit", () => {
-	const base = initialState(60);
+	const base = initialState(60, null);
 	const timers = (change: Partial<PetState["timers"]>) => ({
 		...base.timers,
 		...change,

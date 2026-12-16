@@ -3,6 +3,7 @@
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, fallbackForm, stageOf } from "./forms";
+import { inbornOf } from "./temperament";
 import type { Catalog, PetState, StageId, StageTally } from "./types";
 
 const NO_TALLY: StageTally = { careMistakes: 0, affectionDays: 0 };
@@ -11,13 +12,21 @@ const NO_TALLY: StageTally = { careMistakes: 0, affectionDays: 0 };
  * Der Zustand eines frisch gelegten Eis in Uhr-Minute 0.
  *
  * @param utcOffsetMinutes Abstand der Ortszeit zu UTC beim Anlegen (Berlin im Winter: 60)
+ * @param seed Startwert des Tiers (`Pet.seed`): Aus ihm entsteht das angeborene
+ *   Temperament. Das Spiel gibt ihn immer an. Mit `null` entsteht ein Mochipo ohne
+ *   Temperament – nur für Tests und Werkzeuge.
  */
 export function initialState(
 	utcOffsetMinutes: number,
+	seed: number | null,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {
 	const stage = stageOf(catalog.start, catalog);
+	const inborn =
+		seed === null
+			? { temperament: {}, discipline: 0 }
+			: inbornOf(seed, balance);
 	return {
 		minute: 0,
 		livedMinutes: 0,
@@ -27,12 +36,17 @@ export function initialState(
 		form: fallbackForm(stage.id, catalog).id,
 		growths: [],
 		stageEnteredAt: 0,
+		stageCredit: 0,
+		temperament: inborn.temperament,
 
 		fullness: balance.start.fullness,
 		mood: balance.start.mood,
 		poops: 0,
 		weight: stage.normalWeight,
-		discipline: balance.start.discipline,
+		discipline: Math.min(
+			balance.discipline.max,
+			balance.start.discipline + inborn.discipline,
+		),
 		health: "healthy",
 		asleep: false,
 		lightOn: true,
@@ -48,6 +62,9 @@ export function initialState(
 			hungryMinutes: 0,
 			sadMinutes: 0,
 			dirtyMinutes: 0,
+			hungryBlockFrom: 0,
+			sadBlockFrom: 0,
+			dirtyBlockFrom: 0,
 			lightOnAsleepMinutes: 0,
 			sickMinutes: 0,
 			criticalMinutes: 0,

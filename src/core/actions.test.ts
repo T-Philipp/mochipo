@@ -3,6 +3,7 @@ import { type ActionResult, applyAction, isProud } from "./actions";
 import { BALANCE, DAY } from "./balance";
 import { CATALOG } from "./forms";
 import { affectionDays, initialState, tallyOf } from "./state";
+import { tick } from "./tick";
 import type { CareAction, Catalog, PetState, SimpleCareKind } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
@@ -14,7 +15,7 @@ const at = (hours: number, minutes = 0) =>
 
 /** Ein waches, gesundes Kind um 14 Uhr mit halb vollen Anzeigen. */
 const state = (change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	minute: at(14),
 	stage: "child",
 	form: "child-lively",
@@ -25,7 +26,7 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 });
 
 const timers = (change: Partial<PetState["timers"]>) => ({
-	...initialState(60).timers,
+	...initialState(60, null).timers,
 	...change,
 });
 
@@ -324,7 +325,7 @@ describe("Licht", () => {
 
 	it("zählt nicht zum Spielstil", () => {
 		const dark = done(apply(state({ minute: at(19) }), "light-off"));
-		expect(dark.style).toEqual(initialState(60).style);
+		expect(dark.style).toEqual(initialState(60, null).style);
 	});
 });
 
@@ -536,7 +537,139 @@ describe("Spielstil", () => {
 
 	it("zählt Loben und Schimpfen nicht mit", () => {
 		const taught = done(apply(done(apply(state(), "praise")), "scold"));
-		expect(taught.style).toEqual(initialState(60).style);
+		expect(taught.style).toEqual(initialState(60, null).style);
+	});
+});
+
+describe("Dem Ei beim Schlüpfen helfen", () => {
+	const egg = () => initialState(60, null);
+
+	it("verkürzt mit jedem Antippen die Wartezeit um eine Minute", () => {
+		const helped = done(apply(done(apply(egg(), "stroke")), "stroke"));
+		expect(helped.stageCredit).toBe(2);
+		expect(helped.stage).toBe("egg");
+	});
+
+	it("lässt sonst alles, wie es ist: kein Spielstil, keine Zuwendung, keine Laune", () => {
+		const helped = done(apply(egg(), "stroke"));
+		expect(helped).toEqual({ ...egg(), stageCredit: 1 });
+	});
+
+	it("lässt das Ei schlüpfen, sobald Antippen und vergangene Zeit zusammen zehn Minuten ergeben", () => {
+		// Die nächste Minute zählt mit: Nach neunmal Antippen fehlt nur noch sie.
+		let current = egg();
+		for (let i = 0; i < 8; i++) current = done(apply(current, "stroke"));
+		expect(tick(current, pet).stage).toBe("egg");
+		current = done(apply(current, "stroke"));
+		expect(tick(current, pet)).toMatchObject({
+			stage: "baby",
+			form: "baby",
+			stageCredit: 0,
+			stageEnteredAt: 1,
+		});
+	});
+
+	it("lässt das Ei mit dem zehnten Antippen sofort schlüpfen", () => {
+		let current = egg();
+		for (let i = 0; i < 9; i++) current = done(apply(current, "stroke"));
+		expect(current.stage).toBe("egg");
+		current = done(apply(current, "stroke"));
+		expect(current).toMatchObject({
+			stage: "baby",
+			form: "baby",
+			stageCredit: 0,
+			stageEnteredAt: 0,
+			minute: 0,
+		});
+	});
+
+	it("zählt zusammen mit der Zeit, die schon vergangen ist", () => {
+		let current = egg();
+		for (let i = 0; i < 4; i++) current = tick(current, pet);
+		for (let i = 0; i < 5; i++) current = done(apply(current, "stroke"));
+		expect(current.stage).toBe("egg");
+		expect(done(apply(current, "stroke")).stage).toBe("baby");
+	});
+
+	it("trägt überschüssige Hilfe nicht in die nächste Stufe", () => {
+		const catalog: Catalog = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "egg" ? { ...stage, help: { stroke: 500 } } : stage,
+			),
+		};
+		const hatched = applyAction(egg(), action("stroke"), pet, catalog);
+		expect(done(hatched)).toMatchObject({ stage: "baby", stageCredit: 0 });
+	});
+
+	it("lässt ein nachts schlüpfendes Baby sofort im Dunkeln schlafen", () => {
+		// 2 Uhr nachts am Ort.
+		let current = { ...egg(), minute: at(2) };
+		for (let i = 0; i < 10; i++) current = done(apply(current, "stroke"));
+		expect(current).toMatchObject({
+			stage: "baby",
+			asleep: true,
+			lightOn: false,
+		});
+	});
+
+	it("geht nicht im Urlaubs-Modus und nicht nach dem Tod", () => {
+		expect(reason(apply({ ...egg(), vacation: { since: 0 } }, "stroke"))).toBe(
+			"paused",
+		);
+		expect(
+			reason(
+				apply({ ...egg(), death: { cause: "old-age", minute: 0 } }, "stroke"),
+			),
+		).toBe("dead");
+	});
+
+	it("verkürzt auch eine Stufe, deren Dauer von der Pflege abhängt", () => {
+		const catalog: Catalog = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "adult" ? { ...stage, help: { stroke: 60 } } : stage,
+			),
+		};
+		// Erwachsen seit 30 Tagen minus einer Stunde: Eine Stunde Hilfe fehlt noch.
+		const adult = state({
+			stage: "adult",
+			form: "adult-cuddly",
+			stageEnteredAt: 0,
+			livedMinutes: 30 * DAY - 60,
+		});
+		expect(tick(adult, pet, catalog).stage).toBe("adult");
+		const helped = applyAction(adult, action("stroke"), pet, catalog);
+		expect(done(helped).stageCredit).toBe(60);
+		expect(tick(done(helped), pet, catalog).stage).toBe("senior");
+	});
+
+	it("ist nach dem Schlüpfen wieder gewöhnliches Streicheln", () => {
+		const baby = state({ stage: "baby", form: "baby" });
+		expect(done(apply(baby, "stroke")).stageCredit).toBe(0);
+	});
+
+	it("richtet sich nach dem Katalog: Andere Handgriffe, andere Stufen", () => {
+		const catalog: Catalog = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "egg"
+					? { ...stage, help: { clean: 3 } }
+					: stage.id === "child"
+						? { ...stage, help: { meal: 30 } }
+						: stage,
+			),
+		};
+		const run = (from: PetState, kind: SimpleCareKind) =>
+			applyAction(from, action(kind), pet, catalog);
+		expect(done(run(egg(), "clean")).stageCredit).toBe(3);
+		expect(reason(run(egg(), "stroke"))).toBe("unhatched");
+		// Eine Stufe mit Bedürfnissen: Die Aktion wirkt wie immer und hilft zusätzlich.
+		expect(done(run(state(), "meal"))).toMatchObject({
+			fullness: 3,
+			stageCredit: 30,
+		});
+		expect(reason(run(state({ fullness: 4 }), "meal"))).toBe("full");
 	});
 });
 
@@ -577,9 +710,16 @@ describe("Ablehnung", () => {
 		expect(applyAction(state(), action("stroke"), pet, catalog).ok).toBe(true);
 	});
 
-	it("gilt für alles, solange Mochipo im Ei ist", () => {
-		for (const what of ALL)
-			expect(reason(apply(initialState(60), what))).toBe("unhatched");
+	it("gilt für alles außer der Hilfe beim Schlüpfen, solange Mochipo im Ei ist", () => {
+		for (const what of ALL) {
+			const kind = typeof what === "string" ? what : what.kind;
+			if (kind === "stroke")
+				expect(apply(initialState(60, null), what).ok).toBe(true);
+			else
+				expect(reason(apply(initialState(60, null), what)), kind).toBe(
+					"unhatched",
+				);
+		}
 	});
 
 	it("gilt für alles im Urlaubs-Modus und nach dem Tod", () => {

@@ -15,6 +15,7 @@
  * Gewürfelt wird nur beim Snack: Jeder Snack über dem Limit kann krank machen (M1.6).
  */
 import { BALANCE, type Balance } from "./balance";
+import { develop } from "./evolve";
 import { CATALOG, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { CHANNELS } from "./random";
@@ -269,7 +270,16 @@ export function applyAction(
 	if (state.death) return { ok: false, reason: "dead" };
 	if (state.vacation) return { ok: false, reason: "paused" };
 	const stage = stageOf(state.stage, catalog);
-	if (!takesCare(stage)) return { ok: false, reason: "unhatched" };
+	// Hilfe des Spielers verkürzt die Stufe – beim Ei ist das alles, was geht.
+	const help = Object.hasOwn(stage.help ?? {}, action.kind)
+		? (stage.help?.[action.kind] ?? 0)
+		: 0;
+	if (!takesCare(stage)) {
+		if (help === 0) return { ok: false, reason: "unhatched" };
+		// Reicht die Hilfe, schlüpft das Ei sofort – nicht erst mit der nächsten Minute.
+		const helped = { ...state, stageCredit: state.stageCredit + help };
+		return { ok: true, state: develop(helped, pet, catalog, balance) };
+	}
 
 	// Wer etwas tut, ist da – und sieht, falls Mochipo quengelt. Eine abgelehnte
 	// Aktion zählt dafür nicht: Sie hinterlässt keinen neuen Zustand.
@@ -281,7 +291,13 @@ export function applyAction(
 		catalog,
 		balance,
 	);
-	return typeof result === "string"
-		? { ok: false, reason: result }
-		: { ok: true, state: settle(result, balance) };
+	if (typeof result === "string") return { ok: false, reason: result };
+	const settled = settle(result, balance);
+	return {
+		ok: true,
+		state:
+			help > 0
+				? { ...settled, stageCredit: settled.stageCredit + help }
+				: settled,
+	};
 }

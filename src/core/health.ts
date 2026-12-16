@@ -31,11 +31,17 @@ export function healthOf(
  * dessen Frist beginnt neu. Zähler, deren Grund fortbesteht, bleiben unberührt.
  */
 export function settle(state: PetState, balance: Balance = BALANCE): PetState {
+	const fed = state.fullness > 0;
+	const cheered = state.mood > 0;
+	const clean = state.poops === 0;
 	const timers = {
 		...state.timers,
-		hungryMinutes: state.fullness > 0 ? 0 : state.timers.hungryMinutes,
-		sadMinutes: state.mood > 0 ? 0 : state.timers.sadMinutes,
-		dirtyMinutes: state.poops === 0 ? 0 : state.timers.dirtyMinutes,
+		hungryMinutes: fed ? 0 : state.timers.hungryMinutes,
+		hungryBlockFrom: fed ? 0 : state.timers.hungryBlockFrom,
+		sadMinutes: cheered ? 0 : state.timers.sadMinutes,
+		sadBlockFrom: cheered ? 0 : state.timers.sadBlockFrom,
+		dirtyMinutes: clean ? 0 : state.timers.dirtyMinutes,
+		dirtyBlockFrom: clean ? 0 : state.timers.dirtyBlockFrom,
 		sickMinutes: state.illness ? state.timers.sickMinutes : 0,
 	};
 	const health = healthOf({ ...state, timers }, balance);

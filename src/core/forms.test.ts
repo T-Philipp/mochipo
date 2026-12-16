@@ -156,9 +156,29 @@ describe("Regeln der Formen", () => {
 	});
 
 	it("geben den Geheimformen ihre Bedingungen", () => {
+		// Die beste Geheimform: nur für etwas Besonderes und viel Arbeit.
 		expect(form("secret-star").requires).toEqual([
-			{ kind: "care-mistakes-at-most", stages: ["child", "teen"], value: 0 },
+			{
+				kind: "care-mistakes-at-most",
+				stages: ["baby", "child", "teen"],
+				value: 0,
+			},
 			{ kind: "discipline-at-least", value: 100 },
+			{
+				kind: "affection-days-at-least",
+				stages: ["child", "teen"],
+				value: BALANCE.secrets.starMinAffectionDays,
+			},
+			{
+				kind: "trait-at-least",
+				trait: "playful",
+				value: BALANCE.secrets.starMinActivity,
+			},
+			{
+				kind: "trait-at-least",
+				trait: "cuddly",
+				value: BALANCE.secrets.starMinActivity,
+			},
 		]);
 		expect(form("secret-heart").requires).toEqual([
 			{
@@ -439,6 +459,31 @@ describe("Prüfung des Katalogs", () => {
 		expect(
 			problems(withStage("teen", { choice: { minScore: -1, minLead: 0 } })),
 		).toContain("Schwellen der Formwahl sind ungültig");
+	});
+
+	it("meldet Arten, die diese Version nicht kennt", () => {
+		expect(
+			problems(withStage("teen", { duration: { kind: "by-moon" } as never })),
+		).toContain("Art der Dauer ist unbekannt");
+		expect(
+			problems(
+				withForms({
+					id: "teen-odd",
+					stage: "teen",
+					affinity: {
+						combine: "weakest" as never,
+						traits: [{ trait: "playful", weight: 1 }],
+					},
+				}),
+			),
+		).toContain("Art der Neigung ist unbekannt");
+		for (const minutes of [0, 0.1, Number.POSITIVE_INFINITY])
+			expect(
+				problems(withStage("egg", { help: { stroke: minutes } })),
+			).toContain("Hilfe muss ganze Minuten sparen");
+		expect(problems(withStage("senior", { help: { stroke: 1 } }))).toContain(
+			"Die letzte Stufe lässt sich nicht verkürzen",
+		);
 	});
 
 	it("meldet unmögliche Schlafzeiten und Dauern", () => {

@@ -155,6 +155,15 @@ export interface Timers {
 	readonly sadMinutes: number;
 	/** Wache Minuten, seit das älteste Häufchen liegt. */
 	readonly dirtyMinutes: number;
+	/**
+	 * Zählerstände, ab denen die Blöcke der Pflegefehler gerechnet werden. Beim
+	 * Stufenwechsel rücken sie auf den aktuellen Stand: Die neue Stufe beginnt mit
+	 * einer frischen Frist, ohne dass die Zähler selbst – an denen der kritische
+	 * Zustand hängt – zurückspringen.
+	 */
+	readonly hungryBlockFrom: number;
+	readonly sadBlockFrom: number;
+	readonly dirtyBlockFrom: number;
 	/** Minuten am Stück mit Licht an, während Mochipo nachts schläft. Tagsüber ohne Bedeutung. */
 	readonly lightOnAsleepMinutes: number;
 	/** Wache Minuten krank ohne Behandlung. */
@@ -205,6 +214,13 @@ export interface PetState {
 	readonly growths: readonly GrowthId[];
 	/** Gelebte Minute, in der die aktuelle Stufe begann. */
 	readonly stageEnteredAt: number;
+	/** Minuten, um die Hilfe des Spielers die aktuelle Stufe verkürzt hat (das Ei). */
+	readonly stageCredit: number;
+	/**
+	 * Angeborenes Temperament: je Zug ein kleiner Zuschlag von 0 bis unter 1, beim
+	 * Anlegen aus dem Startwert gewürfelt. Fehlt ein Zug, hat er keinen Zuschlag.
+	 */
+	readonly temperament: Readonly<Partial<Record<TraitId, number>>>;
 
 	// Sichtbare Werte
 	readonly fullness: Level;
@@ -296,6 +312,11 @@ export interface StageNumbers {
 	readonly poopAfterMinutes: number | null;
 	/** `null` = schläft nicht. */
 	readonly sleep: SleepWindow | null;
+	/**
+	 * Aktionen, mit denen der Spieler die Stufe verkürzt: je Aktion so viele Minuten.
+	 * In einer Stufe ohne Bedürfnisse (dem Ei) sind das die einzigen Aktionen, die gehen.
+	 */
+	readonly help?: Readonly<Partial<Record<CareKind, number>>>;
 	/** Normalgewicht in Gramm. */
 	readonly normalWeight: number;
 }

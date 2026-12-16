@@ -17,7 +17,7 @@ const at = (hours: number, minutes = 0) =>
 
 /** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 7 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	stage: "child",
 	form: "child-lively",
 	fullness: 4,
@@ -450,10 +450,19 @@ describe("Zähler je Stufe", () => {
 describe("Kein Pflegefehler", () => {
 	const empty = { fullness: 0, mood: 0, poops: 2 } as const;
 
-	it("beim Ei – auch wenn es mit leeren Anzeigen daläge", () => {
-		expect(careMistakes(advance(initialState(60), 3 * DAY))).toBe(0);
-		const empty = { ...initialState(60), fullness: 0, mood: 0 } as const;
-		const later = advance(empty, 3 * DAY);
+	it("beim Ei – auch wenn es lange und mit leeren Anzeigen daläge", () => {
+		// Ein Katalog, in dem das Ei drei Tage liegt.
+		const catalog: Catalog = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "egg"
+					? { ...stage, duration: { kind: "fixed", minutes: 3 * DAY } }
+					: stage,
+			),
+		};
+		let later: PetState = { ...initialState(60, null), fullness: 0, mood: 0 };
+		for (let i = 0; i < 3 * DAY - 1; i++) later = tick(later, pet, catalog);
+		expect(later.stage).toBe("egg");
 		expect(careMistakes(later)).toBe(0);
 		expect(later.health).toBe("healthy");
 		expect(later.timers).toMatchObject({ hungryMinutes: 0, sadMinutes: 0 });
@@ -481,9 +490,14 @@ describe("Kein Pflegefehler", () => {
 	});
 
 	it("wenn man dreimal am Tag schaut und kurz bleibt – eine Woche lang", () => {
-		let current = state({ minute: at(7) });
-		const visits = [at(7, 30), at(13), at(18, 30)];
-		while (current.minute < at(7) + 7 * DAY) {
+		// Ein Erwachsener: schläft von 21:30 bis 7:30 Uhr, müde ab 19:30 Uhr.
+		let current = state({
+			stage: "adult",
+			form: "adult-balanced",
+			minute: at(7, 30),
+		});
+		const visits = [at(7, 45), at(13), at(19, 35)];
+		while (current.minute < at(7, 30) + 7 * DAY) {
 			current = tick(current, pet);
 			if (!visits.includes(current.minute % DAY)) continue;
 			for (let n = 0; n < 4 && current.fullness < 4; n++)
@@ -500,11 +514,12 @@ describe("Kein Pflegefehler", () => {
 			// Drei Minuten bleiben, bis das Häufchen da ist, und es wegräumen.
 			current = advance(current, 3);
 			if (current.poops > 0) current = act(current, "clean");
-			if (current.minute % DAY === at(18, 33))
+			if (current.minute % DAY === at(19, 38))
 				current = act(current, "light-off");
 		}
 		expect(careMistakes(current)).toBe(0);
 		expect(current.health).toBe("healthy");
+		expect(current.stage).toBe("adult");
 	});
 });
 

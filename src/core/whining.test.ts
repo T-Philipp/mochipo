@@ -18,7 +18,7 @@ const at = (hours: number, minutes = 0) =>
 
 /** Ein waches, zufriedenes Kind um 7 Uhr morgens. Es schläft von 20 bis 7 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
-	...initialState(60),
+	...initialState(60, null),
 	stage: "child",
 	form: "child-lively",
 	minute: at(7),
@@ -112,7 +112,7 @@ describe("Quengeln beginnt", () => {
 	});
 
 	it("nicht im Ei, nicht im Urlaubs-Modus, nicht nach dem Tod", () => {
-		const egg = { ...initialState(60), minute: at(7) };
+		const egg = { ...initialState(60, null), minute: at(7) };
 		expect(advance(egg, 5, { balance: always, keep: {} }).whining).toBeNull();
 		const paused = state({ vacation: { since: 0 } });
 		expect(advance(paused, 5, { balance: always }).whining).toBeNull();

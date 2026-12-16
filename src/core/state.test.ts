@@ -13,7 +13,7 @@ import type {
 
 describe("Startzustand", () => {
 	it("ist ein gesundes Ei in Minute 0", () => {
-		const state = initialState(60);
+		const state = initialState(60, null);
 		expect(state).toMatchObject({
 			minute: 0,
 			livedMinutes: 0,
@@ -35,7 +35,7 @@ describe("Startzustand", () => {
 	});
 
 	it("nimmt die Startwerte aus der Balancing-Konfiguration", () => {
-		const state = initialState(0);
+		const state = initialState(0, null);
 		expect(state.fullness).toBe(BALANCE.start.fullness);
 		expect(state.mood).toBe(BALANCE.start.mood);
 		expect(state.discipline).toBe(BALANCE.start.discipline);
@@ -43,7 +43,7 @@ describe("Startzustand", () => {
 	});
 
 	it("beginnt mit leeren Zählern", () => {
-		const state = initialState(0);
+		const state = initialState(0, null);
 		for (const value of Object.values(state.timers)) expect(value).toBe(0);
 		for (const value of Object.values(state.style)) expect(value).toBe(0);
 		expect(state.tallies).toEqual({});
@@ -71,21 +71,21 @@ describe("Startzustand", () => {
 				...CATALOG.forms,
 			],
 		};
-		const state = initialState(0, catalog);
+		const state = initialState(0, null, catalog);
 		expect(state.stage).toBe("seed");
 		expect(state.form).toBe("seed-round");
 		expect(state.weight).toBe(2);
 	});
 
 	it("besteht nur aus Daten und übersteht Speichern und Laden", () => {
-		const state = initialState(-300);
+		const state = initialState(-300, null);
 		expect(JSON.parse(JSON.stringify(state))).toEqual(state);
 	});
 });
 
 describe("Zähler je Stufe", () => {
 	const state: PetState = {
-		...initialState(60),
+		...initialState(60, null),
 		tallies: {
 			baby: { careMistakes: 1, affectionDays: 1 },
 			child: { careMistakes: 0, affectionDays: 3 },
@@ -110,7 +110,7 @@ describe("Zähler je Stufe", () => {
 			affectionDays: 0,
 		});
 		expect(careMistakes(state, ["adult", "elder"])).toBe(0);
-		expect(careMistakes(initialState(0))).toBe(0);
+		expect(careMistakes(initialState(0, null))).toBe(0);
 	});
 
 	it("verwechseln keine Stufe mit eingebauten Namen von Objekten", () => {
@@ -143,7 +143,7 @@ describe("Datensätze", () => {
 			schema: 1,
 			rules: RULES_VERSION,
 			petId: pet.id,
-			state: initialState(60),
+			state: initialState(60, null),
 			appliedEntries: log.length,
 		};
 		const companion: Companion = {

@@ -231,6 +231,7 @@ describe("Kanäle", () => {
 			sicknessFromHunger: "sickness-hunger",
 			sicknessSeverity: "sickness-severity",
 			whining: "whining",
+			temperament: "temperament",
 		});
 	});
 

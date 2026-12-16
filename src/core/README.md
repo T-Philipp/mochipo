@@ -14,10 +14,12 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
 | `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
 | `whining.ts` | grundloses Quengeln: würfeln, auf den Besuch warten, Frist und Erziehung |
+| `evolve.ts` | Entwicklung: Stufenwechsel, Wahl der Form, Reifungen |
+| `temperament.ts` | angeborenes Temperament aus dem Startwert |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
-| `state.ts` | Startzustand, Zähler je Stufe |
+| `state.ts` | Startzustand (mit Startwert des Tiers: `initialState(utcOffset, seed)`), Zähler je Stufe |
 | `purity.test.ts` | Wächter: Der Kern bleibt rein und lädt nichts von außerhalb |
 
 Der Kern kennt keine Darstellung. Stufen, Formen und Reifungen sind stabile IDs (`string`); was dahintersteht, sagt der Katalog. Funktionen nehmen Katalog und Zahlen als Parameter mit Vorgabewert, damit Tests eigene hereingeben können.
