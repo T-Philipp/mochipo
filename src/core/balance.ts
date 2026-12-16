@@ -243,8 +243,13 @@ const values = {
 	traits: {
 		/** Gerechnet wird je gelebtem Tag; die erste Zeit zählt als so viele Tage. */
 		minDays: 1,
-		/** So viele Spiele je Tag im Schnitt ergeben „verspielt“ = 1. */
-		playsPerDayForFull: 4,
+		/**
+		 * So viele Spiele je Tag im Schnitt ergeben „verspielt“ = 1.
+		 * Entschieden am 2026-12-16 (vorher 4): Spielen ist für die Laune fast Pflicht;
+		 * mit 4 wurde jeder, der sich kümmert, verspielt, und „pflichtbewusst“ kam
+		 * praktisch nie vor (Lebenslauf-Simulator).
+		 */
+		playsPerDayForFull: 8,
 		/** So oft Streicheln je Tag im Schnitt ergibt „verschmust“ = 1. */
 		strokesPerDayForFull: 4,
 		/** Dieser Anteil der Snacks am Futter ergibt „verfressen“ = 1. */

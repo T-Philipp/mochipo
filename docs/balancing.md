@@ -88,10 +88,10 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 
 | Form | Schulkind | Berufstätig | Dreimal am Tag | Snack-Fan | Vergesslich | Wochenendpause |
 | --- | --- | --- | --- | --- | --- | --- |
-| `adult-balanced` |  | 5 (5 %) | 22 (22 %) |  |  | 2 (2 %) |
-| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 100 (100 %) | 98 (98 %) |
-| `secret-heart` | 100 (100 %) |  |  | 23 (23 %) |  |  |
-| `secret-star` |  |  | 49 (49 %) | 77 (77 %) |  |  |
+| `adult-balanced` |  | 5 (5 %) | 22 (22 %) |  | 2 (2 %) | 2 (2 %) |
+| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 98 (98 %) | 98 (98 %) |
+| `secret-heart` | 100 (100 %) |  |  | 26 (26 %) |  |  |
+| `secret-star` |  |  | 49 (49 %) | 74 (74 %) |  |  |
 
 ## Prüfung der Bots
 

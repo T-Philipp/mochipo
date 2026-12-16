@@ -113,13 +113,15 @@ Mochipo sammelt verdeckt fünf Züge aus dem Spielstil. Jeder ist eine Zahl von 
 
 | Zug | wächst durch |
 | --- | --- |
-| verspielt | viele Spiele |
+| verspielt | viele Spiele (voll ab 8 am Tag, entschieden am 2026-12-16, vorher 4) |
 | verfressen | hohen Anteil der Snacks am Futter |
 | verschmust | viel Streicheln |
 | brav oder frech | hohe oder niedrige Erziehung |
 | Nachteule | Pflege überwiegend am Abend |
 
 Die Züge zeigen sich auch im Verhalten (siehe „Charakter“).
+
+**Offen (2026-12-16): Vorlieben statt Mengen messen.** Die Züge zählen bisher Mengen. Weil die Laune sonst kaum steigt, muss jeder spielen, der sich kümmert; normale Spieler werden deshalb fast alle verspielt. Mehr Eigenart entstünde, wenn die Züge messen, *wie* jemand die Laune hebt – mit Spielen, Streicheln oder Snacks. Dafür müsste Streicheln ein echter Ersatz fürs Spielen sein, und der Simulator bräuchte Bots, die wirklich zwischen beidem wählen. Wird zusammen mit weiteren Formen „je nach Erziehung und Pflege“ entschieden.
 
 ### Formen
 

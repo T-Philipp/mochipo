@@ -163,7 +163,7 @@ describe("Temperament und Pflege", () => {
 		const tempered = {
 			...base,
 			temperament: { playful: 0.25, cuddly: 0.2 },
-			style: { ...base.style, plays: 2, strokes: 4 },
+			style: { ...base.style, plays: 4, strokes: 4 },
 		};
 		const traits = traitsOf(tempered);
 		expect(traits.playful).toBe(0.75);
