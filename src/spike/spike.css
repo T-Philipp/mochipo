@@ -1,73 +1,26 @@
-/* Werkbank (M0.8, M0.6): Szene mit Hintergrundbild, Bedienleiste unten. */
+/* Werkbank (M0.8, M0.6): Bedienleiste über der Szene des Spiels (src/scene/, seit M2.3). */
 
-.spike-scene {
-	position: relative;
-	overflow: hidden;
-	color: rgb(24 44 60);
-	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
-	--unit: min(100vw, 100dvh * 0.5625);
-	/* Kante zwischen Wand und Boden: etwas über dem Punkt, auf dem die Figur steht */
-	--edge: calc(62% - var(--unit) * 0.16);
-}
-
-/* Farben jenseits des Hintergrundbilds: oben Himmel oder Wand, unten Boden; Grenze an der Bodenkante */
-.spike-scene[data-scene="meadow"] {
-	background: linear-gradient(
-		rgb(185 226 248) 0 var(--edge),
-		rgb(143 202 118) var(--edge) 100%
-	);
-}
-
-.spike-scene[data-scene="room"] {
-	background: linear-gradient(
-		rgb(251 233 210) 0 var(--edge),
-		rgb(236 201 155) var(--edge) 100%
-	);
-}
-
-.spike-scene[data-scene="night"] {
-	color: rgb(226 232 255);
-	background: linear-gradient(
-		rgb(45 55 100) 0 var(--edge),
-		rgb(59 64 104) var(--edge) 100%
-	);
-}
-
-/*
- * Das Bild ist 4,4 × 2,4 Einheiten groß. Die Figur steht nicht auf der Kante zwischen Wand
- * und Boden (y = 150 im Bild), sondern 0,16 Einheiten davor: auf dem Teppich oder der
- * Lichtung (y = 166, das sind 69,2 % der Bildhöhe).
- */
-.spike-backdrop {
-	position: absolute;
-	left: 50%;
-	top: 62%;
-	width: calc(var(--unit) * 4.4);
-	height: calc(var(--unit) * 2.4);
-	max-width: none;
-	transform: translate(-50%, -69.2%);
-	pointer-events: none;
-	user-select: none;
-}
-
-/* Der Durchstich nutzt immer den ganzen Platz, auch auf dem Desktop. */
 .spike-frame {
-	padding: 0;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	color-scheme: light;
+	color: rgb(24 44 60);
 }
 
-.spike-frame .spike-scene {
-	width: 100%;
-	height: 100dvh;
-	aspect-ratio: auto;
-	border-radius: 0;
+.spike-frame[data-scene="night"] {
+	color: rgb(226 232 255);
 }
 
-.spike-canvas {
+/* Die Bedienung liegt über der Szene und lässt den Finger zu ihr durch; nur Knöpfe fangen ihn */
+.spike-scene {
 	position: absolute;
 	inset: 0;
-	width: 100%;
-	height: 100%;
-	touch-action: none;
+	pointer-events: none;
+}
+
+.spike-scene button {
+	pointer-events: auto;
 }
 
 .spike-stats {

@@ -1,9 +1,11 @@
-"""Werkbank für das Grunddesign (M0.8, M0.6): rendert Figuren in Ebenen für den Browser.
+"""Platzhalter-Figuren (M0.8, M0.6, M2.3): rendert Figuren in Ebenen für den Browser.
 
 Je Form aus `FORMS` (gebaut mit `entwurf_testrender04.py`, abgewandelt über Stellgrößen):
-- Ebenen mit 1024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere (z. B. ein Blättchen)
+- Ebenen aus einem Bild mit 1024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere
+  (z. B. ein Blättchen). `zuschnitt.tsv` nennt je Ebene den Ausschnitt, der etwas zeigt
 - Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
-- `figur.json`: Entwurf des Ebenen-Formats mit Versionsnummer (siehe `src/spike/figure.ts`)
+- `figur.json`: Beschreibung im Ebenen-Format (siehe `src/scene/figure.ts` und
+  `docs/konzept.md`, „Format der Ebenen“)
 
 Dazu einmal für alle Formen: Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen)
 mit je 256 px und `effekte.json`.
@@ -22,6 +24,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -52,6 +55,7 @@ FORMS = {
 EYE_STATE_NAMES = ["open", "happy", "closed", "spiral"]
 SIZE = 1024
 PAD = 10 / SIZE  # Platz für Kontur und Kantenglättung
+CROP_PAD = 4  # durchsichtiger Rand um jeden Ausschnitt in Pixeln: Der Filter greift sonst über den Rand
 
 
 def srgb(linear):
@@ -74,6 +78,26 @@ def render(sc, path, visible):
         o.hide_render = o not in visible
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True, scene=sc.name)
+
+
+def visible_pixels(path):
+    """Ausschnitt eines gerenderten Bildes, der etwas zeigt: (links, unten, rechts, oben) in Pixeln, Ursprung unten links."""
+    image = bpy.data.images.load(path)
+    width, height = image.size
+    pixels = numpy.empty(width * height * 4, dtype=numpy.float32)
+    image.pixels.foreach_get(pixels)
+    bpy.data.images.remove(image)
+    shown = pixels.reshape(height, width, 4)[:, :, 3] > 0.002
+    rows = numpy.flatnonzero(shown.any(axis=1))
+    columns = numpy.flatnonzero(shown.any(axis=0))
+    if rows.size == 0:
+        raise SystemExit(f"Ebene ohne Inhalt: {path}")
+    return (
+        max(0, int(columns[0]) - CROP_PAD),
+        max(0, int(rows[0]) - CROP_PAD),
+        min(width, int(columns[-1]) + 1 + CROP_PAD),
+        min(height, int(rows[-1]) + 1 + CROP_PAD),
+    )
 
 
 def image_box(sc, objects, pad=0.0):
@@ -109,7 +133,7 @@ def thick_curve(name, points, thickness, material, link):
 
 def render_form(name, form):
     target = os.path.join(out_dir, name)
-    os.makedirs(os.path.join(target, "augen"), exist_ok=True)
+    os.makedirs(os.path.join(target, "eyes"), exist_ok=True)
 
     # Szene aus dem Entwurf bauen, ohne dass der Entwurf selbst rendert
     saved_argv = sys.argv
@@ -200,11 +224,20 @@ def render_form(name, form):
         centers.append([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
 
     # (stabile ID, Bildname, Objekte) – die ID bleibt, auch wenn ein Skin das Bild tauscht
-    layers = [("body", "koerper", group("Body", "Bubble")), ("face", "gesicht", group("Blush"))]
+    layers = [("body", group("Body", "Bubble")), ("face", group("Blush"))]
     if group("Sprout"):
-        layers.append(("sprout", "blatt", group("Sprout")))
-    for _, image, objects in layers:
-        render(sc, os.path.join(target, f"{image}.png"), objects)
+        layers.append(("sprout", group("Sprout")))
+    boxes = {}
+    crops = []
+    for layer_id, objects in layers:
+        path = os.path.join(target, f"{layer_id}.png")
+        render(sc, path, objects)
+        left, bottom, right, top = visible_pixels(path)
+        boxes[layer_id] = [left / SIZE, bottom / SIZE, right / SIZE, top / SIZE]
+        # Für cwebp: x und y der linken oberen Ecke, Breite, Höhe
+        crops.append(f"{layer_id}\t{left}\t{SIZE - top}\t{right - left}\t{top - bottom}")
+    with open(os.path.join(target, "zuschnitt.tsv"), "w", encoding="utf-8") as f:
+        f.write("\n".join(crops) + "\n")
 
     # Augen je Zustand, zugeschnitten auf den Augenbereich
     r.use_border = True
@@ -213,30 +246,43 @@ def render_form(name, form):
     for i, (state, objects) in enumerate(states.items()):
         # Bögen und Spirale sind schmal: dünnere Kontur, damit der dunkle Kern sichtbar bleibt
         r.line_thickness = (3.0 if state == "open" else 1.5) * SIZE / 768
-        render(sc, os.path.join(target, "augen", f"{i}-{state}.png"), objects)
+        render(sc, os.path.join(target, "eyes", f"{i}-{state}.png"), objects)
     r.use_border = False
     r.use_crop_to_border = False
 
     body_box = image_box(sc, group("Body"))
     left_eye = image_box(sc, group("Eye-1"))
+
+    def grid(layer_id):
+        # "grid": wird mit dem Körper verformt. "box": der Ausschnitt der Figur, den das Bild zeigt
+        return {"id": layer_id, "kind": "grid", "image": f"{layer_id}.webp", "box": boxes[layer_id]}
+
     meta = {
         "version": 1,
         "id": name,
         "body": body_box,
         "line": srgb(F["line"]),
-        # Reihenfolge = Zeichenreihenfolge. "grid": wird mit dem Körper verformt.
-        "layers": [{"id": layer_id, "image": f"{image}.webp", "kind": "grid"} for layer_id, image, _ in layers],
-        "eyes": {
-            "image": "augen.webp",
-            "states": EYE_STATE_NAMES,
-            "region": region,
-            "boxes": [
-                [region[0], region[1], middle, region[3]],
-                [middle, region[1], region[2], region[3]],
-            ],
-            "centers": centers,
-        },
-        "mouth": image_box(sc, group("Mouth")),
+        # Reihenfolge = Zeichenreihenfolge. Die Bildnamen bekommen in durchstich.sh ihre Prüfsumme.
+        "layers": [
+            *(grid(layer_id) for layer_id, _ in layers[:2]),
+            # Der Mund wird im Browser gezeichnet; hier steht nur, wo er in Ruhe sitzt
+            {"id": "mouth", "kind": "mouth", "box": image_box(sc, group("Mouth"))},
+            {
+                "id": "eyes",
+                "kind": "eyes",
+                "image": "eyes.webp",
+                # Nur offene Augen blinzeln und fallen zu
+                "states": [{"id": state, "blinks": state == "open"} for state in EYE_STATE_NAMES],
+                "region": region,
+                "boxes": [
+                    [region[0], region[1], middle, region[3]],
+                    [middle, region[1], region[2], region[3]],
+                ],
+                "centers": centers,
+            },
+            # Alles Weitere liegt vor dem Gesicht (Blättchen, später Accessoires)
+            *(grid(layer_id) for layer_id, _ in layers[2:]),
+        ],
         # Benannte Ankerpunkte, an die der Browser Effekte und später Accessoires hängt
         "anchors": {
             "top": [(body_box[0] + body_box[2]) / 2, body_box[3]],

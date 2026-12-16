@@ -1,5 +1,5 @@
 /**
- * Gesicht im Ausdrucks-Baukasten (M0.6): Augenzustände und der gezeichnete Mund.
+ * Gesicht im Ausdrucks-Baukasten (M0.6, seit M2.3 in der Szene): Augenzustände und der gezeichnete Mund.
  * Reine Funktionen, ohne Browser.
  */
 
@@ -62,13 +62,20 @@ export function mouthAnchorFromBox(box: readonly number[]): MouthAnchor {
 	};
 }
 
-/** Dreiecke des Mundes, schon an ihre Stelle in der verformten Figur gebracht. */
+/**
+ * Dreiecke des Mundes, schon an ihre Stelle in der verformten Figur gebracht: x und y je
+ * Ecke. Zu Zunge und Lippenlinie gehört je Ecke ein Randwert für die Kantenglättung im
+ * Shader: 0 in der Mitte der Fläche, 1 oder −1 an ihrem Rand. Das Innere braucht keinen –
+ * seinen Rand deckt die Lippenlinie.
+ */
 export interface MouthGeometry {
 	/** Dunkles Inneres des offenen Mundes. */
 	readonly interior: number[];
 	readonly tongue: number[];
+	readonly tongueEdges: number[];
 	/** Lippenlinie in Konturfarbe. */
 	readonly outline: number[];
+	readonly outlineEdges: number[];
 }
 
 /** Bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur. */
@@ -122,8 +129,16 @@ function pushTriangle(
 	out.push(ax, ay, bx, by, cx, cy);
 }
 
-/** Linie mit runden Ecken und Enden: ein Viereck je Abschnitt, eine Scheibe je Punkt. */
-function stroke(points: readonly number[], radius: number, out: number[]) {
+/**
+ * Linie mit runden Ecken und Enden: ein Viereck je Abschnitt, eine Scheibe je Punkt.
+ * `edges` bekommt je Ecke den Randwert: 0 auf der Mittellinie, ±1 am Rand des Strichs.
+ */
+function stroke(
+	points: readonly number[],
+	radius: number,
+	out: number[],
+	edges: number[],
+) {
 	for (let i = 0; i + 1 < points.length; i += 2) {
 		const x = points[i] ?? 0;
 		const y = points[i + 1] ?? 0;
@@ -139,6 +154,7 @@ function stroke(points: readonly number[], radius: number, out: number[]) {
 				x + Math.cos(b) * radius,
 				y + Math.sin(b) * radius,
 			);
+			edges.push(0, 1, 1);
 		}
 		const nextX = points[i + 2];
 		const nextY = points[i + 3];
@@ -148,6 +164,7 @@ function stroke(points: readonly number[], radius: number, out: number[]) {
 		const nx = (-(nextY - y) / length) * radius;
 		const ny = ((nextX - x) / length) * radius;
 		pushTriangle(out, x + nx, y + ny, x - nx, y - ny, nextX + nx, nextY + ny);
+		edges.push(1, -1, 1);
 		pushTriangle(
 			out,
 			x - nx,
@@ -157,6 +174,7 @@ function stroke(points: readonly number[], radius: number, out: number[]) {
 			nextX + nx,
 			nextY + ny,
 		);
+		edges.push(-1, -1, 1);
 	}
 }
 
@@ -180,7 +198,9 @@ export function buildMouth(
 
 	const interior: number[] = [];
 	const tongue: number[] = [];
+	const tongueEdges: number[] = [];
 	const outline: number[] = [];
+	const outlineEdges: number[] = [];
 	const isOpen = shape.open > 0.02;
 
 	if (isOpen) {
@@ -210,7 +230,7 @@ export function buildMouth(
 					k * 2,
 				);
 			}
-			for (let k = 0; k < 12; k++)
+			for (let k = 0; k < 12; k++) {
 				pushTriangle(
 					tongue,
 					center[0] ?? 0,
@@ -220,13 +240,15 @@ export function buildMouth(
 					rim[k * 2 + 2] ?? 0,
 					rim[k * 2 + 3] ?? 0,
 				);
+				tongueEdges.push(0, 1, 1);
+			}
 		}
 	}
 
 	// Lippenlinie: offen als geschlossener Ring, sonst nur die Mittellinie
 	const radius = thickness / 2;
-	stroke(upper, radius, outline);
-	if (isOpen) stroke(lower, radius, outline);
+	stroke(upper, radius, outline, outlineEdges);
+	if (isOpen) stroke(lower, radius, outline, outlineEdges);
 
-	return { interior, tongue, outline };
+	return { interior, tongue, tongueEdges, outline, outlineEdges };
 }

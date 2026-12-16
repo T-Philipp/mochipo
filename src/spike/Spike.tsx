@@ -1,20 +1,22 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect } from "preact/hooks";
 import { t } from "../i18n";
-import { createSound, TIMBRES } from "./audio";
-import { CHARACTERS, type CharacterName } from "./character";
-import { FORMS } from "./figure";
+import { createSound, TIMBRES } from "../scene/audio";
+import { CHARACTERS, type CharacterName } from "../scene/character";
+import { FIGURES } from "../scene/figure";
+import { BACKDROPS } from "../scene/layout";
+import { plainLook } from "../scene/looks";
+import { MOODS, type MoodName } from "../scene/moods";
+import { Scene } from "../scene/Scene";
+import type { Stage } from "../scene/stage";
 import { Game } from "./Game";
-import { MOODS, type MoodName } from "./moods";
-import { createStage } from "./stage";
 import {
 	benchCharacter,
-	benchForm,
+	benchLook,
 	benchScene,
 	character,
 	failed,
-	figureHidden,
-	form,
 	live,
+	look,
 	mode,
 	mood,
 	muted,
@@ -22,7 +24,6 @@ import {
 	panel,
 	pitch,
 	ready,
-	SCENES,
 	scene,
 	stats,
 	TABS,
@@ -38,14 +39,27 @@ const PITCH_NAMES = Object.keys(PITCHES) as (keyof typeof PITCHES)[];
 /** Klang für alle Formen; wird bei der ersten Berührung freigeschaltet. */
 const sound = createSound();
 
+/** Die Bühne ist da (oder endet): Klicks während des Ladens nachholen. */
+function onStage(created: Stage | undefined) {
+	live.stage = created;
+	if (!created) return;
+	created.setCharacter(character.value);
+	if (mood.value) created.setMood(mood.value);
+	else created.shuffle();
+	ready.value += 1;
+}
+
+function onError(error: unknown) {
+	console.error(error);
+	failed.value = true;
+}
+
 /**
- * Werkbank für Grafik und Ausdruck (M0.8, M0.6), erreichbar über `/?durchstich`.
- * Zeigt den Ausdrucks-Baukasten: Stimmungen, Zufallskombinationen und Beispiel-Charaktere.
+ * Werkbank für Grafik und Ausdruck (M0.8, M0.6), erreichbar über `/?durchstich`. Seit M2.3
+ * ein Entwickler-Werkzeug auf der Szene des Spiels (`src/scene/`): Stimmungen,
+ * Zufallskombinationen, Beispiel-Charaktere, Klang – und der Spiel-Entwurf am echten Kern.
  */
 export function Spike() {
-	const canvas = useRef<HTMLCanvasElement>(null);
-	const shown = form.value;
-
 	// Der Browser lässt Ton erst nach einer Berührung zu
 	useEffect(() => {
 		const unlock = () => sound.unlock();
@@ -58,62 +72,23 @@ export function Spike() {
 		sound.setMuted(silent);
 	}, [silent]);
 
-	// Je Form eine eigene Bühne auf einer eigenen Zeichenfläche
-	useEffect(() => {
-		let cancelled = false;
-		if (!canvas.current) return;
-		failed.value = false;
-		createStage(
-			canvas.current,
-			shown,
-			sound,
-			(next) => {
-				stats.value = next;
-			},
-			() => live.onPet?.() ?? true,
-		)
-			.then((created) => {
-				if (cancelled) {
-					created.destroy();
-					return;
-				}
-				live.stage = created;
-				// Klicks während des Ladens nachholen, damit Knöpfe und Bühne übereinstimmen
-				created.setCharacter(character.value);
-				if (mood.value) created.setMood(mood.value);
-				else created.shuffle();
-				ready.value += 1;
-			})
-			.catch((error: unknown) => {
-				// Wurde die Form inzwischen gewechselt, ist das nicht mehr der Fehler der Anzeige
-				if (cancelled) return;
-				console.error(error);
-				failed.value = true;
-			});
-		return () => {
-			cancelled = true;
-			live.stage?.destroy();
-			live.stage = undefined;
-		};
-	}, [shown]);
-
+	const shown = look.value;
 	const current = stats.value;
 	return (
-		<main class="frame spike-frame">
-			<div class="scene spike-scene" data-scene={scene.value}>
-				<img
-					class="spike-backdrop"
-					src={`${import.meta.env.BASE_URL}durchstich/hintergruende/${scene.value}.svg`}
-					alt=""
-				/>
-				<canvas
-					key={shown}
-					ref={canvas}
-					class="spike-canvas"
-					hidden={figureHidden.value}
-					role="img"
-					aria-label={t("scene.label")}
-				/>
+		<main class="spike-frame" data-scene={scene.value}>
+			<Scene
+				backdrop={scene.value}
+				look={shown}
+				label={t("scene.label")}
+				sound={sound}
+				onStage={onStage}
+				onError={onError}
+				onStats={(next) => {
+					stats.value = next;
+				}}
+				onPet={() => live.onPet?.() ?? true}
+			/>
+			<div class="spike-scene">
 				{mode.value === "game" ? (
 					<Game />
 				) : (
@@ -209,7 +184,7 @@ export function Spike() {
 										class="spike-row spike-row-three"
 										aria-label={t("spike.scene.label")}
 									>
-										{SCENES.map((name) => (
+										{BACKDROPS.map((name) => (
 											<button
 												key={name}
 												type="button"
@@ -226,13 +201,13 @@ export function Spike() {
 										class="spike-row spike-row-two"
 										aria-label={t("spike.form.label")}
 									>
-										{FORMS.map((name) => (
+										{FIGURES.map((name) => (
 											<button
 												key={name}
 												type="button"
-												aria-pressed={shown === name}
+												aria-pressed={shown?.figure === name}
 												onClick={() => {
-													form.value = name;
+													look.value = plainLook(name);
 												}}
 											>
 												{t(`spike.form.${name}`)}
@@ -304,7 +279,7 @@ export function Spike() {
 							class="spike-sound spike-game"
 							onClick={() => {
 								benchScene.value = scene.value;
-								benchForm.value = form.value;
+								benchLook.value = look.value;
 								benchCharacter.value = character.value;
 								mode.value = "game";
 							}}

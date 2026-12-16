@@ -8,15 +8,15 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 
 - Ebenen mit 1.024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere (beim Baby ein Blättchen)
 - die Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
-- `figur.json`: Entwurf des Ebenen-Formats mit Versionsnummer, gelesen von `src/spike/figure.ts`
+- `figur.json`: Beschreibung im Ebenen-Format (festgelegt in M2.3, `docs/konzept.md`, „Format der Ebenen“), gelesen von `src/scene/figure.ts`
 
 Dazu einmal für alle Formen fünf Effekt-Bilder mit 256 px (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) und `effekte.json`. Der Mund wird nicht gerendert, der Browser zeichnet ihn.
 
 ```bash
-sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, legt alles nach public/durchstich/
+sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, schneidet jede Ebene zu, hängt die Prüfsumme an den Namen, legt alles nach public/figuren/
 ```
 
-Das Skript braucht `blender`, `ffmpeg` und `cwebp`. Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/spike/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/spike/effects.ts` passen. Tests prüfen beides.
+Das Skript braucht `blender`, `ffmpeg`, `cwebp` und `node`. Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/spike/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/spike/effects.ts` passen. Tests prüfen beides.
 
 Scheitert Blender, bricht das Skript ab und ersetzt nichts.
 

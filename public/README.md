@@ -1,3 +1,3 @@
 # public – statische Dateien
 
-Wird unverändert ausgeliefert: Manifest, Icons, `robots.txt` (M0.4), `figuren/` (M3.6), bis M2.3 auch `durchstich/` (Bilder der Werkbank).
+Wird unverändert ausgeliefert: Manifest, Icons, `robots.txt` (M0.4), `figuren/` (Figuren im Ebenen-Format: bis M3.6 die Platzhalter aus `blender/durchstich.sh`).

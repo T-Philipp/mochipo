@@ -253,7 +253,61 @@ Mahlzeit (Happen wandert sichtbar durchs Gelee), Snack, Mahlzeit verweigern, Min
 
 Blender liefert je Form Standbilder mit 1.024 px und Transparenz: Körper (mit Kontur und Blasen), Gesicht (Bäckchen), Augen je Zustand. Dazu ein JSON mit den Ankerpunkten (Körperumriss, Augen, Mund). Der Browser legt ein Gitter über den Körper und verformt es mit WebGL 2; die Augen sitzen an ihren Ankerpunkten und verzerren sich nur zum Teil mit. Animationen sind Daten (Stützpunkte je Größe, Federn für das Nachwabbeln) und gelten für jede Form.
 
-Das genaue Format wird in M2.3 festgelegt und hier ergänzt. Messwerte und Grenzen des Wegs stehen in `docs/stand.md`. Vorgerenderte Vollbild-Sprites (12 Bilder pro Sekunde, 512 px) wurden im Durchstich M0.8 verglichen und verworfen.
+Messwerte und Grenzen des Wegs stehen in `docs/stand.md`. Vorgerenderte Vollbild-Sprites (12 Bilder pro Sekunde, 512 px) wurden im Durchstich M0.8 verglichen und verworfen.
+
+### Format der Ebenen (Version 1, festgelegt in M2.3)
+
+Je Figur ein Ordner unter `public/figuren/<id>/` mit `figur.json` und den Bildern. Gelesen und geprüft von `src/scene/figure.ts`; die Grafik-Pipeline (M3.6) liefert genau dieses Format. Alle Koordinaten sind Bildkoordinaten der Figur: 0 bis 1, Ursprung unten links. Ein Umriss ist `[links, unten, rechts, oben]`.
+
+```json
+{
+	"version": 1,
+	"id": "baby",
+	"body": [0.286, 0.362, 0.714, 0.730],
+	"line": [173, 111, 139],
+	"layers": [
+		{ "id": "body", "kind": "grid", "image": "body.c75d57a7.webp", "box": [0.275, 0.351, 0.725, 0.741] },
+		{ "id": "face", "kind": "grid", "image": "face.7097386b.webp", "box": [0.352, 0.413, 0.648, 0.460] },
+		{ "id": "mouth", "kind": "mouth", "box": [0.476, 0.419, 0.524, 0.435] },
+		{ "id": "eyes", "kind": "eyes", "image": "eyes.65c480a3.webp",
+			"states": [{ "id": "open", "blinks": true }, { "id": "happy" }, { "id": "closed" }, { "id": "spiral" }],
+			"region": [0.377, 0.417, 0.623, 0.535],
+			"boxes": [[0.377, 0.417, 0.5, 0.535], [0.5, 0.417, 0.623, 0.535]],
+			"centers": [[0.433, 0.476], [0.567, 0.476]] },
+		{ "id": "sprout", "kind": "grid", "image": "sprout.ff357f2e.webp", "box": [0.442, 0.708, 0.560, 0.813] }
+	],
+	"anchors": { "top": [0.5, 0.730], "tear": [0.407, 0.427] }
+}
+```
+
+| Feld | Bedeutung |
+| --- | --- |
+| `version` | Nummer des Formats. Eine fremde Nummer wird abgelehnt |
+| `id` | stabiler Name der Figur |
+| `body` | Umriss des Körpers in Ruhe: Darauf beziehen sich Verformung, Größe, Schatten und Stimme |
+| `line` | Farbe der Kontur (0 bis 255); in ihr wird der Mund gezeichnet |
+| `layers` | Ebenen in Zeichenreihenfolge. Jede hat eine stabile `id` und eine Art `kind` |
+| `anchors` | benannte Punkte für Effekte, starre Ebenen und Accessoires. Bisher genutzt: `top`, `tear` |
+
+Arten von Ebenen:
+
+| `kind` | Angaben | Verhalten |
+| --- | --- | --- |
+| `grid` | `image`, `box` | Bild, das mit dem Körper verformt wird. `box` ist der Ausschnitt der Figur, den das Bild zeigt; das Gitter liegt über diesem Ausschnitt, nicht über dem ganzen Bild |
+| `rigid` | `image`, `box`, `anchor` | Bild, das Form und Größe behält (Hut). Es wandert mit seinem Ankerpunkt und neigt sich mit dem Körper |
+| `eyes` | `image`, `states`, `region`, `boxes`, `centers` | Das Bild zeigt je Zeile einen Zustand, jede Zeile den Ausschnitt `region`. Je Auge ein Teil davon und eine Mitte. Ein Zustand mit `blinks: true` hat Lider: Er blinzelt und fällt zu. Kennt die Figur einen Zustand nicht, gilt der erste |
+| `mouth` | `box` | Umriss des Ruhemundes; gezeichnet wird im Browser |
+
+Regeln:
+
+- **Augen und Mund sind Einträge in der Reihenfolge** wie jede andere Ebene – so kann etwas davor liegen (Brille, Hutkrempe). **Beide dürfen fehlen** (Ei).
+- **Unbekannte Arten werden übersprungen, unbekannte Felder überlesen.** Solche Ergänzungen erhöhen die Version nicht. Nur was eine ältere App falsch zeichnen ließe, bekommt eine neue Nummer.
+- **Bilder tragen ihre Prüfsumme im Namen** (`body.c75d57a7.webp`, die ersten acht Stellen von SHA-256) und liegen neben der Beschreibung; `image` ist ein Dateiname, kein Pfad. `figur.json` selbst hat einen festen Namen. So passen Bild und Beschreibung nach einem Update zusammen, und Bilder dürfen dauerhaft im Cache bleiben (M2.9).
+- **Jedes Bild ist zugeschnitten** auf das, was es zeigt, mit vier Pixeln durchsichtigem Rand.
+- **Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene.** Die IDs der Ebenen bleiben.
+- Die Effekt-Bilder gelten für alle Figuren: `public/figuren/effekte.json` nennt das Bild und die Reihenfolge der Spalten.
+
+Welche Form des Kerns welche Figur zeigt, steht nicht im Format, sondern in `src/scene/looks.ts` – bis zu den echten Formen als Platzhalter: zwei Figuren, je Form umgefärbt.
 
 ## Look und Blender-Pipeline
 

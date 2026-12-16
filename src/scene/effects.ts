@@ -4,7 +4,7 @@
  * ohne gespeicherten Zustand und ohne Zufallsgenerator.
  */
 
-/** Bilder in der Reihenfolge der Spalten in `public/durchstich/effekte.webp`. */
+/** Bilder in der Reihenfolge der Spalten im Effekt-Bild unter `public/figuren/` (`effekte.json` nennt die Datei). */
 export const EFFECT_SPRITES = [
 	"heart",
 	"drop",

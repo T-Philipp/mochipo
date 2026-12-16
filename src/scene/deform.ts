@@ -1,5 +1,5 @@
 /**
- * Verformung der Figur (Grafik-Durchstich M0.8). Reine Funktionen, ohne Browser.
+ * Verformung der Figur (M0.8, seit M2.3 in der Szene). Reine Funktionen, ohne Browser.
  *
  * Alle Koordinaten sind Bildkoordinaten der Ebenen: 0..1, Ursprung unten links.
  * Derselbe Code verformt das Gitter des Körpers und setzt die Augen an ihre Stelle.
@@ -157,5 +157,42 @@ export function stepSpring(
 			(target - spring.value) * stiffness - spring.velocity * damping;
 		spring.velocity += force * dt;
 		spring.value += spring.velocity * dt;
+	}
+}
+
+/** Schrittweite, mit der die Neigung des Körpers an einer Stelle gemessen wird. */
+const STEP = 0.01;
+const at = [0, 0];
+const beside = [0, 0];
+
+/**
+ * Ecken einer starren Ebene (etwa ein Hut): unten links, unten rechts, oben links, oben
+ * rechts – je x und y nach `out`. Das Bild behält Form und Größe; es wandert mit seinem
+ * Ankerpunkt und neigt sich so, wie sich der Körper dort neigt.
+ * `place` bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur.
+ */
+export function rigidQuad(
+	place: (x: number, y: number, out: number[]) => void,
+	anchor: readonly [number, number],
+	box: readonly [number, number, number, number],
+	out: Float32Array | number[],
+): void {
+	const [ax, ay] = anchor;
+	place(ax, ay, at);
+	place(ax + STEP, ay, beside);
+	const [px = 0, py = 0] = at;
+	const dx = (beside[0] ?? 0) - px;
+	const dy = (beside[1] ?? 0) - py;
+	const length = Math.hypot(dx, dy);
+	// Fällt die Stelle in sich zusammen, bleibt das Bild aufrecht
+	const cos = length > 1e-9 ? dx / length : 1;
+	const sin = length > 1e-9 ? dy / length : 0;
+	const [left, bottom, right, top] = box;
+	let n = 0;
+	for (const y of [bottom - ay, top - ay]) {
+		for (const x of [left - ax, right - ax]) {
+			out[n++] = px + x * cos - y * sin;
+			out[n++] = py + x * sin + y * cos;
+		}
 	}
 }

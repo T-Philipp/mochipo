@@ -87,6 +87,22 @@ describe("buildMouth", () => {
 		}
 	});
 
+	it("gibt jeder Ecke von Lippenlinie und Zunge einen Randwert für die Kantenglättung", () => {
+		for (const shape of [MOUTHS.smile, MOUTHS.grin, MOUTHS.round]) {
+			const mouth = buildMouth(shape, anchor, 0.01, identity);
+			expect(mouth.outlineEdges).toHaveLength(mouth.outline.length / 2);
+			expect(mouth.tongueEdges).toHaveLength(mouth.tongue.length / 2);
+			for (const edge of [...mouth.outlineEdges, ...mouth.tongueEdges])
+				expect(Math.abs(edge) === 1 || edge === 0).toBe(true);
+		}
+		// Jedes Dreieck der Linie reicht bis an den Rand, sonst bliebe die Kante hart
+		const { outlineEdges } = buildMouth(MOUTHS.smile, anchor, 0.01, identity);
+		for (let i = 0; i < outlineEdges.length; i += 3)
+			expect(
+				outlineEdges.slice(i, i + 3).some((edge) => Math.abs(edge) === 1),
+			).toBe(true);
+	});
+
 	it("schickt jeden Punkt durch die Verformung", () => {
 		const shifted: Transform = (x, y, out, offset) => {
 			out[offset] = x + 1;

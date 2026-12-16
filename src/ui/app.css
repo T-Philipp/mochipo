@@ -1,7 +1,6 @@
 :root {
 	color-scheme: dark;
 	--frame-bg: rgb(18 18 18);
-	--scene-bg: rgb(222 240 251);
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -22,39 +21,7 @@ body {
 	height: 100%;
 }
 
-.frame {
-	display: grid;
-	place-items: center;
-	min-height: 100%;
-	padding: max(16px, env(safe-area-inset-top)) 16px
-		max(16px, env(safe-area-inset-bottom));
-}
-
-.scene {
-	width: min(100%, 480px, calc((100dvh - 32px) * 9 / 16));
-	aspect-ratio: 9 / 16;
-	border-radius: 24px;
-	background: var(--scene-bg);
-}
-
-/* Auf dem Handy füllt die Szene den ganzen Bildschirm (Entscheidung vom 2026-12-15). */
-@media (max-width: 600px) {
-	.frame {
-		padding: 0;
-	}
-
-	.scene {
-		width: 100%;
-		height: 100dvh;
-		aspect-ratio: auto;
-		border-radius: 0;
-	}
-}
-
-/*
- * App-Shell (M2.1). Die Regeln .frame und .scene oben nutzt nur noch die Werkbank
- * (src/spike/); sie entfallen mit ihr in M2.3.
- */
+/* App-Shell (M2.1). Dahinter liegt die Szene (src/scene/scene.css), sie füllt die ganze Fläche. */
 .shell {
 	position: fixed;
 	inset: 0;
@@ -63,15 +30,6 @@ body {
 	color: var(--ink);
 	--ink: rgb(31 66 102);
 	--paper: rgb(255 255 255 / 0.86);
-	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
-	--unit: min(100vw, 100dvh * 0.5625);
-}
-
-/* Die Szene füllt die ganze Fläche. Platzhalter bis M2.3: eine Farbe. */
-.shell-scene {
-	position: absolute;
-	inset: 0;
-	background: var(--scene-bg);
 }
 
 /*

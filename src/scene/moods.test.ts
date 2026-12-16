@@ -11,7 +11,7 @@ describe("Bilder aus Blender", () => {
 	it("liefern die Effekt-Bilder in der Reihenfolge, die der Code erwartet", () => {
 		const meta = JSON.parse(
 			readFileSync(
-				join(import.meta.dirname, "../../public/durchstich/effekte.json"),
+				join(import.meta.dirname, "../../public/figuren/effekte.json"),
 				"utf8",
 			),
 		) as { sprites: string[] };

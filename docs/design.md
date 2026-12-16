@@ -6,11 +6,11 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 
 | Baustein | Stand | Wo |
 | --- | --- | --- |
-| Ausdrucks-Baukasten (Haltung, Augen, Mund, Effekte) | für gut befunden | `src/spike/clips.ts`, `face.ts`, `effects.ts`, `moods.ts` |
-| Charakter im Verhalten | für gut befunden | `src/spike/character.ts` |
-| Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/durchstich/figuren/` |
-| Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/spike/sounds.ts`, `audio.ts` |
-| Hintergründe | drei Szenen als Entwurf, für gut befunden | `public/durchstich/hintergruende/` |
+| Ausdrucks-Baukasten (Haltung, Augen, Mund, Effekte) | für gut befunden | `src/scene/clips.ts`, `face.ts`, `effects.ts`, `moods.ts` |
+| Charakter im Verhalten | für gut befunden | `src/scene/character.ts` |
+| Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/figuren/` |
+| Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/scene/sounds.ts`, `audio.ts` |
+| Hintergründe | drei Szenen als Entwurf, für gut befunden | `src/scene/backdrops/` |
 | UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
 | Liste der Animationen | beschrieben, siehe unten | – |
 
@@ -84,7 +84,7 @@ In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Seit M1.12 (
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
 - **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
-- **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/spike/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
+- **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/scene/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
 
 Zur Zielgruppe (Philipp, 2026-12-15): Gedacht ist das Spiel für Spieler ab etwa acht Jahren, die lesen können; es soll trotzdem ohne Lesen funktionieren. Die Empfehlung von 2 × 2 cm je Tippfläche gilt für Kleinkinder und ist damit kein Muss.
 

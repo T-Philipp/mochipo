@@ -42,7 +42,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
-| M2.3 | Szene mit verformten Ebenen | M2.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
+| M2.3 | Szene mit verformten Ebenen | M2.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 · gebaut und in Chromium geprüft; offen: Safari-Engine, unabhängiges Gegenlesen, Philipps Blick |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -325,15 +325,16 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 
 ### M2.3 Szene mit verformten Ebenen
 
-- [ ] WebGL-2-Renderer mit Ebenen: Schatten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente. Die Hintergründe bleiben Bilder im Dokument, Gegenstände zum Anfassen sind Elemente im Dokument (Philipp, 2026-12-16)
-- [ ] Ein Wechsel von Screen oder Ort lädt nichts nach: Hintergründe und Bilder sind vorher geladen, sonst fühlt sich der Wechsel nicht flüssig an (Philipp, 2026-12-16). In der Werkbank lädt die Wiese erst beim ersten Spielen
-- [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `public/durchstich/` aufgelöst. Die Werkbank selbst bleibt als Entwickler-Werkzeug unter `/?durchstich` und läuft auf der neuen Szene, ohne eigenen Zeichen-Code (Philipp, 2026-12-16); sie entfällt spätestens vor M2.12
-- [ ] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten)
-- [ ] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt
-- [ ] Offene Punkte des Format-Entwurfs entschieden (aus der Prüfung vom 2026-12-15): Augen und Mund als Einträge in der Ebenen-Reihenfolge, damit etwas davor liegen kann (Brille, Hutkrempe); Augenzustände mit Eigenschaften statt nur Namen (blinzelt oder nicht); Augen und Mund optional (Ei); Ausschnitt je Ebene statt Vollbild; starre Ebenen an Ankerpunkten; Gitter über dem Körperumriss statt über dem ganzen Bild; Dateinamen mit Prüfsumme, damit Bild und Beschreibung nach einem Update zusammenpassen
-- [ ] **Hier wird das Format der Ebenen festgelegt** (Bilder plus JSON mit Ankerpunkten) und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
-- [ ] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind
-- [ ] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt
+- [x] WebGL-2-Renderer mit Ebenen: Schatten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente (`src/scene/stage.ts`, `gl.ts`). Die Hintergründe bleiben Bilder im Dokument, Gegenstände zum Anfassen sind Elemente im Dokument (Philipp, 2026-12-16)
+- [x] Ein Wechsel von Screen oder Ort lädt nichts nach: Hintergründe und Bilder sind vorher geladen, sonst fühlt sich der Wechsel nicht flüssig an (Philipp, 2026-12-16). In der Werkbank lädt die Wiese erst beim ersten Spielen. Gemessen in Chromium: null Anfragen beim Wechsel von Screen, Hintergrund, Figur und über ein ganzes Leben im Spiel-Entwurf
+- [x] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `public/durchstich/` aufgelöst. Die Werkbank selbst bleibt als Entwickler-Werkzeug unter `/?durchstich` und läuft auf der neuen Szene, ohne eigenen Zeichen-Code (Philipp, 2026-12-16); sie entfällt spätestens vor M2.12
+- [x] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten): `viewOf` und `MOOD_RULES` in `src/scene/expression.ts`
+- [x] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt
+- [x] Offene Punkte des Format-Entwurfs entschieden (aus der Prüfung vom 2026-12-15): Augen und Mund als Einträge in der Ebenen-Reihenfolge, damit etwas davor liegen kann (Brille, Hutkrempe); Augenzustände mit Eigenschaften statt nur Namen (blinzelt oder nicht); Augen und Mund optional (Ei); Ausschnitt je Ebene statt Vollbild; starre Ebenen an Ankerpunkten; Gitter über dem Körperumriss statt über dem ganzen Bild; Dateinamen mit Prüfsumme, damit Bild und Beschreibung nach einem Update zusammenpassen
+- [x] **Hier wird das Format der Ebenen festgelegt** (Bilder plus JSON mit Ankerpunkten) und in `docs/konzept.md` dokumentiert – die Grafik-Pipeline (M3.6) liefert genau dieses Format
+- [x] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind (`src/scene/looks.ts`; Senioren verblassen, das Ei hat noch keine Figur)
+- [x] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt (in Chromium erzwungen und geprüft). Ruhige Bewegung: kein Springen, kein Funkeln, kein Nachwabbeln (`src/scene/motion.ts`); Feinschliff in M4.4
+- [ ] In der Safari-Engine geprüft und unabhängig gegengelesen – am 2026-12-16 ausgelassen, weil das Fable-Kontingent erschöpft war; dazu Philipps Blick auf App und Werkbank
 
 ### M2.4 Bedürfnis-Blasen und Pflege am Ort
 

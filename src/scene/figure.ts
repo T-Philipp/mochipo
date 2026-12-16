@@ -1,0 +1,291 @@
+/**
+ * Format der Ebenen (festgelegt in M2.3): beschreibt eine Figur als Liste von Ebenen
+ * plus Ankerpunkten. Reine Funktionen, ohne Browser. Ausführlich in docs/konzept.md,
+ * „Format der Ebenen“.
+ *
+ * Das Format ist auf Erweiterung angelegt (docs/konzept.md, „Erweiterbarkeit“).
+ * Regel für die Versionsnummer: Ergänzungen, die eine ältere App gefahrlos übergehen
+ * kann (neue Arten von Ebenen, neue Ankerpunkte, neue Felder), erhöhen sie nicht –
+ * unbekannte Arten werden übersprungen, unbekannte Felder überlesen. Nur was ältere
+ * Apps falsch zeichnen ließe, bekommt eine neue Nummer.
+ *
+ * Alle Koordinaten sind Bildkoordinaten der Figur: 0..1, Ursprung unten links.
+ */
+
+export const FIGURE_VERSION = 1;
+
+/** Umriss im Bild: links, unten, rechts, oben. */
+export type Box = readonly [number, number, number, number];
+export type Point = readonly [number, number];
+export type Color = readonly [number, number, number];
+
+interface LayerBase {
+	/** Stabiler Name der Ebene, etwa „body“. Ein Skin tauscht ihr Bild, die ID bleibt. */
+	readonly id: string;
+}
+
+/** Ein Bild, das mit dem Körper verformt wird. Das Gitter liegt über dem Ausschnitt `box`. */
+export interface GridLayer extends LayerBase {
+	readonly kind: "grid";
+	/** Dateiname neben der Beschreibung, mit Prüfsumme im Namen. */
+	readonly image: string;
+	/** Der Ausschnitt der Figur, den das Bild zeigt. */
+	readonly box: Box;
+}
+
+/** Ein Bild, das seine Form behält und an einem Ankerpunkt hängt (etwa ein Hut). */
+export interface RigidLayer extends LayerBase {
+	readonly kind: "rigid";
+	readonly image: string;
+	readonly box: Box;
+	/** Name des Ankerpunkts: Mit ihm wandert und neigt sich das Bild. */
+	readonly anchor: string;
+}
+
+export interface EyeStateInfo {
+	readonly id: string;
+	/** Dieser Zustand hat Lider: Er blinzelt und fällt zu, wenn die Haltung es verlangt. */
+	readonly blinks: boolean;
+}
+
+/** Die Augen: ein Bild mit einer Zeile je Zustand, gezeichnet je Auge um seine Mitte. */
+export interface EyesLayer extends LayerBase {
+	readonly kind: "eyes";
+	readonly image: string;
+	/** Zustände in der Reihenfolge der Zeilen im Bild. */
+	readonly states: readonly EyeStateInfo[];
+	/** Ausschnitt der Figur, den jede Zeile des Bildes zeigt. */
+	readonly region: Box;
+	/** Je Auge sein Teil des Ausschnitts. */
+	readonly boxes: readonly Box[];
+	/** Je Auge seine Mitte: Um sie herum blinzelt es. */
+	readonly centers: readonly Point[];
+}
+
+/** Der Mund: wird im Browser in der Konturfarbe gezeichnet. */
+export interface MouthLayer extends LayerBase {
+	readonly kind: "mouth";
+	/** Umriss des Ruhemundes. */
+	readonly box: Box;
+}
+
+export type FigureLayer = GridLayer | RigidLayer | EyesLayer | MouthLayer;
+
+/** Arten von Ebenen, die diese Version zeichnen kann. */
+export const LAYER_KINDS = ["grid", "rigid", "eyes", "mouth"] as const;
+export type LayerKind = (typeof LAYER_KINDS)[number];
+
+export interface Figure {
+	readonly id: string;
+	/** Umriss des Körpers in Ruhe: Auf ihn beziehen sich Verformung und Größe. */
+	readonly body: Box;
+	/** Farbe der Kontur, 0..255 – in ihr wird der Mund gezeichnet. */
+	readonly line: Color;
+	/** Ebenen in Zeichenreihenfolge. Augen und Mund sind Einträge wie jede andere; beide dürfen fehlen. */
+	readonly layers: readonly FigureLayer[];
+	/** IDs von Ebenen, deren Art diese Version nicht kennt und deshalb auslässt. */
+	readonly skipped: readonly string[];
+	/** Benannte Punkte im Bild, an die Effekte, starre Ebenen und Accessoires gehängt werden. */
+	readonly anchors: Readonly<Record<string, Point>>;
+}
+
+class FigureError extends Error {}
+const fail = (what: string): never => {
+	throw new FigureError(`Figur: ${what}`);
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
+
+function numbers(value: unknown, length: number, what: string): number[] {
+	if (
+		!Array.isArray(value) ||
+		value.length !== length ||
+		!value.every((n) => typeof n === "number" && Number.isFinite(n))
+	)
+		return fail(`${what} fehlt oder ist ungültig`);
+	return value as number[];
+}
+
+function box(value: unknown, what: string): Box {
+	const [left = 0, bottom = 0, right = 0, top = 0] = numbers(value, 4, what);
+	if (!(right > left) || !(top > bottom)) fail(`${what} hat keine Fläche`);
+	return [left, bottom, right, top];
+}
+
+function point(value: unknown, what: string): Point {
+	const [x = 0, y = 0] = numbers(value, 2, what);
+	return [x, y];
+}
+
+function text(value: unknown, what: string): string {
+	if (typeof value !== "string" || value === "") return fail(`${what} fehlt`);
+	return value;
+}
+
+/** Ein Dateiname neben der Beschreibung – kein Pfad, der woandershin führt. */
+function image(value: unknown, what: string): string {
+	const name = text(value, what);
+	if (!/^[\w.-]+$/.test(name) || name.startsWith("."))
+		fail(`${what} ist kein Dateiname`);
+	return name;
+}
+
+function list(value: unknown, what: string): unknown[] {
+	if (!Array.isArray(value)) return fail(`${what} fehlt`);
+	return value;
+}
+
+function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
+	const states = list(entry.states, "Augenzustände").map((state) => {
+		if (!isRecord(state)) return fail("Augenzustand ist keine Beschreibung");
+		return {
+			id: text(state.id, "ID eines Augenzustands"),
+			blinks: state.blinks === true,
+		};
+	});
+	if (states.length === 0) fail("Augenzustände fehlen");
+	if (new Set(states.map((state) => state.id)).size !== states.length)
+		fail("Augenzustand kommt doppelt vor");
+
+	const region = box(entry.region, "Augenbereich");
+	const boxes = list(entry.boxes, "Augen").map((b) => box(b, "Auge"));
+	const centers = list(entry.centers, "Augenmitten").map((c) =>
+		point(c, "Augenmitte"),
+	);
+	if (boxes.length !== centers.length)
+		fail("Augen und Augenmitten passen nicht zusammen");
+	const slack = 1e-6;
+	for (const [left, bottom, right, top] of boxes) {
+		if (
+			left < region[0] - slack ||
+			bottom < region[1] - slack ||
+			right > region[2] + slack ||
+			top > region[3] + slack
+		)
+			fail("Auge liegt außerhalb des Augenbereichs");
+	}
+	return {
+		id,
+		kind: "eyes",
+		image: image(entry.image, "Bild der Augen"),
+		states,
+		region,
+		boxes,
+		centers,
+	};
+}
+
+/**
+ * Prüft die Beschreibung einer Figur. Wirft bei einer fremden Version sowie bei
+ * fehlenden oder unsinnigen Angaben. Ebenen unbekannter Art werden übersprungen und
+ * in `skipped` gemeldet, damit ältere Versionen der App neuere Figuren noch zeigen.
+ */
+export function parseFigure(data: unknown): Figure {
+	if (!isRecord(data)) return fail("keine Beschreibung");
+	if (data.version !== FIGURE_VERSION)
+		fail(`Version ${String(data.version)} wird nicht unterstützt`);
+
+	const anchors: Record<string, Point> = {};
+	if (data.anchors !== undefined) {
+		if (!isRecord(data.anchors)) return fail("Ankerpunkte sind ungültig");
+		for (const [name, value] of Object.entries(data.anchors))
+			anchors[name] = point(value, `Ankerpunkt „${name}“`);
+	}
+
+	const layers: FigureLayer[] = [];
+	const skipped: string[] = [];
+	for (const entry of list(data.layers, "Ebenen")) {
+		if (!isRecord(entry)) return fail("Ebene ist keine Beschreibung");
+		const id = text(entry.id, "ID einer Ebene");
+		if ([...layers.map((layer) => layer.id), ...skipped].includes(id))
+			fail(`Ebene „${id}“ kommt doppelt vor`);
+		switch (entry.kind) {
+			case "grid":
+				layers.push({
+					id,
+					kind: "grid",
+					image: image(entry.image, `Bild der Ebene „${id}“`),
+					box: box(entry.box, `Ausschnitt der Ebene „${id}“`),
+				});
+				break;
+			case "rigid": {
+				const anchor = text(entry.anchor, `Ankerpunkt der Ebene „${id}“`);
+				if (!(anchor in anchors))
+					fail(`Ebene „${id}“ hängt am unbekannten Ankerpunkt „${anchor}“`);
+				layers.push({
+					id,
+					kind: "rigid",
+					image: image(entry.image, `Bild der Ebene „${id}“`),
+					box: box(entry.box, `Ausschnitt der Ebene „${id}“`),
+					anchor,
+				});
+				break;
+			}
+			case "eyes":
+				layers.push(eyes(id, entry));
+				break;
+			case "mouth":
+				layers.push({ id, kind: "mouth", box: box(entry.box, "Mund") });
+				break;
+			default:
+				skipped.push(id);
+		}
+	}
+	if (layers.length === 0) fail("keine Ebene, die gezeichnet werden kann");
+
+	const line = numbers(data.line, 3, "Konturfarbe");
+	if (!line.every((channel) => channel >= 0 && channel <= 255))
+		fail("Konturfarbe liegt außerhalb von 0..255");
+
+	return {
+		id: text(data.id, "ID"),
+		body: box(data.body, "Körper"),
+		line: [line[0] ?? 0, line[1] ?? 0, line[2] ?? 0],
+		layers,
+		skipped,
+		anchors,
+	};
+}
+
+/** Alle Bilder einer Figur, jedes einmal – zum Vorausladen. */
+export function imagesOf(figure: Figure): string[] {
+	const names = new Set<string>();
+	for (const layer of figure.layers)
+		if (layer.kind !== "mouth") names.add(layer.image);
+	return [...names];
+}
+
+/**
+ * Zeile des gewünschten Augenzustands im Bild. Kennt die Figur ihn nicht,
+ * gilt der erste Zustand als Ersatz.
+ */
+export function eyeRow(eyes: EyesLayer, state: string): number {
+	return Math.max(
+		0,
+		eyes.states.findIndex((known) => known.id === state),
+	);
+}
+
+/** UV-Ausschnitt eines Auges in einem Zustand (Bild: Ursprung unten links, Zeile 0 oben). */
+export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
+	const [left, bottom, right, top] = eyes.region;
+	const [l, b, r, t] = eyes.boxes[eye] ?? eyes.region;
+	const rows = eyes.states.length;
+	const width = right - left;
+	const height = top - bottom;
+	const base = 1 - (row + 1) / rows;
+	return [
+		(l - left) / width,
+		base + (b - bottom) / height / rows,
+		(r - left) / width,
+		base + (t - bottom) / height / rows,
+	];
+}
+
+/**
+ * Platzhalter-Figuren aus dem Durchstich: Ordner unter `public/figuren/`. Welche Form
+ * welche Figur zeigt, steht in `looks.ts`. Mit M3.6 kommt je Form eine eigene Figur.
+ */
+export const FIGURES = ["adult", "baby"] as const;
+export type FigureName = (typeof FIGURES)[number];

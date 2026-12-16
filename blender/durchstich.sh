@@ -1,9 +1,11 @@
 #!/bin/sh
-# Rendert die Figuren der Werkbank und legt sie als WebP nach public/durchstich/ (M0.8, M0.6).
+# Rendert die Platzhalter-Figuren und legt sie im Ebenen-Format nach public/figuren/ (M0.8, M0.6, M2.3).
+# Jede Ebene wird auf den Ausschnitt zugeschnitten, der etwas zeigt; jedes Bild trägt seine
+# Prüfsumme im Namen, damit Bild und Beschreibung nach einem Update zusammenpassen.
 # Aufruf aus dem Projektordner: sh blender/durchstich.sh
 set -eu
 
-for tool in blender ffmpeg cwebp; do
+for tool in blender ffmpeg cwebp node; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "Es fehlt: $tool"
 		exit 1
@@ -12,8 +14,8 @@ done
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
-out="$repo/public/durchstich"
-webp() { cwebp -quiet -q 88 -alpha_q 95 -m 6 "$1" -o "$2"; }
+out="$repo/public/figuren"
+webp() { cwebp -quiet -q 88 -alpha_q 95 -m 6 "$@"; }
 
 # Bilder in Namensreihenfolge neben- oder untereinander setzen: stack vstack ziel bild...
 stack() {
@@ -27,6 +29,16 @@ stack() {
 	ffmpeg -loglevel error -y $inputs -filter_complex "$filter=$count" "$target"
 }
 
+# Hängt die Prüfsumme an den Namen eines Bildes und trägt den neuen Namen in die Beschreibung ein:
+# stamp ordner bild.webp beschreibung.json
+stamp() {
+	sum=$(node -e 'const { createHash } = require("node:crypto"); const { readFileSync } = require("node:fs"); process.stdout.write(createHash("sha256").update(readFileSync(process.argv[1])).digest("hex").slice(0, 8));' "$1/$2")
+	named="${2%.webp}.$sum.webp"
+	mv "$1/$2" "$1/$named"
+	sed "s/\"$2\"/\"$named\"/" "$3" >"$3.neu"
+	mv "$3.neu" "$3"
+}
+
 # Ohne --python-exit-code endet Blender auch bei einem Fehler im Skript mit Erfolg
 blender -b --python-exit-code 1 -P "$repo/blender/durchstich.py" -- "$work" >"$work/blender.log" 2>&1 || {
 	tail -30 "$work/blender.log"
@@ -37,20 +49,29 @@ blender -b --python-exit-code 1 -P "$repo/blender/durchstich.py" -- "$work" >"$w
 for form in "$work"/*/; do
 	[ -f "${form}figur.json" ] || continue
 	name=$(basename "$form")
-	stack vstack "${form}augen.png" "${form}"augen/*.png
+	dest="$out/$name"
 	# Zielordner leeren, damit keine Bilder früherer Ebenen liegen bleiben
-	rm -rf "$out/figuren/$name"
-	mkdir -p "$out/figuren/$name"
-	for image in "${form}"*.png; do
-		webp "$image" "$out/figuren/$name/$(basename "$image" .png).webp"
-	done
-	cp "${form}figur.json" "$out/figuren/$name/"
+	rm -rf "$dest"
+	mkdir -p "$dest"
+	cp "${form}figur.json" "$dest/"
+	# Ebenen: jede auf ihren Ausschnitt zugeschnitten (zuschnitt.tsv aus Blender)
+	while IFS="$(printf '\t')" read -r layer x y width height; do
+		webp -crop "$x" "$y" "$width" "$height" "${form}$layer.png" -o "$dest/$layer.webp"
+		stamp "$dest" "$layer.webp" "$dest/figur.json"
+	done <"${form}zuschnitt.tsv"
+	# Augen: je Zustand eine Zeile
+	stack vstack "${form}eyes.png" "${form}"eyes/*.png
+	webp "${form}eyes.png" -o "$dest/eyes.webp"
+	stamp "$dest" eyes.webp "$dest/figur.json"
 done
 
+# Effekt-Elemente: eine Spalte je Bild, für alle Formen
+rm -f "$out"/effekte.*
 stack hstack "$work/effekte.png" "$work"/effekte/*.png
-webp "$work/effekte.png" "$out/effekte.webp"
+webp "$work/effekte.png" -o "$out/effekte.webp"
 cp "$work/effekte.json" "$out/"
+stamp "$out" effekte.webp "$out/effekte.json"
 
-(cd "$repo" && npx biome check --write public/durchstich >/dev/null)
+(cd "$repo" && npx biome check --write public/figuren >/dev/null)
 rm -rf "$work"
 echo "Fertig: $out"

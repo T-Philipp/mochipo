@@ -1,0 +1,78 @@
+/* Szene (M2.3): Hintergründe als Bilder im Dokument, darüber die Zeichenfläche mit Mochipo. */
+
+:root {
+	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
+	--unit: min(100vw, 100dvh * 0.5625);
+	/* Boden, auf dem die Figur steht, von oben. Muss zu GROUND in layout.ts passen (Test in layout.test.ts) */
+	--ground: 62%;
+}
+
+.scene {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	/* Kante zwischen Wand und Boden: etwas über dem Punkt, auf dem die Figur steht */
+	--edge: calc(var(--ground) - var(--unit) * 0.16);
+}
+
+/* Farben jenseits des Hintergrundbilds: oben Himmel oder Wand, unten Boden; Grenze an der Bodenkante */
+.scene[data-backdrop="meadow"] {
+	background: linear-gradient(
+		rgb(185 226 248) 0 var(--edge),
+		rgb(143 202 118) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="room"] {
+	background: linear-gradient(
+		rgb(251 233 210) 0 var(--edge),
+		rgb(236 201 155) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="night"] {
+	background: linear-gradient(
+		rgb(45 55 100) 0 var(--edge),
+		rgb(59 64 104) var(--edge) 100%
+	);
+}
+
+/*
+ * Jedes Bild ist 4,4 × 2,4 Einheiten groß. Die Figur steht nicht auf der Kante zwischen Wand
+ * und Boden (y = 150 im Bild), sondern 0,16 Einheiten davor: auf dem Teppich oder der
+ * Lichtung (y = 166, das sind 69,2 % der Bildhöhe).
+ *
+ * Alle Hintergründe liegen übereinander und sind geladen; zu sehen ist einer. So lädt ein
+ * Wechsel nichts nach.
+ */
+.scene-backdrop {
+	position: absolute;
+	left: 50%;
+	top: var(--ground);
+	width: calc(var(--unit) * 4.4);
+	height: calc(var(--unit) * 2.4);
+	max-width: none;
+	transform: translate(-50%, -69.2%);
+	opacity: 0;
+	transition: opacity 0.5s ease;
+	pointer-events: none;
+	user-select: none;
+}
+
+.scene-backdrop[data-shown="true"] {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scene-backdrop {
+		transition: none;
+	}
+}
+
+.scene-canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+}

@@ -29,7 +29,7 @@ export const de = {
 		menu: "Alle Bildschirme",
 		draft: "Hier wird noch gebaut.",
 	},
-	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt in M2.3.
+	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt mit der Werkbank, spätestens vor M2.12.
 	spike: {
 		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",
 		sound: "Ton",

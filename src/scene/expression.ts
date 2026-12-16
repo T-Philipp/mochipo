@@ -1,17 +1,20 @@
 /**
  * Übersetzung vom Zustand des Spielkerns in den Ausdruck (M0.6, seit M1.12 am echten
- * Kern). Das ist die Grenze aus der Leitlinie „Erweiterbarkeit“: Der Zustand kennt keine
- * Animationen; hier, auf der Seite der Szene, wird aus ihm eine Stimmung und aus dem
- * Ergebnis einer Aktion eine Reaktion. Reine Daten und Funktionen.
+ * Kern, seit M2.3 in der Szene). Das ist die Grenze aus der Leitlinie „Erweiterbarkeit“:
+ * Der Kern liefert nur Zustand und Charakterzüge und kennt keine Animationen; hier, auf
+ * der Seite der Szene, wird daraus, was zu sehen ist (`viewOf`), und aus dem Ergebnis
+ * einer Aktion eine Reaktion. Reine Daten und Funktionen.
  *
- * Platzhalter für die Werkbank: Es gibt nur zwei Figuren (Baby und Groß), das Ei ist
- * ein Bild ohne Figur, und der Charakter der Figur folgt dem stärksten Zug.
+ * Platzhalter: Der Charakter der Figur folgt dem stärksten Zug; das Aussehen je Form
+ * steht in `looks.ts`.
  */
 
 import { isSleepTime, isTired } from "../core/sleep";
+import { traitsOf } from "../core/traits";
 import type { CareKind, Level, Pet, PetState, Traits } from "../core/types";
 import type { CharacterName, Reaction } from "./character";
-import type { FormName } from "./figure";
+import type { BackdropName } from "./layout";
+import { type Look, lookFor } from "./looks";
 import type { MoodName } from "./moods";
 
 /** Was eine Aktion bewirkt hat – daraus wählt die Szene Mochipos Reaktion. */
@@ -68,16 +71,28 @@ type Shown = Pick<
 	| "mood"
 >;
 
-/** Wählt die dringendste Stimmung für einen Zustand. */
-export function moodFor(state: Shown, pet: Pick<Pet, "createdAt">): MoodName {
-	if (state.death || state.asleep) return "asleep";
-	if (state.health !== "healthy") return "sick";
-	if (state.whining) return "whiny";
-	if (state.fullness === 0 || state.mood === 0) return "sad";
-	if (state.fullness <= 1) return "hungry";
-	if (isTired(state, pet)) return "tired";
-	if (state.mood === 4 && state.fullness >= 3) return "happy";
-	return "content";
+type Born = Pick<Pet, "createdAt">;
+
+/**
+ * Katalog der Stimmungen: von oben nach unten, die erste passende gilt. Was dringender
+ * ist, steht weiter oben. Eine neue Stimmung ist ein neuer Eintrag.
+ */
+export const MOOD_RULES: readonly {
+	readonly mood: MoodName;
+	readonly when: (state: Shown, pet: Born) => boolean;
+}[] = [
+	{ mood: "asleep", when: (state) => Boolean(state.death) || state.asleep },
+	{ mood: "sick", when: (state) => state.health !== "healthy" },
+	{ mood: "whiny", when: (state) => Boolean(state.whining) },
+	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
+	{ mood: "hungry", when: (state) => state.fullness <= 1 },
+	{ mood: "tired", when: (state, pet) => isTired(state, pet) },
+	{ mood: "happy", when: (state) => state.mood === 4 && state.fullness >= 3 },
+];
+
+/** Wählt die dringendste Stimmung für einen Zustand; passt keine, ist Mochipo zufrieden. */
+export function moodFor(state: Shown, pet: Born): MoodName {
+	return MOOD_RULES.find((rule) => rule.when(state, pet))?.mood ?? "content";
 }
 
 /** Füllstand der Sauberkeit: sinkt mit jedem Häufchen. */
@@ -97,9 +112,9 @@ export function restLevel(state: Shown, pet: Pick<Pet, "createdAt">): Level {
 /** Ein Bedürfnis ruft, wenn sein Füllstand fast leer ist. */
 export const isLow = (value: Level) => value <= 1;
 
-/** Welche der beiden Figuren der Werkbank eine Stufe zeigt. */
-export const figureFor = (stage: string): FormName =>
-	stage === "baby" ? "baby" : "adult";
+/** Hintergrund zum Zustand: nachts die Nacht, sonst das Zimmer. Die Wiese gehört dem Spielen. */
+export const backdropFor = (state: Pick<PetState, "asleep">): BackdropName =>
+	state.asleep ? "night" : "room";
 
 /** Charakter der Figur nach dem stärksten Zug: verspielt, verschmust, sonst ruhig. */
 export function characterFor(traits: Traits): CharacterName {
@@ -161,4 +176,23 @@ export const GROWN: Reaction = {
 /** Bringt die Reaktion einen eigenen Laut mit (direkt oder über ihre Animation)? */
 export function speaks(reaction: Reaction | undefined): boolean {
 	return Boolean(reaction?.sound || reaction?.clip);
+}
+
+/** Was die Szene zu einem Zustand zeigt. */
+export interface View {
+	/** Figur und Färbung; `undefined`: keine Figur (Ei). */
+	readonly look: Look | undefined;
+	readonly mood: MoodName;
+	readonly character: CharacterName;
+	readonly backdrop: BackdropName;
+}
+
+/** Zustand des Kerns → was zu sehen ist. Der einzige Weg vom Kern in die Szene. */
+export function viewOf(state: PetState, pet: Born): View {
+	return {
+		look: lookFor(state.form, state.stage),
+		mood: moodFor(state, pet),
+		character: characterFor(traitsOf(state)),
+		backdrop: backdropFor(state),
+	};
 }

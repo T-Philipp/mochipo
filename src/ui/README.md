@@ -11,6 +11,6 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `screens/ScreenFrame.tsx` | Rahmen aller Screens außer dem Hauptbildschirm: Überschrift, bei Orten der Weg zurück (Knopf, Escape, beim Overlay ein Tipp daneben), bei Momenten „Weiter“ |
 | `screens/Home.tsx` | Hauptbildschirm; bis M2.4 mit einer vorläufigen Liste aller Screens |
 | `screens/*.tsx` | je Screen eine Datei, noch ohne Inhalt (M2.5 bis M2.10) |
-| `app.css` | Layout der Shell. Die Regeln `.frame` und `.scene` nutzt nur noch die Werkbank, sie entfallen in M2.3 |
+| `app.css` | Layout der Shell. Die Szene dahinter kommt aus `src/scene/` |
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.

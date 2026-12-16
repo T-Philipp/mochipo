@@ -1,3 +1,22 @@
 # src/scene – Szene
 
-Szene in WebGL 2: Hintergrund, Requisiten, Mochipo als verformte Ebenen aus Blender (Körper, Gesicht, Augen, gezeichneter Mund) und Effekt-Elemente. Animationen und Ausdrücke sind Daten. Das Format der Ebenen wird in M2.3 festgelegt; bis dahin liegt der Prototyp in `src/spike/`.
+Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokument, darüber liegt eine durchsichtige Zeichenfläche mit WebGL 2: Schatten, Mochipo als Ebenen aus Blender (verformte Gitter, starre Bilder, Augen, gezeichneter Mund) und Effekt-Elemente. Animationen und Ausdrücke sind Daten. Spiel und Werkbank nutzen dieselbe Szene.
+
+| Datei | Inhalt |
+| --- | --- |
+| `Scene.tsx`, `scene.css` | die Szene als Komponente: alle Hintergründe übereinander, Zeichenfläche, Bühne; achtet auf `prefers-reduced-motion` |
+| `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger, stellt sich nach verlorenem Grafik-Kontext wieder her |
+| `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |
+| `figure.ts` | **Format der Ebenen**: liest und prüft `figur.json` (rein). Beschrieben in `docs/konzept.md` |
+| `looks.ts` | Aussehen je Form des Kerns – Platzhalter: zwei Figuren, je Form umgefärbt (rein) |
+| `expression.ts` | Zustand des Kerns → was zu sehen ist (`viewOf`, `MOOD_RULES`), Reaktionen auf Aktionen (rein) |
+| `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe |
+| `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein) |
+| `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Haltungen, Mund, Augen, Effekte, Stimmungen, Charaktere (rein) |
+| `motion.ts` | volle oder ruhige Bewegung (rein) |
+| `sounds.ts`, `audio.ts` | Laute als Daten und Klangerzeugung mit Web Audio |
+| `backdrops/` | Hintergründe als Vektorbilder |
+
+Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder) und entstehen mit `sh blender/durchstich.sh`.
+
+Regeln: Der Kern kennt keine Darstellung – der einzige Weg vom Kern in die Szene ist `expression.ts`. Eine Bühne für alle Figuren; was geladen ist, bleibt geladen. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.

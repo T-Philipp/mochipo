@@ -4,16 +4,19 @@ import { initialState } from "../core/state";
 import type { PetState, Traits } from "../core/types";
 import { CLIPS } from "./clips";
 import {
+	backdropFor,
 	characterFor,
 	cleanliness,
-	figureFor,
 	GROWN,
+	MOOD_RULES,
 	moodFor,
 	outcomeOf,
 	REACTIONS,
 	restLevel,
 	speaks,
+	viewOf,
 } from "./expression";
+import { MOODS } from "./moods";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
@@ -74,13 +77,7 @@ describe("Füllstände der Blasen", () => {
 	});
 });
 
-describe("Figur und Charakter", () => {
-	it("zeigt das Baby als Baby und alles andere als große Form", () => {
-		expect(figureFor("baby")).toBe("baby");
-		for (const stage of ["egg", "child", "teen", "adult", "senior", "neu"])
-			expect(figureFor(stage)).toBe("adult");
-	});
-
+describe("Charakter", () => {
 	it("folgt dem stärksten Zug: verspielt, verschmust, sonst ruhig", () => {
 		const traits = (change: Partial<Traits>): Traits => ({
 			playful: 0,
@@ -125,5 +122,42 @@ describe("REACTIONS", () => {
 		expect(speaks(REACTIONS.ate)).toBe(true);
 		expect(speaks({ seconds: 1, eyes: "closed" })).toBe(false);
 		expect(speaks(undefined)).toBe(false);
+	});
+});
+
+describe("MOOD_RULES", () => {
+	it("nennen nur Stimmungen, die es gibt, jede höchstens einmal", () => {
+		const moods = MOOD_RULES.map((rule) => rule.mood);
+		for (const mood of moods) expect(MOODS[mood]).toBeDefined();
+		expect(new Set(moods).size).toBe(moods.length);
+	});
+});
+
+describe("viewOf", () => {
+	it("zeigt zu einem Zustand Figur, Stimmung, Charakter und Hintergrund", () => {
+		const view = viewOf(child(), pet);
+		expect(view.look?.figure).toBe("adult");
+		expect(view.mood).toBe("content");
+		expect(view.character).toBe("calm");
+		expect(view.backdrop).toBe("room");
+	});
+
+	it("zeigt nachts die Nacht und ein schlafendes Mochipo", () => {
+		const asleep = child({ asleep: true });
+		expect(backdropFor(asleep)).toBe("night");
+		expect(viewOf(asleep, pet)).toMatchObject({
+			mood: "asleep",
+			backdrop: "night",
+		});
+	});
+
+	it("zeigt für das Ei keine Figur", () => {
+		expect(viewOf(initialState(60, null), pet).look).toBeUndefined();
+	});
+
+	it("färbt jede Form anders", () => {
+		const lively = viewOf(child(), pet).look;
+		const gentle = viewOf(child({ form: "child-gentle" }), pet).look;
+		expect(lively?.hue).not.toBe(gentle?.hue);
 	});
 });

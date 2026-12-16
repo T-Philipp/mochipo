@@ -3,6 +3,7 @@ import {
 	deformPoint,
 	REST_POSE,
 	rigFromBox,
+	rigidQuad,
 	type Spring,
 	stepSpring,
 } from "./deform";
@@ -144,5 +145,71 @@ describe("stepSpring", () => {
 		const spring: Spring = { value: 0, velocity: 0 };
 		stepSpring(spring, 1, 900, 45, 0.5);
 		expect(Math.abs(spring.value - 1)).toBeLessThan(0.1);
+	});
+});
+
+describe("rigidQuad", () => {
+	const box = [0.4, 0.7, 0.6, 0.8] as const;
+	const anchor = [0.5, 0.7] as const;
+	const quad = (place: (x: number, y: number, out: number[]) => void) => {
+		const out = new Array<number>(8).fill(0);
+		rigidQuad(place, anchor, box, out);
+		return out;
+	};
+	const size = (out: number[]) => ({
+		width: Math.hypot(
+			(out[2] ?? 0) - (out[0] ?? 0),
+			(out[3] ?? 0) - (out[1] ?? 0),
+		),
+		height: Math.hypot(
+			(out[4] ?? 0) - (out[0] ?? 0),
+			(out[5] ?? 0) - (out[1] ?? 0),
+		),
+	});
+
+	it("liegt in Ruhe genau auf seinem Ausschnitt", () => {
+		const out = quad((x, y, target) => {
+			target[0] = x;
+			target[1] = y;
+		});
+		const expected = [0.4, 0.7, 0.6, 0.7, 0.4, 0.8, 0.6, 0.8];
+		out.forEach((value, i) => {
+			expect(value).toBeCloseTo(expected[i] ?? 0);
+		});
+	});
+
+	it("wandert mit dem Ankerpunkt, ohne sich zu dehnen", () => {
+		// Der Körper streckt sich auf das Doppelte und springt
+		const out = quad((x, y, target) => {
+			target[0] = x * 2;
+			target[1] = y * 2 + 0.1;
+		});
+		expect(size(out).width).toBeCloseTo(0.2);
+		expect(size(out).height).toBeCloseTo(0.1);
+		// Unten in der Mitte sitzt der Ankerpunkt
+		expect(((out[0] ?? 0) + (out[2] ?? 0)) / 2).toBeCloseTo(1);
+		expect(out[1]).toBeCloseTo(1.5);
+	});
+
+	it("neigt sich mit dem Körper", () => {
+		// Drehung um 90 Grad gegen den Uhrzeigersinn
+		const out = quad((x, y, target) => {
+			target[0] = -y;
+			target[1] = x;
+		});
+		expect(size(out).width).toBeCloseTo(0.2);
+		expect(size(out).height).toBeCloseTo(0.1);
+		// Die untere Kante steht jetzt senkrecht
+		expect(out[0]).toBeCloseTo(out[2] ?? 0);
+		expect((out[3] ?? 0) - (out[1] ?? 0)).toBeCloseTo(0.2);
+	});
+
+	it("bleibt aufrecht, wenn die Stelle in sich zusammenfällt", () => {
+		const out = quad((_x, _y, target) => {
+			target[0] = 0.5;
+			target[1] = 0.5;
+		});
+		expect(out.every(Number.isFinite)).toBe(true);
+		expect(size(out).width).toBeCloseTo(0.2);
 	});
 });

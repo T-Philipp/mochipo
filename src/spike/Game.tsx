@@ -9,7 +9,6 @@ import { fmt, t } from "../i18n";
 import {
 	characterFor,
 	cleanliness,
-	figureFor,
 	GROWN,
 	isLow,
 	moodFor,
@@ -17,7 +16,9 @@ import {
 	REACTIONS,
 	restLevel,
 	speaks,
-} from "./expression";
+} from "../scene/expression";
+import { type Look, lookFor } from "../scene/looks";
+import type { MoodName } from "../scene/moods";
 import { Inspector } from "./Inspector";
 import {
 	Egg,
@@ -40,15 +41,13 @@ import {
 	Poop,
 } from "./icons";
 import { current, newEgg, pet, refresh, takeEvents, write } from "./life";
-import type { MoodName } from "./moods";
 import {
 	benchCharacter,
-	benchForm,
+	benchLook,
 	benchScene,
 	character,
-	figureHidden,
-	form,
 	live,
+	look,
 	mode,
 	mood,
 	muted,
@@ -108,11 +107,16 @@ function isMoment(event: SimulationEvent): boolean {
 	);
 }
 
+const sameLook = (a: Look | undefined, b: Look | undefined) =>
+	a?.figure === b?.figure &&
+	a?.hue === b?.hue &&
+	a?.saturation === b?.saturation;
+
 /** Figur und Charakter passend zum Zustand; ein besonderer Moment wird gefeiert. */
 function follow(state: PetState) {
-	figureHidden.value = state.stage === "egg";
-	const figure = figureFor(state.stage);
-	if (form.value !== figure) form.value = figure;
+	// Das Ei hat noch keine Figur: Die Bühne bleibt leer, das Ei ist ein gezeichnetes Bild
+	const shown = lookFor(state.form, state.stage);
+	if (!sameLook(look.value, shown)) look.value = shown;
 	const next = characterFor(traitsOf(state));
 	if (character.value !== next) {
 		character.value = next;
@@ -198,10 +202,9 @@ function leave() {
 	busyUntil = 0;
 	playUntil = 0;
 	live.onPet = undefined;
-	figureHidden.value = false;
 	mode.value = "bench";
 	scene.value = benchScene.value;
-	form.value = benchForm.value;
+	look.value = benchLook.value;
 	character.value = benchCharacter.value;
 	live.stage?.setCharacter(benchCharacter.value);
 	if (mood.value) live.stage?.setMood(mood.value);
@@ -301,7 +304,7 @@ export function Game() {
 		};
 	}, []);
 
-	// Neue Bühne (etwa nach einem Formwechsel): Stimmung neu setzen
+	// Die Bühne ist da: Stimmung setzen
 	const stageNumber = ready.value;
 	useEffect(() => {
 		if (stageNumber === 0) return;
