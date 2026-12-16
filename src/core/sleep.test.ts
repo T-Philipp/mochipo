@@ -24,8 +24,8 @@ describe("Schlafzeit", () => {
 		const who = child(0);
 		expect(isSleepTime(who, pet, at(19, 59))).toBe(false);
 		expect(isSleepTime(who, pet, at(20))).toBe(true);
-		expect(isSleepTime(who, pet, at(6, 59))).toBe(true);
-		expect(isSleepTime(who, pet, at(7))).toBe(false);
+		expect(isSleepTime(who, pet, at(6, 29))).toBe(true);
+		expect(isSleepTime(who, pet, at(6, 30))).toBe(false);
 	});
 
 	it("gibt es für das Ei nicht", () => {

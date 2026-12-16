@@ -23,23 +23,23 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten.
 
 | Profil | Lebensdauer in Tagen (Median, Spanne) | Kalendertage (Median) | Tod: Alter | Tod: Hunger | Tod: Krankheit | Tod: lebt noch | Pflegefehler (Median) | krank (Mittel) | Reifeform |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schulkind | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,1 | 91 % |
-| Berufstätig | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,2 | 92 % |
-| Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,0 | 0 % |
-| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0 | 27,1 | 100 % |
-| Vergesslich | 37,0 (15,5–38,0) | 37,0 | 96 | 4 | 0 | 0 | 49 | 4,4 | 0 % |
-| Wochenendpause | 39,5 (39,0–50,1) | 53,5 | 100 | 0 | 0 | 0 | 9 | 1,3 | 57 % |
+| Schulkind | 48,5 (40,3–53,0) | 48,5 | 100 | 0 | 0 | 0 | 4 | 0,6 | 95 % |
+| Berufstätig | 43,3 (38,0–51,5) | 43,3 | 100 | 0 | 0 | 0 | 7 | 1,0 | 91 % |
+| Dreimal am Tag | 51,5 (48,5–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,1 | 0 % |
+| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0 | 26,4 | 100 % |
+| Vergesslich | 37,0 (14,5–38,0) | 37,0 | 96 | 4 | 0 | 0 | 49 | 4,5 | 0 % |
+| Wochenendpause | 42,5 (39,0–53,0) | 58,5 | 100 | 0 | 0 | 0 | 7 | 0,9 | 58 % |
 
 ## Pflegefehler nach Art (Mittel je Leben)
 
 | Profil | Hunger | Laune | Häufchen | Licht |
 | --- | --- | --- | --- | --- |
-| Schulkind | 4,5 | 2,7 | 0,1 | 0,0 |
-| Berufstätig | 4,2 | 3,2 | 0,0 | 0,0 |
-| Dreimal am Tag | 0,0 | 0,0 | 0,0 | 0,5 |
+| Schulkind | 2,2 | 1,4 | 0,0 | 0,0 |
+| Berufstätig | 3,6 | 3,0 | 0,0 | 0,0 |
+| Dreimal am Tag | 0,5 | 0,1 | 0,0 | 0,5 |
 | Snack-Fan | 0,0 | 0,0 | 0,0 | 0,2 |
-| Vergesslich | 19,4 | 15,8 | 0,1 | 12,5 |
-| Wochenendpause | 5,0 | 3,8 | 0,0 | 0,0 |
+| Vergesslich | 19,5 | 16,0 | 0,1 | 12,3 |
+| Wochenendpause | 4,2 | 3,5 | 0,0 | 0,0 |
 
 ## Etwas zu tun? Handgriffe je Besuch
 
@@ -47,52 +47,52 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 
 | Profil | Stufe | Besuche | Handgriffe je Besuch | beschäftigt, Minuten | leer |
 | --- | --- | --- | --- | --- | --- |
-| Schulkind | Baby | 300 | 11,5 | 2,8 | 0 % |
-|  | Kind | 1197 | 7,1 | 2,4 | 1 % |
-|  | Jugend | 3456 | 7,3 | 2,6 | 1 % |
-|  | Erwachsen | 13079 | 7,4 | 2,5 | 0 % |
-|  | Senior | 2446 | 7,5 | 2,5 | 0 % |
-|  | alle | 20478 | 7,5 | 2,5 | 0 % |
-| Berufstätig | Baby | 200 | 12,1 | 2,6 | 0 % |
-|  | Kind | 600 | 11,3 | 2,7 | 0 % |
-|  | Jugend | 1858 | 10,5 | 2,7 | 0 % |
-|  | Erwachsen | 9535 | 9,6 | 2,7 | 0 % |
-|  | Senior | 1821 | 9,6 | 2,7 | 0 % |
-|  | alle | 14014 | 9,8 | 2,7 | 0 % |
+| Schulkind | Baby | 339 | 11,3 | 2,7 | 0 % |
+|  | Kind | 1427 | 7,1 | 2,5 | 1 % |
+|  | Jugend | 3423 | 7,2 | 2,5 | 1 % |
+|  | Erwachsen | 15874 | 7,5 | 2,5 | 0 % |
+|  | Senior | 2452 | 7,4 | 2,5 | 0 % |
+|  | alle | 23515 | 7,4 | 2,5 | 0 % |
+| Berufstätig | Baby | 206 | 11,7 | 2,6 | 0 % |
+|  | Kind | 759 | 11,0 | 2,7 | 0 % |
+|  | Jugend | 1843 | 10,6 | 2,8 | 0 % |
+|  | Erwachsen | 9991 | 9,6 | 2,7 | 0 % |
+|  | Senior | 1822 | 9,5 | 2,7 | 0 % |
+|  | alle | 14621 | 9,8 | 2,7 | 0 % |
 | Dreimal am Tag | Baby | 150 | 11,1 | 2,6 | 0 % |
-|  | Kind | 768 | 10,1 | 2,6 | 0 % |
-|  | Jugend | 2091 | 10,4 | 2,6 | 0 % |
-|  | Erwachsen | 10856 | 10,7 | 2,7 | 0 % |
+|  | Kind | 764 | 10,2 | 2,6 | 0 % |
+|  | Jugend | 2096 | 10,3 | 2,6 | 0 % |
+|  | Erwachsen | 10639 | 10,7 | 2,7 | 0 % |
 |  | Senior | 1507 | 10,7 | 2,7 | 0 % |
-|  | alle | 15372 | 10,6 | 2,7 | 0 % |
+|  | alle | 15156 | 10,6 | 2,7 | 0 % |
 | Snack-Fan | Baby | 256 | 8,6 | 2,4 | 0 % |
-|  | Kind | 1038 | 6,3 | 2,0 | 0 % |
-|  | Jugend | 2801 | 6,6 | 2,1 | 0 % |
-|  | Erwachsen | 14690 | 6,7 | 2,2 | 0 % |
+|  | Kind | 1039 | 6,4 | 2,1 | 0 % |
+|  | Jugend | 2796 | 6,5 | 2,1 | 0 % |
+|  | Erwachsen | 14698 | 6,7 | 2,2 | 0 % |
 |  | Senior | 2005 | 6,8 | 2,2 | 0 % |
-|  | alle | 20790 | 6,7 | 2,2 | 0 % |
-| Vergesslich | Baby | 116 | 10,6 | 2,6 | 0 % |
-|  | Kind | 485 | 10,2 | 2,6 | 0 % |
-|  | Jugend | 1398 | 10,2 | 2,7 | 0 % |
-|  | Erwachsen | 4341 | 10,5 | 2,7 | 0 % |
-|  | Senior | 965 | 10,6 | 2,7 | 0 % |
-|  | alle | 7305 | 10,5 | 2,7 | 0 % |
-| Wochenendpause | Baby | 200 | 12,0 | 2,6 | 0 % |
-|  | Kind | 600 | 11,4 | 2,7 | 0 % |
-|  | Jugend | 1751 | 11,0 | 2,8 | 0 % |
-|  | Erwachsen | 9252 | 9,1 | 2,6 | 2 % |
-|  | Senior | 1852 | 9,0 | 2,6 | 2 % |
-|  | alle | 13655 | 9,5 | 2,6 | 2 % |
+|  | alle | 20794 | 6,7 | 2,2 | 0 % |
+| Vergesslich | Baby | 116 | 10,6 | 2,7 | 0 % |
+|  | Kind | 498 | 10,3 | 2,6 | 0 % |
+|  | Jugend | 1378 | 10,3 | 2,7 | 0 % |
+|  | Erwachsen | 4288 | 10,6 | 2,7 | 0 % |
+|  | Senior | 991 | 10,5 | 2,7 | 0 % |
+|  | alle | 7271 | 10,5 | 2,7 | 0 % |
+| Wochenendpause | Baby | 202 | 11,8 | 2,5 | 0 % |
+|  | Kind | 769 | 10,9 | 2,7 | 0 % |
+|  | Jugend | 1772 | 10,9 | 2,8 | 0 % |
+|  | Erwachsen | 9813 | 9,0 | 2,6 | 2 % |
+|  | Senior | 1848 | 9,0 | 2,6 | 2 % |
+|  | alle | 14404 | 9,4 | 2,6 | 2 % |
 
 ## Erwachsenenformen
 
 | Form | Schulkind | Berufstätig | Dreimal am Tag | Snack-Fan | Vergesslich | Wochenendpause |
 | --- | --- | --- | --- | --- | --- | --- |
-| `adult-balanced` |  | 5 (5 %) | 22 (22 %) |  | 2 (2 %) | 2 (2 %) |
-| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 98 (98 %) | 98 (98 %) |
-| `secret-heart` | 100 (100 %) |  |  | 26 (26 %) |  |  |
-| `secret-star` |  |  | 49 (49 %) | 74 (74 %) |  |  |
+| `adult-balanced` |  | 22 (22 %) | 29 (29 %) |  | 1 (1 %) | 17 (17 %) |
+| `adult-playful` |  | 78 (78 %) | 42 (42 %) |  | 99 (99 %) | 82 (82 %) |
+| `secret-heart` | 50 (50 %) |  |  | 27 (27 %) |  |  |
+| `secret-star` | 50 (50 %) |  | 29 (29 %) | 73 (73 %) |  | 1 (1 %) |
 
 ## Prüfung der Bots
 
-Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `meal: asleep` 1×, `play: asleep` 9×, `play: dead` 4×, `praise: asleep` 9×, `praise: dead` 1×, `stroke: asleep` 4×, `stroke: dead` 2×.
+Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `meal: asleep` 1×, `play: asleep` 9×, `play: dead` 1×, `praise: asleep` 13×, `praise: dead` 2×, `stroke: asleep` 4×, `stroke: dead` 1×.

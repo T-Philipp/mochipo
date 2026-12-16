@@ -92,11 +92,11 @@ describe("Quengeln beginnt", () => {
 
 	it("nur im Wachzustand", () => {
 		const night = state({ minute: at(20) + DAY, asleep: true, lightOn: false });
-		const morning = until(night, at(7) + DAY, { balance: always });
+		const morning = until(night, at(6, 30) + DAY, { balance: always });
 		expect(morning.asleep).toBe(false);
 		expect(morning.whining).toBeNull();
 		expect(advance(morning, 1, { balance: always }).whining).toEqual({
-			since: at(7) + DAY + 1,
+			since: at(6, 30) + DAY + 1,
 			seenAt: null,
 			seenFor: 0,
 		});
@@ -209,7 +209,7 @@ describe("Nach dem Sehen", () => {
 			whining: { since: at(19) + DAY, seenAt: at(19, 58) + DAY, seenFor: 0 },
 			lightOn: false,
 		});
-		const morning = until(evening, at(7) + DAY);
+		const morning = until(evening, at(6, 30) + DAY);
 		expect(morning).toMatchObject({ asleep: false, discipline: 50 });
 		expect(morning.whining?.seenFor).toBe(2);
 		// Am Morgen laufen die restlichen acht Minuten.

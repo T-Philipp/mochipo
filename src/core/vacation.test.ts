@@ -158,8 +158,8 @@ describe("Pause beenden", () => {
 			resume(state({ vacation: { since: 0 }, minute, lightOn: true }), pet);
 		expect(endAt(at(19, 59))).toMatchObject({ asleep: false, lightOn: true });
 		expect(endAt(at(20))).toMatchObject({ asleep: true, lightOn: false });
-		expect(endAt(at(6, 59))).toMatchObject({ asleep: true, lightOn: false });
-		expect(endAt(at(7))).toMatchObject({ asleep: false, lightOn: true });
+		expect(endAt(at(6, 29))).toMatchObject({ asleep: true, lightOn: false });
+		expect(endAt(at(6, 30))).toMatchObject({ asleep: false, lightOn: true });
 	});
 
 	it("beginnt die Licht-Frist neu", () => {

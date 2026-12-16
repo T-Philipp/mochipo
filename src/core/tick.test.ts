@@ -130,10 +130,10 @@ describe("Abbau im Schlaf", () => {
 		expect(advance(asleep(), 450).mood).toBe(3);
 	});
 
-	it("kostet eine Nacht von elf Stunden weniger als zwei Stück", () => {
-		// Kind: schläft von 20 bis 7 Uhr.
+	it("kostet eine Nacht von zehneinhalb Stunden weniger als zwei Stück", () => {
+		// Kind: schläft von 20 bis 6:30 Uhr.
 		const evening = state({ minute: at(20) - 1 });
-		const morning = advance(evening, 11 * 60 + 1);
+		const morning = advance(evening, 10.5 * 60 + 1);
 		expect(morning.asleep).toBe(false);
 		expect(morning.fullness).toBe(3);
 		expect(morning.mood).toBe(3);
@@ -208,17 +208,17 @@ describe("Verdauung", () => {
 });
 
 describe("Schlafen und Aufwachen", () => {
-	it("lässt das Kind um 20 Uhr einschlafen und um 7 Uhr aufwachen", () => {
+	it("lässt das Kind um 20 Uhr einschlafen und um 6:30 Uhr aufwachen", () => {
 		const child = state();
 		expect(advance(child, at(20) - 1).asleep).toBe(false);
 		expect(advance(child, at(20)).asleep).toBe(true);
-		expect(advance(child, at(20) + 11 * 60 - 1).asleep).toBe(true);
-		expect(advance(child, at(20) + 11 * 60).asleep).toBe(false);
+		expect(advance(child, at(20) + 10.5 * 60 - 1).asleep).toBe(true);
+		expect(advance(child, at(20) + 10.5 * 60).asleep).toBe(false);
 	});
 
 	it("richtet sich nach der Stufe", () => {
 		for (const [stage, form, bed, wake] of [
-			["baby", "baby", at(19), at(7)],
+			["baby", "baby", at(19), at(6, 30)],
 			["teen", "teen-wild", at(21), at(6, 30)],
 			["adult", "adult-cuddly", at(22), at(6, 30)],
 			["senior", "adult-cuddly", at(22), at(6, 30)],
@@ -257,7 +257,7 @@ describe("Schlafen und Aufwachen", () => {
 	});
 
 	it("macht morgens das Licht von selbst an", () => {
-		const night = state({ minute: at(6, 58), asleep: true, lightOn: false });
+		const night = state({ minute: at(6, 28), asleep: true, lightOn: false });
 		expect(advance(night, 1)).toMatchObject({ asleep: true, lightOn: false });
 		expect(advance(night, 2)).toMatchObject({ asleep: false, lightOn: true });
 	});

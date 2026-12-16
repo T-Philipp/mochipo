@@ -67,7 +67,9 @@ Ein Pflegefehler entsteht, wenn …
 
 ### Schlaf
 
-Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 22–6:30 Uhr (entschieden am 2026-12-16, vorher 21:30–7:30: Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–6:30 Uhr, Kind 20–6:30 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 22–6:30 Uhr (entschieden am 2026-12-16, vorher 21:30–7:30 und für Baby und Kind bis 7 Uhr: Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+
+**Offen (2026-12-16): Morgenbesuch weckt.** Ein Besuch kurz vor der Aufwachzeit, etwa in der letzten Stunde, könnte Mochipo wecken („Guten Morgen“). Das wäre natürlicher als jede feste Uhrzeit: Wer früh aus dem Haus muss, fände kein schlafendes Mochipo mehr vor. Neue Mechanik, noch nicht entschieden.
 
 ### Urlaubs-Modus
 

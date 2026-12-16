@@ -73,13 +73,15 @@ const values = {
 			fullnessEveryMinutes: 30,
 			moodEveryMinutes: 40,
 			poopAfterMinutes: POOP_AFTER_MINUTES,
-			sleep: sleep(clock(19), clock(7)),
+			// Aufwachen um 6:30 entschieden am 2026-12-16 (vorher 7:00), wie bei den Großen:
+			// Der Besuch vor der Schule fand Baby und Kind sonst schlafend vor.
+			sleep: sleep(clock(19), clock(6, 30)),
 			normalWeight: 5,
 		},
 		child: {
 			duration: { kind: "fixed", minutes: 3 * DAY },
 			...grownUp,
-			sleep: sleep(clock(20), clock(7)),
+			sleep: sleep(clock(20), clock(6, 30)),
 			normalWeight: 10,
 		},
 		teen: {

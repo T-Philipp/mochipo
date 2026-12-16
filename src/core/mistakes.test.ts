@@ -164,7 +164,7 @@ describe("Häufchen", () => {
 	it("zählen nachts nicht: Die Frist beginnt mit dem Aufwachen", () => {
 		// Gefüttert um 19:30 Uhr, das Häufchen entsteht um 20:30 Uhr im Schlaf.
 		const fed = state({ minute: at(19, 30), digestion: [60], lightOn: false });
-		const morning = until(fed, at(7), { keep });
+		const morning = until(fed, at(6, 30), { keep });
 		expect(morning).toMatchObject({ poops: 1, asleep: false });
 		expect(morning.timers.dirtyMinutes).toBe(0);
 		expect(careMistakes(advance(morning, 239, { keep }))).toBe(0);
@@ -247,7 +247,10 @@ describe("Schlaf und Fristen über die Nacht", () => {
 		expect(evening.timers.hungryMinutes).toBe(180);
 		expect(careMistakes(evening)).toBe(1);
 		const dark = act(evening, "light-off");
-		const morning = until(dark, at(7), { keep: HAPPY, balance: uncapped });
+		const morning = until(dark, at(6, 30), {
+			keep: HAPPY,
+			balance: uncapped,
+		});
 		expect(careMistakes(morning)).toBe(1);
 		expect(morning.timers.hungryMinutes).toBe(180);
 	});
@@ -260,27 +263,27 @@ describe("Schlaf und Fristen über die Nacht", () => {
 			{ keep: SATED },
 		);
 		expect(evening.timers.dirtyMinutes).toBe(120);
-		const morning = until(evening, at(7), { keep: SATED });
+		const morning = until(evening, at(6, 30), { keep: SATED });
 		expect(morning.timers.dirtyMinutes).toBe(120);
-		expect(careMistakes(until(morning, at(8, 59), { keep: SATED }))).toBe(0);
-		expect(careMistakes(until(morning, at(9), { keep: SATED }))).toBe(1);
+		expect(careMistakes(until(morning, at(8, 29), { keep: SATED }))).toBe(0);
+		expect(careMistakes(until(morning, at(8, 30), { keep: SATED }))).toBe(1);
 	});
 });
 
 describe("Schlaf", () => {
 	it("hält die Fristen für Hunger und Laune an", () => {
-		// Leer ab 19 Uhr: eine wache Stunde, elf Stunden Schlaf, dann zwei wache Stunden.
+		// Leer ab 19 Uhr: eine wache Stunde, zehneinhalb Stunden Schlaf, dann zwei wache.
 		const evening = state({
 			minute: at(19),
 			fullness: 0,
 			mood: 0,
 			lightOn: false,
 		});
-		const morning = until(evening, at(7));
+		const morning = until(evening, at(6, 30));
 		expect(morning.timers).toMatchObject({ hungryMinutes: 60, sadMinutes: 60 });
 		expect(careMistakes(morning)).toBe(0);
-		expect(careMistakes(until(morning, at(8, 59)))).toBe(0);
-		expect(careMistakes(until(morning, at(9)))).toBe(2);
+		expect(careMistakes(until(morning, at(8, 29)))).toBe(0);
+		expect(careMistakes(until(morning, at(8, 30)))).toBe(2);
 	});
 });
 
@@ -301,9 +304,9 @@ describe("Deckel", () => {
 			until(empty(), at(19, 59) + DAY, { keep }),
 			"light-off",
 		);
-		// 780 wache Minuten bis zum Einschlafen; der nächste Block ist bei 900 voll: 9 Uhr.
-		expect(careMistakes(until(evening, at(8, 59) + DAY, { keep }))).toBe(1);
-		const nextDay = until(evening, at(9) + DAY, { keep });
+		// 780 wache Minuten bis zum Einschlafen; der nächste Block ist bei 900 voll: 8:30 Uhr.
+		expect(careMistakes(until(evening, at(8, 29) + DAY, { keep }))).toBe(1);
+		const nextDay = until(evening, at(8, 30) + DAY, { keep });
 		expect(careMistakes(nextDay)).toBe(2);
 		expect(nextDay.mistakeDays.hunger?.count).toBe(1);
 	});

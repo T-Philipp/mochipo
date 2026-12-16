@@ -708,8 +708,8 @@ describe("Ein Leben im Minutentakt", () => {
 		// Einen Tag später um 1:10 Uhr wäre das Kind fällig – es schläft noch.
 		const due = live(baby, DAY, night);
 		expect(due).toMatchObject({ stage: "baby", asleep: true });
-		// Um 7 Uhr wacht es auf und ist ein Kind.
-		const morning = live(due, 5 * 60 + 50, night);
+		// Um 6:30 Uhr wacht es auf und ist ein Kind.
+		const morning = live(due, 5 * 60 + 20, night);
 		expect(morning).toMatchObject({ stage: "child", asleep: false });
 		expect(morning.stageEnteredAt).toBe(morning.livedMinutes);
 		expect(morning.tallies).toEqual({});

@@ -340,6 +340,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [ ] Antippen von Mochipo = Streicheln
 - [ ] Orte als Daten: Hintergrund, Gegenstände, Handgriff
 - [ ] Jede Aktion landet im Log und läuft durch `simulate`
+- [ ] Offen, aus dem Lebenslauf-Simulator (2026-12-16): Ein Besuch ist nach rund 2,5 Minuten erledigt, danach gibt es nichts mehr zu tun. Klären, was es zu sehen und zu tun gibt, wenn alles versorgt ist – etwa Reaktionen auf Antippen, Leerlauf-Animationen; betrifft auch Szene (M2.3) und Minispiel (M2.6)
 
 ### M2.5 Status-Screen
 
