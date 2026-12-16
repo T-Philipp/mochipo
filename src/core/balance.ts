@@ -151,6 +151,16 @@ const values = {
 		proudMinutes: 10,
 	},
 
+	/** Grundloses Quengeln (Annahme, das Konzept nennt keine Zahlen). */
+	whining: {
+		/** Im Schnitt quengelt Mochipo einmal in so vielen wachen Minuten. */
+		everyMinutesOnAverage: 10 * HOUR,
+		/** So lange hat man Zeit zu schimpfen, nachdem man es gesehen hat. */
+		patienceMinutes: 10,
+		/** Wer es dann nicht tut, verliert so viel Erziehung. */
+		ignored: -10,
+	},
+
 	careMistakes: {
 		/** Sattheit oder Laune so lange auf 0: ein Fehler, jeder weitere Block erneut. */
 		emptyMinutes: 3 * HOUR,

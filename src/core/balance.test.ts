@@ -28,6 +28,7 @@ describe("Balancing-Zahlen", () => {
 			"care.playLost.weight",
 			"care.playWon.weight",
 			"discipline.wrongScold",
+			"whining.ignored",
 		]);
 	});
 

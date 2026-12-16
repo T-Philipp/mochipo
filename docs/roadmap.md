@@ -31,7 +31,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.4 | Aktionen einspielen | M1.3 | erledigt · 2026-12-16 |
 | M1.5 | Pflegefehler | M1.4 | erledigt · 2026-12-16 |
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | erledigt · 2026-12-16 |
-| M1.7 | Quengeln und Erziehung | M1.4 | offen |
+| M1.7 | Quengeln und Erziehung | M1.4 | erledigt · 2026-12-16 |
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | offen |
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | offen |
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | offen |
@@ -232,10 +232,10 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 
 ### M1.7 Quengeln und Erziehung
 
-- [ ] Grundloses Quengeln würfeln, nur im Wachzustand; es wartet bis zum nächsten Besuch
-- [ ] Schimpfen während des Quengelns: +25 % Erziehung; sonst Schimpfen −10 %
-- [ ] Loben im „stolzen Moment“ (nach gewonnenem Spiel, nach Medizin): +25 %; sonst wirkungslos ohne Abzug
-- [ ] Tests
+- [x] Grundloses Quengeln würfeln, nur im Wachzustand; es wartet bis zum nächsten Besuch (`src/core/whining.ts`). Gesehen ist es, sobald der Spieler etwas tut oder vorbeischaut; dann läuft eine Frist in wachen Minuten
+- [x] Schimpfen während des Quengelns: +25 % Erziehung; sonst Schimpfen −10 %
+- [x] Loben im „stolzen Moment“ (nach gewonnenem Spiel, nach Medizin): +25 %; sonst wirkungslos ohne Abzug
+- [x] Tests
 
 ### M1.8 Entwicklungsbaum und Lebensdauer
 
@@ -323,7 +323,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 - [ ] Vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf) zeigen den Füllstand und führen an den passenden Ort; Tippflächen mindestens 48 × 48 px, für Vorlesehilfen benannt
 - [ ] Pflege am Ort mit einem Handgriff: Futter zum Mund, Schwamm, Lampe; Antippen bewirkt dasselbe wie Ziehen
-- [ ] Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit
+- [ ] Erziehen ohne Knöpfe: Wie man lobt und schimpft, wird hier neu überlegt (Entscheidung vom 2026-12-16); Medizin bei Krankheit
 - [ ] Antippen von Mochipo = Streicheln
 - [ ] Orte als Daten: Hintergrund, Gegenstände, Handgriff
 - [ ] Jede Aktion landet im Log und läuft durch `simulate`

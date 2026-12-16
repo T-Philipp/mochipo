@@ -5,9 +5,10 @@
 ## Aktueller Stand
 
 - **Phase:** 1 · Spielkern – begonnen. Phase 0 (Vorbereitung) ist abgeschlossen, Prüfpunkt P0 von Philipp am 2026-12-15 abgenommen
-- **In Arbeit:** nichts. Nächste Aufgabe: M1.7 Quengeln und Erziehung
+- **In Arbeit:** nichts. Nächste Aufgabe: M1.8 Entwicklungsbaum und Lebensdauer
 - **Leitlinie (Philipp, 2026-12-16): Belohnen statt bestrafen.** Oft öffnen wird belohnt, wer drin ist, hat etwas zu tun; Abwesenheit wird nicht bestraft. Einzelheiten in `docs/entscheidungen.md`
 - **Leitlinie (Philipp, 2026-12-16): Emotionen erklären das Spiel.** Mochipo zeigt die Folgen jeder Handlung; der Tod bleibt für die, die es bewusst ignorieren, der Weg dahin soll unterhaltsam sein (etwa „beleidigt“). Kein Wiki nötig
+- **Zuletzt erledigt:** M1.7 Quengeln und Erziehung (2026-12-16): Quengeln wird gewürfelt, wartet auf den Besuch und kostet Erziehung erst, wenn man es gesehen und nicht geschimpft hat (`src/core/whining.ts`)
 - **Zuletzt erledigt:** M1.6 Krankheit, kritisch, Tod (2026-12-16): drei gewürfelte Auslöser, Fristen in wachen Minuten, Heilen nach Ursache, Tod mit Ursache, Lebensende am Ende der letzten Stufe (`health.ts`, `lifespan.ts`, `tick.ts`)
 - **Zuletzt erledigt:** M1.5 Pflegefehler (2026-12-16): Fristen für Hunger, Laune, Häufchen und Licht im Minutentakt (`src/core/mistakes.ts`), Deckel je Art und Kalendertag, Zähler je Stufe
 - **Zuletzt erledigt:** M1.4 Aktionen einspielen (2026-12-16): `applyAction(state, action, pet)` in `src/core/actions.ts` – zehn Aktionen, Ablehnung mit Grund, Gewicht, Zuwendung und Spielstil
@@ -20,7 +21,7 @@
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/`. Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Vom Spielkern stehen Typen, Zahlen und der Entwicklungsbaum (`src/core/`, Übersicht in `src/core/README.md`); dazu der Zufall, der Minutentakt, die Aktionen, die Pflegefehler sowie Krankheit und Tod; Quengeln und Entwicklung fehlen noch. 432 Tests insgesamt.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/`. Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Vom Spielkern stehen Typen, Zahlen und der Entwicklungsbaum (`src/core/`, Übersicht in `src/core/README.md`); dazu der Zufall, der Minutentakt, die Aktionen, die Pflegefehler, Krankheit und Tod sowie das Quengeln; die Entwicklung fehlt noch. 461 Tests insgesamt.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -29,7 +30,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. Weiter mit M1.7 Quengeln und Erziehung. Loben und Schimpfen wirken schon (`actions.ts`); es fehlen das Würfeln des Quengelns, das Warten auf den Besuch und was passiert, wenn man nicht schimpft. Vorher hinterfragen (siehe „Offene Fragen“, B, M1.7)
+2. Weiter mit M1.8 Entwicklungsbaum und Lebensdauer: Stufenwechsel und Wahl der Form nach dem Katalog, Reifeform. Vorher hinterfragen: Philipps vorgemerkte Punkte (Einführung in Ei- und Baby-Phase, Charakter am Anfang per Zufall) und die Stolperstellen unten
 3. Für alle Regeln im Kern: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Anteile ganzzahlig rechnen (Prozent), nichts aufsummieren, was Kommazahlen braucht. Die Schlafzeit kommt aus `sleepOf(form, stage)`, die Uhrzeit am Ort aus `minuteOfDay` in `time.ts`. Gewürfelt wird nur über `rand` aus `random.ts`; ein neuer Kanal ist ein neuer Eintrag in `CHANNELS`, und Kanalnamen werden nie umbenannt. Fällt dieselbe Art von Wurf mehrmals in eine Minute (zwei Snacks), zählt `index` hoch
 4. Reihenfolge im Takt: Erst wirkt die vergangene Minute mit dem alten Schlaf-Zustand, dann wird der neue Moment bestimmt. Zähler für wache Minuten (M1.5, M1.6) gehören in den ersten Teil. Ein `utc-offset`-Eintrag wirkt ab dem nächsten Takt
 5. **Stolperstellen aus den Prüfungen von M1.3 und M1.4, zu lösen in der genannten Aufgabe:**
@@ -37,7 +38,7 @@
    - M1.8: Der Stufenwechsel gehört im Takt zu den „Folgen“, nach der Prüfung auf den Tod; `stageIsOver()` und `stageMinutes()` gibt es in `lifespan.ts`. Die Dauer der Erwachsenenzeit ändert sich laufend mit neuen Fehlern und Tagen mit Zuwendung
    - erledigt in M1.6: `neglect()` in `mistakes.ts` meldet, welche Fristen gerade voll wurden (`due`) und welche davon zählten (`counted`) – daran hängen die Würfe für Krankheit. Zu klären: Würfelt die Krankheit je fälliger oder je gezählter Frist? „Kritisch“ durch Hunger gibt es schon (`healthOf`); `criticalMinutes` zählt noch nicht
    - M1.6: Für den Snack-Wurf braucht `applyAction` den Startwert (`pet.seed`); die laufende Nummer für mehrere Snacks in einer Minute ergibt sich aus `recentSnacks`. Hat „kritisch“ zwei Ursachen und eine fällt weg, läuft `criticalMinutes` weiter – samt Todesursache zu entscheiden
-   - M1.7: `isProud()` gibt es in `actions.ts`; ein abgelaufenes `proudUntil` bleibt bis zum nächsten Setzen stehen
+   - M1.9: Für den Log-Eintrag `visit` gibt es `noticeWhining()` in `whining.ts`; `utc-offset` ist noch nirgends eingespielt. `isProud()` gibt es in `actions.ts`; ein abgelaufenes `proudUntil` bleibt bis zum nächsten Setzen stehen
    - M1.8: Zuwendung am Tag des Stufenwechsels zählt für die alte Stufe; `secret-heart` (sieben von sieben Tagen) hängt dadurch an der Uhrzeit des Schlüpfens
    - M1.9, M1.10: `applyAction` prüft `action.at` nicht und liefert keine Ereignisse
    - M1.8: Jeder Wechsel von schlafend zu wach schaltet das Licht an. Wechselt die Stufe im Schlaf und die neue Stufe schläft später (Kind 20 Uhr, Jugend 21 Uhr), wacht Mochipo kurz auf, das Licht geht an, und es schläft mit Licht wieder ein – ein unverdienter Pflegefehler. Vorschlag: Stufenwechsel im Schlaf auf das Aufwachen verschieben; das passt auch dazu, dass besondere Momente auf den Besuch warten. Dasselbe passiert bei einer Reise nach Westen
@@ -112,6 +113,16 @@ Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing
 
 - **Gewicht** (Philipp, 2026-12-16): könnte Mochipo dick und träge machen. Noch nicht ausgearbeitet. Der Kern führt das Gewicht und das Normalgewicht je Stufe; was „zu schwer“ heißt und was es bewirkt, ist offen.
 
+**Aus M1.7, als Platzhalter gebaut** (Philipp am 2026-12-16: passt, Feinschliff später):
+
+- Zahlen: im Schnitt ein Quengeln je zehn wache Stunden, zehn wache Minuten Zeit zum Schimpfen, 10 % Abzug fürs Ignorieren.
+- „Ohne Grund“ heißt: nicht krank, Sattheit und Laune über 0. Bekommt Mochipo beim Quengeln einen echten Grund, hört das Quengeln ohne Folgen auf.
+- Im Schlaf gilt Quengeln nicht als gesehen (sonst verlöre man Erziehung, ohne schimpfen zu können). Eine abgelehnte Aktion gilt auch nicht als gesehen.
+- Wer eine Minute nach Ablauf der Frist doch noch schimpft, schimpft grundlos und verliert noch einmal 10 %.
+- Gemessen in der Prüfung, dreimal am Tag schauen: 30 % der Besuche beginnen mit Quengeln (morgens 15 %, mittags und abends je gut ein Drittel). Wer immer schimpft, erreicht 100 % im Mittel an Tag 5. Wer nie schimpft, fällt in einer Woche von 100 auf 38.
+- **Loben schlägt Schimpfen:** Wer nach jedem gewonnenen Spiel lobt, steht am ersten Tag auf 100 %. Das Quengeln wird dadurch fast bedeutungslos – ein Punkt für den Feinschliff.
+- **Für die Szene (M2.4):** Erziehen ohne Knöpfe; ob „Schimpfen“ überhaupt die passende Geste ist (denkbar: Nein sagen, ablenken).
+
 **Aus M1.6, als Platzhalter gebaut** (Philipp am 2026-12-16: passt vorerst):
 
 - Jede zweite Krankheit ist schwer und braucht zwei Dosen; die erste Dosis hält die Frist nicht an.
@@ -159,7 +170,6 @@ Vor Philipps Entscheidung (Häufchen nach 60 Minuten) hatte auch das sorgfältig
 
 - **M1.8:** Wie ändert sich das Gewicht beim Stufenwechsel?
 - **Nickerchen:** Das Konzept erwähnt sie, beschreibt sie aber nirgends. Bisher gibt es keine.
-- **M1.7:** Wie oft quengelt Mochipo grundlos? Wie lange hat man nach dem Öffnen Zeit zu schimpfen, und wie viel Erziehung kostet es, wenn man es nicht tut? Wie lange dauert ein „stolzer Moment“?
 - **M1.8:** Das Baby schlüpft nach zehn Minuten auch ohne Besuch und wird dann hungrig. Gewollt?
 
 **C. Datenschutz und Impressum** (Claudes Einschätzung, nachgelesen in Ratgebern und bei Vercel, keine Rechtsberatung):
@@ -212,6 +222,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.7 erledigt** · Quengeln (`whining.ts`): gewürfelt je wacher Minute, nur ohne echten Grund; wartet auf den Besuch; nach dem Sehen eine Frist in wachen Minuten, danach Abzug. Philipp: Erziehung bleibt wichtig, aber nicht über Knöpfe (M2.4); Quengeln bei fast jedem Besuch ist gewollt. Unabhängig geprüft mit 55 absichtlich fehlerhaften Varianten: Wer nachts das Licht ausmachte, verlor Erziehung ohne Chance zu schimpfen (behoben: im Schlaf nicht gesehen, Frist nur in wachen Minuten und nicht in der Pause); Quengeln endet jetzt, wenn ein echter Grund dazukommt; stolzer Moment dauert genau zehn statt elf Minuten; Testlücken geschlossen; 461 Tests · offen: M1.8
 - **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.6 erledigt** · Krankheit über drei gewürfelte Auslöser (Häufchen 50 %, Snack über fünf 30 %, Hunger-Fehler 25 %) mit Schwere; Fristen für krank und kritisch in wachen Minuten; Tod mit Ursache; Lebensende am Ende der letzten Stufe; Dauer der Stufen samt Erwachsenen-Formel (`lifespan.ts`). Philipp: Tod bleibt für bewusstes Ignorieren, der Weg dahin über Emotionen; das Spiel erklärt sich selbst (Entscheidungslog, Konzept). Unabhängig geprüft mit 57 absichtlich fehlerhaften Varianten und über 20.000 Startwerte: keine Fehler in den Regeln, Häufigkeiten stimmen; Tod wird jetzt vor den Würfen geprüft, Platzhalter im Code benannt, 19 Testlücken geschlossen. Acht Wochen dauern rund 35 ms; 432 Tests · offen: M1.7
 - **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.5 erledigt** · Pflegefehler im Minutentakt (`mistakes.ts`): Hunger und Laune nach drei wachen Stunden auf 0, Häufchen nach vier, Licht eine Stunde nach dem Einschlafen; Deckel je Art und Kalendertag; Zähler je Stufe; `settle` läuft nach jedem Takt. Philipp: Belohnen statt bestrafen (Entscheidungslog, Konzept), Häufchen kurz nach dem Essen (zwei Minuten statt 30 und 60). Unabhängig geprüft mit 54 absichtlich fehlerhaften Varianten: Fristen liefen auch in Stufen ohne Bedürfnis (behoben), unbekannte Stufe wurde uneinheitlich gezählt (behoben), elf Testlücken geschlossen. Acht Wochen dauern jetzt rund 30 ms; 383 Tests · offen: M1.6; Fristen an die neue Leitlinie anpassen (M1.11)
 - **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.4 erledigt** · `applyAction` für zehn Aktionen mit Ablehnungsgrund; Gewicht, Zuwendung je Kalendertag am Ort, Spielstil; `sleep.ts` (Schlafzeit, Müdigkeit), `health.ts` (Gesundheit aus Krankheit und Zählern, `settle`). Philipp: Ein Snack macht auch satt (entschieden, im Konzept nachgezogen); Gewicht könnte dick und träge machen (Richtung); übrige Fragen später. Unabhängig geprüft mit 61 absichtlich fehlerhaften Varianten: Zuwendung zählte doppelt, wenn der Ortstag zurückspringt (behoben), Licht aus in der Schlafzeit direkt nach einer Zeitumstellung (behoben), Testlücken geschlossen; 341 Tests · offen: M1.5

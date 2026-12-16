@@ -31,6 +31,7 @@ import type {
 	StageDef,
 	StyleCounters,
 } from "./types";
+import { noticeWhining, trained } from "./whining";
 
 /** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
 export type Refusal =
@@ -54,7 +55,7 @@ type Who = Pick<Pet, "createdAt" | "seed">;
 
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
 export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
-	state.proudUntil !== null && state.minute <= state.proudUntil;
+	state.proudUntil !== null && state.minute < state.proudUntil;
 
 /** Eine Stufe ohne Bedürfnisse (das Ei) nimmt keine Pflege an. */
 const takesCare = (stage: StageDef) =>
@@ -66,14 +67,6 @@ const raise = (level: Level, by: number, balance: Balance): Level =>
 const heavier = (state: PetState, by: number, balance: Balance): PetState => ({
 	...state,
 	weight: Math.max(balance.minWeight, state.weight + by),
-});
-
-const trained = (state: PetState, by: number, balance: Balance): PetState => ({
-	...state,
-	discipline: Math.max(
-		0,
-		Math.min(balance.discipline.max, state.discipline + by),
-	),
 });
 
 /** Zählt eine Pflege für den Spielstil mit, samt der Frage, ob es Abend ist. */
@@ -278,7 +271,16 @@ export function applyAction(
 	const stage = stageOf(state.stage, catalog);
 	if (!takesCare(stage)) return { ok: false, reason: "unhatched" };
 
-	const result = act(state, action, pet, stage, catalog, balance);
+	// Wer etwas tut, ist da – und sieht, falls Mochipo quengelt. Eine abgelehnte
+	// Aktion zählt dafür nicht: Sie hinterlässt keinen neuen Zustand.
+	const result = act(
+		noticeWhining(state),
+		action,
+		pet,
+		stage,
+		catalog,
+		balance,
+	);
 	return typeof result === "string"
 		? { ok: false, reason: result }
 		: { ok: true, state: settle(result, balance) };

@@ -13,6 +13,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen |
 | `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
 | `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
+| `whining.ts` | grundloses Quengeln: würfeln, auf den Besuch warten, Frist und Erziehung |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |

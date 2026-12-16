@@ -227,10 +227,12 @@ export interface PetState {
 	readonly whining: {
 		/** Uhr-Minute, in der es gewürfelt wurde. */
 		readonly since: number;
-		/** Uhr-Minute des Besuchs, bei dem der Spieler es zum ersten Mal sah. */
+		/** Uhr-Minute, in der der Spieler es zum ersten Mal sah; `null` = noch nicht. */
 		readonly seenAt: number | null;
+		/** Wache Minuten seit dem Sehen – so lange läuft die Frist zum Schimpfen schon. */
+		readonly seenFor: number;
 	} | null;
-	/** Uhr-Minute, bis zu der ein „stolzer Moment“ läuft, in dem Loben zählt. */
+	/** Uhr-Minute, mit der ein „stolzer Moment“ endet; davor zählt Loben. */
 	readonly proudUntil: number | null;
 	/** Urlaubs-Modus; `null` = läuft normal. */
 	readonly vacation: { readonly since: number } | null;

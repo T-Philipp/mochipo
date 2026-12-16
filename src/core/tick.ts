@@ -1,5 +1,5 @@
 /**
- * Der Minutentakt (M1.3, M1.5, M1.6): rechnet den Zustand genau eine Minute weiter.
+ * Der Minutentakt (M1.3, M1.5, M1.6, M1.7): rechnet den Zustand genau eine Minute weiter.
  * Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
@@ -18,8 +18,10 @@
  * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn. Krank macht nur ein
  * Fehler, den der Deckel zählt.
  *
- * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Quengeln und Entwicklung kommen
- * mit ihren Aufgaben dazu (M1.7, M1.8).
+ * Zu den Folgen gehört auch das Quengeln (`whining.ts`).
+ *
+ * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Die Entwicklung kommt mit ihrer
+ * Aufgabe dazu (M1.8).
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, stageOf } from "./forms";
@@ -29,6 +31,7 @@ import { neglect } from "./mistakes";
 import { CHANNELS } from "./random";
 import { isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
+import { whine } from "./whining";
 
 /** Eine wache Minute zählt 100 Hundertstel. */
 const AWAKE = 100;
@@ -125,6 +128,7 @@ export function tick(
 		next = { ...next, death: { cause: causeOfDeath(next, balance), minute } };
 	else if (stage.next === null && stageIsOver(stage, next))
 		next = { ...next, death: { cause: "old-age", minute } };
+	if (next.death) next = { ...next, whining: null };
 	if (neglected.counted.includes("poop"))
 		next = maybeSick(
 			next,
@@ -145,6 +149,8 @@ export function tick(
 			0,
 			balance,
 		);
+
+	if (!next.death) next = whine(next, state, pet, catalog, balance);
 
 	// 4. Einklang
 	return settle(next, balance);
