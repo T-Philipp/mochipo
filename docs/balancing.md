@@ -23,23 +23,23 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten.
 
 | Profil | Lebensdauer in Tagen (Median, Spanne) | Kalendertage (Median) | Tod: Alter | Tod: Hunger | Tod: Krankheit | Tod: lebt noch | Pflegefehler (Median) | krank (Mittel) | Reifeform |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schulkind | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 55 | 6,7 | 0 % |
-| Berufstätig | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 45 | 6,2 | 0 % |
-| Dreimal am Tag | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 25 | 4,0 | 1 % |
-| Snack-Fan | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 30 | 60,5 | 3 % |
-| Vergesslich | 37,0 (2,3–38,0) | 37,0 | 58 | 42 | 0 | 0 | 57 | 5,5 | 0 % |
-| Wochenendpause | 39,0 (38,0–39,1) | 53,0 | 100 | 0 | 0 | 0 | 60 | 8,7 | 0 % |
+| Schulkind | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,2 | 96 % |
+| Berufstätig | 38,0 (38,0–42,5) | 38,0 | 100 | 0 | 0 | 0 | 16 | 2,5 | 27 % |
+| Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,1 | 100 % |
+| Snack-Fan | 51,5 (51,5–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 104,0 | 100 % |
+| Vergesslich | 37,0 (2,3–38,0) | 37,0 | 76 | 24 | 0 | 0 | 41 | 3,3 | 0 % |
+| Wochenendpause | 39,0 (38,0–39,5) | 53,0 | 100 | 0 | 0 | 0 | 21 | 3,2 | 23 % |
 
 ## Pflegefehler nach Art (Mittel je Leben)
 
 | Profil | Hunger | Laune | Häufchen | Licht |
 | --- | --- | --- | --- | --- |
-| Schulkind | 27,4 | 26,7 | 0,1 | 0,8 |
-| Berufstätig | 23,1 | 19,6 | 1,0 | 1,2 |
-| Dreimal am Tag | 15,8 | 8,0 | 0,0 | 0,5 |
-| Snack-Fan | 15,9 | 14,3 | 0,0 | 0,6 |
-| Vergesslich | 22,9 | 19,0 | 0,1 | 10,3 |
-| Wochenendpause | 31,3 | 25,1 | 1,8 | 1,0 |
+| Schulkind | 4,2 | 2,2 | 0,1 | 1,0 |
+| Berufstätig | 8,0 | 6,9 | 0,5 | 1,0 |
+| Dreimal am Tag | 0,0 | 0,0 | 0,0 | 0,5 |
+| Snack-Fan | 0,0 | 0,0 | 0,0 | 0,6 |
+| Vergesslich | 14,2 | 13,4 | 0,1 | 11,1 |
+| Wochenendpause | 10,4 | 9,1 | 0,5 | 1,2 |
 
 ## Etwas zu tun? Handgriffe je Besuch
 
@@ -47,52 +47,53 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 
 | Profil | Stufe | Besuche | Handgriffe je Besuch | beschäftigt, Minuten | leer |
 | --- | --- | --- | --- | --- | --- |
-| Schulkind | Baby | 300 | 11,4 | 2,7 | 0 % |
-|  | Kind | 1195 | 7,1 | 2,5 | 1 % |
-|  | Jugend | 3000 | 7,2 | 2,5 | 0 % |
-|  | Erwachsen | 9400 | 7,2 | 2,6 | 0 % |
-|  | Senior | 2200 | 7,3 | 2,6 | 0 % |
-|  | alle | 16095 | 7,3 | 2,6 | 0 % |
-| Berufstätig | Baby | 200 | 12,3 | 2,6 | 0 % |
-|  | Kind | 600 | 11,3 | 2,8 | 0 % |
-|  | Jugend | 1600 | 10,5 | 2,8 | 0 % |
-|  | Erwachsen | 6047 | 10,1 | 2,7 | 0 % |
-|  | Senior | 1443 | 10,0 | 2,7 | 0 % |
-|  | alle | 9890 | 10,3 | 2,7 | 0 % |
-| Dreimal am Tag | Baby | 151 | 11,7 | 2,8 | 0 % |
-|  | Kind | 764 | 10,1 | 2,6 | 0 % |
-|  | Jugend | 1730 | 10,7 | 2,6 | 0 % |
-|  | Erwachsen | 5526 | 10,8 | 2,6 | 0 % |
-|  | Senior | 1271 | 10,9 | 2,6 | 0 % |
-|  | alle | 9442 | 10,8 | 2,6 | 0 % |
-| Snack-Fan | Baby | 251 | 9,1 | 2,5 | 0 % |
-|  | Kind | 1046 | 7,1 | 2,2 | 0 % |
-|  | Jugend | 2454 | 7,2 | 2,3 | 0 % |
-|  | Erwachsen | 7716 | 7,2 | 2,2 | 0 % |
-|  | Senior | 1744 | 7,3 | 2,2 | 0 % |
-|  | alle | 13211 | 7,3 | 2,2 | 0 % |
-| Vergesslich | Baby | 114 | 11,1 | 2,7 | 0 % |
-|  | Kind | 484 | 10,3 | 2,7 | 0 % |
-|  | Jugend | 1105 | 10,7 | 2,7 | 0 % |
-|  | Erwachsen | 2721 | 10,6 | 2,7 | 0 % |
-|  | Senior | 489 | 10,7 | 2,7 | 0 % |
-|  | alle | 4913 | 10,6 | 2,7 | 0 % |
-| Wochenendpause | Baby | 200 | 12,1 | 2,6 | 0 % |
-|  | Kind | 600 | 11,4 | 2,8 | 0 % |
-|  | Jugend | 1400 | 11,1 | 2,8 | 0 % |
-|  | Erwachsen | 5813 | 10,3 | 2,7 | 0 % |
-|  | Senior | 1295 | 10,2 | 2,7 | 0 % |
-|  | alle | 9308 | 10,5 | 2,7 | 0 % |
+| Schulkind | Baby | 300 | 11,5 | 2,8 | 0 % |
+|  | Kind | 1190 | 7,1 | 2,4 | 1 % |
+|  | Jugend | 3454 | 7,3 | 2,5 | 0 % |
+|  | Erwachsen | 13073 | 7,3 | 2,5 | 0 % |
+|  | Senior | 2467 | 7,4 | 2,6 | 0 % |
+|  | alle | 20484 | 7,4 | 2,5 | 0 % |
+| Berufstätig | Baby | 200 | 12,1 | 2,6 | 0 % |
+|  | Kind | 600 | 11,2 | 2,7 | 0 % |
+|  | Jugend | 1858 | 10,4 | 2,7 | 0 % |
+|  | Erwachsen | 6920 | 9,8 | 2,7 | 0 % |
+|  | Senior | 1679 | 9,7 | 2,7 | 0 % |
+|  | alle | 11257 | 10,0 | 2,7 | 0 % |
+| Dreimal am Tag | Baby | 150 | 11,1 | 2,6 | 0 % |
+|  | Kind | 768 | 10,1 | 2,6 | 0 % |
+|  | Jugend | 2091 | 10,4 | 2,6 | 0 % |
+|  | Erwachsen | 10869 | 10,5 | 2,6 | 0 % |
+|  | Senior | 1501 | 10,5 | 2,6 | 0 % |
+|  | alle | 15379 | 10,5 | 2,6 | 0 % |
+| Snack-Fan | Baby | 251 | 8,8 | 2,4 | 0 % |
+|  | Kind | 1039 | 7,1 | 2,2 | 0 % |
+|  | Jugend | 2803 | 7,4 | 2,3 | 0 % |
+|  | Erwachsen | 14496 | 7,6 | 2,3 | 0 % |
+|  | Senior | 1996 | 7,6 | 2,3 | 0 % |
+|  | alle | 20585 | 7,5 | 2,3 | 0 % |
+| Vergesslich | Baby | 116 | 10,6 | 2,6 | 0 % |
+|  | Kind | 482 | 10,2 | 2,6 | 0 % |
+|  | Jugend | 1347 | 10,2 | 2,7 | 0 % |
+|  | Erwachsen | 3628 | 10,3 | 2,6 | 0 % |
+|  | Senior | 810 | 10,3 | 2,6 | 0 % |
+|  | alle | 6383 | 10,3 | 2,7 | 0 % |
+| Wochenendpause | Baby | 200 | 12,0 | 2,6 | 0 % |
+|  | Kind | 600 | 11,2 | 2,8 | 0 % |
+|  | Jugend | 1751 | 10,7 | 2,8 | 0 % |
+|  | Erwachsen | 7021 | 9,8 | 2,6 | 1 % |
+|  | Senior | 1551 | 9,8 | 2,6 | 1 % |
+|  | alle | 11123 | 10,1 | 2,6 | 0 % |
 
 ## Erwachsenenformen
 
 | Form | Schulkind | Berufstätig | Dreimal am Tag | Snack-Fan | Vergesslich | Wochenendpause |
 | --- | --- | --- | --- | --- | --- | --- |
-| `adult-balanced` |  |  | 6 (6 %) | 1 (1 %) |  |  |
-| `adult-playful` |  | 100 (100 %) | 94 (94 %) |  | 92 (92 %) | 100 (100 %) |
-| `nicht erreicht` |  |  |  |  | 8 (8 %) |  |
-| `secret-heart` | 100 (100 %) |  |  | 99 (99 %) |  |  |
+| `adult-balanced` |  | 5 (5 %) | 22 (22 %) |  |  | 2 (2 %) |
+| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 95 (95 %) | 98 (98 %) |
+| `nicht erreicht` |  |  |  |  | 5 (5 %) |  |
+| `secret-heart` | 100 (100 %) |  |  | 56 (56 %) |  |  |
+| `secret-star` |  |  | 49 (49 %) | 44 (44 %) |  |  |
 
 ## Prüfung der Bots
 
-Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `meal: asleep` 5×, `meal: dead` 1×, `medicine: asleep` 2×, `medicine: dead` 1×, `play: asleep` 102×, `play: dead` 1×, `praise: asleep` 33×, `snack: asleep` 1×, `stroke: asleep` 33×, `stroke: dead` 2×.
+Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `meal: asleep` 2×, `medicine: asleep` 2×, `play: asleep` 91×, `play: dead` 5×, `praise: asleep` 31×, `praise: dead` 1×, `stroke: asleep` 37×, `stroke: dead` 4×.

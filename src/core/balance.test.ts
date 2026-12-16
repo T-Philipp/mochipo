@@ -77,12 +77,12 @@ describe("Zusagen aus dem Konzept", () => {
 		}
 	});
 
-	it("bringen den ersten Pflegefehler nach rund acht bis neun Stunden ohne Zuwendung", () => {
+	it("bringen den ersten Pflegefehler nach rund zehn bis elf Stunden ohne Zuwendung", () => {
 		const hungry =
 			4 * stages.child.fullnessEveryMinutes + careMistakes.emptyMinutes;
 		const sad = 4 * stages.child.moodEveryMinutes + careMistakes.emptyMinutes;
-		expect(hungry).toBe(8 * HOUR);
-		expect(sad).toBe(9 * HOUR);
+		expect(hungry).toBe(10 * HOUR);
+		expect(sad).toBe(11 * HOUR);
 	});
 
 	it("lassen das Baby schneller hungrig werden als die Großen", () => {
@@ -170,7 +170,7 @@ describe("Zusagen aus dem Konzept", () => {
 
 	it("nennen die Fristen der Pflegefehler und den Deckel", () => {
 		expect(careMistakes).toEqual({
-			emptyMinutes: 3 * HOUR,
+			emptyMinutes: 5 * HOUR,
 			poopMinutes: 4 * HOUR,
 			lightMinutes: 1 * HOUR,
 			maxPerKindAndDay: 1,

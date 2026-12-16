@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, type Balance, DAY, HOUR } from "./balance";
+
+/** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
+const EMPTY = BALANCE.careMistakes.emptyMinutes;
+
 import { CATALOG } from "./forms";
 import { causeOfDeath, maybeSick } from "./health";
 import { stageIsOver, stageMinutes } from "./lifespan";
@@ -135,12 +139,12 @@ describe("Jeder Auslöser würfelt für sich", () => {
 
 	it("Hunger: eigener Kanal, Minute des Pflegefehlers", () => {
 		for (const who of PETS) {
-			const later = advance(state({ fullness: 0 }), 180, {
+			const later = advance(state({ fullness: 0 }), EMPTY, {
 				keep: { mood: 4 },
 				who,
 			});
 			expect(later.illness, `Startwert ${who.seed}`).toEqual(
-				fate(who, 180, CHANNELS.sicknessFromHunger, 0.25),
+				fate(who, EMPTY, CHANNELS.sicknessFromHunger, 0.25),
 			);
 		}
 	});
@@ -243,11 +247,11 @@ describe("Auslöser: Pflegefehler bei Hunger", () => {
 
 	it("macht in einem Viertel der Fälle krank", () => {
 		const before = PETS.map((who) =>
-			advance(empty, 179, { keep: { mood: 4 }, who }),
+			advance(empty, EMPTY - 1, { keep: { mood: 4 }, who }),
 		);
 		expect(before.filter((s) => s.illness)).toHaveLength(0);
 		const later = PETS.map((who) =>
-			advance(empty, 180, { keep: { mood: 4 }, who }),
+			advance(empty, EMPTY, { keep: { mood: 4 }, who }),
 		);
 		const sick = share(later.filter((s) => s.illness).length);
 		expect(sick).toBeGreaterThan(0.18);

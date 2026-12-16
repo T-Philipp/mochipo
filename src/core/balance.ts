@@ -85,7 +85,9 @@ const values = {
 		teen: {
 			duration: { kind: "fixed", minutes: 7 * DAY },
 			...grownUp,
-			sleep: sleep(clock(21), clock(7, 30)),
+			// Aufwachen um 6:30 entschieden am 2026-12-16 (vorher 7:30): Wer vor der
+			// Schule oder Arbeit vorbeischaut, soll füttern können.
+			sleep: sleep(clock(21), clock(6, 30)),
 			normalWeight: 20,
 		},
 		adult: {
@@ -99,14 +101,14 @@ const values = {
 				maxBonusDays: 7,
 			},
 			...grownUp,
-			sleep: sleep(clock(21, 30), clock(7, 30)),
+			sleep: sleep(clock(21, 30), clock(6, 30)),
 			normalWeight: 30,
 		},
 		senior: {
 			// Konzept: „ca. 5 Tage“
 			duration: { kind: "fixed", minutes: 5 * DAY },
 			...grownUp,
-			sleep: sleep(clock(21, 30), clock(7, 30)),
+			sleep: sleep(clock(21, 30), clock(6, 30)),
 			// Annahme: wie erwachsen
 			normalWeight: 30,
 		},
@@ -166,8 +168,13 @@ const values = {
 	},
 
 	careMistakes: {
-		/** Sattheit oder Laune so lange auf 0: ein Fehler, jeder weitere Block erneut. */
-		emptyMinutes: 3 * HOUR,
+		/**
+		 * Sattheit oder Laune so lange auf 0: ein Fehler, jeder weitere Block erneut.
+		 * Entschieden am 2026-12-16 (vorher 3 Stunden): Von voll bis zum Fehler vergehen
+		 * so 10 Stunden. Mit 3 Stunden sammelte selbst „dreimal am Tag“ 25 Fehler je Leben
+		 * (Lebenslauf-Simulator).
+		 */
+		emptyMinutes: 5 * HOUR,
 		poopMinutes: 4 * HOUR,
 		/** Licht so lange an nach Beginn des Nachtschlafs. */
 		lightMinutes: 1 * HOUR,

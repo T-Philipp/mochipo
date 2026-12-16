@@ -219,9 +219,9 @@ describe("Schlafen und Aufwachen", () => {
 	it("richtet sich nach der Stufe", () => {
 		for (const [stage, form, bed, wake] of [
 			["baby", "baby", at(19), at(7)],
-			["teen", "teen-wild", at(21), at(7, 30)],
-			["adult", "adult-cuddly", at(21, 30), at(7, 30)],
-			["senior", "adult-cuddly", at(21, 30), at(7, 30)],
+			["teen", "teen-wild", at(21), at(6, 30)],
+			["adult", "adult-cuddly", at(21, 30), at(6, 30)],
+			["senior", "adult-cuddly", at(21, 30), at(6, 30)],
 		] as const) {
 			const pupil = state({ stage, form });
 			expect(advance(pupil, bed - 1).asleep, stage).toBe(false);

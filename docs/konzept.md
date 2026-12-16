@@ -53,7 +53,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 
 Ein Pflegefehler entsteht, wenn …
 
-- Sattheit oder Laune länger als **3 Stunden** auf 0 stehen (jeder weitere 3-Stunden-Block zählt erneut),
+- Sattheit oder Laune länger als **5 Stunden** auf 0 stehen (jeder weitere 5-Stunden-Block zählt erneut). Von voll bis zum ersten Fehler vergehen so rund 10 Stunden ohne Füttern und 11 ohne Zuwendung (entschieden am 2026-12-16, vorher 3 Stunden),
 - Häufchen länger als **4 Stunden** liegen bleiben,
 - das Licht nach Beginn des Nachtschlafs länger als **1 Stunde** an bleibt (Nickerchen zählen nicht).
 
@@ -63,11 +63,11 @@ Ein Pflegefehler entsteht, wenn …
 
 **Emotionen erklären das Spiel** (entschieden am 2026-12-16): Was eine Handlung bewirkt, zeigt Mochipo über seine Emotionen – wer es glücklich, aber dick füttern will, darf das und sieht die Folgen. Das Spiel erklärt sich beim Spielen selbst, ohne Wiki. Kniffe, die man sich auf dem Schulhof weitererzählt, gehören dazu.
 
-**Belohnen statt bestrafen** (entschieden am 2026-12-16): Das Spiel soll oft geöffnet werden und genau das belohnen. Wer drin ist, hat immer etwas zu tun und wird dafür belohnt; das Häufchen kommt deshalb kurz nach dem Essen, solange man noch da ist. Abwesenheit wird nicht bestraft: Ein Kind, das in der Schule kein Handy nutzen darf, soll keinen Nachteil haben. Die Fristen der Pflegefehler oben sind daran noch nicht angepasst; das geschieht mit dem Lebenslauf-Simulator (M1.11).
+**Belohnen statt bestrafen** (entschieden am 2026-12-16): Das Spiel soll oft geöffnet werden und genau das belohnen. Wer drin ist, hat immer etwas zu tun und wird dafür belohnt; das Häufchen kommt deshalb kurz nach dem Essen, solange man noch da ist. Abwesenheit wird nicht bestraft: Ein Kind, das in der Schule kein Handy nutzen darf, soll keinen Nachteil haben. Die Fristen der Pflegefehler oben sind seit dem 2026-12-16 daran angepasst (Lebenslauf-Simulator, `docs/balancing.md`).
 
 ### Schlaf
 
-Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–7:30 Uhr, Erwachsen und Senior 21:30–7:30 Uhr, die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 21:30–6:30 Uhr (Aufwachen um 6:30 entschieden am 2026-12-16, vorher 7:30: Wer vor der Schule oder Arbeit vorbeischaut, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
 
 ### Urlaubs-Modus
 

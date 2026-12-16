@@ -25,6 +25,16 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	...change,
 });
 
+/**
+ * Die Mechanik wird mit festen Testzahlen geprüft (Frist 3 Stunden), damit eine
+ * Änderung am Balancing nicht Dutzende Tests bricht. Was das Spiel zusagt, prüft
+ * `balance.test.ts` mit den echten Zahlen.
+ */
+const TEST: Balance = {
+	...BALANCE,
+	careMistakes: { ...BALANCE.careMistakes, emptyMinutes: 3 * 60 },
+};
+
 interface Options {
 	/** Werte, die nach jeder Minute wieder so gesetzt werden – um eine Art allein zu sehen. */
 	keep?: Partial<PetState>;
@@ -38,7 +48,7 @@ const FED = { fullness: 4 } as const;
 const until = (from: PetState, minute: number, options: Options = {}) => {
 	let current = from;
 	while (current.minute < minute) {
-		current = tick(current, pet, undefined, options.balance);
+		current = tick(current, pet, undefined, options.balance ?? TEST);
 		if (options.keep) current = { ...current, ...options.keep };
 	}
 	return current;
@@ -53,8 +63,8 @@ const act = (from: PetState, kind: SimpleCareKind): PetState => {
 };
 
 const numbers = (change: Partial<Balance["careMistakes"]>): Balance => ({
-	...BALANCE,
-	careMistakes: { ...BALANCE.careMistakes, ...change },
+	...TEST,
+	careMistakes: { ...TEST.careMistakes, ...change },
 });
 /** Zahlen ohne Deckel, um die Blöcke selbst zu sehen. */
 const uncapped = numbers({ maxPerKindAndDay: 99 });
@@ -476,7 +486,7 @@ describe("Kein Pflegefehler", () => {
 			),
 		};
 		let current = state({ fullness: 0, mood: 0 });
-		for (let i = 0; i < 180; i++) current = tick(current, pet, catalog);
+		for (let i = 0; i < 180; i++) current = tick(current, pet, catalog, TEST);
 		expect(current.mistakeDays.hunger).toBeUndefined();
 		expect(current.mistakeDays.mood?.count).toBe(1);
 	});
@@ -490,7 +500,7 @@ describe("Kein Pflegefehler", () => {
 	});
 
 	it("wenn man dreimal am Tag schaut und kurz bleibt – eine Woche lang", () => {
-		// Ein Erwachsener: schläft von 21:30 bis 7:30 Uhr, müde ab 19:30 Uhr.
+		// Ein Erwachsener: schläft von 21:30 bis 6:30 Uhr, müde ab 19:30 Uhr.
 		let current = state({
 			stage: "adult",
 			form: "adult-balanced",

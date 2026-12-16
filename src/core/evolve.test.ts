@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, DAY } from "./balance";
+
+/** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
+const EMPTY = BALANCE.careMistakes.emptyMinutes;
+
 import { affinityOf, chooseForm, enterNextStage, grow, holds } from "./evolve";
 import { CATALOG, checkCatalog, formsOf } from "./forms";
 import { initialState } from "./state";
@@ -534,14 +538,14 @@ describe("Stufenwechsel", () => {
 	};
 
 	it("gibt der neuen Stufe eine frische Frist: Was das Baby ansammelte, wird nicht ihr Fehler", () => {
-		// 145 Minuten hungrig als Baby. Ohne den Wechsel käme der Fehler nach 35 Minuten.
-		const child = starve(hungryBaby(145), 1, noSickness);
+		// Kurz vor der Frist hungrig als Baby. Ohne den Wechsel käme der Fehler bald.
+		const child = starve(hungryBaby(EMPTY - 35), 1, noSickness);
 		expect(child.stage).toBe("child");
 		const soon = starve(child, 40, noSickness);
 		expect(soon.tallies).toEqual({});
-		// Der erste Fehler des Kindes: drei Stunden nach dem Wechsel.
-		expect(starve(child, 179, noSickness).tallies).toEqual({});
-		expect(starve(child, 180, noSickness).tallies).toEqual({
+		// Der erste Fehler des Kindes: eine volle Frist nach dem Wechsel.
+		expect(starve(child, EMPTY - 1, noSickness).tallies).toEqual({});
+		expect(starve(child, EMPTY, noSickness).tallies).toEqual({
 			child: { careMistakes: 1, affectionDays: 0 },
 		});
 	});
