@@ -42,8 +42,54 @@ describe("scanJsxForText", () => {
 	});
 
 	it("zählt Zeilen auch nach Umlauten und Emojis richtig", () => {
-		const src = `// äöü € 😀\nconst x = <p>Text</p>;`;
+		// Zeilen hinter dem Fund: Ein zu großer Versatz fiele sonst nicht auf
+		const src = `// äöü € 😀 äöü € 😀\nconst x = <p>Text</p>;\n\n\n\n`;
 		expect(scanJsxForText(src)).toEqual([{ line: 2, text: "Text" }]);
+	});
+
+	it("ordnet die Funde nach Zeile", () => {
+		const src = `<p\n\taria-label="A"\n>\n\t{"B"}\n\tC\n</p>`;
+		expect(scanJsxForText(src)).toEqual([
+			{ line: 2, text: "A" },
+			{ line: 4, text: "B" },
+			{ line: 5, text: "C" },
+		]);
+	});
+
+	it("kennt alle Attribute, die Menschen sehen oder hören", () => {
+		const names = [
+			"aria-label",
+			"aria-description",
+			"aria-valuetext",
+			"aria-roledescription",
+			"aria-placeholder",
+			"title",
+			"alt",
+			"placeholder",
+			"label",
+		];
+		for (const name of names) {
+			expect(scanJsxForText(`<i ${name}="Text" />`), name).toEqual([
+				{ line: 1, text: "Text" },
+			]);
+		}
+	});
+
+	it("findet zusammengeklebten Text", () => {
+		const src = `<p aria-label={"Öffne " + name}>{"Hallo " + name + "!"}{count - 1}</p>`;
+		expect(scanJsxForText(src).map((f) => f.text)).toEqual(["Öffne", "Hallo"]);
+	});
+
+	it("findet Text auf beiden Seiten von ||, ?? und && und hinter Klammern, as und !", () => {
+		const src = `<>{a || "Eins"}{b ?? "Zwei"}{"Drei" && c}{("Vier")}{"Fünf" as string}{"Sechs"!}</>`;
+		expect(scanJsxForText(src).map((f) => f.text)).toEqual([
+			"Eins",
+			"Zwei",
+			"Drei",
+			"Vier",
+			"Fünf",
+			"Sechs",
+		]);
 	});
 
 	it("findet feste Texte als Kind in geschweiften Klammern", () => {

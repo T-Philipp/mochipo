@@ -6,6 +6,7 @@
  * Gemeldet wird fester Text
  * - zwischen Tags: `<p>Hallo</p>`
  * - als Kind in geschweiften Klammern: `<p>{"Hallo"}</p>`, auch hinter `?:`, `&&`, `||`, `??`
+ *   und zusammengeklebt mit `+`
  * - in den Attributen, die Menschen zu sehen oder zu hören bekommen.
  */
 import { parseSync } from "vite";
@@ -15,6 +16,9 @@ export type Finding = { line: number; text: string };
 const TEXT_ATTRIBUTES = new Set([
 	"aria-label",
 	"aria-description",
+	"aria-valuetext",
+	"aria-roledescription",
+	"aria-placeholder",
 	"title",
 	"alt",
 	"placeholder",
@@ -35,7 +39,7 @@ function isNode(value: unknown): value is Node {
 	);
 }
 
-/** Feste Texte in einem Ausdruck: Zeichenfolgen, auch in den Zweigen von `?:`, `&&`, `||`, `??`. */
+/** Feste Texte in einem Ausdruck: Zeichenfolgen, auch in den Zweigen von `?:`, `&&`, `||`, `??` und in Summen. */
 function literalTexts(node: unknown): { start: number; text: string }[] {
 	if (!isNode(node)) return [];
 	switch (node.type) {
@@ -54,6 +58,11 @@ function literalTexts(node: unknown): { start: number; text: string }[] {
 			];
 		case "LogicalExpression":
 			return [...literalTexts(node.left), ...literalTexts(node.right)];
+		case "BinaryExpression":
+			// Zusammengeklebter Text: "Hallo " + name (docs/i18n.md, Regel 4)
+			return node.operator === "+"
+				? [...literalTexts(node.left), ...literalTexts(node.right)]
+				: [];
 		case "ParenthesizedExpression":
 		case "TSAsExpression":
 		case "TSSatisfiesExpression":
@@ -75,14 +84,14 @@ export function scanJsxForText(
 	}
 
 	const lineOf = (index: number) => source.slice(0, index).split("\n").length;
-	const findings: Finding[] = [];
+	const found: { start: number; text: string }[] = [];
 	const report = (start: number, raw: string) => {
 		const text = raw.replace(ENTITY, " ").trim();
-		if (text && LETTER.test(text)) findings.push({ line: lineOf(start), text });
+		if (text && LETTER.test(text)) found.push({ start, text });
 	};
 	const reportAll = (expression: unknown) => {
-		for (const found of literalTexts(expression)) {
-			report(found.start, found.text);
+		for (const literal of literalTexts(expression)) {
+			report(literal.start, literal.text);
 		}
 	};
 
@@ -121,5 +130,8 @@ export function scanJsxForText(
 	};
 	visit(program);
 
-	return findings.sort((a, b) => a.line - b.line);
+	// In der Reihenfolge, in der die Texte in der Datei stehen
+	return found
+		.sort((a, b) => a.start - b.start)
+		.map(({ start, text }) => ({ line: lineOf(start), text }));
 }

@@ -40,7 +40,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.10 | Ereignisse und Vorausschau | M1.9 | erledigt · 2026-12-16 |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | erledigt · 2026-12-16 |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
-| M2.1 | App-Shell und Screen-Navigation | P1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
+| M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | offen |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
@@ -309,11 +309,11 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 
 ### M2.1 App-Shell und Screen-Navigation
 
-- [ ] Auf dem Handy vollflächig, ohne Rahmen; Desktop laut Entscheidung aus M0.6
-- [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen) – alle acht werden angelegt (Philipp, 2026-12-16)
-- [ ] Die Screens hängen am Browser-Verlauf: Die Zurück-Geste auf Android führt zum vorigen Screen, statt die App zu schließen (Philipp, 2026-12-16)
+- [x] Auf dem Handy vollflächig, ohne Rahmen; Desktop laut Entscheidung aus M0.6: Die Szene füllt die Fläche, die Bedienung sitzt in einer mittleren Spalte, so breit wie ein Handy im Hochformat (`src/ui/App.tsx`, `app.css`). Beurteilen lässt sich das Layout erst mit Szene und Blasen
+- [x] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen) – alle acht werden angelegt (Philipp, 2026-12-16): `src/ui/nav.ts`, je Screen eine Datei unter `src/ui/screens/`, noch ohne Inhalt. Bis die echten Einstiege da sind, führt eine vorläufige Liste auf dem Hauptbildschirm zu allen Screens
+- [x] Die Screens hängen **nicht** am Browser-Verlauf, die Zurück-Geste hat im Spiel keine Aufgabe (Philipp, 2026-12-16, ersetzt die frühere Fassung vom selben Tag: „hängen am Browser-Verlauf“). Im Browser geprüft: Der Verlauf wächst beim Wechseln nicht. Alle Screens liegen im ersten Paket, ein Wechsel lädt nichts nach
 - [x] `npm run check:i18n` liest JSX mit einem echten Parser statt per Textsuche (Philipp, 2026-12-16: jetzt umstellen). Parser aus Vite (`parseSync`), keine neue Abhängigkeit; die drei bekannten Fehlalarme sind als Tests festgehalten
-- [ ] Systemschriften, keine fremden Server
+- [x] Systemschriften, keine fremden Server
 
 ### M2.2 Speicher-Adapter
 
@@ -326,6 +326,7 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 ### M2.3 Szene mit verformten Ebenen
 
 - [ ] WebGL-2-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente
+- [ ] Ein Wechsel von Screen oder Ort lädt nichts nach: Hintergründe und Bilder sind vorher geladen, sonst fühlt sich der Wechsel nicht flüssig an (Philipp, 2026-12-16). In der Werkbank lädt die Wiese erst beim ersten Spielen
 - [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
 - [ ] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten)
 - [ ] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt

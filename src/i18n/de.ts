@@ -9,6 +9,26 @@ export const de = {
 	scene: {
 		label: "Mochipos Zuhause",
 	},
+	// Namen der Screens (M2.1). Vorläufig: Die endgültigen Texte entstehen mit dem Inhalt (M2.4 bis M2.10).
+	screen: {
+		home: "Zuhause",
+		status: "Status",
+		minigame: "Blüten fangen",
+		hatch: "Schlüpfen",
+		evolve: "Entwicklung",
+		farewell: "Abschied",
+		companions: "Bisherige Gefährten",
+		settings: "Einstellungen",
+	},
+	nav: {
+		back: "Zurück",
+		done: "Weiter",
+	},
+	// Gerüst der App-Shell (M2.1): entfällt, sobald die Screens Inhalt und echte Einstiege haben.
+	shell: {
+		menu: "Alle Bildschirme",
+		draft: "Hier wird noch gebaut.",
+	},
 	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt in M2.3.
 	spike: {
 		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",

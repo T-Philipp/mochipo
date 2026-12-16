@@ -376,7 +376,9 @@ interface Companion {
 
 ## UI und Screens
 
-Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Der Desktop ist offen (Tendenz: den gegebenen Platz nutzen) und wird in M0.6 entschieden; bis dahin steht die Szene dort mittig im Hochformat mit dunklem Rahmen (rgb(18,18,18)).
+Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Auf dem Desktop füllt die Szene ebenfalls die ganze Fläche; die Bedienung sitzt in einer mittleren Spalte, so breit wie ein Handy im Hochformat (mit M0.6 abgenommen, Einzelheiten in `docs/design.md`).
+
+Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die Adresse bleibt immer dieselbe, die Zurück-Geste des Geräts hat im Spiel keine Aufgabe, und wer neu lädt, beginnt auf dem Hauptbildschirm. Ein Wechsel zwischen Screens lädt nichts nach.
 
 1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Wie man lobt und schimpft, wird in M2.4 neu überlegt (ohne Knöpfe, entschieden am 2026-12-16); Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause. Grundlage sind die Ereignisse des Kerns (M1.10); gezeigt wird keine Liste der Versäumnisse, sondern was Freude macht oder erklärt – Hunger zeigt Mochipo lieber selbst.

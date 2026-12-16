@@ -2,6 +2,7 @@ import { effect } from "@preact/signals";
 import { render } from "preact";
 import { locale, t } from "./i18n";
 import { App } from "./ui/App";
+import { createNav } from "./ui/nav";
 import "./ui/app.css";
 
 effect(() => {
@@ -17,6 +18,6 @@ if (root) {
 			render(<module.Spike />, root);
 		});
 	} else {
-		render(<App />, root);
+		render(<App nav={createNav()} />, root);
 	}
 }

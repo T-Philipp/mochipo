@@ -50,3 +50,153 @@ body {
 		border-radius: 0;
 	}
 }
+
+/*
+ * App-Shell (M2.1). Die Regeln .frame und .scene oben nutzt nur noch die Werkbank
+ * (src/spike/); sie entfallen mit ihr in M2.3.
+ */
+.shell {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	color-scheme: light;
+	color: var(--ink);
+	--ink: rgb(31 66 102);
+	--paper: rgb(255 255 255 / 0.86);
+	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
+	--unit: min(100vw, 100dvh * 0.5625);
+}
+
+/* Die Szene füllt die ganze Fläche. Platzhalter bis M2.3: eine Farbe. */
+.shell-scene {
+	position: absolute;
+	inset: 0;
+	background: var(--scene-bg);
+}
+
+/*
+ * Mittlere Spalte für die Bedienung, eine Szenen-Einheit breit. Im Querformat auf dem Handy
+ * wäre das zu schmal für Text, darum mindestens 320 px (Platzhalter, siehe M2.4).
+ */
+.column {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	width: min(100%, max(var(--unit), 320px));
+	margin-inline: auto;
+	padding: max(12px, env(safe-area-inset-top))
+		max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+		max(12px, env(safe-area-inset-left));
+	/*
+	 * Die Szene dahinter bleibt anfassbar; nur die Bedienung fängt den Finger. Knöpfe und
+	 * Karten tun das schon. Jede andere Bedienung (Blase als div, Regler, Link) braucht
+	 * selbst `pointer-events: auto`.
+	 */
+	pointer-events: none;
+}
+
+.column > * {
+	min-height: 0;
+}
+
+.shell button {
+	pointer-events: auto;
+	font: inherit;
+	color: var(--ink);
+	cursor: pointer;
+}
+
+/* Runder Knopf: Tippfläche mindestens 48 px */
+.round {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: 2.5px solid currentColor;
+	border-radius: 50%;
+	background: var(--paper);
+}
+
+.round svg {
+	width: 58%;
+	height: 58%;
+}
+
+/* Knopf mit Text: darf umbrechen, keine feste Breite (docs/i18n.md, Regel 8) */
+.pill {
+	min-height: 52px;
+	padding: 10px 22px;
+	border: 2.5px solid currentColor;
+	border-radius: 26px;
+	background: var(--paper);
+	font-weight: 600;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* --- Hauptbildschirm --- */
+.home {
+	display: grid;
+	align-content: end;
+}
+
+/* Gerüst (M2.1): Liste aller Screens, entfällt mit den echten Einstiegen */
+.draft-menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: center;
+}
+
+/* --- Alle anderen Screens: eine Karte über der Szene --- */
+.screen {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	gap: 16px;
+	padding: 16px;
+	border-radius: 28px;
+	background: var(--paper);
+	pointer-events: auto;
+}
+
+.screen-head {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	min-height: 52px;
+}
+
+.screen-head h1 {
+	margin: 0;
+	font-size: 1.5rem;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+/* Die Überschrift bekommt den Fokus nach jedem Wechsel (App.tsx), ohne Rahmen */
+.shell h1:focus {
+	outline: none;
+}
+
+.screen-body {
+	min-height: 0;
+	overflow: auto;
+}
+
+.draft {
+	margin: 0;
+	opacity: 0.7;
+}
+
+.screen > .pill {
+	justify-self: center;
+}
