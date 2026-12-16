@@ -34,10 +34,16 @@ export const trained = (
 
 /**
  * Der Spieler ist da: Quengelt Mochipo, hat er es ab dieser Minute gesehen. Im Schlaf
- * nicht – dann könnte er nicht schimpfen, und die Frist liefe ohne jede Chance ab.
+ * und im Urlaubs-Modus nicht – dann könnte er nicht schimpfen, und die Frist liefe
+ * nach dem Aufwachen oder nach der Pause ohne jede Chance ab.
  */
 export function noticeWhining(state: PetState): PetState {
-	if (!state.whining || state.whining.seenAt !== null || state.asleep)
+	if (
+		!state.whining ||
+		state.whining.seenAt !== null ||
+		state.asleep ||
+		state.vacation
+	)
 		return state;
 	return { ...state, whining: { ...state.whining, seenAt: state.minute } };
 }

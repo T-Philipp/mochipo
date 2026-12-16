@@ -16,7 +16,7 @@ const PETS = Array.from({ length: 300 }, (_, seed) => ({ createdAt, seed }));
 const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
-/** Ein waches, zufriedenes Kind um 7 Uhr morgens. Es schläft von 20 bis 7 Uhr. */
+/** Ein waches, zufriedenes Kind um 7 Uhr morgens. Es schläft von 20 bis 6:30 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",
@@ -142,6 +142,11 @@ describe("Quengeln wartet auf den Besuch", () => {
 		});
 		expect(noticeWhining(seen)).toBe(seen);
 		expect(noticeWhining(state())).toEqual(state());
+	});
+
+	it("gilt im Urlaubs-Modus nicht als gesehen: Dort könnte niemand schimpfen", () => {
+		const paused = whining({ vacation: { since: at(7) } });
+		expect(noticeWhining(paused)).toBe(paused);
 	});
 
 	it("gilt als gesehen, sobald der Spieler irgendetwas tut", () => {

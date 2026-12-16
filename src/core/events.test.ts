@@ -110,6 +110,26 @@ describe("Ereignisse zwischen zwei Zuständen", () => {
 		]);
 	});
 
+	it("Ein Zustand, der bleibt, meldet sich nicht noch einmal", () => {
+		const whining = { since: 3000, seenAt: null, seenFor: 0 };
+		expect(
+			kinds(child({ whining }), { whining: { ...whining, seenAt: 3001 } }),
+		).toEqual([]);
+		expect(kinds(child({ asleep: true }), { asleep: true })).toEqual([]);
+		expect(kinds(child({ mood: 0 }), { mood: 0 })).toEqual([]);
+		expect(
+			kinds(child({ health: "critical" }), { health: "critical" }),
+		).toEqual([]);
+		const sick = { illness: { dosesLeft: 2 }, health: "sick" } as const;
+		expect(kinds(child(sick), sick)).toEqual([]);
+	});
+
+	it("Wieder gesund meldet sich auch aus dem kritischen Zustand", () => {
+		expect(kinds(child({ health: "critical" }), { health: "healthy" })).toEqual(
+			["recovered"],
+		);
+	});
+
 	it("Die Pause endet nur dann von selbst, wenn die Zeit sie beendet", () => {
 		const paused = child({ vacation: { since: 100 } });
 		expect(kinds(paused, { vacation: null })).toEqual(["vacation-over"]);
@@ -133,5 +153,50 @@ describe("Ereignisse zwischen zwei Zuständen", () => {
 				asleep: true,
 			}),
 		).toEqual(["evolved", "pooped", "hungry", "fell-asleep"]);
+	});
+
+	it("Die Reihenfolge gilt für alle Arten", () => {
+		const before = child({
+			stage: "adult",
+			form: "adult-balanced",
+			fullness: 1,
+			mood: 1,
+			vacation: { since: 100 },
+		});
+		expect(
+			kinds(before, {
+				vacation: null,
+				stage: "senior",
+				growths: ["bloom"],
+				poops: 1,
+				fullness: 0,
+				mood: 0,
+				illness: { dosesLeft: 1 },
+				health: "critical",
+				mistakeDays: { hunger: { day: 2, count: 1 } },
+				whining: { since: 3001, seenAt: null, seenFor: 0 },
+				asleep: true,
+			}),
+		).toEqual([
+			"vacation-over",
+			"evolved",
+			"matured",
+			"pooped",
+			"hungry",
+			"sad",
+			"sick",
+			"critical",
+			"care-mistake",
+			"whining",
+			"fell-asleep",
+		]);
+		const ill = child({
+			illness: { dosesLeft: 1 },
+			health: "sick",
+			asleep: true,
+		});
+		expect(
+			kinds(ill, { illness: null, health: "healthy", asleep: false }),
+		).toEqual(["recovered", "woke-up"]);
 	});
 });

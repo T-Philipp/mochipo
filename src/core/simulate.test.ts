@@ -61,7 +61,7 @@ const applied = (state: PetState, action: CareAction) => {
 	return result.ok ? result.state : state;
 };
 
-/** Ein waches Kind um 14 Uhr am Tag 2; es ist seit einem Tag Kind und schläft von 20 bis 7 Uhr. */
+/** Ein waches Kind um 14 Uhr am Tag 2; es ist seit einem Tag Kind und schläft von 20 bis 6:30 Uhr. */
 const child = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, pet.seed),
 	stage: "child",
@@ -525,6 +525,37 @@ describe("Einträge der Oberfläche", () => {
 		const back = run(log, snapshotOf(from), m + 3 * DAY + 20);
 		expect(back.state.vacation).toBeNull();
 		expect(back.state.livedMinutes).toBe(from.livedMinutes + 20);
+	});
+
+	it("Ein Besuch in der Pause sieht kein Quengeln: Nach der Pause kostet es keine Erziehung", () => {
+		const from = child({
+			fullness: 4,
+			mood: 4,
+			discipline: 50,
+			whining: { since: local(2, 13), seenAt: null, seenFor: 0 },
+		});
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m), kind: "vacation-start" },
+			{ at: ms(m + 60), kind: "visit" },
+		];
+		const paused = run(log, snapshotOf(from), m + 120);
+		expect(paused.state.whining?.seenAt).toBeNull();
+
+		// Die Pause endet nach ihrer Höchstdauer von selbst, zur selben Uhrzeit, wach.
+		const over = m + BALANCE.vacation.maxMinutes;
+		const after = run(log, snapshotOf(from), over + 3 * 60);
+		expect(after.state.vacation).toBeNull();
+		expect(after.state.discipline).toBe(50);
+	});
+
+	it("Ein abgelehnter Eintrag aus der Vergangenheit trägt die Minute, in der er wirkt", () => {
+		const from = child({ fullness: 4 });
+		const m = from.minute;
+		const log: LogEntry[] = [{ at: ms(m - 30), kind: "meal" }];
+		expect(run(log, snapshotOf(from), m + 5).events).toEqual([
+			{ kind: "refused", minute: m, entry: 0, action: "meal", reason: "full" },
+		]);
 	});
 
 	it("übergeht ein Pausen-Ende ohne Pause und eine zweite Pause", () => {

@@ -426,6 +426,31 @@ describe("Prüfung des Katalogs", () => {
 		expect(text).toContain("Stufe „toddler“ ist unbekannt");
 	});
 
+	it("prüft die Stufen jeder Bedingung, die nach Stufen zählt", () => {
+		for (const kind of [
+			"care-mistakes-at-most",
+			"affection-days-at-least",
+			"strokes-at-least",
+		] as const) {
+			const text = problems(
+				withForms(
+					{
+						id: "secret-odd",
+						stage: "adult",
+						requires: [{ kind, stages: ["toddler"], value: 1 }],
+					},
+					{
+						id: "secret-none",
+						stage: "adult",
+						requires: [{ kind, stages: [], value: 1 }],
+					},
+				),
+			);
+			expect(text, kind).toContain("Stufe „toddler“ ist unbekannt");
+			expect(text, kind).toContain("Bedingung ohne Stufe");
+		}
+	});
+
 	it("meldet eine Ersatz-Stufe ohne eigene Formen", () => {
 		expect(problems({ ...CATALOG, fallbackStage: "senior" })).toContain(
 			"Ersatz-Stufe „senior“ braucht eigene Formen",

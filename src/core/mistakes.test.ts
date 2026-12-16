@@ -15,7 +15,7 @@ const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
-/** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 7 Uhr. */
+/** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 6:30 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",
@@ -504,7 +504,7 @@ describe("Kein Pflegefehler", () => {
 	});
 
 	it("wenn man dreimal am Tag schaut und kurz bleibt – eine Woche lang", () => {
-		// Ein Erwachsener: schläft von 21:30 bis 6:30 Uhr, müde ab 19:30 Uhr.
+		// Ein Erwachsener: schläft von 22 bis 6:30 Uhr, müde ab 19 Uhr.
 		let current = state({
 			stage: "adult",
 			form: "adult-balanced",

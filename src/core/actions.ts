@@ -301,7 +301,10 @@ export function applyAction(
 		balance,
 	);
 	if (typeof result === "string") return { ok: false, reason: result };
-	// Pflege durch einen Helfer prägt den Charakter nicht (siehe `CareAction`).
+	// Pflege durch einen Helfer prägt den Charakter nicht (siehe `CareAction`). Dazu
+	// gehört die Erziehung: Sein Loben und Schimpfen bewirkt nichts, das Quengeln bleibt
+	// für den Spieler stehen. Sein Streicheln hebt die Laune, verbraucht aber nicht die
+	// Stunde, nach der das Streicheln des Spielers wieder zählt.
 	const settled = settle(
 		helper
 			? {
@@ -310,6 +313,9 @@ export function applyAction(
 					tallies: state.tallies,
 					lastAffectionDay: state.lastAffectionDay,
 					proudUntil: state.proudUntil,
+					discipline: state.discipline,
+					whining: state.whining,
+					lastStrokeAt: state.lastStrokeAt,
 				}
 			: result,
 		balance,

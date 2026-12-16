@@ -13,7 +13,7 @@ const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
-/** Ein waches Kind um 14 Uhr; es ist seit einem Tag Kind und schläft von 20 bis 7 Uhr. */
+/** Ein waches Kind um 14 Uhr; es ist seit einem Tag Kind und schläft von 20 bis 6:30 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",

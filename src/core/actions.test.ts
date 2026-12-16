@@ -904,6 +904,40 @@ describe("Pflege durch einen Helfer", () => {
 		expect(result.whining).toEqual(whining);
 	});
 
+	it("prägt die Erziehung nicht: Sein Loben und Schimpfen bewirkt nichts", () => {
+		const proud = state({ discipline: 50, proudUntil: at(14) + 5 });
+		const praised = done(helped(proud, action("praise")));
+		expect(praised.discipline).toBe(50);
+		expect(praised.proudUntil).toBe(proud.proudUntil);
+		// Gegenprobe: Dem Spieler bringt derselbe Moment Erziehung, und er ist verbraucht.
+		expect(done(apply(proud, "praise"))).toMatchObject({
+			discipline: 50 + BALANCE.discipline.right,
+			proudUntil: null,
+		});
+
+		const whining = { since: at(14) - 5, seenAt: null, seenFor: 0 };
+		const scolded = done(
+			helped(state({ discipline: 50, whining }), action("scold")),
+		);
+		expect(scolded.discipline).toBe(50);
+		expect(scolded.whining).toEqual(whining);
+		const groundless = done(helped(state({ discipline: 50 }), action("scold")));
+		expect(groundless.discipline).toBe(50);
+	});
+
+	it("verbraucht nicht die Stunde, nach der das Streicheln des Spielers wieder zählt", () => {
+		const from = state({ mood: 1 });
+		const stroked = done(helped(from, action("stroke")));
+		expect(stroked.mood).toBe(done(apply(from, "stroke")).mood);
+		expect(stroked.lastStrokeAt).toBe(from.lastStrokeAt);
+
+		const own = done(
+			apply({ ...stroked, minute: stroked.minute + 5 }, "stroke"),
+		);
+		expect(tallyOf(own, "child").strokes).toBe(1);
+		expect(own.style.strokes).toBe(from.style.strokes + 1);
+	});
+
 	it("wird abgelehnt wie der Spieler", () => {
 		expect(helped(state({ fullness: 4 }), action("meal"))).toEqual({
 			ok: false,

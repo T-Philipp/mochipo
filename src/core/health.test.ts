@@ -25,7 +25,7 @@ const PETS = Array.from({ length: 400 }, (_, seed) => ({ createdAt, seed }));
 const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
-/** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 7 Uhr. */
+/** Ein waches Kind um 12 Uhr mittags mit vollen Anzeigen. Es schläft von 20 bis 6:30 Uhr. */
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",

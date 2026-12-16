@@ -76,8 +76,9 @@ export type SimpleCareKind =
  *
  * `helper`: Pflege durch einen Helfer statt durch den Spieler – in der Werkbank der
  * Pfleger beim Sprung (M1.12). Sie wirkt auf die Werte, prägt aber nicht den Charakter:
- * kein Spielstil, keine Zuwendung, kein stolzer Moment, und ein Quengeln gilt nicht
- * als gesehen. Entschieden von Philipp am 2026-12-16.
+ * kein Spielstil, keine Zuwendung, kein stolzer Moment, keine Erziehung (Loben und
+ * Schimpfen bewirken nichts), und ein Quengeln gilt nicht als gesehen. Entschieden
+ * von Philipp am 2026-12-16.
  */
 export type CareAction =
 	| {
