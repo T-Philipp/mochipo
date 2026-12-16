@@ -47,7 +47,7 @@ describe("Startzustand", () => {
 		for (const value of Object.values(state.timers)) expect(value).toBe(0);
 		for (const value of Object.values(state.style)) expect(value).toBe(0);
 		expect(state.tallies).toEqual({});
-		expect(state.lastMistakeDay).toEqual({});
+		expect(state.mistakeDays).toEqual({});
 		expect(state.recentSnacks).toEqual([]);
 		expect(state.digestion).toEqual([]);
 	});

@@ -155,12 +155,18 @@ export interface Timers {
 	readonly sadMinutes: number;
 	/** Wache Minuten, seit das älteste Häufchen liegt. */
 	readonly dirtyMinutes: number;
-	/** Minuten am Stück mit Licht an, während Mochipo nachts schläft. */
+	/** Minuten am Stück mit Licht an, während Mochipo nachts schläft. Tagsüber ohne Bedeutung. */
 	readonly lightOnAsleepMinutes: number;
 	/** Wache Minuten krank ohne Behandlung. */
 	readonly sickMinutes: number;
 	/** Wache Minuten im kritischen Zustand. */
 	readonly criticalMinutes: number;
+}
+
+/** Ein Kalendertag am Ort (fortlaufend gezählt) und die Pflegefehler einer Art an ihm. */
+export interface MistakeDay {
+	readonly day: number;
+	readonly count: number;
 }
 
 /** Was in einer Stufe zusammenkam. */
@@ -240,8 +246,8 @@ export interface PetState {
 	readonly timers: Timers;
 	/** Je durchlebter Stufe die Pflegefehler und Tage mit Zuwendung. */
 	readonly tallies: Readonly<Record<StageId, StageTally>>;
-	/** Je Art der Ortstag (fortlaufend gezählt) des letzten Pflegefehlers, für den Deckel. */
-	readonly lastMistakeDay: Readonly<Partial<Record<CareMistakeKind, number>>>;
+	/** Je Art: der Ortstag des letzten Pflegefehlers und wie viele es an ihm waren – für den Deckel. */
+	readonly mistakeDays: Readonly<Partial<Record<CareMistakeKind, MistakeDay>>>;
 	/** Ortstag der letzten Zuwendung, damit jeder Tag nur einmal zählt. */
 	readonly lastAffectionDay: number | null;
 	readonly style: StyleCounters;

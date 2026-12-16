@@ -53,7 +53,7 @@ export function initialState(
 			criticalMinutes: 0,
 		},
 		tallies: {},
-		lastMistakeDay: {},
+		mistakeDays: {},
 		lastAffectionDay: null,
 		style: {
 			plays: 0,
@@ -70,7 +70,10 @@ export function initialState(
 }
 
 /** Was in einer Stufe zusammenkam; für eine Stufe ohne Eintrag lauter Nullen. */
-export const tallyOf = (state: PetState, stage: StageId): StageTally =>
+export const tallyOf = (
+	state: Pick<PetState, "tallies">,
+	stage: StageId,
+): StageTally =>
 	(Object.hasOwn(state.tallies, stage) ? state.tallies[stage] : undefined) ??
 	NO_TALLY;
 

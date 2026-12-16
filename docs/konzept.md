@@ -61,6 +61,8 @@ Ein Pflegefehler entsteht, wenn …
 
 **Balancing-Ziel:** Wer dreimal am Tag schaut, pflegt gut. Vernachlässigung entsteht erst über Tage. Seltene Formen gibt es nur bei sehr guter Pflege.
 
+**Belohnen statt bestrafen** (entschieden am 2026-12-16): Das Spiel soll oft geöffnet werden und genau das belohnen. Wer drin ist, hat immer etwas zu tun und wird dafür belohnt; das Häufchen kommt deshalb kurz nach dem Essen, solange man noch da ist. Abwesenheit wird nicht bestraft: Ein Kind, das in der Schule kein Handy nutzen darf, soll keinen Nachteil haben. Die Fristen der Pflegefehler oben sind daran noch nicht angepasst; das geschieht mit dem Lebenslauf-Simulator (M1.11).
+
 ### Schlaf
 
 Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–7 Uhr, Kind 20–7 Uhr, Jugend 21–7:30 Uhr, Erwachsen und Senior 21:30–7:30 Uhr, die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
@@ -183,7 +185,7 @@ Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter
 | --- | --- | --- |
 | Sattheit −1 alle | 30 Min | 75 Min |
 | Laune −1 alle | 40 Min | 90 Min |
-| Häufchen nach Mahlzeit | nach 30 Min | nach 60 Min |
+| Häufchen nach Mahlzeit | kurz danach (Startwert: 2 Min) | kurz danach (Startwert: 2 Min) |
 
 Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 8–9 Stunden ohne Zuwendung. Drei Blicke am Tag reichen für gute Pflege.
 

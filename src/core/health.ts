@@ -20,7 +20,7 @@ export function healthOf(
 
 /**
  * Bringt Zähler und Gesundheit in Einklang mit den Werten – nach jeder Aktion und
- * später nach jedem Takt: Wer nicht mehr hungrig, traurig, schmutzig oder krank ist,
+ * nach jedem Takt: Wer nicht mehr hungrig, traurig, schmutzig oder krank ist,
  * dessen Frist beginnt neu. Zähler, deren Grund fortbesteht, bleiben unberührt.
  */
 export function settle(state: PetState, balance: Balance = BALANCE): PetState {

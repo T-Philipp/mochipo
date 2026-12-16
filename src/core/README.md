@@ -11,6 +11,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `time.ts` | Uhrzeit am Ort aus Startzeit, Minute und Abstand zu UTC |
 | `tick.ts` | Minutentakt: Abbau, Verdauung, Schlafen und Aufwachen |
 | `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen |
+| `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
 | `health.ts` | Gesundheit als Zusammenfassung; Zähler nach Aktionen in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |

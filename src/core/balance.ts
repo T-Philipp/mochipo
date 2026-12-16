@@ -25,11 +25,17 @@ type DeepReadonly<T> = T extends object
 	? { readonly [K in keyof T]: DeepReadonly<T[K]> }
 	: T;
 
-/** Abbau und Verdauung ab der Stufe Kind (Konzept, „Startwerte“). */
+/**
+ * Entschieden am 2026-12-16: Das Häufchen kommt kurz nach dem Essen, solange man noch
+ * da ist – dann gibt es gleich etwas zu tun. Die Dauer ist ein Startwert.
+ */
+const POOP_AFTER_MINUTES = 2;
+
+/** Abbau ab der Stufe Kind (Konzept, „Startwerte“). */
 const grownUp = {
 	fullnessEveryMinutes: 75,
 	moodEveryMinutes: 90,
-	poopAfterMinutes: 60,
+	poopAfterMinutes: POOP_AFTER_MINUTES,
 };
 
 const values = {
@@ -62,7 +68,7 @@ const values = {
 			duration: { kind: "fixed", minutes: 1 * DAY },
 			fullnessEveryMinutes: 30,
 			moodEveryMinutes: 40,
-			poopAfterMinutes: 30,
+			poopAfterMinutes: POOP_AFTER_MINUTES,
 			sleep: sleep(clock(19), clock(7)),
 			normalWeight: 5,
 		},

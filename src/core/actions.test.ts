@@ -63,14 +63,21 @@ const ALL: readonly (CareAction | SimpleCareKind)[] = [
 describe("Mahlzeit", () => {
 	it("macht satter, schwerer und bringt ein Häufchen auf den Weg", () => {
 		const fed = done(apply(state(), "meal"));
-		expect(fed).toMatchObject({ fullness: 3, weight: 11, digestion: [60] });
+		expect(fed).toMatchObject({
+			fullness: 3,
+			weight: 11,
+			digestion: [BALANCE.stages.child.poopAfterMinutes],
+		});
 		expect(fed.mood).toBe(2);
 		expect(fed.style).toMatchObject({ meals: 1, careTotal: 1 });
 	});
 
-	it("verdaut das Baby schneller", () => {
-		const baby = state({ stage: "baby", form: "baby", digestion: [12] });
-		expect(done(apply(baby, "meal")).digestion).toEqual([12, 30]);
+	it("reiht eine weitere Mahlzeit hinter die ein, die schon unterwegs ist", () => {
+		const baby = state({ stage: "baby", form: "baby", digestion: [1] });
+		expect(done(apply(baby, "meal")).digestion).toEqual([
+			1,
+			BALANCE.stages.baby.poopAfterMinutes,
+		]);
 	});
 
 	it("wird bei voller Sattheit abgelehnt", () => {

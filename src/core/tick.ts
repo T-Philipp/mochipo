@@ -1,20 +1,24 @@
 /**
- * Der Minutentakt (M1.3): rechnet den Zustand genau eine Minute weiter. Reine Funktion.
+ * Der Minutentakt (M1.3, M1.5): rechnet den Zustand genau eine Minute weiter. Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
  * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer),
- *    die Verdauung läuft, aus Mahlzeiten werden Häufchen.
+ *    die Verdauung läuft, aus Mahlzeiten werden Häufchen. Die Fristen der Pflegefehler
+ *    laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`).
  * 2. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf.
  *    Beim Aufwachen geht das Licht von selbst an.
+ * 3. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
  *
  * Platzhalter, nicht entschieden: Die Verdauung läuft im Schlaf normal weiter. Ist ein
  * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn.
  *
- * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Pflegefehler, Krankheit,
- * Quengeln und Entwicklung kommen mit ihren Aufgaben dazu (M1.5 bis M1.8).
+ * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Krankheit, Quengeln und
+ * Entwicklung kommen mit ihren Aufgaben dazu (M1.6 bis M1.8).
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, stageOf } from "./forms";
+import { settle } from "./health";
+import { neglect } from "./mistakes";
 import { isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
 
@@ -70,26 +74,36 @@ export function tick(
 		poops = Math.min(balance.maxPoops, poops + arrived) as PoopCount;
 	}
 
+	const neglected = neglect(state, pet, minute, catalog, balance);
+
 	// 2. Der neue Moment
 	const asleep = isSleepTime(state, pet, minute, catalog);
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
 
-	return {
-		...state,
-		minute,
-		livedMinutes: state.livedMinutes + 1,
-		fullness: fullness.level,
-		mood: mood.level,
-		poops,
-		digestion,
-		asleep,
-		lightOn: wakesUp ? true : state.lightOn,
-		timers: {
-			...state.timers,
-			fullnessProgress: fullness.progress,
-			moodProgress: mood.progress,
-			lightOnAsleepMinutes: fallsAsleep ? 0 : state.timers.lightOnAsleepMinutes,
+	// 3. Einklang
+	return settle(
+		{
+			...state,
+			minute,
+			livedMinutes: state.livedMinutes + 1,
+			fullness: fullness.level,
+			mood: mood.level,
+			poops,
+			digestion,
+			asleep,
+			lightOn: wakesUp ? true : state.lightOn,
+			tallies: neglected.tallies,
+			mistakeDays: neglected.mistakeDays,
+			timers: {
+				...neglected.timers,
+				fullnessProgress: fullness.progress,
+				moodProgress: mood.progress,
+				lightOnAsleepMinutes: fallsAsleep
+					? 0
+					: neglected.timers.lightOnAsleepMinutes,
+			},
 		},
-	};
+		balance,
+	);
 }

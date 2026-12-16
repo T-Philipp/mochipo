@@ -31,6 +31,11 @@ describe("Balancing-Zahlen", () => {
 		]);
 	});
 
+	it("geben den Deckel der Pflegefehler als ganze Zahl an", () => {
+		expect(Number.isInteger(careMistakes.maxPerKindAndDay)).toBe(true);
+		expect(careMistakes.maxPerKindAndDay).toBeGreaterThanOrEqual(0);
+	});
+
 	it("geben den Abbau im Schlaf als ganze Prozentzahl an", () => {
 		expect(Number.isInteger(sleep.decayPercent)).toBe(true);
 		expect(sleep.decayPercent).toBeGreaterThanOrEqual(0);
@@ -80,8 +85,13 @@ describe("Zusagen aus dem Konzept", () => {
 	it("lassen das Baby schneller hungrig werden als die Großen", () => {
 		expect(stages.baby.fullnessEveryMinutes).toBe(30);
 		expect(stages.baby.moodEveryMinutes).toBe(40);
-		expect(stages.baby.poopAfterMinutes).toBe(30);
-		expect(stages.child.poopAfterMinutes).toBe(60);
+	});
+
+	it("lassen das Häufchen kurz nach dem Essen kommen, solange man noch da ist", () => {
+		for (const stage of [stages.baby, stages.child, stages.adult]) {
+			expect(stage.poopAfterMinutes).toBeGreaterThanOrEqual(1);
+			expect(stage.poopAfterMinutes).toBeLessThanOrEqual(5);
+		}
 	});
 
 	it("lassen vom ersten Problem bis zum Tod 30 wache Stunden", () => {
