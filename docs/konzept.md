@@ -30,7 +30,7 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 
 | Wert | Bereich | sichtbar? | Was ihn ändert |
 | --- | --- | --- | --- |
-| Sattheit | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Mahlzeit +1 |
+| Sattheit | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
 | Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Spielen +1, Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen, Saubermachen entfernt alle |
 | Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
@@ -41,7 +41,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 
 ### Aktionen
 
-1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer, das macht dick.
+1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer: Sie machen satt und froh, aber dick und in Mengen krank (entschieden am 2026-12-16).
 2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Blüten fallen vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Weitere Spiele kommen später.
 3. **Saubermachen:** entfernt alle Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.

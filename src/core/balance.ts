@@ -120,11 +120,17 @@ const values = {
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */
 	care: {
 		meal: { fullness: 1, weight: 1 },
-		snack: { mood: 1, weight: 2 },
-		/** Gewonnenes Spiel. Was ein verlorenes bewirkt, ist offen (M1.4). */
+		// Entschieden am 2026-12-16: Ein Snack macht auch satt. Sein Preis sind das
+		// Gewicht und das Krankheitsrisiko. Die Höhe ist ein Startwert.
+		snack: { fullness: 1, mood: 1, weight: 2 },
 		playWon: { mood: 1, weight: -1 },
+		// Annahme: Auch ein verlorenes Spiel ist Bewegung, hebt aber die Laune nicht.
+		playLost: { mood: 0, weight: -1 },
 		stroke: { mood: 1, bonusEveryMinutes: 1 * HOUR },
 	},
+
+	// Annahme: Leichter wird Mochipo nicht.
+	minWeight: 1,
 
 	/** Minispiel „Blüten fangen“ (Konzept). */
 	minigame: { blossoms: 8, seconds: 15, toWin: 5 },
@@ -135,6 +141,8 @@ const values = {
 		right: 25,
 		/** Schimpfen ohne Grund. */
 		wrongScold: -10,
+		// Annahme: So lange nach einem gewonnenen Spiel oder der Medizin zählt Loben.
+		proudMinutes: 10,
 	},
 
 	careMistakes: {

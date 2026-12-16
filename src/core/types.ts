@@ -155,7 +155,7 @@ export interface Timers {
 	readonly sadMinutes: number;
 	/** Wache Minuten, seit das älteste Häufchen liegt. */
 	readonly dirtyMinutes: number;
-	/** Minuten mit Licht an seit Beginn des Nachtschlafs. */
+	/** Minuten am Stück mit Licht an, während Mochipo nachts schläft. */
 	readonly lightOnAsleepMinutes: number;
 	/** Wache Minuten krank ohne Behandlung. */
 	readonly sickMinutes: number;
@@ -177,7 +177,7 @@ export interface StyleCounters {
 	readonly snacks: number;
 	/** Streicheln, höchstens einmal je Stunde gezählt. */
 	readonly strokes: number;
-	/** Angenommene Pflege-Aktionen ohne Licht; Streicheln wie bei `strokes`. */
+	/** Füttern, Spielen, Saubermachen, Medizin und Streicheln (gezählt wie `strokes`). */
 	readonly careTotal: number;
 	/** Davon am Abend, in Ortszeit. */
 	readonly careEvening: number;

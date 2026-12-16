@@ -14,8 +14,8 @@
  * Quengeln und Entwicklung kommen mit ihren Aufgaben dazu (M1.5 bis M1.8).
  */
 import { BALANCE, type Balance } from "./balance";
-import { CATALOG, sleepOf, stageOf } from "./forms";
-import { inSpan, minuteOfDay } from "./time";
+import { CATALOG, stageOf } from "./forms";
+import { isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
 
 /** Eine wache Minute zählt 100 Hundertstel. */
@@ -71,14 +71,7 @@ export function tick(
 	}
 
 	// 2. Der neue Moment
-	const sleep = sleepOf(state.form, state.stage, catalog);
-	const asleep =
-		sleep !== null &&
-		inSpan(
-			minuteOfDay(pet, minute, state.utcOffsetMinutes),
-			sleep.from,
-			sleep.to,
-		);
+	const asleep = isSleepTime(state, pet, minute, catalog);
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
 

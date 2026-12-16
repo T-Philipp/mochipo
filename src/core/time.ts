@@ -23,6 +23,18 @@ export function minuteOfDay(
 	return ((total % DAY) + DAY) % DAY;
 }
 
+/** Der Kalendertag am Ort, fortlaufend gezählt – nur zum Vergleichen gedacht. */
+export function localDay(
+	pet: Pick<Pet, "createdAt">,
+	minute: number,
+	utcOffsetMinutes: number,
+): number {
+	return Math.floor(
+		(Math.floor(pet.createdAt / MS_PER_MINUTE) + minute + utcOffsetMinutes) /
+			DAY,
+	);
+}
+
 /**
  * Liegt eine Uhrzeit in der Spanne von `from` (einschließlich) bis `to`
  * (ausschließlich)? Die Spanne darf über Mitternacht gehen.

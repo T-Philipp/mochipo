@@ -1,0 +1,268 @@
+/**
+ * Pflege-Aktionen (M1.4): wendet eine Aktion auf den Zustand an oder lehnt sie ab.
+ * Reine Funktion. Die Aktion wirkt in der Uhr-Minute, in der der Zustand steht;
+ * `simulate` (M1.9) rechnet vorher bis dorthin.
+ *
+ * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Licht, das auch im
+ * Schlaf geht – dann Schlaf – dann die Regeln der einzelnen Aktion.
+ *
+ * Platzhalter, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel kostet
+ * nur Gewicht. Loben außerhalb eines stolzen Moments wird angenommen und bewirkt
+ * nichts. Licht aus in der müden Zeit lässt Mochipo nicht früher einschlafen. Wer
+ * krank ist, nimmt auch keinen Snack. Im Schlaf gehen auch Saubermachen und Medizin
+ * nicht. Streicheln bei voller Laune verbraucht den Bonus der Stunde.
+ */
+import { BALANCE, type Balance } from "./balance";
+import { CATALOG, stageOf } from "./forms";
+import { settle } from "./health";
+import { isSleepTime, isTired } from "./sleep";
+import { tallyOf } from "./state";
+import { localDay, minuteOfDay } from "./time";
+import { isEvening } from "./traits";
+import type {
+	CareAction,
+	Catalog,
+	Level,
+	Pet,
+	PetState,
+	StageDef,
+	StyleCounters,
+} from "./types";
+
+/** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
+export type Refusal =
+	| "dead"
+	| "paused"
+	| "unhatched"
+	| "asleep"
+	| "sick"
+	| "full"
+	| "not-sick"
+	| "not-tired"
+	| "no-change"
+	| "nothing-to-clean"
+	| "unknown";
+
+export type ActionResult =
+	| { readonly ok: true; readonly state: PetState }
+	| { readonly ok: false; readonly reason: Refusal };
+
+type Who = Pick<Pet, "createdAt">;
+
+/** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
+export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
+	state.proudUntil !== null && state.minute <= state.proudUntil;
+
+/** Eine Stufe ohne Bedürfnisse (das Ei) nimmt keine Pflege an. */
+const takesCare = (stage: StageDef) =>
+	stage.fullnessEveryMinutes !== null || stage.moodEveryMinutes !== null;
+
+const raise = (level: Level, by: number, balance: Balance): Level =>
+	Math.max(0, Math.min(balance.maxLevel, level + by)) as Level;
+
+const heavier = (state: PetState, by: number, balance: Balance): PetState => ({
+	...state,
+	weight: Math.max(balance.minWeight, state.weight + by),
+});
+
+const trained = (state: PetState, by: number, balance: Balance): PetState => ({
+	...state,
+	discipline: Math.max(
+		0,
+		Math.min(balance.discipline.max, state.discipline + by),
+	),
+});
+
+/** Zählt eine Pflege für den Spielstil mit, samt der Frage, ob es Abend ist. */
+function counted(
+	state: PetState,
+	pet: Who,
+	balance: Balance,
+	also: Partial<StyleCounters> = {},
+): PetState {
+	const evening = isEvening(
+		minuteOfDay(pet, state.minute, state.utcOffsetMinutes),
+		balance,
+	);
+	return {
+		...state,
+		style: {
+			...state.style,
+			...also,
+			careTotal: state.style.careTotal + 1,
+			careEvening: state.style.careEvening + (evening ? 1 : 0),
+		},
+	};
+}
+
+/** Zuwendung: Jeder Kalendertag am Ort zählt einmal – in der Stufe der ersten Zuwendung des Tages. */
+function cherished(state: PetState, pet: Who): PetState {
+	const day = localDay(pet, state.minute, state.utcOffsetMinutes);
+	// Springt der Tag durch eine Zeitumstellung zurück, zählt er nicht noch einmal.
+	if (state.lastAffectionDay !== null && day <= state.lastAffectionDay)
+		return state;
+	const tally = tallyOf(state, state.stage);
+	return {
+		...state,
+		lastAffectionDay: day,
+		tallies: {
+			...state.tallies,
+			[state.stage]: { ...tally, affectionDays: tally.affectionDays + 1 },
+		},
+	};
+}
+
+function act(
+	state: PetState,
+	action: CareAction,
+	pet: Who,
+	stage: StageDef,
+	catalog: Catalog,
+	balance: Balance,
+): PetState | Refusal {
+	const { care, discipline } = balance;
+	const { style } = state;
+
+	// Das Licht lässt sich auch bedienen, während Mochipo schläft.
+	if (action.kind === "light-off") {
+		if (!state.lightOn) return "no-change";
+		const bedtime =
+			state.asleep ||
+			isSleepTime(state, pet, state.minute, catalog) ||
+			isTired(state, pet, catalog, balance);
+		if (!bedtime) return "not-tired";
+		return {
+			...state,
+			lightOn: false,
+			timers: { ...state.timers, lightOnAsleepMinutes: 0 },
+		};
+	}
+	if (action.kind === "light-on")
+		return state.lightOn ? "no-change" : { ...state, lightOn: true };
+
+	if (state.asleep) return "asleep";
+
+	switch (action.kind) {
+		case "meal": {
+			if (state.illness) return "sick";
+			if (state.fullness >= balance.maxLevel) return "full";
+			const fed = heavier(state, care.meal.weight, balance);
+			return counted(
+				{
+					...fed,
+					fullness: raise(state.fullness, care.meal.fullness, balance),
+					digestion:
+						stage.poopAfterMinutes === null
+							? state.digestion
+							: [...state.digestion, stage.poopAfterMinutes],
+				},
+				pet,
+				balance,
+				{ meals: style.meals + 1 },
+			);
+		}
+		case "snack": {
+			if (state.illness) return "sick";
+			const since = state.minute - balance.sickness.snackWindowMinutes;
+			return counted(
+				{
+					...heavier(state, care.snack.weight, balance),
+					fullness: raise(state.fullness, care.snack.fullness, balance),
+					mood: raise(state.mood, care.snack.mood, balance),
+					recentSnacks: [
+						...state.recentSnacks.filter((minute) => minute > since),
+						state.minute,
+					],
+				},
+				pet,
+				balance,
+				{ snacks: style.snacks + 1 },
+			);
+		}
+		case "play": {
+			if (state.illness) return "sick";
+			const won = action.result === "won";
+			const effect = won ? care.playWon : care.playLost;
+			return cherished(
+				counted(
+					{
+						...heavier(state, effect.weight, balance),
+						mood: raise(state.mood, effect.mood, balance),
+						proudUntil: won
+							? state.minute + discipline.proudMinutes
+							: state.proudUntil,
+					},
+					pet,
+					balance,
+					{ plays: style.plays + 1 },
+				),
+				pet,
+			);
+		}
+		case "clean":
+			if (state.poops === 0) return "nothing-to-clean";
+			return counted({ ...state, poops: 0 }, pet, balance);
+		case "medicine": {
+			if (!state.illness) return "not-sick";
+			const dosesLeft = state.illness.dosesLeft - 1;
+			return counted(
+				{
+					...state,
+					illness: dosesLeft > 0 ? { dosesLeft } : null,
+					proudUntil: state.minute + discipline.proudMinutes,
+				},
+				pet,
+				balance,
+			);
+		}
+		case "praise": {
+			const proud = isProud(state);
+			const praised = cherished(state, pet);
+			return proud
+				? { ...trained(praised, discipline.right, balance), proudUntil: null }
+				: praised;
+		}
+		case "scold":
+			return state.whining
+				? { ...trained(state, discipline.right, balance), whining: null }
+				: trained(state, discipline.wrongScold, balance);
+		case "stroke": {
+			const stroked = cherished(state, pet);
+			const due =
+				state.lastStrokeAt === null ||
+				state.minute - state.lastStrokeAt >= care.stroke.bonusEveryMinutes;
+			if (!due) return stroked;
+			return counted(
+				{
+					...stroked,
+					mood: raise(state.mood, care.stroke.mood, balance),
+					lastStrokeAt: state.minute,
+				},
+				pet,
+				balance,
+				{ strokes: style.strokes + 1 },
+			);
+		}
+		default:
+			// Eine Aktion aus einer neueren Version: überspringen statt abstürzen.
+			return "unknown";
+	}
+}
+
+export function applyAction(
+	state: PetState,
+	action: CareAction,
+	pet: Who,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+): ActionResult {
+	if (state.death) return { ok: false, reason: "dead" };
+	if (state.vacation) return { ok: false, reason: "paused" };
+	const stage = stageOf(state.stage, catalog);
+	if (!takesCare(stage)) return { ok: false, reason: "unhatched" };
+
+	const result = act(state, action, pet, stage, catalog, balance);
+	return typeof result === "string"
+		? { ok: false, reason: result }
+		: { ok: true, state: settle(result, balance) };
+}

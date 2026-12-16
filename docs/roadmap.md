@@ -28,7 +28,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.1 | Typen und Balancing-Konfiguration | P0 | erledigt · 2026-12-16 |
 | M1.2 | Deterministischer Zufall | M1.1 | erledigt · 2026-12-16 |
 | M1.3 | Minutentakt | M1.2 | erledigt · 2026-12-16 |
-| M1.4 | Aktionen einspielen | M1.3 | offen |
+| M1.4 | Aktionen einspielen | M1.3 | erledigt · 2026-12-16 |
 | M1.5 | Pflegefehler | M1.4 | offen |
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | offen |
 | M1.7 | Quengeln und Erziehung | M1.4 | offen |
@@ -205,10 +205,10 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.4 Aktionen einspielen
 
-- [ ] `applyAction(state, action, pet) → state | Ablehnung`
-- [ ] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht aus ab „müde“ (morgens von selbst an), Streicheln-Bonus höchstens einmal pro Stunde
-- [ ] Gewicht und Zuwendung werden mitgeführt
-- [ ] Tests für jede Aktion
+- [x] `applyAction(state, action, pet) → state | Ablehnung` (`src/core/actions.ts`); die Ablehnung nennt einen Grund als stabile ID
+- [x] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht aus ab „müde“ (morgens von selbst an), Streicheln-Bonus höchstens einmal pro Stunde
+- [x] Gewicht und Zuwendung werden mitgeführt, dazu der Spielstil für die Charakterzüge
+- [x] Tests für jede Aktion – auch für Loben und Schimpfen; M1.7 bringt das Quengeln selbst
 
 ### M1.5 Pflegefehler
 

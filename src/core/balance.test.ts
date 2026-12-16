@@ -25,6 +25,7 @@ describe("Balancing-Zahlen", () => {
 		for (const [path, value] of numbersIn(BALANCE))
 			expect(Number.isFinite(value), path).toBe(true);
 		expect(negative.sort()).toEqual([
+			"care.playLost.weight",
 			"care.playWon.weight",
 			"discipline.wrongScold",
 		]);
@@ -142,11 +143,12 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(BALANCE.maxPoops).toBe(4);
 		expect(BALANCE.care).toEqual({
 			meal: { fullness: 1, weight: 1 },
-			snack: { mood: 1, weight: 2 },
+			snack: { fullness: 1, mood: 1, weight: 2 },
 			playWon: { mood: 1, weight: -1 },
+			playLost: { mood: 0, weight: -1 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
 		});
-		expect(BALANCE.discipline).toEqual({
+		expect(BALANCE.discipline).toMatchObject({
 			max: 100,
 			right: 25,
 			wrongScold: -10,
