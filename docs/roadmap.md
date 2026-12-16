@@ -354,6 +354,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 ### M2.6 Minispiel
 
 - [ ] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log
+- [ ] Nahtlos ins Spiel integriert (Philipp, 2026-12-16): kein harter Wechsel auf eine eigene Seite, die Szene geht ins Spiel über und wieder zurück. Der Rahmen aus M2.1 mit Überschrift ist nur Gerüst
 
 ### M2.7 Lebenszyklus-Screens
 
@@ -361,6 +362,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [ ] Schlüpfen mit Namensvergabe
 - [ ] Entwicklungsmoment mit Name der neuen Form
 - [ ] Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt
+- [ ] Schlüpfen und Entwicklung sind nahtlos ins Spiel integriert (Philipp, 2026-12-16): Sie spielen in der Szene mit Mochipo, ohne harten Wechsel auf eine eigene Seite. Der Rahmen aus M2.1 mit Überschrift und „Weiter“ ist nur Gerüst
 - [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
 - [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis
 
