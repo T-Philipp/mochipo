@@ -42,7 +42,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
-| M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
+| M2.3 | Szene mit verformten Ebenen | M2.1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -325,9 +325,9 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 
 ### M2.3 Szene mit verformten Ebenen
 
-- [ ] WebGL-2-Renderer mit Ebenen: Hintergrund, Requisiten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente
+- [ ] WebGL-2-Renderer mit Ebenen: Schatten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente. Die Hintergründe bleiben Bilder im Dokument, Gegenstände zum Anfassen sind Elemente im Dokument (Philipp, 2026-12-16)
 - [ ] Ein Wechsel von Screen oder Ort lädt nichts nach: Hintergründe und Bilder sind vorher geladen, sonst fühlt sich der Wechsel nicht flüssig an (Philipp, 2026-12-16). In der Werkbank lädt die Wiese erst beim ersten Spielen
-- [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `src/spike/`, `public/durchstich/`, die `spike`-Texte und die Weiche in `src/main.tsx` aufgelöst
+- [ ] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `public/durchstich/` aufgelöst. Die Werkbank selbst bleibt als Entwickler-Werkzeug unter `/?durchstich` und läuft auf der neuen Szene, ohne eigenen Zeichen-Code (Philipp, 2026-12-16); sie entfällt spätestens vor M2.12
 - [ ] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten)
 - [ ] Das Format beschreibt je Form eine Liste von Ebenen samt Art, benannte Ankerpunkte und eine Versionsnummer; Skins und Accessoires sind damit ohne Umbau möglich, unbekannte Arten werden übersprungen. Der Entwurf aus der Werkbank (`src/spike/figure.ts`) ist der Ausgangspunkt
 - [ ] Offene Punkte des Format-Entwurfs entschieden (aus der Prüfung vom 2026-12-15): Augen und Mund als Einträge in der Ebenen-Reihenfolge, damit etwas davor liegen kann (Brille, Hutkrempe); Augenzustände mit Eigenschaften statt nur Namen (blinzelt oder nicht); Augen und Mund optional (Ei); Ausschnitt je Ebene statt Vollbild; starre Ebenen an Ankerpunkten; Gitter über dem Körperumriss statt über dem ganzen Bild; Dateinamen mit Prüfsumme, damit Bild und Beschreibung nach einem Update zusammenpassen
@@ -409,6 +409,7 @@ Steht in der Übersicht vor M2.12.
 ### M2.12 Produktiv-Deploy
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
+- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`, `game` und `bench` (Entscheidung vom 2026-12-16 zu M2.3). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
 
