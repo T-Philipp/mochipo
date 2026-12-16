@@ -58,7 +58,18 @@ DEFAULTS = {
     "inside_scale": 0.32,
 }
 
+# Gewählt von Philipp am 2026-12-16: das durchscheinende Gelee-Ei mit Tupfen, mit Rissen.
+CHOSEN = {
+    "color": (1.0, 0.86, 0.88),
+    "alpha": 0.62,
+    "rough": 0.12,
+    "inside": True,
+}
+
 VARIANTS = {
+    "gewaehlt": CHOSEN,
+    "gewaehlt-risse-1": {**CHOSEN, "cracks": 1},
+    "gewaehlt-risse-2": {**CHOSEN, "cracks": 2},
     "baby": None,  # zum Vergleich: das Baby der Werkbank im selben Maßstab
     "tupfen": {},
     "zickzack": {"pattern": "zigzag"},
@@ -201,6 +212,9 @@ def build_egg(look, egg):
                 (0.6, -0.15, 0.045),
             )
         ):
+            # Sitzt das Baby im Ei, bleibt sein Gesicht frei
+            if egg["inside"] and abs(fx) < 0.45 and fz < 0.45:
+                continue
             flat_dot(f"Dot{i}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
     elif egg["pattern"] == "zigzag":
         # Ein Zickzack-Band um die Mitte, wie beim gezeichneten Ei der Werkbank

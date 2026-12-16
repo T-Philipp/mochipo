@@ -34,7 +34,9 @@ blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabe       
 blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabe gelee      # nur eine
 ```
 
-Übersicht in `docs/bilder/entwurf-ei-varianten.png`, von links: Baby zum Vergleich, Tupfen, Zickzack-Band, Riss Stufe 1, Riss Stufe 2, durchscheinendes Gelee-Ei mit Baby, Gelee-Ei mit Tupfen.
+**Gewählt (Philipp, 2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen** – `CHOSEN` im Skript, Varianten `gewaehlt`, `gewaehlt-risse-1`, `gewaehlt-risse-2`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`. Sitzt das Baby im Ei, bleiben die Tupfen aus seinem Gesicht weg.
+
+Übersicht aller Entwürfe in `docs/bilder/entwurf-ei-varianten.png`, von links: Baby zum Vergleich, Tupfen, Zickzack-Band, Riss Stufe 1, Riss Stufe 2, durchscheinendes Gelee-Ei mit Baby, Gelee-Ei mit Tupfen.
 
 Gelernt beim Entwurf:
 

@@ -36,7 +36,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | erledigt · 2026-12-16 |
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | erledigt · 2026-12-16 |
 | M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | erledigt · 2026-12-16 |
-| M3.10 | Ei: Entwurf in Blender (vorgezogen) | P0 | in Arbeit · Claude Code (CachyOS) · 2026-12-16 |
+| M3.10 | Ei: Entwurf in Blender (vorgezogen) | P0 | erledigt · 2026-12-16 |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
@@ -438,13 +438,13 @@ Entscheidung vom 2026-12-16: Das Ei bekommt eine eigene Form im Look von Testren
 - [x] Skript `blender/entwurf_ei.py`: baut das Ei reproduzierbar, über Stellgrößen abwandelbar wie `entwurf_testrender04.py`
 - [x] Varianten als Testrender in `docs/bilder/entwurf-ei-varianten.png`: Tupfen, Zickzack-Band, Risse in zwei Stufen, durchscheinendes Ei mit Baby darin (mit und ohne Tupfen); daneben das Baby im selben Maßstab
 - [x] Vorschlag, in welche Ebenen das Ei für den Browser zerfällt (Schale, Muster, Risse als Zustände, Inhalt, Hälften), notiert in `blender/README.md`
-- [ ] Philipp hat eine Richtung gewählt oder verworfen
+- [x] Philipp hat eine Richtung gewählt (2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen – `CHOSEN` in `blender/entwurf_ei.py`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`
 
 ### M3.11 Ei als Form ausgestalten und in Ebenen rendern
 
 Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
 
-- [ ] Feinschliff des Looks mit Philipp
+- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse)
 - [ ] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen
 - [ ] Wackeln, Stupsen und Risse im Browser geprüft; das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt
 

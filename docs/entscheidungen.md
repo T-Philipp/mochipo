@@ -4,6 +4,7 @@ Alle Entscheidungen trifft Philipp. Neue Einträge **oben** in der Tabelle ergä
 
 | Datum | Thema | Entscheidung | Begründung / Folge |
 | --- | --- | --- | --- |
+| 2026-12-16 | Look des Eis | Das Ei ist ein durchscheinendes Gelee-Ei mit pastelligen Tupfen; das Baby sitzt sichtbar darin. Beim Schlüpfen zeigen sich Risse. Bild: `docs/bilder/entwurf-ei-gewaehlt.png` | passt zum Gelee-Mochi; man sieht schon vor dem Schlüpfen, dass jemand darin wohnt. Feinschliff in M3.11 |
 | 2026-12-16 | Ei als Form | Das Ei wird in Blender modelliert, im Look von Testrender 04, statt ein gezeichnetes Bild zu bleiben. Ein Entwurf wird vorgezogen (M3.10, vor M1.10), den Feinschliff und das Rendern in Ebenen macht Philipp in Phase 3 (M3.11) | das Ei ist das Erste, was man sieht; Vorarbeit jetzt, damit Phase 3 keine Mammut-Aufgabe wird |
 | 2026-12-16 | Pfleger beim Sprung | Der Pfleger der Werkbank prägt den Charakter nicht. Umsetzung im Kern: Pflege mit `helper: true` wirkt auf die Werte, zählt aber nicht für Spielstil und Zuwendung, setzt keinen stolzen Moment und sieht kein Quengeln | „sonst spielt er besser, als ich es selbst je könnte“ – die Werkbank soll zeigen, was der Spieler bewirkt |
 | 2026-12-16 | Abgelehnte Aktionen | `simulate` meldet abgelehnte Log-Einträge als Ereignis (Minute, Stelle im Log, Grund). Aus M1.10 vorgezogen, statt dass die Oberfläche jede Aktion vorher selbst prüft | die Werkbank zeigt dasselbe wie das spätere Spiel; die Szene braucht den Grund ohnehin |
