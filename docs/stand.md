@@ -4,15 +4,16 @@
 
 ## Aktueller Stand
 
-- **Phase:** 1 · Spielkern – noch nicht begonnen. Phase 0 (Vorbereitung) ist abgeschlossen, Prüfpunkt P0 von Philipp am 2026-12-15 abgenommen
-- **In Arbeit:** nichts. Nächste Aufgabe: M1.1 Typen und Balancing-Konfiguration
+- **Phase:** 1 · Spielkern – begonnen. Phase 0 (Vorbereitung) ist abgeschlossen, Prüfpunkt P0 von Philipp am 2026-12-15 abgenommen
+- **In Arbeit:** nichts. Nächste Aufgabe: M1.2 Deterministischer Zufall
+- **Zuletzt erledigt:** M1.1 Typen und Balancing-Konfiguration (2026-12-16): `src/core/` mit `types.ts`, `balance.ts`, `forms.ts` (Entwicklungsbaum als Daten), `traits.ts` (Charakterzüge) und `state.ts` (Startzustand). Wo das Konzept keine Zahl nennt, stehen Annahmen – siehe „Offene Fragen an Philipp“
 - **Zuletzt erledigt:** M0.7 Offene Konzeptpunkte (2026-12-15): Minispiel „Blüten fangen“, Stil-Baum mit Blättchen-Motiv und 15 Figuren, Urlaubs-Modus mit höchstens 14 Tagen, Zielgruppe ab etwa acht Jahren
 - **Zuletzt erledigt:** M0.6 Grunddesign als Entwurf, von Philipp abgenommen (2026-12-15). Alles gesammelt in `docs/design.md`, zu sehen und zu hören in der Werkbank https://mochipo.tavra.de/?durchstich
 - **Zuletzt erledigt:** M0.8 Grafik-Durchstich (2026-12-15). Die Prüfung auf einem iPhone ist nach M2.12 verschoben, weil keins vorhanden ist
 - **Grafikweg entschieden (2026-12-15):** Ebenen aus Blender, im Browser mit WebGL 2 verformt; Mund im Browser gezeichnet; Ausdrucks-Baukasten; Charakter im Verhalten. Vorgerenderte Vollbild-Sprites entfallen
 - **Zuletzt entschieden (2026-12-15):** Überprüfung aller bisherigen Entscheidungen mit Philipp – Stil-Baum statt Fehlerleiter, Urlaubs-Modus, „ohne Besuch passiert wenig“, Snapshot als Wahrheit, Zeitzone über das Log, Export und Import, CSP, M0.6 als Grunddesign-Entwurf, Handy vollflächig. Einzeln in `docs/entscheidungen.md`
 - **Zuletzt erledigt:** M0.5 – GitHub Action (`npm run check` + Doku-Wächter, erster Lauf grün), Git-Hook und automatische Einrichtung per `npm install`; davor M0.4: live unter https://mochipo.tavra.de
-- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/` (121 Tests insgesamt). Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Noch kein Spielcode.
+- **Code:** Grundgerüst. App-Shell: auf dem Handy vollflächig, auf dem Desktop vorläufig helle Szene im Format 9:16 mit dunklem Rahmen, i18n-System in `src/i18n/`, Werkbank für Grafik und Ausdruck in `src/spike/`. Der Stand des Entwurfs steht gesammelt in `docs/design.md`. Vom Spielkern stehen Typen, Zahlen und der Entwicklungsbaum (`src/core/`, Übersicht in `src/core/README.md`); Regeln gibt es noch keine. 201 Tests insgesamt.
 - **Versionen (2026-12-15):** Node 26.15.0, TypeScript 7.0.2, Vite 8.4.4, Preact 11.3.0, @preact/signals 2.12.0, Biome 2.6.11, Vitest 5.1.2, Playwright 1.66.0
 - **Befehle:** `npm run dev` (Durchstich: http://localhost:5173/?durchstich) · `npm run build` · `npm run check` (Typen, Biome, i18n, Tests) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit) · Einrichtung eines Klons: nur `npm install` (Hook und Playwright-Chromium kommen automatisch)
 - **Arbeitsort:** zwei Geräte. Arbeits-Mac: Klon unter `~/projects/mochipo`, Claude Code, Blender 5.3.1 und Node 26 vorhanden, Pushen geht direkt. CachyOS: Philipps Klon unter `~/Projekte/mochipo`. Wird aus Claude Chat über einen verbundenen Ordner bearbeitet: dort laufen Befehle in einer Linux-VM, in der Node 26 unter `~/.npm-global/bin` nachinstalliert ist. **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht.
@@ -20,9 +21,9 @@
 
 ## Nächste Schritte
 
-1. Neue Sitzung starten (Philipps Wunsch nach Phase 0) und mit M1.1 beginnen: Typen und Balancing-Konfiguration in `src/core/`
-2. Vorher lesen: `docs/konzept.md` – vor allem „Spielmechanik“, „Lebenszyklus und Entwicklungsbaum“, „Zeit-Simulation und Balancing“, „Erweiterbarkeit“ und „Datenmodell“ – sowie die Kriterien von M1.1 in `docs/roadmap.md`
-3. Für M1.1 zu beachten: Der Kern ist rein und kennt keine Darstellung; gespeichert werden englische, stabile IDs; `PetState` braucht alle Timer, Pflegefehler je Stufe und gesamt, Charakterzüge und gelebte Minuten getrennt von der Uhrzeit; der Snapshot trägt eine Regelversion; die Formeln der Charakterzüge sind noch festzulegen (Startwerte in `balance.ts`). Die Attrappe `src/spike/mock.ts` ist kein Vorbild für die Regeln
+1. Philipp sieht die Annahmen aus M1.1 unter „Offene Fragen an Philipp“ durch. Nichts davon hält M1.2 auf
+2. Neue Sitzung, dann M1.2: zählerbasierter Zufall `rand(seed, minute, channel)` in `src/core/`, Kanäle je Ereignisart. `Pet.seed` ist eine ganze Zahl von 0 bis 2^32 − 1
+3. Für M1.3 zu beachten: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Den Abbau im Schlaf ganzzahlig rechnen (ein Fünftel), nicht 0,2 aufsummieren: Als Kommazahl braucht das Baby 151 statt 150 Schlafminuten. Die Schlafzeit kommt aus `sleepOf(form, stage)`
 
 ## Messwerte Grafik-Durchstich (M0.8, 2026-12-15)
 
@@ -70,12 +71,37 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 
 ## Offene Fragen an Philipp
 
-_(keine)_
+**A. Annahmen aus M1.1.** Das Konzept nennt dazu keine Zahl oder überlässt sie M1.1. Alles sind Startwerte in `src/core/balance.ts`, dort mit „Annahme“ markiert, und lässt sich ohne Umbau ändern.
+
+1. **Start beim Schlüpfen:** Sattheit 1 (die Hunger-Blase hüpft gleich und zeigt, wofür sie da ist), Laune 2, Erziehung 0 %. Folge von Erziehung 0: Jedes Mochipo ist anfangs voll „frech“ und wird durch Erziehen „brav“.
+2. **Charakterzüge**, gerechnet aus Rohdaten seit dem Schlüpfen: verspielt = Spiele je Tag (voll bei vier), verschmust = Streicheln je Tag (voll bei vier, höchstens eins je Stunde zählt), verfressen = Anteil der Snacks am Futter (voll bei der Hälfte), brav = Erziehung in Prozent, frech = der Rest bis 100, Nachteule = Anteil der Pflege zwischen 18 und 4 Uhr.
+3. **Wahl der Form:** Die Form mit der stärksten Neigung gewinnt. Brav und frech zählen mit 0,7, alles andere voll. In Jugend und Erwachsenenalter sticht ein Zug erst heraus ab 0,4 und mit 0,1 Vorsprung, sonst kommt `teen-round` oder `adult-balanced`. Beim Kind zählt allein, welche Seite überwiegt; bei Gleichstand `child-lively`.
+4. **Geheimformen:** `secret-moon` ab 70 % Pflege am Abend. `secret-star` wie im Konzept. `secret-heart`: an allen sieben Tagen der Jugend Zuwendung **und** verschmust ab 0,8 – „jeden Tag einmal gespielt oder gestreichelt“ allein schafft fast jeder, der gut pflegt, dann sähe kaum jemand die sechs normalen Formen. Vorrang, wenn mehrere passen: Stern, Herz, Mond.
+5. **Ei:** kein Abbau, kein Schlaf, wiegt wie das Baby. Senior: genau fünf Tage, Normalgewicht wie erwachsen.
+6. **Datenmodell weicht vom ersten Entwurf im Konzept ab:** `Pet.createdAt` (das Ei erscheint, Minute 0) statt `hatchedAt`; der Name ist bis zum Schlüpfen leer; `stroke` statt `pet` für Streicheln; IDs mit Bindestrich (`light-off`, `old-age`); Alter in gelebten Minuten; Reifeform als „Reifung“ `bloom` zusätzlich zur Form; neuer Log-Eintrag `visit` („der Spieler schaut hin“), weil das Quengeln auf den Besuch wartet. Im Konzept steht bisher nur ein Verweis auf `src/core/types.ts`. **Frage:** Soll der Abschnitt „Datenmodell“ im Konzept nachgezogen werden, und sollen die Formeln aus Punkt 2 bis 4 dort stehen?
+
+**B. Lücken, die spätere Aufgaben brauchen.** Hier steht noch keine Zahl im Code.
+
+- **M1.4:** Was bewirkt ein verlorenes Spiel (Vorschlag: Gewicht −1, Laune bleibt)? Gibt es ein Mindestgewicht, und wie ändert sich das Gewicht beim Stufenwechsel? Schläft Mochipo sofort ein, wenn man das Licht schon in der müden Zeit ausmacht?
+- **M1.5:** „Höchstens ein Fehler je Art und Tag“ – gilt der Deckel immer je Kalendertag (einfach, im Zustand vorbereitet) oder nur während einer Abwesenheit? Je Kalendertag zählt „jeder weitere 3-Stunden-Block“ praktisch nie. Bleibt ein Häufchen liegen: ein Fehler oder alle vier Stunden einer? Das Konzept erwähnt „Nickerchen“, beschreibt sie aber nirgends – Vorschlag: In Version 1 gibt es keine.
+- **M1.6:** Wovon hängt ab, ob eine Krankheit eine oder zwei Dosen braucht (Vorschlag: gewürfelt, halb und halb)?
+- **M1.7:** Wie oft quengelt Mochipo grundlos? Wie lange hat man nach dem Öffnen Zeit zu schimpfen, und wie viel Erziehung kostet es, wenn man es nicht tut? Wie lange dauert ein „stolzer Moment“?
+- **M1.8:** Das Baby schlüpft nach zehn Minuten auch ohne Besuch und wird dann hungrig. Gewollt?
+
+**C. Datenschutz und Impressum** (Philipps Frage vom 2026-12-16; Claudes Einschätzung, nachgelesen in Ratgebern, keine Rechtsberatung):
+
+- Die Zielgruppe spielt eine Rolle: Sowohl die Impressumspflicht (§ 5 DDG: geschäftsmäßige Dienste; § 18 Abs. 1 MStV: alles, was nicht „ausschließlich persönlichen oder familiären Zwecken“ dient) als auch die DSGVO (Haushaltsausnahme, Art. 2 Abs. 2 c) kennen eine Ausnahme für rein Privates. Eine öffentlich erreichbare Seite schwächt diese Ausnahme (EuGH „Lindqvist“: Veröffentlichung für einen unbestimmten Kreis ist nicht mehr privat); spielt die ganze Schule, greift sie nicht mehr.
+- Version 1 speichert alles auf dem Gerät. Personenbezogen sind nur die IP-Adressen, die Vercel beim Ausliefern und in der Firewall verarbeitet. Der Spielstand im Browser braucht keine Einwilligung, weil er für das Spiel nötig ist (§ 25 TDDDG) – diese Aussage ist aus Claudes Wissen, nicht nachgelesen.
+- Push ändert das: Push-Adresse und Zeitpunkte liegen dann auf einem Server. Ab da gilt die DSGVO sicher, mit Datenschutzerklärung, Auftragsverarbeitung mit dem Hoster und der Frage nach der Einwilligung von Kindern (in Deutschland erst ab 16 allein wirksam, darunter mit den Eltern).
+- Claudes Empfehlung: schon für die Testwoche einen kurzen Datenschutzhinweis auf die Info-Seite (M2.10) – kostet nichts und stimmt immer. Impressum mit Name und Anschrift spätestens, bevor der Kreis über Familie und Freunde hinausgeht oder Push kommt; die private Anschrift stünde dann öffentlich, das ist die eigentliche Abwägung. Vor Push und vor der Schule fachlich prüfen lassen. **Offen:** Philipps Entscheidung; in der Roadmap steht dazu noch nichts.
 
 ## Beobachtungen
 
 _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren statt nebenbei ändern.)_
 
+- `docs/konzept.md`, Abschnitt „UI und Screens“, nennt beim Minispiel „fünf Runden“. Entschieden sind acht Blüten in rund 15 Sekunden, ab fünf gefangenen gewonnen. Bei der nächsten Änderung am Konzept angleichen.
+- Formwahl, für den Simulator (M1.11): Weil die Erziehung bei 0 beginnt, ist „frech“ anfangs 1. Wer nie erzieht, bekommt deshalb `teen-wild` und `adult-rascal`, solange kein anderer Zug über 0,8 liegt. Ob die sechs Erwachsenenformen ähnlich oft vorkommen, zeigt erst der Simulator.
+- Kern: `BALANCE` und `CATALOG` sind zur Laufzeit nicht eingefroren. Der Typ verbietet das Ändern; wer den Typ umgeht, könnte sie verändern.
 - Blender: Wer beim Durchlaufen von `scene.collection.all_objects` Eigenschaften setzt (etwa `hide_render`), bricht den Durchlauf nach wenigen Objekten ab – ohne Fehlermeldung. Immer erst eine Liste bilden. In `blender/durchstich.py` so gelöst.
 - Die Kanten des gezeichneten Mundes sind nur durch die Kantenglättung des Grafik-Kontexts weich (`antialias`), und die ist auf manchen Geräten nur ein Wunsch. Am S23 Ultra sah es gut aus; in M2.3 braucht der Mund eine eigene Kantenglättung im Shader.
 - Die Bühne der Werkbank (`src/spike/stage.ts`) hat keine Tests und legt je Bild viele kleine Arrays an. Für den Prototyp unkritisch; in M2.3 Augenwechsel und Bildzuordnung als reine Funktionen herausziehen.
@@ -108,6 +134,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-16 · Claude Code (Fable, Arbeits-Mac) · M1.1 erledigt** · Spielkern begonnen: Typen (`types.ts`), alle Zahlen samt Regelversion (`balance.ts`), Entwicklungsbaum als Daten mit Ersatz für unbekannte IDs und Prüfung des Katalogs (`forms.ts`), Charakterzüge (`traits.ts`), Startzustand (`state.ts`), Wächter für die Reinheit des Kerns; 80 neue Tests, 201 insgesamt. Unabhängig geprüft; daraus: Ersatz auch für den Senior, Katalog aus eigenen Zahlen baubar (`catalogFrom`), schärfere Prüfungen. Philipps Frage zu Datenschutz und Impressum beantwortet und oben festgehalten · offen: Annahmen und Lücken unter „Offene Fragen an Philipp“; weiter mit M1.2
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Abschluss der Sitzung** · Prüfweise der Werkbank und die Wege für einen kostenlosen Push-Dienst notiert · offen: Phase 1 ab M1.1
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · Prüfpunkt P0 abgenommen** · Philipp: besondere Momente warten auf den Besuch; P0 ist abgeschlossen. Phase 0 damit fertig · offen: Phase 1 ab M1.1, in einer neuen Sitzung
 - **2026-12-15 · Claude Code (Fable, Arbeits-Mac) · M0.7 erledigt** · Philipp hat entschieden: Minispiel „Blüten fangen“; Stil-Baum mit Blättchen-Motiv, sechs Erwachsenenformen nach Charakterzug und drei Geheimformen; Urlaubs-Modus höchstens 14 Tage, nicht im kritischen Zustand; Zielgruppe ab etwa acht Jahren. Konzept, Roadmap und Entscheidungslog angepasst · offen: Prüfpunkt P0

@@ -1,0 +1,379 @@
+/**
+ * Typen des Spielkerns (M1.1).
+ *
+ * Der Kern kennt keine Darstellung: keine Animationen, Augenzustände, Effekte oder
+ * Laute. Er liefert Zustand und Charakterzüge, die Szene macht daraus einen Ausdruck.
+ *
+ * Gespeichert werden stabile IDs: englisch, klein geschrieben, mit Bindestrich. Sie
+ * werden nie umbenannt oder wiederverwendet. Stufen, Formen und Reifungen sind deshalb
+ * bewusst `string` und kein fester Satz von Namen – was dahintersteht, sagt der Katalog
+ * in `forms.ts`, und der kann wachsen. Unbekannte IDs fallen dort auf einen Ersatz
+ * zurück.
+ *
+ * Zwei Zeitachsen, beide in Minuten:
+ * - Uhr-Minuten zählen seit `Pet.createdAt` und laufen immer weiter.
+ * - Gelebte Minuten stehen im Urlaubs-Modus. An ihnen hängen Alter und Stufen.
+ */
+
+// ── IDs ──────────────────────────────────────────────────────────────────────
+
+/** Altersstufe, etwa `egg` oder `adult`. Katalog: `forms.ts`. */
+export type StageId = string;
+/** Form (Figur), etwa `baby` oder `adult-playful`. Katalog: `forms.ts`. */
+export type FormId = string;
+/** Entwicklung innerhalb einer Stufe, die die Figur nicht tauscht, etwa `bloom`. */
+export type GrowthId = string;
+
+/** Füllstand von Sattheit und Laune. */
+export type Level = 0 | 1 | 2 | 3 | 4;
+/** Zahl der Häufchen im Bild. */
+export type PoopCount = 0 | 1 | 2 | 3 | 4;
+
+export type Health = "healthy" | "sick" | "critical" | "dead";
+export type DeathCause = "old-age" | "hunger" | "sickness";
+
+/** Arten von Pflegefehlern. */
+export type CareMistakeKind = "hunger" | "mood" | "poop" | "light";
+
+/**
+ * Charakterzüge. „Brav oder frech“ ist ein Zug mit zwei Polen; beide stehen hier
+ * einzeln, damit die Regeln der Formen jeden Pol für sich nennen können.
+ */
+export type TraitId =
+	"playful" | "gourmand" | "cuddly" | "obedient" | "cheeky" | "night-owl";
+
+/** Jeder Zug als Zahl von 0 bis 1. Wird aus dem Zustand berechnet (`traits.ts`). */
+export type Traits = Readonly<Record<TraitId, number>>;
+
+// ── Tier, Log, Snapshot ──────────────────────────────────────────────────────
+
+export interface Pet {
+	readonly schema: 1;
+	/** Zufällige UUID; erzeugt die Oberfläche. */
+	readonly id: string;
+	/** Startwert für den Zufall, ganze Zahl von 0 bis 2^32 − 1. */
+	readonly seed: number;
+	/** Unix-Zeit in ms, zu der das Ei erschien. Das ist Uhr-Minute 0. */
+	readonly createdAt: number;
+	/** Den Namen gibt es erst beim Schlüpfen. Der Kern benutzt ihn nicht. */
+	readonly name: string | null;
+}
+
+/** Pflege-Aktionen ohne weitere Angaben. */
+export type SimpleCareKind =
+	| "meal"
+	| "snack"
+	| "clean"
+	| "medicine"
+	| "light-off"
+	| "light-on"
+	| "praise"
+	| "scold"
+	| "stroke";
+
+/** Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms. */
+export type CareAction =
+	| { readonly at: number; readonly kind: SimpleCareKind }
+	/** Eine Runde des Minispiels; das Ergebnis meldet die Oberfläche. */
+	| {
+			readonly at: number;
+			readonly kind: "play";
+			readonly result: "won" | "lost";
+	  };
+
+export type CareKind = CareAction["kind"];
+
+/** Was die Oberfläche dem Kern außer der Pflege mitteilt. */
+export type SystemEntry =
+	/**
+	 * Abstand der Ortszeit zu UTC in Minuten (Berlin im Winter: 60). Beim Anlegen
+	 * des Tiers und bei jeder Änderung (Sommerzeit, Reise).
+	 */
+	| {
+			readonly at: number;
+			readonly kind: "utc-offset";
+			readonly minutes: number;
+	  }
+	| { readonly at: number; readonly kind: "vacation-start" }
+	| { readonly at: number; readonly kind: "vacation-end" }
+	/**
+	 * Der Spieler schaut hin: App geöffnet oder wieder im Vordergrund. Daran hängt,
+	 * was „bis zum nächsten Besuch wartet“ (Quengeln).
+	 */
+	| { readonly at: number; readonly kind: "visit" };
+
+/**
+ * Ein Eintrag im Log. Das Log ist ein Tagebuch in zeitlicher Reihenfolge; Einträge
+ * mit unbekannter Art überspringt die Simulation.
+ */
+export type LogEntry = CareAction | SystemEntry;
+
+/**
+ * Der zuletzt berechnete Zustand. Er ist die Wahrheit: Das Log wird nie über ihn
+ * hinaus neu durchgerechnet. Neue Regeln gelten erst ab hier.
+ */
+export interface Snapshot {
+	readonly schema: 1;
+	/** Regelversion, mit der dieser Zustand berechnet wurde (`RULES_VERSION`). */
+	readonly rules: number;
+	readonly petId: string;
+	readonly state: PetState;
+	/** Wie viele Einträge des Logs schon eingerechnet sind. */
+	readonly appliedEntries: number;
+}
+
+/** Erinnerung an ein verstorbenes Tier. */
+export interface Companion {
+	readonly schema: 1;
+	readonly petId: string;
+	/** `null`, wenn es starb, bevor es einen Namen bekam. */
+	readonly name: string | null;
+	readonly stage: StageId;
+	readonly form: FormId;
+	readonly growths: readonly GrowthId[];
+	/** Alter in gelebten Minuten. */
+	readonly livedMinutes: number;
+	readonly cause: DeathCause;
+	/** Unix-Zeit in ms. */
+	readonly diedAt: number;
+}
+
+// ── Zustand ──────────────────────────────────────────────────────────────────
+
+/** Zähler, die an Zeit hängen. Alle in Minuten, sofern nichts anderes dasteht. */
+export interface Timers {
+	/** Weg bis zum nächsten Abbau der Sattheit, in wachen Minuten; Schlaf zählt anteilig. */
+	readonly fullnessProgress: number;
+	/** Weg bis zum nächsten Abbau der Laune, in wachen Minuten; Schlaf zählt anteilig. */
+	readonly moodProgress: number;
+	/** Wache Minuten am Stück mit Sattheit 0. */
+	readonly hungryMinutes: number;
+	/** Wache Minuten am Stück mit Laune 0. */
+	readonly sadMinutes: number;
+	/** Wache Minuten, seit das älteste Häufchen liegt. */
+	readonly dirtyMinutes: number;
+	/** Minuten mit Licht an seit Beginn des Nachtschlafs. */
+	readonly lightOnAsleepMinutes: number;
+	/** Wache Minuten krank ohne Behandlung. */
+	readonly sickMinutes: number;
+	/** Wache Minuten im kritischen Zustand. */
+	readonly criticalMinutes: number;
+}
+
+/** Was in einer Stufe zusammenkam. */
+export interface StageTally {
+	readonly careMistakes: number;
+	/** Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln). */
+	readonly affectionDays: number;
+}
+
+/** Rohdaten des Spielstils seit dem Schlüpfen; daraus entstehen die Charakterzüge. */
+export interface StyleCounters {
+	readonly plays: number;
+	readonly meals: number;
+	readonly snacks: number;
+	/** Streicheln, höchstens einmal je Stunde gezählt. */
+	readonly strokes: number;
+	/** Angenommene Pflege-Aktionen ohne Licht; Streicheln wie bei `strokes`. */
+	readonly careTotal: number;
+	/** Davon am Abend, in Ortszeit. */
+	readonly careEvening: number;
+}
+
+export interface PetState {
+	// Zeit
+	/** Uhr-Minute seit `Pet.createdAt`, bis zu der gerechnet ist. */
+	readonly minute: number;
+	/** Gelebte Minuten; stehen im Urlaubs-Modus. */
+	readonly livedMinutes: number;
+	/** Abstand der Ortszeit zu UTC, zuletzt aus dem Log. */
+	readonly utcOffsetMinutes: number;
+
+	// Entwicklung
+	readonly stage: StageId;
+	readonly form: FormId;
+	/** Erreichte Reifungen, etwa `bloom` für die Reifeform. */
+	readonly growths: readonly GrowthId[];
+	/** Gelebte Minute, in der die aktuelle Stufe begann. */
+	readonly stageEnteredAt: number;
+
+	// Sichtbare Werte
+	readonly fullness: Level;
+	readonly mood: Level;
+	readonly poops: PoopCount;
+	/** Gewicht in Gramm. */
+	readonly weight: number;
+	/** Erziehung in Prozent, 0 bis 100. */
+	readonly discipline: number;
+	/**
+	 * Zusammenfassung für die Oberfläche; die Regeln (M1.6) halten sie stimmig:
+	 * `dead` genau dann, wenn `death` gesetzt ist. `sick` heißt krank (`illness`) und
+	 * noch nicht kritisch. `critical` kann von Hunger oder Krankheit kommen – woher,
+	 * sagen `illness` und die Zähler in `timers`.
+	 */
+	readonly health: Health;
+	readonly asleep: boolean;
+	readonly lightOn: boolean;
+	/** Grundloses Quengeln; `null` = quengelt nicht. */
+	readonly whining: {
+		/** Uhr-Minute, in der es gewürfelt wurde. */
+		readonly since: number;
+		/** Uhr-Minute des Besuchs, bei dem der Spieler es zum ersten Mal sah. */
+		readonly seenAt: number | null;
+	} | null;
+	/** Uhr-Minute, bis zu der ein „stolzer Moment“ läuft, in dem Loben zählt. */
+	readonly proudUntil: number | null;
+	/** Urlaubs-Modus; `null` = läuft normal. */
+	readonly vacation: { readonly since: number } | null;
+	readonly death: {
+		readonly cause: DeathCause;
+		/** Uhr-Minute des Todes. */
+		readonly minute: number;
+	} | null;
+
+	// Verborgen
+	/** Krankheit; `null` = nicht krank. */
+	readonly illness: { readonly dosesLeft: number } | null;
+	readonly timers: Timers;
+	/** Je durchlebter Stufe die Pflegefehler und Tage mit Zuwendung. */
+	readonly tallies: Readonly<Record<StageId, StageTally>>;
+	/** Je Art der Ortstag (fortlaufend gezählt) des letzten Pflegefehlers, für den Deckel. */
+	readonly lastMistakeDay: Readonly<Partial<Record<CareMistakeKind, number>>>;
+	/** Ortstag der letzten Zuwendung, damit jeder Tag nur einmal zählt. */
+	readonly lastAffectionDay: number | null;
+	readonly style: StyleCounters;
+	/** Uhr-Minuten der Snacks im Zeitfenster der Krankheitsregel. */
+	readonly recentSnacks: readonly number[];
+	/** Je Mahlzeit, die noch unterwegs ist: Minuten, bis daraus ein Häufchen wird. */
+	readonly digestion: readonly number[];
+	/** Uhr-Minute des letzten Streichelns, das gezählt hat. */
+	readonly lastStrokeAt: number | null;
+}
+
+// ── Katalog: Stufen, Formen, Reifungen ───────────────────────────────────────
+
+/** Schlafzeit in Ortszeit, als Minuten seit Mitternacht. Darf über Mitternacht gehen. */
+export interface SleepWindow {
+	readonly from: number;
+	readonly to: number;
+}
+
+/** Wie lange eine Stufe dauert, in gelebten Minuten. */
+export type StageDuration =
+	| { readonly kind: "fixed"; readonly minutes: number }
+	/**
+	 * Nach Pflege: Grundwert, minus Abzug je Pflegefehler im ganzen Leben, plus ein
+	 * Tag je `affectionDaysPerBonusDay` Tage mit Zuwendung. Abzug und Zugabe sind gedeckelt.
+	 */
+	| {
+			readonly kind: "by-care";
+			readonly baseDays: number;
+			readonly daysPerMistake: number;
+			readonly maxPenaltyDays: number;
+			readonly affectionDaysPerBonusDay: number;
+			readonly maxBonusDays: number;
+	  };
+
+/** Zahlen einer Stufe. Die Werte stehen in `balance.ts`. */
+export interface StageNumbers {
+	readonly duration: StageDuration;
+	/** Sattheit sinkt um 1 alle so viele wache Minuten; `null` = kein Abbau. */
+	readonly fullnessEveryMinutes: number | null;
+	/** Laune sinkt um 1 alle so viele wache Minuten; `null` = kein Abbau. */
+	readonly moodEveryMinutes: number | null;
+	/** So lange nach einer Mahlzeit entsteht ein Häufchen; `null` = keins. */
+	readonly poopAfterMinutes: number | null;
+	/** `null` = schläft nicht. */
+	readonly sleep: SleepWindow | null;
+	/** Normalgewicht in Gramm. */
+	readonly normalWeight: number;
+}
+
+/** Wann eine Form als „sticht heraus“ gilt. */
+export interface FormChoice {
+	/** So stark muss die beste Form mindestens sein. */
+	readonly minScore: number;
+	/** So weit muss sie vor der zweitbesten liegen. */
+	readonly minLead: number;
+}
+
+export interface StageDef extends StageNumbers {
+	readonly id: StageId;
+	/** Die Stufe danach; `null` = hier endet das Leben auf natürliche Weise. */
+	readonly next: StageId | null;
+	/** `true`: Beim Eintritt bleibt die bisherige Form (Senior). Sonst wird neu gewählt. */
+	readonly keepsForm: boolean;
+	/** Schwellen für die Wahl der Form beim Eintritt. Fehlt sie, zählt allein der Vergleich. */
+	readonly choice?: FormChoice;
+}
+
+/** Bedingung an den Zustand. Unbekannte Arten gelten als nicht erfüllt. */
+export type Condition =
+	| {
+			readonly kind: "trait-at-least";
+			readonly trait: TraitId;
+			readonly value: number;
+	  }
+	| { readonly kind: "discipline-at-least"; readonly value: number }
+	/** Pflegefehler in den genannten Stufen zusammen. */
+	| {
+			readonly kind: "care-mistakes-at-most";
+			readonly stages: readonly StageId[];
+			readonly value: number;
+	  }
+	/** Tage mit Zuwendung in den genannten Stufen zusammen. */
+	| {
+			readonly kind: "affection-days-at-least";
+			readonly stages: readonly StageId[];
+			readonly value: number;
+	  };
+
+/** Wie stark die Charakterzüge für eine Form sprechen. */
+export interface Affinity {
+	/**
+	 * `together`: gewichteter Durchschnitt der Züge („zusammen überwiegen“).
+	 * `strongest`: der stärkste gewichtete Zug („am stärksten“).
+	 */
+	readonly combine: "together" | "strongest";
+	readonly traits: readonly {
+		readonly trait: TraitId;
+		readonly weight: number;
+	}[];
+}
+
+export interface FormDef {
+	readonly id: FormId;
+	/** Stufe, bei deren Eintritt diese Form zur Wahl steht. */
+	readonly stage: StageId;
+	/**
+	 * Ersatz der Stufe: gewinnt, wenn keine Form heraussticht, und steht für
+	 * unbekannte IDs ein. Genau eine je Stufe, die Formen wählt.
+	 */
+	readonly fallback?: true;
+	/** Geheimform: Sind alle Bedingungen erfüllt, hat sie Vorrang. */
+	readonly requires?: readonly Condition[];
+	readonly affinity?: Affinity;
+	/** Eigene Schlafzeit statt der Schlafzeit der Stufe. */
+	readonly sleep?: SleepWindow;
+}
+
+/** Entwicklung innerhalb einer Stufe, etwa die Reifeform. */
+export interface GrowthDef {
+	readonly id: GrowthId;
+	readonly stage: StageId;
+	/** Geprüft wird genau einmal: so viele gelebte Minuten nach Beginn der Stufe. */
+	readonly afterMinutes: number;
+	readonly requires: readonly Condition[];
+}
+
+/** Der Entwicklungsbaum als Daten. */
+export interface Catalog {
+	/** Stufe eines neuen Tiers. */
+	readonly start: StageId;
+	/** Ersatz für eine Stufe, die diese Version nicht kennt. */
+	readonly fallbackStage: StageId;
+	readonly stages: readonly StageDef[];
+	/** In dieser Reihenfolge wird geprüft; bei Gleichstand gewinnt der frühere Eintrag. */
+	readonly forms: readonly FormDef[];
+	readonly growths: readonly GrowthDef[];
+}

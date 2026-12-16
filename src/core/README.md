@@ -1,3 +1,14 @@
 # src/core – Spielkern
 
 Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe auf DOM, Speicher, Uhr, `Math.random` oder Netzwerk – alles kommt als Parameter herein. Alle Zahlen stehen in `balance.ts`. Jede Logik hat Tests (`*.test.ts`). Siehe `docs/konzept.md` und Phase 1 in `docs/roadmap.md`.
+
+| Datei | Inhalt |
+| --- | --- |
+| `types.ts` | alle Typen: Tier, Log, Snapshot, Zustand, Katalog |
+| `balance.ts` | alle Balancing-Zahlen und die Regelversion |
+| `forms.ts` | Entwicklungsbaum als Daten (Stufen, Formen, Reifungen), Nachschlagen mit Ersatz für unbekannte IDs, Prüfung des Katalogs |
+| `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
+| `state.ts` | Startzustand, Zähler je Stufe |
+| `purity.test.ts` | Wächter: Der Kern bleibt rein und lädt nichts von außerhalb |
+
+Der Kern kennt keine Darstellung. Stufen, Formen und Reifungen sind stabile IDs (`string`); was dahintersteht, sagt der Katalog. Funktionen nehmen Katalog und Zahlen als Parameter mit Vorgabewert, damit Tests eigene hereingeben können.

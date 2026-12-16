@@ -25,7 +25,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M0.6 | Grunddesign als Entwurf | M0.8 | erledigt · 2026-12-15 |
 | M0.7 | Offene Konzeptpunkte entscheiden | M0.1 | erledigt · 2026-12-15 |
 | **P0** | **Prüfpunkt: Grunddesign und offene Punkte abgenommen** | M0.1–M0.8 | erledigt · 2026-12-15 |
-| M1.1 | Typen und Balancing-Konfiguration | P0 | offen |
+| M1.1 | Typen und Balancing-Konfiguration | P0 | erledigt · 2026-12-16 |
 | M1.2 | Deterministischer Zufall | M1.1 | offen |
 | M1.3 | Minutentakt | M1.2 | offen |
 | M1.4 | Aktionen einspielen | M1.3 | offen |
@@ -182,12 +182,12 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.1 Typen und Balancing-Konfiguration
 
-- [ ] Typen `Pet`, `CareAction`, `PetState`, `Stage`, `Health`, `FormId`, `Companion` laut Konzept
-- [ ] `PetState` vollständig: alle Timer, Pflegefehler je Stufe und gesamt, Charakterzüge, gelebte Minuten getrennt von der Uhrzeit
-- [ ] Snapshot mit Regelversion; Log-Einträge für UTC-Versatz und Urlaubs-Modus
-- [ ] `balance.ts` mit allen Zahlen aus dem Konzept (Abbauraten, Schwellen, Dauern, Wahrscheinlichkeiten)
-- [ ] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade): ein Graph aus Formen mit Übergängen; kein Code verlässt sich auf eine feste Zahl von Stufen
-- [ ] Erweiterbarkeit (siehe Konzept): Der Kern kennt keine Animationen, Augenzustände oder Effekte; gespeichert werden stabile IDs, unbekannte IDs fallen auf einen Ersatz zurück
+- [x] Typen `Pet`, `CareAction`, `PetState`, `Stage`, `Health`, `FormId`, `Companion` laut Konzept – in `src/core/types.ts`; `Stage` heißt dort `StageId`. Abweichungen vom ersten Entwurf im Konzept stehen in `docs/stand.md` unter „Offene Fragen“
+- [x] `PetState` vollständig: alle Timer, Pflegefehler je Stufe und gesamt (`tallies`, Summe über `careMistakes()`), Charakterzüge (Rohdaten in `style`, berechnet in `traits.ts`), gelebte Minuten getrennt von der Uhrzeit. Bis zum Speicher-Adapter (M2.2) darf der Zustand noch wachsen
+- [x] Snapshot mit Regelversion; Log-Einträge für UTC-Versatz und Urlaubs-Modus, dazu ein Eintrag „Besuch“
+- [x] `balance.ts` mit allen Zahlen aus dem Konzept (Abbauraten, Schwellen, Dauern, Wahrscheinlichkeiten). Wo das Konzept keine Zahl nennt, steht ein als „Annahme“ markierter Startwert
+- [x] `forms.ts` mit dem Entwicklungsbaum als Daten (nicht als if-Kaskade): ein Graph aus Formen mit Übergängen; kein Code verlässt sich auf eine feste Zahl von Stufen (`checkCatalog` prüft den Katalog, Tests ergänzen eine Form und eine Stufe nur über Daten)
+- [x] Erweiterbarkeit (siehe Konzept): Der Kern kennt keine Animationen, Augenzustände oder Effekte (Wächter `purity.test.ts`); gespeichert werden stabile IDs, unbekannte IDs fallen auf einen Ersatz zurück (`stageOf`, `formOf`)
 
 ### M1.2 Deterministischer Zufall
 

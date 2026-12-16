@@ -1,0 +1,193 @@
+import { describe, expect, it } from "vitest";
+import { BALANCE, DAY, HOUR, RULES_VERSION } from "./balance";
+
+const { stages, careMistakes, critical, sickness, sleep } = BALANCE;
+
+/** Alle Zahlen eines verschachtelten Objekts mit ihrem Pfad. */
+function numbersIn(value: unknown, path = ""): [string, number][] {
+	if (typeof value === "number") return [[path, value]];
+	if (typeof value !== "object" || value === null) return [];
+	return Object.entries(value).flatMap(([key, inner]) =>
+		numbersIn(inner, path ? `${path}.${key}` : key),
+	);
+}
+
+describe("Balancing-Zahlen", () => {
+	it("tragen eine Regelversion", () => {
+		expect(Number.isInteger(RULES_VERSION)).toBe(true);
+		expect(RULES_VERSION).toBeGreaterThanOrEqual(1);
+	});
+
+	it("sind alle endliche Zahlen und nur dort negativ, wo etwas abgezogen wird", () => {
+		const negative = numbersIn(BALANCE)
+			.filter(([, value]) => value < 0)
+			.map(([path]) => path);
+		for (const [path, value] of numbersIn(BALANCE))
+			expect(Number.isFinite(value), path).toBe(true);
+		expect(negative.sort()).toEqual([
+			"care.playWon.weight",
+			"discipline.wrongScold",
+		]);
+	});
+
+	it("halten Wahrscheinlichkeiten und Anteile zwischen 0 und 1", () => {
+		for (const value of [
+			sickness.chanceFromPoop,
+			sickness.chancePerSnackOverLimit,
+			sickness.chanceFromHungerMistake,
+			sleep.decayFactor,
+			BALANCE.traits.snackShareForFull,
+			BALANCE.formChoice.disciplineWeight,
+			BALANCE.formChoice.minScore,
+			BALANCE.formChoice.minLead,
+			BALANCE.secrets.moonMinNightOwl,
+			BALANCE.secrets.heartMinCuddly,
+		]) {
+			expect(value).toBeGreaterThan(0);
+			expect(value).toBeLessThanOrEqual(1);
+		}
+	});
+});
+
+describe("Zusagen aus dem Konzept", () => {
+	it("leeren eine volle Anzeige ab der Stufe Kind in etwa fünf bis sechs Stunden", () => {
+		for (const stage of [
+			stages.child,
+			stages.teen,
+			stages.adult,
+			stages.senior,
+		]) {
+			expect(4 * stage.fullnessEveryMinutes).toBe(5 * HOUR);
+			expect(4 * stage.moodEveryMinutes).toBe(6 * HOUR);
+		}
+	});
+
+	it("bringen den ersten Pflegefehler nach rund acht bis neun Stunden ohne Zuwendung", () => {
+		const hungry =
+			4 * stages.child.fullnessEveryMinutes + careMistakes.emptyMinutes;
+		const sad = 4 * stages.child.moodEveryMinutes + careMistakes.emptyMinutes;
+		expect(hungry).toBe(8 * HOUR);
+		expect(sad).toBe(9 * HOUR);
+	});
+
+	it("lassen das Baby schneller hungrig werden als die Großen", () => {
+		expect(stages.baby.fullnessEveryMinutes).toBe(30);
+		expect(stages.baby.moodEveryMinutes).toBe(40);
+		expect(stages.baby.poopAfterMinutes).toBe(30);
+		expect(stages.child.poopAfterMinutes).toBe(60);
+	});
+
+	it("lassen vom ersten Problem bis zum Tod 30 wache Stunden", () => {
+		expect(critical.afterSickMinutes + critical.deathAfterMinutes).toBe(
+			30 * HOUR,
+		);
+		expect(critical.afterHungryMinutes + critical.deathAfterMinutes).toBe(
+			30 * HOUR,
+		);
+	});
+
+	it("ergeben eine Erwachsenenzeit von 16 bis 37 Tagen", () => {
+		const { duration } = stages.adult;
+		expect(duration.baseDays - duration.maxPenaltyDays).toBe(16);
+		expect(duration.baseDays + duration.maxBonusDays).toBe(37);
+	});
+
+	it("ergeben ein Leben von etwa 4,5 bis 7,5 Wochen", () => {
+		const fixed =
+			stages.egg.duration.minutes +
+			stages.baby.duration.minutes +
+			stages.child.duration.minutes +
+			stages.teen.duration.minutes +
+			stages.senior.duration.minutes;
+		const { duration } = stages.adult;
+		const weeks = (adultDays: number) => (fixed + adultDays * DAY) / (7 * DAY);
+		const shortest = weeks(duration.baseDays - duration.maxPenaltyDays);
+		const longest = weeks(duration.baseDays + duration.maxBonusDays);
+		expect(shortest).toBeGreaterThan(4.4);
+		expect(shortest).toBeLessThan(4.7);
+		expect(longest).toBeGreaterThan(7.4);
+		expect(longest).toBeLessThan(7.7);
+	});
+
+	it("lassen die Reifeform aufblühen, bevor die kürzeste Erwachsenenzeit endet", () => {
+		const { duration } = stages.adult;
+		expect(BALANCE.bloom.afterMinutes).toBeLessThan(
+			(duration.baseDays - duration.maxPenaltyDays) * DAY,
+		);
+	});
+
+	it("lassen die Großen später schlafen gehen als die Kleinen", () => {
+		const bedtimes = [
+			stages.baby,
+			stages.child,
+			stages.teen,
+			stages.adult,
+			stages.senior,
+		].map((stage) => stage.sleep.from);
+		expect(bedtimes).toEqual([19 * 60, 20 * 60, 21 * 60, 21.5 * 60, 21.5 * 60]);
+		expect(BALANCE.sleepByForm["secret-moon"]).toEqual({
+			from: 23 * 60,
+			to: 9 * 60,
+		});
+	});
+
+	it("nennen die Wirkung der Pflege wie in der Tabelle der Werte", () => {
+		expect(BALANCE.maxLevel).toBe(4);
+		expect(BALANCE.maxPoops).toBe(4);
+		expect(BALANCE.care).toEqual({
+			meal: { fullness: 1, weight: 1 },
+			snack: { mood: 1, weight: 2 },
+			playWon: { mood: 1, weight: -1 },
+			stroke: { mood: 1, bonusEveryMinutes: 60 },
+		});
+		expect(BALANCE.discipline).toEqual({
+			max: 100,
+			right: 25,
+			wrongScold: -10,
+		});
+	});
+
+	it("nennen die Fristen der Pflegefehler und den Deckel", () => {
+		expect(careMistakes).toEqual({
+			emptyMinutes: 3 * HOUR,
+			poopMinutes: 4 * HOUR,
+			lightMinutes: 1 * HOUR,
+			maxPerKindAndDay: 1,
+		});
+		expect(sleep).toEqual({ decayFactor: 0.2, tiredBeforeMinutes: 2 * HOUR });
+	});
+
+	it("nennen die Auslöser der Krankheit", () => {
+		expect(sickness).toEqual({
+			chanceFromPoop: 0.5,
+			snackLimit: 5,
+			snackWindowMinutes: 24 * HOUR,
+			chancePerSnackOverLimit: 0.3,
+			chanceFromHungerMistake: 0.25,
+			minDoses: 1,
+			maxDoses: 2,
+		});
+	});
+
+	it("nennen Normalgewichte, Urlaub und Reifeform", () => {
+		expect(
+			[stages.baby, stages.child, stages.teen, stages.adult].map(
+				(stage) => stage.normalWeight,
+			),
+		).toEqual([5, 10, 20, 30]);
+		expect(BALANCE.vacation.maxMinutes).toBe(14 * DAY);
+		expect(BALANCE.bloom).toEqual({
+			afterMinutes: 14 * DAY,
+			maxCareMistakes: 3,
+			minAffectionDays: 10,
+		});
+		expect(stages.egg.duration).toEqual({ kind: "fixed", minutes: 10 });
+		expect(stages.senior.duration).toEqual({ kind: "fixed", minutes: 5 * DAY });
+	});
+
+	it("machen das Minispiel mit mehr als der Hälfte der Blüten gewinnbar", () => {
+		const { blossoms, toWin } = BALANCE.minigame;
+		expect(toWin).toBeGreaterThan(blossoms / 2);
+		expect(toWin).toBeLessThanOrEqual(blossoms);
+	});
+});

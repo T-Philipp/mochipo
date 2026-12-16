@@ -1,0 +1,224 @@
+/**
+ * Alle Balancing-Zahlen des Spiels (M1.1). Nirgends sonst stehen Zahlen der Regeln.
+ *
+ * Jede Zahl ist ein Startwert: Der Lebenslauf-Simulator (M1.11) und die Testwoche
+ * stellen sie ein. „Konzept“ heißt: so in docs/konzept.md entschieden. „Annahme“ heißt:
+ * Das Konzept nennt keine Zahl, hier steht ein erster Vorschlag – in docs/stand.md
+ * als offene Frage an Philipp geführt.
+ */
+import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
+
+/**
+ * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
+ * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
+ */
+export const RULES_VERSION = 1;
+
+export const HOUR = 60;
+export const DAY = 24 * HOUR;
+
+/** Uhrzeit als Minuten seit Mitternacht. */
+const clock = (hours: number, minutes = 0) => hours * HOUR + minutes;
+const sleep = (from: number, to: number): SleepWindow => ({ from, to });
+
+type DeepReadonly<T> = T extends object
+	? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+	: T;
+
+/** Abbau und Verdauung ab der Stufe Kind (Konzept, „Startwerte“). */
+const grownUp = {
+	fullnessEveryMinutes: 75,
+	moodEveryMinutes: 90,
+	poopAfterMinutes: 60,
+};
+
+const values = {
+	/** Sattheit und Laune reichen von 0 bis hierher, ebenso die Zahl der Häufchen. */
+	maxLevel: 4 as Level,
+	maxPoops: 4 as PoopCount,
+
+	/** Mit diesen Werten liegt das Ei da und schlüpft das Baby. */
+	start: {
+		// Annahme: Das Baby schlüpft hungrig, damit die Hunger-Blase gleich zeigt, wofür sie da ist.
+		fullness: 1 as Level,
+		// Annahme
+		mood: 2 as Level,
+		// Annahme: Erziehung wächst von 0 in vier Schritten zu je 25 auf 100.
+		discipline: 0,
+	},
+
+	/** Je Stufe: Dauer, Abbau, Verdauung, Schlaf, Normalgewicht (Konzept). */
+	stages: {
+		egg: {
+			duration: { kind: "fixed", minutes: 10 },
+			fullnessEveryMinutes: null,
+			moodEveryMinutes: null,
+			poopAfterMinutes: null,
+			sleep: null,
+			// Annahme: wie das Baby, damit das Gewicht beim Schlüpfen stimmt
+			normalWeight: 5,
+		},
+		baby: {
+			duration: { kind: "fixed", minutes: 1 * DAY },
+			fullnessEveryMinutes: 30,
+			moodEveryMinutes: 40,
+			poopAfterMinutes: 30,
+			sleep: sleep(clock(19), clock(7)),
+			normalWeight: 5,
+		},
+		child: {
+			duration: { kind: "fixed", minutes: 3 * DAY },
+			...grownUp,
+			sleep: sleep(clock(20), clock(7)),
+			normalWeight: 10,
+		},
+		teen: {
+			duration: { kind: "fixed", minutes: 7 * DAY },
+			...grownUp,
+			sleep: sleep(clock(21), clock(7, 30)),
+			normalWeight: 20,
+		},
+		adult: {
+			// D = 30 − min(1,5 · F, 14) + min(Z, 7) Tage, ergibt 16 bis 37
+			duration: {
+				kind: "by-care",
+				baseDays: 30,
+				daysPerMistake: 1.5,
+				maxPenaltyDays: 14,
+				affectionDaysPerBonusDay: 5,
+				maxBonusDays: 7,
+			},
+			...grownUp,
+			sleep: sleep(clock(21, 30), clock(7, 30)),
+			normalWeight: 30,
+		},
+		senior: {
+			// Konzept: „ca. 5 Tage“
+			duration: { kind: "fixed", minutes: 5 * DAY },
+			...grownUp,
+			sleep: sleep(clock(21, 30), clock(7, 30)),
+			// Annahme: wie erwachsen
+			normalWeight: 30,
+		},
+	} satisfies Record<string, StageNumbers>,
+
+	/** Formen mit eigener Schlafzeit (Konzept). */
+	sleepByForm: {
+		"secret-moon": sleep(clock(23), clock(9)),
+	},
+
+	sleep: {
+		/** Im Schlaf sinken Sattheit und Laune nur mit diesem Anteil der Geschwindigkeit. */
+		decayFactor: 0.2,
+		/** So lange vor der Schlafzeit ist Mochipo müde; ab dann darf das Licht aus. */
+		tiredBeforeMinutes: 2 * HOUR,
+	},
+
+	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */
+	care: {
+		meal: { fullness: 1, weight: 1 },
+		snack: { mood: 1, weight: 2 },
+		/** Gewonnenes Spiel. Was ein verlorenes bewirkt, ist offen (M1.4). */
+		playWon: { mood: 1, weight: -1 },
+		stroke: { mood: 1, bonusEveryMinutes: 1 * HOUR },
+	},
+
+	/** Minispiel „Blüten fangen“ (Konzept). */
+	minigame: { blossoms: 8, seconds: 15, toWin: 5 },
+
+	discipline: {
+		max: 100,
+		/** Schimpfen beim Quengeln, Loben im stolzen Moment. */
+		right: 25,
+		/** Schimpfen ohne Grund. */
+		wrongScold: -10,
+	},
+
+	careMistakes: {
+		/** Sattheit oder Laune so lange auf 0: ein Fehler, jeder weitere Block erneut. */
+		emptyMinutes: 3 * HOUR,
+		poopMinutes: 4 * HOUR,
+		/** Licht so lange an nach Beginn des Nachtschlafs. */
+		lightMinutes: 1 * HOUR,
+		/** Deckel: „Ohne Besuch passiert wenig.“ */
+		maxPerKindAndDay: 1,
+	},
+
+	sickness: {
+		chanceFromPoop: 0.5,
+		/** Mehr Snacks als so viele im Zeitfenster können krank machen … */
+		snackLimit: 5,
+		snackWindowMinutes: 24 * HOUR,
+		/** … mit dieser Wahrscheinlichkeit je weiterem Snack. */
+		chancePerSnackOverLimit: 0.3,
+		chanceFromHungerMistake: 0.25,
+		/** Medizin: je nach Schwere so viele Dosen. */
+		minDoses: 1,
+		maxDoses: 2,
+	},
+
+	/** Fristen in wachen Minuten; im Schlaf ruhen sie. */
+	critical: {
+		afterSickMinutes: 12 * HOUR,
+		afterHungryMinutes: 12 * HOUR,
+		deathAfterMinutes: 18 * HOUR,
+	},
+
+	vacation: { maxMinutes: 14 * DAY },
+
+	/** Reifeform: nach so langer Zeit als Erwachsener, wenn die Pflege in dieser Zeit stimmt. */
+	bloom: {
+		afterMinutes: 14 * DAY,
+		maxCareMistakes: 3,
+		minAffectionDays: 10,
+	},
+
+	/**
+	 * Charakterzüge (Annahme, das Konzept überlässt die Formeln M1.1). Jeder Zug ist
+	 * eine Zahl von 0 bis 1, berechnet aus Rohdaten seit dem Schlüpfen – siehe `traits.ts`.
+	 */
+	traits: {
+		/** Gerechnet wird je gelebtem Tag; die erste Zeit zählt als so viele Tage. */
+		minDays: 1,
+		/** So viele Spiele je Tag im Schnitt ergeben „verspielt“ = 1. */
+		playsPerDayForFull: 4,
+		/** So oft Streicheln je Tag im Schnitt ergibt „verschmust“ = 1. */
+		strokesPerDayForFull: 4,
+		/** Dieser Anteil der Snacks am Futter ergibt „verfressen“ = 1. */
+		snackShareForFull: 0.5,
+		/** Dämpfung, solange wenig gefüttert wurde: zählt wie so viele Mahlzeiten. */
+		priorFeedings: 4,
+		/** Dämpfung für „Nachteule“: zählt wie so viele Aktionen am Tag. */
+		priorCareActions: 10,
+		/** Abend in Ortszeit: von … bis …, über Mitternacht. */
+		eveningFrom: clock(18),
+		eveningTo: clock(4),
+	},
+
+	/** Wahl der Form beim Stufenwechsel (Annahme). */
+	formChoice: {
+		/** Was man mit Mochipo tut (spielen, füttern, streicheln), zählt voll. */
+		activityWeight: 1,
+		/** Brav und frech zählen schwächer. */
+		disciplineWeight: 0.7,
+		/** Jugend und Erwachsen: Darunter sticht kein Zug heraus. */
+		minScore: 0.4,
+		minLead: 0.1,
+	},
+
+	/** Geheimformen (Annahme, das Konzept nennt die Bedingungen nur in Worten). */
+	secrets: {
+		/** „Überwiegend am Abend gepflegt.“ */
+		moonMinNightOwl: 0.7,
+		/** „Sehr hohe Zuwendung über die ganze Jugend“: jeden Tag, und sehr verschmust. */
+		heartMinAffectionDays: 7,
+		heartMinCuddly: 0.8,
+		/** „Kindheit und Jugend ohne Pflegefehler und Erziehung 100 %.“ */
+		starMaxCareMistakes: 0,
+		starMinDiscipline: 100,
+	},
+};
+
+export type Balance = DeepReadonly<typeof values>;
+
+export const BALANCE: Balance = values;
