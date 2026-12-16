@@ -87,9 +87,9 @@ describe("Zähler je Stufe", () => {
 	const state: PetState = {
 		...initialState(60, null),
 		tallies: {
-			baby: { careMistakes: 1, affectionDays: 1 },
-			child: { careMistakes: 0, affectionDays: 3 },
-			teen: { careMistakes: 2, affectionDays: 6 },
+			baby: { careMistakes: 1, affectionDays: 1, strokes: 0 },
+			child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
+			teen: { careMistakes: 2, affectionDays: 6, strokes: 0 },
 		},
 	};
 
@@ -108,6 +108,7 @@ describe("Zähler je Stufe", () => {
 		expect(tallyOf(state, "adult")).toEqual({
 			careMistakes: 0,
 			affectionDays: 0,
+			strokes: 0,
 		});
 		expect(careMistakes(state, ["adult", "elder"])).toBe(0);
 		expect(careMistakes(initialState(0, null))).toBe(0);
@@ -117,6 +118,7 @@ describe("Zähler je Stufe", () => {
 		expect(tallyOf(state, "constructor")).toEqual({
 			careMistakes: 0,
 			affectionDays: 0,
+			strokes: 0,
 		});
 		expect(careMistakes(state, ["constructor", "toString"])).toBe(0);
 	});

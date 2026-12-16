@@ -195,6 +195,11 @@ export interface StageTally {
 	readonly careMistakes: number;
 	/** Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln). */
 	readonly affectionDays: number;
+	/**
+	 * Gezähltes Streicheln: höchstens einmal je Stunde (`care.stroke.bonusEveryMinutes`).
+	 * Wächst mit der Zahl der Besuche – daran hängt, wer als besonders eifrig gilt.
+	 */
+	readonly strokes: number;
 }
 
 /** Rohdaten des Spielstils seit dem Schlüpfen; daraus entstehen die Charakterzüge. */
@@ -368,6 +373,12 @@ export type Condition =
 	/** Tage mit Zuwendung in den genannten Stufen zusammen. */
 	| {
 			readonly kind: "affection-days-at-least";
+			readonly stages: readonly StageId[];
+			readonly value: number;
+	  }
+	/** Gezähltes Streicheln in den genannten Stufen zusammen. */
+	| {
+			readonly kind: "strokes-at-least";
 			readonly stages: readonly StageId[];
 			readonly value: number;
 	  };

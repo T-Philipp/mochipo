@@ -212,6 +212,11 @@ export function catalogFrom(balance: Balance): Catalog {
 						stages: ["adult"],
 						value: bloom.minAffectionDays,
 					},
+					{
+						kind: "strokes-at-least",
+						stages: ["adult"],
+						value: bloom.minStrokes,
+					},
 				],
 			},
 		],
@@ -371,7 +376,8 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 				problems.push(`${owner}: Zug „${condition.trait}“ ist unbekannt`);
 			if (
 				condition.kind === "care-mistakes-at-most" ||
-				condition.kind === "affection-days-at-least"
+				condition.kind === "affection-days-at-least" ||
+				condition.kind === "strokes-at-least"
 			) {
 				if (condition.stages.length === 0)
 					problems.push(`${owner}: Bedingung ohne Stufe`);

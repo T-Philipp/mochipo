@@ -245,11 +245,16 @@ function act(
 				state.lastStrokeAt === null ||
 				state.minute - state.lastStrokeAt >= care.stroke.bonusEveryMinutes;
 			if (!due) return stroked;
+			const tally = tallyOf(stroked, state.stage);
 			return counted(
 				{
 					...stroked,
 					mood: raise(state.mood, care.stroke.mood, balance),
 					lastStrokeAt: state.minute,
+					tallies: {
+						...stroked.tallies,
+						[state.stage]: { ...tally, strokes: tally.strokes + 1 },
+					},
 				},
 				pet,
 				balance,

@@ -620,7 +620,7 @@ describe("Lebensende", () => {
 describe("Dauer einer Stufe", () => {
 	const adult = BALANCE.stages.adult;
 	const tallies = (careMistakes: number, affectionDays: number) => ({
-		tallies: { child: { careMistakes, affectionDays } },
+		tallies: { child: { careMistakes, affectionDays, strokes: 0 } },
 	});
 
 	it("ist bei festen Stufen die Zahl aus dem Katalog", () => {
@@ -670,9 +670,9 @@ describe("Dauer einer Stufe", () => {
 	it("zählt Fehler und Zuwendung aus dem ganzen Leben zusammen", () => {
 		const life = {
 			tallies: {
-				baby: { careMistakes: 1, affectionDays: 1 },
-				teen: { careMistakes: 1, affectionDays: 7 },
-				adult: { careMistakes: 0, affectionDays: 4 },
+				baby: { careMistakes: 1, affectionDays: 1, strokes: 0 },
+				teen: { careMistakes: 1, affectionDays: 7, strokes: 0 },
+				adult: { careMistakes: 0, affectionDays: 4, strokes: 0 },
 			},
 		};
 		// 30 − 1,5 · 2 + floor(12 / 5) = 29 Tage

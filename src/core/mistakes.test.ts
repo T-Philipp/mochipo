@@ -437,11 +437,12 @@ describe("Zähler je Stufe", () => {
 		expect(careMistakes(later, ["teen"])).toBe(1);
 	});
 
-	it("lässt die Tage mit Zuwendung dabei unberührt", () => {
+	it("lässt die Tage mit Zuwendung und das Streicheln dabei unberührt", () => {
 		const loved = act(state({ fullness: 0 }), "stroke");
 		expect(tallyOf(advance(loved, 180), "child")).toEqual({
 			careMistakes: 1,
 			affectionDays: 1,
+			strokes: 1,
 		});
 	});
 
@@ -452,7 +453,7 @@ describe("Zähler je Stufe", () => {
 		);
 		const later = advance(odd, 180);
 		expect(later.tallies).toEqual({
-			elder: { careMistakes: 1, affectionDays: 1 },
+			elder: { careMistakes: 1, affectionDays: 1, strokes: 1 },
 		});
 	});
 });

@@ -21,7 +21,7 @@ import { BALANCE, type Balance } from "./balance";
 import { CATALOG, fallbackForm, formsOf, stageOf } from "./forms";
 import { stageIsOver } from "./lifespan";
 import { isSleepTime } from "./sleep";
-import { affectionDays, careMistakes } from "./state";
+import { affectionDays, careMistakes, strokesIn } from "./state";
 import { learnedTraitsOf, traitsOf } from "./traits";
 import type {
 	Affinity,
@@ -52,6 +52,8 @@ export function holds(
 			return careMistakes(state, condition.stages) <= condition.value;
 		case "affection-days-at-least":
 			return affectionDays(state, condition.stages) >= condition.value;
+		case "strokes-at-least":
+			return strokesIn(state, condition.stages) >= condition.value;
 		default:
 			return false;
 	}

@@ -213,7 +213,7 @@ describe("Temperament und Pflege", () => {
 					livedMinutes: 10 * 24 * 60,
 					discipline: 50,
 					// Ein Pflegefehler und etwas Mittagspflege, damit keine Geheimform dazwischenkommt.
-					tallies: { teen: { careMistakes: 1, affectionDays: 3 } },
+					tallies: { teen: { careMistakes: 1, affectionDays: 3, strokes: 0 } },
 					style: { ...born.style, careTotal: 1000, careEvening: 0, ...style },
 				};
 				expect(chooseForm("adult", grown, CATALOG).id, `${seed}`).toBe(form);

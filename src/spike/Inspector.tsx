@@ -350,7 +350,8 @@ export function Inspector(props: {
 			<Section title={t("bench.section.stages")}>
 				{Object.entries(state.tallies).map(([stage, tally]) => (
 					<Row key={stage} label={stage}>
-						{number(tally.careMistakes)} · {number(tally.affectionDays)}
+						{number(tally.careMistakes)} · {number(tally.affectionDays)} ·{" "}
+						{number(tally.strokes)}
 					</Row>
 				))}
 			</Section>

@@ -159,7 +159,8 @@ export const de = {
 			traits: "Charakterzüge (mit Temperament)",
 			temperament: "Temperament (angeboren)",
 			style: "Spielstil",
-			stages: "Je Stufe: Pflegefehler · Tage mit Zuwendung",
+			stages:
+				"Je Stufe: Pflegefehler · Tage mit Zuwendung · gezähltes Streicheln",
 		},
 		row: {
 			lived: "Gelebt",

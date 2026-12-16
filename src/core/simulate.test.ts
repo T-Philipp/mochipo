@@ -682,6 +682,17 @@ describe("Regelversion", () => {
 	it("lässt einen vollständigen Zustand unverändert", () => {
 		expect(migrate(child(), pet)).toEqual(child());
 	});
+
+	it("ergänzt in den Zählern je Stufe das gezählte Streicheln mit 0", () => {
+		const older = child({
+			tallies: {
+				teen: { careMistakes: 2, affectionDays: 5 },
+			} as unknown as PetState["tallies"],
+		});
+		expect(migrate(older, pet).tallies).toEqual({
+			teen: { careMistakes: 2, affectionDays: 5, strokes: 0 },
+		});
+	});
 });
 
 describe("Laufzeit", () => {

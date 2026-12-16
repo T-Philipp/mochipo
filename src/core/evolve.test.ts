@@ -86,8 +86,8 @@ describe("Bedingungen", () => {
 	const state = played({
 		discipline: 80,
 		tallies: {
-			child: { careMistakes: 1, affectionDays: 3 },
-			teen: { careMistakes: 2, affectionDays: 6 },
+			child: { careMistakes: 1, affectionDays: 3, strokes: 0 },
+			teen: { careMistakes: 2, affectionDays: 6, strokes: 0 },
 		},
 	});
 	const traits = { ...NO_TRAITS, cuddly: 0.8 };
@@ -225,7 +225,7 @@ describe("Jugend", () => {
 
 describe("Erwachsen", () => {
 	/** Ein Pflegefehler in der Jugend: Sonst würde volle Erziehung zur Geheimform mit dem Stern. */
-	const slip = { teen: { careMistakes: 1, affectionDays: 0 } };
+	const slip = { teen: { careMistakes: 1, affectionDays: 0, strokes: 0 } };
 
 	it("zeigt den Zug, der am stärksten ist", () => {
 		expect(pick("adult", { playful: 0.9 })).toBe("adult-playful");
@@ -261,8 +261,8 @@ describe("Erwachsen", () => {
 
 describe("Geheimformen", () => {
 	const clean = {
-		child: { careMistakes: 0, affectionDays: 3 },
-		teen: { careMistakes: 0, affectionDays: 7 },
+		child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
+		teen: { careMistakes: 0, affectionDays: 7, strokes: 0 },
 	};
 
 	/** Der Stil, der den Stern verdient: alles gemacht, nichts versäumt. */
@@ -279,7 +279,10 @@ describe("Geheimformen", () => {
 
 	it("Stern nicht bei einem normalen guten Spiel", () => {
 		// Fehlerfrei und voll erzogen, aber an zwei Tagen keine Zuwendung.
-		const gap = { ...clean, teen: { careMistakes: 0, affectionDays: 5 } };
+		const gap = {
+			...clean,
+			teen: { careMistakes: 0, affectionDays: 5, strokes: 0 },
+		};
 		expect(pick("adult", { ...star, tallies: gap })).not.toBe("secret-star");
 		// … oder kaum gespielt, kaum gestreichelt.
 		expect(pick("adult", { ...star, playful: 0.4 })).not.toBe("secret-star");
@@ -291,21 +294,27 @@ describe("Geheimformen", () => {
 	});
 
 	it("Stern nicht bei einem einzigen Pflegefehler – auch nicht als Baby", () => {
-		const slip = { ...clean, teen: { careMistakes: 1, affectionDays: 7 } };
+		const slip = {
+			...clean,
+			teen: { careMistakes: 1, affectionDays: 7, strokes: 0 },
+		};
 		expect(pick("adult", { ...star, tallies: slip })).not.toBe("secret-star");
-		const baby = { ...clean, baby: { careMistakes: 1, affectionDays: 1 } };
+		const baby = {
+			...clean,
+			baby: { careMistakes: 1, affectionDays: 1, strokes: 0 },
+		};
 		expect(pick("adult", { ...star, tallies: baby })).not.toBe("secret-star");
 		expect(pick("adult", { ...star, discipline: 75 })).not.toBe("secret-star");
 	});
 
 	it("Herz: an fast jedem Tag der Jugend Zuwendung und sehr verschmust", () => {
-		const loved = { teen: { careMistakes: 3, affectionDays: 7 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
 		expect(pick("adult", { cuddly: 0.8, tallies: loved })).toBe("secret-heart");
 	});
 
 	it("Herz nicht: zwei Tage ohne Zuwendung oder nicht verschmust genug", () => {
-		const gap = { teen: { careMistakes: 0, affectionDays: 5 } };
-		const loved = { teen: { careMistakes: 3, affectionDays: 7 } };
+		const gap = { teen: { careMistakes: 0, affectionDays: 5, strokes: 0 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
 		expect(pick("adult", { cuddly: 0.9, tallies: gap })).toBe("adult-cuddly");
 		expect(pick("adult", { cuddly: 0.7, tallies: loved })).toBe("adult-cuddly");
 	});
@@ -318,14 +327,17 @@ describe("Geheimformen", () => {
 	});
 
 	it("lassen einen Tag Spielraum: Der Tag des Stufenwechsels fällt je nach Uhrzeit der alten oder der neuen Stufe zu", () => {
-		const nine = { ...clean, teen: { careMistakes: 0, affectionDays: 6 } };
+		const nine = {
+			...clean,
+			teen: { careMistakes: 0, affectionDays: 6, strokes: 0 },
+		};
 		expect(pick("adult", { ...star, tallies: nine })).toBe("secret-star");
-		const six = { teen: { careMistakes: 3, affectionDays: 6 } };
+		const six = { teen: { careMistakes: 3, affectionDays: 6, strokes: 0 } };
 		expect(pick("adult", { cuddly: 0.8, tallies: six })).toBe("secret-heart");
 	});
 
 	it("gibt es nicht geschenkt: Das angeborene Temperament zählt für sie nicht", () => {
-		const loved = { teen: { careMistakes: 3, affectionDays: 7 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
 		// Erworben 0,6, angeboren 0,25: zusammen über der Schwelle des Herzens.
 		const gifted = played(
 			{ cuddly: 0.6, tallies: loved },
@@ -377,8 +389,8 @@ describe("Jede Form ist erreichbar", () => {
 		return path;
 	};
 	const perfect = {
-		child: { careMistakes: 0, affectionDays: 3 },
-		teen: { careMistakes: 0, affectionDays: 7 },
+		child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
+		teen: { careMistakes: 0, affectionDays: 7, strokes: 0 },
 	};
 
 	it("über einen definierten Spielverlauf vom Ei an", () => {
@@ -391,7 +403,7 @@ describe("Jede Form ist erreichbar", () => {
 			life({}, snacker, snacker, snacker),
 			life({}, cuddler, cuddler, {
 				discipline: 100,
-				tallies: { teen: { careMistakes: 1, affectionDays: 2 } },
+				tallies: { teen: { careMistakes: 1, affectionDays: 2, strokes: 0 } },
 			}),
 			life({}, gamer, gamer, { discipline: 0 }),
 			life({}, snacker, {}, { playful: 0.3, cuddly: 0.3 }),
@@ -546,7 +558,7 @@ describe("Stufenwechsel", () => {
 		// Der erste Fehler des Kindes: eine volle Frist nach dem Wechsel.
 		expect(starve(child, EMPTY - 1, noSickness).tallies).toEqual({});
 		expect(starve(child, EMPTY, noSickness).tallies).toEqual({
-			child: { careMistakes: 1, affectionDays: 0 },
+			child: { careMistakes: 1, affectionDays: 0, strokes: 0 },
 		});
 	});
 
@@ -758,26 +770,51 @@ describe("Reifeform", () => {
 				...change,
 			},
 		);
-	const good = { careMistakes: 3, affectionDays: 10 };
+	const good = {
+		careMistakes: 3,
+		affectionDays: 10,
+		strokes: BALANCE.bloom.minStrokes,
+	};
 
 	it("blüht nach 14 Tagen als Erwachsener auf, wenn die Pflege in dieser Zeit stimmt", () => {
 		expect(grow(adult(good)).growths).toEqual(["bloom"]);
 	});
 
+	it("bleibt aus, wenn das gezählte Streicheln knapp fehlt – nur besonders Eifrige blühen auf", () => {
+		const almost = { ...good, strokes: BALANCE.bloom.minStrokes - 1 };
+		expect(grow(adult(almost)).growths).toEqual([]);
+		// Streicheln aus der Jugend zählt nicht mit
+		const earlier = played(
+			{
+				tallies: {
+					teen: { careMistakes: 0, affectionDays: 0, strokes: 99 },
+					adult: almost,
+				},
+			},
+			{
+				stage: "adult",
+				form: "adult-cuddly",
+				stageEnteredAt: 100,
+				livedMinutes: 100 + fourteen,
+			},
+		);
+		expect(grow(earlier).growths).toEqual([]);
+	});
+
 	it("bleibt aus bei vier Pflegefehlern oder nur neun Tagen mit Zuwendung", () => {
-		expect(grow(adult({ careMistakes: 4, affectionDays: 14 })).growths).toEqual(
-			[],
-		);
-		expect(grow(adult({ careMistakes: 0, affectionDays: 9 })).growths).toEqual(
-			[],
-		);
+		expect(
+			grow(adult({ ...good, careMistakes: 4, affectionDays: 14 })).growths,
+		).toEqual([]);
+		expect(
+			grow(adult({ ...good, careMistakes: 0, affectionDays: 9 })).growths,
+		).toEqual([]);
 	});
 
 	it("zählt nur die Zeit als Erwachsener, nicht das Leben davor", () => {
 		const past = played(
 			{
 				tallies: {
-					teen: { careMistakes: 9, affectionDays: 0 },
+					teen: { careMistakes: 9, affectionDays: 0, strokes: 0 },
 					adult: good,
 				},
 			},

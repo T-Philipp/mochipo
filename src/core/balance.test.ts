@@ -202,6 +202,7 @@ describe("Zusagen aus dem Konzept", () => {
 			afterMinutes: 14 * DAY,
 			maxCareMistakes: 3,
 			minAffectionDays: 10,
+			minStrokes: 50,
 		});
 		expect(stages.egg.duration).toEqual({ kind: "fixed", minutes: 10 });
 		expect(stages.senior.duration).toEqual({ kind: "fixed", minutes: 5 * DAY });

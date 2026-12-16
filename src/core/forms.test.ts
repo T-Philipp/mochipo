@@ -111,6 +111,7 @@ describe("Katalog der Formen", () => {
 				requires: [
 					{ kind: "care-mistakes-at-most", stages: ["adult"], value: 3 },
 					{ kind: "affection-days-at-least", stages: ["adult"], value: 10 },
+					{ kind: "strokes-at-least", stages: ["adult"], value: 50 },
 				],
 			},
 		]);

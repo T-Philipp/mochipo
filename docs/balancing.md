@@ -24,11 +24,11 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten.
 | Profil | Lebensdauer in Tagen (Median, Spanne) | Kalendertage (Median) | Tod: Alter | Tod: Hunger | Tod: Krankheit | Tod: lebt noch | Pflegefehler (Median) | krank (Mittel) | Reifeform |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Schulkind | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,2 | 91 % |
-| Berufstätig | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,3 | 100 % |
-| Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,0 | 100 % |
+| Berufstätig | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,3 | 92 % |
+| Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,0 | 0 % |
 | Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0 | 107,3 | 100 % |
 | Vergesslich | 37,0 (2,3–38,0) | 37,0 | 77 | 23 | 0 | 0 | 46 | 3,9 | 0 % |
-| Wochenendpause | 39,5 (39,0–50,1) | 53,5 | 100 | 0 | 0 | 0 | 9 | 1,3 | 100 % |
+| Wochenendpause | 39,5 (39,0–50,1) | 53,5 | 100 | 0 | 0 | 0 | 9 | 1,3 | 58 % |
 
 ## Pflegefehler nach Art (Mittel je Leben)
 

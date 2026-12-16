@@ -34,7 +34,7 @@ import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, RULES_VERSION } from "./balance";
 import { eventsBetween, type SimulationEvent } from "./events";
 import { CATALOG } from "./forms";
-import { initialState } from "./state";
+import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
 import type { Catalog, LogEntry, Pet, PetState, Snapshot } from "./types";
@@ -99,6 +99,13 @@ export function migrate(
 		temperament: old.temperament ?? inbornOf(pet.seed, balance).temperament,
 		timers: { ...fresh.timers, ...old.timers },
 		style: { ...fresh.style, ...old.style },
+		// Zähler je Stufe: Felder, die später dazukamen (etwa `strokes`), mit 0
+		tallies: Object.fromEntries(
+			Object.entries(old.tallies ?? {}).map(([stage, tally]) => [
+				stage,
+				{ ...NO_TALLY, ...tally },
+			]),
+		),
 	};
 }
 

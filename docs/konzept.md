@@ -149,7 +149,7 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 
 Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 
-**Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler und mindestens zehn Tage mit Zuwendung gab. Sonst bleibt die Knospe – ohne Strafe.
+**Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung und mindestens 50-mal gezähltes Streicheln gab (höchstens einmal je Stunde, also etwa vier Besuche am Tag). Sonst bleibt die Knospe – ohne Strafe. Die Reifeform ist ein Erfolgserlebnis für besonders eifrige Spieler (entschieden am 2026-12-16); weitere Formen für mehr Eigenart je nach Erziehung und Pflege sollen dazukommen.
 
 Weitere Regeln:
 

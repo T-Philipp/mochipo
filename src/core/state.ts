@@ -6,7 +6,12 @@ import { CATALOG, fallbackForm, stageOf } from "./forms";
 import { inbornOf } from "./temperament";
 import type { Catalog, PetState, StageId, StageTally } from "./types";
 
-const NO_TALLY: StageTally = { careMistakes: 0, affectionDays: 0 };
+/** Zähler einer Stufe, in der noch nichts zusammenkam. */
+export const NO_TALLY: StageTally = {
+	careMistakes: 0,
+	affectionDays: 0,
+	strokes: 0,
+};
 
 /**
  * Der Zustand eines frisch gelegten Eis in Uhr-Minute 0.
@@ -107,3 +112,10 @@ export const affectionDays = (
 	stages: readonly StageId[] = Object.keys(state.tallies),
 ): number =>
 	stages.reduce((sum, stage) => sum + tallyOf(state, stage).affectionDays, 0);
+
+/** Gezähltes Streicheln im ganzen Leben oder nur in den genannten Stufen. */
+export const strokesIn = (
+	state: Pick<PetState, "tallies">,
+	stages: readonly StageId[] = Object.keys(state.tallies),
+): number =>
+	stages.reduce((sum, stage) => sum + tallyOf(state, stage).strokes, 0);

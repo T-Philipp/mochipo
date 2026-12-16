@@ -219,6 +219,12 @@ const values = {
 		afterMinutes: 14 * DAY,
 		maxCareMistakes: 3,
 		minAffectionDays: 10,
+		/**
+		 * Entschieden am 2026-12-16: Die Reifeform bekommen nur besonders eifrige Spieler.
+		 * Gezähltes Streicheln (höchstens einmal je Stunde) in den 14 Tagen; 50 entspricht
+		 * etwa vier Besuchen am Tag (Lebenslauf-Simulator: dreimal am Tag kommt auf 42).
+		 */
+		minStrokes: 50,
 	},
 
 	/**

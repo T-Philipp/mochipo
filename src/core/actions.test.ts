@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type ActionResult, applyAction, isProud } from "./actions";
 import { BALANCE, DAY } from "./balance";
 import { CATALOG } from "./forms";
-import { affectionDays, initialState, tallyOf } from "./state";
+import { affectionDays, initialState, strokesIn, tallyOf } from "./state";
 import { tick } from "./tick";
 import type { CareAction, Catalog, PetState, SimpleCareKind } from "./types";
 
@@ -457,6 +457,31 @@ describe("Streicheln", () => {
 		const later = done(apply({ ...first, minute: at(15) }, "stroke"));
 		expect(later.mood).toBe(4);
 		expect(later.style).toMatchObject({ strokes: 2, careTotal: 2 });
+	});
+
+	it("zählt das gezählte Streicheln je Stufe mit, höchstens einmal pro Stunde", () => {
+		const first = done(apply(state(), "stroke"));
+		expect(tallyOf(first, "child").strokes).toBe(1);
+		const soon = done(apply({ ...first, minute: at(14, 59) }, "stroke"));
+		expect(tallyOf(soon, "child").strokes).toBe(1);
+		const teen = done(
+			apply(
+				{ ...soon, minute: at(15), stage: "teen", form: "teen-round" },
+				"stroke",
+			),
+		);
+		expect(tallyOf(teen, "child").strokes).toBe(1);
+		expect(tallyOf(teen, "teen").strokes).toBe(1);
+		expect(strokesIn(teen)).toBe(2);
+	});
+
+	it("Streicheln eines Helfers zählt nicht mit", () => {
+		const result = applyAction(
+			state(),
+			{ at: 0, kind: "stroke", helper: true },
+			pet,
+		);
+		expect(result.ok && strokesIn(result.state)).toBe(0);
 	});
 
 	it("zählt auch in der Stunde nach dem Bonus als Zuwendung", () => {
