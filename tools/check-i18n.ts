@@ -1,5 +1,6 @@
 /**
  * npm run check:i18n – schlägt fehl, wenn sichtbarer Text direkt im JSX steht.
+ * Gelesen wird mit einem Parser (tools/i18n-scan.ts), nicht per Textsuche.
  * Die Vollständigkeit der Sprachen prüfen der Typ `Messages` und src/i18n/i18n.test.ts.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -20,11 +21,18 @@ function tsxFiles(dir: string): string[] {
 
 let problems = 0;
 for (const file of tsxFiles(join(root, "src"))) {
-	for (const finding of scanJsxForText(readFileSync(file, "utf8"))) {
+	const name = relative(root, file);
+	try {
+		for (const finding of scanJsxForText(readFileSync(file, "utf8"), name)) {
+			problems++;
+			console.error(
+				`${name}:${finding.line}  Text direkt im JSX: "${finding.text}" – bitte über t() aus src/i18n`,
+			);
+		}
+	} catch (error) {
+		// Syntaxfehler: Die Typprüfung nennt die Stelle genauer
 		problems++;
-		console.error(
-			`${relative(root, file)}:${finding.line}  Text direkt im JSX: "${finding.text}" – bitte über t() aus src/i18n`,
-		);
+		console.error(error instanceof Error ? error.message : String(error));
 	}
 }
 

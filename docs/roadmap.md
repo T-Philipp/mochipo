@@ -40,7 +40,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.10 | Ereignisse und Vorausschau | M1.9 | erledigt · 2026-12-16 |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | erledigt · 2026-12-16 |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
-| M2.1 | App-Shell und Screen-Navigation | P1 | offen |
+| M2.1 | App-Shell und Screen-Navigation | P1 | in Arbeit · Claude Code (Fable, Arbeits-Mac) · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | offen |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
@@ -312,7 +312,7 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 - [ ] Auf dem Handy vollflächig, ohne Rahmen; Desktop laut Entscheidung aus M0.6
 - [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen) – alle acht werden angelegt (Philipp, 2026-12-16)
 - [ ] Die Screens hängen am Browser-Verlauf: Die Zurück-Geste auf Android führt zum vorigen Screen, statt die App zu schließen (Philipp, 2026-12-16)
-- [ ] Offen, Philipp entscheidet zu Beginn von M2.1: `npm run check:i18n` vorab auf einen echten Parser umstellen statt Textsuche (Fehlalarme in `.tsx`, siehe `docs/stand.md`, Beobachtungen)
+- [x] `npm run check:i18n` liest JSX mit einem echten Parser statt per Textsuche (Philipp, 2026-12-16: jetzt umstellen). Parser aus Vite (`parseSync`), keine neue Abhängigkeit; die drei bekannten Fehlalarme sind als Tests festgehalten
 - [ ] Systemschriften, keine fremden Server
 
 ### M2.2 Speicher-Adapter
