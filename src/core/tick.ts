@@ -20,7 +20,8 @@
  *
  * Zu den Folgen gehört auch das Quengeln (`whining.ts`).
  *
- * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter.
+ * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Die Pause endet nach ihrer
+ * Höchstdauer von selbst (`vacation.ts`).
  */
 import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
@@ -31,6 +32,7 @@ import { neglect } from "./mistakes";
 import { CHANNELS } from "./random";
 import { isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
+import { resume, vacationIsOver } from "./vacation";
 import { whine } from "./whining";
 
 /** Eine wache Minute zählt 100 Hundertstel. */
@@ -59,7 +61,12 @@ export function tick(
 	balance: Balance = BALANCE,
 ): PetState {
 	const minute = state.minute + 1;
-	if (state.death || state.vacation) return { ...state, minute };
+	if (state.death) return { ...state, minute };
+	if (state.vacation)
+		// Die Pause endet nach ihrer Höchstdauer von selbst; gelebt wird ab der nächsten Minute.
+		return vacationIsOver(state.vacation, minute, balance)
+			? resume({ ...state, minute }, pet, catalog)
+			: { ...state, minute };
 
 	// 1. Die vergangene Minute
 	const stage = stageOf(state.stage, catalog);

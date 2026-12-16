@@ -33,7 +33,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.6 | Krankheit, kritisch, Tod | M1.5 | erledigt · 2026-12-16 |
 | M1.7 | Quengeln und Erziehung | M1.4 | erledigt · 2026-12-16 |
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | erledigt · 2026-12-16 |
-| M1.13 | Urlaubs-Modus im Kern | M1.4 | offen |
+| M1.13 | Urlaubs-Modus im Kern | M1.4 | erledigt · 2026-12-16 |
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | offen |
 | M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | offen |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
@@ -250,9 +250,9 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 
 Steht in der Übersicht vor M1.9.
 
-- [ ] Aktionen für Pause an und aus im Log; in der Pause stehen gelebte Minuten und alle Werte
-- [ ] Grenzen: höchstens 14 Tage am Stück, endet dann von selbst; nicht einschaltbar im kritischen Zustand
-- [ ] Tests
+- [x] Aktionen für Pause an und aus (`startVacation`, `endVacation` in `src/core/vacation.ts`); in der Pause stehen gelebte Minuten und alle Werte. Die Log-Einträge `vacation-start` und `vacation-end` gibt es als Typ; eingespielt werden sie von `simulate` in M1.9
+- [x] Grenzen: höchstens 14 Tage am Stück, endet dann von selbst; nicht einschaltbar im kritischen Zustand
+- [x] Tests
 
 ### M1.9 simulate() mit Snapshots
 

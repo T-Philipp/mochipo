@@ -46,6 +46,8 @@ export type Refusal =
 	| "not-tired"
 	| "no-change"
 	| "nothing-to-clean"
+	| "critical"
+	| "not-paused"
 	| "unknown";
 
 export type ActionResult =

@@ -16,6 +16,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `whining.ts` | grundloses Quengeln: würfeln, auf den Besuch warten, Frist und Erziehung |
 | `evolve.ts` | Entwicklung: Stufenwechsel, Wahl der Form, Reifungen |
 | `temperament.ts` | angeborenes Temperament aus dem Startwert |
+| `vacation.ts` | Urlaubs-Modus: Pause an und aus, Höchstdauer, Weiterleben |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
