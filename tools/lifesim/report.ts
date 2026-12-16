@@ -2,8 +2,10 @@
  * Bericht des Lebenslauf-Simulators (M1.11): fasst die Leben je Profil zu Tabellen in
  * Markdown zusammen. Reine Funktionen; die Ausgabe hängt nur von den Ergebnissen ab.
  */
+import { CATALOG } from "../../src/core/forms";
 import type {
 	CareMistakeKind,
+	Catalog,
 	DeathCause,
 	StageId,
 } from "../../src/core/types";
@@ -77,6 +79,7 @@ export function report(
 	results: readonly LifeResult[],
 	seeds: number,
 	rules: number,
+	catalog: Catalog = CATALOG,
 ): string {
 	const of = (profile: Profile) =>
 		results.filter((life) => life.profile === profile.id);
@@ -89,7 +92,7 @@ export function report(
 		"",
 		`Regelversion ${rules} · ${seeds} Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.`,
 		"",
-		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll, einmal Streicheln, Licht aus, wenn Mochipo müde ist. Danach bleiben sie drei Minuten (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`).",
+		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie drei Minuten (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
 		"",
 		"## Profile",
 		"",
@@ -102,6 +105,8 @@ export function report(
 				"gewinnt",
 				"Snacks",
 				"erzieht",
+				"spielt je Besuch",
+				"streichelt",
 			],
 			profiles.map((profile) => [
 				profile.label,
@@ -115,6 +120,8 @@ export function report(
 				percent(profile.winRate, 1),
 				percent(profile.snackShare, 1),
 				percent(profile.discipline, 1),
+				profile.maxPlays ? `bis voll, höchstens ${profile.maxPlays}` : "nie",
+				profile.strokes ? "ja" : "nein",
 			]),
 		),
 		"",
@@ -198,27 +205,35 @@ export function report(
 			),
 		),
 		"",
-		"## Erwachsenenformen",
+		"## Formen",
+		"",
+		"Jede Form des Katalogs nach dem Ei mit den Profilen, die sie erreichen, und dem Anteil ihrer Leben. Prüfpunkt P1 verlangt, dass jede Form von mindestens einem Bot erreicht wird.",
 		"",
 	);
 
-	const forms = [
-		...new Set(results.map((life) => life.adultForm ?? "nicht erreicht")),
-	].sort();
+	const reached = (profile: Profile, form: string) =>
+		of(profile).filter((life) => life.forms.includes(form)).length;
+	// Die Form der Startstufe (das Ei) hat jedes Mochipo; sie wird nicht erreicht.
+	const goals = catalog.forms.filter((form) => form.stage !== catalog.start);
+	const rows = goals.map((form) => {
+		const by = profiles
+			.map((profile) => [profile, reached(profile, form.id)] as const)
+			.filter(([, count]) => count > 0)
+			.map(
+				([profile, count]) =>
+					`${profile.label} ${percent(count, of(profile).length)}`,
+			);
+		return [`\`${form.id}\``, form.stage, by.join(", ") || "**nie erreicht**"];
+	});
+	const missing = goals.filter((form) =>
+		profiles.every((profile) => reached(profile, form.id) === 0),
+	);
 	out.push(
-		table(
-			["Form", ...profiles.map((profile) => profile.label)],
-			forms.map((form) => [
-				`\`${form}\``,
-				...profiles.map((profile) => {
-					const lives = of(profile);
-					const count = lives.filter(
-						(life) => (life.adultForm ?? "nicht erreicht") === form,
-					).length;
-					return count ? `${count} (${percent(count, lives.length)})` : "";
-				}),
-			]),
-		),
+		missing.length === 0
+			? `Alle ${goals.length} Formen nach dem Ei werden erreicht.`
+			: `**Nie erreicht:** ${missing.map((form) => `\`${form.id}\``).join(", ")}.`,
+		"",
+		table(["Form", "Stufe", "erreicht von"], rows),
 		"",
 		"## Prüfung der Bots",
 		"",

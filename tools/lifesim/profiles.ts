@@ -6,6 +6,9 @@
  * `src/core/balance.ts`.
  */
 
+/** Mehr Spiele hintereinander probiert ein Bot nicht, auch wenn er verliert. */
+export const MAX_PLAYS = 6;
+
 /** Uhrzeit am Ort als Minuten seit Mitternacht. */
 const at = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -30,6 +33,15 @@ export interface Profile {
 	readonly discipline: number;
 	/** Pause übers Wochenende: Freitag beim letzten Besuch an, Sonntag beim letzten aus. */
 	readonly weekendPause: boolean;
+	/** Höchstens so viele Spiele je Besuch; 0 heißt: spielt nie. */
+	readonly maxPlays: number;
+	/** Streichelt einmal je Besuch. */
+	readonly strokes: boolean;
+	/**
+	 * Alltag: so könnten echte Spieler vorbeischauen. Spielstil: einseitige Bots, die
+	 * zeigen, dass jede Form erreichbar ist (Prüfpunkt P1).
+	 */
+	readonly kind: "everyday" | "style";
 }
 
 const base = {
@@ -40,10 +52,15 @@ const base = {
 	snackShare: 0.1,
 	discipline: 0.8,
 	weekendPause: false,
+	maxPlays: MAX_PLAYS,
+	strokes: true,
+	kind: "everyday",
 } as const;
 
 const threeTimes = [at(7, 30), at(13), at(20)];
 const office = [at(6, 30), at(12, 30), at(18), at(21, 30)];
+const fourTimes = [at(7), at(12, 30), at(16, 30), at(19, 30)];
+const evenings = [at(18), at(19, 30), at(21), at(22, 30)];
 
 export const PROFILES: readonly Profile[] = [
 	{
@@ -93,6 +110,69 @@ export const PROFILES: readonly Profile[] = [
 		weekday: office,
 		weekend: office,
 		weekendPause: true,
+	},
+
+	// Spielstile (aufgenommen am 2026-12-16): je eine Vorliebe, übertrieben.
+	{
+		...base,
+		kind: "style",
+		id: "kuschler",
+		label: "Kuschler",
+		weekday: fourTimes,
+		weekend: fourTimes,
+		maxPlays: 0,
+	},
+	{
+		...base,
+		kind: "style",
+		id: "kuschler-dreimal",
+		label: "Kuschler, dreimal",
+		weekday: threeTimes,
+		weekend: threeTimes,
+		maxPlays: 0,
+	},
+	{
+		...base,
+		kind: "style",
+		id: "nascher",
+		label: "Nascher",
+		weekday: fourTimes,
+		weekend: fourTimes,
+		maxPlays: 0,
+		strokes: false,
+		snackShare: 0.9,
+	},
+	{
+		...base,
+		kind: "style",
+		id: "streng",
+		label: "Streng",
+		weekday: threeTimes,
+		weekend: threeTimes,
+		maxPlays: 1,
+		strokes: false,
+		snackShare: 0,
+		discipline: 1,
+	},
+	{
+		...base,
+		kind: "style",
+		id: "laissez-faire",
+		label: "Lässt alles durchgehen",
+		weekday: threeTimes,
+		weekend: threeTimes,
+		maxPlays: 0,
+		strokes: false,
+		snackShare: 0,
+		discipline: 0,
+	},
+	{
+		...base,
+		kind: "style",
+		id: "nachteule",
+		label: "Nachteule",
+		weekday: evenings,
+		weekend: evenings,
 	},
 ];
 

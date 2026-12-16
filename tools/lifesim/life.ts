@@ -70,6 +70,8 @@ export interface LifeResult {
 	readonly livedDays: number;
 	readonly calendarDays: number;
 	readonly adultForm: FormId | null;
+	/** Alle Formen, die Mochipo hatte, vom Schlüpfen an, jede einmal. */
+	readonly forms: readonly FormId[];
 	readonly bloom: boolean;
 	readonly mistakes: Readonly<Record<CareMistakeKind, number>>;
 	readonly sick: number;
@@ -183,14 +185,17 @@ export function live(profile: Profile, seed: number): LifeResult {
 		light: 0,
 	};
 	let adultForm: FormId | null = null;
+	const forms: FormId[] = [];
 	let bloom = false;
 	let sick = 0;
 	for (const event of events) {
 		if (event.kind === "care-mistake") mistakes[event.mistake]++;
 		else if (event.kind === "sick") sick++;
 		else if (event.kind === "matured" && event.growth === "bloom") bloom = true;
-		else if (event.kind === "evolved" && event.stage === "adult")
-			adultForm = event.form;
+		else if (event.kind === "hatched" || event.kind === "evolved") {
+			if (!forms.includes(event.form)) forms.push(event.form);
+			if (event.stage === "adult") adultForm = event.form;
+		}
 	}
 
 	return {
@@ -200,6 +205,7 @@ export function live(profile: Profile, seed: number): LifeResult {
 		livedDays: state.livedMinutes / DAY,
 		calendarDays: (state.death?.minute ?? state.minute) / DAY,
 		adultForm,
+		forms,
 		bloom,
 		mistakes,
 		sick,

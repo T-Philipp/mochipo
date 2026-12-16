@@ -4,13 +4,14 @@
  * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: Licht im Schlaf aus,
  * Schimpfen beim Quengeln, Loben im stolzen Moment, Medizin, Saubermachen, Füttern und
  * Spielen bis voll, einmal Streicheln, zuletzt das Licht aus, wenn Mochipo müde ist.
+ * Wie oft er spielt und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Er pflegt als Spieler, nicht als Helfer:
  * Seine Pflege prägt den Charakter.
  */
 import { isProud } from "../../src/core/actions";
 import { isSleepTime, isTired } from "../../src/core/sleep";
 import type { CareAction, Pet, PetState } from "../../src/core/types";
-import type { Profile } from "./profiles";
+import { MAX_PLAYS, type Profile } from "./profiles";
 
 /** Was sich der Bot während eines Besuchs merkt. */
 export interface VisitMemory {
@@ -31,8 +32,7 @@ export const newMemory = (): VisitMemory => ({
 	proudDecided: null,
 });
 
-/** Mehr Spiele hintereinander probiert der Bot nicht, auch wenn er verliert. */
-export const MAX_PLAYS = 6;
+export { MAX_PLAYS };
 /** Beim Ei streichelt er höchstens so oft; das Ei braucht zehn. */
 export const MAX_EGG_STROKES = 15;
 const FULL = 4;
@@ -74,11 +74,11 @@ export function nextAction(
 	if (state.poops > 0) return { kind: "clean" };
 	if (state.fullness < FULL)
 		return { kind: roll() < profile.snackShare ? "snack" : "meal" };
-	if (state.mood < FULL && memory.plays < MAX_PLAYS) {
+	if (state.mood < FULL && memory.plays < profile.maxPlays) {
 		memory.plays++;
 		return { kind: "play", result: roll() < profile.winRate ? "won" : "lost" };
 	}
-	if (!memory.stroked) {
+	if (profile.strokes && !memory.stroked) {
 		memory.stroked = true;
 		return { kind: "stroke" };
 	}

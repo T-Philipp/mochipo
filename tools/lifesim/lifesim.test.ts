@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CATALOG } from "../../src/core/forms";
 import { initialState } from "../../src/core/state";
 import type { PetState } from "../../src/core/types";
 import { MAX_EGG_STROKES, MAX_PLAYS, newMemory, nextAction } from "./bot";
@@ -184,6 +185,17 @@ describe("Bot", () => {
 		expect(sequence(whining, always)).toEqual(["scold", "stroke"]);
 	});
 
+	it("spielt und streichelt nur, wenn das Profil es vorsieht", () => {
+		const loner = { ...profile("dreimal"), maxPlays: 0, strokes: false };
+		expect(first(child({ mood: 0 }), loner, always)).toBeNull();
+		expect(
+			first(child({ mood: 0 }), { ...loner, maxPlays: 1 }, always),
+		).toEqual({ kind: "play", result: "won" });
+		expect(first(child(), { ...loner, strokes: true }, always)).toEqual({
+			kind: "stroke",
+		});
+	});
+
 	it("streichelt einmal und macht zuletzt das Licht aus, wenn Mochipo müde ist", () => {
 		expect(sequence(child())).toEqual(["stroke"]);
 		// 19 Uhr Ortszeit: Das Kind schläft um 20 Uhr und ist ab 18 Uhr müde
@@ -214,6 +226,29 @@ describe("ein Leben", () => {
 		expect(refused).toBeLessThan(total / 20);
 	});
 
+	it("Jeder Spielstil erreicht die Form, für die er gedacht ist", () => {
+		for (const [id, form] of [
+			["kuschler", "secret-heart"],
+			["kuschler-dreimal", "adult-cuddly"],
+			["nascher", "adult-gourmand"],
+			["streng", "adult-dutiful"],
+			["laissez-faire", "adult-rascal"],
+		] as const)
+			expect(live(profile(id), 1).adultForm, id).toBe(form);
+		// Der Mond ist selten: Unter fünf Leben ist er dabei.
+		const owls = [1, 2, 3, 4, 5].map((seed) =>
+			live(profile("nachteule"), seed),
+		);
+		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
+	});
+
+	it("merkt sich jede Form einmal, vom Schlüpfen an", () => {
+		const life = live(profile("dreimal"), 3);
+		expect(life.forms[0]).toBe("baby");
+		expect(new Set(life.forms).size).toBe(life.forms.length);
+		expect(life.forms).toContain(life.adultForm);
+	});
+
 	it("Die Pause verlängert die Kalenderzeit, nicht die gelebte Zeit", () => {
 		const paused = live(profile("wochenendpause"), 2);
 		expect(paused.calendarDays - paused.livedDays).toBeGreaterThan(7);
@@ -236,5 +271,39 @@ describe("Bericht", () => {
 		for (const p of two) expect(text).toContain(`| ${p.label} |`);
 		for (const life of results) expect(text).toContain(`\`${life.adultForm}\``);
 		expect(text).toContain("Regelversion 1 · 1 Startwerte je Profil");
+	});
+
+	it("nennt Formen, die kein Bot erreicht, und sonst, dass alle erreicht werden", () => {
+		const one = [profile("dreimal")];
+		const life = live(profile("dreimal"), 1);
+		const text = report(one, [life], 1, 1);
+		expect(text).toContain("**Nie erreicht:**");
+		expect(text).toMatch(
+			/\| `adult-gourmand` \| adult \| \*\*nie erreicht\*\* \|/,
+		);
+		expect(text).toContain(
+			`| \`${life.adultForm}\` | adult | Dreimal am Tag 100 % |`,
+		);
+
+		const catalog = {
+			...CATALOG,
+			// Das Ei gehört dazu, zählt aber nicht als Ziel.
+			forms: CATALOG.forms.filter(
+				(form) => form.id === "egg" || life.forms.includes(form.id),
+			),
+		};
+		// Ein zweites Profil, das nichts erreicht: Es genügt, wenn einer die Form erreicht.
+		const idle = { ...profile("dreimal"), id: "idle", label: "Untätig" };
+		const all = report(
+			[...one, idle],
+			[life, { ...life, profile: "idle", forms: [] }],
+			1,
+			1,
+			catalog,
+		);
+		expect(all).toContain(
+			`Alle ${catalog.forms.length - 1} Formen nach dem Ei werden erreicht.`,
+		);
+		expect(all).not.toContain("nie erreicht");
 	});
 });
