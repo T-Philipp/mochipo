@@ -28,6 +28,13 @@ DEFAULTS = {
     "eye_size": 1.0,
     "blush": (0.6, -0.06),
     "mouth_z": -0.03,
+    # Seit M3.12: Silhouette und Gesicht je Form. Die Vorgaben ändern nichts.
+    "pinch": 0.0,  # nach oben schmaler (positiv) oder breiter (negativ)
+    # Ausbuchtungen für Zipfel, Öhrchen, Herzform, Tropfrand: Richtung (x, y, z) vom Mittelpunkt,
+    # Höhe in Radien (negativ = Delle), Breite in Grad, Spitze (1 = Kegel, 2 = rund)
+    "bumps": (),
+    "eye_shape": (1.0, 1.0),  # Breite und Höhe der Augen
+    "blush_size": 1.0,
 }
 F = {**DEFAULTS, **globals().get("FORM", {})}
 S = F["scale"]
@@ -84,11 +91,20 @@ me = bpy.data.meshes.new("Body")
 bm = bmesh.new()
 bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
 for v in bm.verts:
-    x, y, z = v.co
+    d = v.co.normalized()
+    grow = 1.0
+    for bump in F["bumps"]:
+        axis = Vector(bump["at"]).normalized()
+        angle = math.degrees(d.angle(axis))
+        if angle < bump["width"]:
+            t = 1 - angle / bump["width"]
+            # Kegel (Spitze 1) oder sanfte Kuppe (Spitze 2)
+            grow += bump["amount"] * (t if bump.get("tip", 2) == 1 else t * t * (3 - 2 * t))
+    x, y, z = v.co * grow
     z *= F["height"]
     if z < -0.55:
         z = -0.55 + (z + 0.55) * 0.25
-    w = 1 + F["widen"] * max(0.0, -z)
+    w = (1 + F["widen"] * max(0.0, -z)) * (1 - F["pinch"] * max(0.0, z))
     v.co = Vector((x * w, y * w, z)) * S
 for f in bm.faces:
     f.smooth = True
@@ -127,10 +143,11 @@ blush_m = mat("Blush", (1.0, 0.45, 0.62), rough=0.6, emit=0.15, alpha=0.6, metho
 E = S * F["eye_size"]
 for sx in (-1, 1):
     ex, ez = F["eye_x"] * S * sx, F["eye_z"] * S
-    place(f"Eye{sx}", ex, ez, (0.165 * E, 0.185 * E, 0.07 * E), eye_m, 0.01 * S)
+    ew, eh = F["eye_shape"]
+    place(f"Eye{sx}", ex, ez, (0.165 * E * ew, 0.185 * E * eh, 0.07 * E), eye_m, 0.01 * S)
     for dx, dz, r in ((0.05, 0.06, 0.05), (-0.045, -0.055, 0.024)):
         place("Glint", ex + dx * E, ez + dz * E, (r * E, r * E, r * 0.4 * E), glint_m, 0.085 * E, noline)
-    place(f"Blush{sx}", F["blush"][0] * S * sx, F["blush"][1] * S, (0.13 * S, 0.075 * S, 0.015 * S), blush_m, 0.005 * S, noline)
+    place(f"Blush{sx}", F["blush"][0] * S * sx, F["blush"][1] * S, (0.13 * S * F["blush_size"], 0.075 * S * F["blush_size"], 0.015 * S), blush_m, 0.005 * S, noline)
 
 cu = bpy.data.curves.new("Mouth", "CURVE")
 cu.dimensions = "3D"

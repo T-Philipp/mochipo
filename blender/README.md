@@ -25,6 +25,25 @@ Wichtig für alle Skripte:
 - Knoten nie nach Namen suchen, sondern nach Typ (`bl_idname`). Blender übersetzt Namen je nach Sprache der Oberfläche.
 - Beim Durchlaufen von `all_objects` keine Eigenschaften setzen, sondern erst eine Liste bilden. Sonst bricht der Durchlauf stillschweigend ab.
 
+## Entwurf der Formen (M3.12, vorgezogen am 2026-12-16)
+
+`entwurf_formen.py` baut alle 15 Formen im Look von Testrender 04, jede mit eigener Silhouette, Farbe und Merkmalen, dazu Reifeform und Senior als Varianten (`EXTRA`). Auf dem Kopf wächst das Blättchen aus dem Konzept und zeigt die Stufe: Keim, zwei Blätter, Knospe, Knospe je Form (Farbe und Gestalt: spitz, rund, schmal, Stern, Herz, Mond), Blüte, Pusteblume. Größe je Stufe wie im Spiel. Ohne Rig und ohne Ebenen, ein Entwurf zum Ansehen; Kamera und Ausschnitt sind für alle gleich (512 px, etwas mehr Platz nach oben als bei den Ebenen).
+
+```bash
+blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe                 # alle, rund 15 s
+blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe adult-rascal    # nur eine
+```
+
+Die Silhouette kommt aus neuen Stellgrößen in `entwurf_testrender04.py` (ohne Angabe ändert sich nichts, Testrender 04 bleibt gleich): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte: Sommersprossen, Tupfen, Glasur mit Streuseln, Hängeöhrchen, Brille, Pflaster, Glitzer, Sterne.
+
+Übersicht: `docs/bilder/entwurf-formen-lebenslauf.png` (ein Leben von Baby bis Senior) und `docs/bilder/entwurf-formen-alle.png` (alle Formen).
+
+Gelernt beim Entwurf:
+
+- Merkmale auf Stirnhöhe (Sirupspuren) lesen sich wie Kratzer oder Brauen. Was oben auf dem Kopf liegt (Glasur), wirkt sofort.
+- Die Reifeform braucht eine große Blüte, sonst fällt der Höhepunkt kaum auf.
+- Ausbuchtungen an den Seiten wirken wie breite Backen, nicht wie Ohren. Ohren brauchen eigene Objekte.
+
 ## Entwurf des Eis (M3.10, vorgezogen am 2026-12-16)
 
 `entwurf_ei.py` baut das Ei im Look von Testrender 04. Licht, Kamera, Kontur und Materialien kommen aus `entwurf_testrender04.py`. Stellgrößen stehen in `DEFAULTS` (Form, Farbe, Durchsichtigkeit, Muster, Risse, Baby darin), Varianten in `VARIANTS`. Kamera und Maßstab sind dieselben wie bei den Formen, Ei und Baby stehen auf demselben Boden.

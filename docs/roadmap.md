@@ -43,6 +43,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
+| M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | in Arbeit · Claude Code (Opus, CachyOS) · 2026-12-16 · Entwurf fertig; offen: Philipps Wahl, dann Einbau |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -458,6 +459,16 @@ Entscheidung vom 2026-12-16: Das Ei bekommt eine eigene Form im Look von Testren
 - [x] Varianten als Testrender in `docs/bilder/entwurf-ei-varianten.png`: Tupfen, Zickzack-Band, Risse in zwei Stufen, durchscheinendes Ei mit Baby darin (mit und ohne Tupfen); daneben das Baby im selben Maßstab
 - [x] Vorschlag, in welche Ebenen das Ei für den Browser zerfällt (Schale, Muster, Risse als Zustände, Inhalt, Hälften), notiert in `blender/README.md`
 - [x] Philipp hat eine Richtung gewählt (2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen – `CHOSEN` in `blender/entwurf_ei.py`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`
+
+### M3.12 Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen)
+
+Entscheidung vom 2026-12-16: Merkmale sind wichtig, Fortschritt soll man sehen; weitere Modelle in Blender sind kein Hinderungsgrund (Philipp). Farbe allein unterscheidet die Formen zu wenig. Steht in der Übersicht vor M2.4. Wie beim Ei (M3.10) zuerst ein Entwurf zum Ansehen, dann der Einbau.
+
+- [x] Skript `blender/entwurf_formen.py`: alle 15 Formen im Look von Testrender 04, je Form eigene Silhouette, Farbe und Merkmale; Größe je Stufe wie im Spiel
+- [x] Das Blättchen aus dem Konzept als Leitmotiv des Fortschritts: Keim (Baby), zwei Blätter (Kind), Knospe (Jugend), Knospe je Form anders (Erwachsen), Blüte (Reifeform), Pusteblume (Senior)
+- [x] Übersicht in `docs/bilder/`: `entwurf-formen-lebenslauf.png` und `entwurf-formen-alle.png`
+- [ ] Philipp hat die Richtung gewählt
+- [ ] Danach, nach Philipps Wahl: Einbau ins Spiel (eigene Figur je Form statt Umfärben; Blättchen-Zustände im Ebenen-Format)
 
 ### M3.11 Ei als Form ausgestalten und in Ebenen rendern
 
