@@ -1,6 +1,6 @@
 # Konzept Mochipo
 
-Stand: 2026-12-15. Änderungen nur nach Entscheidung von Philipp; neue Entscheidungen zusätzlich in `entscheidungen.md`.
+Stand: 2026-12-16. Änderungen nur nach Entscheidung von Philipp; neue Entscheidungen zusätzlich in `entscheidungen.md`.
 
 ## Überblick
 
@@ -198,7 +198,7 @@ Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter
 | Laune −1 alle | 40 Min | 90 Min |
 | Häufchen nach Mahlzeit | kurz danach (Startwert: 2 Min) | kurz danach (Startwert: 2 Min) |
 
-Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 8–9 Stunden ohne Zuwendung. Drei Blicke am Tag reichen für gute Pflege.
+Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 10–11 Stunden ohne Besuch. Drei Blicke am Tag reichen für gute Pflege.
 
 ### Dauer der Erwachsenenphase
 
@@ -378,10 +378,10 @@ interface Companion {
 
 Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Der Desktop ist offen (Tendenz: den gegebenen Platz nutzen) und wird in M0.6 entschieden; bis dahin steht die Szene dort mittig im Hochformat mit dunklem Rahmen (rgb(18,18,18)).
 
-1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
+1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Wie man lobt und schimpft, wird in M2.4 neu überlegt (ohne Knöpfe, entschieden am 2026-12-16); Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause. Grundlage sind die Ereignisse des Kerns (M1.10); gezeigt wird keine Liste der Versäumnisse, sondern was Freude macht oder erklärt – Hunger zeigt Mochipo lieber selbst.
 3. **Status:** Sattheit und Laune als Symbole, Alter, Gewicht, Erziehung, Stufe.
-4. **Minispiel:** Vollbild in der Wiesen-Umgebung, fünf Runden.
+4. **Minispiel:** Vollbild in der Wiesen-Umgebung, acht Blüten in rund 15 Sekunden.
 5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben. Davor steht der Installationshinweis (wichtig auf dem iPhone).
 6. **Entwicklung:** Leuchten, neue Form, Name der Form.
 7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“.

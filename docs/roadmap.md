@@ -214,23 +214,23 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 
 ### M1.5 Pflegefehler
 
-- [x] Sattheit oder Laune 3 Stunden auf 0 → Fehler, jeder weitere 3-Stunden-Block erneut (`src/core/mistakes.ts`, gezählt in wachen Minuten)
+- [x] Sattheit oder Laune 3 Stunden auf 0 → Fehler, jeder weitere 3-Stunden-Block erneut (`src/core/mistakes.ts`, gezählt in wachen Minuten) – seit 2026-12-16 5 Stunden
 - [x] Häufchen 4 Stunden liegen → Fehler (wie Hunger in Blöcken)
 - [x] Licht nach Beginn des Nachtschlafs 1 Stunde an → Fehler, einmal je Nacht (Nickerchen gibt es nicht)
 - [x] Deckel: höchstens ein Fehler je Art und Kalendertag am Ort (Startwert) – als Platzhalter je Tag statt je Abwesenheit
 - [x] Zähler pro Stufe und gesamt
 - [x] Tests
 
-Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fristen bestrafen lange Lücken noch. Angepasst wird mit dem Simulator (M1.11).
+Nach der Entscheidung „Belohnen statt bestrafen“ mit dem Simulator angepasst (2026-12-16): Frist 5 Stunden, Aufwachen 6:30.
 
 ### M1.6 Krankheit, kritisch, Tod
 
 - [x] Auslöser würfeln über den Krankheitskanal – je Auslöser ein eigener Kanal, dazu einer für die Schwere (`src/core/health.ts`)
 - [x] 12 wache Stunden krank → kritisch; 12 wache Stunden Sattheit 0 → kritisch; die Fristen ruhen im Schlaf
 - [x] Heilen nach Ursache: Mahlzeit bei Hunger, Medizin bei Krankheit
-- [x] 18 wache Stunden kritisch → Tod mit Ursache
+- [x] 18 wache Stunden kritisch → Tod mit Ursache – seit 2026-12-16 30 Stunden
 - [x] Natürliches Lebensende als Senior – allgemein: am Ende der letzten Stufe des Katalogs. Die Dauer einer Stufe samt Formel der Erwachsenenzeit steht dafür schon in `src/core/lifespan.ts`
-- [x] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „vom ersten Problem bis zum Tod gut zwei Tage“ (gemessen: 52 Stunden)
+- [x] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „vom ersten Problem bis zum Tod gut zwei Tage“ (gemessen: 52 Stunden) – seit 2026-12-16 gut drei Tage
 
 ### M1.7 Quengeln und Erziehung
 
@@ -242,7 +242,7 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 ### M1.8 Entwicklungsbaum und Lebensdauer
 
 - [x] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge und Formen laut Konzept, Abschnitt Lebenszyklus) – `src/core/evolve.ts`; ein fälliger Wechsel wartet, bis Mochipo wach ist
-- [x] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung) und die drei Geheimformen nach ihren Bedingungen – der Stern seit dem 2026-12-16 deutlich strenger
+- [x] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung, seit 2026-12-16 zusätzlich 50-mal gezähltes Streicheln) und die drei Geheimformen nach ihren Bedingungen – der Stern seit dem 2026-12-16 deutlich strenger
 - [x] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
 - [x] Tests: jede Form ist über einen definierten Spielverlauf erreichbar (über den Spielstil je Stufe; ganze Leben mit Bots spielt der Simulator in M1.11)
 - [x] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen (auch eine zweite Reifung)
@@ -258,7 +258,7 @@ Steht in der Übersicht vor M1.9.
 
 ### M1.9 simulate() mit Snapshots
 
-- [x] `simulate(pet, log, snapshot, now) → { state, snapshot, events }` in `src/core/simulate.ts`; dazu `firstSnapshot` und `migrate`. Ist der Snapshot neuer als die Regeln, kommt `needs-update` statt eines Ergebnisses. `events` bleibt bis M1.10 leer
+- [x] `simulate(pet, log, snapshot, now) → { state, snapshot, events }` in `src/core/simulate.ts`; dazu `firstSnapshot` und `migrate`. Ist der Snapshot neuer als die Regeln, kommt `needs-update` statt eines Ergebnisses. `events` füllt M1.10
 - [x] Der Snapshot ist die Wahrheit: nie über ihn hinaus neu durchrechnen; Regelversion wird mitgeführt
 - [x] Nachholen ab Snapshot, Aktionen zeitlich korrekt eingemischt – auch `utc-offset`, `visit`, `vacation-start` und `vacation-end`
 - [x] Uhr zurückgestellt → kein Rückwärtsrechnen; Einträge aus der Vergangenheit wirken „jetzt“
@@ -273,7 +273,7 @@ Abgestimmt mit Philipp am 2026-12-16: Der Kern liefert alle Ereignisse ungefilte
 - [x] Besondere Momente (geschlüpft, neue Stufe mit Form, Reifung, Abschied mit Ursache) stehen als eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann
 - [x] `predict(pet, log, snapshot, from, horizon)` liefert Zustand und Ereignisse ohne weitere Einträge (Grundlage für spätere Push-Nachrichten); eine schmale Hülle um `simulate`
 - [x] Tests: jede Art einzeln, Reihenfolge, ganzes Leben, Pause, Tod; in Teilschritten nachgeholt kommt jedes Ereignis genau einmal; Gegenprobe mit vier eingebauten Fehlern, alle gefunden
-- [x] Werkbank: Liste der Ereignisse unter der Lupe; die Freude über Schlüpfen, neue Stufe und Reifung kommt aus den Ereignissen
+- [x] Werkbank: Liste der Ereignisse unter der Lupe; die Freude über Schlüpfen, neue Stufe und Reifung kommt aus den Ereignissen. Bekannter Mangel (Abschlussprüfung 2026-12-16): Beim Schlüpfen und bei Baby → Kind wechselt die Figur, die Freude läuft auf der alten Bühne und ist nicht zu sehen. Nicht behoben, die Szene entsteht in M2.3 neu
 
 ### M1.11 Lebenslauf-Simulator für das Balancing
 
@@ -281,7 +281,7 @@ Abgestimmt mit Philipp am 2026-12-16: zusätzlich messen, ob es etwas zu tun gib
 
 - [x] `tools/lifesim.ts` (`npm run lifesim`): spielt sechs Bots mit festen, leicht verschobenen Besuchszeiten über ein ganzes Leben – Schulkind, berufstätig, dreimal am Tag, Snack-Fan, vergesslich, Wochenendpause. Rechnet mit dem echten `simulate` und wertet die Ereignisse aus. Bots und Profile nur im Werkzeug (`tools/lifesim/`)
 - [x] Ausgabe: Lebensdauer (gelebt und Kalender), Todesursachen, Pflegefehler gesamt und nach Art, Krankheiten, Reifeform, Handgriffe und beschäftigte Minuten je Besuch und Stufe, leere Besuche, Ablehnungen des Kerns
-- [x] 100 Startwerte je Profil (600 Leben in rund 15 Sekunden), Verteilung der Erwachsenenformen; reproduzierbar
+- [x] 100 Startwerte je Profil (600 Leben in rund 15 Sekunden), Verteilung der Erwachsenenformen; reproduzierbar – seit 2026-12-16 zwölf Profile (sechs Alltag, sechs Spielstile), 1.200 Leben in rund 40 Sekunden, Abschnitt „Formen“
 - [x] Ergebnis-Tabelle in `docs/balancing.md`, erzeugt, nicht von Hand gepflegt
 - [x] Tests in `tools/lifesim/lifesim.test.ts`; Gegenprobe mit vier eingebauten Fehlern (einer rutschte zuerst durch, Test nachgeschärft)
 
@@ -299,7 +299,7 @@ Früher „Debug-Ansicht mit Zeitraffer“ als reine Textansicht. Entscheidung v
 
 Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass uns da mal einen Haken dran machen“. Das Balancing ist nicht Ziel von P1; die Zahlen bleiben Platzhalter bis M4.2 (Testwoche).
 
-- [x] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen (dreimal 51,5 Tage; „Vergesslich“ 37 Tage)
+- [x] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen (dreimal 51,5 Tage; „Vergesslich“ 37 Tage, also 5,3 Wochen – die Zielzahl ist nicht getroffen und bleibt Stoff für M4.2)
 - [x] Jede Form wird von mindestens einem Test-Bot erreicht (Spielstile im Simulator, `docs/balancing.md` „Formen“)
 - [x] Philipp hat ein Leben im Zeitraffer durchgespielt und abgenommen. Seine Anmerkungen: ×60 zu langsam, ×3600 zu schnell zum Mitklicken; ein Häufchen lässt sich nachts nicht wegmachen
 
@@ -310,7 +310,9 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 ### M2.1 App-Shell und Screen-Navigation
 
 - [ ] Auf dem Handy vollflächig, ohne Rahmen; Desktop laut Entscheidung aus M0.6
-- [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen)
+- [ ] Screens als Zustandsautomat (Hauptbildschirm, Status, Minispiel, Schlüpfen, Entwicklung, Abschied, Gefährten, Einstellungen) – alle acht werden angelegt (Philipp, 2026-12-16)
+- [ ] Die Screens hängen am Browser-Verlauf: Die Zurück-Geste auf Android führt zum vorigen Screen, statt die App zu schließen (Philipp, 2026-12-16)
+- [ ] Offen, Philipp entscheidet zu Beginn von M2.1: `npm run check:i18n` vorab auf einen echten Parser umstellen statt Textsuche (Fehlalarme in `.tsx`, siehe `docs/stand.md`, Beobachtungen)
 - [ ] Systemschriften, keine fremden Server
 
 ### M2.2 Speicher-Adapter
@@ -453,7 +455,7 @@ Entscheidung vom 2026-12-16: Das Ei bekommt eine eigene Form im Look von Testren
 
 Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
 
-- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse)
+- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen; `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
 - [ ] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen
 - [ ] Wackeln, Stupsen und Risse im Browser geprüft; das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt
 

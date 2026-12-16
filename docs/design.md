@@ -78,13 +78,13 @@ Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction
 
 ### Klickbarer Entwurf des Hauptbildschirms
 
-In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Dahinter läuft eine Attrappe mit schnellem Zeitablauf (`src/spike/mock.ts`, ein Takt alle vier Sekunden) – nicht der Spielkern.
+In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Seit M1.12 (2026-12-16) läuft dahinter der echte Spielkern (`src/spike/life.ts`); die frühere Attrappe `mock.ts` ist entfernt.
 
 - **Vier Blasen unten:** Hunger, Laune, Sauberkeit, Schlaf. Der Füllstand steht wie Flüssigkeit in einer Glaskugel; ist eine fast leer, hüpft sie. Hunger öffnet die Wahl zwischen Mahlzeit und Snack, Laune spielt (die Szene wechselt kurz auf die Wiese), Sauberkeit räumt die Häufchen weg, Schlaf schaltet das Licht.
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
 - **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
-- **Grenze zwischen Zustand und Ausdruck:** Die Attrappe kennt keine Animationen, Stimmungen oder Laute. `src/spike/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
+- **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/spike/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
 
 Zur Zielgruppe (Philipp, 2026-12-15): Gedacht ist das Spiel für Spieler ab etwa acht Jahren, die lesen können; es soll trotzdem ohne Lesen funktionieren. Die Empfehlung von 2 × 2 cm je Tippfläche gilt für Kleinkinder und ist damit kein Muss.
 

@@ -68,6 +68,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
   git -c user.name="Philipp" -c user.email="philipp@tavra.de" commit -m "…"
   ```
 - Commit-Nachrichten auf Deutsch, mit Aufgaben-ID vorne: `M1.3: Minutentakt für Sattheit und Laune`.
+- **Keine `Co-Authored-By`-Zeile** und kein anderer Hinweis auf Claude in Commit-Nachrichten. `.claude/settings.json` schaltet die Zeile in Claude Code ab; die Regel gilt auch in jedem anderen Werkzeug.
 
 ## Ordnerstruktur (Ziel)
 
