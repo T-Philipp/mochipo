@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useEffect } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../i18n";
 import { type Nav, SCREENS, type Screen } from "../nav";
 import { TITLES } from "./titles";
@@ -12,6 +12,9 @@ import { TITLES } from "./titles";
  * Darstellung laut `SCREENS`: `full` füllt die ganze Fläche, `overlay` ist eine Karte über
  * dem abgedunkelten Hauptbildschirm; ein Tipp daneben schließt sie.
  */
+/** So lange nach dem Öffnen schließt ein Tipp neben die Karte noch nicht (Doppeltipp auf den Einstieg). */
+const OPEN_GUARD_MS = 400;
+
 export function ScreenFrame(props: {
 	id: Screen;
 	nav: Nav;
@@ -24,11 +27,16 @@ export function ScreenFrame(props: {
 	useEffect(() => {
 		if (kind !== "place") return;
 		const onKey = (event: KeyboardEvent) => {
-			if (event.key === "Escape") nav.home();
+			// Hat ein Feld oder eine Liste im Screen Escape schon verbraucht, bleibt der Screen offen
+			if (event.key === "Escape" && !event.defaultPrevented) nav.home();
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
 	}, [kind, nav]);
+
+	const openedAt = useRef(performance.now());
+	/** Der Finger setzte neben der Karte auf – nicht in ihr, um dann hinauszuziehen. */
+	const pressedOutside = useRef(false);
 
 	const content = (
 		<>
@@ -77,8 +85,15 @@ export function ScreenFrame(props: {
 		// biome-ignore lint/a11y/useKeyWithClickEvents: wie oben
 		<div
 			class="overlay"
+			onPointerDown={(event) => {
+				pressedOutside.current =
+					event.target === event.currentTarget &&
+					performance.now() - openedAt.current > OPEN_GUARD_MS;
+			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) nav.home();
+				const outside = pressedOutside.current;
+				pressedOutside.current = false;
+				if (outside && event.target === event.currentTarget) nav.home();
 			}}
 		>
 			<div
