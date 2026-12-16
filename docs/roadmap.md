@@ -39,7 +39,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.10 | Ei: Entwurf in Blender (vorgezogen) | P0 | erledigt · 2026-12-16 |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | erledigt · 2026-12-16 |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | erledigt · 2026-12-16 |
-| **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
+| **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
 | M2.2 | Speicher-Adapter | P1 | offen |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | offen |
@@ -297,9 +297,11 @@ Früher „Debug-Ansicht mit Zeitraffer“ als reine Textansicht. Entscheidung v
 
 ### Prüfpunkt P1
 
-- [ ] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen
-- [ ] Jede Form wird von mindestens einem Test-Bot erreicht
-- [ ] Philipp hat ein Leben im Zeitraffer durchgespielt und abgenommen
+Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass uns da mal einen Haken dran machen“. Das Balancing ist nicht Ziel von P1; die Zahlen bleiben Platzhalter bis M4.2 (Testwoche).
+
+- [x] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen (dreimal 51,5 Tage; „Vergesslich“ 37 Tage)
+- [x] Jede Form wird von mindestens einem Test-Bot erreicht (Spielstile im Simulator, `docs/balancing.md` „Formen“)
+- [x] Philipp hat ein Leben im Zeitraffer durchgespielt und abgenommen. Seine Anmerkungen: ×60 zu langsam, ×3600 zu schnell zum Mitklicken; ein Häufchen lässt sich nachts nicht wegmachen
 
 ---
 
