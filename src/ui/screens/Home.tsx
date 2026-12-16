@@ -6,13 +6,18 @@ const OTHERS = (Object.keys(SCREENS) as Screen[]).filter((id) => id !== ROOT);
 
 /**
  * Hauptbildschirm. Die Szene liegt dahinter (M2.3), Blasen und Pflege kommen in M2.4.
+ * Die Bedienung sitzt in der mittleren Spalte. Liegt ein Overlay darüber, bleibt der
+ * Hauptbildschirm sichtbar, ist aber nicht bedienbar (`inert`).
  *
  * Gerüst (M2.1): Bis die echten Einstiege da sind, führt eine Liste zu allen Screens.
  * Sie entfällt Stück für Stück mit M2.4 bis M2.10.
  */
-export function Home({ nav }: ScreenProps) {
+export function Home({
+	nav,
+	inert = false,
+}: ScreenProps & { inert?: boolean }) {
 	return (
-		<section class="home">
+		<section class="column home" inert={inert}>
 			<h1 class="visually-hidden" tabIndex={-1}>
 				{TITLES.home()}
 			</h1>

@@ -95,10 +95,6 @@ body {
 	pointer-events: none;
 }
 
-.column > * {
-	min-height: 0;
-}
-
 .shell button {
 	pointer-events: auto;
 	font: inherit;
@@ -145,7 +141,6 @@ body {
 
 /* --- Hauptbildschirm --- */
 .home {
-	display: grid;
 	align-content: end;
 }
 
@@ -157,15 +152,48 @@ body {
 	justify-content: center;
 }
 
-/* --- Alle anderen Screens: eine Karte über der Szene --- */
+/*
+ * --- Alle anderen Screens ---
+ * Darstellung laut SCREENS in nav.ts: `full` füllt die ganze Fläche, `overlay` ist eine
+ * Karte über dem Hauptbildschirm.
+ */
 .screen {
 	display: grid;
 	grid-template-rows: auto 1fr auto;
 	gap: 16px;
+	pointer-events: auto;
+}
+
+/* Ganze Fläche: Die Szene bleibt dahinter sichtbar, kein Kasten (Philipp, 2026-12-16) */
+.screen[data-look="full"] {
+	position: absolute;
+	inset: 0;
+	padding: max(16px, env(safe-area-inset-top))
+		max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+		max(16px, env(safe-area-inset-left));
+}
+
+/* Overlay: Der Hauptbildschirm dahinter ist abgedunkelt und nicht bedienbar */
+.overlay {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	padding: max(12px, env(safe-area-inset-top))
+		max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+		max(12px, env(safe-area-inset-left));
+	background: rgb(31 66 102 / 0.32);
+	pointer-events: auto;
+}
+
+/* Die Karte ist so hoch wie ihr Inhalt; Breite und Mindesthöhe sind Platzhalter */
+.screen[data-look="overlay"] {
+	width: min(100%, 480px);
+	min-height: min(100%, 320px);
+	max-height: 100%;
 	padding: 16px;
 	border-radius: 28px;
-	background: var(--paper);
-	pointer-events: auto;
+	background: rgb(255 255 255 / 0.96);
 }
 
 .screen-head {
@@ -173,6 +201,11 @@ body {
 	gap: 14px;
 	align-items: center;
 	min-height: 52px;
+}
+
+/* Im Dokument steht die Überschrift zuerst (Tastatur), zu sehen ist der Knopf links */
+.screen-head .round {
+	order: -1;
 }
 
 .screen-head h1 {
@@ -194,7 +227,7 @@ body {
 
 .draft {
 	margin: 0;
-	opacity: 0.7;
+	opacity: 0.75;
 }
 
 .screen > .pill {

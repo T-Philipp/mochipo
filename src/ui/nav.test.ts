@@ -8,7 +8,16 @@ const ALL = Object.keys(SCREENS) as Screen[];
 describe("Screens", () => {
 	it("gibt es acht, genau einer ist der Hauptbildschirm", () => {
 		expect(ALL).toHaveLength(8);
-		expect(ALL.filter((id) => SCREENS[id] === "root")).toEqual([ROOT]);
+		expect(ALL.filter((id) => SCREENS[id].kind === "root")).toEqual([ROOT]);
+	});
+
+	it("füllen die Fläche oder liegen als Karte über dem Hauptbildschirm", () => {
+		const overlays = ALL.filter((id) => SCREENS[id].look === "overlay");
+		expect(overlays).toEqual(["status", "companions", "settings"]);
+		// Das Minispiel und die Momente bekommen keinen Kasten
+		for (const id of ["minigame", "hatch", "evolve", "farewell"] as const) {
+			expect(SCREENS[id].look, id).toBe("full");
+		}
 	});
 
 	it("haben alle eine Ansicht und einen Namen", () => {

@@ -5,25 +5,36 @@
  * ein neuer Wert im Signal, die Adresse bleibt, und die Zurück-Geste des Geräts hat im
  * Spiel keine Aufgabe. Wer neu lädt, beginnt auf dem Hauptbildschirm.
  *
- * Drei Arten von Screens, als Daten:
+ * Jeder Screen hat eine Art (`kind`) und eine Darstellung (`look`), beides als Daten.
+ *
+ * Art:
  * - `root`: der Hauptbildschirm
  * - `place`: ein Ort, den der Spieler aufsucht und selbst wieder verlässt
  * - `moment`: ein Moment, den das Spiel auslöst und der mit „Weiter“ endet
+ *
+ * Darstellung (Philipp, 2026-12-16: kein Hochformat-Kasten für das Minispiel):
+ * - `full`: füllt die ganze Fläche, auf dem Desktop wie auf dem Handy
+ * - `overlay`: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt
  *
  * Die Einteilung ist ein Platzhalter und lässt sich hier ändern.
  */
 import { type ReadonlySignal, signal } from "@preact/signals";
 
+export type ScreenInfo = {
+	kind: "root" | "place" | "moment";
+	look: "full" | "overlay";
+};
+
 export const SCREENS = {
-	home: "root",
-	status: "place",
-	minigame: "place",
-	companions: "place",
-	settings: "place",
-	hatch: "moment",
-	evolve: "moment",
-	farewell: "moment",
-} as const satisfies Record<string, "root" | "place" | "moment">;
+	home: { kind: "root", look: "full" },
+	status: { kind: "place", look: "overlay" },
+	minigame: { kind: "place", look: "full" },
+	companions: { kind: "place", look: "overlay" },
+	settings: { kind: "place", look: "overlay" },
+	hatch: { kind: "moment", look: "full" },
+	evolve: { kind: "moment", look: "full" },
+	farewell: { kind: "moment", look: "full" },
+} as const satisfies Record<string, ScreenInfo>;
 
 export type Screen = keyof typeof SCREENS;
 

@@ -1,12 +1,16 @@
 import type { ComponentChildren } from "preact";
+import { useEffect } from "preact/hooks";
 import { t } from "../../i18n";
 import { type Nav, SCREENS, type Screen } from "../nav";
 import { TITLES } from "./titles";
 
 /**
  * Rahmen für alle Screens außer dem Hauptbildschirm (M2.1): Überschrift und der Weg hinaus.
- * Ein Ort hat oben den Weg zurück, ein Moment endet unten mit „Weiter“.
+ * Ein Ort hat oben den Weg zurück (auch über Escape), ein Moment endet unten mit „Weiter“.
  * Ohne Inhalt zeigt der Rahmen den Hinweis, dass hier noch gebaut wird.
+ *
+ * Darstellung laut `SCREENS`: `full` füllt die ganze Fläche, `overlay` ist eine Karte über
+ * dem abgedunkelten Hauptbildschirm; ein Tipp daneben schließt sie.
  */
 export function ScreenFrame(props: {
 	id: Screen;
@@ -14,11 +18,26 @@ export function ScreenFrame(props: {
 	children?: ComponentChildren;
 }) {
 	const { id, nav } = props;
-	const kind = SCREENS[id];
+	const { kind, look } = SCREENS[id];
+	const headingId = `screen-${id}`;
 
-	return (
-		<section class="screen" data-kind={kind}>
+	useEffect(() => {
+		if (kind !== "place") return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") nav.home();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [kind, nav]);
+
+	const content = (
+		<>
 			<header class="screen-head">
+				{/* Den Fokus setzt die Shell (App.tsx) nach jedem Wechsel auf die Überschrift.
+				    Sie steht im Dokument vor dem Knopf, damit Tab von dort zu „Zurück“ führt. */}
+				<h1 id={headingId} tabIndex={-1}>
+					{TITLES[id]()}
+				</h1>
 				{kind === "place" && (
 					<button
 						type="button"
@@ -29,8 +48,6 @@ export function ScreenFrame(props: {
 						<BackIcon />
 					</button>
 				)}
-				{/* Den Fokus setzt die Shell (App.tsx) nach jedem Wechsel */}
-				<h1 tabIndex={-1}>{TITLES[id]()}</h1>
 			</header>
 			<div class="screen-body">
 				{props.children ?? <p class="draft">{t("shell.draft")}</p>}
@@ -40,7 +57,41 @@ export function ScreenFrame(props: {
 					{t("nav.done")}
 				</button>
 			)}
-		</section>
+		</>
+	);
+
+	if (look === "full") {
+		return (
+			<section
+				class="screen"
+				data-kind={kind}
+				data-look="full"
+				aria-labelledby={headingId}
+			>
+				{content}
+			</section>
+		);
+	}
+	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: Ein Tipp neben die Karte schließt sie; für die Tastatur gibt es „Zurück“ und Escape
+		// biome-ignore lint/a11y/useKeyWithClickEvents: wie oben
+		<div
+			class="overlay"
+			onClick={(event) => {
+				if (event.target === event.currentTarget) nav.home();
+			}}
+		>
+			<div
+				class="screen"
+				data-kind={kind}
+				data-look="overlay"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby={headingId}
+			>
+				{content}
+			</div>
+		</div>
 	);
 }
 

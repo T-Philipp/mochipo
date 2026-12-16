@@ -149,6 +149,7 @@ Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte 
 - Die Szene füllt die ganze Fläche; auf breiten Bildschirmen sieht man mehr vom Raum (Fenster, Regal) statt eines Rahmens.
 - Figur und Bedienung behalten ihre Größe relativ zur Szenen-Einheit (so breit wie ein Handy im Hochformat). Die Blasen stehen unten in einer mittleren Spalte dieser Breite.
 - Karten (Status, Erinnerung) öffnen sich neben der Figur statt über ihr, wenn Platz ist.
+- Kein Kasten im Hochformat auf dem Desktop (Philipp, 2026-12-16): Das Minispiel und die Momente (Schlüpfen, Entwicklung, Abschied) füllen die ganze Fläche. Status, „Bisherige Gefährten“ und Einstellungen sind ein Overlay: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt. Seit M2.1 so gebaut, die Karte steht vorerst in der Mitte.
 - Im Querformat auf dem Handy ist die Fläche niedrig: Die Blasen wandern an den rechten Rand, senkrecht untereinander.
 
 Die Werkbank verhält sich in den ersten beiden Punkten schon so. Das passt zu Philipps Tendenz, den gegebenen Platz zu nutzen; entschieden wird mit der Abnahme von M0.6.
