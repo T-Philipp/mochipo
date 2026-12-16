@@ -67,8 +67,10 @@ export function nextAction(
 		if (roll() < profile.discipline) return { kind: "scold" };
 	}
 	if (isProud(state) && memory.proudDecided !== state.proudUntil) {
-		memory.proudDecided = state.proudUntil;
+		// Loben verbraucht den Moment. Der nächste ist ein neuer Anlass, auch wenn er in
+		// derselben Minute beginnt und darum genauso lange dauert.
 		if (roll() < profile.discipline) return { kind: "praise" };
+		memory.proudDecided = state.proudUntil;
 	}
 	if (state.illness) return { kind: "medicine" };
 	if (state.poops > 0) return { kind: "clean" };

@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../../src/core/forms";
+import {
+	firstSnapshot,
+	type SimulationEvent,
+	simulate,
+} from "../../src/core/simulate";
 import { initialState } from "../../src/core/state";
-import type { PetState } from "../../src/core/types";
+import type { LogEntry, Pet, PetState } from "../../src/core/types";
 import { MAX_EGG_STROKES, MAX_PLAYS, newMemory, nextAction } from "./bot";
-import { live } from "./life";
+import { diceSeed, type LifeResult, live, tally } from "./life";
 import { dice, PROFILES, type Profile, type Visit, visits } from "./profiles";
 import { median, num, report } from "./report";
 
@@ -56,6 +61,38 @@ describe("Besuche", () => {
 				if (i > 0) expect(time).toBeGreaterThan(times[i - 1] ?? 0);
 			});
 		}
+	});
+
+	it("verschieben sich nach vorn und nach hinten", () => {
+		const school = profile("schulkind");
+		const shifts = take(visits(school, dice(1)), 200).map((visit) => {
+			const plan = visit.day % 7 >= 5 ? school.weekend : school.weekday;
+			const nearest = plan.reduce((best, time) =>
+				Math.abs(time - visit.time) < Math.abs(best - visit.time) ? time : best,
+			);
+			return visit.time - nearest;
+		});
+		expect(Math.min(...shifts)).toBeLessThan(-10);
+		expect(Math.max(...shifts)).toBeGreaterThan(10);
+	});
+
+	it("Vergesslich lässt etwa so viele Besuche aus, wie das Profil sagt", () => {
+		const forgetful = profile("vergesslich");
+		const days = 400;
+		const count = (who: Profile) => {
+			let n = 0;
+			for (const visit of visits(who, dice(5))) {
+				if (visit.day >= days) break;
+				n++;
+			}
+			return n / (days * who.weekday.length);
+		};
+		// Nur einzelne Besuche: ein Viertel fehlt
+		expect(count({ ...forgetful, skipDay: 0 })).toBeGreaterThan(0.7);
+		expect(count({ ...forgetful, skipDay: 0 })).toBeLessThan(0.8);
+		// Nur ganze Tage: ein Zehntel fehlt
+		expect(count({ ...forgetful, skipVisit: 0 })).toBeGreaterThan(0.86);
+		expect(count({ ...forgetful, skipVisit: 0 })).toBeLessThan(0.94);
 	});
 
 	it("Vergesslich: Es fallen Besuche und ganze Tage aus", () => {
@@ -185,6 +222,54 @@ describe("Bot", () => {
 		expect(sequence(whining, always)).toEqual(["scold", "stroke"]);
 	});
 
+	it("lobt jeden stolzen Moment neu, auch wenn zwei in derselben Minute beginnen", () => {
+		const proud = child({ proudUntil: child().minute + 10 });
+		const strict = profile("streng");
+		const memory = newMemory();
+		// Gelobt: Der Moment ist verbraucht. Der nächste endet zur selben Minute.
+		expect(nextAction(proud, pet, strict, memory, always)).toEqual({
+			kind: "praise",
+		});
+		expect(nextAction(proud, pet, strict, memory, always)).toEqual({
+			kind: "praise",
+		});
+
+		// Nicht gelobt: Über denselben Moment wird nicht noch einmal gewürfelt.
+		let rolls = 0;
+		const no = () => {
+			rolls++;
+			return 0.999;
+		};
+		const kept = newMemory();
+		const loner = { ...strict, discipline: 0.5, strokes: false, maxPlays: 0 };
+		expect(nextAction(proud, pet, loner, kept, no)).toBeNull();
+		expect(nextAction(proud, pet, loner, kept, no)).toBeNull();
+		expect(rolls).toBe(1);
+	});
+
+	it("hält sich an die Anteile des Profils: gewinnen, Snacks, erziehen", () => {
+		const usual = profile("dreimal");
+		const just = (value: number) => () => value;
+		expect(first(child({ mood: 0 }), usual, just(0.69))).toEqual({
+			kind: "play",
+			result: "won",
+		});
+		expect(first(child({ mood: 0 }), usual, just(0.71))).toEqual({
+			kind: "play",
+			result: "lost",
+		});
+		expect(first(child({ fullness: 1 }), usual, just(0.09))?.kind).toBe(
+			"snack",
+		);
+		expect(first(child({ fullness: 1 }), usual, just(0.11))?.kind).toBe("meal");
+		const whining = child({ whining: { since: 5, seenAt: 6, seenFor: 0 } });
+		expect(first(whining, usual, just(0.79))?.kind).toBe("scold");
+		expect(first(whining, usual, just(0.81))?.kind).not.toBe("scold");
+		const proud = child({ proudUntil: child().minute + 10 });
+		expect(first(proud, usual, just(0.79))?.kind).toBe("praise");
+		expect(first(proud, usual, just(0.81))?.kind).not.toBe("praise");
+	});
+
 	it("spielt und streichelt nur, wenn das Profil es vorsieht", () => {
 		const loner = { ...profile("dreimal"), maxPlays: 0, strokes: false };
 		expect(first(child({ mood: 0 }), loner, always)).toBeNull();
@@ -235,10 +320,8 @@ describe("ein Leben", () => {
 			["laissez-faire", "adult-rascal"],
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
-		// Der Mond ist selten: Unter fünf Leben ist er dabei.
-		const owls = [1, 2, 3, 4, 5].map((seed) =>
-			live(profile("nachteule"), seed),
-		);
+		// Der Mond ist selten: Unter diesen drei Leben ist er dabei.
+		const owls = [8, 9, 10].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 
@@ -253,6 +336,136 @@ describe("ein Leben", () => {
 		const paused = live(profile("wochenendpause"), 2);
 		expect(paused.calendarDays - paused.livedDays).toBeGreaterThan(7);
 	});
+
+	it("Ohne Pause sind gelebte Zeit und Kalenderzeit gleich, auf die Minute genau", () => {
+		const life = live(profile("dreimal"), 3);
+		expect(life.calendarDays).toBe(life.livedDays);
+		expect(life.died).toBe("old-age");
+		// Nicht auf ganze Tage gerundet
+		expect(Number.isInteger(life.livedDays)).toBe(false);
+		expect(Number.isInteger(life.livedDays * 24 * 60)).toBe(true);
+	});
+
+	it("Jedes Profil würfelt für sich, auch bei gleich langen IDs", () => {
+		const seeds = PROFILES.flatMap((p) =>
+			Array.from({ length: 100 }, (_, i) => diceSeed(p, i + 1)),
+		);
+		expect(new Set(seeds).size).toBe(seeds.length);
+		expect(profile("dreimal").id).toHaveLength(profile("nascher").id.length);
+		expect(diceSeed(profile("dreimal"), 1)).not.toBe(
+			diceSeed(profile("nascher"), 1),
+		);
+	});
+
+	it("zählt wache Besuche je Stufe und schlafend angetroffene getrennt", () => {
+		const life = live(profile("dreimal"), 3);
+		const awake = Object.values(life.visits);
+		const total = awake.reduce((sum, v) => sum + (v?.visits ?? 0), 0);
+		expect(life.visits.egg).toBeUndefined();
+		// Rund 51 Tage mit drei Besuchen; fast immer ist Mochipo wach
+		expect(total + life.asleepVisits).toBeGreaterThan(140);
+		expect(total + life.asleepVisits).toBeLessThan(160);
+		expect(life.asleepVisits).toBeLessThan(10);
+		// Die Nachteule kommt oft, wenn Mochipo schon schläft
+		expect(live(profile("nachteule"), 2).asleepVisits).toBeGreaterThan(20);
+
+		// Ein Besuch dauert Minuten, nicht Sekunden und nicht Viertelstunden
+		const busy = awake.reduce((sum, v) => sum + (v?.busyMinutes ?? 0), 0);
+		expect(busy / total).toBeGreaterThan(1.5);
+		expect(busy / total).toBeLessThan(4);
+	});
+
+	it("schreibt ins Log wie ein Spieler: Besuch, Handgriffe im Abstand, nie als Helfer", () => {
+		const school = profile("schulkind");
+		let trace: { pet: Pet; log: readonly LogEntry[] } | undefined;
+		const life = live(school, 4, (seen) => {
+			trace = seen;
+		});
+		if (!trace) throw new Error("kein Log");
+		const { pet: mochi, log } = trace;
+
+		// Das Leben beginnt an einem Montag zur ersten Besuchszeit, in UTC+1
+		const local = new Date(mochi.createdAt + 60 * 60_000);
+		expect(local.getUTCDay()).toBe(1);
+		expect(local.getUTCHours() * 60 + local.getUTCMinutes()).toBe(
+			school.weekday[0],
+		);
+		// Der erste Besuch folgt eine Minute nach dem Erscheinen des Eis
+		const arrived = mochi.createdAt + 60_000;
+		expect(log[0]).toEqual({ at: arrived, kind: "visit" });
+
+		// Handgriffe eines Besuchs liegen zehn Sekunden auseinander
+		const first = log.slice(0, 8);
+		expect(first.slice(1).map((entry) => entry.at - arrived)).toEqual(
+			[10, 20, 30, 40, 50, 60, 70].map((seconds) => seconds * 1000),
+		);
+		expect(log.some((entry) => "helper" in entry)).toBe(false);
+		const perDay = log.filter((entry) => entry.kind === "visit").length;
+		expect(perDay / life.calendarDays).toBeGreaterThan(4.5);
+		expect(perDay / life.calendarDays).toBeLessThanOrEqual(5.1);
+
+		// In einem Rutsch nachgerechnet kommt dasselbe heraus
+		// bis kurz nach dem Abschied: Er liegt nach dem letzten Besuch
+		const end =
+			mochi.createdAt + (Math.ceil(life.calendarDays * 24 * 60) + 1) * 60_000;
+		const once = simulate(mochi, log, firstSnapshot(mochi, 60), end);
+		if (once.kind !== "ok") throw new Error(once.kind);
+		expect(tally(once.events)).toEqual({
+			adultForm: life.adultForm,
+			forms: life.forms,
+			bloom: life.bloom,
+			mistakes: life.mistakes,
+			sick: life.sick,
+		});
+		expect(once.state.death?.cause ?? null).toBe(life.died);
+		expect(once.state.livedMinutes / (24 * 60)).toBe(life.livedDays);
+	});
+
+	it("wertet die Ereignisse aus: Pflegefehler nach Art, Krankheiten, Formen, Reifeform", () => {
+		const at = (kind: string, more: object = {}) =>
+			({ minute: 1, kind, ...more }) as SimulationEvent;
+		const result = tally([
+			at("hatched", { stage: "baby", form: "baby" }),
+			at("care-mistake", { mistake: "hunger" }),
+			at("care-mistake", { mistake: "light" }),
+			at("care-mistake", { mistake: "light" }),
+			at("sick"),
+			at("recovered"),
+			at("sick"),
+			at("evolved", { stage: "child", form: "child-gentle" }),
+			at("evolved", { stage: "teen", form: "teen-wild" }),
+			at("evolved", { stage: "adult", form: "adult-playful" }),
+			at("matured", { growth: "bloom" }),
+			at("evolved", { stage: "senior", form: "adult-playful" }),
+		]);
+		expect(result).toEqual({
+			adultForm: "adult-playful",
+			forms: ["baby", "child-gentle", "teen-wild", "adult-playful"],
+			bloom: true,
+			mistakes: { hunger: 1, mood: 0, poop: 0, light: 2 },
+			sick: 2,
+		});
+		expect(tally([at("matured", { growth: "other" })]).bloom).toBe(false);
+		expect(tally([]).adultForm).toBeNull();
+	});
+});
+
+/** Ein Leben mit festen Zahlen, für den Bericht. */
+const made = (change: Partial<LifeResult>): LifeResult => ({
+	profile: "dreimal",
+	seed: 1,
+	died: "old-age",
+	livedDays: 0,
+	calendarDays: 0,
+	adultForm: null,
+	forms: ["baby"],
+	bloom: false,
+	mistakes: { hunger: 0, mood: 0, poop: 0, light: 0 },
+	sick: 0,
+	visits: {},
+	asleepVisits: 0,
+	refused: {},
+	...change,
 });
 
 describe("Bericht", () => {
@@ -262,6 +475,94 @@ describe("Bericht", () => {
 		expect(median([])).toBeNaN();
 		expect(num(2.345, 1)).toBe("2,3");
 		expect(num(Number.NaN)).toBe("–");
+	});
+
+	it("rechnet jede Spalte aus den Leben des jeweiligen Profils", () => {
+		const two = [profile("dreimal"), profile("vergesslich")];
+		const text = report(
+			two,
+			[
+				made({
+					livedDays: 50,
+					calendarDays: 50,
+					bloom: true,
+					adultForm: "adult-playful",
+					forms: ["baby", "child-gentle", "teen-wild", "adult-playful"],
+					mistakes: { hunger: 1, mood: 0, poop: 0, light: 0 },
+					visits: {
+						baby: { visits: 2, useful: 6, empty: 0, busyMinutes: 3 },
+						adult: { visits: 8, useful: 16, empty: 2, busyMinutes: 12 },
+					},
+					refused: { "play: asleep": 1 },
+				}),
+				made({
+					died: "hunger",
+					livedDays: 10.5,
+					calendarDays: 12,
+					mistakes: { hunger: 4, mood: 2, poop: 1, light: 0 },
+					sick: 3,
+					visits: { baby: { visits: 2, useful: 2, empty: 1, busyMinutes: 1 } },
+					asleepVisits: 2,
+					refused: { "play: asleep": 2, "praise: dead": 1 },
+				}),
+				made({
+					died: null,
+					livedDays: 30,
+					calendarDays: 30,
+					forms: ["baby", "child-gentle"],
+					mistakes: { hunger: 0, mood: 0, poop: 0, light: 2 },
+				}),
+				made({
+					profile: "vergesslich",
+					died: "sickness",
+					livedDays: 7,
+					calendarDays: 9,
+					forms: ["baby", "child-lively"],
+					mistakes: { hunger: 9, mood: 0, poop: 0, light: 0 },
+					sick: 5,
+				}),
+			],
+			3,
+			1,
+		);
+		const rows = text.split("\n");
+		for (const row of [
+			// Profile
+			"| Dreimal am Tag | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | nie | 70 % | 10 % | 80 % | bis voll, höchstens 6 | ja |",
+			"| Vergesslich | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | 25 % der Besuche, 10 % der Tage | 70 % | 10 % | 50 % | bis voll, höchstens 6 | ja |",
+			// Überblick: Median und Spanne, Kalender, Tod nach Ursache, Fehler, krank, Reifeform
+			"| Dreimal am Tag | 30,0 (10,5–50,0) | 30,0 | 1 | 1 | 0 | 1 | 2,0 | 1,0 | 33 % |",
+			"| Vergesslich | 7,0 (7,0–7,0) | 9,0 | 0 | 0 | 1 | 0 | 9,0 | 5,0 | 0 % |",
+			// Pflegefehler nach Art, Mittel
+			"| Dreimal am Tag | 1,7 | 0,7 | 0,3 | 0,7 |",
+			"| Vergesslich | 9,0 | 0,0 | 0,0 | 0,0 |",
+			// Handgriffe je Besuch und Stufe
+			"| Dreimal am Tag | Baby | 4 | 2,0 | 1,0 | 25 % |  |",
+			"|  | Kind | 0 | – | – | – |  |",
+			"|  | Erwachsen | 8 | 2,0 | 1,5 | 25 % |  |",
+			"|  | alle | 12 | 2,0 | 1,3 | 25 % | 14 % |",
+			// Formen: Anteil an den Leben des Profils
+			"| `baby` | baby | Dreimal am Tag 100 %, Vergesslich 100 % |",
+			"| `child-gentle` | child | Dreimal am Tag 67 % |",
+			"| `child-lively` | child | Vergesslich 100 % |",
+			"| `adult-playful` | adult | Dreimal am Tag 33 % |",
+		])
+			expect(rows, row).toContain(row);
+		expect(text).toContain("`play: asleep` 3×, `praise: dead` 1×.");
+		expect(text).toContain("um bis zu 20 Minuten");
+	});
+
+	it("zeigt Pause, fehlendes Spielen und fehlendes Streicheln in der Profil-Tabelle", () => {
+		const text = report(
+			[profile("wochenendpause"), profile("laissez-faire")],
+			[],
+			0,
+			1,
+		);
+		expect(text).toContain(
+			"| Wochenendpause | 6:30, 12:30, 18:00, 21:30 | Pause Fr abends bis So abends | nie |",
+		);
+		expect(text).toContain("| 70 % | 0 % | 0 % | nie | nein |");
 	});
 
 	it("enthält jedes Profil und jede erreichte Form", () => {

@@ -9,7 +9,12 @@ import type {
 	DeathCause,
 	StageId,
 } from "../../src/core/types";
-import type { LifeResult, StageVisits } from "./life";
+import {
+	ACTION_SECONDS,
+	type LifeResult,
+	STAY_MINUTES,
+	type StageVisits,
+} from "./life";
 import type { Profile } from "./profiles";
 
 export function median(values: readonly number[]): number {
@@ -92,7 +97,7 @@ export function report(
 		"",
 		`Regelversion ${rules} · ${seeds} Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.`,
 		"",
-		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie drei Minuten (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
+		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
 		"",
 		"## Profile",
 		"",
@@ -125,7 +130,7 @@ export function report(
 			]),
 		),
 		"",
-		`Jeder Besuch verschiebt sich zufällig um bis zu ${profiles[0]?.jitterMinutes ?? 0} Minuten.`,
+		`Jeder Besuch verschiebt sich zufällig um bis zu ${Math.max(0, ...profiles.map((profile) => profile.jitterMinutes))} Minuten. Zwischen zwei Handgriffen vergehen ${ACTION_SECONDS} Sekunden, auch nach einem Spiel; nach dem letzten bleibt der Bot noch ${STAY_MINUTES} Minuten.`,
 		"",
 		"## Überblick",
 		"",
@@ -158,6 +163,7 @@ export function report(
 								Object.values(life.mistakes).reduce((a, b) => a + b, 0),
 							),
 						),
+						1,
 					),
 					num(mean(lives.map((life) => life.sick)), 1),
 					percent(lives.filter((life) => life.bloom).length, lives.length),
@@ -179,7 +185,7 @@ export function report(
 		"",
 		"## Etwas zu tun? Handgriffe je Besuch",
 		"",
-		"Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene Pflege außer Streicheln (das geht immer). „Beschäftigt“: Minuten vom Ankommen bis zum letzten Handgriff. „Leer“: Besuche ohne einen einzigen Handgriff.",
+		"Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene Pflege außer Streicheln (das geht immer). „Beschäftigt“: Minuten vom Ankommen bis zum letzten Handgriff. „Leer“: wache Besuche ohne einen einzigen Handgriff. „Schlafend angetroffen“: Anteil aller Besuche nach dem Schlüpfen, bei denen Mochipo schlief – sie zählen in den übrigen Spalten nicht mit, dort gibt es außer dem Licht nichts zu tun.",
 		"",
 		table(
 			[
@@ -189,10 +195,15 @@ export function report(
 				"Handgriffe je Besuch",
 				"beschäftigt, Minuten",
 				"leer",
+				"schlafend angetroffen",
 			],
 			profiles.flatMap((profile) =>
 				[...STAGES, [undefined, "alle"] as const].map(([stage, label]) => {
 					const sum = visitsOf(of(profile), stage);
+					const asleep = of(profile).reduce(
+						(count, life) => count + life.asleepVisits,
+						0,
+					);
 					return [
 						stage === "baby" ? profile.label : "",
 						label,
@@ -200,6 +211,7 @@ export function report(
 						num(sum.useful / sum.visits, 1),
 						num(sum.busyMinutes / sum.visits, 1),
 						percent(sum.empty, sum.visits),
+						stage ? "" : percent(asleep, sum.visits + asleep),
 					];
 				}),
 			),

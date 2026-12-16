@@ -29,10 +29,10 @@ const MINUTE = 60 * SECOND;
 const UTC_OFFSET = 60;
 /** Montag, 4. Januar 2027, 0 Uhr Ortszeit: Tag 0 der Besuche. */
 const MONDAY = Date.UTC(2027, 0, 4) - UTC_OFFSET * MINUTE;
-/** Zwischen zwei Handgriffen vergehen so viele Sekunden. */
-const ACTION_SECONDS = 10;
+/** Zwischen zwei Handgriffen vergehen so viele Sekunden – auch nach einem Spiel. */
+export const ACTION_SECONDS = 10;
 /** Nach dem letzten Handgriff bleibt der Bot noch so lange (das Häufchen nach dem Essen). */
-const STAY_MINUTES = 3;
+export const STAY_MINUTES = 3;
 /** Höchstens so viele Handgriffe je Besuch, damit ein Fehler nicht endlos läuft. */
 const MAX_STEPS = 60;
 /** Lebt Mochipo nach so vielen Tagen noch, endet die Rechnung. */
@@ -76,12 +76,69 @@ export interface LifeResult {
 	readonly mistakes: Readonly<Record<CareMistakeKind, number>>;
 	readonly sick: number;
 	readonly visits: Readonly<Partial<Record<StageId, StageVisits>>>;
+	/** Besuche nach dem Schlüpfen, bei denen Mochipo schlief; sie fehlen in `visits`. */
+	readonly asleepVisits: number;
 	/** Abgelehnte Einträge des Bots nach Grund; sollte leer sein, sonst irrt der Bot. */
 	readonly refused: Readonly<Record<string, number>>;
 }
 
-export function live(profile: Profile, seed: number): LifeResult {
-	const roll = dice(seed * 7919 + profile.id.length * 104_729);
+/** Was die Ereignisse eines Lebens ergeben. */
+export interface EventTally {
+	readonly adultForm: FormId | null;
+	readonly forms: readonly FormId[];
+	readonly bloom: boolean;
+	readonly mistakes: Readonly<Record<CareMistakeKind, number>>;
+	readonly sick: number;
+}
+
+/** Wertet die Ereignisse des Kerns aus: Pflegefehler nach Art, Krankheiten, Formen. */
+export function tally(events: readonly SimulationEvent[]): EventTally {
+	const mistakes: Record<CareMistakeKind, number> = {
+		hunger: 0,
+		mood: 0,
+		poop: 0,
+		light: 0,
+	};
+	let adultForm: FormId | null = null;
+	const forms: FormId[] = [];
+	let bloom = false;
+	let sick = 0;
+	for (const event of events) {
+		if (event.kind === "care-mistake") mistakes[event.mistake]++;
+		else if (event.kind === "sick") sick++;
+		else if (event.kind === "matured" && event.growth === "bloom") bloom = true;
+		else if (event.kind === "hatched" || event.kind === "evolved") {
+			if (!forms.includes(event.form)) forms.push(event.form);
+			if (event.stage === "adult") adultForm = event.form;
+		}
+	}
+	return { adultForm, forms, bloom, mistakes, sick };
+}
+
+/** FNV-1a über die ID: Jedes Profil würfelt für sich, auch bei gleich langen IDs. */
+function hashOf(text: string): number {
+	let hash = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) {
+		hash ^= text.charCodeAt(i);
+		hash = Math.imul(hash, 0x01000193) >>> 0;
+	}
+	return hash;
+}
+
+/** Startwert für den Würfel eines Bots: eigener je Profil und Startwert des Tiers. */
+export const diceSeed = (profile: Pick<Profile, "id">, seed: number) =>
+	(Math.imul(seed, 7919) + hashOf(profile.id)) >>> 0;
+
+/**
+ * Spielt ein Leben. `inspect` bekommt Tier und Log, wie sie am Ende stehen – für Tests,
+ * die nachsehen, was der Bot wirklich geschrieben hat.
+ */
+export function live(
+	profile: Profile,
+	seed: number,
+	inspect?: (trace: { pet: Pet; log: readonly LogEntry[] }) => void,
+): LifeResult {
+	const roll = dice(diceSeed(profile, seed));
 	const schedule = visits(profile, roll);
 	const first = schedule.next().value;
 	if (!first) throw new Error("Profil ohne Besuche");
@@ -101,6 +158,7 @@ export function live(profile: Profile, seed: number): LifeResult {
 	let state: PetState = snapshot.state;
 	const refused: Record<string, number> = {};
 	const stageVisits: Partial<Record<StageId, StageVisits>> = {};
+	let asleepVisits = 0;
 
 	/** Rechnet bis `at` und sammelt die Ereignisse. */
 	const step = (at: number): readonly SimulationEvent[] => {
@@ -136,6 +194,7 @@ export function live(profile: Profile, seed: number): LifeResult {
 		if (visit.pause === "end") write({ at: now, kind: "vacation-end" });
 		const stage = state.stage;
 		const awake = !state.asleep && stage !== "egg" && !state.vacation;
+		if (state.asleep && stage !== "egg" && !state.vacation) asleepVisits++;
 		const memory = newMemory();
 		let useful = 0;
 		const arrived = now;
@@ -178,38 +237,16 @@ export function live(profile: Profile, seed: number): LifeResult {
 		visit = next;
 	}
 
-	const mistakes: Record<CareMistakeKind, number> = {
-		hunger: 0,
-		mood: 0,
-		poop: 0,
-		light: 0,
-	};
-	let adultForm: FormId | null = null;
-	const forms: FormId[] = [];
-	let bloom = false;
-	let sick = 0;
-	for (const event of events) {
-		if (event.kind === "care-mistake") mistakes[event.mistake]++;
-		else if (event.kind === "sick") sick++;
-		else if (event.kind === "matured" && event.growth === "bloom") bloom = true;
-		else if (event.kind === "hatched" || event.kind === "evolved") {
-			if (!forms.includes(event.form)) forms.push(event.form);
-			if (event.stage === "adult") adultForm = event.form;
-		}
-	}
-
+	inspect?.({ pet, log });
 	return {
 		profile: profile.id,
 		seed,
 		died: state.death?.cause ?? null,
 		livedDays: state.livedMinutes / DAY,
 		calendarDays: (state.death?.minute ?? state.minute) / DAY,
-		adultForm,
-		forms,
-		bloom,
-		mistakes,
-		sick,
+		...tally(events),
 		visits: stageVisits,
+		asleepVisits,
 		refused,
 	};
 }
