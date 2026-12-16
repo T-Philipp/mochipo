@@ -69,10 +69,34 @@ export interface MouthLayer extends LayerBase {
 	readonly box: Box;
 }
 
-export type FigureLayer = GridLayer | RigidLayer | EyesLayer | MouthLayer;
+/** Eine Fassung einer Auswahl-Ebene: ein Bild, verformt wie ein Gitter. */
+export interface ChoiceOption {
+	readonly id: string;
+	readonly image: string;
+	readonly box: Box;
+}
+
+/**
+ * Mehrere Fassungen einer Ebene, von denen die Szene genau eine zeigt – etwa das Blättchen:
+ * Knospe, Blüte, Pusteblume (seit M3.12). Welche, sagt das Aussehen (`Look.choices`); ohne
+ * Angabe oder bei einer unbekannten Fassung gilt die erste.
+ */
+export interface ChoiceLayer extends LayerBase {
+	readonly kind: "choice";
+	readonly options: readonly ChoiceOption[];
+}
+
+export type FigureLayer =
+	GridLayer | RigidLayer | EyesLayer | MouthLayer | ChoiceLayer;
 
 /** Arten von Ebenen, die diese Version zeichnen kann. */
-export const LAYER_KINDS = ["grid", "rigid", "eyes", "mouth"] as const;
+export const LAYER_KINDS = [
+	"grid",
+	"rigid",
+	"eyes",
+	"mouth",
+	"choice",
+] as const;
 export type LayerKind = (typeof LAYER_KINDS)[number];
 
 export interface Figure {
@@ -176,6 +200,24 @@ function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
 	};
 }
 
+function choice(id: string, entry: Record<string, unknown>): ChoiceLayer {
+	const options = list(entry.options, `Fassungen der Ebene „${id}“`).map(
+		(option) => {
+			if (!isRecord(option)) return fail("Fassung ist keine Beschreibung");
+			const name = text(option.id, `ID einer Fassung der Ebene „${id}“`);
+			return {
+				id: name,
+				image: image(option.image, `Bild der Fassung „${name}“`),
+				box: box(option.box, `Ausschnitt der Fassung „${name}“`),
+			};
+		},
+	);
+	if (options.length === 0) fail(`Ebene „${id}“ hat keine Fassung`);
+	if (new Set(options.map((option) => option.id)).size !== options.length)
+		fail(`Ebene „${id}“ nennt eine Fassung doppelt`);
+	return { id, kind: "choice", options };
+}
+
 /**
  * Prüft die Beschreibung einer Figur. Wirft bei einer fremden Version sowie bei
  * fehlenden oder unsinnigen Angaben. Ebenen unbekannter Art werden übersprungen und
@@ -228,6 +270,9 @@ export function parseFigure(data: unknown): Figure {
 			case "mouth":
 				layers.push({ id, kind: "mouth", box: box(entry.box, "Mund") });
 				break;
+			case "choice":
+				layers.push(choice(id, entry));
+				break;
 			default:
 				skipped.push(id);
 		}
@@ -251,9 +296,21 @@ export function parseFigure(data: unknown): Figure {
 /** Alle Bilder einer Figur, jedes einmal – zum Vorausladen. */
 export function imagesOf(figure: Figure): string[] {
 	const names = new Set<string>();
-	for (const layer of figure.layers)
-		if (layer.kind !== "mouth") names.add(layer.image);
+	for (const layer of figure.layers) {
+		if (layer.kind === "choice")
+			for (const option of layer.options) names.add(option.image);
+		else if (layer.kind !== "mouth") names.add(layer.image);
+	}
 	return [...names];
+}
+
+/** Die gezeigte Fassung einer Auswahl-Ebene: die gewünschte, sonst die erste. */
+export function optionOf(
+	layer: ChoiceLayer,
+	wanted: string | undefined,
+): ChoiceOption {
+	const first = layer.options[0] as ChoiceOption;
+	return layer.options.find((option) => option.id === wanted) ?? first;
 }
 
 /**
@@ -284,8 +341,24 @@ export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
 }
 
 /**
- * Platzhalter-Figuren aus dem Durchstich: Ordner unter `public/figuren/`. Welche Form
- * welche Figur zeigt, steht in `looks.ts`. Mit M3.6 kommt je Form eine eigene Figur.
+ * Figuren unter `public/figuren/`: je Form des Kerns eine (seit M3.12), erzeugt mit
+ * `sh blender/durchstich.sh`. Der Ordner heißt wie die Form. Das Ei hat noch keine (M3.11).
  */
-export const FIGURES = ["adult", "baby"] as const;
+export const FIGURES = [
+	"baby",
+	"child-lively",
+	"child-gentle",
+	"teen-wild",
+	"teen-gentle",
+	"teen-round",
+	"adult-playful",
+	"adult-gourmand",
+	"adult-cuddly",
+	"adult-dutiful",
+	"adult-rascal",
+	"adult-balanced",
+	"secret-star",
+	"secret-heart",
+	"secret-moon",
+] as const;
 export type FigureName = (typeof FIGURES)[number];

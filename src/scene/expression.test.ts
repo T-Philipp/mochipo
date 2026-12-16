@@ -136,7 +136,7 @@ describe("MOOD_RULES", () => {
 describe("viewOf", () => {
 	it("zeigt zu einem Zustand Figur, Stimmung, Charakter und Hintergrund", () => {
 		const view = viewOf(child(), pet);
-		expect(view.look?.figure).toBe("adult");
+		expect(view.look?.figure).toBe("child-lively");
 		expect(view.mood).toBe("content");
 		expect(view.character).toBe("calm");
 		expect(view.backdrop).toBe("room");
@@ -155,9 +155,9 @@ describe("viewOf", () => {
 		expect(viewOf(initialState(60, null), pet).look).toBeUndefined();
 	});
 
-	it("färbt jede Form anders", () => {
+	it("zeigt jede Form als eigene Figur", () => {
 		const lively = viewOf(child(), pet).look;
 		const gentle = viewOf(child({ form: "child-gentle" }), pet).look;
-		expect(lively?.hue).not.toBe(gentle?.hue);
+		expect(lively?.figure).not.toBe(gentle?.figure);
 	});
 });

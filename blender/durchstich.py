@@ -1,8 +1,9 @@
-"""Platzhalter-Figuren (M0.8, M0.6, M2.3): rendert Figuren in Ebenen für den Browser.
+"""Figuren (M0.8, M0.6, M2.3, seit M3.12 alle Formen): rendert Figuren in Ebenen für den Browser.
 
-Je Form aus `FORMS` (gebaut mit `entwurf_testrender04.py`, abgewandelt über Stellgrößen):
-- Ebenen aus einem Bild mit 1024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere
-  (z. B. ein Blättchen). `zuschnitt.tsv` nennt je Ebene den Ausschnitt, der etwas zeigt
+Je Form aus `formen.py` (Silhouette, Farbe, Merkmale, Blättchen):
+- Ebenen aus einem Bild mit 1024 px: Körper (mit den Merkmalen darauf), Gesicht (Bäckchen),
+  bei Bedarf eine Brille, dazu das Blättchen in jeder Fassung seiner Stufe (Erwachsene: Knospe,
+  Blüte, Pusteblume). `zuschnitt.tsv` nennt je Ebene den Ausschnitt, der etwas zeigt
 - Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
 - `figur.json`: Beschreibung im Ebenen-Format (siehe `src/scene/figure.ts` und
   `docs/konzept.md`, „Format der Ebenen“)
@@ -26,7 +27,6 @@ import bmesh
 import bpy
 import numpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
@@ -35,23 +35,13 @@ out_dir = os.path.abspath(argv[0])
 os.makedirs(out_dir, exist_ok=True)
 here = os.path.dirname(os.path.abspath(__file__))
 
-# Formen: Stellgrößen für `entwurf_testrender04.py`. Ohne Angaben entsteht Testrender 04.
-FORMS = {
-    "adult": {},
-    "baby": {
-        "scale": 0.62,
-        "height": 1.0,
-        "widen": 0.08,
-        "color": (1.0, 0.62, 0.72),
-        "line": (0.42, 0.16, 0.26),
-        "eye_x": 0.31,
-        "eye_z": 0.0,
-        "eye_size": 1.25,
-        "blush": (0.58, -0.22),
-        "mouth_z": -0.2,
-        "sprout": True,
-    },
-}
+# Formen: Daten und Aufbau in `formen.py`
+formen = runpy.run_path(os.path.join(here, "formen.py"))
+FORMS, SPROUTS, FEATURES_ON_BODY = formen["FORMS"], formen["SPROUTS"], formen["FEATURES_ON_BODY"]
+only = argv[1:]
+# Kamera und Ziel so weit nach oben, dass Blüte und Pusteblume ins Bild passen. Beide gleich weit:
+# Blickwinkel und Maßstab bleiben, die Figur ist im Browser so groß wie vorher
+FRAME_LIFT = 0.6
 EYE_STATE_NAMES = ["open", "happy", "closed", "spiral"]
 SIZE = 1024
 PAD = 10 / SIZE  # Platz für Kontur und Kantenglättung
@@ -135,11 +125,10 @@ def render_form(name, form):
     target = os.path.join(out_dir, name)
     os.makedirs(os.path.join(target, "eyes"), exist_ok=True)
 
-    # Szene aus dem Entwurf bauen, ohne dass der Entwurf selbst rendert
-    saved_argv = sys.argv
-    sys.argv = sys.argv[: sys.argv.index("--")]
-    entwurf = runpy.run_path(os.path.join(here, "entwurf_testrender04.py"), init_globals={"FORM": form})
-    sys.argv = saved_argv
+    sprouts = SPROUTS[form["stage"]]
+    entwurf = formen["build"](name, form, sprouts)
+    entwurf["cam"].location.z += FRAME_LIFT
+    entwurf["tgt"].location.z += FRAME_LIFT
 
     sc = bpy.data.scenes["Mochi"]
     layer = sc.view_layers[0]
@@ -171,26 +160,6 @@ def render_form(name, form):
         thick_curve(f"Happy{sx}", on_surface(happy, 0.044 * E), 0.044 * E, eye_m, link)
         thick_curve(f"Closed{sx}", on_surface(closed, 0.04 * E), 0.04 * E, eye_m, link)
         thick_curve(f"Spiral{sx}", on_surface(spiral, 0.03 * E), 0.03 * E, eye_m, link)
-
-    # Zusätzliche Ebene: ein Blättchen auf dem Kopf
-    if form.get("sprout"):
-        _, top, _, _ = body.ray_cast(Vector((0, 0, 5)), Vector((0, 0, -1)))
-        green = mat("Sprout", (0.36, 0.72, 0.3), rough=0.25, coat=1.0)
-        stem = [top + Vector(p) * S for p in ((0, 0, -0.03), (0.02, 0, 0.1), (-0.01, 0, 0.2))]
-        thick_curve("SproutStem", stem, 0.022 * S, green, link)
-        for sx, tilt in ((-1, 38), (1, -32)):
-            me = bpy.data.meshes.new("SproutLeaf")
-            bm = bmesh.new()
-            bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
-            for f in bm.faces:
-                f.smooth = True
-            bm.to_mesh(me)
-            bm.free()
-            leaf = link(bpy.data.objects.new(f"SproutLeaf{sx}", me))
-            leaf.scale = (0.13 * S, 0.035 * S, 0.065 * S)
-            leaf.rotation_euler = (0, math.radians(tilt), 0)
-            leaf.location = top + Vector((0.11 * sx, 0, 0.24 + 0.03 * sx)) * S
-            me.materials.append(green)
 
     layer.update()
     figure = meshes(sc)
@@ -224,9 +193,11 @@ def render_form(name, form):
         centers.append([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
 
     # (stabile ID, Bildname, Objekte) – die ID bleibt, auch wenn ein Skin das Bild tauscht
-    layers = [("body", group("Body", "Bubble")), ("face", group("Blush"))]
-    if group("Sprout"):
-        layers.append(("sprout", group("Sprout")))
+    layers = [("body", group("Body", "Bubble", *FEATURES_ON_BODY)), ("face", group("Blush"))]
+    if group("Glasses"):
+        layers.append(("glasses", group("Glasses")))
+    for option in sprouts:
+        layers.append((f"sprout-{option}", group(f"Sprout-{option}-")))
     boxes = {}
     crops = []
     for layer_id, objects in layers:
@@ -264,7 +235,8 @@ def render_form(name, form):
         "line": srgb(F["line"]),
         # Reihenfolge = Zeichenreihenfolge. Die Bildnamen bekommen in durchstich.sh ihre Prüfsumme.
         "layers": [
-            *(grid(layer_id) for layer_id, _ in layers[:2]),
+            grid("body"),
+            grid("face"),
             # Der Mund wird im Browser gezeichnet; hier steht nur, wo er in Ruhe sitzt
             {"id": "mouth", "kind": "mouth", "box": image_box(sc, group("Mouth"))},
             {
@@ -280,8 +252,16 @@ def render_form(name, form):
                 ],
                 "centers": centers,
             },
-            # Alles Weitere liegt vor dem Gesicht (Blättchen, später Accessoires)
-            *(grid(layer_id) for layer_id, _ in layers[2:]),
+            # Alles Weitere liegt vor dem Gesicht: Brille, Blättchen, später Accessoires
+            *([grid("glasses")] if "glasses" in boxes else []),
+            # Das Blättchen: eine Fassung je Zustand, die Szene wählt (die erste ist die gewöhnliche)
+            {
+                "id": "sprout",
+                "kind": "choice",
+                "options": [
+                    {"id": option, "image": f"sprout-{option}.webp", "box": boxes[f"sprout-{option}"]} for option in sprouts
+                ],
+            },
         ],
         # Benannte Ankerpunkte, an die der Browser Effekte und später Accessoires hängt
         "anchors": {
@@ -297,6 +277,8 @@ def render_form(name, form):
 
 entwurf = {}
 for form_name, form_values in FORMS.items():
+    if only and form_name not in only:
+        continue
     entwurf = render_form(form_name, form_values)
 
 # --- Effekt-Elemente im selben Look, einmal für alle Formen ---

@@ -35,6 +35,8 @@ import "./spike.css";
 const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
 const CHARACTER_NAMES = Object.keys(CHARACTERS) as CharacterName[];
 const PITCH_NAMES = Object.keys(PITCHES) as (keyof typeof PITCHES)[];
+/** Fassungen des Blättchens der Erwachsenen (`sprout` in den Figuren). */
+const SPROUTS = ["bud", "bloom", "seed"] as const;
 
 /** Klang für alle Formen; wird bei der ersten Berührung freigeschaltet. */
 const sound = createSound();
@@ -198,7 +200,7 @@ export function Spike() {
 										))}
 									</fieldset>
 									<fieldset
-										class="spike-row spike-row-two"
+										class="spike-row spike-row-three"
 										aria-label={t("spike.form.label")}
 									>
 										{FIGURES.map((name) => (
@@ -207,10 +209,35 @@ export function Spike() {
 												type="button"
 												aria-pressed={shown?.figure === name}
 												onClick={() => {
-													look.value = plainLook(name);
+													look.value = {
+														...plainLook(name),
+														choices: shown?.choices ?? {},
+													};
 												}}
 											>
 												{t(`spike.form.${name}`)}
+											</button>
+										))}
+									</fieldset>
+									<fieldset
+										class="spike-row spike-row-three"
+										aria-label={t("spike.sprout.label")}
+									>
+										{SPROUTS.map((name) => (
+											<button
+												key={name}
+												type="button"
+												aria-pressed={(shown?.choices.sprout ?? "bud") === name}
+												disabled={!shown}
+												onClick={() => {
+													if (shown)
+														look.value = {
+															...shown,
+															choices: { ...shown.choices, sprout: name },
+														};
+												}}
+											>
+												{t(`spike.sprout.${name}`)}
 											</button>
 										))}
 									</fieldset>

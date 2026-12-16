@@ -297,6 +297,7 @@ Arten von Ebenen:
 | `rigid` | `image`, `box`, `anchor` | Bild, das Form und Größe behält (Hut). Es wandert mit seinem Ankerpunkt und neigt sich mit dem Körper |
 | `eyes` | `image`, `states`, `region`, `boxes`, `centers` | Das Bild zeigt je Zeile einen Zustand, jede Zeile den Ausschnitt `region`. Je Auge ein Teil davon und eine Mitte. Ein Zustand mit `blinks: true` hat Lider: Er blinzelt und fällt zu. Kennt die Figur einen Zustand nicht, gilt der erste |
 | `mouth` | `box` | Umriss des Ruhemundes; gezeichnet wird im Browser |
+| `choice` | `options`: je Fassung `id`, `image`, `box` | Mehrere Fassungen einer Ebene, gezeigt wird genau eine, verformt wie `grid` (seit M3.12: das Blättchen, bei Erwachsenen `bud`, `bloom`, `seed`). Welche, sagt das Aussehen der Form; ohne Wahl oder bei einer unbekannten Fassung gilt die erste |
 
 Regeln:
 
@@ -307,7 +308,7 @@ Regeln:
 - **Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene.** Die IDs der Ebenen bleiben.
 - Die Effekt-Bilder gelten für alle Figuren: `public/figuren/effekte.json` nennt das Bild und die Reihenfolge der Spalten.
 
-Welche Form des Kerns welche Figur zeigt, steht nicht im Format, sondern in `src/scene/looks.ts` – bis zu den echten Formen als Platzhalter: zwei Figuren, je Form umgefärbt.
+Welche Form des Kerns welche Figur zeigt und welche Fassung des Blättchens, steht nicht im Format, sondern in `src/scene/looks.ts`. Seit M3.12 hat jede Form ihre eigene Figur, der Ordner heißt wie die Form; die Reifeform zeigt die Blüte, Senioren die Pusteblume und blassen im Browser ab. Das Ei bekommt seine Figur in M3.11.
 
 ## Look und Blender-Pipeline
 

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EYE_STATES } from "./face";
 import {
+	type ChoiceLayer,
 	type EyesLayer,
 	eyeRow,
 	eyeUvs,
@@ -11,6 +12,7 @@ import {
 	type GridLayer,
 	imagesOf,
 	type MouthLayer,
+	optionOf,
 	parseFigure,
 } from "./figure";
 import { MOODS } from "./moods";
@@ -20,7 +22,8 @@ const folder = (name: string) =>
 const read = (name: string): unknown =>
 	JSON.parse(readFileSync(join(folder(name), "figur.json"), "utf8"));
 
-const sample = () => structuredClone(read("adult")) as Record<string, unknown>;
+const sample = () =>
+	structuredClone(read("adult-dutiful")) as Record<string, unknown>;
 const layersOf = (data: Record<string, unknown>) =>
 	data.layers as Record<string, unknown>[];
 /** Die Beispiel-Figur mit einer veränderten Ebene. */
@@ -81,29 +84,65 @@ describe("Figuren aus Blender", () => {
 	it("nennen die Ankerpunkte, die Effekte brauchen", () => {
 		for (const name of FIGURES) {
 			const figure = parseFigure(read(name));
-			const tear = figure.anchors.tear;
-			const [, eyeY] = eyesOf(figure).centers[0] ?? [0, 0];
-			// Die Träne beginnt bei jeder Form knapp unter der Augenmitte
-			expect(tear?.[1]).toBeLessThan(eyeY);
-			expect(tear?.[1]).toBeGreaterThan(mouthOf(figure).box[1]);
+			const [tearX = 0, tearY = 0] = figure.anchors.tear ?? [];
+			const [eyeX = 0, eyeY = 0] = eyesOf(figure).centers[0] ?? [];
+			// Die Träne beginnt bei jeder Form unter dem linken Auge, auf dem Körper
+			expect(tearY, name).toBeLessThan(eyeY);
+			expect(tearY, name).toBeGreaterThan(eyeY - 0.1);
+			expect(Math.abs(tearX - eyeX), name).toBeLessThan(0.05);
+			expect(tearY, name).toBeGreaterThan(figure.body[1]);
 			expect(figure.anchors.top?.[1]).toBeCloseTo(figure.body[3]);
 		}
 	});
 
 	it("geben jeder Ebene eine eigene, stabile ID in Zeichenreihenfolge", () => {
-		expect(parseFigure(read("adult")).layers.map((l) => l.id)).toEqual([
-			"body",
-			"face",
-			"mouth",
-			"eyes",
-		]);
-		expect(parseFigure(read("baby")).layers.map((l) => l.id)).toEqual([
+		expect(parseFigure(read("adult-cuddly")).layers.map((l) => l.id)).toEqual([
 			"body",
 			"face",
 			"mouth",
 			"eyes",
 			"sprout",
 		]);
+		// Die Brille liegt vor dem Gesicht, das Blättchen zuoberst
+		expect(parseFigure(read("adult-dutiful")).layers.map((l) => l.id)).toEqual([
+			"body",
+			"face",
+			"mouth",
+			"eyes",
+			"glasses",
+			"sprout",
+		]);
+	});
+
+	it("tragen das Blättchen ihrer Stufe, Erwachsene in drei Fassungen", () => {
+		const options = (name: string) => {
+			const sprout = parseFigure(read(name)).layers.find(
+				(layer) => layer.id === "sprout",
+			);
+			return sprout?.kind === "choice"
+				? sprout.options.map((option) => option.id)
+				: [];
+		};
+		expect(options("baby")).toEqual(["keim"]);
+		expect(options("child-gentle")).toEqual(["leaves"]);
+		expect(options("teen-round")).toEqual(["bud"]);
+		for (const name of FIGURES.filter((n) => /^(adult|secret)-/.test(n)))
+			expect(options(name), name).toEqual(["bud", "bloom", "seed"]);
+	});
+
+	it("wachsen von Stufe zu Stufe sichtbar", () => {
+		const width = (name: string) => {
+			const [left, , right] = parseFigure(read(name)).body;
+			return right - left;
+		};
+		const widest = (prefix: string) =>
+			Math.max(...FIGURES.filter((name) => name.startsWith(prefix)).map(width));
+		const narrowest = (prefix: string) =>
+			Math.min(...FIGURES.filter((name) => name.startsWith(prefix)).map(width));
+		// Jede Form ist breiter als jede der Stufe davor, mit Abstand
+		expect(narrowest("child-")).toBeGreaterThan(widest("baby") * 1.1);
+		expect(narrowest("teen-")).toBeGreaterThan(widest("child-") * 1.05);
+		expect(narrowest("adult-")).toBeGreaterThan(widest("teen-"));
 	});
 
 	it("schneiden jede Ebene zu: Der Körper liegt ganz im Bild seiner Ebene", () => {
@@ -124,7 +163,7 @@ describe("Figuren aus Blender", () => {
 			const images = imagesOf(parseFigure(read(name)));
 			expect(images.length).toBeGreaterThanOrEqual(3);
 			for (const image of images) {
-				expect(image).toMatch(/^[a-z]+\.[0-9a-f]{8}\.webp$/);
+				expect(image).toMatch(/^[a-z]+(-[a-z]+)?\.[0-9a-f]{8}\.webp$/);
 				expect(existsSync(join(folder(name), image)), image).toBe(true);
 			}
 		}
@@ -153,7 +192,7 @@ describe("parseFigure", () => {
 			...withLayer("grid", { blend: "add" }),
 			zukunft: true,
 		});
-		expect(figure.layers).toHaveLength(4);
+		expect(figure.layers).toHaveLength(layersOf(sample()).length);
 	});
 
 	it("kommt ohne Augen und Mund aus (Ei)", () => {
@@ -162,7 +201,38 @@ describe("parseFigure", () => {
 			...data,
 			layers: layersOf(data).filter((layer) => layer.kind === "grid"),
 		});
-		expect(figure.layers.map((layer) => layer.kind)).toEqual(["grid", "grid"]);
+		expect(figure.layers.map((layer) => layer.kind)).toEqual([
+			"grid",
+			"grid",
+			"grid",
+		]);
+	});
+
+	it("liest eine Auswahl-Ebene und zeigt ohne Wahl die erste Fassung", () => {
+		const sprout = parseFigure(sample()).layers.at(-1) as ChoiceLayer;
+		expect(sprout.kind).toBe("choice");
+		expect(optionOf(sprout, "bloom").id).toBe("bloom");
+		expect(optionOf(sprout, undefined).id).toBe("bud");
+		expect(optionOf(sprout, "gibt-es-nicht").id).toBe("bud");
+		// Jede Fassung bringt ihr Bild mit
+		const images = imagesOf(parseFigure(sample()));
+		for (const option of sprout.options) expect(images).toContain(option.image);
+	});
+
+	it("meldet kaputte Auswahl-Ebenen", () => {
+		const option = { id: "a", image: "a.12345678.webp", box: [0, 0, 1, 1] };
+		const broken = (change: Record<string, unknown>) => () =>
+			parseFigure(withLayer("choice", change));
+		expect(broken({ options: [] })).toThrow(/keine Fassung/);
+		expect(broken({ options: undefined })).toThrow(/Fassungen/);
+		expect(broken({ options: ["a"] })).toThrow(/Fassung/);
+		expect(broken({ options: [option, option] })).toThrow(/doppelt/);
+		expect(broken({ options: [{ ...option, box: [0, 0, 0, 0] }] })).toThrow(
+			/Ausschnitt/,
+		);
+		expect(broken({ options: [{ ...option, image: "../a.webp" }] })).toThrow(
+			/Bild/,
+		);
 	});
 
 	it("liest eine starre Ebene an einem Ankerpunkt", () => {
@@ -255,7 +325,7 @@ describe("parseFigure", () => {
 });
 
 describe("eyeRow und eyeUvs", () => {
-	const eyes = eyesOf(parseFigure(read("adult")));
+	const eyes = eyesOf(parseFigure(read("adult-balanced")));
 
 	it("finden die Zeile eines Zustands und fallen bei unbekannten auf die erste zurück", () => {
 		expect(eyeRow(eyes, "open")).toBe(0);

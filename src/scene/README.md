@@ -8,7 +8,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger, stellt sich nach verlorenem Grafik-Kontext wieder her |
 | `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |
 | `figure.ts` | **Format der Ebenen**: liest und prüft `figur.json` (rein). Beschrieben in `docs/konzept.md` |
-| `looks.ts` | Aussehen je Form des Kerns – Platzhalter: zwei Figuren, je Form umgefärbt (rein) |
+| `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens (Blüte, Pusteblume), Verblassen im Alter (rein) |
 | `expression.ts` | Zustand des Kerns → was zu sehen ist (`viewOf`, `MOOD_RULES`), Reaktionen auf Aktionen (rein) |
 | `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe |
 | `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein) |
@@ -19,4 +19,4 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 
 Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder) und entstehen mit `sh blender/durchstich.sh`.
 
-Regeln: Der Kern kennt keine Darstellung – der einzige Weg vom Kern in die Szene ist `expression.ts`. Eine Bühne für alle Figuren; was geladen ist, bleibt geladen. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.
+Regeln: Der Kern kennt keine Darstellung – der einzige Weg vom Kern in die Szene ist `expression.ts`. Eine Bühne für alle Figuren; eine Figur lädt, sobald sie gezeigt werden soll, und was geladen ist, bleibt geladen. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.

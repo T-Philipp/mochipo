@@ -3,7 +3,6 @@ import type { Sound } from "./audio";
 import meadow from "./backdrops/meadow.svg";
 import night from "./backdrops/night.svg";
 import room from "./backdrops/room.svg";
-import { FIGURES } from "./figure";
 import { BACKDROPS, type BackdropName } from "./layout";
 import type { Look } from "./looks";
 import { createStage, type Stage, type Stats } from "./stage";
@@ -24,7 +23,7 @@ export interface SceneProps {
 	readonly label: string;
 	/** Ohne Angabe bleibt die Szene stumm. */
 	readonly sound?: Sound | undefined;
-	/** Die Bühne, sobald alle Figuren geladen sind; `undefined`, wenn sie endet. */
+	/** Die Bühne, sobald die erste Figur geladen ist; `undefined`, wenn sie endet. */
 	readonly onStage?: ((stage: Stage | undefined) => void) | undefined;
 	/** Die Szene lässt sich nicht zeigen (kein WebGL 2, Bilder fehlen). */
 	readonly onError?: ((error: unknown) => void) | undefined;
@@ -37,8 +36,9 @@ export interface SceneProps {
  * Die Szene (M2.3): Hintergründe als Bilder im Dokument, darüber eine durchsichtige
  * Zeichenfläche mit Schatten, Mochipo und Effekten (`stage.ts`). Füllt ihr Elternelement.
  *
- * Nichts lädt beim Wechsel nach: Alle Hintergründe liegen von Anfang an übereinander,
- * alle Figuren sind geladen, bevor die Bühne gemeldet wird.
+ * Hintergründe laden nicht nach: Sie liegen von Anfang an übereinander. Von den Figuren
+ * (eine je Form, seit M3.12) lädt zuerst die gezeigte; eine weitere lädt, sobald sie gebraucht
+ * wird, und bis dahin bleibt die bisherige stehen.
  */
 export function Scene(props: SceneProps) {
 	const canvas = useRef<HTMLCanvasElement>(null);
@@ -73,8 +73,10 @@ export function Scene(props: SceneProps) {
 		calm.addEventListener("change", applyMotion);
 
 		created.setLook(latest.current.look);
+		// Geladen wird die gezeigte Figur; jede weitere, sobald sie gebraucht wird
+		const first = latest.current.look?.figure;
 		created
-			.prepare(FIGURES)
+			.prepare(first ? [first] : [])
 			.then(() => {
 				if (ended) return;
 				// Die Figur kann sich während des Ladens geändert haben; bis hier kam das nicht an
@@ -96,9 +98,10 @@ export function Scene(props: SceneProps) {
 
 	const { look } = props;
 	// Es zählt der Inhalt, nicht das Objekt
+	const lookKey = look ? JSON.stringify(look) : "";
 	useEffect(() => {
 		stage.current?.setLook(look);
-	}, [look?.figure, look?.hue, look?.saturation, look?.scale]);
+	}, [lookKey]);
 
 	return (
 		<div class="scene" data-backdrop={props.backdrop}>

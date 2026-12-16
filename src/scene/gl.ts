@@ -21,7 +21,7 @@ void main() {
 }`;
 
 /*
- * uTint färbt um (Platzhalter-Formen, später Skins). Die Farben sind mit Alpha
+ * uTint färbt um (Verblassen im Alter, später Skins). Die Farben sind mit Alpha
  * vormultipliziert: Nach dem Umfärben darf kein Kanal über dem Alpha liegen.
  *
  * vEdge glättet die Kanten gezeichneter Flächen (Mund): 0 in der Fläche, ±1 an ihrem

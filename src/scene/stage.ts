@@ -59,6 +59,7 @@ import {
 	type Figure,
 	type FigureLayer,
 	imagesOf,
+	optionOf,
 	type Point,
 	parseFigure,
 } from "./figure";
@@ -198,15 +199,25 @@ interface Loaded {
 	readonly bytes: number;
 }
 
+/** Ein verformtes Bild, fertig zum Zeichnen. Hängt am Grafik-Kontext. */
+interface GridPart {
+	readonly kind: "grid";
+	readonly mesh: Mesh;
+	readonly texture: WebGLTexture;
+	/** Ecken des Gitters in Ruhe. */
+	readonly rest: Float32Array;
+	readonly positions: Float32Array;
+}
+
 /** Eine Ebene, fertig zum Zeichnen. Hängt am Grafik-Kontext. */
 type Part =
+	| GridPart
 	| {
-			readonly kind: "grid";
-			readonly mesh: Mesh;
-			readonly texture: WebGLTexture;
-			/** Ecken des Gitters in Ruhe. */
-			readonly rest: Float32Array;
-			readonly positions: Float32Array;
+			readonly kind: "choice";
+			readonly id: string;
+			/** Je Fassung ein Gitter; gezeigt wird eine. */
+			readonly options: ReadonlyMap<string, GridPart>;
+			readonly first: GridPart;
 	  }
 	| {
 			readonly kind: "rigid";
@@ -303,25 +314,42 @@ export function createStage(options: StageOptions): Stage {
 			}
 			return texture;
 		};
+		function gridPart(image: string, box: Box): GridPart {
+			// Das Gitter liegt über dem Ausschnitt der Ebene, nicht über dem ganzen Bild
+			const [left, bottom, right, top] = box;
+			const cells = (size: number) =>
+				Math.max(2, Math.min(40, Math.ceil(size * CELLS_PER_UNIT)));
+			const grid = gridGeometry(cells(right - left), cells(top - bottom));
+			const rest = new Float32Array(grid.uvs.length);
+			for (let i = 0; i < grid.uvs.length; i += 2) {
+				rest[i] = left + (grid.uvs[i] ?? 0) * (right - left);
+				rest[i + 1] = bottom + (grid.uvs[i + 1] ?? 0) * (top - bottom);
+			}
+			return {
+				kind: "grid",
+				mesh: painter.createMesh(grid.uvs, grid.indices),
+				texture: textureOf(image),
+				rest,
+				positions: new Float32Array(rest.length),
+			};
+		}
 		function partOf(layer: FigureLayer): Part {
 			switch (layer.kind) {
-				case "grid": {
-					// Das Gitter liegt über dem Ausschnitt der Ebene, nicht über dem ganzen Bild
-					const [left, bottom, right, top] = layer.box;
-					const cells = (size: number) =>
-						Math.max(2, Math.min(40, Math.ceil(size * CELLS_PER_UNIT)));
-					const grid = gridGeometry(cells(right - left), cells(top - bottom));
-					const rest = new Float32Array(grid.uvs.length);
-					for (let i = 0; i < grid.uvs.length; i += 2) {
-						rest[i] = left + (grid.uvs[i] ?? 0) * (right - left);
-						rest[i + 1] = bottom + (grid.uvs[i + 1] ?? 0) * (top - bottom);
-					}
+				case "grid":
+					return gridPart(layer.image, layer.box);
+				case "choice": {
+					const options = new Map(
+						layer.options.map((option) => [
+							option.id,
+							gridPart(option.image, option.box),
+						]),
+					);
+					const first = optionOf(layer, undefined);
 					return {
-						kind: "grid",
-						mesh: painter.createMesh(grid.uvs, grid.indices),
-						texture: textureOf(layer.image),
-						rest,
-						positions: new Float32Array(rest.length),
+						kind: "choice",
+						id: layer.id,
+						options,
+						first: options.get(first.id) as GridPart,
 					};
 				}
 				case "rigid":
@@ -393,6 +421,8 @@ export function createStage(options: StageOptions): Stage {
 	let tint: Tint = tintMatrix(0, 1);
 	/** Größe der gezeigten Figur, 1 = wie gerendert. */
 	let scale = 1;
+	/** Gewählte Fassung je Auswahl-Ebene (Blättchen). */
+	let choices: Readonly<Record<string, string>> = {};
 
 	// --- Zustand ---
 	let mood: Mood = MOODS.content;
@@ -457,6 +487,7 @@ export function createStage(options: StageOptions): Stage {
 		const next = loaded.get(wanted.figure);
 		if (!next) return;
 		tint = tintMatrix(wanted.hue, wanted.saturation);
+		choices = wanted.choices;
 		if (shown === next && scale === wanted.scale) return;
 		// Eine kleinere Figur klingt höher
 		scale = wanted.scale;
@@ -763,12 +794,18 @@ export function createStage(options: StageOptions): Stage {
 		);
 
 		const line = tintColor(tint, figure.line);
+		const drawGrid = (part: GridPart) => {
+			for (let i = 0; i < part.rest.length; i += 2)
+				place(part.rest[i] ?? 0, part.rest[i + 1] ?? 0, part.positions, i);
+			painter.draw(part.mesh, part.positions, part.texture, 1, tint);
+		};
 		for (const part of layers) {
 			switch (part.kind) {
 				case "grid":
-					for (let i = 0; i < part.rest.length; i += 2)
-						place(part.rest[i] ?? 0, part.rest[i + 1] ?? 0, part.positions, i);
-					painter.draw(part.mesh, part.positions, part.texture, 1, tint);
+					drawGrid(part);
+					break;
+				case "choice":
+					drawGrid(part.options.get(choices[part.id] ?? "") ?? part.first);
 					break;
 				case "rigid":
 					rigidQuad(place, part.anchor, part.box, quadPositions);

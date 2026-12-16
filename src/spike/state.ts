@@ -11,7 +11,7 @@ import type { Stage, Stats } from "../scene/stage";
 export const mood = signal<MoodName | undefined>("content");
 export const character = signal<CharacterName>("calm");
 /** Figur und Färbung auf der Bühne; `undefined` zeigt keine (Ei). */
-export const look = signal<Look | undefined>(plainLook("adult"));
+export const look = signal<Look | undefined>(plainLook("adult-balanced"));
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
 
@@ -29,7 +29,7 @@ export const ready = signal(0);
 /** Werkbank mit Reglern oder Entwurf des Hauptbildschirms. */
 export const mode = signal<"bench" | "game">("bench");
 /** In der Werkbank gewählte Figur und Charakter; der Spiel-Entwurf stellt sie beim Verlassen wieder her. */
-export const benchLook = signal<Look | undefined>(plainLook("adult"));
+export const benchLook = signal<Look | undefined>(plainLook("adult-balanced"));
 export const benchCharacter = signal<CharacterName>("calm");
 export const muted = signal(false);
 

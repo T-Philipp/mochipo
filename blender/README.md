@@ -4,19 +4,21 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 
 ## Werkbank für Grafik und Ausdruck (M0.8, M0.6)
 
-`durchstich.py` rendert alle Formen aus seiner Liste `FORMS` in Ebenen. Jede Form ist der Entwurf aus `entwurf_testrender04.py`, abgewandelt über Stellgrößen (Größe, Höhe, Farbe, Kontur, Augen, Bäckchen, Mund). Je Form entstehen:
+`durchstich.py` rendert alle Formen aus `formen.py` in Ebenen (seit M3.12 alle 15, vorher zwei Platzhalter). Je Form entstehen:
 
-- Ebenen mit 1.024 px: Körper, Gesicht (Bäckchen), bei Bedarf weitere (beim Baby ein Blättchen)
+- Ebenen mit 1.024 px: Körper samt den Merkmalen darauf, Gesicht (Bäckchen), bei Bedarf eine Brille, dazu das Blättchen in jeder Fassung seiner Stufe als Ebene `choice` (Erwachsene: Knospe, Blüte, Pusteblume)
 - die Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
 - `figur.json`: Beschreibung im Ebenen-Format (festgelegt in M2.3, `docs/konzept.md`, „Format der Ebenen“), gelesen von `src/scene/figure.ts`
 
 Dazu einmal für alle Formen fünf Effekt-Bilder mit 256 px (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) und `effekte.json`. Der Mund wird nicht gerendert, der Browser zeichnet ihn.
 
 ```bash
-sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, schneidet jede Ebene zu, hängt die Prüfsumme an den Namen, legt alles nach public/figuren/
+sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, schneidet jede Ebene zu, hängt die Prüfsumme an den Namen, legt alles nach public/figuren/ (alle Formen rund 40 s)
 ```
 
-Das Skript braucht `blender`, `ffmpeg`, `cwebp` und `node`. Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/spike/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/spike/effects.ts` passen. Tests prüfen beides.
+Das Skript braucht `blender`, `ffmpeg`, `cwebp` und `node`; `cwebp` kommt unter CachyOS aus dem Paket `libwebp-utils`, auf dem Mac aus `webp` (Homebrew). Zum Ausprobieren einzelner Formen: `blender -b --python-exit-code 1 -P blender/durchstich.py -- /pfad/ausgabe baby adult-dutiful` (nur Blender, ohne WebP). Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/scene/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/scene/effects.ts` passen. Tests prüfen beides.
+
+Damit Blüte und Pusteblume ins Bild passen, stehen Kamera und Ziel um `FRAME_LIFT` höher; Blickwinkel und Maßstab bleiben, die Figur ist im Browser so groß wie vorher.
 
 Scheitert Blender, bricht das Skript ab und ersetzt nichts.
 
@@ -25,9 +27,11 @@ Wichtig für alle Skripte:
 - Knoten nie nach Namen suchen, sondern nach Typ (`bl_idname`). Blender übersetzt Namen je nach Sprache der Oberfläche.
 - Beim Durchlaufen von `all_objects` keine Eigenschaften setzen, sondern erst eine Liste bilden. Sonst bricht der Durchlauf stillschweigend ab.
 
-## Entwurf der Formen (M3.12, vorgezogen am 2026-12-16)
+## Formen (M3.12, vorgezogen am 2026-12-16)
 
-`entwurf_formen.py` baut alle 15 Formen im Look von Testrender 04, jede mit eigener Silhouette, Farbe und Merkmalen, dazu Reifeform und Senior als Varianten (`EXTRA`). Auf dem Kopf wächst das Blättchen aus dem Konzept und zeigt die Stufe: Keim, zwei Blätter, Knospe, Knospe je Form (Farbe und Gestalt: spitz, rund, schmal, Stern, Herz, Mond), Blüte, Pusteblume. Größe je Stufe wie im Spiel. Ohne Rig und ohne Ebenen, ein Entwurf zum Ansehen; Kamera und Ausschnitt sind für alle gleich (512 px, etwas mehr Platz nach oben als bei den Ebenen).
+`formen.py` enthält die Formen als Daten (`FORMS`) und baut eine davon in Blender (`build`), ohne zu rendern. Es wird von zwei Skripten geladen: `entwurf_formen.py` rendert ganze Bilder zum Ansehen, `durchstich.py` die Ebenen fürs Spiel. Objekte tragen feste Namen, nach denen die Ebenen gebildet werden (`FEATURES_ON_BODY`, `Glasses…`, `Sprout-<fassung>-…`); ein neues Merkmal auf dem Körper braucht seinen Namen in `FEATURES_ON_BODY`, sonst fehlt es in den Ebenen.
+
+`entwurf_formen.py` zeigt alle 15 Formen im Look von Testrender 04, jede mit eigener Silhouette, Farbe und Merkmalen, dazu Reifeform und Senior als Varianten (`EXTRA`). Auf dem Kopf wächst das Blättchen aus dem Konzept und zeigt die Stufe: Keim, zwei Blätter, Knospe, Knospe je Form (Farbe und Gestalt: spitz, rund, schmal, Stern, Herz, Mond), Blüte, Pusteblume. Größe je Stufe wie im Spiel. Ohne Rig und ohne Ebenen, ein Entwurf zum Ansehen; Kamera und Ausschnitt sind für alle gleich (512 px, etwas mehr Platz nach oben als bei den Ebenen).
 
 ```bash
 blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe                 # alle, rund 15 s

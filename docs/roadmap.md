@@ -43,7 +43,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
-| M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | in Arbeit · Claude Code (Opus, CachyOS) · 2026-12-16 · Entwurf fertig; offen: Philipps Wahl, dann Einbau |
+| M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -447,7 +447,7 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
 - [ ] Mindestens ein Testrender je Form aus Blender
 - [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
-- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Die Platzhalter in `src/scene/looks.ts` (Größe und Farbkraft je Stufe) sind der Ausgangspunkt
+- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
 - [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
 - [ ] Von Philipp abgenommen
 
@@ -467,8 +467,11 @@ Entscheidung vom 2026-12-16: Merkmale sind wichtig, Fortschritt soll man sehen; 
 - [x] Skript `blender/entwurf_formen.py`: alle 15 Formen im Look von Testrender 04, je Form eigene Silhouette, Farbe und Merkmale; Größe je Stufe wie im Spiel
 - [x] Das Blättchen aus dem Konzept als Leitmotiv des Fortschritts: Keim (Baby), zwei Blätter (Kind), Knospe (Jugend), Knospe je Form anders (Erwachsen), Blüte (Reifeform), Pusteblume (Senior)
 - [x] Übersicht in `docs/bilder/`: `entwurf-formen-lebenslauf.png` und `entwurf-formen-alle.png`
-- [ ] Philipp hat die Richtung gewählt
-- [ ] Danach, nach Philipps Wahl: Einbau ins Spiel (eigene Figur je Form statt Umfärben; Blättchen-Zustände im Ebenen-Format)
+- [x] Philipp hat die Richtung gewählt (2026-12-16: „passt erstmal, lass den Meilenstein abschließen“)
+- [x] Einbau ins Spiel: je Form eine eigene Figur unter `public/figuren/<form>/` statt Umfärben; Daten und Aufbau der Formen in `blender/formen.py`, gemeinsam für Entwurf (`entwurf_formen.py`) und Ebenen (`durchstich.py`)
+- [x] Blättchen-Zustände im Ebenen-Format: neue Ebenen-Art `choice` mit Fassungen (Erwachsene: Knospe, Blüte, Pusteblume), gewählt über `Look.choices`; Senior zeigt die Pusteblume und blasst im Browser ab, die Reifeform blüht
+- [x] Figuren laden erst, wenn sie gezeigt werden; in der Werkbank sind alle Formen und die drei Fassungen des Blättchens wählbar
+- [x] Im Browser geprüft (Chromium und WebKit): alle Formen, Reifeform, Senior, ein Lebenslauf vom Ei bis Erwachsen, keine Konsolenfehler; Übersicht `docs/bilder/formen-im-spiel-m3.12.png`
 
 ### M3.11 Ei als Form ausgestalten und in Ebenen rendern
 
@@ -480,8 +483,8 @@ Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
 
 ### M3.3 Formen-Generator
 
-- [ ] `blender/forms.py` erzeugt alle Formen aus `docs/formen.md` (Parameter als Daten)
-- [ ] Senior-Variante je Erwachsenenform
+- [ ] `blender/forms.py` erzeugt alle Formen aus `docs/formen.md` (Parameter als Daten). Seit M3.12 gibt es dafür `blender/formen.py` (Formen als Daten, Aufbau in Blender): ausbauen statt neu anfangen
+- [ ] Senior-Variante je Erwachsenenform (seit M3.12: Pusteblume als Fassung des Blättchens, Verblassen im Browser)
 
 ### M3.4 Animationen und Ausdrücke als Daten
 
@@ -498,7 +501,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 
 ### M3.6 Ebenen-Packer
 
-- [ ] `tools/pack.ts`: Ebenen zuschneiden, zu WebP wandeln, JSON im Format aus M2.3 schreiben
+- [ ] `tools/pack.ts`: Ebenen zuschneiden, zu WebP wandeln, JSON im Format aus M2.3 schreiben (bis dahin macht das `blender/durchstich.sh`, seit M3.12 für alle Formen)
 - [ ] Ausgabe nach `public/figuren/`
 
 ### M3.7 Hintergründe, Requisiten und Effekt-Elemente
@@ -511,7 +514,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 ### M3.8 Einbau und Performance
 
 - [ ] Platzhalter ersetzt
-- [ ] Ebenen je Form erst bei Bedarf laden
+- [ ] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird; offen: geladene Figuren wieder freigeben, siehe Beobachtungen in `docs/stand.md`)
 - [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert
 
 ### Prüfpunkt P3

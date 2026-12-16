@@ -21,7 +21,7 @@ import { Home } from "./screens/Home";
  * zum Antippen und Ziehen. Ab M2.4 kommt hier `viewOf(state, pet)` aus dem Kern an.
  * Stumm, bis es den Ton-Schalter gibt (M2.10); zu hören ist der Klang in der Werkbank.
  */
-const DEMO = plainLook("adult");
+const DEMO = plainLook("adult-balanced");
 
 export function App({ nav }: ScreenProps) {
 	const id = nav.screen.value;

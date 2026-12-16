@@ -180,7 +180,7 @@ export function speaks(reaction: Reaction | undefined): boolean {
 
 /** Was die Szene zu einem Zustand zeigt. */
 export interface View {
-	/** Figur und Färbung; `undefined`: keine Figur (Ei). */
+	/** Figur, Fassung des Blättchens und Färbung; `undefined`: keine Figur (Ei). */
 	readonly look: Look | undefined;
 	readonly mood: MoodName;
 	readonly character: CharacterName;
