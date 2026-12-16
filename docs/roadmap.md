@@ -34,7 +34,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.7 | Quengeln und Erziehung | M1.4 | erledigt · 2026-12-16 |
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | erledigt · 2026-12-16 |
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | erledigt · 2026-12-16 |
-| M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | offen |
+| M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | erledigt · 2026-12-16 |
 | M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | offen |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
@@ -256,12 +256,12 @@ Steht in der Übersicht vor M1.9.
 
 ### M1.9 simulate() mit Snapshots
 
-- [ ] `simulate(pet, log, snapshot, now) → { state, snapshot, events }`
-- [ ] Der Snapshot ist die Wahrheit: nie über ihn hinaus neu durchrechnen; Regelversion wird mitgeführt
-- [ ] Nachholen ab Snapshot, Aktionen zeitlich korrekt eingemischt
-- [ ] Uhr zurückgestellt → kein Rückwärtsrechnen
-- [ ] Test: Ergebnis identisch, egal in wie vielen Teilschritten nachgeholt wird
-- [ ] Test: 8 Wochen am Stück nachholen bleibt schnell genug (Zielwert in `docs/stand.md` notieren)
+- [x] `simulate(pet, log, snapshot, now) → { state, snapshot, events }` in `src/core/simulate.ts`; dazu `firstSnapshot` und `migrate`. Ist der Snapshot neuer als die Regeln, kommt `needs-update` statt eines Ergebnisses. `events` bleibt bis M1.10 leer
+- [x] Der Snapshot ist die Wahrheit: nie über ihn hinaus neu durchrechnen; Regelversion wird mitgeführt
+- [x] Nachholen ab Snapshot, Aktionen zeitlich korrekt eingemischt – auch `utc-offset`, `visit`, `vacation-start` und `vacation-end`
+- [x] Uhr zurückgestellt → kein Rückwärtsrechnen; Einträge aus der Vergangenheit wirken „jetzt“
+- [x] Test: Ergebnis identisch, egal in wie vielen Teilschritten nachgeholt wird
+- [x] Test: 8 Wochen am Stück nachholen bleibt schnell genug (Zielwert unter 100 ms am Rechner, gemessen 38 ms – siehe `docs/stand.md`)
 
 ### M1.10 Ereignisse und Vorausschau
 

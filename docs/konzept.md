@@ -166,10 +166,10 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 - **Takt:** Schritte von 1 Minute Spielzeit. Beim Öffnen werden alle Schritte seit dem letzten Stand nachgeholt (8 Wochen ≈ 80.000 Schritte).
 - **Zufall nach Minute, nicht nach Aufruf:** Jeder Wurf hängt nur von Startwert, Minutenindex und Kanal ab (zählerbasierter Zufall). Das Ergebnis ist unabhängig davon, wie oft die App geöffnet wurde.
 - **Aktionen** werden mit Zeitstempel ins Pflege-Log geschrieben und in den Takt eingespielt.
-- **Der Snapshot ist die Wahrheit.** Er speichert den zuletzt berechneten Zustand samt Regelversion. Das Log ist nur Tagebuch und wird nie über den Snapshot hinaus neu durchgerechnet. Ändern sich später Regeln oder Zahlen, gelten sie ab dem Snapshot – ein lebendes Tier verändert sich nicht rückwirkend.
+- **Der Snapshot ist die Wahrheit.** Er speichert den zuletzt berechneten Zustand samt Regelversion. Das Log ist nur Tagebuch und wird nie über den Snapshot hinaus neu durchgerechnet. Ändern sich später Regeln oder Zahlen, gelten sie ab dem Snapshot – ein lebendes Tier verändert sich nicht rückwirkend. Das Log wird nur angehängt, nie umsortiert oder gekürzt (auch nicht bei Export und Import): Der Snapshot merkt sich, wie viele Einträge eingerechnet sind. Trifft eine ältere App auf einen Snapshot neuerer Regeln, rechnet sie nicht, sondern lädt sich selbst neu.
 - **Ortszeit:** Der Kern kennt keine Uhr und keine Zeitzone. Die Oberfläche schreibt den UTC-Versatz beim Schlüpfen und bei jeder Änderung (Sommerzeit, Reise) als Eintrag ins Log.
 - **Lebenszeit und Uhrzeit sind getrennt:** Alter und Stufen zählen gelebte Minuten (im Urlaubs-Modus stehen sie), Schlafzeiten hängen an der Uhr.
-- **Uhr zurückgestellt:** kein Rückwärtsrechnen, die Simulation wartet. Vorstellen der Uhr wird nicht abgefangen.
+- **Uhr zurückgestellt:** kein Rückwärtsrechnen, die Simulation wartet. Ein Eintrag mit einem Zeitpunkt vor dem bisher Gerechneten wirkt „jetzt“, in der Minute des Snapshots, statt verloren zu gehen. Vorstellen der Uhr wird nicht abgefangen.
 - **Vorausschau:** Die Simulation kann ohne Aktionen in die Zukunft rechnen – Grundlage für spätere Push-Nachrichten.
 - **Zeitraffer für Tests:** Entwickler-Schalter ×60 / ×3600.
 

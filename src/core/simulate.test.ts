@@ -1,0 +1,488 @@
+import { describe, expect, it } from "vitest";
+import { applyAction } from "./actions";
+import { BALANCE, DAY, RULES_VERSION } from "./balance";
+import {
+	clockMinute,
+	firstSnapshot,
+	migrate,
+	type SimulationResult,
+	simulate,
+} from "./simulate";
+import { initialState } from "./state";
+import { inbornOf } from "./temperament";
+import { tick } from "./tick";
+import type { CareAction, LogEntry, Pet, PetState, Snapshot } from "./types";
+
+/** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
+const pet: Pet = {
+	schema: 1,
+	id: "mochi-1",
+	seed: 7,
+	createdAt: Date.UTC(2027, 0, 10, 11, 0),
+	name: null,
+};
+
+/** Zeitpunkt in ms: Uhr-Minute des Tiers plus Sekunden darin. */
+const ms = (minute: number, seconds = 0) =>
+	pet.createdAt + minute * 60_000 + seconds * 1000;
+/** Uhr-Minute zu einer Uhrzeit am Ort an Tag `day`, gezählt ab 12 Uhr mittags am Tag 0. */
+const local = (day: number, hours: number, minutes = 0) =>
+	day * DAY + hours * 60 + minutes - 12 * 60;
+
+const ok = (result: SimulationResult) => {
+	if (result.kind !== "ok") throw new Error(`nicht gerechnet: ${result.kind}`);
+	return result;
+};
+const run = (log: readonly LogEntry[], snapshot: Snapshot, minute: number) =>
+	ok(simulate(pet, log, snapshot, ms(minute)));
+const start = () => firstSnapshot(pet, 60);
+const snapshotOf = (state: PetState, appliedEntries = 0): Snapshot => ({
+	schema: 1,
+	rules: RULES_VERSION,
+	petId: pet.id,
+	state,
+	appliedEntries,
+});
+
+const ticks = (from: PetState, minutes: number) => {
+	let current = from;
+	for (let i = 0; i < minutes; i++) current = tick(current, pet);
+	return current;
+};
+const tickTo = (from: PetState, minute: number) =>
+	ticks(from, minute - from.minute);
+const applied = (state: PetState, action: CareAction) => {
+	const result = applyAction(state, action, pet);
+	return result.ok ? result.state : state;
+};
+
+/** Ein waches Kind um 14 Uhr am Tag 2; es ist seit einem Tag Kind und schläft von 20 bis 7 Uhr. */
+const child = (change: Partial<PetState> = {}): PetState => ({
+	...initialState(60, pet.seed),
+	stage: "child",
+	form: "child-lively",
+	minute: local(2, 14),
+	livedMinutes: local(2, 14),
+	stageEnteredAt: DAY,
+	fullness: 3,
+	mood: 3,
+	...change,
+});
+
+/**
+ * Ein fleißiger Spieler: hilft dem Ei, schaut fünfmal am Tag vorbei und tut jedes Mal
+ * alles, was geht – Abgelehntes bleibt im Log und bewirkt nichts. Dazu Sommerzeit
+ * und Pausen, damit jede Art von Eintrag vorkommt.
+ */
+function careLog(days: number): LogEntry[] {
+	const log: LogEntry[] = [{ at: ms(0), kind: "utc-offset", minutes: 60 }];
+	for (let i = 0; i < 12; i++) log.push({ at: ms(0, 5 + i), kind: "stroke" });
+	const visit: CareAction["kind"][] = [
+		"clean",
+		"medicine",
+		"medicine",
+		"meal",
+		"meal",
+		"meal",
+		"meal",
+		"play",
+		"play",
+		"praise",
+		"scold",
+		"stroke",
+		"snack",
+		"light-off",
+	];
+	for (let day = 0; day < days; day++)
+		for (const [hours, minutes] of [
+			[7, 45],
+			[12, 30],
+			[16, 0],
+			[19, 10],
+			[22, 40],
+		] as const) {
+			const minute = local(day, hours, minutes);
+			if (minute <= 0) continue;
+			if (day === 3 && hours === 12)
+				log.push({ at: ms(minute), kind: "utc-offset", minutes: 120 });
+			if (day === 5 && hours === 12)
+				log.push({ at: ms(minute), kind: "utc-offset", minutes: 60 });
+			log.push({ at: ms(minute, 1), kind: "visit" });
+			visit.forEach((kind, i) => {
+				const at = ms(minute, 2 + i);
+				log.push(
+					kind === "play"
+						? { at, kind, result: i % 2 ? "won" : "lost" }
+						: { at, kind },
+				);
+			});
+			if (day === 8 && hours === 16)
+				log.push({ at: ms(minute, 50), kind: "vacation-start" });
+			if (day === 10 && hours === 7)
+				log.push({ at: ms(minute, 50), kind: "vacation-end" });
+		}
+	return log;
+}
+
+describe("Uhr-Minute", () => {
+	it("zählt ab dem Erscheinen des Eis, Sekunden fallen weg", () => {
+		expect(clockMinute(pet, pet.createdAt)).toBe(0);
+		expect(clockMinute(pet, ms(0, 59))).toBe(0);
+		expect(clockMinute(pet, ms(1))).toBe(1);
+		expect(clockMinute(pet, ms(-1, 30))).toBe(-1);
+	});
+});
+
+describe("erster Snapshot", () => {
+	it("hält ein frisches Ei mit Temperament, Regelversion und ohne Einträge", () => {
+		expect(start()).toEqual({
+			schema: 1,
+			rules: RULES_VERSION,
+			petId: pet.id,
+			state: initialState(60, pet.seed),
+			appliedEntries: 0,
+		});
+	});
+});
+
+describe("Zeit nachholen", () => {
+	it("taktet ohne Einträge Minute für Minute bis jetzt", () => {
+		const result = run([], start(), 3 * DAY);
+		expect(result.state).toEqual(ticks(initialState(60, pet.seed), 3 * DAY));
+		expect(result.snapshot).toEqual(snapshotOf(result.state));
+		expect(result.events).toEqual([]);
+	});
+
+	it("rechnet nicht weiter, wenn jetzt die Minute des Snapshots ist", () => {
+		const snapshot = snapshotOf(child());
+		expect(run([], snapshot, child().minute).snapshot).toEqual(snapshot);
+	});
+
+	it("rechnet mitten in einer Minute nur bis zu ihrem Beginn", () => {
+		const result = ok(simulate(pet, [], start(), ms(90, 59)));
+		expect(result.state.minute).toBe(90);
+	});
+});
+
+describe("Einträge einmischen", () => {
+	it("wirken in ihrer Minute, nach dem Takt bis dorthin, in der Reihenfolge des Logs", () => {
+		const from = child({ fullness: 1 });
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m + 30, 10), kind: "meal" },
+			{ at: ms(m + 30, 20), kind: "snack" },
+			{ at: ms(m + 95), kind: "play", result: "won" },
+			{ at: ms(m + 95, 30), kind: "praise" },
+		];
+		const result = run(log, snapshotOf(from), m + 200);
+
+		let expected = tickTo(from, m + 30);
+		expected = applied(expected, { at: 0, kind: "meal" });
+		expected = applied(expected, { at: 0, kind: "snack" });
+		expected = tickTo(expected, m + 95);
+		expected = applied(expected, { at: 0, kind: "play", result: "won" });
+		expected = applied(expected, { at: 0, kind: "praise" });
+		expected = tickTo(expected, m + 200);
+
+		expect(result.state).toEqual(expected);
+		expect(result.snapshot.appliedEntries).toBe(4);
+		// Der Lob-Eintrag traf den stolzen Moment: Erziehung ist gestiegen.
+		expect(result.state.discipline).toBeGreaterThan(from.discipline);
+	});
+
+	it("rechnet nur die Einträge nach dem Snapshot ein", () => {
+		const from = child({ fullness: 1 });
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m - 10), kind: "meal" },
+			{ at: ms(m - 5), kind: "meal" },
+			{ at: ms(m + 10), kind: "meal" },
+		];
+		const result = run(log, snapshotOf(from, 2), m + 20);
+		expect(result.state.fullness).toBe(
+			applied(tickTo(from, m + 10), { at: 0, kind: "meal" }).fullness,
+		);
+		expect(result.snapshot.appliedEntries).toBe(3);
+	});
+
+	it("lässt eine abgelehnte Aktion ohne Wirkung, zählt sie aber als eingerechnet", () => {
+		const from = child({ poops: 0 });
+		const log: LogEntry[] = [{ at: ms(from.minute), kind: "clean" }];
+		const result = run(log, snapshotOf(from), from.minute);
+		expect(result.state).toEqual(from);
+		expect(result.snapshot.appliedEntries).toBe(1);
+	});
+
+	it("überspringt Einträge unbekannter Art aus einer neueren Version", () => {
+		const from = child();
+		const log = [
+			{ at: ms(from.minute), kind: "dance" },
+			{ at: ms(from.minute), kind: "meal" },
+		] as unknown as LogEntry[];
+		const result = run(log, snapshotOf(from), from.minute);
+		expect(result.state).toEqual(applied(from, { at: 0, kind: "meal" }));
+		expect(result.snapshot.appliedEntries).toBe(2);
+	});
+
+	it("lässt das Ei mit Hilfe sofort schlüpfen", () => {
+		const log: LogEntry[] = Array.from({ length: 10 }, (_, i) => ({
+			at: ms(0, i),
+			kind: "stroke",
+		}));
+		expect(run(log, start(), 0).state.stage).toBe("baby");
+	});
+});
+
+describe("Uhren, die nicht stimmen", () => {
+	it("Ein Eintrag aus der Vergangenheit wirkt jetzt, statt verloren zu gehen", () => {
+		const from = child({ fullness: 1 });
+		const log: LogEntry[] = [{ at: ms(from.minute - 120), kind: "meal" }];
+		const result = run(log, snapshotOf(from), from.minute + 10);
+		expect(result.state).toEqual(
+			tickTo(applied(from, { at: 0, kind: "meal" }), from.minute + 10),
+		);
+	});
+
+	it("Uhr zurückgestellt: kein Rückwärtsrechnen, die Simulation wartet", () => {
+		const from = child({ fullness: 1 });
+		const back = from.minute - 180;
+		const log: LogEntry[] = [{ at: ms(back), kind: "meal" }];
+		const result = run(log, snapshotOf(from), back);
+		// Die Aktion wirkt in der Minute des Snapshots, die Uhr läuft nicht zurück.
+		expect(result.state).toEqual(applied(from, { at: 0, kind: "meal" }));
+		expect(result.snapshot.appliedEntries).toBe(1);
+
+		// Holt die Uhr wieder auf, geht es dort weiter, wo der Snapshot stand.
+		const later = run(log, result.snapshot, from.minute + 30);
+		expect(later.state).toEqual(tickTo(result.state, from.minute + 30));
+	});
+
+	it("Ein Eintrag aus der Zukunft wartet samt allen, die ihm im Log folgen", () => {
+		const from = child({ fullness: 1 });
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m + 5), kind: "meal" },
+			{ at: ms(m + 300), kind: "meal" },
+			{ at: ms(m + 10), kind: "meal" },
+		];
+		const waiting = run(log, snapshotOf(from), m + 100);
+		expect(waiting.snapshot.appliedEntries).toBe(1);
+		expect(waiting.state.minute).toBe(m + 100);
+
+		const done = run(log, waiting.snapshot, m + 300);
+		expect(done.snapshot.appliedEntries).toBe(3);
+		// Der dritte Eintrag kam aus der Vergangenheit und wirkte mit dem zweiten.
+		let expected = applied(tickTo(from, m + 5), { at: 0, kind: "meal" });
+		expected = applied(tickTo(expected, m + 300), { at: 0, kind: "meal" });
+		expected = applied(expected, { at: 0, kind: "meal" });
+		expect(done.state).toEqual(expected);
+	});
+});
+
+describe("Einträge der Oberfläche", () => {
+	it("Ein neuer Abstand zu UTC wirkt ab dem nächsten Takt", () => {
+		// 19:58 Uhr: Mit einer Stunde mehr ist es nach dem nächsten Takt 20:59 Uhr – Schlafenszeit.
+		const from = child({ minute: local(2, 19, 58) });
+		const log: LogEntry[] = [
+			{ at: ms(from.minute), kind: "utc-offset", minutes: 120 },
+		];
+		const now = run(log, snapshotOf(from), from.minute);
+		expect(now.state).toEqual({ ...from, utcOffsetMinutes: 120 });
+		expect(run(log, snapshotOf(from), from.minute + 1).state.asleep).toBe(true);
+		expect(run([], snapshotOf(from), from.minute + 1).state.asleep).toBe(false);
+	});
+
+	it("übergeht einen unmöglichen Abstand zu UTC", () => {
+		const from = child();
+		for (const minutes of [15 * 60, -13 * 60, 30.5, Number.NaN]) {
+			const log: LogEntry[] = [
+				{ at: ms(from.minute), kind: "utc-offset", minutes },
+			];
+			expect(run(log, snapshotOf(from), from.minute).state).toEqual(from);
+		}
+	});
+
+	it("Ein Besuch sieht das Quengeln", () => {
+		const from = child({ whining: { since: 0, seenAt: null, seenFor: 0 } });
+		const log: LogEntry[] = [{ at: ms(from.minute), kind: "visit" }];
+		expect(run(log, snapshotOf(from), from.minute).state.whining).toEqual({
+			since: 0,
+			seenAt: from.minute,
+			seenFor: 0,
+		});
+	});
+
+	it("Pause an und aus über das Log", () => {
+		const from = child();
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m + 10), kind: "vacation-start" },
+			{ at: ms(m + 10 + 3 * DAY), kind: "vacation-end" },
+		];
+		const paused = run(log.slice(0, 1), snapshotOf(from), m + DAY);
+		expect(paused.state.vacation).toEqual({ since: m + 10 });
+		expect(paused.state.livedMinutes).toBe(from.livedMinutes + 10);
+
+		const back = run(log, snapshotOf(from), m + 3 * DAY + 20);
+		expect(back.state.vacation).toBeNull();
+		expect(back.state.livedMinutes).toBe(from.livedMinutes + 20);
+	});
+
+	it("übergeht ein Pausen-Ende ohne Pause und eine zweite Pause", () => {
+		const from = child();
+		const m = from.minute;
+		const end: LogEntry[] = [{ at: ms(m), kind: "vacation-end" }];
+		expect(run(end, snapshotOf(from), m).state).toEqual(from);
+		const twice: LogEntry[] = [
+			{ at: ms(m), kind: "vacation-start" },
+			{ at: ms(m + 5), kind: "vacation-start" },
+		];
+		expect(run(twice, snapshotOf(from), m + 10).state.vacation).toEqual({
+			since: m,
+		});
+	});
+});
+
+describe("Abkürzungen ändern nichts am Ergebnis", () => {
+	it("Eine lange Pause springt bis zu ihrem Ende und lebt dann weiter wie im Takt", () => {
+		const from = child({ vacation: { since: local(2, 14) } });
+		const until = from.minute + BALANCE.vacation.maxMinutes + 2 * DAY;
+		expect(run([], snapshotOf(from), until).state).toEqual(tickTo(from, until));
+		// Auch, wenn mitten in der Pause angehalten wird.
+		const middle = run([], snapshotOf(from), from.minute + 5 * DAY);
+		expect(middle.state).toEqual(tickTo(from, from.minute + 5 * DAY));
+		expect(run([], middle.snapshot, until).state).toEqual(tickTo(from, until));
+	});
+
+	it("Nach dem Tod läuft nur die Uhr; neue Einträge bewirken nichts", () => {
+		// Ein Ei, um das sich niemand kümmert: Das Baby verhungert.
+		const until = 20 * DAY;
+		const alone = run([], start(), until);
+		expect(alone.state.death?.cause).toBe("hunger");
+		expect(alone.state).toEqual(ticks(initialState(60, pet.seed), until));
+
+		const log: LogEntry[] = [
+			{ at: ms(until + 5), kind: "meal" },
+			{ at: ms(until + 6), kind: "vacation-start" },
+			{ at: ms(until + 7), kind: "utc-offset", minutes: 120 },
+		];
+		const later = run(log, alone.snapshot, until + DAY);
+		expect(later.state).toEqual({ ...alone.state, minute: until + DAY });
+		expect(later.snapshot.appliedEntries).toBe(3);
+	});
+});
+
+describe("in Teilschritten nachholen", () => {
+	it("ergibt dasselbe wie in einem Rutsch, egal wie oft dazwischen gerechnet wird", () => {
+		const days = 12;
+		const log = careLog(days);
+		const end = days * DAY;
+		const whole = ok(simulate(pet, log, start(), ms(end)));
+
+		// Die Oberfläche rechnet bei jedem Eintrag und zwischendurch; sie kennt dabei
+		// nur die Einträge, die bis dahin geschrieben sind.
+		const moments = [
+			...new Set([
+				...log.map((entry) => entry.at),
+				...Array.from({ length: end / 97 }, (_, i) => ms(i * 97, 30)),
+				ms(end),
+			]),
+		].sort((a, b) => a - b);
+		let snapshot = start();
+		for (const now of moments) {
+			const written = log.filter((entry) => entry.at <= now);
+			snapshot = ok(simulate(pet, written, snapshot, now)).snapshot;
+		}
+		expect(snapshot).toEqual(whole.snapshot);
+
+		// Und mit wenigen großen Schritten.
+		let few = start();
+		for (const now of [ms(5), ms(3 * DAY + 17), ms(9 * DAY), ms(end)])
+			few = ok(
+				simulate(
+					pet,
+					log.filter((entry) => entry.at <= now),
+					few,
+					now,
+				),
+			).snapshot;
+		expect(few).toEqual(whole.snapshot);
+	});
+
+	it("Der Spieler im Test kommt durch alle Arten von Einträgen und lebt", () => {
+		const result = run(careLog(12), start(), 12 * DAY);
+		expect(result.state.death).toBeNull();
+		expect(["egg", "baby"]).not.toContain(result.state.stage);
+		expect(result.state.vacation).toBeNull();
+		// Zwei Tage Pause: gelebt ist weniger als die Uhr zeigt.
+		expect(result.state.livedMinutes).toBeLessThan(result.state.minute);
+	});
+});
+
+describe("Regelversion", () => {
+	it("trägt die aktuelle Regelversion in den neuen Snapshot", () => {
+		const old = { ...start(), rules: 0 };
+		expect(run([], old, 10).snapshot.rules).toBe(RULES_VERSION);
+	});
+
+	it("rechnet nicht mit einem Snapshot neuerer Regeln, sondern verlangt ein Update", () => {
+		const newer = { ...start(), rules: RULES_VERSION + 1 };
+		expect(simulate(pet, [], newer, ms(10))).toEqual({
+			kind: "needs-update",
+			rules: RULES_VERSION + 1,
+		});
+		const schema = { ...start(), schema: 2 } as unknown as Snapshot;
+		expect(simulate(pet, [], schema, ms(10)).kind).toBe("needs-update");
+	});
+
+	it("weist den Snapshot eines anderen Tiers zurück", () => {
+		expect(() =>
+			simulate({ ...pet, id: "anderes" }, [], start(), ms(10)),
+		).toThrow();
+	});
+
+	it("weist eine ungültige Zeit zurück, statt einen Snapshot zu schreiben", () => {
+		for (const now of [Number.NaN, Number.POSITIVE_INFINITY])
+			expect(() => simulate(pet, [], start(), now)).toThrow();
+	});
+
+	it("ergänzt fehlende Felder eines älteren Zustands; das Temperament kommt aus dem Startwert", () => {
+		const {
+			temperament: _t,
+			stageCredit: _c,
+			...rest
+		} = child({ fullness: 1 });
+		const { criticalMinutes: _m, ...timers } = rest.timers;
+		const { careEvening: _e, ...style } = rest.style;
+		const older = { ...rest, timers, style } as unknown as PetState;
+
+		const migrated = migrate(older, pet);
+		expect(migrated).toEqual({
+			...child({ fullness: 1 }),
+			temperament: inbornOf(pet.seed, BALANCE).temperament,
+		});
+		const result = run([], { ...snapshotOf(older), rules: 0 }, rest.minute + 5);
+		expect(result.state).toEqual(tickTo(migrated, rest.minute + 5));
+		// Auch bei gleicher Regelversion: Felder können während der Entwicklung dazukommen.
+		expect(run([], snapshotOf(older), rest.minute + 5).state).toEqual(
+			result.state,
+		);
+	});
+
+	it("lässt einen vollständigen Zustand unverändert", () => {
+		expect(migrate(child(), pet)).toEqual(child());
+	});
+});
+
+describe("Laufzeit", () => {
+	it("holt acht Wochen mit fleißiger Pflege schnell genug nach", () => {
+		const days = 56;
+		const log = careLog(days);
+		const begin = performance.now();
+		const result = run(log, start(), days * DAY);
+		const took = performance.now() - begin;
+		expect(result.snapshot.appliedEntries).toBe(log.length);
+		// Zielwert am Rechner: unter 100 ms (docs/stand.md). Großzügig für langsame CI.
+		expect(took).toBeLessThan(1000);
+	});
+});
