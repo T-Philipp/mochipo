@@ -97,12 +97,12 @@ describe("Zusagen aus dem Konzept", () => {
 		}
 	});
 
-	it("lassen vom ersten Problem bis zum Tod 30 wache Stunden", () => {
+	it("lassen vom ersten Problem bis zum Tod 42 wache Stunden", () => {
 		expect(critical.afterSickMinutes + critical.deathAfterMinutes).toBe(
-			30 * HOUR,
+			42 * HOUR,
 		);
 		expect(critical.afterHungryMinutes + critical.deathAfterMinutes).toBe(
-			30 * HOUR,
+			42 * HOUR,
 		);
 	});
 

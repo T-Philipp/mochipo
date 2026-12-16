@@ -80,7 +80,7 @@ Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 8 Snac
 ### Tod
 
 - **Kritisch** wird Mochipo, wenn es seit 12 wachen Stunden unbehandelt krank ist oder seit 12 wachen Stunden Sattheit 0 hat. Geheilt wird nach Ursache: eine Mahlzeit bei Hunger, Medizin bei Krankheit.
-- **Stirbt**, wenn es danach weitere **18 wache Stunden** kritisch bleibt. Die Fristen ruhen im Schlaf: Vom ersten Problem bis zum Tod vergehen 30 wache Stunden, das sind gut zwei Tage Uhrzeit. Ein voller Arbeitstag gefährdet Mochipo nicht. Für längere Abwesenheit gibt es den Urlaubs-Modus.
+- **Stirbt**, wenn es danach weitere **30 wache Stunden** kritisch bleibt (entschieden am 2026-12-16, vorher 18). Die Fristen ruhen im Schlaf: Vom ersten Problem bis zum Tod vergehen 42 wache Stunden, von der letzten Mahlzeit rund drei Tage Uhrzeit. Ein voller Arbeitstag gefährdet Mochipo nicht, ein vergessenes Wochenende überlebt es kritisch. Für längere Abwesenheit gibt es den Urlaubs-Modus.
 - **Am Lebensende** stirbt es auch bei bester Pflege, als Senior und ganz friedlich.
 - **Der Weg dahin** (entschieden am 2026-12-16): Sterben kann Mochipo nur, wenn man es bewusst ignoriert. Bis dahin zeigt es über Emotionen wie „beleidigt“, was los ist; es wieder aufzupäppeln darf Spaß machen. Sofort bestraft wird nicht.
 - **Darstellung:** Mochipo schläft ein und wird zu einem kleinen Licht, das nach oben schwebt. Kein Grab, nichts Gruseliges. Danach eine Erinnerungsseite (Name, Alter, Endform, Ursache in freundlichen Worten) und ein neues Ei.

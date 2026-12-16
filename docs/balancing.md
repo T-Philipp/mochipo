@@ -27,7 +27,7 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten.
 | Berufstätig | 42,5 (38,0–50,0) | 42,5 | 100 | 0 | 0 | 0 | 7 | 1,2 | 92 % |
 | Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1 | 0,0 | 0 % |
 | Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0 | 27,1 | 100 % |
-| Vergesslich | 37,0 (2,3–38,0) | 37,0 | 77 | 23 | 0 | 0 | 46 | 3,9 | 0 % |
+| Vergesslich | 37,0 (15,5–38,0) | 37,0 | 96 | 4 | 0 | 0 | 49 | 4,4 | 0 % |
 | Wochenendpause | 39,5 (39,0–50,1) | 53,5 | 100 | 0 | 0 | 0 | 9 | 1,3 | 57 % |
 
 ## Pflegefehler nach Art (Mittel je Leben)
@@ -38,7 +38,7 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten.
 | Berufstätig | 4,2 | 3,2 | 0,0 | 0,0 |
 | Dreimal am Tag | 0,0 | 0,0 | 0,0 | 0,5 |
 | Snack-Fan | 0,0 | 0,0 | 0,0 | 0,2 |
-| Vergesslich | 17,4 | 14,3 | 0,1 | 11,3 |
+| Vergesslich | 19,4 | 15,8 | 0,1 | 12,5 |
 | Wochenendpause | 5,0 | 3,8 | 0,0 | 0,0 |
 
 ## Etwas zu tun? Handgriffe je Besuch
@@ -72,11 +72,11 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 |  | Senior | 2005 | 6,8 | 2,2 | 0 % |
 |  | alle | 20790 | 6,7 | 2,2 | 0 % |
 | Vergesslich | Baby | 116 | 10,6 | 2,6 | 0 % |
-|  | Kind | 482 | 10,2 | 2,6 | 0 % |
-|  | Jugend | 1347 | 10,2 | 2,7 | 0 % |
-|  | Erwachsen | 3992 | 10,5 | 2,7 | 0 % |
-|  | Senior | 812 | 10,5 | 2,7 | 0 % |
-|  | alle | 6749 | 10,4 | 2,7 | 0 % |
+|  | Kind | 485 | 10,2 | 2,6 | 0 % |
+|  | Jugend | 1398 | 10,2 | 2,7 | 0 % |
+|  | Erwachsen | 4341 | 10,5 | 2,7 | 0 % |
+|  | Senior | 965 | 10,6 | 2,7 | 0 % |
+|  | alle | 7305 | 10,5 | 2,7 | 0 % |
 | Wochenendpause | Baby | 200 | 12,0 | 2,6 | 0 % |
 |  | Kind | 600 | 11,4 | 2,7 | 0 % |
 |  | Jugend | 1751 | 11,0 | 2,8 | 0 % |
@@ -89,8 +89,7 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 | Form | Schulkind | Berufstätig | Dreimal am Tag | Snack-Fan | Vergesslich | Wochenendpause |
 | --- | --- | --- | --- | --- | --- | --- |
 | `adult-balanced` |  | 5 (5 %) | 22 (22 %) |  |  | 2 (2 %) |
-| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 95 (95 %) | 98 (98 %) |
-| `nicht erreicht` |  |  |  |  | 5 (5 %) |  |
+| `adult-playful` |  | 95 (95 %) | 29 (29 %) |  | 100 (100 %) | 98 (98 %) |
 | `secret-heart` | 100 (100 %) |  |  | 23 (23 %) |  |  |
 | `secret-star` |  |  | 49 (49 %) | 77 (77 %) |  |  |
 

@@ -213,7 +213,12 @@ const values = {
 	critical: {
 		afterSickMinutes: 12 * HOUR,
 		afterHungryMinutes: 12 * HOUR,
-		deathAfterMinutes: 18 * HOUR,
+		/**
+		 * Entschieden am 2026-12-16 (vorher 18 Stunden): Von der letzten Mahlzeit bis zum
+		 * Tod vergehen so rund drei Tage ohne Besuch. Ein vergessenes Wochenende überlebt
+		 * Mochipo kritisch; wer manchmal einen Tag vergisst, verliert es praktisch nie.
+		 */
+		deathAfterMinutes: 30 * HOUR,
 	},
 
 	vacation: { maxMinutes: 14 * DAY },

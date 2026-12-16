@@ -394,11 +394,11 @@ describe("Kritisch", () => {
 			...change,
 		});
 
-	it("führt nach 18 wachen Stunden zum Tod – mit Ursache und Zeitpunkt", () => {
-		// Schon 17 wache Stunden kritisch: Die letzte Stunde läuft am Vormittag ab.
+	it("führt nach der Frist zum Tod – mit Ursache und Zeitpunkt", () => {
+		// Fast die ganze Frist kritisch: Die letzte Stunde läuft am Vormittag ab.
 		const late = critical({
 			timers: timers({
-				sickMinutes: afterSickMinutes + 17 * HOUR,
+				sickMinutes: afterSickMinutes + deathAfterMinutes - 60,
 				criticalMinutes: deathAfterMinutes - 60,
 			}),
 		});
@@ -410,14 +410,17 @@ describe("Kritisch", () => {
 	});
 
 	it("lässt die Frist im Schlaf ruhen", () => {
-		// 13 wache Stunden bis 20 Uhr, die Nacht, dann noch fünf: Tod um 12 Uhr.
+		// 30 wache Stunden: 13 bis 20 Uhr, die Nacht, 13 am nächsten Tag, die Nacht,
+		// dann noch vier – Tod am dritten Morgen um 11 Uhr.
 		const night = until(critical(), at(7) + DAY, { keep: SATED });
 		expect(night.timers.criticalMinutes).toBe(13 * HOUR);
-		expect(until(night, at(11, 59) + DAY, { keep: SATED }).death).toBeNull();
-		expect(until(night, at(12) + 2 * DAY, { keep: SATED }).death).toMatchObject(
+		expect(
+			until(night, at(10, 59) + 2 * DAY, { keep: SATED }).death,
+		).toBeNull();
+		expect(until(night, at(11) + 2 * DAY, { keep: SATED }).death).toMatchObject(
 			{
 				cause: "sickness",
-				minute: at(12) + 2 * DAY,
+				minute: at(11) + 2 * DAY,
 			},
 		);
 	});
@@ -517,15 +520,16 @@ describe("Ohne Pflege", () => {
 		}
 	});
 
-	it("vergehen vom ersten Problem bis zum Tod gut zwei Tage", () => {
-		// Leer ist die Sattheit um 12 Uhr. Von da an 30 wache Stunden.
+	it("vergehen vom ersten Problem bis zum Tod gut drei Tage", () => {
+		// Leer ist die Sattheit um 12 Uhr. Von da an 42 wache Stunden.
 		const emptyAt = at(12) + DAY;
 		for (const who of PETS.slice(0, 40)) {
-			const gone = until(morning(), at(7) + 4 * DAY, { who });
+			const gone = until(morning(), at(7) + 5 * DAY, { who });
 			expect(gone.health).toBe("dead");
 			const hours = ((gone.death?.minute ?? 0) - emptyAt) / 60;
-			// Leer um 12 Uhr, tot am übernächsten Tag um 16 Uhr: 52 Stunden.
-			expect(hours).toBe(52);
+			// Leer um 12 Uhr, wach bis 20 Uhr (8), zwei Tage zu je 13, dann noch 8:
+			// tot drei Tage später um 15 Uhr, nach 75 Stunden.
+			expect(hours).toBe(75);
 			expect(gone.death?.cause).toBe("hunger");
 		}
 	});
