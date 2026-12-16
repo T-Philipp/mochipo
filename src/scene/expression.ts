@@ -190,7 +190,7 @@ export interface View {
 /** Zustand des Kerns → was zu sehen ist. Der einzige Weg vom Kern in die Szene. */
 export function viewOf(state: PetState, pet: Born): View {
 	return {
-		look: lookFor(state.form, state.stage),
+		look: lookFor(state.form, state.stage, state.growths),
 		mood: moodFor(state, pet),
 		character: characterFor(traitsOf(state)),
 		backdrop: backdropFor(state),

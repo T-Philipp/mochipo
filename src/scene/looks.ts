@@ -15,45 +15,84 @@ export interface Look {
 	readonly hue: number;
 	/** Sättigung, 1 = wie gerendert. */
 	readonly saturation: number;
+	/** Größe, 1 = wie gerendert. Lässt Mochipo von Stufe zu Stufe sichtbar wachsen. */
+	readonly scale: number;
 }
 
-/** Farbton je Form des Kerns. Fehlt eine Form, gilt der Ersatz ihrer Stufe. */
+/**
+ * Farbton je Form des Kerns, als Drehung gegenüber dem gerenderten Blau. Fehlt eine
+ * Form, gilt 0. Fortschritt soll erkennbar sein (Philipp, 2026-12-16): Die Formen einer
+ * Stufe liegen weit auseinander – bei den Erwachsenen 40 Grad, das unterscheidet man
+ * noch gut –, und zwei aufeinanderfolgende Stufen trennen zusätzlich Größe und Farbkraft.
+ */
 const HUES: Readonly<Record<string, number>> = {
 	baby: 0,
-	"child-lively": -115,
-	"child-gentle": -45,
-	"teen-wild": -175,
-	"teen-gentle": 55,
-	"teen-round": 170,
-	"adult-playful": -155,
-	"adult-gourmand": -185,
-	"adult-cuddly": 125,
-	"adult-dutiful": 0,
-	"adult-rascal": -85,
-	"adult-balanced": -25,
-	"secret-star": -160,
-	"secret-heart": 115,
-	"secret-moon": 65,
+	"child-lively": 160,
+	"child-gentle": -80,
+	"teen-wild": 130,
+	"teen-gentle": -30,
+	"teen-round": -150,
+	"adult-gourmand": -180,
+	"secret-star": -140,
+	"adult-rascal": -100,
+	"adult-balanced": -60,
+	"adult-dutiful": -20,
+	"secret-moon": 20,
+	"adult-playful": 60,
+	"adult-cuddly": 100,
+	"secret-heart": 140,
 };
 
+/**
+ * Größe der großen Figur je Stufe; fehlt eine Stufe, gilt 1. Das Baby ist als eigene
+ * Figur 0,62 so breit wie die große – so wächst Mochipo in gleichmäßigen Schritten.
+ */
+const STAGE_SCALE: Readonly<Record<string, number>> = {
+	child: 0.75,
+	teen: 0.87,
+};
+/** Farbkraft je Stufe; fehlt eine Stufe, gilt 1. Mit dem Alter kräftiger, als Senior verblasst. */
+const STAGE_SATURATION: Readonly<Record<string, number>> = {
+	child: 0.75,
+	adult: 1.4,
+	senior: 0.6,
+};
+/**
+ * Reifungen, solange ihre eigene Ebene fehlt (M3.9): Die Reifeform ist der Höhepunkt
+ * und soll sich abheben – etwas größer, kräftiger. Faktoren auf Größe und Farbkraft.
+ */
+const GROWTH_BOOST: Readonly<
+	Record<string, { readonly scale: number; readonly saturation: number }>
+> = { bloom: { scale: 1.08, saturation: 1.3 } };
 /** Stufen, die die kleine Figur zeigen; alle anderen zeigen die große. */
 const SMALL_STAGES: readonly string[] = ["baby"];
 /** Stufen ohne Figur: Das Ei bekommt seine Ebenen erst in M3.11. */
 const NO_FIGURE: readonly string[] = ["egg"];
-/** Stufen, in denen die Farbe verblasst. */
-const FADED_STAGES: readonly string[] = ["senior"];
-const FADED = 0.55;
 
 /**
- * Aussehen für eine Form in einer Stufe. `undefined`: Es gibt (noch) keine Figur.
- * Unbekannte Formen und Stufen bekommen die große Figur in ihrer Grundfarbe.
+ * Aussehen für eine Form in einer Stufe, mit den erreichten Reifungen. `undefined`: Es
+ * gibt (noch) keine Figur. Unbekannte Formen und Stufen bekommen die große Figur in
+ * ihrer Grundfarbe.
  */
-export function lookFor(form: string, stage: string): Look | undefined {
+export function lookFor(
+	form: string,
+	stage: string,
+	growths: readonly string[] = [],
+): Look | undefined {
 	if (NO_FIGURE.includes(stage)) return undefined;
+	let scale = STAGE_SCALE[stage] ?? 1;
+	let saturation = STAGE_SATURATION[stage] ?? 1;
+	for (const growth of growths) {
+		const boost = GROWTH_BOOST[growth];
+		if (!boost) continue;
+		scale *= boost.scale;
+		saturation *= boost.saturation;
+	}
 	return {
 		figure: SMALL_STAGES.includes(stage) ? "baby" : "adult",
 		hue: HUES[form] ?? 0,
-		saturation: FADED_STAGES.includes(stage) ? FADED : 1,
+		saturation,
+		scale,
 	};
 }
 
@@ -62,6 +101,7 @@ export const plainLook = (figure: FigureName): Look => ({
 	figure,
 	hue: 0,
 	saturation: 1,
+	scale: 1,
 });
 
 /** Anteile von Rot, Grün und Blau an der Helligkeit, wie in den Farbfiltern von SVG und CSS. */

@@ -98,7 +98,7 @@ export function Scene(props: SceneProps) {
 	// Es zählt der Inhalt, nicht das Objekt
 	useEffect(() => {
 		stage.current?.setLook(look);
-	}, [look?.figure, look?.hue, look?.saturation]);
+	}, [look?.figure, look?.hue, look?.saturation, look?.scale]);
 
 	return (
 		<div class="scene" data-backdrop={props.backdrop}>

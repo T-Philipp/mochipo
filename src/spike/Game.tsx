@@ -115,7 +115,7 @@ const sameLook = (a: Look | undefined, b: Look | undefined) =>
 /** Figur und Charakter passend zum Zustand; ein besonderer Moment wird gefeiert. */
 function follow(state: PetState) {
 	// Das Ei hat noch keine Figur: Die Bühne bleibt leer, das Ei ist ein gezeichnetes Bild
-	const shown = lookFor(state.form, state.stage);
+	const shown = lookFor(state.form, state.stage, state.growths);
 	if (!sameLook(look.value, shown)) look.value = shown;
 	const next = characterFor(traitsOf(state));
 	if (character.value !== next) {

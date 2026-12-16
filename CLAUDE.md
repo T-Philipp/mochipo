@@ -79,7 +79,7 @@ src/core/    Spielkern: reine Funktionen + Tests
 src/i18n/    Texte je Sprache (de.ts ist die Referenz)
 src/store/   IndexedDB-Adapter
 src/scene/   Szene in WebGL 2: verformte Ebenen, Animationen und Ausdrücke als Daten
-src/spike/   Werkbank für Grafik und Ausdruck (/?durchstich), geht in M2.3 in src/scene/ auf
+src/spike/   Werkbank als Entwickler-Werkzeug (/?durchstich), läuft auf src/scene/, entfällt spätestens vor M2.12
 src/ui/      Preact-Screens und Komponenten
 public/      Manifest, Icons, robots.txt, figuren/
 blender/     Python-Skripte der Grafik-Pipeline

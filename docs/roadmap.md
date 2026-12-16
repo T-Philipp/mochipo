@@ -42,7 +42,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | erledigt · 2026-12-16 |
 | M2.1 | App-Shell und Screen-Navigation | P1 | erledigt · 2026-12-16 |
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
-| M2.3 | Szene mit verformten Ebenen | M2.1 | in Arbeit · Claude Code (Opus, CachyOS) · 2026-12-16 · gebaut, in Chromium und der Safari-Engine geprüft, gegengelesen; offen: Philipps Blick |
+| M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | offen |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
@@ -335,7 +335,8 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 - [x] Platzhalter: die Figur aus dem Durchstich, je Form eingefärbt, bis die echten Formen da sind (`src/scene/looks.ts`; Senioren verblassen, das Ei hat noch keine Figur)
 - [x] Hochauflösend (devicePixelRatio), `prefers-reduced-motion` beachten, verlorener Grafik-Kontext wird wiederhergestellt (in Chromium erzwungen und geprüft). Ruhige Bewegung: kein Springen, kein Funkeln, kein Nachwabbeln (`src/scene/motion.ts`); Feinschliff in M4.4
 - [x] In der Safari-Engine geprüft und unabhängig gegengelesen (2026-12-16, Opus auf CachyOS): App, Werkbank und ein ganzes Leben im Spiel-Entwurf ohne Fehler, null Anfragen bei Wechseln, Kontextverlust und ruhige Bewegung gehen. Zwei Fehler gefunden und behoben: Ein Wechsel der Figur während des Ladens kam nie an (`Scene.tsx`); scheiterten die Effekt-Bilder einmal, blieb die Szene leer (`prepare` in `stage.ts`)
-- [ ] Philipps Blick auf App und Werkbank
+- [x] Philipps Blick auf App und Werkbank (2026-12-16), Fragen H1 bis H5 entschieden
+- [x] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst von Stufe zu Stufe und wird kräftiger in der Farbe, die Formen einer Stufe liegen weit auseinander, die Reifeform hebt sich ab (`src/scene/looks.ts`, Platzhalter bis M3.9)
 
 ### M2.4 Bedürfnis-Blasen und Pflege am Ort
 
@@ -445,6 +446,7 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
 - [ ] Mindestens ein Testrender je Form aus Blender
 - [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
+- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Die Platzhalter in `src/scene/looks.ts` (Größe und Farbkraft je Stufe) sind der Ausgangspunkt
 - [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
 - [ ] Von Philipp abgenommen
 

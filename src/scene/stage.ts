@@ -391,6 +391,8 @@ export function createStage(options: StageOptions): Stage {
 	let shown: Loaded | undefined;
 	let shownName: string | undefined;
 	let tint: Tint = tintMatrix(0, 1);
+	/** Größe der gezeigten Figur, 1 = wie gerendert. */
+	let scale = 1;
 
 	// --- Zustand ---
 	let mood: Mood = MOODS.content;
@@ -400,7 +402,7 @@ export function createStage(options: StageOptions): Stage {
 	let motion: Motion = MOTIONS.full;
 	const voiceNow = () =>
 		voiceFor(
-			shown?.unit ?? 1,
+			(shown?.unit ?? 1) * scale,
 			character.voice,
 			character.tempo * print.tempo,
 			print.voice,
@@ -455,6 +457,10 @@ export function createStage(options: StageOptions): Stage {
 		const next = loaded.get(wanted.figure);
 		if (!next) return;
 		tint = tintMatrix(wanted.hue, wanted.saturation);
+		if (shown === next && scale === wanted.scale) return;
+		// Eine kleinere Figur klingt höher
+		scale = wanted.scale;
+		voice = voiceNow();
 		if (shown === next) return;
 		shown = next;
 		shownName = wanted.figure;
@@ -490,7 +496,7 @@ export function createStage(options: StageOptions): Stage {
 	/** Zeiger-Position in Bildkoordinaten der Figur. */
 	function toFigure(event: PointerEvent, rig: Rig) {
 		const rect = canvas.getBoundingClientRect();
-		const size = figureSize(rect.width, rect.height);
+		const size = figureSize(rect.width, rect.height) * scale;
 		return {
 			x: 0.5 + (event.clientX - rect.left - rect.width / 2) / size,
 			y:
@@ -866,7 +872,7 @@ export function createStage(options: StageOptions): Stage {
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
 		if (!lost) {
-			const size = figureSize(cssWidth, cssHeight);
+			const size = figureSize(cssWidth, cssHeight) * scale;
 			const scaleX = (2 * size) / cssWidth;
 			const scaleY = (2 * size) / cssHeight;
 			painter.begin(

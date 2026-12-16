@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../core/forms";
 import { FIGURES } from "./figure";
-import { lookFor, plainLook, tintColor, tintMatrix } from "./looks";
+import { type Look, lookFor, plainLook, tintColor, tintMatrix } from "./looks";
 
 describe("lookFor", () => {
 	it("gibt jeder Form des Kerns eine Figur, nur dem Ei nicht", () => {
@@ -18,21 +18,66 @@ describe("lookFor", () => {
 		expect(lookFor("adult-cuddly", "senior")?.figure).toBe("adult");
 	});
 
-	it("färbt die Formen einer Stufe verschieden", () => {
+	it("färbt die Formen einer Stufe mindestens 30 Grad auseinander", () => {
+		const distance = (a: number, b: number) => {
+			const d = Math.abs(a - b) % 360;
+			return Math.min(d, 360 - d);
+		};
 		for (const stage of ["child", "teen", "adult"]) {
 			const hues = CATALOG.forms
 				.filter((form) => form.stage === stage)
-				.map((form) => lookFor(form.id, stage)?.hue);
-			expect(new Set(hues).size, stage).toBe(hues.length);
+				.map((form) => lookFor(form.id, stage)?.hue ?? 0);
+			for (const [i, a] of hues.entries())
+				for (const b of hues.slice(i + 1))
+					expect(
+						distance(a, b),
+						`${stage}: ${a} und ${b}`,
+					).toBeGreaterThanOrEqual(30);
 		}
 	});
 
-	it("lässt die Farbe im Alter verblassen und behält den Farbton", () => {
-		const adult = lookFor("adult-cuddly", "adult");
-		const senior = lookFor("adult-cuddly", "senior");
-		expect(senior?.hue).toBe(adult?.hue);
-		expect(adult?.saturation).toBe(1);
-		expect(senior?.saturation).toBeLessThan(1);
+	it("lässt Mochipo von Stufe zu Stufe sichtbar wachsen", () => {
+		// Die kleine Figur ist 0,62 so breit wie die große (Körper in figur.json)
+		const width = (look: Look | undefined) =>
+			(look?.figure === "baby" ? 0.62 : 1) * (look?.scale ?? 0);
+		const sizes = [
+			lookFor("baby", "baby"),
+			lookFor("child-gentle", "child"),
+			lookFor("teen-gentle", "teen"),
+			lookFor("adult-dutiful", "adult"),
+		].map(width);
+		for (let i = 1; i < sizes.length; i++)
+			expect(sizes[i] ?? 0).toBeGreaterThan((sizes[i - 1] ?? 0) + 0.08);
+	});
+
+	it("macht die Farbe mit dem Alter kräftiger und lässt sie als Senior verblassen", () => {
+		const saturation = (form: string, stage: string) =>
+			lookFor(form, stage)?.saturation ?? 0;
+		expect(saturation("child-gentle", "child")).toBeLessThan(
+			saturation("teen-gentle", "teen"),
+		);
+		expect(saturation("teen-gentle", "teen")).toBeLessThan(
+			saturation("adult-cuddly", "adult"),
+		);
+		expect(saturation("adult-cuddly", "senior")).toBeLessThan(
+			saturation("adult-cuddly", "adult"),
+		);
+		expect(lookFor("adult-cuddly", "senior")?.hue).toBe(
+			lookFor("adult-cuddly", "adult")?.hue,
+		);
+	});
+
+	it("hebt die Reifeform ab: größer und kräftiger, auch als Senior", () => {
+		for (const stage of ["adult", "senior"]) {
+			const plain = lookFor("adult-cuddly", stage);
+			const bloom = lookFor("adult-cuddly", stage, ["bloom"]);
+			expect(bloom?.scale, stage).toBeGreaterThan(plain?.scale ?? 0);
+			expect(bloom?.saturation, stage).toBeGreaterThan(plain?.saturation ?? 0);
+			expect(bloom?.hue, stage).toBe(plain?.hue);
+		}
+		expect(lookFor("adult-cuddly", "adult", ["unbekannt"])).toEqual(
+			lookFor("adult-cuddly", "adult"),
+		);
 	});
 
 	it("fällt bei unbekannter Form oder Stufe auf die große Figur zurück", () => {
