@@ -30,7 +30,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.3 | Minutentakt | M1.2 | erledigt · 2026-12-16 |
 | M1.4 | Aktionen einspielen | M1.3 | erledigt · 2026-12-16 |
 | M1.5 | Pflegefehler | M1.4 | erledigt · 2026-12-16 |
-| M1.6 | Krankheit, kritisch, Tod | M1.5 | offen |
+| M1.6 | Krankheit, kritisch, Tod | M1.5 | erledigt · 2026-12-16 |
 | M1.7 | Quengeln und Erziehung | M1.4 | offen |
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | offen |
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | offen |
@@ -223,12 +223,12 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 
 ### M1.6 Krankheit, kritisch, Tod
 
-- [ ] Auslöser würfeln über den Krankheitskanal
-- [ ] 12 wache Stunden krank → kritisch; 12 wache Stunden Sattheit 0 → kritisch; die Fristen ruhen im Schlaf
-- [ ] Heilen nach Ursache: Mahlzeit bei Hunger, Medizin bei Krankheit
-- [ ] 18 wache Stunden kritisch → Tod mit Ursache
-- [ ] Natürliches Lebensende als Senior
-- [ ] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „vom ersten Problem bis zum Tod gut zwei Tage“
+- [x] Auslöser würfeln über den Krankheitskanal – je Auslöser ein eigener Kanal, dazu einer für die Schwere (`src/core/health.ts`)
+- [x] 12 wache Stunden krank → kritisch; 12 wache Stunden Sattheit 0 → kritisch; die Fristen ruhen im Schlaf
+- [x] Heilen nach Ursache: Mahlzeit bei Hunger, Medizin bei Krankheit
+- [x] 18 wache Stunden kritisch → Tod mit Ursache
+- [x] Natürliches Lebensende als Senior – allgemein: am Ende der letzten Stufe des Katalogs. Die Dauer einer Stufe samt Formel der Erwachsenenzeit steht dafür schon in `src/core/lifespan.ts`
+- [x] Tests, inklusive „Arbeitstag ohne Pflege überlebt“ und „vom ersten Problem bis zum Tod gut zwei Tage“ (gemessen: 52 Stunden)
 
 ### M1.7 Quengeln und Erziehung
 
@@ -241,7 +241,7 @@ Offen nach der Entscheidung „Belohnen statt bestrafen“ (2026-12-16): Die Fri
 
 - [ ] Stufenwechsel nach den Dauern im Konzept, Formwahl nach dem Stil-Baum in `forms.ts` (Charakterzüge und Formen laut Konzept, Abschnitt Lebenszyklus)
 - [ ] Reifeform nach 14 Tagen als Erwachsener (höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung) und die drei Geheimformen nach ihren Bedingungen
-- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage
+- [ ] Erwachsenendauer nach Formel `30 − min(1,5·F, 14) + min(Z, 7)` Tage (Z: ein Tag je fünf Tage mit Zuwendung), danach Senior ca. 5 Tage (die Formel steht seit M1.6 in `src/core/lifespan.ts`; hier fehlt der Stufenwechsel)
 - [ ] Tests: jede Form ist über einen definierten Spielverlauf erreichbar
 - [ ] Test: Eine zusätzliche Form oder Stufe lässt sich allein durch einen Eintrag in den Daten ergänzen
 

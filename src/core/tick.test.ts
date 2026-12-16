@@ -6,7 +6,7 @@ import { tick } from "./tick";
 import type { Catalog, PetState } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
-const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
+const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 const NOON = 12 * 60;
 
 /** Uhr-Minute, in der es am ersten Tag am Ort so spät ist. */
@@ -362,15 +362,17 @@ describe("Robustheit", () => {
 	});
 
 	it("hält über acht Wochen alle Werte im Rahmen", () => {
-		let current = state({ digestion: [60, 60, 60, 60, 60, 60] });
+		// Gut versorgt (die Werte werden jede Minute aufgefüllt): 56 Nächte, nichts verrutscht.
+		let current = state({ stage: "adult", form: "adult-balanced" });
 		let nights = 0;
 		for (let i = 0; i < 56 * DAY; i++) {
-			const next = tick(current, pet);
+			const next = { ...tick(current, pet), fullness: 4, mood: 4 } as const;
 			if (next.asleep && !current.asleep) nights++;
 			current = next;
 		}
 		expect(nights).toBe(56);
-		expect(current).toMatchObject({ fullness: 0, mood: 0, poops: 4 });
+		expect(current).toMatchObject({ health: "healthy", death: null });
 		expect(Number.isInteger(current.timers.fullnessProgress)).toBe(true);
+		expect(current.livedMinutes).toBe(56 * DAY);
 	});
 });

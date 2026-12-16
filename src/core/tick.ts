@@ -1,24 +1,32 @@
 /**
- * Der Minutentakt (M1.3, M1.5): rechnet den Zustand genau eine Minute weiter. Reine Funktion.
+ * Der Minutentakt (M1.3, M1.5, M1.6): rechnet den Zustand genau eine Minute weiter.
+ * Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
  * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer),
  *    die Verdauung läuft, aus Mahlzeiten werden Häufchen. Die Fristen der Pflegefehler
- *    laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`).
- * 2. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf.
+ *    laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In wachen Minuten
+ *    laufen auch die Fristen für Krankheit und den kritischen Zustand.
+ * 2. Folgen: Ein gezählter Fehler bei Hunger oder Schmutz kann krank machen. Läuft
+ *    die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn die letzte
+ *    Stufe des Lebens zu Ende ist.
+ * 3. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf.
  *    Beim Aufwachen geht das Licht von selbst an.
- * 3. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
+ * 4. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
  *
  * Platzhalter, nicht entschieden: Die Verdauung läuft im Schlaf normal weiter. Ist ein
- * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn.
+ * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn. Krank macht nur ein
+ * Fehler, den der Deckel zählt.
  *
- * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Krankheit, Quengeln und
- * Entwicklung kommen mit ihren Aufgaben dazu (M1.6 bis M1.8).
+ * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Quengeln und Entwicklung kommen
+ * mit ihren Aufgaben dazu (M1.7, M1.8).
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, stageOf } from "./forms";
-import { settle } from "./health";
+import { causeOfDeath, maybeSick, settle } from "./health";
+import { stageIsOver } from "./lifespan";
 import { neglect } from "./mistakes";
+import { CHANNELS } from "./random";
 import { isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
 
@@ -43,7 +51,7 @@ function wearDown(
 
 export function tick(
 	state: PetState,
-	pet: Pick<Pet, "createdAt">,
+	pet: Pick<Pet, "createdAt" | "seed">,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {
@@ -75,35 +83,69 @@ export function tick(
 	}
 
 	const neglected = neglect(state, pet, minute, catalog, balance);
+	const awake = !state.asleep;
+	const sickMinutes =
+		neglected.timers.sickMinutes + (awake && state.illness ? 1 : 0);
+	const criticalMinutes =
+		neglected.timers.criticalMinutes +
+		(awake && state.health === "critical" ? 1 : 0);
 
-	// 2. Der neue Moment
+	// 3. Der neue Moment – hier schon bestimmt, damit der Zustand in einem Stück entsteht
 	const asleep = isSleepTime(state, pet, minute, catalog);
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
 
-	// 3. Einklang
-	return settle(
-		{
-			...state,
-			minute,
-			livedMinutes: state.livedMinutes + 1,
-			fullness: fullness.level,
-			mood: mood.level,
-			poops,
-			digestion,
-			asleep,
-			lightOn: wakesUp ? true : state.lightOn,
-			tallies: neglected.tallies,
-			mistakeDays: neglected.mistakeDays,
-			timers: {
-				...neglected.timers,
-				fullnessProgress: fullness.progress,
-				moodProgress: mood.progress,
-				lightOnAsleepMinutes: fallsAsleep
-					? 0
-					: neglected.timers.lightOnAsleepMinutes,
-			},
+	let next: PetState = {
+		...state,
+		minute,
+		livedMinutes: state.livedMinutes + 1,
+		fullness: fullness.level,
+		mood: mood.level,
+		poops,
+		digestion,
+		asleep,
+		lightOn: wakesUp ? true : state.lightOn,
+		tallies: neglected.tallies,
+		mistakeDays: neglected.mistakeDays,
+		timers: {
+			...neglected.timers,
+			fullnessProgress: fullness.progress,
+			moodProgress: mood.progress,
+			sickMinutes,
+			criticalMinutes,
+			lightOnAsleepMinutes: fallsAsleep
+				? 0
+				: neglected.timers.lightOnAsleepMinutes,
 		},
-		balance,
-	);
+	};
+
+	// 2. Folgen – erst der Tod, dann die Würfe: Wer stirbt, wird nicht noch krank.
+	const { sickness, critical } = balance;
+	if (criticalMinutes >= critical.deathAfterMinutes)
+		next = { ...next, death: { cause: causeOfDeath(next, balance), minute } };
+	else if (stage.next === null && stageIsOver(stage, next))
+		next = { ...next, death: { cause: "old-age", minute } };
+	if (neglected.counted.includes("poop"))
+		next = maybeSick(
+			next,
+			pet,
+			minute,
+			CHANNELS.sicknessFromPoop,
+			sickness.chanceFromPoop,
+			0,
+			balance,
+		);
+	if (neglected.counted.includes("hunger"))
+		next = maybeSick(
+			next,
+			pet,
+			minute,
+			CHANNELS.sicknessFromHunger,
+			sickness.chanceFromHungerMistake,
+			0,
+			balance,
+		);
+
+	// 4. Einklang
+	return settle(next, balance);
 }

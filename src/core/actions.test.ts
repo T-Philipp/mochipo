@@ -6,7 +6,7 @@ import { affectionDays, initialState, tallyOf } from "./state";
 import type { CareAction, Catalog, PetState, SimpleCareKind } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
-const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
+const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 const NOON = 12 * 60;
 /** Uhr-Minute, in der es am ersten Tag am Ort so spät ist. */
 const at = (hours: number, minutes = 0) =>

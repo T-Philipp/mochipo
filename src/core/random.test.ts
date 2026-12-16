@@ -229,6 +229,7 @@ describe("Kanäle", () => {
 			sicknessFromPoop: "sickness-poop",
 			sicknessFromSnack: "sickness-snack",
 			sicknessFromHunger: "sickness-hunger",
+			sicknessSeverity: "sickness-severity",
 			whining: "whining",
 		});
 	});

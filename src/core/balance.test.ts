@@ -184,6 +184,7 @@ describe("Zusagen aus dem Konzept", () => {
 			chanceFromHungerMistake: 0.25,
 			minDoses: 1,
 			maxDoses: 2,
+			chanceOfSevere: 0.5,
 		});
 	});
 

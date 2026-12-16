@@ -11,10 +11,13 @@
  * nichts. Licht aus in der müden Zeit lässt Mochipo nicht früher einschlafen. Wer
  * krank ist, nimmt auch keinen Snack. Im Schlaf gehen auch Saubermachen und Medizin
  * nicht. Streicheln bei voller Laune verbraucht den Bonus der Stunde.
+ *
+ * Gewürfelt wird nur beim Snack: Jeder Snack über dem Limit kann krank machen (M1.6).
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, stageOf } from "./forms";
-import { settle } from "./health";
+import { maybeSick, settle } from "./health";
+import { CHANNELS } from "./random";
 import { isSleepTime, isTired } from "./sleep";
 import { tallyOf } from "./state";
 import { localDay, minuteOfDay } from "./time";
@@ -47,7 +50,7 @@ export type ActionResult =
 	| { readonly ok: true; readonly state: PetState }
 	| { readonly ok: false; readonly reason: Refusal };
 
-type Who = Pick<Pet, "createdAt">;
+type Who = Pick<Pet, "createdAt" | "seed">;
 
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
 export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
@@ -163,20 +166,34 @@ function act(
 		}
 		case "snack": {
 			if (state.illness) return "sick";
-			const since = state.minute - balance.sickness.snackWindowMinutes;
-			return counted(
+			const { snackWindowMinutes, snackLimit, chancePerSnackOverLimit } =
+				balance.sickness;
+			const recent = state.recentSnacks.filter(
+				(minute) => minute > state.minute - snackWindowMinutes,
+			);
+			const snacked = counted(
 				{
 					...heavier(state, care.snack.weight, balance),
 					fullness: raise(state.fullness, care.snack.fullness, balance),
 					mood: raise(state.mood, care.snack.mood, balance),
-					recentSnacks: [
-						...state.recentSnacks.filter((minute) => minute > since),
-						state.minute,
-					],
+					recentSnacks: [...recent, state.minute],
 				},
 				pet,
 				balance,
 				{ snacks: style.snacks + 1 },
+			);
+			// Jeder Snack über dem Limit kann krank machen; mehrere in einer Minute
+			// würfeln jeder für sich.
+			if (snacked.recentSnacks.length <= snackLimit) return snacked;
+			const sameMinute = recent.filter((m) => m === state.minute).length;
+			return maybeSick(
+				snacked,
+				pet,
+				state.minute,
+				CHANNELS.sicknessFromSnack,
+				chancePerSnackOverLimit,
+				sameMinute,
+				balance,
 			);
 		}
 		case "play": {

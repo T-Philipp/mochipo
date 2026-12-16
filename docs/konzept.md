@@ -61,6 +61,8 @@ Ein Pflegefehler entsteht, wenn …
 
 **Balancing-Ziel:** Wer dreimal am Tag schaut, pflegt gut. Vernachlässigung entsteht erst über Tage. Seltene Formen gibt es nur bei sehr guter Pflege.
 
+**Emotionen erklären das Spiel** (entschieden am 2026-12-16): Was eine Handlung bewirkt, zeigt Mochipo über seine Emotionen – wer es glücklich, aber dick füttern will, darf das und sieht die Folgen. Das Spiel erklärt sich beim Spielen selbst, ohne Wiki. Kniffe, die man sich auf dem Schulhof weitererzählt, gehören dazu.
+
 **Belohnen statt bestrafen** (entschieden am 2026-12-16): Das Spiel soll oft geöffnet werden und genau das belohnen. Wer drin ist, hat immer etwas zu tun und wird dafür belohnt; das Häufchen kommt deshalb kurz nach dem Essen, solange man noch da ist. Abwesenheit wird nicht bestraft: Ein Kind, das in der Schule kein Handy nutzen darf, soll keinen Nachteil haben. Die Fristen der Pflegefehler oben sind daran noch nicht angepasst; das geschieht mit dem Lebenslauf-Simulator (M1.11).
 
 ### Schlaf
@@ -80,6 +82,7 @@ Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snac
 - **Kritisch** wird Mochipo, wenn es seit 12 wachen Stunden unbehandelt krank ist oder seit 12 wachen Stunden Sattheit 0 hat. Geheilt wird nach Ursache: eine Mahlzeit bei Hunger, Medizin bei Krankheit.
 - **Stirbt**, wenn es danach weitere **18 wache Stunden** kritisch bleibt. Die Fristen ruhen im Schlaf: Vom ersten Problem bis zum Tod vergehen 30 wache Stunden, das sind gut zwei Tage Uhrzeit. Ein voller Arbeitstag gefährdet Mochipo nicht. Für längere Abwesenheit gibt es den Urlaubs-Modus.
 - **Am Lebensende** stirbt es auch bei bester Pflege, als Senior und ganz friedlich.
+- **Der Weg dahin** (entschieden am 2026-12-16): Sterben kann Mochipo nur, wenn man es bewusst ignoriert. Bis dahin zeigt es über Emotionen wie „beleidigt“, was los ist; es wieder aufzupäppeln darf Spaß machen. Sofort bestraft wird nicht.
 - **Darstellung:** Mochipo schläft ein und wird zu einem kleinen Licht, das nach oben schwebt. Kein Grab, nichts Gruseliges. Danach eine Erinnerungsseite (Name, Alter, Endform, Ursache in freundlichen Worten) und ein neues Ei.
 
 ## Lebenszyklus und Entwicklungsbaum

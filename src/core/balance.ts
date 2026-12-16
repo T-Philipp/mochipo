@@ -172,6 +172,8 @@ const values = {
 		/** Medizin: je nach Schwere so viele Dosen. */
 		minDoses: 1,
 		maxDoses: 2,
+		// Annahme: Jede zweite Krankheit ist schwer.
+		chanceOfSevere: 0.5,
 	},
 
 	/** Fristen in wachen Minuten; im Schlaf ruhen sie. */

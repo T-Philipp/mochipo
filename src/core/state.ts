@@ -79,14 +79,14 @@ export const tallyOf = (
 
 /** Pflegefehler im ganzen Leben oder nur in den genannten Stufen. */
 export const careMistakes = (
-	state: PetState,
+	state: Pick<PetState, "tallies">,
 	stages: readonly StageId[] = Object.keys(state.tallies),
 ): number =>
 	stages.reduce((sum, stage) => sum + tallyOf(state, stage).careMistakes, 0);
 
 /** Tage mit Zuwendung im ganzen Leben oder nur in den genannten Stufen. */
 export const affectionDays = (
-	state: PetState,
+	state: Pick<PetState, "tallies">,
 	stages: readonly StageId[] = Object.keys(state.tallies),
 ): number =>
 	stages.reduce((sum, stage) => sum + tallyOf(state, stage).affectionDays, 0);

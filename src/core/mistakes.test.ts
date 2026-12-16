@@ -7,7 +7,7 @@ import { tick } from "./tick";
 import type { Catalog, PetState, SimpleCareKind } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
-const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
+const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 /**
  * Uhr-Minute zu einer Uhrzeit am Ort. Gezählt wird ab 12 Uhr mittags: 13 Uhr ist
  * Minute 60, 7 Uhr ist der nächste Morgen (Minute 1140). Für spätere Tage `+ DAY`.
@@ -480,22 +480,31 @@ describe("Kein Pflegefehler", () => {
 		expect(careMistakes(advance(gone, 2 * DAY))).toBe(0);
 	});
 
-	it("bei Hunger und Laune, wenn man dreimal am Tag schaut – eine Woche lang", () => {
+	it("wenn man dreimal am Tag schaut und kurz bleibt – eine Woche lang", () => {
 		let current = state({ minute: at(7) });
 		const visits = [at(7, 30), at(13), at(18, 30)];
 		while (current.minute < at(7) + 7 * DAY) {
 			current = tick(current, pet);
 			if (!visits.includes(current.minute % DAY)) continue;
-			while (current.fullness < 4) current = act(current, "meal");
+			for (let n = 0; n < 4 && current.fullness < 4; n++)
+				current = act(current, "meal");
 			if (current.mood < 4) current = act(current, "stroke");
-			while (current.mood < 4) current = act(current, "snack");
+			for (let n = 0; n < 4 && current.mood < 4; n++) {
+				const played = applyAction(
+					current,
+					{ at: 0, kind: "play", result: "won" },
+					pet,
+				);
+				if (played.ok) current = played.state;
+			}
+			// Drei Minuten bleiben, bis das Häufchen da ist, und es wegräumen.
+			current = advance(current, 3);
 			if (current.poops > 0) current = act(current, "clean");
-			if (current.minute % DAY === at(18, 30))
+			if (current.minute % DAY === at(18, 33))
 				current = act(current, "light-off");
 		}
-		expect(current.mistakeDays.hunger).toBeUndefined();
-		expect(current.mistakeDays.mood).toBeUndefined();
-		expect(current.mistakeDays.light).toBeUndefined();
+		expect(careMistakes(current)).toBe(0);
+		expect(current.health).toBe("healthy");
 	});
 });
 
@@ -515,10 +524,15 @@ describe("Gesundheit", () => {
 	});
 
 	it("folgt dem Hunger: nach zwölf wachen Stunden auf 0 kritisch, nach dem Füttern gesund", () => {
+		// Ohne Krankheit, um den Hunger allein zu sehen.
+		const balance = {
+			...BALANCE,
+			sickness: { ...BALANCE.sickness, chanceFromHungerMistake: 0 },
+		};
 		const empty = state({ minute: at(7), fullness: 0 });
-		const almost = until(empty, at(18, 59) + DAY, { keep: HAPPY });
+		const almost = until(empty, at(18, 59) + DAY, { keep: HAPPY, balance });
 		expect(almost.health).toBe("healthy");
-		const critical = advance(almost, 1, { keep: HAPPY });
+		const critical = advance(almost, 1, { keep: HAPPY, balance });
 		expect(critical.health).toBe("critical");
 		expect(act(critical, "meal").health).toBe("healthy");
 	});

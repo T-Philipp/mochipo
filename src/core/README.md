@@ -12,8 +12,9 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `tick.ts` | Minutentakt: Abbau, Verdauung, Schlafen und Aufwachen |
 | `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen |
 | `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
+| `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
-| `health.ts` | Gesundheit als Zusammenfassung; Zähler nach Aktionen in Einklang bringen |
+| `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
 | `state.ts` | Startzustand, Zähler je Stufe |
 | `purity.test.ts` | Wächter: Der Kern bleibt rein und lädt nichts von außerhalb |

@@ -1,9 +1,16 @@
 /**
- * Gesundheit als Zusammenfassung (M1.4, ausgebaut in M1.6). Reine Funktion: liest
- * Krankheit, Zähler und Tod und sagt, wie es Mochipo geht.
+ * Gesundheit (M1.4, M1.6). Reine Funktionen: wie es Mochipo geht, wie es krank wird
+ * und woran es stirbt.
+ *
+ * Platzhalter, nicht entschieden: Jede zweite Krankheit ist schwer und braucht zwei
+ * Dosen; die erste Dosis hält die Frist nicht an. Wer schon krank ist, wird nicht
+ * kränker. Ist Mochipo aus zwei Gründen kritisch, gilt der Hunger als Todesursache –
+ * und fällt einer der Gründe weg, läuft die Frist bis zum Tod für den anderen weiter,
+ * statt neu zu beginnen. Auch ein Snack beendet „kritisch durch Hunger“.
  */
 import { BALANCE, type Balance } from "./balance";
-import type { Health, PetState } from "./types";
+import { CHANNELS, rand } from "./random";
+import type { DeathCause, Health, Pet, PetState } from "./types";
 
 export function healthOf(
 	state: Pick<PetState, "death" | "illness" | "timers">,
@@ -40,4 +47,42 @@ export function settle(state: PetState, balance: Balance = BALANCE): PetState {
 			criticalMinutes: health === "critical" ? timers.criticalMinutes : 0,
 		},
 	};
+}
+
+/**
+ * Würfelt, ob ein Auslöser krank macht. Wer schon krank ist, bleibt, wie er ist.
+ *
+ * @param channel der Kanal des Auslösers, damit jeder für sich würfelt
+ * @param chance Wahrscheinlichkeit von 0 bis 1
+ * @param index der wievielte Wurf dieser Art in dieser Minute
+ */
+export function maybeSick(
+	state: PetState,
+	pet: Pick<Pet, "seed">,
+	minute: number,
+	channel: string,
+	chance: number,
+	index = 0,
+	balance: Balance = BALANCE,
+): PetState {
+	if (state.illness || state.death) return state;
+	if (rand(pet.seed, minute, channel, index) >= chance) return state;
+	const { minDoses, maxDoses, chanceOfSevere } = balance.sickness;
+	const severe =
+		rand(pet.seed, minute, CHANNELS.sicknessSeverity, index) < chanceOfSevere;
+	return {
+		...state,
+		illness: { dosesLeft: severe ? maxDoses : minDoses },
+		timers: { ...state.timers, sickMinutes: 0 },
+	};
+}
+
+/** Woran Mochipo stirbt, wenn die Frist im kritischen Zustand abläuft. */
+export function causeOfDeath(
+	state: Pick<PetState, "timers">,
+	balance: Balance = BALANCE,
+): DeathCause {
+	return state.timers.hungryMinutes >= balance.critical.afterHungryMinutes
+		? "hunger"
+		: "sickness";
 }
