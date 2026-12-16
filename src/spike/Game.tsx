@@ -1,15 +1,32 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
+import { isProud } from "../core/actions";
+import { traitsOf } from "../core/traits";
+import type { CareKind, Level, PetState } from "../core/types";
 import { fmt, t } from "../i18n";
-import { moodFor, REACTIONS, speaks } from "./expression";
 import {
+	characterFor,
+	cleanliness,
+	figureFor,
+	GROWN,
+	isLow,
+	moodFor,
+	outcomeOf,
+	REACTIONS,
+	restLevel,
+	speaks,
+} from "./expression";
+import { Inspector } from "./Inspector";
+import {
+	Egg,
 	IconAge,
 	IconBench,
 	IconClean,
 	IconClose,
 	IconFood,
 	IconHeart,
+	IconInspect,
 	IconMedicine,
 	IconPlay,
 	IconPraise,
@@ -21,21 +38,15 @@ import {
 	Lamp,
 	Poop,
 } from "./icons";
-import {
-	act,
-	cleanliness,
-	isAsleep,
-	isLow,
-	type Level,
-	type MockAction,
-	mockAgeDays,
-	mockWeight,
-	tick,
-} from "./mock";
+import { current, newEgg, pet, refresh, write } from "./life";
 import type { MoodName } from "./moods";
 import {
+	benchCharacter,
+	benchForm,
 	benchScene,
-	game,
+	character,
+	figureHidden,
+	form,
 	live,
 	mode,
 	mood,
@@ -45,8 +56,8 @@ import {
 } from "./state";
 import "./game.css";
 
-/** Ein Takt der Attrappe in Millisekunden: schnell, damit man alles in einer Minute sieht. */
-const TICK_MS = 4000;
+/** So oft rechnet die Werkbank bis jetzt; im Zeitraffer ×3600 sind das 15 Spielminuten. */
+const REFRESH_MS = 250;
 /** So lange zeigt die Szene nach dem Spielen die Wiese. */
 const PLAY_MS = 3600;
 
@@ -59,14 +70,21 @@ const POOP_SPOTS = [
 	{ x: -0.33, row: 0 },
 	{ x: -0.43, row: 0 },
 	{ x: -0.38, row: 0.07 },
+	{ x: -0.48, row: 0.07 },
 ] as const;
 
-const chooser = signal(false);
+type Chooser = "food" | "play" | undefined;
+const chooser = signal<Chooser>(undefined);
 const statusOpen = signal(false);
+const inspectorOpen = signal(false);
 let shownMood: MoodName | undefined;
 let playUntil = 0;
 /** Solange eine Reaktion läuft, wartet ein Stimmungswechsel: Sonst bräche er sie ab. */
 let busyUntil = 0;
+/** Stufe und Form beim letzten Abgleich – ändern sie sich, ist ein besonderer Moment. */
+let seen: { stage: string; form: string } | undefined;
+/** Freude über eine neue Form, sobald ihre Figur geladen ist. */
+let grownPending = false;
 const timers = new Set<number>();
 
 function later(action: () => void, milliseconds: number) {
@@ -77,19 +95,49 @@ function later(action: () => void, milliseconds: number) {
 	timers.add(id);
 }
 
+function react(reaction: NonNullable<(typeof REACTIONS)["ate"]>) {
+	busyUntil = performance.now() + reaction.seconds * 1000;
+	live.stage?.react(reaction);
+}
+
+/** Figur und Charakter passend zum Zustand; eine neue Form wird gefeiert. */
+function follow(state: PetState) {
+	figureHidden.value = state.stage === "egg";
+	const figure = figureFor(state.stage);
+	if (form.value !== figure) form.value = figure;
+	const next = characterFor(traitsOf(state));
+	if (character.value !== next) {
+		character.value = next;
+		live.stage?.setCharacter(next);
+	}
+	if (seen && (seen.stage !== state.stage || seen.form !== state.form))
+		grownPending = state.stage !== "egg" && !state.death;
+	seen = { stage: state.stage, form: state.form };
+}
+
 /**
- * Bringt Stimmung und Szene auf den Stand der Attrappe.
+ * Bringt Stimmung und Szene auf den Stand des Kerns.
  * `quiet`: ohne Stimmungslaut, weil gleich eine Reaktion mit eigenem Laut folgt.
  * `now`: auch während einer laufenden Reaktion (bei einer neuen Aktion).
  */
 function sync(quiet = false, now = false) {
-	if (mode.value !== "game") return;
-	const state = game.value;
-	if (isAsleep(state)) scene.value = "night";
+	const state = current.value;
+	const who = pet.value;
+	if (mode.value !== "game" || !state || !who) return;
+	follow(state);
+	if (state.asleep) scene.value = "night";
 	else scene.value = performance.now() < playUntil ? "meadow" : "room";
 
-	const next = moodFor(state);
-	if (next === shownMood || !live.stage) return;
+	if (!live.stage) return;
+	if (grownPending) {
+		grownPending = false;
+		shownMood = moodFor(state, who);
+		live.stage.setMood(shownMood, true);
+		react(GROWN);
+		return;
+	}
+	const next = moodFor(state, who);
+	if (next === shownMood) return;
 	const wait = busyUntil - performance.now();
 	if (!now && wait > 0) {
 		later(sync, wait + 50);
@@ -99,34 +147,57 @@ function sync(quiet = false, now = false) {
 	live.stage.setMood(next, quiet);
 }
 
-function perform(action: MockAction) {
-	chooser.value = false;
-	const { state, outcome } = act(game.value, action);
-	game.value = state;
+/** Pflege: ins Log schreiben, rechnen, Mochipo reagieren lassen. */
+function perform(kind: Exclude<CareKind, "play">): void;
+function perform(kind: "play", result: "won" | "lost"): void;
+function perform(kind: CareKind, result?: "won" | "lost") {
+	chooser.value = undefined;
+	const refused =
+		kind === "play"
+			? write({ kind, result: result ?? "won" })
+			: write({ kind } as { kind: Exclude<CareKind, "play"> });
+	const outcome = outcomeOf(kind, refused !== undefined, result);
 	const reaction = REACTIONS[outcome];
-	if (outcome === "played") {
+	if (outcome === "played" || outcome === "lost") {
 		playUntil = performance.now() + PLAY_MS;
 		later(sync, PLAY_MS + 50);
 	}
 	// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
 	sync(speaks(reaction), true);
-	if (reaction) {
-		busyUntil = performance.now() + reaction.seconds * 1000;
-		live.stage?.react(reaction);
-	}
+	if (reaction) react(reaction);
+}
+
+/** Lampe und Schlaf-Blase schalten das Licht um. */
+function toggleLight(state: PetState) {
+	perform(state.lightOn ? "light-off" : "light-on");
+}
+
+/** Antippen in der Szene ist Streicheln; abgelehnt zeigt Mochipo keine Freude. */
+function stroke(): boolean {
+	const refused = write({ kind: "stroke" });
+	sync();
+	return refused === undefined;
 }
 
 /** Verlässt den Entwurf: Zeitgeber stoppen, Werkbank so zeigen, wie sie war. */
 function leave() {
 	for (const id of timers) window.clearTimeout(id);
 	timers.clear();
-	chooser.value = false;
+	chooser.value = undefined;
 	statusOpen.value = false;
+	inspectorOpen.value = false;
 	shownMood = undefined;
+	seen = undefined;
+	grownPending = false;
 	busyUntil = 0;
 	playUntil = 0;
+	live.onPet = undefined;
+	figureHidden.value = false;
 	mode.value = "bench";
 	scene.value = benchScene.value;
+	form.value = benchForm.value;
+	character.value = benchCharacter.value;
+	live.stage?.setCharacter(benchCharacter.value);
 	if (mood.value) live.stage?.setMood(mood.value);
 }
 
@@ -172,31 +243,53 @@ function Pips(props: { level: Level }) {
 	);
 }
 
+const toggle = (which: Exclude<Chooser, undefined>) => () => {
+	chooser.value = chooser.value === which ? undefined : which;
+};
+
+/** Abschied: Ursache, Alter, Form – und ein neues Ei. */
+function Farewell(props: { state: PetState }) {
+	const { death, livedMinutes, form: shown } = props.state;
+	if (!death) return null;
+	const cause =
+		death.cause === "old-age" ? "oldAge" : (death.cause as "hunger");
+	return (
+		<div class="game-status game-farewell" role="dialog">
+			<h2>{t("game.farewell.title")}</h2>
+			<p>{t(`game.farewell.${cause}`)}</p>
+			<p>
+				{shown} · {t("game.days", { count: Math.floor(livedMinutes / 1440) })}
+			</p>
+			<button type="button" class="game-text" onClick={newEgg}>
+				{t("game.farewell.newEgg")}
+			</button>
+		</div>
+	);
+}
+
 /**
- * Entwurf des Hauptbildschirms (M0.6): vier Bedürfnis-Blasen unten, dazu Anfassen in der
- * Szene (Lampe, Häufchen, Mochipo selbst). Erziehen und Medizin erscheinen nur im
- * passenden Moment. Dahinter läuft eine Attrappe, nicht der Spielkern.
+ * Entwurf des Hauptbildschirms (M0.6), seit M1.12 am echten Spielkern: vier
+ * Bedürfnis-Blasen unten, dazu Anfassen in der Szene (Lampe, Häufchen, Mochipo selbst).
+ * Erziehen und Medizin erscheinen nur im passenden Moment. Dazu die Kern-Werte mit
+ * Zeitraffer (`Inspector.tsx`).
  */
 export function Game() {
-	const state = game.value;
-	const asleep = isAsleep(state);
-	// Füllstände in Worten, für Vorlesehilfen: Die Blasen zeigen sie sonst nur als Farbe
-	const levels = {
-		hunger: t("game.level.hunger", { level: state.fullness }),
-		mood: t("game.level.mood", { level: state.mood }),
-		clean: t("game.level.clean", { level: cleanliness(state) }),
-		sleep: t("game.level.sleep", { level: state.energy }),
-	};
+	const state = current.value;
+	const who = pet.value;
 
 	useEffect(() => {
-		const timer = window.setInterval(() => {
-			game.value = tick(game.value);
-			// Ein neuer Moment (Quengeln, Krankheit) darf nicht hinter der Status-Karte liegen
-			if (game.value.whining || game.value.sick) statusOpen.value = false;
+		if (!current.value) newEgg();
+		live.onPet = stroke;
+		const update = () => {
+			refresh(document.visibilityState === "visible");
 			sync();
-		}, TICK_MS);
+		};
+		update();
+		const timer = window.setInterval(update, REFRESH_MS);
+		document.addEventListener("visibilitychange", update);
 		return () => {
 			window.clearInterval(timer);
+			document.removeEventListener("visibilitychange", update);
 			for (const id of timers) window.clearTimeout(id);
 			timers.clear();
 		};
@@ -209,6 +302,21 @@ export function Game() {
 		shownMood = undefined;
 		sync();
 	}, [stageNumber]);
+
+	if (!state || !who) return null;
+	const egg = state.stage === "egg";
+	const awake = !state.asleep && !state.death && !state.vacation;
+	const rest = restLevel(state, who);
+	// Füllstände in Worten, für Vorlesehilfen: Die Blasen zeigen sie sonst nur als Farbe
+	const levels = {
+		hunger: t("game.level.hunger", { level: state.fullness }),
+		mood: t("game.level.mood", { level: state.mood }),
+		clean: t("game.level.clean", { level: cleanliness(state) }),
+		sleep: t("game.level.sleep", { level: rest }),
+	};
+	function light() {
+		if (state) toggleLight(state);
+	}
 
 	return (
 		<div class="game">
@@ -223,6 +331,17 @@ export function Game() {
 					}}
 				>
 					<IconHeart />
+				</button>
+				<button
+					type="button"
+					class="game-round"
+					aria-label={t("game.inspect")}
+					aria-expanded={inspectorOpen.value}
+					onClick={() => {
+						inspectorOpen.value = !inspectorOpen.value;
+					}}
+				>
+					<IconInspect />
 				</button>
 				<span class="game-gap" />
 				<button
@@ -246,13 +365,24 @@ export function Game() {
 				</button>
 			</div>
 
+			{egg && (
+				<button
+					type="button"
+					class="game-egg"
+					aria-label={t("game.egg")}
+					onClick={() => perform("stroke")}
+				>
+					<Egg />
+				</button>
+			)}
+
 			<button
 				type="button"
 				class="game-lamp"
 				data-on={state.lightOn}
 				aria-label={t("game.light")}
 				aria-pressed={state.lightOn}
-				onClick={() => perform("light")}
+				onClick={light}
 			>
 				<Lamp />
 			</button>
@@ -270,110 +400,134 @@ export function Game() {
 				</button>
 			))}
 
-			{state.whining && !asleep && (
+			{awake && (state.whining || isProud(state) || state.illness) && (
 				<div class="game-moment">
-					<button
-						type="button"
-						class="game-round"
-						aria-label={t("game.scold")}
-						onClick={() => perform("scold")}
-					>
-						<IconScold />
-					</button>
-					<button
-						type="button"
-						class="game-round"
-						aria-label={t("game.praise")}
-						onClick={() => perform("praise")}
-					>
-						<IconPraise />
-					</button>
-				</div>
-			)}
-			{state.sick && !asleep && (
-				<div class="game-moment">
-					<button
-						type="button"
-						class="game-round game-urgent"
-						aria-label={t("game.medicine")}
-						onClick={() => perform("medicine")}
-					>
-						<IconMedicine />
-					</button>
-				</div>
-			)}
-
-			<div class="game-needs">
-				<div class="game-cell">
-					{chooser.value && (
-						<div class="game-chooser">
-							<button
-								type="button"
-								class="game-round"
-								aria-label={t("game.meal")}
-								onClick={() => perform("meal")}
-							>
-								<IconFood />
-							</button>
-							<button
-								type="button"
-								class="game-round"
-								aria-label={t("game.snack")}
-								onClick={() => perform("snack")}
-							>
-								<IconSnack />
-							</button>
-						</div>
+					{state.whining && (
+						<button
+							type="button"
+							class="game-round"
+							aria-label={t("game.scold")}
+							onClick={() => perform("scold")}
+						>
+							<IconScold />
+						</button>
 					)}
-					<Need
-						kind="hunger"
-						level={state.fullness}
-						label={t("game.feed")}
-						filled={levels.hunger}
-						expanded={chooser.value}
-						onPress={() => {
-							chooser.value = !chooser.value;
-						}}
-					>
-						<IconFood />
-					</Need>
+					{isProud(state) && (
+						<button
+							type="button"
+							class="game-round"
+							aria-label={t("game.praise")}
+							onClick={() => perform("praise")}
+						>
+							<IconPraise />
+						</button>
+					)}
+					{state.illness && (
+						<button
+							type="button"
+							class="game-round game-urgent"
+							aria-label={t("game.medicine")}
+							onClick={() => perform("medicine")}
+						>
+							<IconMedicine />
+						</button>
+					)}
 				</div>
-				<div class="game-cell">
-					<Need
-						kind="mood"
-						level={state.mood}
-						label={t("game.play")}
-						filled={levels.mood}
-						onPress={() => perform("play")}
-					>
-						<IconPlay />
-					</Need>
-				</div>
-				<div class="game-cell">
-					<Need
-						kind="clean"
-						level={cleanliness(state)}
-						label={t("game.clean")}
-						filled={levels.clean}
-						onPress={() => perform("clean")}
-					>
-						<IconClean />
-					</Need>
-				</div>
-				<div class="game-cell">
-					<Need
-						kind="sleep"
-						level={state.energy}
-						label={t("game.sleep")}
-						filled={levels.sleep}
-						onPress={() => perform("light")}
-					>
-						<IconSleep />
-					</Need>
-				</div>
-			</div>
+			)}
 
-			{statusOpen.value && (
+			{!egg && !state.death && (
+				<div class="game-needs">
+					<div class="game-cell">
+						{chooser.value === "food" && (
+							<div class="game-chooser">
+								<button
+									type="button"
+									class="game-round"
+									aria-label={t("game.meal")}
+									onClick={() => perform("meal")}
+								>
+									<IconFood />
+								</button>
+								<button
+									type="button"
+									class="game-round"
+									aria-label={t("game.snack")}
+									onClick={() => perform("snack")}
+								>
+									<IconSnack />
+								</button>
+							</div>
+						)}
+						<Need
+							kind="hunger"
+							level={state.fullness}
+							label={t("game.feed")}
+							filled={levels.hunger}
+							expanded={chooser.value === "food"}
+							onPress={toggle("food")}
+						>
+							<IconFood />
+						</Need>
+					</div>
+					<div class="game-cell">
+						{/* Das Minispiel kommt in M2.6; bis dahin wählt man das Ergebnis */}
+						{chooser.value === "play" && (
+							<div class="game-chooser">
+								<button
+									type="button"
+									class="game-text"
+									onClick={() => perform("play", "won")}
+								>
+									{t("game.won")}
+								</button>
+								<button
+									type="button"
+									class="game-text"
+									onClick={() => perform("play", "lost")}
+								>
+									{t("game.lost")}
+								</button>
+							</div>
+						)}
+						<Need
+							kind="mood"
+							level={state.mood}
+							label={t("game.play")}
+							filled={levels.mood}
+							expanded={chooser.value === "play"}
+							onPress={toggle("play")}
+						>
+							<IconPlay />
+						</Need>
+					</div>
+					<div class="game-cell">
+						<Need
+							kind="clean"
+							level={cleanliness(state)}
+							label={t("game.clean")}
+							filled={levels.clean}
+							onPress={() => perform("clean")}
+						>
+							<IconClean />
+						</Need>
+					</div>
+					<div class="game-cell">
+						<Need
+							kind="sleep"
+							level={rest}
+							label={t("game.sleep")}
+							filled={levels.sleep}
+							onPress={light}
+						>
+							<IconSleep />
+						</Need>
+					</div>
+				</div>
+			)}
+
+			{state.death && <Farewell state={state} />}
+
+			{statusOpen.value && !state.death && (
 				<div class="game-status">
 					<button
 						type="button"
@@ -400,20 +554,40 @@ export function Game() {
 						</li>
 						<li aria-label={levels.sleep}>
 							<IconSleep />
-							<Pips level={state.energy} />
+							<Pips level={rest} />
 						</li>
 						<li>
 							<IconAge />
-							<span>{t("game.days", { count: mockAgeDays(state) })}</span>
+							<span>
+								{t("game.days", {
+									count: Math.floor(state.livedMinutes / 1440),
+								})}
+							</span>
 						</li>
 						<li>
 							<IconWeight />
 							<span>
-								{fmt.number(mockWeight(state), { style: "unit", unit: "gram" })}
+								{fmt.number(state.weight, { style: "unit", unit: "gram" })}
+							</span>
+						</li>
+						<li aria-label={t("game.discipline")}>
+							<IconPraise />
+							<span>
+								{fmt.number(state.discipline / 100, { style: "percent" })}
 							</span>
 						</li>
 					</ul>
 				</div>
+			)}
+
+			{inspectorOpen.value && (
+				<Inspector
+					state={state}
+					pet={who}
+					onClose={() => {
+						inspectorOpen.value = false;
+					}}
+				/>
 			)}
 		</div>
 	);

@@ -233,6 +233,74 @@ describe("Einträge einmischen", () => {
 	});
 });
 
+describe("Ereignisse", () => {
+	it("meldet abgelehnte Einträge mit Minute, Stelle im Log und Grund", () => {
+		const from = child({ fullness: 4, poops: 0 });
+		const m = from.minute;
+		const log: LogEntry[] = [
+			{ at: ms(m - 30), kind: "meal" },
+			{ at: ms(m + 5), kind: "meal" },
+			{ at: ms(m + 5, 10), kind: "clean" },
+			{ at: ms(m + 6), kind: "vacation-end" },
+			{ at: ms(m + 7), kind: "visit" },
+			{ at: ms(m + 8), kind: "utc-offset", minutes: 99_999 },
+		];
+		const result = run(log, snapshotOf(from, 1), m + 10);
+		expect(result.events).toEqual([
+			{
+				kind: "refused",
+				minute: m + 5,
+				entry: 1,
+				action: "meal",
+				reason: "full",
+			},
+			{
+				kind: "refused",
+				minute: m + 5,
+				entry: 2,
+				action: "clean",
+				reason: "nothing-to-clean",
+			},
+			{
+				kind: "refused",
+				minute: m + 6,
+				entry: 3,
+				action: "vacation-end",
+				reason: "not-paused",
+			},
+		]);
+	});
+
+	it("meldet nur, was seit dem Snapshot geschah", () => {
+		const from = child({ poops: 0 });
+		const log: LogEntry[] = [{ at: ms(from.minute + 1), kind: "clean" }];
+		const first = run(log, snapshotOf(from), from.minute + 2);
+		expect(first.events).toHaveLength(1);
+		expect(run(log, first.snapshot, from.minute + 3).events).toEqual([]);
+	});
+
+	it("meldet Schlaf, Pause und Ei als Grund", () => {
+		const m = local(2, 23);
+		const asleep = child({ minute: m, asleep: true, lightOn: false });
+		const log: LogEntry[] = [
+			{ at: ms(m), kind: "meal" },
+			{ at: ms(m), kind: "vacation-start" },
+			{ at: ms(m), kind: "play", result: "won" },
+		];
+		expect(
+			run(log, snapshotOf(asleep), m).events.map((event) => event.reason),
+		).toEqual(["asleep", "paused"]);
+		const egg: LogEntry[] = [{ at: ms(1), kind: "meal" }];
+		expect(run(egg, start(), 1).events[0]?.reason).toBe("unhatched");
+	});
+
+	it("Ein angenommener Eintrag erscheint nicht", () => {
+		const from = child({ fullness: 1 });
+		const log: LogEntry[] = [{ at: ms(from.minute), kind: "meal" }];
+		expect(run(log, snapshotOf(from), from.minute).events).toEqual([]);
+	});
+});
+
 describe("Uhren, die nicht stimmen", () => {
 	it("Ein Eintrag aus der Vergangenheit wirkt jetzt, statt verloren zu gehen", () => {
 		const from = child({ fullness: 1 });
@@ -369,6 +437,10 @@ describe("Abkürzungen ändern nichts am Ergebnis", () => {
 		const later = run(log, alone.snapshot, until + DAY);
 		expect(later.state).toEqual({ ...alone.state, minute: until + DAY });
 		expect(later.snapshot.appliedEntries).toBe(3);
+		expect(later.events.map((event) => [event.action, event.reason])).toEqual([
+			["meal", "dead"],
+			["vacation-start", "dead"],
+		]);
 	});
 });
 

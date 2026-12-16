@@ -7,9 +7,12 @@ import { Game } from "./Game";
 import { MOODS, type MoodName } from "./moods";
 import { createStage } from "./stage";
 import {
+	benchCharacter,
+	benchForm,
 	benchScene,
 	character,
 	failed,
+	figureHidden,
 	form,
 	live,
 	mode,
@@ -60,9 +63,15 @@ export function Spike() {
 		let cancelled = false;
 		if (!canvas.current) return;
 		failed.value = false;
-		createStage(canvas.current, shown, sound, (next) => {
-			stats.value = next;
-		})
+		createStage(
+			canvas.current,
+			shown,
+			sound,
+			(next) => {
+				stats.value = next;
+			},
+			() => live.onPet?.() ?? true,
+		)
 			.then((created) => {
 				if (cancelled) {
 					created.destroy();
@@ -101,6 +110,7 @@ export function Spike() {
 					key={shown}
 					ref={canvas}
 					class="spike-canvas"
+					hidden={figureHidden.value}
 					role="img"
 					aria-label={t("scene.label")}
 				/>
@@ -294,6 +304,8 @@ export function Spike() {
 							class="spike-sound spike-game"
 							onClick={() => {
 								benchScene.value = scene.value;
+								benchForm.value = form.value;
+								benchCharacter.value = character.value;
 								mode.value = "game";
 							}}
 						>

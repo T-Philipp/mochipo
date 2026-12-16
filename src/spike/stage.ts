@@ -130,6 +130,8 @@ export async function createStage(
 	form: FormName,
 	sound: Sound,
 	onStats: (stats: Stats) => void,
+	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
+	onPet: () => boolean = () => true,
 ): Promise<Stage> {
 	const base = `${import.meta.env.BASE_URL}durchstich/`;
 	const folder = `${base}figuren/${form}/`;
@@ -345,7 +347,7 @@ export async function createStage(
 			});
 			squash.velocity -= 1.6;
 			sound.play("blub", voice);
-			react(character.onPet);
+			if (onPet()) react(character.onPet);
 		}
 		finger = undefined;
 	}

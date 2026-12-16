@@ -3,7 +3,6 @@ import { signal } from "@preact/signals";
 import type { Timbre } from "./audio";
 import type { CharacterName } from "./character";
 import type { FormName } from "./figure";
-import { type MockState, START } from "./mock";
 import type { MoodName } from "./moods";
 import type { Stage, Stats } from "./stage";
 
@@ -14,14 +13,24 @@ export const form = signal<FormName>("adult");
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
 
-/** Die laufende Bühne. Es gibt immer nur eine; `ready` zählt hoch, wenn eine neue fertig ist. */
-export const live: { stage: Stage | undefined } = { stage: undefined };
+/**
+ * Die laufende Bühne. Es gibt immer nur eine; `ready` zählt hoch, wenn eine neue fertig ist.
+ * `onPet`: Was beim Antippen (Streicheln) zusätzlich geschieht; `false` heißt abgelehnt,
+ * dann zeigt die Bühne keine Freude.
+ */
+export const live: {
+	stage: Stage | undefined;
+	onPet: (() => boolean) | undefined;
+} = { stage: undefined, onPet: undefined };
 export const ready = signal(0);
 
 /** Werkbank mit Reglern oder Entwurf des Hauptbildschirms. */
 export const mode = signal<"bench" | "game">("bench");
-/** Zustand der Attrappe hinter dem UI-Entwurf. */
-export const game = signal<MockState>(START);
+/** Die Figur ausblenden, solange Mochipo ein Ei ist (es gibt noch keine Ei-Figur). */
+export const figureHidden = signal(false);
+/** In der Werkbank gewählte Form und Charakter; der Spiel-Entwurf stellt sie beim Verlassen wieder her. */
+export const benchForm = signal<FormName>("adult");
+export const benchCharacter = signal<CharacterName>("calm");
 export const muted = signal(false);
 
 /** Hintergründe der Werkbank: Dateien unter `public/durchstich/hintergruende/`. */

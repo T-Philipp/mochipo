@@ -35,7 +35,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.8 | Entwicklungsbaum und Lebensdauer | M1.5, M1.7 | erledigt · 2026-12-16 |
 | M1.13 | Urlaubs-Modus im Kern | M1.4 | erledigt · 2026-12-16 |
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | erledigt · 2026-12-16 |
-| M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | offen |
+| M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | erledigt · 2026-12-16 |
 | M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
@@ -265,7 +265,7 @@ Steht in der Übersicht vor M1.9.
 
 ### M1.10 Ereignisse und Vorausschau
 
-- [ ] `simulate` liefert eine Ereignisliste (Häufchen, Hunger, krank, Stufenwechsel, …) für „Während du weg warst“
+- [ ] `simulate` liefert eine Ereignisliste (Häufchen, Hunger, krank, Stufenwechsel, …) für „Während du weg warst“. Abgelehnte Einträge (`refused`) gibt es seit M1.12
 - [ ] Besondere Momente (Schlüpfen, Entwicklung, Reifeform, Abschied) stehen als eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann
 - [ ] `predict(pet, log, snapshot, from, horizon)` liefert die nächsten Ereignisse ohne Aktionen (Grundlage für spätere Push-Nachrichten)
 - [ ] Tests
@@ -281,11 +281,11 @@ Steht in der Übersicht vor M1.9.
 
 Früher „Debug-Ansicht mit Zeitraffer“ als reine Textansicht. Entscheidung vom 2026-12-16: Stattdessen läuft der Spiel-Entwurf der Werkbank mit dem echten Kern, damit Philipp die Regeln antippen und beurteilen kann. Steht in der Übersicht direkt nach M1.9. Dass ein Teil davon in M2.3 wieder abgerissen wird, ist in Ordnung.
 
-- [ ] Der Spiel-Entwurf der Werkbank (`/?durchstich`, Knopf „Spiel“) läuft mit dem Kern statt mit der Attrappe `src/spike/mock.ts`: Zeit über `simulate`, Aktionen über das Log, Figur und Ausdruck folgen dem echten Zustand
-- [ ] Ein Leben lässt sich vom Ei an durchspielen: dem Ei beim Schlüpfen helfen, alle Aktionen, Entwicklung, Krankheit, Abschied, neues Ei
-- [ ] Zeitraffer-Schalter (×1, ×60, ×3600) und ein Sprung zur nächsten Stufe
-- [ ] Alle Werte auf einen Blick, auch die verborgenen (Pflegefehler, Charakterzüge, Fristen, Temperament)
-- [ ] Erreichbar nur über die Werkbank, nicht im eigentlichen Spiel. Der Spielstand lebt nur in der geöffneten Seite; gespeichert wird erst ab M2.2
+- [x] Der Spiel-Entwurf der Werkbank (`/?durchstich`, Knopf „Spiel“) läuft mit dem Kern statt mit der Attrappe `src/spike/mock.ts` (entfernt): Zeit über `simulate`, Aktionen über das Log, Figur und Ausdruck folgen dem echten Zustand (`src/spike/life.ts`, `expression.ts`)
+- [x] Ein Leben lässt sich vom Ei an durchspielen: dem Ei beim Schlüpfen helfen, alle Aktionen, Entwicklung, Krankheit, Abschied, neues Ei. Abgelehnte Aktionen meldet `simulate` als Ereignis (aus M1.10 vorgezogen)
+- [x] Zeitraffer-Schalter (×1, ×60, ×3600) und ein Sprung zur nächsten Stufe; unterwegs hält ein Pfleger Mochipo am Leben (`keeper.ts`)
+- [x] Alle Werte auf einen Blick, auch die verborgenen (Pflegefehler, Charakterzüge, Fristen, Temperament): Lupe oben links (`Inspector.tsx`)
+- [x] Erreichbar nur über die Werkbank, nicht im eigentlichen Spiel. Der Spielstand lebt nur in der geöffneten Seite; gespeichert wird erst ab M2.2
 
 ### Prüfpunkt P1
 

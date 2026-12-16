@@ -284,3 +284,171 @@
 .game-need:active {
 	transform: scale(0.92);
 }
+
+/* --- Werkbank am echten Kern (M1.12) --- */
+
+/* Knopf mit Text, wo es noch kein Symbol gibt (Ergebnis des Minispiels, neues Ei) */
+.game-text {
+	min-height: 48px;
+	padding: 0 16px;
+	border: 2.5px solid currentColor;
+	border-radius: 24px;
+	color: rgb(31 66 102);
+	background: rgb(255 255 255 / 0.92);
+	white-space: nowrap;
+}
+
+/* Ei: steht, wo Mochipo später steht, und wackelt ab und zu */
+.game-egg {
+	position: absolute;
+	left: 50%;
+	top: 62%;
+	width: calc(var(--unit) * 0.26);
+	min-width: 96px;
+	padding: 0;
+	border: 0;
+	background: none;
+	transform: translate(-50%, -100%);
+	transform-origin: 50% 100%;
+	animation: game-wobble 2.6s ease-in-out infinite;
+}
+
+.game-egg-shape {
+	display: block;
+	width: 100%;
+}
+
+.game-egg:active {
+	transform: translate(-50%, -100%) scale(0.94, 0.9);
+}
+
+@keyframes game-wobble {
+	0%,
+	70%,
+	100% {
+		rotate: 0deg;
+	}
+
+	78% {
+		rotate: -6deg;
+	}
+
+	86% {
+		rotate: 5deg;
+	}
+
+	93% {
+		rotate: -2deg;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.game-egg {
+		animation: none;
+	}
+}
+
+.game-farewell {
+	right: 12px;
+	text-align: center;
+}
+
+.game-farewell h2 {
+	margin: 0 0 8px;
+	font-size: 20px;
+}
+
+.game-farewell p {
+	margin: 0 0 12px;
+}
+
+/* Kern-Werte: Fenster über der oberen Hälfte, scrollbar */
+.game-inspector {
+	position: absolute;
+	inset: calc(max(12px, env(safe-area-inset-top)) + 64px) 12px auto;
+	max-height: 58%;
+	overflow: auto;
+	padding: 12px 14px;
+	border: 2px solid rgb(31 66 102);
+	border-radius: 16px;
+	color: rgb(31 66 102);
+	background: rgb(255 255 255 / 0.95);
+	font-size: 13px;
+	pointer-events: auto;
+}
+
+.game-inspector header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.game-inspector h2 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.game-inspector h3 {
+	margin: 12px 0 4px;
+	font-size: 13px;
+}
+
+.game-inspector .game-close {
+	position: static;
+}
+
+.game-inspector-time {
+	margin: 4px 0 8px;
+	font-variant-numeric: tabular-nums;
+}
+
+.game-inspector-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 8px;
+	padding: 0;
+	border: 0;
+}
+
+.game-inspector-row button {
+	min-height: 36px;
+	padding: 0 10px;
+	border: 1.5px solid currentColor;
+	border-radius: 18px;
+	color: inherit;
+	background: white;
+}
+
+.game-inspector-row button[aria-pressed="true"] {
+	color: white;
+	background: rgb(31 66 102);
+}
+
+.game-inspector-row button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.game-inspector-refusal {
+	min-height: 1.3em;
+	margin: 0;
+	color: rgb(209 60 64);
+}
+
+.game-inspector dl {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 2px 12px;
+	margin: 0;
+}
+
+.game-inspector dt {
+	opacity: 0.8;
+}
+
+.game-inspector dd {
+	margin: 0;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}

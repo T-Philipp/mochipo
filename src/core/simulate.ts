@@ -20,13 +20,13 @@
  *   bis `now` ihn erreicht.
  *
  * Nach dem Tod läuft nur die Uhr; neue Einträge gelten als eingerechnet und bewirken
- * nichts. In der Pause springt die Uhr bis zu ihrem Ende, statt jede Minute zu takten.
+ * nichts. Abgelehnte Einträge meldet `simulate` als Ereignis (`events`). In der Pause springt die Uhr bis zu ihrem Ende, statt jede Minute zu takten.
  *
  * Ist der Snapshot neuer als diese Regeln (eine alte App aus dem Cache trifft auf
  * Daten einer neueren), rechnet `simulate` nicht, sondern meldet `needs-update`: Die
  * Oberfläche lädt dann die neue Version. Ein älterer Snapshot wird ergänzt (`migrate`).
  */
-import { applyAction } from "./actions";
+import { type ActionResult, applyAction, type Refusal } from "./actions";
 import { BALANCE, type Balance, RULES_VERSION } from "./balance";
 import { CATALOG } from "./forms";
 import { initialState } from "./state";
@@ -42,13 +42,22 @@ const MS_PER_MINUTE = 60_000;
 const OFFSET_RANGE = { min: -12 * 60, max: 14 * 60 } as const;
 
 /**
- * Ein Ereignis für „Während du weg warst“ und die besonderen Momente. Platzhalter:
- * Die Liste füllt M1.10; bis dahin bleibt sie leer.
+ * Was beim Nachrechnen geschah, in zeitlicher Reihenfolge – nur seit dem Snapshot,
+ * mit dem gerechnet wurde.
+ *
+ * Bisher nur abgelehnte Einträge (vorgezogen aus M1.10, mit Philipp am 2026-12-16
+ * abgestimmt): Die Szene zeigt daran, dass Mochipo etwa satt ist oder schläft. Die
+ * übrigen Ereignisse für „Während du weg warst“ und die besonderen Momente folgen in M1.10.
  */
-export interface SimulationEvent {
+export type SimulationEvent = {
+	readonly kind: "refused";
+	/** Uhr-Minute, in der der Eintrag wirkte. */
 	readonly minute: number;
-	readonly kind: string;
-}
+	/** Stelle des Eintrags im Log. */
+	readonly entry: number;
+	readonly action: LogEntry["kind"];
+	readonly reason: Refusal;
+};
 
 export type SimulationResult =
 	| {
@@ -133,36 +142,36 @@ const isUtcOffset = (minutes: unknown): minutes is number =>
 	(minutes as number) >= OFFSET_RANGE.min &&
 	(minutes as number) <= OFFSET_RANGE.max;
 
-/** Spielt einen Eintrag in der Minute ein, in der der Zustand steht. */
+/**
+ * Spielt einen Eintrag in der Minute ein, in der der Zustand steht. Zeitzone und Besuch
+ * werden nie abgelehnt; ein unmöglicher Abstand zu UTC wird still übergangen.
+ */
 function enter(
 	state: PetState,
 	entry: LogEntry,
 	pet: Who,
 	catalog: Catalog,
 	balance: Balance,
-): PetState {
-	if (state.death) return state;
+): ActionResult {
 	switch (entry.kind) {
 		case "utc-offset":
-			// Wirkt ab dem nächsten Takt. Ein unmöglicher Wert wird übergangen.
-			return isUtcOffset(entry.minutes)
-				? { ...state, utcOffsetMinutes: entry.minutes }
-				: state;
+			// Wirkt ab dem nächsten Takt. Nach dem Tod ändert sich nichts mehr.
+			return {
+				ok: true,
+				state:
+					isUtcOffset(entry.minutes) && !state.death
+						? { ...state, utcOffsetMinutes: entry.minutes }
+						: state,
+			};
 		case "visit":
-			return noticeWhining(state);
-		case "vacation-start": {
-			const result = startVacation(state);
-			return result.ok ? result.state : state;
-		}
-		case "vacation-end": {
-			const result = endVacation(state, pet, catalog);
-			return result.ok ? result.state : state;
-		}
-		default: {
+			return { ok: true, state: noticeWhining(state) };
+		case "vacation-start":
+			return startVacation(state);
+		case "vacation-end":
+			return endVacation(state, pet, catalog);
+		default:
 			// Pflege; eine unbekannte Art aus einer neueren Version lehnt `applyAction` ab.
-			const result = applyAction(state, entry, pet, catalog, balance);
-			return result.ok ? result.state : state;
-		}
+			return applyAction(state, entry, pet, catalog, balance);
 	}
 }
 
@@ -189,6 +198,7 @@ export function simulate(
 	let state = migrate(snapshot.state, pet, catalog, balance);
 	const until = clockMinute(pet, now);
 	let applied = snapshot.appliedEntries;
+	const events: SimulationEvent[] = [];
 
 	for (const entry of log.slice(applied)) {
 		const minute = clockMinute(pet, entry.at);
@@ -196,7 +206,16 @@ export function simulate(
 		if (minute > until) break;
 		// Ein Eintrag aus der Vergangenheit wirkt jetzt.
 		state = advance(state, minute, pet, catalog, balance);
-		state = enter(state, entry, pet, catalog, balance);
+		const result = enter(state, entry, pet, catalog, balance);
+		if (result.ok) state = result.state;
+		else
+			events.push({
+				kind: "refused",
+				minute: state.minute,
+				entry: applied,
+				action: entry.kind,
+				reason: result.reason,
+			});
 		applied++;
 	}
 	state = advance(state, until, pet, catalog, balance);
@@ -211,6 +230,6 @@ export function simulate(
 			state,
 			appliedEntries: applied,
 		},
-		events: [],
+		events,
 	};
 }

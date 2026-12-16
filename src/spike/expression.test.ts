@@ -1,25 +1,121 @@
 import { describe, expect, it } from "vitest";
+import { DAY } from "../core/balance";
+import { initialState } from "../core/state";
+import type { PetState, Traits } from "../core/types";
 import { CLIPS } from "./clips";
-import { moodFor, REACTIONS, speaks } from "./expression";
-import { START } from "./mock";
+import {
+	characterFor,
+	cleanliness,
+	figureFor,
+	GROWN,
+	moodFor,
+	outcomeOf,
+	REACTIONS,
+	restLevel,
+	speaks,
+} from "./expression";
+
+/** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
+const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
+/** Uhr-Minute zu einer Uhrzeit am Ort an Tag 2, gezählt ab 12 Uhr mittags am Tag 0. */
+const at = (hours: number, minutes = 0) =>
+	2 * DAY + hours * 60 + minutes - 12 * 60;
+
+/** Ein waches Kind um 14 Uhr; es schläft von 20 bis 7 Uhr. */
+const child = (change: Partial<PetState> = {}): PetState => ({
+	...initialState(60, null),
+	stage: "child",
+	form: "child-lively",
+	minute: at(14),
+	fullness: 3,
+	mood: 3,
+	...change,
+});
 
 describe("moodFor", () => {
 	it("wählt die dringendste Stimmung zuerst", () => {
-		expect(moodFor(START)).toBe("content");
-		expect(moodFor({ ...START, mood: 4 })).toBe("happy");
-		expect(moodFor({ ...START, energy: 1 })).toBe("tired");
-		expect(moodFor({ ...START, fullness: 1 })).toBe("hungry");
-		expect(moodFor({ ...START, fullness: 1, energy: 0 })).toBe("hungry");
-		expect(moodFor({ ...START, fullness: 0 })).toBe("sad");
-		expect(moodFor({ ...START, whining: true, fullness: 0 })).toBe("whiny");
-		expect(moodFor({ ...START, sick: true, whining: true })).toBe("sick");
-		expect(moodFor({ ...START, lightOn: false, sick: true })).toBe("asleep");
+		expect(moodFor(child(), pet)).toBe("content");
+		expect(moodFor(child({ mood: 4 }), pet)).toBe("happy");
+		expect(moodFor(child({ minute: at(19, 45) }), pet)).toBe("tired");
+		expect(moodFor(child({ fullness: 1 }), pet)).toBe("hungry");
+		expect(moodFor(child({ fullness: 1, minute: at(19, 45) }), pet)).toBe(
+			"hungry",
+		);
+		expect(moodFor(child({ fullness: 0 }), pet)).toBe("sad");
+		const whining = { since: 0, seenAt: null, seenFor: 0 };
+		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("whiny");
+		expect(moodFor(child({ whining, health: "sick" }), pet)).toBe("sick");
+		expect(moodFor(child({ health: "critical" }), pet)).toBe("sick");
+		expect(moodFor(child({ asleep: true, health: "sick" }), pet)).toBe(
+			"asleep",
+		);
+		expect(moodFor(child({ death: { cause: "hunger", minute: 0 } }), pet)).toBe(
+			"asleep",
+		);
+	});
+});
+
+describe("Füllstände der Blasen", () => {
+	it("Sauberkeit sinkt mit jedem Häufchen", () => {
+		expect(
+			([0, 1, 2, 3, 4] as const).map((poops) => cleanliness({ poops })),
+		).toEqual([4, 3, 2, 1, 0]);
+	});
+
+	it("Die Schlaf-Blase ruft, wenn Mochipo müde ist oder im Hellen schläft", () => {
+		expect(restLevel(child(), pet)).toBe(4);
+		expect(restLevel(child({ minute: at(19, 45) }), pet)).toBe(1);
+		expect(restLevel(child({ minute: at(22), asleep: true }), pet)).toBe(1);
+		expect(
+			restLevel(child({ minute: at(22), asleep: true, lightOn: false }), pet),
+		).toBe(4);
+		// Die Schlafzeit hat begonnen, der Takt hat es noch nicht gemerkt
+		expect(restLevel(child({ minute: at(20) }), pet)).toBe(1);
+	});
+});
+
+describe("Figur und Charakter", () => {
+	it("zeigt das Baby als Baby und alles andere als große Form", () => {
+		expect(figureFor("baby")).toBe("baby");
+		for (const stage of ["egg", "child", "teen", "adult", "senior", "neu"])
+			expect(figureFor(stage)).toBe("adult");
+	});
+
+	it("folgt dem stärksten Zug: verspielt, verschmust, sonst ruhig", () => {
+		const traits = (change: Partial<Traits>): Traits => ({
+			playful: 0,
+			gourmand: 0,
+			cuddly: 0,
+			obedient: 0,
+			cheeky: 1,
+			"night-owl": 0,
+			...change,
+		});
+		expect(characterFor(traits({}))).toBe("calm");
+		expect(characterFor(traits({ playful: 0.6 }))).toBe("playful");
+		expect(characterFor(traits({ cuddly: 0.6 }))).toBe("cuddly");
+		expect(characterFor(traits({ playful: 0.6, cuddly: 0.7 }))).toBe("cuddly");
+		expect(characterFor(traits({ playful: 0.4, cuddly: 0.4 }))).toBe("calm");
+	});
+});
+
+describe("outcomeOf", () => {
+	it("übersetzt jede Pflege in ihr Ergebnis, Abgelehntes in „refused“", () => {
+		expect(outcomeOf("meal", false)).toBe("ate");
+		expect(outcomeOf("play", false, "won")).toBe("played");
+		expect(outcomeOf("play", false, "lost")).toBe("lost");
+		expect(outcomeOf("light-off", false)).toBe("sleeps");
+		expect(outcomeOf("meal", true)).toBe("refused");
+		expect(outcomeOf("play", true, "lost")).toBe("refused");
 	});
 });
 
 describe("REACTIONS", () => {
 	it("nutzen nur einmalige Animationen", () => {
-		for (const [outcome, reaction] of Object.entries(REACTIONS)) {
+		for (const [outcome, reaction] of Object.entries({
+			...REACTIONS,
+			GROWN,
+		})) {
 			if (reaction.clip) expect(CLIPS[reaction.clip].loop, outcome).toBe(false);
 		}
 	});
