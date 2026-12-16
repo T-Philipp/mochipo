@@ -181,9 +181,9 @@ describe("Zusagen aus dem Konzept", () => {
 	it("nennen die Auslöser der Krankheit", () => {
 		expect(sickness).toEqual({
 			chanceFromPoop: 0.5,
-			snackLimit: 5,
+			snackLimit: 8,
 			snackWindowMinutes: 24 * HOUR,
-			chancePerSnackOverLimit: 0.3,
+			chancePerSnackOverLimit: 0.15,
 			chanceFromHungerMistake: 0.25,
 			minDoses: 1,
 			maxDoses: 2,

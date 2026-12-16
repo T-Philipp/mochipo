@@ -75,7 +75,7 @@ Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und e
 
 ### Krankheit
 
-Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 5 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall; Startwerte: 50 % bei liegen gelassenem Häufchen, 30 % je Snack über fünf, 25 % bei einem Pflegefehler bei Sattheit). Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 wachen Stunden** kritisch.
+Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 8 Snacks innerhalb von 24 Stunden, oder einen Pflegefehler bei Sattheit. Jeder Auslöser würfelt mit fester Wahrscheinlichkeit (deterministischer Zufall; Startwerte: 50 % bei liegen gelassenem Häufchen, 15 % je Snack über acht, 25 % bei einem Pflegefehler bei Sattheit). Snacks seit 2026-12-16 (vorher mehr als 5, je 30 %): Wer mäßig nascht, wird praktisch nie krank, wer überwiegend Snacks gibt, etwa alle zwei Tage. Krank heißt: zittert, Spiralaugen, frisst und spielt nicht. Unbehandelt wird es nach **12 wachen Stunden** kritisch.
 
 ### Tod
 
@@ -205,6 +205,8 @@ D_erwachsen = 30 − min(1,5 · F, 14) + min(Z, 7)   [Tage]
 F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fünf Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln), höchstens sieben. Ergebnis: 16–37 Tage. Weil Pflegefehler je Abwesenheit gedeckelt sind, muss der Simulator die Formel neu einstellen.
 
 Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen 30 g.
+
+Idee, von Philipp am 2026-12-16 gutgeheißen („klingt gut und spaßig“), Einzelheiten offen: Das Gewicht soll sichtbar wirken. Wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo. Bisher hat das Gewicht keine Wirkung.
 
 ## Emotionen und Animationen
 

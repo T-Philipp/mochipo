@@ -192,11 +192,15 @@ const values = {
 
 	sickness: {
 		chanceFromPoop: 0.5,
-		/** Mehr Snacks als so viele im Zeitfenster können krank machen … */
-		snackLimit: 5,
+		/**
+		 * Mehr Snacks als so viele im Zeitfenster können krank machen …
+		 * Entschieden am 2026-12-16 (vorher 5 und 30 %): Wer mäßig nascht, wird praktisch
+		 * nie krank; wer überwiegend Snacks gibt, etwa alle zwei Tage (Lebenslauf-Simulator).
+		 */
+		snackLimit: 8,
 		snackWindowMinutes: 24 * HOUR,
 		/** … mit dieser Wahrscheinlichkeit je weiterem Snack. */
-		chancePerSnackOverLimit: 0.3,
+		chancePerSnackOverLimit: 0.15,
 		chanceFromHungerMistake: 0.25,
 		/** Medizin: je nach Schwere so viele Dosen. */
 		minDoses: 1,

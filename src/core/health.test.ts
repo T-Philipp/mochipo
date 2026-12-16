@@ -4,6 +4,9 @@ import { BALANCE, type Balance, DAY, HOUR } from "./balance";
 
 /** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
 const EMPTY = BALANCE.careMistakes.emptyMinutes;
+/** So viele Snacks in 24 Stunden sind gefahrlos; jeder weitere würfelt mit `SNACK_CHANCE`. */
+const SNACK_LIMIT = BALANCE.sickness.snackLimit;
+const SNACK_CHANCE = BALANCE.sickness.chancePerSnackOverLimit;
 
 import { CATALOG } from "./forms";
 import { causeOfDeath, maybeSick } from "./health";
@@ -151,11 +154,12 @@ describe("Jeder Auslöser würfelt für sich", () => {
 
 	it("Snack: eigener Kanal, Minute des Snacks, laufende Nummer in der Minute", () => {
 		for (const who of PETS) {
-			// Sechs Snacks in Minute 30: Der sechste ist der fünfte Nachfolger (Nummer 5).
+			// Einer über dem Limit, alle in Minute 30: Er hat die laufende Nummer `SNACK_LIMIT`.
 			let current = state({ minute: 30 });
-			for (let i = 0; i < 6; i++) current = act(current, "snack", who);
+			for (let i = 0; i <= SNACK_LIMIT; i++)
+				current = act(current, "snack", who);
 			expect(current.illness, `Startwert ${who.seed}`).toEqual(
-				fate(who, 30, CHANNELS.sicknessFromSnack, 0.3, 5),
+				fate(who, 30, CHANNELS.sicknessFromSnack, SNACK_CHANCE, SNACK_LIMIT),
 			);
 		}
 	});
@@ -285,35 +289,37 @@ describe("Auslöser: zu viele Snacks", () => {
 		return current;
 	};
 
-	it("ist bis zum fünften Snack in 24 Stunden gefahrlos", () => {
-		for (const who of PETS) expect(snacks(state(), 5, who).illness).toBeNull();
+	it("ist bis zum Limit in 24 Stunden gefahrlos", () => {
+		for (const who of PETS)
+			expect(snacks(state(), SNACK_LIMIT, who).illness).toBeNull();
 	});
 
-	it("macht ab dem sechsten mit 30 Prozent krank", () => {
-		const five = snacks(state(), 5);
-		const later = { ...five, minute: five.minute + 30 };
+	it("macht jenseits des Limits mit der Wahrscheinlichkeit aus den Zahlen krank", () => {
+		const full = snacks(state(), SNACK_LIMIT);
+		const later = { ...full, minute: full.minute + 30 };
 		const sick = share(
 			PETS.filter((who) => act(later, "snack", who).illness).length,
 		);
-		expect(sick).toBeGreaterThan(0.23);
-		expect(sick).toBeLessThan(0.37);
+		expect(sick).toBeGreaterThan(SNACK_CHANCE - 0.07);
+		expect(sick).toBeLessThan(SNACK_CHANCE + 0.07);
 	});
 
 	it("würfelt für jeden weiteren Snack neu, auch in derselben Minute", () => {
-		// Sechster und siebter Snack in einer Minute: 1 − 0,7 · 0,7 = 51 %.
+		// Zwei Snacks über dem Limit in einer Minute: 1 − (1 − p)².
+		const expected = 1 - (1 - SNACK_CHANCE) ** 2;
 		const sick = share(
 			PETS.filter((who) => {
-				const six = act(snacks(state(), 5), "snack", who);
-				if (six.illness) return true;
-				return act(six, "snack", who).illness !== null;
+				const first = act(snacks(state(), SNACK_LIMIT), "snack", who);
+				if (first.illness) return true;
+				return act(first, "snack", who).illness !== null;
 			}).length,
 		);
-		expect(sick).toBeGreaterThan(0.43);
-		expect(sick).toBeLessThan(0.59);
+		expect(sick).toBeGreaterThan(expected - 0.08);
+		expect(sick).toBeLessThan(expected + 0.08);
 	});
 
 	it("vergisst Snacks, die 24 Stunden oder länger her sind", () => {
-		const five = snacks(state(), 5);
+		const five = snacks(state(), SNACK_LIMIT);
 		const nextDay = { ...five, minute: five.minute + DAY };
 		for (const who of PETS)
 			expect(act(nextDay, "snack", who).illness).toBeNull();
@@ -325,7 +331,7 @@ describe("Auslöser: zu viele Snacks", () => {
 			sickness: { ...BALANCE.sickness, chancePerSnackOverLimit: 1 },
 		};
 		const six = applyAction(
-			snacks(state(), 5),
+			snacks(state(), SNACK_LIMIT),
 			{ at: 0, kind: "snack" },
 			pet,
 			undefined,
