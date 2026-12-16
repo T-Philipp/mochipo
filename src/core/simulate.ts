@@ -20,14 +20,19 @@
  *   bis `now` ihn erreicht.
  *
  * Nach dem Tod läuft nur die Uhr; neue Einträge gelten als eingerechnet und bewirken
- * nichts. Abgelehnte Einträge meldet `simulate` als Ereignis (`events`). In der Pause springt die Uhr bis zu ihrem Ende, statt jede Minute zu takten.
+ * nichts. In der Pause springt die Uhr bis zu ihrem Ende, statt jede Minute zu takten.
+ *
+ * Was dabei geschah, liefert `simulate` als Ereignisse (`events.ts`): abgelehnte
+ * Einträge, besondere Momente, Häufchen, Hunger, Krankheit und mehr – nur seit dem
+ * Snapshot, in zeitlicher Reihenfolge. `predict` rechnet ohne neue Einträge voraus.
  *
  * Ist der Snapshot neuer als diese Regeln (eine alte App aus dem Cache trifft auf
  * Daten einer neueren), rechnet `simulate` nicht, sondern meldet `needs-update`: Die
  * Oberfläche lädt dann die neue Version. Ein älterer Snapshot wird ergänzt (`migrate`).
  */
-import { type ActionResult, applyAction, type Refusal } from "./actions";
+import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, RULES_VERSION } from "./balance";
+import { eventsBetween, type SimulationEvent } from "./events";
 import { CATALOG } from "./forms";
 import { initialState } from "./state";
 import { inbornOf } from "./temperament";
@@ -41,23 +46,7 @@ const MS_PER_MINUTE = 60_000;
 /** Größter Abstand zu UTC, den es auf der Erde gibt, in Minuten (−12 bis +14 Stunden). */
 const OFFSET_RANGE = { min: -12 * 60, max: 14 * 60 } as const;
 
-/**
- * Was beim Nachrechnen geschah, in zeitlicher Reihenfolge – nur seit dem Snapshot,
- * mit dem gerechnet wurde.
- *
- * Bisher nur abgelehnte Einträge (vorgezogen aus M1.10, mit Philipp am 2026-12-16
- * abgestimmt): Die Szene zeigt daran, dass Mochipo etwa satt ist oder schläft. Die
- * übrigen Ereignisse für „Während du weg warst“ und die besonderen Momente folgen in M1.10.
- */
-export type SimulationEvent = {
-	readonly kind: "refused";
-	/** Uhr-Minute, in der der Eintrag wirkte. */
-	readonly minute: number;
-	/** Stelle des Eintrags im Log. */
-	readonly entry: number;
-	readonly action: LogEntry["kind"];
-	readonly reason: Refusal;
-};
+export type { SimulationEvent } from "./events";
 
 export type SimulationResult =
 	| {
@@ -113,13 +102,17 @@ export function migrate(
 	};
 }
 
-/** Rechnet bis zur genannten Uhr-Minute; nie zurück. */
+/**
+ * Rechnet bis zur genannten Uhr-Minute; nie zurück. Was in den Minuten geschah, hängt
+ * es an `events` an. Übersprungene Minuten (tot, Pause) haben keine Ereignisse.
+ */
 function advance(
 	state: PetState,
 	to: number,
 	pet: Who,
 	catalog: Catalog,
 	balance: Balance,
+	events: SimulationEvent[],
 ): PetState {
 	let current = state;
 	while (current.minute < to) {
@@ -132,7 +125,9 @@ function advance(
 			if (skipTo > current.minute) current = { ...current, minute: skipTo };
 			if (current.minute >= to) return current;
 		}
-		current = tick(current, pet, catalog, balance);
+		const next = tick(current, pet, catalog, balance);
+		events.push(...eventsBetween(current, next, true, catalog));
+		current = next;
 	}
 	return current;
 }
@@ -205,10 +200,12 @@ export function simulate(
 		// Ein Eintrag aus der Zukunft wartet, und mit ihm alle, die folgen.
 		if (minute > until) break;
 		// Ein Eintrag aus der Vergangenheit wirkt jetzt.
-		state = advance(state, minute, pet, catalog, balance);
+		state = advance(state, minute, pet, catalog, balance, events);
 		const result = enter(state, entry, pet, catalog, balance);
-		if (result.ok) state = result.state;
-		else
+		if (result.ok) {
+			events.push(...eventsBetween(state, result.state, false, catalog));
+			state = result.state;
+		} else
 			events.push({
 				kind: "refused",
 				minute: state.minute,
@@ -218,7 +215,7 @@ export function simulate(
 			});
 		applied++;
 	}
-	state = advance(state, until, pet, catalog, balance);
+	state = advance(state, until, pet, catalog, balance, events);
 
 	return {
 		kind: "ok",
@@ -232,4 +229,41 @@ export function simulate(
 		},
 		events,
 	};
+}
+
+/**
+ * Vorausschau (M1.10): Was geschieht bis `from + horizon` (ms), wenn niemand etwas tut?
+ * Rechnet erst bis `from` wie `simulate`, dann ohne weitere Einträge weiter; Einträge
+ * nach `from` bleiben unbeachtet. Grundlage für spätere Push-Nachrichten (M4.7).
+ *
+ * Liefert den Zustand am Ende und nur die Ereignisse nach `from`. Der Snapshot des
+ * Aufrufers bleibt unberührt: Eine Vorausschau ist nie die Wahrheit.
+ */
+export function predict(
+	pet: Pet,
+	log: readonly LogEntry[],
+	snapshot: Snapshot,
+	from: number,
+	horizon: number,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+):
+	| {
+			readonly kind: "ok";
+			readonly state: PetState;
+			readonly events: readonly SimulationEvent[];
+	  }
+	| { readonly kind: "needs-update"; readonly rules: number } {
+	const now = simulate(pet, log, snapshot, from, catalog, balance);
+	if (now.kind !== "ok") return now;
+	const ahead = simulate(
+		pet,
+		[],
+		{ ...now.snapshot, appliedEntries: 0 },
+		from + Math.max(0, horizon),
+		catalog,
+		balance,
+	);
+	if (ahead.kind !== "ok") return ahead;
+	return { kind: "ok", state: ahead.state, events: ahead.events };
 }

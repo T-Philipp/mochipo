@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
+import type { SimulationEvent } from "../core/events";
 import { careMistakes } from "../core/state";
 import { traitsOf } from "../core/traits";
 import type {
@@ -20,6 +21,7 @@ import {
 	jump,
 	minutesLeft,
 	newEgg,
+	recent,
 	setSpeed,
 	toggleVacation,
 	write,
@@ -112,6 +114,47 @@ function Row(props: { label: string; children: ComponentChildren }) {
 			<dd>{props.children}</dd>
 		</>
 	);
+}
+
+/** Ein Ereignis des Kerns in Worten; IDs bleiben vorerst unübersetzt (Werkbank). */
+function describe(event: SimulationEvent): string {
+	switch (event.kind) {
+		case "refused":
+			return t("bench.event.refused", {
+				action: event.action,
+				reason: event.reason,
+			});
+		case "hatched":
+			return t("bench.event.hatched", { form: event.form });
+		case "evolved":
+			return t("bench.event.evolved", { stage: event.stage, form: event.form });
+		case "matured":
+			return t("bench.event.matured", { growth: event.growth });
+		case "died":
+			return t("bench.event.died", { cause: event.cause });
+		case "pooped":
+			return t("bench.event.pooped", { count: event.count });
+		case "care-mistake":
+			return t("bench.event.careMistake", { mistake: event.mistake });
+		case "hungry":
+			return t("bench.event.hungry");
+		case "sad":
+			return t("bench.event.sad");
+		case "sick":
+			return t("bench.event.sick");
+		case "critical":
+			return t("bench.event.critical");
+		case "recovered":
+			return t("bench.event.recovered");
+		case "fell-asleep":
+			return t("bench.event.fellAsleep");
+		case "woke-up":
+			return t("bench.event.wokeUp");
+		case "whining":
+			return t("bench.event.whining");
+		case "vacation-over":
+			return t("bench.event.vacationOver");
+	}
 }
 
 function Section(props: { title: string; children: ComponentChildren }) {
@@ -216,6 +259,26 @@ export function Inspector(props: {
 				{refusal.value ? t("bench.refused", { reason: refusal.value }) : ""}
 			</p>
 
+			<Section title={t("bench.section.events")}>
+				{recent.value.length === 0 ? (
+					<Row label="">{t("bench.none")}</Row>
+				) : (
+					recent.value.map((event, i) => (
+						<Row
+							// Die Liste wächst nur vorn; Position und Minute bleiben eindeutig genug
+							key={`${event.minute}-${i}`}
+							label={fmt.date(props.pet.createdAt + event.minute * 60_000, {
+								day: "numeric",
+								month: "short",
+								hour: "2-digit",
+								minute: "2-digit",
+							})}
+						>
+							{describe(event)}
+						</Row>
+					))
+				)}
+			</Section>
 			<Section title={t("bench.section.now")}>
 				<Row label={t("bench.row.stage")}>{state.stage}</Row>
 				<Row label={t("bench.row.form")}>{state.form}</Row>

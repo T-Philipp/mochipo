@@ -55,6 +55,11 @@ export const current = signal<PetState | undefined>(undefined);
 export const clock = signal<BenchClock>(startClock(Date.now()));
 /** Länge des Logs, zum Anzeigen. */
 export const entries = signal(0);
+/** Was der Kern zuletzt meldete, neueste zuerst – für die Liste unter der Lupe. */
+export const recent = signal<readonly SimulationEvent[]>([]);
+const RECENT_MAX = 40;
+/** Noch nicht abgeholte Ereignisse für die Szene (`takeEvents`). */
+let pending: SimulationEvent[] = [];
 
 let life: Life | undefined;
 /** Zuletzt ins Log geschriebener Abstand zu UTC. */
@@ -85,11 +90,25 @@ function run(now: number): readonly SimulationEvent[] {
 	if (result.kind !== "ok")
 		throw new Error(`Regelversion ${result.rules} ist neuer als die Werkbank`);
 	life = { ...life, snapshot: result.snapshot };
+	const { events } = result;
+	if (events.length > 0) pending = [...pending, ...events].slice(-RECENT_MAX);
 	batch(() => {
 		current.value = result.state;
 		entries.value = life?.log.length ?? 0;
+		if (events.length > 0)
+			recent.value = [...events]
+				.reverse()
+				.concat(recent.value)
+				.slice(0, RECENT_MAX);
 	});
-	return result.events;
+	return events;
+}
+
+/** Holt die Ereignisse ab, die seit dem letzten Aufruf dazukamen (für die Szene). */
+export function takeEvents(): readonly SimulationEvent[] {
+	const taken = pending;
+	pending = [];
+	return taken;
 }
 
 /** Legt ein neues Ei an, jetzt in Spielzeit. */
@@ -104,6 +123,8 @@ export function newEgg(): void {
 		name: null,
 	};
 	lastOffset = undefined;
+	pending = [];
+	recent.value = [];
 	life = {
 		pet: created,
 		log: [],
@@ -125,7 +146,9 @@ export function refresh(present: boolean): void {
 export function write(draft: Draft, at = gameNow()): Refusal | undefined {
 	const index = append({ ...draft, at } as LogEntry);
 	const events = run(at);
-	return events.find((event) => event.entry === index)?.reason;
+	for (const event of events)
+		if (event.kind === "refused" && event.entry === index) return event.reason;
+	return undefined;
 }
 
 export function setSpeed(speed: Speed): void {

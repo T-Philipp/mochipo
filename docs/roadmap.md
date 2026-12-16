@@ -37,7 +37,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M1.9 | simulate() mit Snapshots | M1.6, M1.8, M1.13 | erledigt · 2026-12-16 |
 | M1.12 | Werkbank am echten Kern, mit Zeitraffer | M1.9 | erledigt · 2026-12-16 |
 | M3.10 | Ei: Entwurf in Blender (vorgezogen) | P0 | erledigt · 2026-12-16 |
-| M1.10 | Ereignisse und Vorausschau | M1.9 | offen |
+| M1.10 | Ereignisse und Vorausschau | M1.9 | erledigt · 2026-12-16 |
 | M1.11 | Lebenslauf-Simulator für das Balancing | M1.9 | offen |
 | **P1** | **Prüfpunkt: ein komplettes Leben im Zeitraffer verläuft stimmig** | M1.1–M1.13 | offen |
 | M2.1 | App-Shell und Screen-Navigation | P1 | offen |
@@ -267,10 +267,13 @@ Steht in der Übersicht vor M1.9.
 
 ### M1.10 Ereignisse und Vorausschau
 
-- [ ] `simulate` liefert eine Ereignisliste (Häufchen, Hunger, krank, Stufenwechsel, …) für „Während du weg warst“. Abgelehnte Einträge (`refused`) gibt es seit M1.12
-- [ ] Besondere Momente (Schlüpfen, Entwicklung, Reifeform, Abschied) stehen als eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann
-- [ ] `predict(pet, log, snapshot, from, horizon)` liefert die nächsten Ereignisse ohne Aktionen (Grundlage für spätere Push-Nachrichten)
-- [ ] Tests
+Abgestimmt mit Philipp am 2026-12-16: Der Kern liefert alle Ereignisse ungefiltert, jedes einmal beim Eintreten. Was die Szene davon zeigt und wie, entscheidet M2.8 – keine Liste der Versäumnisse.
+
+- [x] `simulate` liefert eine Ereignisliste (`src/core/events.ts`): Häufchen, hungrig, traurig, krank, kritisch, wieder gesund, eingeschlafen, aufgewacht, Quengeln, Pflegefehler, Pause von selbst beendet; dazu die abgelehnten Einträge (`refused`, seit M1.12)
+- [x] Besondere Momente (geschlüpft, neue Stufe mit Form, Reifung, Abschied mit Ursache) stehen als eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann
+- [x] `predict(pet, log, snapshot, from, horizon)` liefert Zustand und Ereignisse ohne weitere Einträge (Grundlage für spätere Push-Nachrichten); eine schmale Hülle um `simulate`
+- [x] Tests: jede Art einzeln, Reihenfolge, ganzes Leben, Pause, Tod; in Teilschritten nachgeholt kommt jedes Ereignis genau einmal; Gegenprobe mit vier eingebauten Fehlern, alle gefunden
+- [x] Werkbank: Liste der Ereignisse unter der Lupe; die Freude über Schlüpfen, neue Stufe und Reifung kommt aus den Ereignissen
 
 ### M1.11 Lebenslauf-Simulator für das Balancing
 
@@ -354,7 +357,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 ### M2.8 „Während du weg warst …“
 
-- [ ] Karte beim Öffnen nach längerer Pause, gebaut aus den Ereignissen von `simulate`
+- [ ] Karte beim Öffnen nach längerer Pause, gebaut aus den Ereignissen von `simulate` (alle Arten in `src/core/events.ts`). Abgestimmt am 2026-12-16: keine Liste der Versäumnisse – „Belohnen statt bestrafen“ und „Emotionen erklären das Spiel“; Mochipo zeigt Hunger lieber selbst, statt dass eine Karte ihn aufzählt
 - [ ] Texte über i18n mit Mehrzahl („einmal / zweimal / 3-mal“)
 
 ### M2.9 PWA: offline und installierbar

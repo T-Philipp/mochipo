@@ -5,6 +5,8 @@ import {
 	clockMinute,
 	firstSnapshot,
 	migrate,
+	predict,
+	type SimulationEvent,
 	type SimulationResult,
 	simulate,
 } from "./simulate";
@@ -36,6 +38,9 @@ const ok = (result: SimulationResult) => {
 const run = (log: readonly LogEntry[], snapshot: Snapshot, minute: number) =>
 	ok(simulate(pet, log, snapshot, ms(minute)));
 const start = () => firstSnapshot(pet, 60);
+/** Nur die abgelehnten Einträge unter den Ereignissen. */
+const refusals = (events: readonly SimulationEvent[]) =>
+	events.flatMap((event) => (event.kind === "refused" ? [event] : []));
 const snapshotOf = (state: PetState, appliedEntries = 0): Snapshot => ({
 	schema: 1,
 	rules: RULES_VERSION,
@@ -150,7 +155,7 @@ describe("Zeit nachholen", () => {
 		const result = run([], start(), 3 * DAY);
 		expect(result.state).toEqual(ticks(initialState(60, pet.seed), 3 * DAY));
 		expect(result.snapshot).toEqual(snapshotOf(result.state));
-		expect(result.events).toEqual([]);
+		expect(refusals(result.events)).toEqual([]);
 	});
 
 	it("rechnet nicht weiter, wenn jetzt die Minute des Snapshots ist", () => {
@@ -301,16 +306,129 @@ describe("Ereignisse", () => {
 			{ at: ms(m), kind: "play", result: "won" },
 		];
 		expect(
-			run(log, snapshotOf(asleep), m).events.map((event) => event.reason),
+			refusals(run(log, snapshotOf(asleep), m).events).map(
+				(event) => event.reason,
+			),
 		).toEqual(["asleep", "paused"]);
 		const egg: LogEntry[] = [{ at: ms(1), kind: "meal" }];
-		expect(run(egg, start(), 1).events[0]?.reason).toBe("unhatched");
+		expect(refusals(run(egg, start(), 1).events)[0]?.reason).toBe("unhatched");
 	});
 
 	it("Ein angenommener Eintrag erscheint nicht", () => {
 		const from = child({ fullness: 1 });
 		const log: LogEntry[] = [{ at: ms(from.minute), kind: "meal" }];
 		expect(run(log, snapshotOf(from), from.minute).events).toEqual([]);
+	});
+});
+
+describe("Ereignisse beim Nachholen", () => {
+	const life = run(careLog(12), start(), 12 * DAY);
+	const kindsOf = (events: readonly SimulationEvent[]) =>
+		events.map((event) => event.kind);
+
+	it("kommen in zeitlicher Reihenfolge", () => {
+		const minutes = life.events.map((event) => event.minute);
+		expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
+	});
+
+	it("Ein Leben mit Pflege: geschlüpft und gewachsen, je Stufe einmal", () => {
+		const kinds = kindsOf(life.events);
+		expect(kinds.filter((kind) => kind === "hatched")).toHaveLength(1);
+		const stages = life.events.flatMap((event) =>
+			event.kind === "hatched" || event.kind === "evolved" ? [event.stage] : [],
+		);
+		expect(stages[0]).toBe("baby");
+		expect(new Set(stages).size).toBe(stages.length);
+		expect(stages.at(-1)).toBe(life.state.stage);
+		expect(kinds).toContain("pooped");
+		expect(kinds).toContain("fell-asleep");
+		expect(kinds).toContain("woke-up");
+		expect(kinds).not.toContain("died");
+	});
+
+	it("Die Pause, die der Spieler beendet, endet nicht von selbst", () => {
+		expect(kindsOf(life.events)).not.toContain("vacation-over");
+	});
+
+	it("Eine Pause über die Höchstdauer endet von selbst – einmal, in ihrer letzten Minute", () => {
+		const from = child();
+		const log: LogEntry[] = [
+			{ at: ms(from.minute + 1), kind: "vacation-start" },
+		];
+		const max = BALANCE.vacation.maxMinutes;
+		const result = run(log, snapshotOf(from), from.minute + max + 10);
+		const over = result.events.filter((e) => e.kind === "vacation-over");
+		expect(over).toEqual([
+			{ minute: from.minute + 1 + max, kind: "vacation-over" },
+		]);
+	});
+
+	it("Ohne Pflege: Hunger, Pflegefehler und am Ende der Abschied als letztes Ereignis", () => {
+		const alone = run([], snapshotOf(child()), local(30, 12));
+		const kinds = kindsOf(alone.events);
+		expect(kinds).toContain("hungry");
+		expect(kinds).toContain("care-mistake");
+		expect(alone.events.at(-1)).toEqual({
+			minute: alone.state.death?.minute,
+			kind: "died",
+			cause: alone.state.death?.cause,
+		});
+		expect(kinds.filter((kind) => kind === "died")).toHaveLength(1);
+	});
+
+	it("Pflege, die etwas ändert, meldet es in der Minute des Eintrags; Saubermachen ist kein Ereignis", () => {
+		const from = child({
+			illness: { dosesLeft: 1 },
+			health: "sick",
+			poops: 2,
+		});
+		const log: LogEntry[] = [
+			{ at: ms(from.minute), kind: "medicine" },
+			{ at: ms(from.minute), kind: "clean" },
+		];
+		expect(run(log, snapshotOf(from), from.minute).events).toEqual([
+			{ minute: from.minute, kind: "recovered" },
+		]);
+	});
+});
+
+describe("Vorausschau", () => {
+	const from = child({ fullness: 2, poops: 0 });
+	const at = ms(from.minute + 30);
+
+	it("rechnet ohne neue Einträge weiter und meldet nur, was nach `from` geschieht", () => {
+		const log: LogEntry[] = [
+			{ at: ms(from.minute + 10), kind: "meal" },
+			{ at: ms(from.minute + 60), kind: "meal" },
+		];
+		const ahead = predict(pet, log, snapshotOf(from), at, DAY * 60_000);
+		if (ahead.kind !== "ok") throw new Error(ahead.kind);
+		const plain = run(
+			log.slice(0, 1),
+			snapshotOf(from),
+			from.minute + 30 + DAY,
+		);
+		expect(ahead.state).toEqual(plain.state);
+		const later = plain.events.filter((e) => e.minute > from.minute + 30);
+		expect(ahead.events).toEqual(later);
+		expect(ahead.events.every((e) => e.kind !== "refused")).toBe(true);
+	});
+
+	it("Ein negativer Horizont rechnet nur bis `from`", () => {
+		const ahead = predict(pet, [], snapshotOf(from), at, -5);
+		if (ahead.kind !== "ok") throw new Error(ahead.kind);
+		expect(ahead.state).toEqual(
+			run([], snapshotOf(from), from.minute + 30).state,
+		);
+		expect(ahead.events).toEqual([]);
+	});
+
+	it("Neuere Regeln: Die Oberfläche lädt neu, statt vorauszurechnen", () => {
+		const newer = { ...snapshotOf(from), rules: RULES_VERSION + 1 };
+		expect(predict(pet, [], newer, at, 60_000)).toEqual({
+			kind: "needs-update",
+			rules: RULES_VERSION + 1,
+		});
 	});
 });
 
@@ -450,7 +568,9 @@ describe("Abkürzungen ändern nichts am Ergebnis", () => {
 		const later = run(log, alone.snapshot, until + DAY);
 		expect(later.state).toEqual({ ...alone.state, minute: until + DAY });
 		expect(later.snapshot.appliedEntries).toBe(3);
-		expect(later.events.map((event) => [event.action, event.reason])).toEqual([
+		expect(
+			refusals(later.events).map((event) => [event.action, event.reason]),
+		).toEqual([
 			["meal", "dead"],
 			["vacation-start", "dead"],
 		]);
@@ -474,11 +594,16 @@ describe("in Teilschritten nachholen", () => {
 			]),
 		].sort((a, b) => a - b);
 		let snapshot = start();
+		const events: SimulationEvent[] = [];
 		for (const now of moments) {
 			const written = log.filter((entry) => entry.at <= now);
-			snapshot = ok(simulate(pet, written, snapshot, now)).snapshot;
+			const step = ok(simulate(pet, written, snapshot, now));
+			snapshot = step.snapshot;
+			events.push(...step.events);
 		}
 		expect(snapshot).toEqual(whole.snapshot);
+		// Die Ereignisse auch: jedes genau einmal, egal wie oft gerechnet wird.
+		expect(events).toEqual(whole.events);
 
 		// Und mit wenigen großen Schritten.
 		let few = start();

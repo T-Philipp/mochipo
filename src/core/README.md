@@ -17,7 +17,8 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `evolve.ts` | Entwicklung: Stufenwechsel, Wahl der Form, Reifungen |
 | `temperament.ts` | angeborenes Temperament aus dem Startwert |
 | `vacation.ts` | Urlaubs-Modus: Pause an und aus, Höchstdauer, Weiterleben |
-| `simulate.ts` | vom Snapshot bis jetzt rechnen, Log-Einträge einspielen, abgelehnte Einträge als Ereignis melden, erster Snapshot, Ergänzen älterer Zustände |
+| `simulate.ts` | vom Snapshot bis jetzt rechnen, Log-Einträge einspielen und dabei Ereignisse melden, erster Snapshot, Ergänzen älterer Zustände; `predict` rechnet ohne weitere Einträge voraus |
+| `events.ts` | Ereignisse als Unterschied zweier Zustände: Häufchen, Hunger, Krankheit, Schlaf, Pflegefehler, besondere Momente, Abschied, abgelehnte Einträge |
 | `sleep.ts` | Schlafzeit und Müdigkeit |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |

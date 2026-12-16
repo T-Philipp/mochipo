@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { isProud } from "../core/actions";
+import type { SimulationEvent } from "../core/events";
 import { traitsOf } from "../core/traits";
 import type { CareKind, Level, PetState } from "../core/types";
 import { fmt, t } from "../i18n";
@@ -38,7 +39,7 @@ import {
 	Lamp,
 	Poop,
 } from "./icons";
-import { current, newEgg, pet, refresh, write } from "./life";
+import { current, newEgg, pet, refresh, takeEvents, write } from "./life";
 import type { MoodName } from "./moods";
 import {
 	benchCharacter,
@@ -74,16 +75,14 @@ const POOP_SPOTS = [
 ] as const;
 
 type Chooser = "food" | "play" | undefined;
-const chooser = signal<Chooser>(undefined);
+const chooser = signal(undefined as Chooser);
 const statusOpen = signal(false);
 const inspectorOpen = signal(false);
 let shownMood: MoodName | undefined;
 let playUntil = 0;
 /** Solange eine Reaktion läuft, wartet ein Stimmungswechsel: Sonst bräche er sie ab. */
 let busyUntil = 0;
-/** Stufe und Form beim letzten Abgleich – ändern sie sich, ist ein besonderer Moment. */
-let seen: { stage: string; form: string } | undefined;
-/** Freude über eine neue Form, sobald ihre Figur geladen ist. */
+/** Freude über Schlüpfen, neue Stufe oder Reifung, sobald die Figur geladen ist. */
 let grownPending = false;
 const timers = new Set<number>();
 
@@ -100,7 +99,16 @@ function react(reaction: NonNullable<(typeof REACTIONS)["ate"]>) {
 	live.stage?.react(reaction);
 }
 
-/** Figur und Charakter passend zum Zustand; eine neue Form wird gefeiert. */
+/** Besondere Momente, die die Szene feiert – gemeldet vom Kern (M1.10). */
+function isMoment(event: SimulationEvent): boolean {
+	return (
+		event.kind === "hatched" ||
+		event.kind === "evolved" ||
+		event.kind === "matured"
+	);
+}
+
+/** Figur und Charakter passend zum Zustand; ein besonderer Moment wird gefeiert. */
 function follow(state: PetState) {
 	figureHidden.value = state.stage === "egg";
 	const figure = figureFor(state.stage);
@@ -110,9 +118,7 @@ function follow(state: PetState) {
 		character.value = next;
 		live.stage?.setCharacter(next);
 	}
-	if (seen && (seen.stage !== state.stage || seen.form !== state.form))
-		grownPending = state.stage !== "egg" && !state.death;
-	seen = { stage: state.stage, form: state.form };
+	if (takeEvents().some(isMoment) && !state.death) grownPending = true;
 }
 
 /**
@@ -187,7 +193,7 @@ function leave() {
 	statusOpen.value = false;
 	inspectorOpen.value = false;
 	shownMood = undefined;
-	seen = undefined;
+	takeEvents();
 	grownPending = false;
 	busyUntil = 0;
 	playUntil = 0;
