@@ -835,3 +835,54 @@ describe("Jede angenommene Aktion", () => {
 		expect(done(fed)).toMatchObject({ fullness: 4, weight: 15 });
 	});
 });
+
+describe("Pflege durch einen Helfer", () => {
+	const helped = (from: PetState, what: CareAction) =>
+		applyAction(from, { ...what, helper: true }, pet);
+
+	it("wirkt auf die Werte wie die Pflege des Spielers", () => {
+		const fed = done(helped(state(), action("meal")));
+		const own = done(apply(state(), "meal"));
+		expect(fed).toMatchObject({
+			fullness: own.fullness,
+			weight: own.weight,
+			digestion: own.digestion,
+		});
+		expect(done(helped(state({ poops: 2 }), action("clean"))).poops).toBe(0);
+		expect(done(helped(state(), play("won"))).mood).toBe(
+			done(apply(state(), play("won"))).mood,
+		);
+	});
+
+	it("prägt den Charakter nicht: kein Spielstil, keine Zuwendung, kein stolzer Moment", () => {
+		const from = state({ minute: at(19) });
+		for (const what of [
+			action("meal"),
+			action("snack"),
+			play("won"),
+			action("stroke"),
+			action("praise"),
+		]) {
+			const result = done(helped(from, what));
+			expect(result.style, what.kind).toEqual(from.style);
+			expect(result.tallies, what.kind).toEqual(from.tallies);
+			expect(result.lastAffectionDay, what.kind).toBe(from.lastAffectionDay);
+			expect(result.proudUntil, what.kind).toBe(from.proudUntil);
+		}
+		const sick = state({ illness: { dosesLeft: 1 } });
+		expect(done(helped(sick, action("medicine"))).proudUntil).toBeNull();
+	});
+
+	it("sieht kein Quengeln", () => {
+		const whining = { since: 0, seenAt: null, seenFor: 0 };
+		const result = done(helped(state({ whining }), action("meal")));
+		expect(result.whining).toEqual(whining);
+	});
+
+	it("wird abgelehnt wie der Spieler", () => {
+		expect(helped(state({ fullness: 4 }), action("meal"))).toEqual({
+			ok: false,
+			reason: "full",
+		});
+	});
+});

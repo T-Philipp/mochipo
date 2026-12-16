@@ -71,14 +71,26 @@ export type SimpleCareKind =
 	| "scold"
 	| "stroke";
 
-/** Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms. */
+/**
+ * Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms.
+ *
+ * `helper`: Pflege durch einen Helfer statt durch den Spieler – in der Werkbank der
+ * Pfleger beim Sprung (M1.12). Sie wirkt auf die Werte, prägt aber nicht den Charakter:
+ * kein Spielstil, keine Zuwendung, kein stolzer Moment, und ein Quengeln gilt nicht
+ * als gesehen. Entschieden von Philipp am 2026-12-16.
+ */
 export type CareAction =
-	| { readonly at: number; readonly kind: SimpleCareKind }
+	| {
+			readonly at: number;
+			readonly kind: SimpleCareKind;
+			readonly helper?: true;
+	  }
 	/** Eine Runde des Minispiels; das Ergebnis meldet die Oberfläche. */
 	| {
 			readonly at: number;
 			readonly kind: "play";
 			readonly result: "won" | "lost";
+			readonly helper?: true;
 	  };
 
 export type CareKind = CareAction["kind"];

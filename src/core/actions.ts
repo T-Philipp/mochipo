@@ -284,9 +284,11 @@ export function applyAction(
 	}
 
 	// Wer etwas tut, ist da – und sieht, falls Mochipo quengelt. Eine abgelehnte
-	// Aktion zählt dafür nicht: Sie hinterlässt keinen neuen Zustand.
+	// Aktion zählt dafür nicht: Sie hinterlässt keinen neuen Zustand. Ein Helfer ist
+	// nicht der Spieler: Er sieht kein Quengeln.
+	const helper = action.helper === true;
 	const result = act(
-		noticeWhining(state),
+		helper ? state : noticeWhining(state),
 		action,
 		pet,
 		stage,
@@ -294,7 +296,19 @@ export function applyAction(
 		balance,
 	);
 	if (typeof result === "string") return { ok: false, reason: result };
-	const settled = settle(result, balance);
+	// Pflege durch einen Helfer prägt den Charakter nicht (siehe `CareAction`).
+	const settled = settle(
+		helper
+			? {
+					...result,
+					style: state.style,
+					tallies: state.tallies,
+					lastAffectionDay: state.lastAffectionDay,
+					proudUntil: state.proudUntil,
+				}
+			: result,
+		balance,
+	);
 	return {
 		ok: true,
 		state:

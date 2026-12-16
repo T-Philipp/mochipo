@@ -2,8 +2,10 @@
  * Grundpflege für den Sprung zur nächsten Stufe in der Werkbank (M1.12). Reine Funktion.
  *
  * Ohne Pflege verhungert Mochipo auf einem Sprung über mehrere Tage. Der Pfleger hält
- * es darum am Leben: Er schreibt echte Pflege ins Log, die genauso zählt wie die des
- * Spielers – auch für Charakterzüge und Formwahl. Platzhalter: Er macht das Licht aus,
+ * es darum am Leben: Er schreibt Pflege als Helfer ins Log (`helper: true`). Sie wirkt
+ * auf die Werte, prägt aber nicht den Charakter – kein Spielstil, keine Zuwendung, kein
+ * stolzer Moment (entschieden von Philipp am 2026-12-16). Was er verhindert, sind
+ * Pflegefehler; das wirkt auf Lebensdauer und Geheimformen. Platzhalter: Er macht das Licht aus,
  * gibt Medizin, macht sauber, füttert Mahlzeiten und spielt (gewonnen), bis Sattheit
  * und Laune voll sind. Er lobt und schimpft nie und streichelt nicht.
  */

@@ -141,7 +141,7 @@ function keep(at: number): void {
 		const now = current.value;
 		const care = now && nextCare(now, life.pet, true);
 		if (!care) return;
-		if (write(care, at)) return;
+		if (write({ ...care, helper: true }, at)) return;
 	}
 }
 

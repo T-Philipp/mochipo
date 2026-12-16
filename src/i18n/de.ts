@@ -114,7 +114,7 @@ export const de = {
 		speedValue: "×{speed}",
 		jump: "Bis zur nächsten Stufe",
 		jumpHint:
-			"Unterwegs füttert, spielt und putzt ein Pfleger – das zählt wie echte Pflege.",
+			"Unterwegs füttert, spielt und putzt ein Pfleger. Das hält Mochipo am Leben, prägt aber nicht seinen Charakter.",
 		vacationOn: "Pause an",
 		vacationOff: "Pause aus",
 		newEgg: "Neues Ei",
