@@ -101,9 +101,15 @@ describe("In der Pause", () => {
 
 describe("Pause beenden", () => {
 	it("lässt das Leben genau dort weitergehen", () => {
-		const paused = advance(done(startVacation(state())), 3 * DAY);
+		const paused = advance(
+			done(startVacation(state({ presentUntil: Number.MAX_SAFE_INTEGER }))),
+			3 * DAY,
+		);
 		const back = done(endVacation(paused, pet));
-		expect(back).toEqual({ ...state(), minute: at(14) + 3 * DAY });
+		expect(back).toEqual({
+			...state({ presentUntil: Number.MAX_SAFE_INTEGER }),
+			minute: at(14) + 3 * DAY,
+		});
 		// Das Häufchen von vor der Pause kommt jetzt nach fünf Minuten.
 		expect(advance(back, 5)).toMatchObject({
 			poops: 2,

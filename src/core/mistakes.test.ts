@@ -151,7 +151,15 @@ describe("Häufchen", () => {
 	});
 
 	it("zählen ab dem ältesten: Ein weiteres Häufchen verlängert die Frist nicht", () => {
-		const later = advance(state({ poops: 1, digestion: [100] }), 240, { keep });
+		const later = advance(
+			state({
+				poops: 1,
+				digestion: [100],
+				presentUntil: Number.MAX_SAFE_INTEGER,
+			}),
+			240,
+			{ keep },
+		);
 		expect(later.poops).toBe(2);
 		expect(careMistakes(later)).toBe(1);
 	});
@@ -165,7 +173,12 @@ describe("Häufchen", () => {
 
 	it("zählen nachts nicht: Die Frist beginnt mit dem Aufwachen", () => {
 		// Gefüttert um 19:30 Uhr, das Häufchen entsteht um 20:30 Uhr im Schlaf.
-		const fed = state({ minute: at(19, 30), digestion: [60], lightOn: false });
+		const fed = state({
+			minute: at(19, 30),
+			digestion: [60],
+			lightOn: false,
+			presentUntil: Number.MAX_SAFE_INTEGER,
+		});
 		const morning = until(fed, at(6, 30), { keep });
 		expect(morning).toMatchObject({ poops: 1, asleep: false });
 		expect(morning.timers.dirtyMinutes).toBe(0);

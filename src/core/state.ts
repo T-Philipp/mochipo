@@ -89,6 +89,7 @@ export function initialState(
 		digestion: [],
 		lastStrokeAt: null,
 		toyHits: 0,
+		presentUntil: 0,
 	};
 }
 

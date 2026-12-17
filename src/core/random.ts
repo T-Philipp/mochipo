@@ -19,6 +19,8 @@ export const CHANNELS = {
 	sicknessFromHunger: "sickness-hunger",
 	sicknessSeverity: "sickness-severity",
 	whining: "whining",
+	/** Abstand eines weiteren Häufchens aus derselben Fütterung (M2.15 f, AE3). */
+	poopSpacing: "poop-spacing",
 	/** Vorsilbe: Je Zug würfelt das Temperament auf `temperament-<Zug>`. */
 	temperament: "temperament",
 } as const;

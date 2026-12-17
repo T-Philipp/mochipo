@@ -84,12 +84,16 @@ export function tick(
 		step,
 	);
 
+	// Häufchen erscheinen nur, während jemand da ist; sonst warten sie auf den nächsten
+	// Besuch (AE3 a) – Abwesenheit kostet nichts, und beim Öffnen gibt es etwas zu tun
 	let { digestion, poops } = state;
 	if (digestion.length > 0) {
-		const waiting = digestion.map((minutes) => minutes - 1);
-		const arrived = waiting.filter((minutes) => minutes <= 0).length;
-		digestion = waiting.filter((minutes) => minutes > 0);
-		poops = Math.min(balance.maxPoops, poops + arrived) as PoopCount;
+		const waiting = digestion.map((minutes) => Math.max(0, minutes - 1));
+		if (minute <= state.presentUntil) {
+			const arrived = waiting.filter((minutes) => minutes <= 0).length;
+			digestion = waiting.filter((minutes) => minutes > 0);
+			poops = Math.min(balance.maxPoops, poops + arrived) as PoopCount;
+		} else digestion = waiting;
 	}
 
 	const neglected = neglect(state, pet, minute, catalog, balance);

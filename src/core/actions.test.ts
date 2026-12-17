@@ -74,12 +74,16 @@ describe("Mahlzeit", () => {
 		expect(fed.style).toMatchObject({ meals: 1, careTotal: 1 });
 	});
 
-	it("reiht eine weitere Mahlzeit hinter die ein, die schon unterwegs ist", () => {
+	it("reiht eine weitere Mahlzeit mit Abstand hinter die ein, die schon unterwegs ist (AE3)", () => {
 		const baby = state({ stage: "baby", form: "baby", digestion: [1] });
-		expect(done(apply(baby, "meal")).digestion).toEqual([
-			1,
-			BALANCE.stages.baby.poopAfterMinutes,
-		]);
+		const [, later] = done(apply(baby, "meal")).digestion;
+		const [from, to] = BALANCE.poopSpacingMinutes;
+		expect(later).toBeGreaterThanOrEqual(1 + (from ?? 0));
+		expect(later).toBeLessThanOrEqual(1 + (to ?? 0));
+		// Eine dritte kommt noch einmal später
+		const twice = done(apply(done(apply(baby, "meal")), "meal")).digestion;
+		expect(twice).toHaveLength(3);
+		expect(twice[2]).toBeGreaterThan(twice[1] ?? 0);
 	});
 
 	it("wird bei voller Sattheit abgelehnt", () => {

@@ -366,8 +366,9 @@ describe("ein Leben", () => {
 		expect(total + life.asleepVisits).toBeGreaterThan(140);
 		expect(total + life.asleepVisits).toBeLessThan(160);
 		expect(life.asleepVisits).toBeLessThan(10);
-		// Die Nachteule kommt oft, wenn Mochipo schon schläft
-		expect(live(profile("nachteule"), 2).asleepVisits).toBeGreaterThan(20);
+		// Die Nachteule kommt oft, wenn Mochipo schon schläft (über 100 Leben rund ein Viertel
+		// ihrer Besuche; ein einzelnes Leben schwankt, seit M2.15 f etwa 16)
+		expect(live(profile("nachteule"), 2).asleepVisits).toBeGreaterThan(10);
 
 		// Ein Besuch dauert Minuten, nicht Sekunden und nicht Viertelstunden
 		const busy = awake.reduce((sum, v) => sum + (v?.busyMinutes ?? 0), 0);

@@ -21,6 +21,7 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	mood: 4,
 	...change,
 });
+const base = state;
 
 const advance = (from: PetState, minutes: number, who = pet): PetState => {
 	let current = from;
@@ -177,6 +178,9 @@ describe("Abbau im Schlaf", () => {
 });
 
 describe("Verdauung", () => {
+	// Hier ist immer jemand da; was ohne Besuch geschieht, prüft „Häufchen warten“
+	const state = (change: Partial<PetState> = {}): PetState =>
+		base({ presentUntil: Number.MAX_SAFE_INTEGER, ...change });
 	it("macht aus einer Mahlzeit nach der Wartezeit ein Häufchen", () => {
 		const fed = state({ digestion: [60] });
 		expect(advance(fed, 59)).toMatchObject({ poops: 0, digestion: [1] });
@@ -396,5 +400,25 @@ describe("Robustheit", () => {
 		});
 		expect(Number.isInteger(current.timers.fullnessProgress)).toBe(true);
 		expect(current.livedMinutes).toBe(28 * DAY);
+	});
+});
+
+describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
+	it("erscheinen nur, während jemand da ist, und sonst beim nächsten Besuch", () => {
+		const fed = state({ digestion: [30] });
+		// Niemand da: Das fällige Häufchen wartet
+		const away = advance(fed, 120);
+		expect(away).toMatchObject({ poops: 0, digestion: [0] });
+		// Jemand kommt: Im nächsten Takt ist es da
+		const back = tick({ ...away, presentUntil: away.minute + 5 }, pet);
+		expect(back).toMatchObject({ poops: 1, digestion: [] });
+	});
+
+	it("kommen sofort, wenn jemand da ist", () => {
+		const here = state({
+			digestion: [2],
+			presentUntil: Number.MAX_SAFE_INTEGER,
+		});
+		expect(advance(here, 2)).toMatchObject({ poops: 1, digestion: [] });
 	});
 });

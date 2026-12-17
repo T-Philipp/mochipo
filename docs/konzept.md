@@ -32,7 +32,7 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 | --- | --- | --- | --- |
 | Sattheit | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
 | Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Minispiel gewonnen +2, verloren +1, Ballspielen je Treffer ein Viertel (vier Treffer +1, im Zimmer und auf der Wiese, seit 2026-12-17), Verstecken gewonnen +2, verloren +1, Snack +1 |
-| Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen, Saubermachen entfernt alle |
+| Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen: das erste kurz danach, weitere aus derselben Fütterung 20 bis 40 Minuten später; sie erscheinen nur, während jemand da ist, sonst kurz nach dem nächsten Öffnen (seit 2026-12-17). Saubermachen entfernt alle, auch im Schlaf |
 | Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
 | Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
 | Gesundheit | gesund / krank / kritisch | ja, über Animation | siehe Krankheit |

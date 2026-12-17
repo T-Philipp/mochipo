@@ -19,7 +19,7 @@ import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
 import { CATALOG, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
-import { CHANNELS } from "./random";
+import { CHANNELS, rand } from "./random";
 import { isBedtime, isSleepTime } from "./sleep";
 import { tallyOf } from "./state";
 import { localDay, minuteOfDay } from "./time";
@@ -56,6 +56,28 @@ export type ActionResult =
 	| { readonly ok: false; readonly reason: Refusal };
 
 type Who = Pick<Pet, "createdAt" | "seed">;
+
+/**
+ * Verdauung nach einer Mahlzeit (AE3): Wartet noch nichts, kommt das Häufchen nach
+ * `poopAfter` Minuten; sonst so viele Minuten nach dem zuletzt erwarteten, wie gewürfelt.
+ */
+function digest(
+	state: PetState,
+	poopAfter: number,
+	pet: Who,
+	balance: Balance,
+): number[] {
+	if (state.digestion.length === 0) return [poopAfter];
+	const [from = 20, to = from] = balance.poopSpacingMinutes;
+	const roll = rand(
+		pet.seed,
+		state.minute,
+		CHANNELS.poopSpacing,
+		state.digestion.length,
+	);
+	const spacing = from + Math.floor(roll * (to - from + 1));
+	return [...state.digestion, Math.max(...state.digestion) + spacing];
+}
 
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
 export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
@@ -156,7 +178,7 @@ function act(
 					digestion:
 						stage.poopAfterMinutes === null
 							? state.digestion
-							: [...state.digestion, stage.poopAfterMinutes],
+							: digest(state, stage.poopAfterMinutes, pet, balance),
 				},
 				pet,
 				balance,

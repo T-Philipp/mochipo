@@ -124,6 +124,11 @@ interface Life {
 
 /** So viele Ereignisse hält die Sitzung, bis die Szene sie abholt; reicht für Tage ohne Besuch. */
 const EVENTS_MAX = 200;
+/**
+ * So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms):
+ * kürzer als `presenceMinutes` im Kern, damit niemand zwischendurch als weg gilt.
+ */
+export const PRESENCE_EVERY_MS = 2 * 60_000;
 const MS_PER_MINUTE = 60_000;
 
 export function createSession(options: SessionOptions): Session {
@@ -142,6 +147,8 @@ export function createSession(options: SessionOptions): Session {
 	let seenForm: FormId | undefined;
 	/** Das Tier selbst hat sich geändert (`shown`) und muss mit gespeichert werden. */
 	let petChanged = false;
+	/** Zuletzt etwas ins Log geschrieben (Spielzeit, ms): Davon hängt der nächste Besuch ab. */
+	let lastEntry = Number.NEGATIVE_INFINITY;
 
 	function reload() {
 		if (reloading) return;
@@ -309,6 +316,7 @@ export function createSession(options: SessionOptions): Session {
 	function write(draft: Draft): Refusal | undefined {
 		if (!life) return "unknown";
 		const at = options.now();
+		lastEntry = at;
 		const index = life.log.length;
 		life = { ...life, log: [...life.log, { ...draft, at } as LogEntry] };
 		const events = run(at);
@@ -327,13 +335,12 @@ export function createSession(options: SessionOptions): Session {
 		refresh(present) {
 			run(options.now());
 			const current = state.value;
-			if (
-				present &&
-				current?.whining &&
-				current.whining.seenAt === null &&
-				!current.asleep
-			)
-				write({ kind: "visit" });
+			const unseenWhining =
+				current?.whining && current.whining.seenAt === null && !current.asleep;
+			// Wer hinsieht, ist da (M2.15 f, AE3 a): beim Öffnen und alle paar Minuten ein Besuch
+			const due =
+				!current?.death && options.now() - lastEntry >= PRESENCE_EVERY_MS;
+			if (present && (unseenWhining || due)) write({ kind: "visit" });
 			else void save(false);
 		},
 		write,

@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 5;
+export const RULES_VERSION = 6;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -144,6 +144,20 @@ const values = {
 		 */
 		bedtimeBeforeMinutes: 3 * HOUR,
 	},
+
+	/**
+	 * Häufchen verteilt statt gleichzeitig (Philipp, 2026-12-17, AE3): Das erste kommt wie
+	 * bisher kurz nach dem Essen, jedes weitere aus derselben Fütterung so viele Minuten nach
+	 * dem vorigen, gewürfelt zwischen von und bis (Platzhalter) – dann gibt es später wieder
+	 * etwas zu tun.
+	 */
+	poopSpacingMinutes: [20, 40],
+	/**
+	 * Ein Häufchen erscheint nur, während jemand da ist (AE3 a); warst du weg, wartet es bis
+	 * zu deinem nächsten Öffnen. Da ist, wer in den letzten so vielen Minuten etwas ins Log
+	 * schrieb – die App vermerkt einen Besuch alle zwei Minuten, solange sie sichtbar ist.
+	 */
+	presenceMinutes: 5,
 
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */
 	care: {

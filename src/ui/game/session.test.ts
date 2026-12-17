@@ -95,6 +95,35 @@ describe("Spielsitzung", () => {
 		expect(again.state.value).toEqual(closed.state.value);
 	});
 
+	it("vermerkt einen Besuch, solange jemand hinsieht, alle zwei Minuten (M2.15 f)", async () => {
+		const session = start();
+		await settled(session);
+		const visits = async () => {
+			const raw = await openDB(DB_NAME);
+			const log = await raw.getAll("log");
+			raw.close();
+			return log.filter((record) => record.entry.kind === "visit").length;
+		};
+		session.refresh(true);
+		await settled(session);
+		expect(await visits()).toBe(1);
+		// Eine Minute später noch kein neuer, nach zwei Minuten schon
+		now += MINUTE;
+		session.refresh(true);
+		await settled(session);
+		expect(await visits()).toBe(1);
+		now += MINUTE;
+		session.refresh(true);
+		await settled(session);
+		expect(await visits()).toBe(2);
+		// Wer nicht hinsieht, ist nicht da
+		now += 10 * MINUTE;
+		session.refresh(false);
+		await settled(session);
+		expect(await visits()).toBe(2);
+		expect(session.state.value?.presentUntil).toBeGreaterThan(0);
+	});
+
 	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
 		const session = start();
 		const defaults = { sound: true, volume: 1, vibration: true };

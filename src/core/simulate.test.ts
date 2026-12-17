@@ -58,7 +58,15 @@ const tickTo = (from: PetState, minute: number) =>
 	ticks(from, minute - from.minute);
 const applied = (state: PetState, action: CareAction) => {
 	const result = applyAction(state, action, pet);
-	return result.ok ? result.state : state;
+	const next = result.ok ? result.state : state;
+	// Wie der Kern: Wer etwas einträgt, ist für ein paar Minuten da (M2.15 f, AE3 a)
+	return {
+		...next,
+		presentUntil: Math.max(
+			next.presentUntil,
+			state.minute + BALANCE.presenceMinutes,
+		),
+	};
 };
 
 /** Ein waches Kind um 14 Uhr am Tag 2; es ist seit einem Tag Kind und schläft von 20 bis 6:30 Uhr. */
@@ -214,7 +222,11 @@ describe("Einträge einmischen", () => {
 		const from = child({ poops: 0 });
 		const log: LogEntry[] = [{ at: ms(from.minute), kind: "clean" }];
 		const result = run(log, snapshotOf(from), from.minute);
-		expect(result.state).toEqual(from);
+		// Wer es versucht, ist da – sonst bleibt alles, wie es war
+		expect(result.state).toEqual({
+			...from,
+			presentUntil: from.minute + BALANCE.presenceMinutes,
+		});
 		expect(result.snapshot.appliedEntries).toBe(1);
 	});
 
@@ -562,7 +574,10 @@ describe("Einträge der Oberfläche", () => {
 		const from = child();
 		const m = from.minute;
 		const end: LogEntry[] = [{ at: ms(m), kind: "vacation-end" }];
-		expect(run(end, snapshotOf(from), m).state).toEqual(from);
+		expect(run(end, snapshotOf(from), m).state).toEqual({
+			...from,
+			presentUntil: m + BALANCE.presenceMinutes,
+		});
 		const twice: LogEntry[] = [
 			{ at: ms(m), kind: "vacation-start" },
 			{ at: ms(m + 5), kind: "vacation-start" },

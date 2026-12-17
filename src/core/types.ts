@@ -327,6 +327,11 @@ export interface PetState {
 	readonly lastStrokeAt: number | null;
 	/** Treffer mit dem Ball seit dem letzten Punkt Laune (M2.15, AH). */
 	readonly toyHits: number;
+	/**
+	 * Bis zu dieser Uhr-Minute ist jemand da (M2.15 f, AE3 a): Jeder Eintrag des Spielers im
+	 * Log (Pflege, Besuch) zählt für `presenceMinutes`. 0: noch nie.
+	 */
+	readonly presentUntil: number;
 }
 
 // ── Katalog: Stufen, Formen, Reifungen ───────────────────────────────────────
