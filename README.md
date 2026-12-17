@@ -15,6 +15,7 @@ cd mochipo
 npm install        # richtet automatisch Git-Hook und Playwright-Chromium ein
 npm run dev        # Entwicklungsserver
 npm run check      # Typen, Biome, i18n, Tests
+npm run e2e        # End-to-End-Test: zwei Leben vom Ei bis zum Abschied, rund 20 Minuten
 ```
 
 ## Dokumente

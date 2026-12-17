@@ -62,6 +62,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 - **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `docs/i18n.md`.
 - **Nur für Menschen:** `robots.txt` sperrt alles, Header `X-Robots-Tag: noindex, nofollow`, KI-Bots in der Vercel-Firewall blockiert, kein Tracking, keine Analyse, keine Ressourcen von fremden Servern (auch keine Webfonts).
 - Vor jedem Commit: `npm run check` (Typprüfung, Biome, i18n, Tests) muss grün sein. Der Doku-Wächter (`tools/doc-guard.ts`) lässt Commits mit Änderungen in `src/`, `blender/` oder `tools/` nur zu, wenn `docs/stand.md` mitgeändert ist – lokal per Git-Hook, auf GitHub in der CI.
+- **End-to-End-Test** (`npm run e2e`, rund 20 Minuten, `e2e/`): nicht vor jedem Commit und nicht bei jedem Push, sondern wenn es Sinn ergibt – etwa beim Abschluss eines Meilensteins (Philipp, 2026-12-17). Auf GitHub nur auf Knopfdruck (Actions → End-to-End-Test).
 
 ## Commits
 
@@ -87,4 +88,5 @@ src/ui/      Preact-Screens und Komponenten
 public/      Manifest, Icons, robots.txt, figuren/
 blender/     Python-Skripte der Grafik-Pipeline
 tools/       Hilfsskripte (Ebenen-Packer, Lebenslauf-Simulator, Doku-Wächter)
+e2e/         End-to-End-Test mit Playwright (zwei Leben, vorgespulte Uhr)
 ```

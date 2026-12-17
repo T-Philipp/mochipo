@@ -55,7 +55,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · 2026-12-17 · Philipp sieht es an |
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
-| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | in Arbeit · Claude Code · 2026-12-17 |
+| M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
@@ -439,12 +439,12 @@ Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und A
 - [x] (f) Pflege als Spiel (Philipp, 2026-12-17, AE), alles gebaut am 2026-12-17: ins Bett bringen (Licht aus ab der Zubettgehzeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde und dabei lebendig (AE1); Ballspielen je Treffer ein Viertel Laune (AH); Häufchen verteilt und wartend auf den Besuch (AE3 a); Baden mit Flecken, eine Sauberkeits-Blase mit zwei Ursachen (AE2, AI, Bild `docs/bilder/baden-m2.15.png`); Füttern mit Abwechslung und Lieblingsessen ohne Wirkung im Kern (`meals.ts`). Reihenfolge war: (f) zuerst, dann (c), dann der Rest
 - [x] (e) Sammeln, bewusst leicht (2026-12-17, ohne Währung und Tausch wegen „sonst wird das noch zu einem Rollenspiel“): nach einer gewonnenen Runde zu 40 % ein neues Fundstück (Muschel, Stein, Feder, Kleeblatt, Murmel, Sternchen aus Blender), es liegt danach im Zimmer vorn am Boden; gehört zum jeweiligen Mochipo (`finds.ts`). Ursprünglich geplant: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
-### M2.11 End-to-End-Test im Zeitraffer
+### M2.11 End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr
 
 Richtung entschieden am 2026-12-17 (AK, Entscheidungslog): Playwright spult die Browser-Uhr im echten Spiel vor; ein gepflegtes und ein vernachlässigtes Leben; nicht bei jedem Push, sondern auf Knopfdruck, etwa beim Abschluss eines Meilensteins.
 
-- [ ] Playwright spielt ein Leben im Zeitraffer vom Ei bis zum Abschied
-- [ ] Läuft in CI
+- [x] Playwright spielt ein Leben ~~im Zeitraffer~~ mit vorgespulter Browser-Uhr vom Ei bis zum Abschied (`e2e/`): ein gepflegtes bis zum Abschied aus Altersgründen, dazu ein vernachlässigtes bis zum Tod. Geprüft: alle Stufen im Status, angekündigte Formen, Altwerden, Neuladen ohne Verlust, Erinnerungskarte, neues Ei, Galerie, keine Konsolenfehler
+- [x] ~~Läuft in CI~~ Läuft lokal mit `npm run e2e` und in GitHub auf Knopfdruck (`.github/workflows/e2e.yml`), nicht bei jedem Push (AK4)
 
 ### M2.14 Content-Security-Policy und Sicherheits-Header
 
@@ -457,7 +457,7 @@ Steht in der Übersicht vor M2.12.
 ### M2.12 Produktiv-Deploy
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
-- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen (der Zeitraffer läuft seit M2.4 im Spiel unter `/?zeitraffer`)
+- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Entwickler-Schalter; M2.11 braucht den Zeitraffer nicht mehr, AK1), ist bis dahin umgezogen (der Zeitraffer läuft seit M2.4 im Spiel unter `/?zeitraffer`)
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
 

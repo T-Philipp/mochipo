@@ -1,0 +1,44 @@
+# End-to-End-Test (M2.11): nur auf Knopfdruck, etwa beim Abschluss eines Meilensteins
+# (Philipp, 2026-12-17, AK4). Nicht bei jedem Push und nicht nächtlich.
+# Starten: GitHub → Actions → End-to-End-Test → Run workflow.
+name: End-to-End-Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Startwert für jedes Ei (leer lassen für den festen Startwert)
+        required: false
+        default: ""
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Chromium für Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Zwei Leben vom Ei bis zum Abschied
+        run: npm run e2e
+        env:
+          MOCHIPO_SEED: ${{ inputs.seed || '' }}
+
+      - name: Bericht und Bildschirmfotos
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-bericht
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
