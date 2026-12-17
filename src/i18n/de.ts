@@ -13,7 +13,6 @@ export const de = {
 	screen: {
 		home: "Zuhause",
 		status: "Status",
-		evolve: "Entwicklung",
 		farewell: "Abschied",
 		companions: "Bisherige Gefährten",
 		settings: "Einstellungen",
@@ -116,7 +115,32 @@ export const de = {
 		},
 	},
 	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
+	// Namen der Formen (M2.7 b). Platzhalter: die Arbeitsnamen, bis Philipp sie im Spiel sieht (Q5)
+	form: {
+		egg: "Ei",
+		baby: "Baby",
+		"child-lively": "Kind lebhaft",
+		"child-gentle": "Kind sanft",
+		"teen-wild": "Jugend wild",
+		"teen-gentle": "Jugend sanft",
+		"teen-round": "Jugend rund",
+		"adult-playful": "Verspielt",
+		"adult-gourmand": "Verfressen",
+		"adult-cuddly": "Verschmust",
+		"adult-dutiful": "Brav",
+		"adult-rascal": "Frech",
+		"adult-balanced": "Ausgeglichen",
+		"secret-star": "Stern",
+		"secret-heart": "Herz",
+		"secret-moon": "Mond",
+	},
 	home: {
+		// Nach einer Entwicklung, kurz über Mochipo (M2.7 b)
+		moment: {
+			evolved: "Neue Form: {form}",
+			matured: "Erblüht!",
+			aged: "Mochipo wird alt",
+		},
 		asleep: "Mochipo schläft",
 		need: {
 			hunger: "Hunger: in die Küche",
@@ -170,6 +194,9 @@ export const de = {
 			// Vorführung ohne Folgen für den Spielstand (M2.7, Q8)
 			moments: "Moment zeigen",
 			hatch: "Schlüpfen",
+			evolve: "Entwicklung",
+			mature: "Erblühen",
+			age: "Altwerden",
 			clock: "Spielzeit:",
 		},
 	},

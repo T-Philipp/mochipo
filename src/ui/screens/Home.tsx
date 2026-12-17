@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
-import { fmt, t } from "../../i18n";
+import { fmt, formName, t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/Blossoms";
 import { canPlay } from "../game/blossoms";
+import type { DemoMoment } from "../game/director";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import {
@@ -45,7 +46,7 @@ import { TITLES } from "./titles";
 import "../game/game.css";
 
 /** Screens, die noch keinen Einstieg im Spiel haben (M2.7); nur im Zeitraffer erreichbar. */
-const WITHOUT_ENTRY: readonly Screen[] = ["evolve", "farewell"];
+const WITHOUT_ENTRY: readonly Screen[] = ["farewell"];
 
 /**
  * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn, in
@@ -67,6 +68,10 @@ const HIT_PAUSE_MS = 1500;
 const TOY_LOG_MS = 60_000;
 /** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
 const HINT_MS = 4000;
+/** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
+const NAME_MS = 3500;
+/** Momente zum Vorführen im Zeitraffer (Q8). */
+const DEMOS: readonly DemoMoment[] = ["hatch", "evolve", "mature", "age"];
 /** Freude über einen Ball, der nichts ins Log schreibt. */
 const BALL_JOY = {
 	seconds: 1.4,
@@ -323,6 +328,8 @@ export function Home({
 	const awake = alive && !state.asleep && !state.vacation;
 	const located = game.stage.value?.locate();
 	const wishTop = located ? located.body.top - 40 : undefined;
+	const news = director.announced.value;
+	const showName = news && performance.now() - news.at < NAME_MS;
 	const items = alive && !egg ? itemsAt(here, state, playing) : [];
 
 	return (
@@ -397,6 +404,20 @@ export function Home({
 				>
 					{t("home.egg")}
 				</button>
+			)}
+
+			{/* Name der neuen Form, kurz über Mochipo; blendet sich selbst aus (M2.7 b) */}
+			{showName && (
+				<p
+					key={news.at}
+					class="moment-name"
+					role="status"
+					style={located ? `top:${located.top - 24}px` : undefined}
+				>
+					{news.kind === "evolved"
+						? t("home.moment.evolved", { form: formName(news.form) })
+						: t(`home.moment.${news.kind}`)}
+				</p>
 			)}
 
 			{PLACES[here].poops &&
@@ -507,13 +528,16 @@ function Timelapse(props: { game: Game; onScreen: (screen: Screen) => void }) {
 			))}
 			<details>
 				<summary>{t("home.timelapse.moments")}</summary>
-				<button
-					type="button"
-					class="chip"
-					onClick={() => props.game.director.demo("hatch")}
-				>
-					{t("home.timelapse.hatch")}
-				</button>
+				{DEMOS.map((moment) => (
+					<button
+						key={moment}
+						type="button"
+						class="chip"
+						onClick={() => props.game.director.demo(moment)}
+					>
+						{t(`home.timelapse.${moment}`)}
+					</button>
+				))}
 				{WITHOUT_ENTRY.map((screen) => (
 					<button
 						key={screen}

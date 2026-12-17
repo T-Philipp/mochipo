@@ -65,9 +65,11 @@ export interface Pet {
 	readonly shown?: Shown | undefined;
 }
 
-/** Form und Reifungen, so wie sie zu sehen waren. */
+/** Form, Stufe und Reifungen, so wie sie zu sehen waren. */
 export interface Shown {
 	readonly form: FormId;
+	/** Seit M2.7 (b), für das Altwerden: Der Senior behält seine Form. Fehlt in älteren Einträgen. */
+	readonly stage?: StageId | undefined;
 	readonly growths: readonly GrowthId[];
 }
 

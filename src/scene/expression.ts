@@ -228,6 +228,15 @@ export const HATCHED: Reaction = {
 	sound: "coo",
 };
 
+/** Mochipo wird alt (M2.7 b): ruhiger als eine neue Form, ohne Hüpfer. */
+export const AGED: Reaction = {
+	seconds: 2.2,
+	eyes: "happy",
+	mouth: "smile",
+	effects: ["sparkles"],
+	sound: "hum",
+};
+
 /** Reaktion auf einen besonderen Moment: jede neue Form und Reifung. */
 export const GROWN: Reaction = {
 	seconds: 2.6,

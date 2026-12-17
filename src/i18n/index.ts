@@ -41,6 +41,14 @@ export function t<K extends Key>(
 	return translators[locale.value](key, args[0] ?? {});
 }
 
+/**
+ * Name einer Form (M2.7 b). Formen sind im Kern nur Zeichenketten; eine unbekannte zeigt
+ * ihre ID, damit nichts leer bleibt.
+ */
+export function formName(id: string): string {
+	return id in de.form ? t(`form.${id as keyof typeof de.form}`) : id;
+}
+
 /** Zahlen, Daten und Zeitspannen immer über Intl in der aktuellen Sprache formatieren. */
 export const fmt = {
 	number: (value: number, options?: Intl.NumberFormatOptions) =>

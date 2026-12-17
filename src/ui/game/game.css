@@ -571,3 +571,57 @@
 	width: 100%;
 	height: 100%;
 }
+
+/* --- Name der neuen Form nach einer Entwicklung (M2.7 b) --- */
+.moment-name {
+	position: absolute;
+	left: 50%;
+	top: calc(var(--ground) - var(--unit) * 0.62);
+	margin: 0;
+	padding: 6px 16px;
+	border: 2.5px solid var(--ink);
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.92);
+	color: var(--ink);
+	font-weight: 700;
+	white-space: nowrap;
+	translate: -50% -100%;
+	pointer-events: none;
+	animation: moment-name 3.5s ease-in-out forwards;
+}
+
+@keyframes moment-name {
+	0% {
+		opacity: 0;
+		scale: 0.7;
+	}
+
+	10%,
+	80% {
+		opacity: 1;
+		scale: 1;
+	}
+
+	100% {
+		opacity: 0;
+		scale: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.moment-name {
+		animation-name: moment-name-calm;
+	}
+
+	@keyframes moment-name-calm {
+		0%,
+		100% {
+			opacity: 0;
+		}
+
+		10%,
+		80% {
+			opacity: 1;
+		}
+	}
+}

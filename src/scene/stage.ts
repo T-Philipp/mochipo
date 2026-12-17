@@ -161,6 +161,8 @@ export interface Located {
 		readonly right: number;
 		readonly bottom: number;
 	};
+	/** Oberkante dessen, was zu sehen ist, samt Blättchen oder Blüte (M2.7 b). */
+	readonly top: number;
 }
 
 export interface Stage {
@@ -237,6 +239,13 @@ export interface Stage {
 	 * fliegen auseinander und bleiben kurz liegen. Danach zeigt `setLook` das Baby.
 	 */
 	burst(): void;
+	/**
+	 * Entwicklung (M2.7): Mochipo leuchtet auf, wird zur hellen Silhouette und wabbelt
+	 * immer schneller; auf dem hellsten Punkt ruft die Bühne `swap` (dort wechselt die
+	 * Figur), dann Schein und Funken, und es wird wieder farbig. `short`: die kurze Fassung
+	 * ohne Silhouette und Wabbeln (Reifung, Altwerden). Erfüllt sich am Ende.
+	 */
+	transform(swap: () => void, short: boolean): Promise<void>;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
@@ -246,6 +255,14 @@ const MAX_PIXEL_RATIO = 3;
 /** Schlüpfen: so lange leuchtet der Schein, so lange liegen die Schalenhälften. */
 const GLOW_SECONDS = 0.9;
 const BURST_SECONDS = 2.4;
+/**
+ * Entwicklung: so lange hellt Mochipo auf (`rise`), so hell wird es (`peak`, 1 = weiß), so
+ * lange kehrt die Farbe zurück (`fall`). Platzhalter.
+ */
+const CHANGE = {
+	full: { rise: 1.6, peak: 1, fall: 0.8 },
+	short: { rise: 0.45, peak: 0.55, fall: 0.55 },
+} as const;
 /** Wahl einer Auswahl-Ebene, die keine Fassung zeigt. */
 export const NONE = "none";
 /** So lange braucht Mochipo, um einmal quer über die Bühne zu hüpfen (Platzhalter, M2.6). */
@@ -470,6 +487,17 @@ export function createStage(options: StageOptions): Stage {
 	let glow: { x: number; y: number; age: number; size: number } | undefined;
 	/** Figur, die nach dem Aufspringen nicht mehr gezeichnet wird, bis die nächste da ist. */
 	let burstFigure: string | undefined;
+	/** Laufende Entwicklung; `bright` hellt Mochipo auf (0 bis 1). */
+	let change:
+		| {
+				age: number;
+				short: boolean;
+				swapped: boolean;
+				swap: () => void;
+				done: () => void;
+		  }
+		| undefined;
+	let bright = 0;
 	let effectsTexture: WebGLTexture | undefined;
 	let propsTexture: WebGLTexture | undefined;
 	/** Je Bild der Gegenstände ein Viereck mit seinem Ausschnitt. */
@@ -1268,6 +1296,42 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
+	/** Schein an Mochipos Stelle: wächst und verblasst (Schlüpfen, Entwicklung). */
+	function flash() {
+		const dome = worldNow().dome;
+		if (dome)
+			glow = { x: dome.x, y: dome.height / 2, age: 0, size: dome.height };
+	}
+
+	/** Ein Schritt der Entwicklung: aufhellen und wabbeln, tauschen, wieder Farbe. */
+	function stepChange(seconds: number) {
+		if (!change) return;
+		change.age += seconds;
+		const { rise, peak, fall } = change.short ? CHANGE.short : CHANGE.full;
+		if (!change.swapped) {
+			const t = Math.min(1, change.age / rise);
+			bright = peak * t * t * (3 - 2 * t);
+			// Wabbelt immer schneller und kräftiger
+			if (!change.short)
+				squash.velocity +=
+					Math.sin(change.age * (9 + 30 * t)) * 34 * t * seconds * motion.sway;
+			if (change.age < rise) return;
+			change.swapped = true;
+			change.swap();
+			flash();
+			react({ seconds: 1.4, effects: ["sparkles"] });
+			sound.play("blub", voice);
+			return;
+		}
+		const t = Math.min(1, (change.age - rise) / fall);
+		bright = peak * (1 - t);
+		if (t < 1) return;
+		const { done } = change;
+		change = undefined;
+		bright = 0;
+		done();
+	}
+
 	/** Heller Schein beim Schlüpfen: wächst und verblasst. */
 	function drawGlow() {
 		if (!glow || !glowTexture) return;
@@ -1462,6 +1526,7 @@ export function createStage(options: StageOptions): Stage {
 
 		resize();
 		stepProps(seconds);
+		stepChange(seconds);
 		if (glow) glow.age += seconds;
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
@@ -1481,7 +1546,9 @@ export function createStage(options: StageOptions): Stage {
 			const baseX = -0.5 * scaleX;
 			const baseY = 1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY;
 			painter.shift(baseX + shiftOf() * scaleX, baseY);
+			painter.brighten(bright);
 			if (shown && layers && shownName !== burstFigure) draw(shown, layers);
+			painter.brighten(0);
 			painter.shift(baseX, baseY);
 			drawProps(true);
 			drawGlow();
@@ -1605,7 +1672,18 @@ export function createStage(options: StageOptions): Stage {
 				rig.groundY,
 				rig,
 			);
+			// Höchste Ebene in der gewählten Fassung: Blüte und Pusteblume ragen über den Körper
+			let highest = rig.groundY + rig.height;
+			for (const layer of shown.figure.layers) {
+				if (layer.kind === "grid") highest = Math.max(highest, layer.box[3]);
+				if (layer.kind === "choice") {
+					const wanted = choices[layer.id];
+					if (wanted !== NONE)
+						highest = Math.max(highest, optionOf(layer, wanted).box[3]);
+				}
+			}
 			return {
+				top: toScreen(rig.groundX, highest, rig).y,
 				mouth: toScreen(mouthAt.x, mouthAt.y, rig),
 				body: {
 					left: topLeft.x,
@@ -1633,11 +1711,21 @@ export function createStage(options: StageOptions): Stage {
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
 		showing: () => shownName,
+		transform(swap, short) {
+			// Läuft noch eine, endet sie sofort
+			if (change) {
+				if (!change.swapped) change.swap();
+				change.done();
+			}
+			return new Promise<void>((resolve) => {
+				change = { age: 0, short, swapped: false, swap, done: resolve };
+			});
+		},
 		burst() {
 			const dome = worldNow().dome;
 			if (!dome || !shown) return;
 			burstFigure = shownName;
-			glow = { x: dome.x, y: dome.height / 2, age: 0, size: dome.height };
+			flash();
 			sound.play("blub", voice);
 			const side = Math.random() < 0.5 ? -1 : 1;
 			const strength = motion.sway;
@@ -1786,6 +1874,8 @@ export function createStage(options: StageOptions): Stage {
 		},
 		destroy() {
 			destroyed = true;
+			change?.done();
+			change = undefined;
 			cancelAnimationFrame(handle);
 			canvas.removeEventListener("pointerdown", onPointerDown);
 			canvas.removeEventListener("pointermove", onPointerMove);

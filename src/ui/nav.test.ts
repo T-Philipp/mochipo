@@ -6,10 +6,10 @@ import { TITLES } from "./screens/titles";
 const ALL = Object.keys(SCREENS) as Screen[];
 
 describe("Screens", () => {
-	it("gibt es sechs, genau einer ist der Hauptbildschirm", () => {
-		// Das Minispiel ist seit M2.6 kein Screen mehr, es läuft auf der Wiese; das Schlüpfen
-		// seit M2.7 in der Szene
-		expect(ALL).toHaveLength(6);
+	it("gibt es fünf, genau einer ist der Hauptbildschirm", () => {
+		// Das Minispiel ist seit M2.6 kein Screen mehr, es läuft auf der Wiese; Schlüpfen und
+		// Entwicklung seit M2.7 in der Szene
+		expect(ALL).toHaveLength(5);
 		expect(ALL.filter((id) => SCREENS[id].kind === "root")).toEqual([ROOT]);
 	});
 
@@ -19,7 +19,7 @@ describe("Screens", () => {
 		// Der Status klappt unter dem Herz auf, Mochipo bleibt anfassbar
 		expect(SCREENS.status.look).toBe("popover");
 		// Die Momente bekommen keinen Kasten
-		for (const id of ["evolve", "farewell"] as const) {
+		for (const id of ["farewell"] as const) {
 			expect(SCREENS[id].look, id).toBe("full");
 		}
 	});

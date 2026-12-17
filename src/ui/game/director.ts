@@ -16,9 +16,10 @@ import { isProud } from "../../core/actions";
 import { formOf, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
 import { traitsOf } from "../../core/traits";
-import type { CareKind, Pet, PetState, Shown } from "../../core/types";
+import type { CareKind, FormId, Pet, PetState, Shown } from "../../core/types";
 import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
 import {
+	AGED,
 	characterFor,
 	GROWN,
 	HATCHED,
@@ -38,6 +39,8 @@ export interface Director {
 	readonly look: ReadonlySignal<Look | undefined>;
 	/** Wann das letzte Schlüpfen gespielt wurde (`performance.now()`), für den Fingerzeig danach. */
 	readonly hatchedAt: ReadonlySignal<number>;
+	/** Zuletzt gespielte Entwicklung, für den Namen der Form (`at`: `performance.now()`). */
+	readonly announced: ReadonlySignal<Announcement | undefined>;
 	/** Die Bühne ist da (oder weg, `undefined`). */
 	setStage(stage: Stage | undefined): void;
 	/** Bringt Figur, Charakter und Stimmung auf den Stand des Kerns. */
@@ -55,8 +58,35 @@ export interface Director {
 	/** Eine kurze Reaktion ohne Pflege (Ball im Zimmer). */
 	react(reaction: Reaction): void;
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
-	demo(moment: "hatch"): void;
+	demo(moment: DemoMoment): void;
 	stop(): void;
+}
+
+/** Was zwischen dem Gesehenen und dem Jetzt liegt. */
+export type Moment = "none" | "hatch" | Change;
+/** Neue Form oder Stufe, eine Reifung, das Altwerden. */
+export type Change = "evolved" | "matured" | "aged";
+export type DemoMoment = "hatch" | "evolve" | "mature" | "age";
+
+export interface Announcement {
+	readonly kind: Change;
+	readonly form: FormId;
+	readonly at: number;
+}
+
+/**
+ * Der Moment zwischen dem, was der Spieler zuletzt gesehen hat, und dem Jetzt. Lagen
+ * mehrere Stufen dazwischen, spielt einer: von dort nach hier (Q2). Ohne gemerkte Stufe
+ * (Einträge von vor M2.7 b) zählen nur Form und Reifungen.
+ */
+export function momentOf(seen: Shown, now: Shown): Moment {
+	const staged = seen.stage !== undefined && seen.stage !== now.stage;
+	if (seen.form === now.form && !staged) {
+		return seen.growths.join() === now.growths.join() ? "none" : "matured";
+	}
+	if (seen.form === "egg") return "hatch";
+	if (now.stage === "senior" && seen.form === now.form) return "aged";
+	return "evolved";
 }
 
 /** Aussehen zu Form und Reifungen, mit dem Fortschritt der Stufe (Risse des Eis). */
@@ -71,12 +101,9 @@ function lookOf(state: PetState): Look {
 
 /** Aussehen dessen, was der Spieler zuletzt gesehen hat. Das Ei kurz vor dem Schlüpfen. */
 function lookOfShown(shown: Shown, state: PetState): Look {
-	const stage = formOf(shown.form, state.stage).stage;
+	const stage = shown.stage ?? formOf(shown.form, state.stage).stage;
 	return lookFor(shown.form, stage, shown.growths, 1);
 }
-
-const sameShown = (a: Shown, b: Shown) =>
-	a.form === b.form && a.growths.join() === b.growths.join();
 
 /** So lange steht das Ei mit allen Rissen da, bevor es aufspringt (beim Öffnen). */
 const BEFORE_BURST_MS = 700;
@@ -93,13 +120,13 @@ export function createDirector(session: Session): Director {
 	let shownMood: MoodName | undefined;
 	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
 	let busyUntil = 0;
-	let grownPending = false;
 	/** Ein Moment läuft (Schlüpfen): Bis er vorbei ist, bleibt die Figur, wie sie ist. */
 	let playing = false;
 	/** Form beim letzten Abgleich: War es eben noch ein Ei, schlüpft es vor den Augen des Spielers. */
 	let lastForm: string | undefined;
 	let hatchedLive = false;
 	const hatchedAt = signal(0);
+	const announced = signal<Announcement | undefined>(undefined);
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -121,8 +148,8 @@ export function createDirector(session: Session): Director {
 
 	/**
 	 * Figur und Charakter passend zum Zustand. Weicht er von dem ab, was der Spieler
-	 * zuletzt gesehen hat, spielt der Moment dazwischen: das Schlüpfen hier, eine neue Form
-	 * oder Reifung vorerst als Freudenhüpfer (bis M2.7 b).
+	 * zuletzt gesehen hat, spielt der Moment dazwischen: Schlüpfen, Entwicklung, Reifung
+	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
 	 */
 	function follow(state: PetState, pet: Pet) {
 		session.takeEvents();
@@ -134,26 +161,80 @@ export function createDirector(session: Session): Director {
 		if (lastForm === "egg" && state.form !== "egg") hatchedLive = true;
 		lastForm = state.form;
 		if (playing) return;
-		const now: Shown = { form: state.form, growths: state.growths };
+		const now: Shown = {
+			form: state.form,
+			stage: state.stage,
+			growths: state.growths,
+		};
 		const seen = pet.shown ?? now;
-		if (sameShown(seen, now) || state.death) {
+		const moment = momentOf(seen, now);
+		if (moment === "none" || state.death) {
 			show(lookOf(state));
-			if (!pet.shown || !sameShown(seen, now)) session.markShown(now);
+			// Auch ohne Moment: die Stufe nachtragen, die ältere Einträge nicht kennen
+			if (!pet.shown || moment !== "none" || seen.stage === undefined)
+				session.markShown(now);
 			return;
 		}
-		if (seen.form === "egg") {
-			// Bis die Bühne da ist, steht das Ei mit allen Rissen
-			show(lookOfShown(seen, state));
-			if (stage) {
-				const live = hatchedLive;
-				hatchedLive = false;
-				void hatch(stage, lookOf(state), live, () => session.markShown(now));
-			}
+		// Bis die Bühne da ist, steht das Gesehene (das Ei mit allen Rissen)
+		const from = lookOfShown(seen, state);
+		show(from);
+		if (!stage) return;
+		const seenNow = () => session.markShown(now);
+		if (moment === "hatch") {
+			const live = hatchedLive;
+			hatchedLive = false;
+			void hatch(stage, lookOf(state), live, seenNow);
+		} else void change(stage, from, lookOf(state), moment, state.form, seenNow);
+	}
+
+	/**
+	 * Entwicklung (M2.7 b): Mochipo hellt zur Silhouette auf, die Form wechselt auf dem
+	 * hellsten Punkt, dann Freudenhüpfer und der Name der Form. Reifung und Altwerden in
+	 * der kurzen Fassung. Ohne `onSwap` ist es eine Vorführung.
+	 */
+	async function change(
+		on: Stage,
+		from: Look,
+		to: Look,
+		kind: Change,
+		form: FormId,
+		onSwap?: () => void,
+	) {
+		playing = true;
+		try {
+			await on.prepare([...new Set([from.figure, to.figure])]);
+		} catch (error) {
+			console.error(error);
+		}
+		if (stage !== on) {
+			playing = false;
 			return;
 		}
-		show(lookOf(state));
-		session.markShown(now);
-		grownPending = true;
+		look.value = from;
+		on.setLook(from);
+		await on.transform(() => {
+			look.value = to;
+			on.setLook(to);
+			onSwap?.();
+		}, kind !== "evolved");
+		const demo = onSwap === undefined;
+		const reaction = kind === "aged" ? AGED : GROWN;
+		// Eine Vorführung hält die Figur, bis die Freude vorbei ist; dann zeigt sie, was ist
+		playing = demo && stage === on;
+		if (playing)
+			later(() => {
+				playing = false;
+				sync();
+			}, reaction.seconds * 1000);
+		if (stage !== on) return;
+		announced.value = { kind, form, at: performance.now() };
+		const current = session.state.value;
+		const pet = session.pet.value;
+		if (current && pet) {
+			shownMood = moodFor(current, pet);
+			on.setMood(shownMood, true);
+		}
+		react(reaction);
 	}
 
 	/** Schlüpfen (M2.7): Das Ei springt auf, das Baby blinzelt und gibt seinen ersten Laut. */
@@ -220,13 +301,6 @@ export function createDirector(session: Session): Director {
 		if (!state || !pet) return;
 		follow(state, pet);
 		if (!stage || playing) return;
-		if (grownPending) {
-			grownPending = false;
-			shownMood = moodFor(state, pet);
-			stage.setMood(shownMood, true);
-			react(GROWN);
-			return;
-		}
 		const next = moodFor(state, pet);
 		if (next === shownMood) return;
 		const wait = busyUntil - performance.now();
@@ -254,6 +328,7 @@ export function createDirector(session: Session): Director {
 	return {
 		look,
 		hatchedAt,
+		announced,
 		setStage(next) {
 			stage = next;
 			if (!next) return;
@@ -264,14 +339,50 @@ export function createDirector(session: Session): Director {
 		sync: () => sync(),
 		perform,
 		demo(moment) {
-			if (!stage || playing || moment !== "hatch") return;
+			if (!stage || playing) return;
 			const state = session.state.value;
-			// Vorführung (Q8): ohne Folgen für den Spielstand; im Ei schlüpft ein Baby
-			const target =
-				state && state.stage !== "egg" && !state.death
-					? lookOf(state)
-					: lookFor("baby", "baby");
-			void hatch(stage, target, false);
+			// Vorführung (Q8): ohne Folgen für den Spielstand
+			if (moment === "hatch") {
+				// Im Ei schlüpft ein Baby
+				const target =
+					state && state.stage !== "egg" && !state.death
+						? lookOf(state)
+						: lookFor("baby", "baby");
+				void hatch(stage, target, false);
+				return;
+			}
+			if (moment === "evolve") {
+				const form = "child-lively";
+				void change(
+					stage,
+					lookFor("baby", "baby"),
+					lookFor(form, "child"),
+					"evolved",
+					form,
+				);
+				return;
+			}
+			// Reifung und Altwerden an der eigenen Erwachsenenform, sonst an der ausgeglichenen
+			const form =
+				state && (state.stage === "adult" || state.stage === "senior")
+					? state.form
+					: "adult-balanced";
+			if (moment === "mature")
+				void change(
+					stage,
+					lookFor(form, "adult"),
+					lookFor(form, "adult", ["bloom"]),
+					"matured",
+					form,
+				);
+			else
+				void change(
+					stage,
+					lookFor(form, "adult", ["bloom"]),
+					lookFor(form, "senior", ["bloom"]),
+					"aged",
+					form,
+				);
 		},
 		stroke(zone) {
 			if (playing) return false;

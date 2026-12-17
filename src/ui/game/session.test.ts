@@ -70,7 +70,8 @@ describe("Spielsitzung", () => {
 	it("merkt sich, was zu sehen war: zuerst das Ei, dann was die Regie meldet", async () => {
 		const session = start();
 		await settled(session);
-		expect(session.pet.value?.shown).toEqual({ form: "egg", growths: [] });
+		const egg = { form: "egg", stage: "egg", growths: [] };
+		expect(session.pet.value?.shown).toEqual(egg);
 
 		// Schlüpft es, ohne dass jemand hinsieht, bleibt „gesehen“ beim Ei
 		await hatched(session);
@@ -78,14 +79,18 @@ describe("Spielsitzung", () => {
 		const closed = start();
 		await closed.ready;
 		expect(closed.state.value?.form).toBe("baby");
-		expect(closed.pet.value?.shown).toEqual({ form: "egg", growths: [] });
+		expect(closed.pet.value?.shown).toEqual(egg);
 
 		// Hat die Regie das Schlüpfen gezeigt, gilt das Baby als gesehen – auch nach dem Neuladen
-		closed.markShown({ form: "baby", growths: [] });
+		closed.markShown({ form: "baby", stage: "baby", growths: [] });
 		await settled(closed);
 		const again = start();
 		await again.ready;
-		expect(again.pet.value?.shown).toEqual({ form: "baby", growths: [] });
+		expect(again.pet.value?.shown).toEqual({
+			form: "baby",
+			stage: "baby",
+			growths: [],
+		});
 		expect(again.state.value).toEqual(closed.state.value);
 	});
 

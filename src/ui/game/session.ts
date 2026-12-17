@@ -135,7 +135,7 @@ export function createSession(options: SessionOptions): Session {
 			createdAt: at,
 			name: null,
 			// Das Ei ist zu sehen, bevor es schlüpft: Schlüpft es bei geschlossener App, spielt der Moment beim Öffnen
-			shown: { form: "egg", growths: [] },
+			shown: { form: "egg", stage: "egg", growths: [] },
 		};
 		return {
 			pet: created,

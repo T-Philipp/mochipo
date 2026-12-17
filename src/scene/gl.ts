@@ -35,6 +35,7 @@ in float vEdge;
 uniform sampler2D uTexture;
 uniform vec4 uColor;
 uniform mat3 uTint;
+uniform float uBright;
 out vec4 color;
 void main() {
 	vec4 texel = texture(uTexture, vUv);
@@ -42,6 +43,7 @@ void main() {
 	float edge = abs(vEdge);
 	float cover = clamp((1.0 - edge) / max(fwidth(edge), 1e-6), 0.0, 1.0);
 	color = texel * uColor * cover;
+	color.rgb = mix(color.rgb, vec3(color.a), uBright);
 }`;
 
 function must<T>(value: T | null, what: string): T {
@@ -81,6 +83,11 @@ export interface Painter {
 	begin(scaleX: number, scaleY: number, offsetX: number, offsetY: number): void;
 	/** Verschiebt alles, was danach gezeichnet wird (Mochipo an seinem Platz, M2.6). */
 	shift(offsetX: number, offsetY: number): void;
+	/**
+	 * Hellt alles, was danach gezeichnet wird, zu Weiß auf (0 bis 1, Deckkraft bleibt):
+	 * die helle Silhouette bei der Entwicklung (M2.7). `begin` setzt es zurück.
+	 */
+	brighten(amount: number): void;
 	draw(
 		mesh: Mesh,
 		positions: Float32Array,
@@ -114,6 +121,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 	let uOffset: WebGLUniformLocation | null;
 	let uColor: WebGLUniformLocation | null;
 	let uTint: WebGLUniformLocation | null;
+	let uBright: WebGLUniformLocation | null;
 	let white: WebGLTexture;
 	let fillVao: WebGLVertexArrayObject;
 	let fillBuffer: WebGLBuffer;
@@ -144,6 +152,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 		uOffset = gl.getUniformLocation(program, "uOffset");
 		uColor = gl.getUniformLocation(program, "uColor");
 		uTint = gl.getUniformLocation(program, "uTint");
+		uBright = gl.getUniformLocation(program, "uBright");
 
 		gl.useProgram(program);
 		gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
@@ -244,10 +253,14 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 			gl.useProgram(program);
 			gl.uniform2f(uScale, scaleX, scaleY);
 			gl.uniform2f(uOffset, offsetX, offsetY);
+			gl.uniform1f(uBright, 0);
 			gl.activeTexture(gl.TEXTURE0);
 		},
 		shift(offsetX, offsetY) {
 			gl.uniform2f(uOffset, offsetX, offsetY);
+		},
+		brighten(amount) {
+			gl.uniform1f(uBright, Math.min(1, Math.max(0, amount)));
 		},
 		draw(mesh, positions, texture, alpha, tint = NO_TINT) {
 			gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positions);

@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
+import { CATALOG } from "../core/forms";
 import { de } from "./de";
-import { fmt, type Key, locales, t } from "./index";
+import { fmt, formName, type Key, locales, t } from "./index";
 import { createTranslator, detectLocale } from "./translate";
 import type { Dictionary } from "./types";
 
@@ -112,5 +113,16 @@ describe("Sprachen", () => {
 		t("away.poops", { count: 2 });
 		// @ts-expect-error – Text ohne Platzhalter bekommt keine Parameter
 		t("app.name", { name: "x" });
+	});
+});
+
+describe("formName", () => {
+	it("kennt jede Form des Kerns", () => {
+		for (const form of CATALOG.forms)
+			expect(formName(form.id), form.id).not.toBe(form.id);
+	});
+
+	it("zeigt eine unbekannte Form mit ihrer ID", () => {
+		expect(formName("gibt-es-nicht")).toBe("gibt-es-nicht");
 	});
 });
