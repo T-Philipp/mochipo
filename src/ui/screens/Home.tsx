@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
-import { t } from "../../i18n";
+import { fmt, t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
@@ -428,12 +428,27 @@ export function Home({
 	);
 }
 
-/** Zeitraffer, nur unter `/?zeitraffer`: Geschwindigkeit und die Screens ohne Einstieg. */
+/**
+ * Zeitraffer, nur unter `/?zeitraffer`: Spieluhr, Geschwindigkeit und die Screens ohne
+ * Einstieg. Die Spieluhr läuft dem echten Tag voraus; ohne sie weiß man nicht, warum
+ * Mochipo am Vormittag schläft (Frage N, 2026-12-17). Sie zeigt sich mit jedem Takt neu.
+ */
 function Timelapse(props: { game: Game; onScreen: (screen: Screen) => void }) {
 	const timelapse = props.game.timelapse;
 	if (!timelapse) return null;
+	const time = fmt.date(timelapse.now(), {
+		weekday: "short",
+		day: "numeric",
+		month: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+	});
 	return (
 		<fieldset class="timelapse" aria-label={t("home.timelapse.label")}>
+			<span class="timelapse-clock">
+				<span class="visually-hidden">{t("home.timelapse.clock")} </span>
+				{time}
+			</span>
 			{TIMELAPSE_SPEEDS.map((speed) => (
 				<button
 					key={speed}

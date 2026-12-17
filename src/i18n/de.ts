@@ -163,6 +163,7 @@ export const de = {
 			label: "Zeitraffer",
 			speed: "×{speed}",
 			screens: "Weitere Bildschirme",
+			clock: "Spielzeit:",
 		},
 	},
 	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen

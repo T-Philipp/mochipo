@@ -511,6 +511,17 @@
 	pointer-events: auto;
 }
 
+.timelapse-clock {
+	align-self: center;
+	padding: 6px 12px;
+	border-radius: 18px;
+	background: var(--ink);
+	color: white;
+	font-size: 0.875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
 .timelapse details[open] {
 	display: flex;
 	flex-wrap: wrap;

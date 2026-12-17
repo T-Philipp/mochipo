@@ -19,6 +19,8 @@ export const TIMELAPSE_SPEEDS = [1, 60, 600] as const;
 export interface Timelapse {
 	readonly speed: ReadonlySignal<number>;
 	setSpeed(speed: number): void;
+	/** Spielzeit jetzt (ms). Sie läuft dem echten Tag voraus und steht sonst nirgends. */
+	now(): number;
 }
 
 export interface Game {
@@ -113,6 +115,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 						clock.value = withSpeed(clock.value, next, Date.now());
 						speed.value = next;
 					},
+					now: () => gameTime(clock.value, Date.now()),
 				}
 			: undefined,
 	};
