@@ -222,6 +222,14 @@ export const de = {
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		// Verstecken auf der Wiese (M2.15 a2): Mochipos Wunsch und die drei Büsche
+		hide: {
+			invite: "Mochipo möchte Verstecken spielen. Antippen und los!",
+			count: "Verstecke dieser Runde",
+			left: "Busch links",
+			middle: "Busch in der Mitte",
+			right: "Busch rechts",
+		},
 		unsaved: "Dieser Browser speichert das Spiel nicht.",
 		// Unlesbarer Spielstand (M2.13): nichts ist gelöscht, neu anfangen nur nach Rückfrage
 		broken: {

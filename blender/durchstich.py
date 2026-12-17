@@ -827,6 +827,50 @@ item(
     height=1.2,
 )
 
+# --- Verstecken auf der Wiese (M2.15 a2): Busch aus Gelee-Kugeln, groß genug, dass Mochipo
+# dahinter verschwindet; ein einzelnes Blatt für den Blätterregen, der die Sicht kurz verdeckt
+bush_back = soft("ItemBush", (0.42, 0.78, 0.46), rough=0.4, coat=0.45, emit=0.06)
+bush_front = soft("ItemBushFront", (0.55, 0.87, 0.52), rough=0.4, coat=0.45, emit=0.1)
+bush_bloom = soft("ItemBushBloom", (1.0, 0.7, 0.82), rough=0.35, coat=0.5, emit=0.15)
+BUSH = 0.74  # Maßstab: groß genug für ein Baby, drei passen nebeneinander aufs Handy
+
+
+BUSH_TALL = 1.45  # höher als breit: Mochipo duckt sich dahinter, nur das Blättchen lugt hervor
+
+
+def bush_ball(r, at):
+    x, y, z = at
+    return ball(r * BUSH, (x * BUSH, y * BUSH, z * BUSH * BUSH_TALL))
+
+
+item(
+    "bush",
+    [
+        (bush_ball(0.34, (0, 0.05, 0.36)), bush_back),
+        (bush_ball(0.3, (-0.36, 0.04, 0.3)), bush_back),
+        (bush_ball(0.3, (0.37, 0.04, 0.3)), bush_back),
+        (bush_ball(0.27, (-0.18, -0.12, 0.27)), bush_front),
+        (bush_ball(0.27, (0.2, -0.12, 0.26)), bush_front),
+        (bush_ball(0.24, (0.0, 0.02, 0.6)), bush_front),
+        (bush_ball(0.26, (-0.2, 0.06, 0.52)), bush_back),
+        (bush_ball(0.26, (0.22, 0.06, 0.5)), bush_back),
+        (bush_ball(0.045, (-0.22, -0.36, 0.42)), bush_bloom),
+        (bush_ball(0.04, (0.27, -0.35, 0.36)), bush_bloom),
+        (bush_ball(0.038, (0.05, -0.27, 0.72)), bush_bloom),
+    ],
+    frame=1.5 * BUSH * 1.15,
+    height=0.86 * BUSH * BUSH_TALL,
+)
+
+leaf_green = soft("ItemLeaf", (0.48, 0.82, 0.45), rough=0.4, coat=0.4, emit=0.1)
+item(
+    "leaf",
+    [(petal_leaf(0.4), leaf_green)],
+    frame=0.2,
+    height=2 * PETAL_LIFT,
+    line=0.45,
+)
+
 # --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
 # Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
 lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
@@ -891,7 +935,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom"]
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

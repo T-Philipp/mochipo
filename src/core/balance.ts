@@ -166,6 +166,21 @@ const values = {
 	 */
 	minigame: { blossoms: 8, seconds: 15, toWin: 5, fallSeconds: 4 },
 
+	/**
+	 * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Platzhalter): so viele Verstecke je Runde,
+	 * so viele Versuche je Versteck, ab `toWin` gefundenen gewonnen. Je Stufe des Könnens
+	 * (0 bis 2): alle wie viele Sekunden das Versteck raschelt (0: nie) und wie wahrscheinlich
+	 * Mochipo heimlich das Versteck wechselt. Die Stufe steigt mit jeder gewonnenen Runde.
+	 */
+	hideAndSeek: {
+		spots: 3,
+		hides: 3,
+		tries: 3,
+		toWin: 2,
+		rustleSeconds: [2.2, 3.6, 0],
+		switchChance: [0, 0.2, 0.4],
+	},
+
 	discipline: {
 		max: 100,
 		/** Schimpfen beim Quengeln, Loben im stolzen Moment. */

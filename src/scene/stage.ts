@@ -226,6 +226,10 @@ export interface Stage {
 	moveTo(x: number): void;
 	/** Wo Mochipo gerade steht, in Szenen-Einheiten von der Mitte. */
 	standing(): number;
+	/** Setzt Mochipo sofort an diese Stelle, ohne zu hüpfen (Verstecken, M2.15 a2). */
+	placeAt(x: number): void;
+	/** Blendet Mochipo aus oder wieder ein (Verstecken: während der Blätterregen die Sicht nimmt). */
+	setHidden(hidden: boolean): void;
 	/** Halbe Breite der Bühne in Szenen-Einheiten: So weit kann Mochipo zur Seite. */
 	reach(): number;
 	/** Waagrechte Stelle im Fenster (`clientX`) in Szenen-Einheiten von der Mitte. */
@@ -741,6 +745,8 @@ export function createStage(options: StageOptions): Stage {
 	/** Wo Mochipo steht und wohin es will, in der Welt von der Mitte aus (M2.6). */
 	let standX = 0;
 	let standTarget = 0;
+	/** Mochipo ist ausgeblendet (Verstecken). */
+	let hiddenFigure = false;
 	/** Verschiebung der Figur in ihren Bildkoordinaten. */
 	const shiftOf = () => standX / scale;
 
@@ -1616,7 +1622,8 @@ export function createStage(options: StageOptions): Stage {
 			const baseY = 1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY;
 			painter.shift(baseX + shiftOf() * scaleX, baseY);
 			painter.brighten(bright);
-			if (shown && layers && shownName !== burstFigure) draw(shown, layers);
+			if (shown && layers && shownName !== burstFigure && !hiddenFigure)
+				draw(shown, layers);
 			painter.brighten(0);
 			painter.shift(baseX, baseY);
 			drawProps(true);
@@ -1778,6 +1785,16 @@ export function createStage(options: StageOptions): Stage {
 			standTarget = Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
 		},
 		standing: () => standX * FIGURE_SCALE,
+		placeAt(x) {
+			const world = worldNow();
+			const half = (shown?.rig.width ?? 0.4) * scale * 0.5;
+			const limit = Math.max(0, world.right - half);
+			standTarget = Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
+			standX = standTarget;
+		},
+		setHidden(hidden) {
+			hiddenFigure = hidden;
+		},
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
 		showing: () => shownName,

@@ -9,6 +9,7 @@ import type { DemoMoment, Memory } from "../game/director";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
+import { HideField, Invite, useHide, useInvite } from "../game/HideField";
 import {
 	callsOf,
 	HOME,
@@ -257,11 +258,15 @@ export function Home({
 	const lastHit = useRef(0);
 	const lastToy = useRef(Number.NEGATIVE_INFINITY);
 	// Minispiel „Blüten fangen“: nur auf der Wiese und solange Mochipo spielen kann
-	const blossoms = useBlossoms(
-		game,
-		here === "meadow" && !inert && state !== undefined && canPlay(state),
+	const onMeadow =
+		here === "meadow" && !inert && state !== undefined && canPlay(state);
+	const blossoms = useBlossoms(game, onMeadow);
+	// Verstecken (M2.15 a2): Mochipo lädt mit einem Wunsch ein
+	const hide = useHide(game, onMeadow);
+	const playing = blossoms.round !== undefined || hide.round !== undefined;
+	const invite = useInvite(
+		onMeadow && !playing && !state?.whining && !state?.asleep,
 	);
-	const playing = blossoms.round !== undefined;
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
 	const hit = game.propHit.value;
@@ -318,7 +323,7 @@ export function Home({
 					z: spot.row,
 				});
 			});
-		onStage.push(...blossoms.petals);
+		onStage.push(...blossoms.petals, ...hide.props);
 	}
 	const placements = onStage
 		.map((prop) => `${prop.name}:${prop.sprite}`)
@@ -375,7 +380,7 @@ export function Home({
 		const { care } = ITEMS[name];
 		if (name === "tree") {
 			// Krank, im Schlaf oder als Ei schüttelt sich der Baum nicht (O7)
-			blossoms.start();
+			if (!hide.round) blossoms.start();
 			return;
 		}
 		if (care === undefined) {
@@ -564,6 +569,17 @@ export function Home({
 			))}
 
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
+			{hide.round && <HideField game={game} hide={hide} />}
+			{invite.shown && !playing && (
+				<Invite
+					top={wishTop}
+					label={t("home.hide.invite")}
+					onAccept={() => {
+						invite.accept();
+						hide.start();
+					}}
+				/>
+			)}
 
 			{awake && state.whining && !playing && (
 				<Wish

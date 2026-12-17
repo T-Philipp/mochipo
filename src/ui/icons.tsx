@@ -95,6 +95,18 @@ export const IconMute = () => (
 	</Icon>
 );
 
+/** Busch: Mochipos Wunsch „Verstecken“ (M2.15 a2), wie der Busch aus Blender. */
+export const Bush = () => (
+	<Icon>
+		<path
+			d="M4.2 17.6c-1.6-.2-2.4-1.6-2-3 .4-1.5 2-2.2 3.3-1.6-.3-2 1.2-3.7 3.1-3.6.6-1.9 2.4-3 4.4-2.6 1.8.3 3 1.9 3 3.6 1.7-.3 3.4 1 3.5 2.8 1.6.4 2.4 2 1.8 3.4-.4 1-1.4 1.1-2.2 1.1z"
+			fill="rgb(120 200 120)"
+		/>
+		<circle cx="9" cy="12.8" r="0.9" fill="rgb(247 163 192)" stroke="none" />
+		<circle cx="15.2" cy="11.6" r="0.9" fill="rgb(247 163 192)" stroke="none" />
+	</Icon>
+);
+
 /** Handy mit Schwingungen: Vibration (M2.10). */
 export const IconVibrate = () => (
 	<Icon>

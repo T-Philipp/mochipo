@@ -108,6 +108,8 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 	// Gefangen oder gelandet: Die Blüte zählt und verlässt die Bühne
 	useEffect(() => {
 		const listener = (name: string, caught: boolean) => {
+			// Nur Blüten dieses Spiels; Blätter beim Verstecken fallen auch (M2.15 a2)
+			if (!name.startsWith("petal")) return;
 			if (caught)
 				game.director.react({ seconds: 0.6, eyes: "happy", mouth: "grin" });
 			setRound((current) => {
