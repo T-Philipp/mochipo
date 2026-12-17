@@ -51,7 +51,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
-| M2.9 | PWA: offline und installierbar | M2.1 | in Arbeit · Claude Code · 2026-12-17 · gebaut und live, offen: Test auf Philipps Android-Handy (T5), danach V1 |
+| M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
@@ -406,7 +406,7 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 - [x] Vorschaubilder der Galerie erst beim Öffnen der Galerie (T3)
 - [x] Offline ohne Spoiler: Status zeigt die gesehene Form, die Galerie schaltet erst nach dem Moment frei (V2)
 - [x] Installation freiwillig, nur in den Einstellungen, fast ohne Text; auf dem iPhone als Bildfolge „Teilen → Zum Home-Bildschirm“ (T4)
-- [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten (im Code: nur Status 200 mit passendem Inhaltstyp, `storable` in `src/sw/rules.ts`; live auf Philipps Android-Handy noch offen, T5)
+- [x] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten (im Code: nur Status 200 mit passendem Inhaltstyp, `storable` in `src/sw/rules.ts`). Live auf Philipps Android-Handy am 2026-12-17: kein Checkpoint, auch über VPN; echte App in Chrome; offline starten; Anzeige wartet offline (Zeitraffer, WLAN aus); nach mehr als einer Stunde frische Bilder aus dem Netz. iPhone ungeprüft (keins vorhanden). Aktualisierung live: kommt mit dem nächsten Push
 
 ### M2.10 Einstellungen und Töne (Platzhalter)
 
