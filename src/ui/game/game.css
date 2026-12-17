@@ -344,6 +344,34 @@
 	background: rgb(231 236 242);
 }
 
+/* Seifenblasen: oben die Zahl der geplatzten, die Blasen selbst zeichnet die Bühne */
+.bubble-count {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+	position: absolute;
+	top: max(76px, calc(env(safe-area-inset-top) + 76px));
+	left: 50%;
+	margin: 0;
+	padding: 6px 14px;
+	border-radius: 18px;
+	background: rgb(255 255 255 / 0.85);
+	font-weight: 700;
+	translate: -50% 0;
+	z-index: 3;
+}
+
+.bubble-count svg {
+	width: 26px;
+	height: 26px;
+}
+
+.scene-item.bubble {
+	cursor: pointer;
+	touch-action: none;
+}
+
 .scene-item.hide-bush {
 	cursor: pointer;
 }

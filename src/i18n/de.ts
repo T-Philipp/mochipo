@@ -222,6 +222,13 @@ export const de = {
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		// Seifenblasen im Bad (M2.15 a3)
+		bubbles: {
+			count: "{popped} von {total}",
+			label: "{popped} von {total} Seifenblasen geplatzt",
+			goal: { one: "Ab {count} gewonnen", other: "Ab {count} gewonnen" },
+			pop: "Seifenblase: antippen, und sie platzt",
+		},
 		// Mochipos Wünsche (M2.15 b): Spiel-Wünsche per Tipp, die anderen durch Tun
 		wishes: {
 			pet: "Mochipo möchte gekrault werden. Tipp es an!",

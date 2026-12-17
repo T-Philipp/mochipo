@@ -924,6 +924,20 @@ item(
     line=0.4,
 )
 
+# --- Seifenblase (M2.15 a3): zarte, hellblaue Kugel mit Glanz, steigt im Bad auf
+bubble_skin = soft("ItemBubble", (0.72, 0.88, 1.0), rough=0.05, coat=1.0, emit=0.14)
+bubble_r = 0.135
+bubble_spot = towards_camera * bubble_r + Vector((-0.035, 0, 0.035))
+item(
+    "bubble",
+    [(ball(bubble_r, (0, 0, bubble_r)), bubble_skin)],
+    frame=0.36,
+    height=2 * bubble_r,
+    radius=bubble_r,
+    glints=[((bubble_spot.x, bubble_spot.y, bubble_spot.z + bubble_r), 0.022)],
+    line=0.5,
+)
+
 # --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
 # Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
 lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
@@ -988,7 +1002,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs"]
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

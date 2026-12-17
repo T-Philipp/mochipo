@@ -4,6 +4,7 @@ import { fmt, formName, t } from "../../i18n";
 import { FRESH, PUSH, REACTIONS } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
+import { BubbleField, useBubbles } from "../game/BubbleField";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import { FriendlyWish, useWishes } from "../game/FriendlyWish";
@@ -258,7 +259,14 @@ export function Home({
 	const blossoms = useBlossoms(game, onMeadow);
 	// Verstecken (M2.15 a2): Mochipo lädt mit einem Wunsch ein
 	const hide = useHide(game, onMeadow);
-	const playing = blossoms.round !== undefined || hide.round !== undefined;
+	// Seifenblasen im Bad (M2.15 a3)
+	const inBath =
+		here === "bath" && !inert && state !== undefined && canPlay(state);
+	const bubbles = useBubbles(game, inBath);
+	const playing =
+		blossoms.round !== undefined ||
+		hide.round !== undefined ||
+		bubbles.round !== undefined;
 	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
 	const wishes = useWishes(
 		game,
@@ -271,7 +279,9 @@ export function Home({
 			!state.asleep,
 		here === "meadow"
 			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
-			: {},
+			: here === "bath"
+				? { bubbles: () => bubbles.start() }
+				: {},
 	);
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
@@ -329,7 +339,7 @@ export function Home({
 					z: spot.row,
 				});
 			});
-		onStage.push(...blossoms.petals, ...hide.props);
+		onStage.push(...blossoms.petals, ...hide.props, ...bubbles.props);
 	}
 	const placements = onStage
 		.map((prop) => `${prop.name}:${prop.sprite}`)
@@ -587,6 +597,7 @@ export function Home({
 
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
 			{hide.round && <HideField game={game} hide={hide} />}
+			{bubbles.round && <BubbleField game={game} bubbles={bubbles} />}
 			{wishes.wish && !playing && (
 				<FriendlyWish
 					wish={wishes.wish}

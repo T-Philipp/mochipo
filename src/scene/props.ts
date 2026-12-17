@@ -116,6 +116,8 @@ export const MATERIALS = {
 	ball: { bounce: 0.62, friction: 0.7, squash: 0.35 },
 	thing: { bounce: 0.22, friction: 9, squash: 0.25 },
 	petal: { bounce: 0, friction: 20, squash: 0 },
+	/** Seifenblase (M2.15 a3): steigt schaukelnd auf, berührt nichts. */
+	bubble: { bounce: 0, friction: 0, squash: 0 },
 } as const satisfies Record<string, Material>;
 
 export type PropKind = keyof typeof MATERIALS;
@@ -139,6 +141,9 @@ export const PHYSICS = {
 	petalSwayHz: 0.55,
 	/** Blüten: Radius für das Fangen, in der Welt. */
 	petalRadius: 0.035,
+	/** Seifenblasen: wie weit und wie oft sie zur Seite schaukeln. */
+	bubbleSway: 0.06,
+	bubbleSwayHz: 0.7,
 } as const;
 
 /** Mochipo für Zusammenstöße: obere Hälfte einer Ellipse auf dem Boden. */
@@ -182,8 +187,10 @@ export interface Prop {
 	resting: boolean;
 	/** Blüten: Sekunden seit dem Erscheinen, für das Pendeln. */
 	age: number;
-	/** Blüten: Sinken in Welt je Sekunde. */
+	/** Blüten: Sinken in Welt je Sekunde; Seifenblasen: Steigen (negativ). */
 	sink: number;
+	/** Seifenblasen: In dieser Höhe sind sie oben entwischt. */
+	top: number;
 }
 
 export type PropEvent =
@@ -223,6 +230,7 @@ export function createProp(kind: PropKind, x: number, z: number, h = 0): Prop {
 		resting: h <= 0,
 		age: 0,
 		sink: PHYSICS.petalFall,
+		top: Number.POSITIVE_INFINITY,
 	};
 }
 
@@ -324,6 +332,8 @@ export function stepProp(
 		} else prop.angle += prop.spin * seconds;
 		return events;
 	}
+
+	if (prop.kind === "bubble") return float(prop, world, seconds, events);
 
 	if (prop.resting) {
 		prop.angle *= Math.exp(-8 * seconds);
@@ -429,6 +439,36 @@ function trundle(
 	if (prop.h <= 0) {
 		prop.leaving = true;
 		prop.resting = true;
+		events.push({ kind: "missed" });
+	}
+	return events;
+}
+
+/**
+ * Eine Seifenblase steigt schaukelnd auf (M2.15 a3). Oben entwischt sie (`missed`); wer
+ * sie vorher antippt, lässt sie platzen – das nimmt das Spiel aus der Liste.
+ */
+function float(
+	prop: Prop,
+	world: World,
+	seconds: number,
+	events: PropEvent[],
+): PropEvent[] {
+	if (prop.leaving) return events;
+	prop.age += seconds;
+	const swing = Math.sin(prop.age * PHYSICS.bubbleSwayHz * 2 * Math.PI);
+	prop.h -= prop.sink * seconds;
+	prop.resting = false;
+	prop.x = Math.min(
+		world.right - PHYSICS.petalRadius,
+		Math.max(
+			world.left + PHYSICS.petalRadius,
+			prop.homeX + swing * PHYSICS.bubbleSway,
+		),
+	);
+	prop.angle = swing * 0.2;
+	if (prop.h >= prop.top) {
+		prop.leaving = true;
 		events.push({ kind: "missed" });
 	}
 	return events;

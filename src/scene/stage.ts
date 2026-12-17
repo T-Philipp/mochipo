@@ -142,6 +142,8 @@ export interface PropPlacement {
 	readonly z: number;
 	/** Erscheint oben über dem Bildschirmrand und braucht so viele Sekunden bis zum Boden (Blüten). */
 	readonly fall?: number;
+	/** Steigt vom Boden auf und braucht so viele Sekunden bis über den oberen Rand (Seifenblasen). */
+	readonly rise?: number;
 }
 
 /** Ein Punkt in Pixeln des Fensters (wie `clientX`, `clientY`). */
@@ -1936,6 +1938,14 @@ export function createStage(options: StageOptions): Stage {
 					: 0;
 				const prop = createProp(placement.kind, x, z, sky);
 				if (placement.fall) prop.sink = sky / placement.fall;
+				// Seifenblasen: vom Boden bis über den oberen Rand
+				if (placement.rise) {
+					const top =
+						(cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15;
+					prop.h = 0.12;
+					prop.top = top;
+					prop.sink = -(top - prop.h) / placement.rise;
+				}
 				props.set(placement.name, {
 					prop,
 					sprite: placement.sprite,

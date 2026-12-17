@@ -207,6 +207,13 @@ const values = {
 	 * (0 bis 2): alle wie viele Sekunden das Versteck raschelt (0: nie) und wie wahrscheinlich
 	 * Mochipo heimlich das Versteck wechselt. Die Stufe steigt mit jeder gewonnenen Runde.
 	 */
+	/**
+	 * Spiel „Seifenblasen“ im Bad (M2.15 a3, Platzhalter): so viele Blasen in so vielen
+	 * Sekunden, ab `toWin` geplatzten gewonnen. Je Stufe des Könnens (0 bis 2) so viele
+	 * Sekunden bis eine Blase oben entwischt.
+	 */
+	bubbles: { bubbles: 12, seconds: 16, toWin: 8, riseSeconds: [4.5, 3.6, 2.8] },
+
 	hideAndSeek: {
 		spots: 3,
 		hides: 3,

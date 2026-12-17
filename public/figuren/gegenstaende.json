@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "gegenstaende.ff27d5dc.webp",
+	"image": "gegenstaende.e21a30af.webp",
 	"columns": 4,
 	"rows": 5,
 	"sprites": [
@@ -124,6 +124,13 @@
 			"size": 0.06897,
 			"anchor": [0.5, 0.1571],
 			"box": [0.29, 0.305, 0.73, 0.67]
+		},
+		{
+			"id": "bubble",
+			"size": 0.12414,
+			"anchor": [0.5, 0.5],
+			"box": [0.125, 0.125, 0.875, 0.875],
+			"radius": 0.04655
 		}
 	]
 }
