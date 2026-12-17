@@ -310,6 +310,17 @@ const values = {
 		maxDiscipline: 50,
 		disciplineStep: 5,
 	},
+
+	/**
+	 * Nur für die Anzeige im Status (M2.5, Annahme): Das Gewicht gilt als leicht, gut
+	 * oder rundlich, gemessen am Normalgewicht der Stufe in Prozent. Die Regeln lesen das
+	 * nicht; eine Änderung braucht keine neue Regelversion. Gemessen mit dem Simulator
+	 * (2026-12-17): Wer ohne Snacks pflegt, liegt meist zwischen 40 und 160 %.
+	 */
+	weightBands: {
+		lightBelowPercent: 60,
+		roundAbovePercent: 160,
+	},
 };
 
 export type Balance = DeepReadonly<typeof values>;

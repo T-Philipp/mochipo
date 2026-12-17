@@ -122,22 +122,6 @@ export const IconClose = () => (
 	</Icon>
 );
 
-/** Torte: Alter. */
-export const IconAge = () => (
-	<Icon>
-		<path d="M4 20v-7.5a1.5 1.5 0 0 1 1.5-1.5h13a1.5 1.5 0 0 1 1.5 1.5V20z" />
-		<path d="M12 11V7.5M12 4.2v.3" fill="none" />
-	</Icon>
-);
-
-/** Waage: Gewicht. */
-export const IconWeight = () => (
-	<Icon>
-		<path d="M5 20l1.5-11h11L19 20z" fill="none" />
-		<path d="M9 9a3 3 0 0 1 6 0M12 13.5l2-2.5" fill="none" />
-	</Icon>
-);
-
 /** Stehlampe in der Szene. Der Schirm leuchtet, wenn das Licht an ist. */
 export const Lamp = () => (
 	<svg viewBox="0 0 40 84" aria-hidden="true">
@@ -372,4 +356,147 @@ export const Ball = () => (
 		/>
 		<ellipse cx="15" cy="12" rx="3.6" ry="2.2" fill="#fff" opacity="0.8" />
 	</svg>
+);
+
+// ── Status (M2.5): Blättchen der Stufen, Alter, Gewicht, Erziehung ──────────
+
+/** Stängel mit zwei Blättern unten, für Knospe, Blüte und Pusteblume. */
+const LowLeaves = () => (
+	<>
+		<path d="M12 21v-11" fill="none" />
+		<path d="M12 17.5c0-2.6-2.2-4.4-5.2-4.4 0 2.8 2.2 4.4 5.2 4.4z" />
+		<path d="M12 16c0-2.6 2.2-4.4 5.2-4.4 0 2.8-2.2 4.4-5.2 4.4z" />
+	</>
+);
+
+/** Ei mit Tupfen: die erste Stufe. */
+export const StageEgg = () => (
+	<Icon>
+		<path d="M12 3c3.7 0 6.5 5.4 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.4 8.3 3 12 3z" />
+		<circle cx="10" cy="11" r="1.1" fill="var(--paper, #fff)" stroke="none" />
+		<circle
+			cx="14.2"
+			cy="14.5"
+			r="1.3"
+			fill="var(--paper, #fff)"
+			stroke="none"
+		/>
+		<circle cx="10.5" cy="17" r="0.9" fill="var(--paper, #fff)" stroke="none" />
+	</Icon>
+);
+
+/** Keim: Baby. */
+export const StageSprout = () => (
+	<Icon>
+		<path d="M12 21v-7" fill="none" />
+		<path d="M12 14.5c0-3 2.2-5.2 5.5-5.2 0 3.2-2.2 5.2-5.5 5.2z" />
+	</Icon>
+);
+
+/** Zwei Blätter: Kind. */
+export const StageLeaves = () => (
+	<Icon>
+		<path d="M12 21v-9.5" fill="none" />
+		<path d="M12 14.5c0-3.2-2.6-5.5-6.3-5.5 0 3.4 2.6 5.5 6.3 5.5z" />
+		<path d="M12 12c0-3.2 2.6-5.5 6.3-5.5 0 3.4-2.6 5.5-6.3 5.5z" />
+	</Icon>
+);
+
+/** Knospe: Jugend. */
+export const StageBud = () => (
+	<Icon>
+		<LowLeaves />
+		<path d="M12 4c2.3 1.6 3.3 3.3 3.3 5a3.3 3.3 0 0 1-6.6 0c0-1.7 1-3.4 3.3-5z" />
+	</Icon>
+);
+
+/** Große Knospe, die sich öffnet: Erwachsen (jede Form hat ihre eigene). */
+export const StageBigBud = () => (
+	<Icon>
+		<LowLeaves />
+		<path d="M12 2.5c3 1.8 4.3 3.9 4.3 6a4.3 4.3 0 0 1-8.6 0c0-2.1 1.3-4.2 4.3-6z" />
+		<path d="M12 6.5v5.5" fill="none" stroke="var(--paper, #fff)" />
+	</Icon>
+);
+
+/** Blüte: die Reifeform. */
+export const StageBloom = () => (
+	<Icon>
+		<LowLeaves />
+		{[0, 72, 144, 216, 288].map((angle) => (
+			<circle
+				key={angle}
+				cx={12 + 3.2 * Math.sin((angle * Math.PI) / 180)}
+				cy={7 - 3.2 * Math.cos((angle * Math.PI) / 180)}
+				r="2.3"
+				stroke="none"
+			/>
+		))}
+		<circle cx="12" cy="7" r="1.6" fill="var(--paper, #fff)" stroke="none" />
+	</Icon>
+);
+
+/** Pusteblume: Senior. */
+export const StageSeed = () => (
+	<Icon>
+		<path d="M12 21v-12" fill="none" />
+		<path d="M12 17.5c0-2.4-2-4-4.8-4 0 2.6 2 4 4.8 4z" />
+		<circle cx="12" cy="7" r="1.4" stroke="none" />
+		{[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
+			const x = Math.sin((angle * Math.PI) / 180);
+			const y = -Math.cos((angle * Math.PI) / 180);
+			return (
+				<g key={angle} stroke-width="1">
+					<path
+						d={`M${12 + 2 * x} ${7 + 2 * y}L${12 + 4.6 * x} ${7 + 4.6 * y}`}
+					/>
+					<circle cx={12 + 5 * x} cy={7 + 5 * y} r="0.8" stroke="none" />
+				</g>
+			);
+		})}
+	</Icon>
+);
+
+/** Kuchen mit Kerze: Alter. */
+export const IconAge = () => (
+	<Icon>
+		<path d="M4.5 20.5h15v-6.8a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7z" />
+		<path d="M12 12V8.5" fill="none" />
+		<path d="M12 3.8c1 1 1.4 1.8 1.4 2.4a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.4 1.4-2.4z" />
+		<path
+			d="M4.5 15.5c1.9 1.2 3.8 1.2 5 0 1.2 1.2 3.8 1.2 5 0 1.2 1.2 3.1 1.2 5 0"
+			fill="none"
+			stroke="var(--paper, #fff)"
+		/>
+	</Icon>
+);
+
+/** Küchenwaage: Gewicht. */
+export const IconWeight = () => (
+	<Icon>
+		<path d="M5.5 8.5a6.5 2.6 0 0 0 13 0z" />
+		<path d="M12 11v1.2" fill="none" />
+		<path d="M6.5 12.5h11a1.5 1.5 0 0 1 1.5 1.6l-.4 5a1.5 1.5 0 0 1-1.5 1.4H6.9a1.5 1.5 0 0 1-1.5-1.4l-.4-5a1.5 1.5 0 0 1 1.5-1.6z" />
+		<circle cx="12" cy="16.5" r="2" fill="var(--paper, #fff)" stroke="none" />
+	</Icon>
+);
+
+/** Schleife: Erziehung. */
+export const IconDiscipline = () => (
+	<Icon>
+		<path d="M12 11 4 6.5v9z" />
+		<path d="M12 11l8-4.5v9z" />
+		<path d="M10.5 12 8 20l2.5-1.5L12 21M13.5 12l2.5 8-2.5-1.5" fill="none" />
+		<circle cx="12" cy="11" r="2.2" />
+	</Icon>
+);
+
+/** Mochipo als Umriss, schlank, gut oder rundlich: Bereiche der Gewichtsskala. */
+export const BodyShape = (props: { width: number; height: number }) => (
+	<Icon>
+		<path
+			d={`M${12 - props.width} 20a${props.width} ${props.height} 0 0 1 ${2 * props.width} 0z`}
+			stroke="none"
+		/>
+	</Icon>
 );

@@ -13,7 +13,9 @@ describe("Screens", () => {
 
 	it("füllen die Fläche oder liegen als Karte über dem Hauptbildschirm", () => {
 		const overlays = ALL.filter((id) => SCREENS[id].look === "overlay");
-		expect(overlays).toEqual(["status", "companions", "settings"]);
+		expect(overlays).toEqual(["companions", "settings"]);
+		// Der Status klappt unter dem Herz auf, Mochipo bleibt anfassbar
+		expect(SCREENS.status.look).toBe("popover");
 		// Das Minispiel und die Momente bekommen keinen Kasten
 		for (const id of ["minigame", "hatch", "evolve", "farewell"] as const) {
 			expect(SCREENS[id].look, id).toBe("full");

@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { BALANCE, DAY, HOUR } from "../../core/balance";
+import { CATALOG } from "../../core/forms";
+import { initialState } from "../../core/state";
+import type { PetState } from "../../core/types";
+import {
+	ageOf,
+	disciplineParts,
+	stagePath,
+	stageProgress,
+	weightOf,
+} from "./status";
+
+const state = (change: Partial<PetState> = {}): PetState => ({
+	...initialState(60, null),
+	stage: "baby",
+	form: "baby",
+	...change,
+});
+
+describe("Alter", () => {
+	it("zeigt das Ei ohne Alter", () => {
+		expect(ageOf(state({ stage: "egg", livedMinutes: 5 }))).toEqual({
+			unit: "egg",
+		});
+	});
+
+	it("zählt am ersten Tag Stunden, danach Tage", () => {
+		expect(ageOf(state({ livedMinutes: 30 }))).toEqual({
+			unit: "hours",
+			count: 0,
+		});
+		expect(ageOf(state({ livedMinutes: 5 * HOUR + 59 }))).toEqual({
+			unit: "hours",
+			count: 5,
+		});
+		expect(ageOf(state({ livedMinutes: DAY }))).toEqual({
+			unit: "days",
+			count: 1,
+		});
+		expect(ageOf(state({ livedMinutes: 12 * DAY + 23 * HOUR }))).toEqual({
+			unit: "days",
+			count: 12,
+		});
+	});
+});
+
+describe("Stufen", () => {
+	it("folgt dem Katalog vom Ei bis zum Senior", () => {
+		expect(stagePath()).toEqual([
+			"egg",
+			"baby",
+			"child",
+			"teen",
+			"adult",
+			"senior",
+		]);
+	});
+
+	it("bricht bei einem Kreis im Katalog ab", () => {
+		const looped = {
+			...CATALOG,
+			stages: CATALOG.stages.map((stage) =>
+				stage.id === "child" ? { ...stage, next: "baby" } : stage,
+			),
+		};
+		expect(stagePath(looped)).toEqual(["egg", "baby", "child"]);
+	});
+
+	it("zeigt bei fester Dauer, wie weit die Stufe ist, mit der Hilfe beim Schlüpfen", () => {
+		expect(
+			stageProgress(
+				state({ livedMinutes: 20 * HOUR, stageEnteredAt: 8 * HOUR }),
+			),
+		).toBe(0.5);
+		expect(
+			stageProgress(
+				state({
+					stage: "egg",
+					livedMinutes: 3,
+					stageEnteredAt: 0,
+					stageCredit: 2,
+				}),
+			),
+		).toBe(0.5);
+		expect(
+			stageProgress(state({ livedMinutes: 30 * HOUR, stageEnteredAt: 0 })),
+		).toBe(1);
+	});
+
+	it("zeigt bei den Erwachsenen keinen Fortschritt, weil die Dauer an der Pflege hängt", () => {
+		expect(
+			stageProgress(
+				state({ stage: "adult", livedMinutes: 20 * DAY, stageEnteredAt: 0 }),
+			),
+		).toBeNull();
+	});
+});
+
+describe("Gewicht", () => {
+	const normal = BALANCE.stages.child.normalWeight;
+	const child = (weight: number) => weightOf(state({ stage: "child", weight }));
+
+	it("misst am Normalgewicht der Stufe", () => {
+		expect(child(normal).band).toBe("fine");
+		expect(child(normal).grams).toBe(normal);
+		expect(child(normal * 0.5).band).toBe("light");
+		expect(child(normal * 2).band).toBe("round");
+	});
+
+	it("legt jeden Bereich auf ein Drittel der Skala, darüber bleibt der Zeiger am Ende", () => {
+		const { lightBelowPercent, roundAbovePercent } = BALANCE.weightBands;
+		expect(child((normal * lightBelowPercent) / 100).scale).toBeCloseTo(1 / 3);
+		expect(child((normal * roundAbovePercent) / 100).scale).toBeCloseTo(2 / 3);
+		expect(child(0).scale).toBe(0);
+		expect(child(normal * 50).scale).toBe(1);
+		const steps = [1, 4, 8, 12, 20, 30, 60].map((grams) => child(grams).scale);
+		expect(steps).toEqual([...steps].sort((a, b) => a - b));
+	});
+});
+
+describe("Erziehung", () => {
+	it("füllt je 25 % einen von vier Abschnitten", () => {
+		expect(disciplineParts(0)).toEqual([0, 0, 0, 0]);
+		expect(disciplineParts(50)).toEqual([1, 1, 0, 0]);
+		expect(disciplineParts(65)).toEqual([1, 1, 0.6, 0]);
+		expect(disciplineParts(100)).toEqual([1, 1, 1, 1]);
+		expect(disciplineParts(140)).toEqual([1, 1, 1, 1]);
+	});
+});

@@ -285,11 +285,15 @@ export function Home({
 						<IconHome />
 					</button>
 				)}
+				{/* Das Herz klappt den Status auf und wieder zu (M2.5) */}
 				<button
 					type="button"
 					class="round"
 					aria-label={t("home.status")}
-					onClick={() => nav.go("status")}
+					aria-expanded={nav.screen.value === "status"}
+					onClick={() =>
+						nav.screen.value === "status" ? nav.home() : nav.go("status")
+					}
 				>
 					<IconHeart />
 				</button>

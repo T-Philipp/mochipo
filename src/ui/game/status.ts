@@ -1,0 +1,105 @@
+/**
+ * Was der Status zeigt (M2.5), als reine Umrechnungen aus dem Zustand des Kerns. Der
+ * Status rechnet keine Regeln nach, er liest nur, was die Sitzung schon hat.
+ *
+ * Entschieden am 2026-12-17 (K in docs/stand.md): Stufe als Weg aus Blättchen mit
+ * Füllstrich nur bei fester Dauer, Alter in Tagen (am ersten Tag in Stunden), Gewicht
+ * am Normalgewicht der Stufe gemessen, Erziehung in vier Abschnitten.
+ */
+import { BALANCE, type Balance, DAY, HOUR } from "../../core/balance";
+import { CATALOG, stageOf } from "../../core/forms";
+import { stageMinutes } from "../../core/lifespan";
+import type { Catalog, PetState, StageId } from "../../core/types";
+
+/** Alter seit dem Ei in gelebter Zeit; die Pause zählt nicht. Das Ei dauert höchstens Minuten. */
+export type Age =
+	| { readonly unit: "egg" }
+	| { readonly unit: "hours"; readonly count: number }
+	| { readonly unit: "days"; readonly count: number };
+
+export function ageOf(
+	state: Pick<PetState, "stage" | "livedMinutes">,
+	catalog: Catalog = CATALOG,
+): Age {
+	if (state.stage === catalog.start) return { unit: "egg" };
+	const lived = Math.max(0, state.livedMinutes);
+	if (lived < DAY) return { unit: "hours", count: Math.floor(lived / HOUR) };
+	return { unit: "days", count: Math.floor(lived / DAY) };
+}
+
+/** Die Stufen in der Reihenfolge eines Lebens, vom Start bis zur letzten. */
+export function stagePath(catalog: Catalog = CATALOG): readonly StageId[] {
+	const path: StageId[] = [];
+	for (
+		let id: StageId | null = catalog.start;
+		id !== null && !path.includes(id);
+		id = catalog.stages.find((stage) => stage.id === id)?.next ?? null
+	)
+		path.push(id);
+	return path;
+}
+
+/**
+ * Wie weit die aktuelle Stufe ist, von 0 bis 1 – nur bei fester Dauer. Bei den
+ * Erwachsenen hängt die Dauer an Fehlern und Zuwendung; dort `null`, damit der Strich
+ * nicht zurückspringt und nichts Verborgenes verrät.
+ */
+export function stageProgress(
+	state: Pick<
+		PetState,
+		"stage" | "tallies" | "livedMinutes" | "stageEnteredAt" | "stageCredit"
+	>,
+	catalog: Catalog = CATALOG,
+): number | null {
+	const stage = stageOf(state.stage, catalog);
+	if (stage.duration.kind !== "fixed") return null;
+	const total = stageMinutes(stage, state);
+	if (total <= 0) return 1;
+	const done = state.livedMinutes - state.stageEnteredAt + state.stageCredit;
+	return Math.min(1, Math.max(0, done / total));
+}
+
+export type WeightBand = "light" | "fine" | "round";
+
+export interface Weight {
+	/** Gewicht in Gramm. */
+	readonly grams: number;
+	readonly band: WeightBand;
+	/**
+	 * Lage des Zeigers auf der Skala, von 0 bis 1: Jeder Bereich nimmt ein Drittel ein.
+	 * „Rundlich“ reicht bis zum Doppelten seiner Grenze, darüber bleibt der Zeiger am Ende.
+	 */
+	readonly scale: number;
+}
+
+export function weightOf(
+	state: Pick<PetState, "stage" | "weight">,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+): Weight {
+	const normal = stageOf(state.stage, catalog).normalWeight;
+	const percent = (100 * state.weight) / normal;
+	const { lightBelowPercent: light, roundAbovePercent: round } =
+		balance.weightBands;
+	const band: WeightBand =
+		percent < light ? "light" : percent > round ? "round" : "fine";
+	const within = (value: number, from: number, to: number) =>
+		Math.min(1, Math.max(0, (value - from) / (to - from)));
+	const part =
+		band === "light"
+			? within(percent, 0, light)
+			: band === "fine"
+				? within(percent, light, round)
+				: within(percent, round, 2 * round);
+	const offset = { light: 0, fine: 1, round: 2 }[band];
+	return { grams: state.weight, band, scale: (offset + part) / 3 };
+}
+
+/** Erziehung als Abschnitte, jeder von 0 bis 1 gefüllt. Ein richtiges Loben füllt einen. */
+export function disciplineParts(discipline: number, parts = 4): number[] {
+	const per = 100 / parts;
+	const clamped = Math.min(100, Math.max(0, discipline));
+	return Array.from({ length: parts }, (_, index) =>
+		Math.min(1, Math.max(0, (clamped - index * per) / per)),
+	);
+}

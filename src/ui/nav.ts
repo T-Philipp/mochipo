@@ -15,6 +15,8 @@
  * Darstellung (Philipp, 2026-12-16: kein Hochformat-Kasten für das Minispiel):
  * - `full`: füllt die ganze Fläche, auf dem Desktop wie auf dem Handy
  * - `overlay`: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt
+ * - `popover`: eine schmale Karte unter ihrem Knopf; der Hauptbildschirm bleibt bedienbar,
+ *   Mochipo lässt sich weiter anfassen (Status, entschieden am 2026-12-17)
  *
  * Die Einteilung ist ein Platzhalter und lässt sich hier ändern.
  */
@@ -22,12 +24,12 @@ import { type ReadonlySignal, signal } from "@preact/signals";
 
 export type ScreenInfo = {
 	kind: "root" | "place" | "moment";
-	look: "full" | "overlay";
+	look: "full" | "overlay" | "popover";
 };
 
 export const SCREENS = {
 	home: { kind: "root", look: "full" },
-	status: { kind: "place", look: "overlay" },
+	status: { kind: "place", look: "popover" },
 	minigame: { kind: "place", look: "full" },
 	companions: { kind: "place", look: "overlay" },
 	settings: { kind: "place", look: "overlay" },

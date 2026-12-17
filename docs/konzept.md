@@ -439,7 +439,7 @@ Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die 
 
 1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Wie man lobt und schimpft, wird in M2.4 neu überlegt (ohne Knöpfe, entschieden am 2026-12-16); Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause. Grundlage sind die Ereignisse des Kerns (M1.10); gezeigt wird keine Liste der Versäumnisse, sondern was Freude macht oder erklärt – Hunger zeigt Mochipo lieber selbst.
-3. **Status:** Sattheit und Laune als Symbole, Alter, Gewicht, Erziehung, Stufe.
+3. **Status:** das Herz oben links klappt eine schmale Karte auf, Mochipo bleibt sichtbar und anfassbar. Sie zeigt, was sonst nirgends steht: die Stufe als Weg aus Blättchen, das Alter in Tagen, das Gewicht gemessen am Normalgewicht der Stufe (leicht, gut, rundlich) und die Erziehung in vier Abschnitten. Sattheit und Laune zeigen die Blasen (entschieden am 2026-12-17).
 4. **Minispiel:** Vollbild in der Wiesen-Umgebung, acht Blüten in rund 15 Sekunden.
 5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben. Davor steht der Installationshinweis (wichtig auf dem iPhone).
 6. **Entwicklung:** Leuchten, neue Form, Name der Form.

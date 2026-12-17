@@ -180,3 +180,76 @@ body {
 .screen > .pill {
 	justify-self: center;
 }
+
+/*
+ * Popover (Status, M2.5): eine schmale Karte unter dem Knopf in der obersten Leiste. Nichts
+ * wird abgedunkelt, der Hauptbildschirm bleibt bedienbar; die Schicht selbst fängt keinen Finger.
+ */
+.popover-layer {
+	position: absolute;
+	inset: 0;
+	width: min(100%, max(var(--unit), 320px));
+	margin-inline: auto;
+	padding: calc(max(12px, env(safe-area-inset-top)) + 62px)
+		max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+	pointer-events: none;
+}
+
+.screen[data-look="popover"] {
+	grid-template-rows: auto auto;
+	gap: 8px;
+	width: min(100%, 300px);
+	max-height: calc(100% - 140px);
+	padding: 8px 16px 12px;
+	border: 2.5px solid var(--ink);
+	border-radius: 24px;
+	background: rgb(255 255 255 / 0.95);
+	box-shadow: 0 6px 18px rgb(31 66 102 / 0.18);
+	transform-origin: 26px 0;
+	animation: popover-in 0.18s ease-out;
+}
+
+/* Der Weg zurück steckt im Herz, im Tipp daneben und in Escape: Die Karte zeigt keinen eigenen Knopf */
+.screen[data-look="popover"] .screen-head {
+	min-height: 0;
+}
+
+.screen[data-look="popover"] .screen-head .round {
+	display: none;
+}
+
+.screen[data-look="popover"] h1 {
+	font-size: 1.25rem;
+}
+
+@keyframes popover-in {
+	from {
+		opacity: 0;
+		transform: scale(0.92) translateY(-6px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.screen[data-look="popover"] {
+		animation: none;
+	}
+}
+
+/*
+ * Breiter Bildschirm: Neben der Spalte ist Platz, die Karte steht links neben der Figur
+ * (docs/design.md: „Karten öffnen sich neben der Figur“). Die Lage ist ein Platzhalter.
+ */
+@media (min-width: 900px) and (min-aspect-ratio: 5 / 4) {
+	.popover-layer {
+		width: auto;
+		margin: 0;
+		padding: 0;
+	}
+
+	.screen[data-look="popover"] {
+		position: absolute;
+		top: calc(var(--ground) - var(--unit) * 0.62);
+		right: calc(50% + var(--unit) * 0.3);
+		transform-origin: 100% 50%;
+	}
+}

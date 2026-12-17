@@ -164,6 +164,42 @@ export const de = {
 			screens: "Weitere Bildschirme",
 		},
 	},
+	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen
+	status: {
+		unnamed: "Mochipo",
+		stages: "Stufe: {stage}",
+		stagesProgress: "Stufe: {stage}, {percent} % geschafft",
+		stage: {
+			egg: "Ei",
+			baby: "Baby",
+			child: "Kind",
+			teen: "Jugend",
+			adult: "Erwachsen",
+			bloom: "Erwachsen und erblüht",
+			senior: "Senior",
+		},
+		age: {
+			label: "Alter",
+			egg: "Noch im Ei",
+			hours: {
+				zero: "Frisch geschlüpft",
+				one: "{count} Stunde",
+				other: "{count} Stunden",
+			},
+			days: { one: "{count} Tag", other: "{count} Tage" },
+		},
+		weight: {
+			label: "Gewicht",
+			grams: "{grams} g",
+			light: "leicht",
+			fine: "gut",
+			round: "rundlich",
+		},
+		discipline: {
+			label: "Erziehung",
+			value: "{percent} %",
+		},
+	},
 	away: {
 		poops: {
 			one: "{name} hat ein Häufchen gemacht.",

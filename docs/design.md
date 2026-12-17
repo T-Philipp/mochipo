@@ -83,7 +83,7 @@ In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Seit M1.12 (
 - **Vier Blasen unten:** Hunger, Laune, Sauberkeit, Schlaf. Der Füllstand steht wie Flüssigkeit in einer Glaskugel; ist eine fast leer, hüpft sie. Hunger öffnet die Wahl zwischen Mahlzeit und Snack, Laune spielt (die Szene wechselt kurz auf die Wiese), Sauberkeit räumt die Häufchen weg, Schlaf schaltet das Licht.
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
 - **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
-- **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht.
+- **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht. **Gebaut in M2.5 (2026-12-17) anders:** ohne die Füllstände (die stehen in den Blasen), dafür die Stufe als Weg aus Blättchen, Alter, Gewicht mit Waage und Erziehung; die Karte klappt unter dem Herz auf und dunkelt nichts ab. Bild: `docs/bilder/status-m2.5.png`.
 - **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/scene/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
 
 Zur Zielgruppe (Philipp, 2026-12-15): Gedacht ist das Spiel für Spieler ab etwa acht Jahren, die lesen können; es soll trotzdem ohne Lesen funktionieren. Die Empfehlung von 2 × 2 cm je Tippfläche gilt für Kleinkinder und ist damit kein Muss.

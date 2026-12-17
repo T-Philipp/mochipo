@@ -5,10 +5,12 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | Datei | Inhalt |
 | --- | --- |
 | `App.tsx` | App-Shell: Die Szene füllt die Fläche, darüber der Hauptbildschirm mit der Bedienung in einer mittleren Spalte. Ein Screen ersetzt ihn (`full`) oder legt sich als Karte darüber (`overlay`). Rechnet das Spiel regelmäßig bis jetzt und speichert beim Verlassen |
-| `nav.ts` | Screens als Zustandsautomat: Liste der acht Screens mit ihrer Art (`root`, `place`, `moment`) und Darstellung (`full`, `overlay`), dazu `createNav()`. Hängt nicht am Browser-Verlauf |
-| `screens/index.ts` | zu jedem Screen außer dem Hauptbildschirm die Ansicht |
+| `nav.ts` | Screens als Zustandsautomat: Liste der acht Screens mit ihrer Art (`root`, `place`, `moment`) und Darstellung (`full`, `overlay`, `popover`), dazu `createNav()`. Hängt nicht am Browser-Verlauf |
+| `screens/index.ts` | zu jedem Screen außer dem Hauptbildschirm die Ansicht; jede bekommt `nav` und das laufende Spiel (`game`) |
 | `screens/titles.ts` | zu jedem Screen der Name (über `t()`) |
-| `screens/ScreenFrame.tsx` | Rahmen aller Screens außer dem Hauptbildschirm: Überschrift, bei Orten der Weg zurück (Knopf, Escape, beim Overlay ein Tipp daneben), bei Momenten „Weiter“ |
+| `screens/ScreenFrame.tsx` | Rahmen aller Screens außer dem Hauptbildschirm: Überschrift, bei Orten der Weg zurück (Knopf, Escape, beim Overlay ein Tipp daneben, beim Popover ein Tipp ins Leere), bei Momenten „Weiter“ |
+| `screens/Status.tsx` | Status (M2.5) als `popover` unter dem Herz: Weg der Stufen als Blättchen, Alter, Gewicht mit Waage und Zeiger, Erziehung in vier Abschnitten; Stile in `screens/status.css`. Der Hauptbildschirm bleibt bedienbar |
+| `game/status.ts` | reine Umrechnungen für den Status: `ageOf`, `stagePath`, `stageProgress`, `weightOf`, `disciplineParts` |
 | `screens/Home.tsx` | Hauptbildschirm (M2.4): Bedürfnis-Blasen, Gegenstände des Orts, Häufchen, Ei, Wunsch beim Quengeln, Abschied (Platzhalter bis M2.7), unter `/?zeitraffer` der Zeitraffer |
 | `game/game.ts` | das laufende Spiel: Sitzung, Regie, Bühne, Ort, Zeitraffer; entsteht einmal in `main.tsx` |
 | `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten, ohne Speicher |
@@ -19,7 +21,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/clock.ts` | Spieluhr mit Zeitraffer (auch für die Werkbank) |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
 | `icons.tsx` | Symbole und Gegenstände als SVG, ohne Schrift (auch für die Werkbank) |
-| `screens/*.tsx` | je Screen eine Datei, noch ohne Inhalt (M2.5 bis M2.10) |
+| `screens/*.tsx` | je Screen eine Datei, außer dem Status noch ohne Inhalt (M2.6 bis M2.10) |
 | `app.css` | Layout der Shell. Die Szene dahinter kommt aus `src/scene/` |
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.

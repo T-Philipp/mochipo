@@ -15,7 +15,8 @@ import { Home } from "./screens/Home";
  * bleibt unter jedem Screen stehen: Ein Wechsel lädt nichts nach.
  *
  * Ein Screen mit der Darstellung `full` tritt an die Stelle des Hauptbildschirms und füllt
- * die ganze Fläche; ein `overlay` legt sich als Karte darüber (`SCREENS` in nav.ts).
+ * die ganze Fläche; ein `overlay` legt sich als Karte darüber und macht ihn unbedienbar,
+ * ein `popover` klappt als schmale Karte auf und lässt ihn bedienbar (`SCREENS` in nav.ts).
  * Alle sichtbaren Texte kommen über t() aus src/i18n.
  *
  * Seit M2.4 läuft das Spiel (`game/`): Die Szene zeigt Mochipo am Ort, an dem man gerade
@@ -79,10 +80,10 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 				onPet={(zone) => director.stroke(zone)}
 				onPropHit={(name) => (game.propHit.value = { name, at: Date.now() })}
 			/>
-			{(atHome || SCREENS[id].look === "overlay") && (
-				<Home nav={nav} game={game} inert={!atHome} />
+			{(atHome || SCREENS[id].look !== "full") && (
+				<Home nav={nav} game={game} inert={SCREENS[id].look === "overlay"} />
 			)}
-			{View && <View key={id} nav={nav} />}
+			{View && <View key={id} nav={nav} game={game} />}
 		</main>
 	);
 }
