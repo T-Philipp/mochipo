@@ -51,7 +51,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
-| M2.9 | PWA: offline und installierbar | M2.1 | in Arbeit · Claude Code · 2026-12-17 · Richtung vorgelegt (T in `docs/stand.md`), wartet auf Philipp |
+| M2.9 | PWA: offline und installierbar | M2.1 | in Arbeit · Claude Code · 2026-12-17 · T1, T2, T5 entschieden, Rückfragen zu T3 und T4 |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
