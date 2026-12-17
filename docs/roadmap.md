@@ -54,7 +54,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · Claude Code · 2026-12-17 · Philipp sieht es an |
-| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | in Arbeit · Claude Code · 2026-12-17 · (a) Richtung vorgelegt (AB in `docs/stand.md`) |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | in Arbeit · Claude Code · 2026-12-17 · (a) entschieden, wird gebaut |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
@@ -430,8 +430,10 @@ Steht in der Übersicht vor M2.11. **Export und Import entfallen** (Philipp, 202
 
 Steht in der Übersicht vor M2.11. Anlass: „nach ein paar Aktionen für lange Zeit nichts zu tun“ (Philipp, 2026-12-17, X); der Simulator misst 2,5 Minuten Beschäftigung je Besuch. Leitlinie: Wer drin ist, hat immer etwas zu tun. Gebaut in fünf Schritten, jeder wird Philipp gezeigt; zu Beginn jedes Schritts Bedenken und die dann anstehenden Einzelheiten. Alle mit Tests, (c) und (e) zusätzlich mit dem Lebenslauf-Simulator.
 
-- [ ] (a) Spielen geht immer: Ball und „Blüten fangen“ auch bei voller Laune, belohnt mit Freude statt Laune
-- [ ] (b) Kleine Wünsche: Mochipo wünscht sich ab und zu etwas Bestimmtes (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
+Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und Abwechslung, nicht Ertrag oder Fortschritt („Niemand wird stundenlang den selben Ball werfen“).
+
+- [ ] (a) Spielen geht immer, mit Abwechslung, belohnt mit Freude statt Laune: (a1) bei voller Laune freut sich Mochipo jedes Mal etwas anders, je Charakter, und schubst den Ball manchmal zurück; (a2) neues Spiel „Verstecken“ auf der Wiese; (a3) neues Spiel „Seifenblasen“ im Bad; in jedem Spiel wird es etwas schneller, wer gut ist. Jeder Baustein wird Philipp gezeigt. Entfallen: Spielen zählt für den Charakter (AB1), Blüten sammeln (AB3)
+- [ ] (b) Kleine Wünsche wie bei den Sims: Mochipo teilt ab und zu einen Wunsch in einer Gedankenblase mit (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
 - [ ] (c) Ohne Besuch ruhiger: Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
 - [ ] (d) Mochipo lebt sichtbar: herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
 - [ ] (e) Sammeln: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
