@@ -975,6 +975,74 @@ item(
     line=0.5,
 )
 
+# --- Fundstücke (M2.15 e): Kleinigkeiten, die Mochipo nach einer gewonnenen Runde manchmal
+# findet; sie liegen danach im Zimmer an der Wand. Klein und schlicht, im Gelee-Look
+FIND = 2.3  # so groß, dass man die Funde an der Wand erkennt
+
+
+def flat(radius, at, scale):
+    sx, sy, sz = scale
+    at = tuple(v * FIND for v in at)
+    return ball(radius * FIND, at, lambda co: Vector((co.x * sx, co.y * sy, co.z * sz)))
+
+
+def fball(radius, at):
+    return ball(radius * FIND, tuple(v * FIND for v in at))
+
+
+shell_m = soft("ItemFindShell", (1.0, 0.82, 0.74), rough=0.3, coat=0.7, emit=0.05)
+item(
+    "find-shell",
+    [(flat(0.05, (dx, 0, 0.03 + abs(dx) * -0.3), (0.45, 0.8, 0.5)), shell_m) for dx in (-0.06, -0.03, 0, 0.03, 0.06)]
+    + [(flat(0.03, (0, 0.02, 0.015), (1.2, 0.6, 0.5)), shell_m)],
+    frame=0.26 * FIND,
+    height=0.08 * FIND,
+    line=0.5,
+)
+item(
+    "find-pebble",
+    [(flat(0.06, (0, 0, 0.028), (1.2, 0.9, 0.45)), soft("ItemFindPebble", (0.55, 0.68, 0.82), rough=0.25, coat=0.8))],
+    frame=0.26 * FIND,
+    height=0.06 * FIND,
+    line=0.5,
+)
+feather_m = soft("ItemFindFeather", (0.98, 0.96, 1.0), rough=0.5, coat=0.2, emit=0.05)
+item(
+    "find-feather",
+    [(flat(0.07, (0, 0, 0.02), (0.38, 1.4, 0.15)), feather_m),
+     (flat(0.006, (0, 0.0, 0.03), (1, 18, 1)), soft("ItemFindQuill", (0.75, 0.7, 0.85), rough=0.4))],
+    frame=0.3 * FIND,
+    height=0.05 * FIND,
+    line=0.45,
+)
+clover_m = soft("ItemFindClover", (0.4, 0.78, 0.38), rough=0.35, coat=0.5, emit=0.06)
+item(
+    "find-clover",
+    [(flat(0.035, (0.03 * math.cos(a), 0.03 * math.sin(a), 0.03), (1, 1, 0.4)), clover_m) for a in (math.pi / 2, math.pi / 2 + 2.1, math.pi / 2 + 4.2)]
+    + [(flat(0.006, (0, -0.04, 0.02), (1, 6, 1)), clover_m)],
+    frame=0.26 * FIND,
+    height=0.06 * FIND,
+    line=0.5,
+)
+item(
+    "find-marble",
+    [(fball(0.04, (0, 0, 0.04)), soft("ItemFindMarble", (0.55, 0.85, 0.95), rough=0.05, coat=1.0, emit=0.1)),
+     (flat(0.025, (0.01, -0.02, 0.045), (1, 0.4, 0.4)), soft("ItemFindSwirl", (1.0, 0.55, 0.7), rough=0.1, coat=1.0))],
+    frame=0.22 * FIND,
+    height=0.08 * FIND,
+    radius=0.04 * FIND,
+    line=0.5,
+)
+star_m = soft("ItemFindStar", (1.0, 0.85, 0.35), rough=0.3, coat=0.6, emit=0.15)
+item(
+    "find-star",
+    [(flat(0.03, (0.035 * math.cos(math.pi / 2 + k * 2 * math.pi / 5), 0, 0.04 + 0.035 * math.sin(math.pi / 2 + k * 2 * math.pi / 5)), (0.8, 0.35, 0.8)), star_m) for k in range(5)]
+    + [(flat(0.03, (0, 0, 0.04), (1, 0.4, 1)), star_m)],
+    frame=0.26 * FIND,
+    height=0.12 * FIND,
+    line=0.5,
+)
+
 # --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
 # Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
 lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
@@ -1039,7 +1107,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble"]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

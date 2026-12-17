@@ -9,7 +9,16 @@ import type { PlaceName } from "./places";
 
 /** Handlungen, die die Regie meldet (`Director.acted`). */
 export type Act =
-	"stroke" | "toy" | "meal" | "snack" | "wash" | "clean" | "play" | "medicine";
+	| "stroke"
+	| "toy"
+	| "meal"
+	| "snack"
+	| "wash"
+	| "clean"
+	| "play"
+	| "medicine"
+	/** Eine Runde eines Spiels ist gewonnen (für die Fundstücke, M2.15 e). */
+	| "won";
 
 /** Spiele, die ein Wunsch starten kann. */
 export type Game = "hide" | "blossoms" | "bubbles";

@@ -98,6 +98,8 @@ export interface Session {
 	leave(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
 	markShown(shown: Shown): void;
+	/** Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. */
+	addFind(find: string): void;
 	/**
 	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei
 	 * (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
@@ -414,6 +416,14 @@ export function createSession(options: SessionOptions): Session {
 				store.unlocks(),
 			]);
 			return { companions, seen: unlocks.map((unlock) => unlock.form) };
+		},
+		addFind(find) {
+			if (!life || life.pet.finds?.includes(find)) return;
+			const finds = [...(life.pet.finds ?? []), find];
+			life = { ...life, pet: { ...life.pet, finds } };
+			pet.value = life.pet;
+			petChanged = true;
+			void save(true);
 		},
 		markShown(shown) {
 			if (!life) return;

@@ -146,6 +146,8 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		// Nur zum Spaß (volle Laune): gewonnen gibt es Freude, jedes Mal etwas anders (M2.15 a)
 		else if (result === "won") game.director.joy();
 		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
+		// Zuletzt melden, sonst überschreibt der Eintrag der Runde den Sieg (Fundstücke, M2.15 e)
+		if (result === "won") game.director.note("won");
 		later(() => {
 			setRound(undefined);
 			game.stage.value?.moveTo(0);

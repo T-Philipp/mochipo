@@ -54,7 +54,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · Claude Code · 2026-12-17 · Philipp sieht es an |
-| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | in Arbeit · Claude Code · 2026-12-17 · (a) entschieden, wird gebaut |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · Claude Code · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
@@ -437,7 +437,7 @@ Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und A
 - [x] (c) Ohne Besuch ruhiger (2026-12-17: da dreimal, weg halb so schnell; Simulator mit neuem Profil „Spielkind“): Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
 - [x] (d) Mochipo lebt sichtbar (2026-12-17: zur Seite hüpfen und zurück, allein mit dem Ball, nach 45 s Ruhe dösen; `life.ts`): herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
 - [x] (f) Pflege als Spiel (Philipp, 2026-12-17, AE; Füttern mit Abwechslung und Lieblingsessen gebaut am 2026-12-17, `meals.ts`) – Teil 1 gebaut (ins Bett bringen, müde eine Stunde, lebendig müde); Ballspielen je Treffer ein Viertel Laune (AH) gebaut; Häufchen verteilt und wartend auf den Besuch (AE3 a) gebaut; Baden mit Flecken (AE2, AI) gebaut; offen in (f): Füttern mit Vorlieben, Kauen, Abwechslung: ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden: eine Sauberkeits-Blase mit zwei Ursachen, Häufchen und Schmutz (AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
-- [ ] (e) Sammeln: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
+- [x] (e) Sammeln, bewusst leicht (2026-12-17, ohne Währung und Tausch wegen „sonst wird das noch zu einem Rollenspiel“): nach einer gewonnenen Runde zu 40 % ein neues Fundstück (Muschel, Stein, Feder, Kleeblatt, Murmel, Sternchen aus Blender), es liegt danach im Zimmer vorn am Boden; gehört zum jeweiligen Mochipo (`finds.ts`). Ursprünglich geplant: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
 ### M2.11 End-to-End-Test im Zeitraffer
 

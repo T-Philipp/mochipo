@@ -124,6 +124,18 @@ describe("Spielsitzung", () => {
 		expect(session.state.value?.presentUntil).toBeGreaterThan(0);
 	});
 
+	it("merkt sich die Fundstücke beim Mochipo, jedes nur einmal (M2.15 e)", async () => {
+		const session = start();
+		await settled(session);
+		session.addFind("find-shell");
+		session.addFind("find-shell");
+		session.addFind("find-star");
+		await settled(session);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.finds).toEqual(["find-shell", "find-star"]);
+	});
+
 	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
 		const session = start();
 		const defaults = { sound: true, volume: 1, vibration: true };

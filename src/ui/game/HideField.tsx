@@ -167,6 +167,8 @@ export function useHide(game: Game, active: boolean): Hide {
 		if (state && counts(state)) game.director.perform("play", result);
 		else if (result === "won") game.director.joy();
 		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
+		// Zuletzt melden, sonst überschreibt der Eintrag der Runde den Sieg (Fundstücke, M2.15 e)
+		if (result === "won") game.director.note("won");
 		skill.current = nextSkill(skill.current, result);
 		later(() => {
 			setRound(undefined);

@@ -69,6 +69,8 @@ export interface Pet {
 	 * dann keine Begrüßung. Der Kern benutzt es nicht.
 	 */
 	readonly seen?: Seen | undefined;
+	/** Fundstücke dieses Mochipo (M2.15 e), Namen der Bilder. Der Kern benutzt sie nicht. */
+	readonly finds?: readonly string[] | undefined;
 }
 
 /** Wann der Spieler zuletzt hingesehen hat, und ob Mochipo da schlief. */

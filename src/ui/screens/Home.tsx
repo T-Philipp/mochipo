@@ -4,6 +4,7 @@ import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
 import {
 	FAVORITE,
+	FOUND,
 	FRESH,
 	moodFor,
 	PUSH,
@@ -15,6 +16,7 @@ import { BubbleField, useBubbles } from "../game/BubbleField";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import { FriendlyWish, useWishes } from "../game/FriendlyWish";
+import { FINDS, type Find, findSpot, pickFind } from "../game/finds";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
@@ -71,6 +73,8 @@ const HIT_PAUSE_MS = 1500;
 const CALL_VIBRATION = [40, 60, 40];
 /** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
 const HINT_MS = 4000;
+/** So lange nach dem Sieg zeigt Mochipo seinen Fund: erst freut es sich über den Sieg (ms). */
+const FIND_AFTER_MS = 1800;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
 const NAME_MS = 3500;
 /** So lange steht die kleine Zeile der Begrüßung über Mochipo (Platzhalter, wie in `game.css`). */
@@ -302,6 +306,23 @@ export function Home({
 		};
 	}, []);
 
+	// Fundstücke (M2.15 e): Nach einer gewonnenen Runde findet Mochipo manchmal etwas Neues
+	const [found, setFound] = useState<{ find: Find; at: number } | undefined>(
+		undefined,
+	);
+	const acted = director.acted.value;
+	useEffect(() => {
+		if (acted?.act !== "won" || !pet) return;
+		const find = pickFind(pet.finds ?? [], Math.random(), Math.random());
+		if (!find) return;
+		const timer = window.setTimeout(() => {
+			session.addFind(find);
+			director.react(FOUND);
+			setFound({ find, at: performance.now() });
+		}, FIND_AFTER_MS);
+		return () => window.clearTimeout(timer);
+	}, [acted]);
+
 	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
 	const wishes = useWishes(
 		game,
@@ -382,6 +403,19 @@ export function Home({
 				});
 			});
 		onStage.push(...blossoms.petals, ...hide.props, ...bubbles.props);
+		// Fundstücke liegen im Zimmer an der Wand (M2.15 e)
+		if (here === HOME)
+			for (const find of pet?.finds ?? []) {
+				if (!(FINDS as readonly string[]).includes(find)) continue;
+				const spot = findSpot(find as Find, stage?.reach() ?? 0.6);
+				onStage.push({
+					name: find,
+					sprite: find,
+					kind: "thing",
+					x: spot.x,
+					z: spot.z,
+				});
+			}
 	}
 	const placements = onStage
 		.map((prop) => `${prop.name}:${prop.sprite}`)
@@ -615,6 +649,18 @@ export function Home({
 					{news.kind === "evolved"
 						? t("home.moment.evolved", { form: formName(news.form) })
 						: t(`home.moment.${news.kind}`)}
+				</p>
+			)}
+
+			{/* Ein Fund, kurz über Mochipo; blendet sich selbst aus (M2.15 e) */}
+			{found && performance.now() - found.at < NAME_MS && (
+				<p
+					key={found.at}
+					class="moment-name"
+					role="status"
+					style={located ? `top:${located.top - 24}px` : undefined}
+				>
+					{t("home.found", { find: t(`home.finds.${found.find}`) })}
 				</p>
 			)}
 

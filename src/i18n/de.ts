@@ -222,6 +222,16 @@ export const de = {
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		// Fundstücke (M2.15 e): kurz über Mochipo, danach liegen sie im Zimmer an der Wand
+		found: "Mochipo hat {find} gefunden!",
+		finds: {
+			"find-shell": "eine Muschel",
+			"find-pebble": "einen glatten Stein",
+			"find-feather": "eine Feder",
+			"find-clover": "ein Kleeblatt",
+			"find-marble": "eine Murmel",
+			"find-star": "ein Sternchen",
+		},
 		// Seifenblasen im Bad (M2.15 a3)
 		bubbles: {
 			count: "{popped} von {total}",
