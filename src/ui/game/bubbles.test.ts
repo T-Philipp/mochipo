@@ -31,4 +31,11 @@ describe("Seifenblasen (M2.15 a3)", () => {
 		expect(riseSeconds(0)).toBeGreaterThan(riseSeconds(1));
 		expect(riseSeconds(1)).toBeGreaterThan(riseSeconds(2));
 	});
+	it("startet die letzte Blase so früh, dass sie auch langsam steigend in die Runde passt", () => {
+		const { seconds, riseSeconds: rise } = BALANCE.bubbles;
+		const last = Math.max(
+			...planBubbles(1, () => 0.999).map((bubble) => bubble.at),
+		);
+		expect(last + Math.max(...rise) * 1000).toBeLessThanOrEqual(seconds * 1000);
+	});
 });

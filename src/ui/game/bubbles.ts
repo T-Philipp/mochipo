@@ -32,8 +32,12 @@ export function planBubbles(
 	round = 0,
 	balance: Balance = BALANCE,
 ): Bubble[] {
-	const { bubbles: count, seconds } = balance.bubbles;
-	const span = Math.max(0, seconds - 4) * 1000;
+	const { bubbles: count, seconds, riseSeconds: rise } = balance.bubbles;
+	// Die letzte Blase startet so früh, dass sie auch bei der langsamsten Stufe noch steigt
+	const span = Math.max(
+		0,
+		(seconds - Math.max(...rise)) * 1000 - FIRST_BUBBLE_MS,
+	);
 	const spacing = count > 1 ? span / (count - 1) : 0;
 	return Array.from({ length: count }, (_, i) => ({
 		name: `bubble-${round}-${i}`,

@@ -45,6 +45,8 @@ export interface Bubbles {
 /** Eine Runde im Bad; `active`: man ist im Bad und Mochipo kann spielen. */
 export function useBubbles(game: Game, active: boolean): Bubbles {
 	const [round, setRound] = useState<BubbleRound | undefined>(undefined);
+	const roundRef = useRef(round);
+	roundRef.current = round;
 	const timers = useRef(new Set<number>());
 	const rounds = useRef(0);
 	const skill = useRef<Skill>(0);
@@ -88,7 +90,7 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 			later(
 				() =>
 					setRound((current) =>
-						current?.bubbles.includes(bubble)
+						current?.bubbles.includes(bubble) && !current.result
 							? { ...current, rising: [...current.rising, bubble] }
 							: current,
 					),
@@ -97,15 +99,25 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 	}
 
 	function pop(name: string) {
-		setRound((current) => {
-			if (!current?.rising.some((bubble) => bubble.name === name))
-				return current;
-			const popped = current.popped + 1;
+		const current = roundRef.current;
+		if (
+			current?.result ||
+			!current?.rising.some((bubble) => bubble.name === name)
+		)
+			return;
+		setRound((now) => {
+			if (now?.result || !now?.rising.some((bubble) => bubble.name === name))
+				return now;
+			const popped = now.popped + 1;
+			const result = resultOf(popped, now.escaped);
 			return {
-				...current,
-				rising: current.rising.filter((bubble) => bubble.name !== name),
+				...now,
+				// Steht das Ergebnis fest, verschwinden die übrigen Blasen samt Knöpfen
+				rising: result
+					? []
+					: now.rising.filter((bubble) => bubble.name !== name),
 				popped,
-				result: resultOf(popped, current.escaped),
+				result,
 			};
 		});
 		game.director.react(POP);
@@ -116,14 +128,20 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 		const listener = (name: string) => {
 			if (!name.startsWith("bubble")) return;
 			setRound((current) => {
-				if (!current?.rising.some((bubble) => bubble.name === name))
+				if (
+					current?.result ||
+					!current?.rising.some((bubble) => bubble.name === name)
+				)
 					return current;
 				const escaped = current.escaped + 1;
+				const result = resultOf(current.popped, escaped);
 				return {
 					...current,
-					rising: current.rising.filter((bubble) => bubble.name !== name),
+					rising: result
+						? []
+						: current.rising.filter((bubble) => bubble.name !== name),
 					escaped,
-					result: resultOf(current.popped, escaped),
+					result,
 				};
 			});
 		};

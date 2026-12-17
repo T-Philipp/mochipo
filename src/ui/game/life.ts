@@ -68,8 +68,10 @@ export function startLife(
 	game: Game,
 	ready: ReadonlySignal<boolean>,
 	place: ReadonlySignal<PlaceName>,
-): { touch(): void; stop(): void } {
+): { touch(): void; stop(): void; nudgedAt(): number } {
 	let lastTouch = performance.now();
+	/** Wann Mochipo zuletzt selbst den Ball gestupst hat (Date.now, wie `propHit`). */
+	let nudged = 0;
 	let nextAt = lastTouch + LIFE_TIMES.quiet;
 	let backTimer: number | undefined;
 	const timers = new Set<number>();
@@ -85,7 +87,19 @@ export function startLife(
 	function home() {
 		if (backTimer !== undefined) window.clearTimeout(backTimer);
 		backTimer = undefined;
-		game.stage.value?.moveTo(0);
+		if (ready.value) game.stage.value?.moveTo(0);
+	}
+
+	/** Ein Spiel oder Moment beginnt: Alles Angefangene bricht ab, ohne Mochipo zu bewegen. */
+	function cancel() {
+		for (const id of timers) window.clearTimeout(id);
+		timers.clear();
+		backTimer = undefined;
+	}
+
+	function backLater() {
+		if (backTimer !== undefined) window.clearTimeout(backTimer);
+		backTimer = later(home, LIFE_TIMES.backAfter);
 	}
 
 	function act() {
@@ -107,10 +121,12 @@ export function startLife(
 				const side = x >= 0 ? 1 : -1;
 				stage.moveTo(x - side * 0.18);
 				later(() => {
+					if (!ready.value) return;
+					nudged = Date.now();
 					game.stage.value?.nudgeProp(ball, side);
 					game.director.react(NUDGE);
 				}, 900);
-				backTimer = later(home, LIFE_TIMES.backAfter);
+				backLater();
 				return;
 			}
 		}
@@ -119,13 +135,13 @@ export function startLife(
 		const side = stage.standing() > 0 ? -1 : 1;
 		// Nicht zu weit: sonst steht es in der Lampe oder am Rand
 		stage.moveTo(side * (0.15 + Math.random() * 0.2) * reach);
-		backTimer = later(home, LIFE_TIMES.backAfter);
+		backLater();
 	}
 
 	const tick = window.setInterval(() => {
-		if (!ready.value) {
-			lastTouch = performance.now();
-			nextAt = lastTouch + LIFE_TIMES.quiet;
+		// Nicht, während die Regie eine Reaktion oder einen Moment zeigt
+		if (!ready.value || !game.director.idle() || !game.director.settled()) {
+			touch();
 			return;
 		}
 		const now = performance.now();
@@ -136,9 +152,18 @@ export function startLife(
 	}, 500);
 
 	// Jede Handlung über die Regie zählt als Berührung
-	const dispose = effect(() => {
+	const disposeActed = effect(() => {
 		if (game.director.acted.value) touch();
 	});
+	// Spiel oder Moment beginnt: sofort abbrechen, nicht erst im nächsten Takt
+	const disposeReady = effect(() => {
+		if (!ready.value) cancel();
+	});
+	// Zurück in der App: Die Ruhe beginnt neu, sonst handelt Mochipo mitten in der Begrüßung
+	const onVisible = () => {
+		if (document.visibilityState === "visible") touch();
+	};
+	document.addEventListener("visibilitychange", onVisible);
 
 	function touch() {
 		lastTouch = performance.now();
@@ -147,11 +172,13 @@ export function startLife(
 
 	return {
 		touch,
+		nudgedAt: () => nudged,
 		stop() {
 			window.clearInterval(tick);
-			for (const id of timers) window.clearTimeout(id);
-			timers.clear();
-			dispose();
+			cancel();
+			disposeActed();
+			disposeReady();
+			document.removeEventListener("visibilitychange", onVisible);
 		},
 	};
 }

@@ -5,6 +5,7 @@
  * zu kaufen; die Funde gehören zum jeweiligen Mochipo (`Pet.finds`). Reine Daten und
  * Funktionen; Bilder aus Blender.
  */
+import { BALANCE } from "../../core/balance";
 
 /** Alle Fundstücke, in der Reihenfolge, in der sie an der Wand liegen. */
 export const FINDS = [
@@ -17,15 +18,12 @@ export const FINDS = [
 ] as const;
 export type Find = (typeof FINDS)[number];
 
-/** So wahrscheinlich findet Mochipo nach einer gewonnenen Runde etwas (Platzhalter). */
-export const FIND_CHANCE = 0.4;
-
 /** Ein neuer Fund oder keiner; `roll` und `pick` von 0 bis unter 1. */
 export function pickFind(
 	found: readonly string[],
 	roll: number,
 	pick: number,
-	chance = FIND_CHANCE,
+	chance = BALANCE.finds.chance,
 ): Find | undefined {
 	if (roll >= chance) return undefined;
 	const left = FINDS.filter((find) => !found.includes(find));

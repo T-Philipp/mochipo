@@ -74,7 +74,9 @@ const CALL_VIBRATION = [40, 60, 40];
 /** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
 const HINT_MS = 4000;
 /** So lange nach dem Sieg zeigt Mochipo seinen Fund: erst freut es sich über den Sieg (ms). */
-const FIND_AFTER_MS = 1800;
+const FIND_AFTER_MS = 3000;
+/** So lange nach einem eigenen Stups zählt ein Balltreffer nicht (ms). */
+const SELF_NUDGE_MS = 4000;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
 const NAME_MS = 3500;
 /** So lange steht die kleine Zeile der Begrüßung über Mochipo (Platzhalter, wie in `game.css`). */
@@ -311,16 +313,20 @@ export function Home({
 		undefined,
 	);
 	const acted = director.acted.value;
+	const findTimer = useRef<number | undefined>(undefined);
+	useEffect(() => () => window.clearTimeout(findTimer.current), []);
 	useEffect(() => {
-		if (acted?.act !== "won" || !pet) return;
-		const find = pickFind(pet.finds ?? [], Math.random(), Math.random());
-		if (!find) return;
-		const timer = window.setTimeout(() => {
+		if (acted?.act !== "won") return;
+		// Erst nach der Freude über den Sieg; eine Berührung dazwischen hebt den Fund nicht auf
+		window.clearTimeout(findTimer.current);
+		findTimer.current = window.setTimeout(() => {
+			const finds = session.pet.value?.finds ?? [];
+			const find = pickFind(finds, Math.random(), Math.random());
+			if (!find) return;
 			session.addFind(find);
 			director.react(FOUND);
 			setFound({ find, at: performance.now() });
 		}, FIND_AFTER_MS);
-		return () => window.clearTimeout(timer);
 	}, [acted]);
 
 	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
@@ -344,6 +350,8 @@ export function Home({
 	const hit = game.propHit.value;
 	useEffect(() => {
 		if (!hit || hit.at - lastHit.current < HIT_PAUSE_MS) return;
+		// Mochipo hat den Ball selbst gestupst: Ein Abpraller zählt nicht als Spielen (M2.15 d)
+		if (hit.at - (life.current?.nudgedAt() ?? 0) < SELF_NUDGE_MS) return;
 		lastHit.current = hit.at;
 		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
 	}, [hit]);

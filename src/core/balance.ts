@@ -202,17 +202,25 @@ const values = {
 	minigame: { blossoms: 8, seconds: 15, toWin: 5, fallSeconds: 4 },
 
 	/**
+	 * Spiel „Seifenblasen“ im Bad (M2.15 a3, Platzhalter): so viele Blasen in so vielen
+	 * Sekunden, ab `toWin` geplatzten gewonnen. Je Stufe des Könnens (0 bis 2) so viele
+	 * Sekunden bis eine Blase oben entwischt; die letzte startet so früh, dass auch sie
+	 * die Runde zu Ende steigen kann.
+	 */
+	bubbles: { bubbles: 12, seconds: 16, toWin: 8, riseSeconds: [4.5, 3.6, 2.8] },
+
+	/**
+	 * Fundstücke (M2.15 e, Platzhalter): so wahrscheinlich findet Mochipo nach einer
+	 * gewonnenen Runde etwas Neues. Bei sechs Funden ist die Sammlung nach gut 15 Siegen voll.
+	 */
+	finds: { chance: 0.4 },
+
+	/**
 	 * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Platzhalter): so viele Verstecke je Runde,
 	 * so viele Versuche je Versteck, ab `toWin` gefundenen gewonnen. Je Stufe des Könnens
 	 * (0 bis 2): alle wie viele Sekunden das Versteck raschelt (0: nie) und wie wahrscheinlich
 	 * Mochipo heimlich das Versteck wechselt. Die Stufe steigt mit jeder gewonnenen Runde.
 	 */
-	/**
-	 * Spiel „Seifenblasen“ im Bad (M2.15 a3, Platzhalter): so viele Blasen in so vielen
-	 * Sekunden, ab `toWin` geplatzten gewonnen. Je Stufe des Könnens (0 bis 2) so viele
-	 * Sekunden bis eine Blase oben entwischt.
-	 */
-	bubbles: { bubbles: 12, seconds: 16, toWin: 8, riseSeconds: [4.5, 3.6, 2.8] },
 
 	hideAndSeek: {
 		spots: 3,

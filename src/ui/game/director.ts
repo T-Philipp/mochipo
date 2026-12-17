@@ -96,6 +96,8 @@ export interface Director {
 	note(act: Act): void;
 	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns (M2.9, Aufräumen). */
 	settled(): boolean;
+	/** Keine Reaktion läuft gerade (für Mochipos eigene Einfälle, M2.15 d). */
+	idle(): boolean;
 	/** Beendet die Vorführung des Abschieds. */
 	endDemo(): void;
 	/** Die Bühne ist da (oder weg, `undefined`). */
@@ -589,6 +591,9 @@ export function createDirector(session: Session): Director {
 		greeted,
 		acted,
 		note,
+		idle() {
+			return performance.now() >= busyUntil;
+		},
 		settled() {
 			const state = session.state.value;
 			const shown = look.value;
