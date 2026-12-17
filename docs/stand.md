@@ -55,7 +55,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **M2.13 „Export und Import“** ist die nächste Aufgabe, danach M2.15 „Etwas zu tun“. Zu Beginn Bedenken und Alternativen nennen
+2. **M2.13 „Export und Import“** begonnen: Bedenken und Varianten liegen vor (AA unter „Offene Fragen“), Philipp entscheidet AA1 bis AA5. Danach M2.15 „Etwas zu tun“
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 4. Für alle Regeln im Kern: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Anteile ganzzahlig rechnen (Prozent), nichts aufsummieren, was Kommazahlen braucht. Die Schlafzeit kommt aus `sleepOf(form, stage)`, die Uhrzeit am Ort aus `minuteOfDay` in `time.ts`. Gewürfelt wird nur über `rand` aus `random.ts`; ein neuer Kanal ist ein neuer Eintrag in `CHANNELS`, und Kanalnamen werden nie umbenannt. Fällt dieselbe Art von Wurf mehrmals in eine Minute (zwei Snacks), zählt `index` hoch
 5. Reihenfolge im Takt: Erst wirkt die vergangene Minute mit dem alten Schlaf-Zustand, dann wird der neue Moment bestimmt. Zähler für wache Minuten (M1.5, M1.6) gehören in den ersten Teil. Ein `utc-offset`-Eintrag wirkt ab dem nächsten Takt
@@ -137,6 +137,15 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 ## Offene Fragen an Philipp
 
 Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
+
+**AA. Zu Beginn von M2.13 (2026-12-17) – Richtung, bevor gebaut wird.** Offen, Philipp entscheidet. Laut Roadmap: eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen, Import prüft Schema- und Regelversion, Tests. Wofür es gebraucht wird: auf dem iPhone von Safari in die installierte App umziehen (getrennte Speicher), Gerätewechsel, Sicherung, und als Ausweg bei einem unlesbaren Spielstand (Q9).
+
+- **AA1 Was in die Datei kommt:** alles, was im Speicher liegt – Tier mit Log und Snapshot, Erinnerungen, entdeckte Formen, Einstellungen (Empfehlung). Ohne Log ginge es auch (der Snapshot ist die Wahrheit), aber mit Log ist die Datei eine vollständige Sicherung; ein Leben sind rund 4.000 Einträge, die Datei bleibt klein
+- **AA2 Einlesen ersetzt das jetzige Spiel:** Vorher eine Karte, die zeigt, was in der Datei steckt (Form, Alter, Zahl der Erinnerungen) und was dabei verloren geht, mit „Ersetzen“ und „Abbrechen“ – kein Dialog des Browsers (Empfehlung). Danach rechnet der Kern wie immer bis jetzt: Eine alte Sicherung holt die verpasste Zeit nach, man kann nichts zurückdrehen (stirbt Mochipo in der Zwischenzeit, ist es auch nach dem Einlesen fort)
+- **AA3 Schummeln:** Die Datei ist lesbares JSON; wer will, kann Werte ändern. Ohne Server lässt sich das nicht verhindern, jeder Schlüssel stünde im Spiel. Empfehlung: in Kauf nehmen („Kniffe vom Schulhof gehören dazu“), aber eine Prüfsumme gegen kaputte oder halbe Dateien; eine geänderte Datei wird dann nicht still angenommen, sondern mit einem Hinweis abgelehnt. Alternative: Prüfsumme weglassen und nur auf Aufbau und Versionen prüfen
+- **AA4 Wie die Datei aufs Gerät kommt:** Auf Handys über das Teilen-Menü des Systems (iPhone: in „Dateien“ sichern, per AirDrop, als Nachricht), sonst als Download `mochipo-2026-12-17.json`. Einlesen über die Dateiauswahl des Systems (Empfehlung)
+- **AA5 Versionen:** Eine Datei aus einer älteren App wird übersetzt (dieselben Migrationen wie der Speicher). Eine Datei aus einer neueren App wird abgelehnt; weil die App sich still aktualisiert, reicht meist ein späterer Versuch (Empfehlung: dann ein kurzer Hinweis „Mochipo ist noch nicht auf dem neuesten Stand, versuch es gleich noch einmal“)
+- Platzhalter, nicht zu entscheiden: zwei Zeilen in den Einstellungen, „Spielstand sichern“ und „Spielstand einlesen“, gestaltet wie die anderen (Kachel, Text, Hinweis)
 
 **Z2. Einstellungen neu gestaltet (2026-12-17) – Platzhalter zum Ansehen.** Philipp: „Die Buttons in den Einstellungen brauchen aber einen Text. Und die Lautstärke braucht einen Regler. Das darf ruhig alles schick aussehen und nicht so ‚billig reingeworfen‘. Liebe zum Detail ist Kern des Spiels.“ Gebaut: eine Liste von Zeilen, je Zeile eine Kachel in der Farbe einer Blase (Lautstärke rosa, Vibration orange, Urlaub blau, Installation grün, Info lila), Text mit kleinem Hinweis, rechts ein Schalter. Lautstärke als Regler (0 bis 100 % in Fünferschritten); lässt man ihn los, summt Mochipo kurz in der neuen Lautstärke. Die Kachel der Lautstärke schaltet stumm und wieder an, auf die gemerkte Lautstärke. **Annahme:** Vibration hat einen eigenen Schalter (mit Regler lässt sie sich nicht mehr an den Ton koppeln), nur auf Touch-Geräten mit Vibration. Urlaub zeigt die restlichen Tage im Hinweis. Lautstärke, Stumm und Vibration bleiben im Speicher
 
@@ -547,6 +556,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
+
+- **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.13 begonnen** · Bedenken und Varianten vorgelegt (AA): alles in die Datei, Einlesen ersetzt nach einer Karte, Schummeln in Kauf nehmen mit Prüfsumme gegen kaputte Dateien, Teilen-Menü auf Handys, ältere Dateien übersetzen, neuere ablehnen. Nichts gebaut · offen: AA1 bis AA5
 
 - **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.10 erledigt** · Philipp: „passt“. Gepusht · offen: nichts
 
