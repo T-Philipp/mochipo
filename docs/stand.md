@@ -51,7 +51,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **M2.8 „Während du weg warst …“** läuft: Begrüßung in der Szene mit kleiner Zeile (R1 b), kein Schmollen (R3), ein Moment ist die Begrüßung (R4). Offen ist R2 (Wecken), Claudes Antwort steht unter R2 in „Offene Fragen“; danach wird gebaut
+2. **M2.8 „Während du weg warst …“** läuft: Begrüßung in der Szene mit kleiner Zeile (R1 b), kein Schmollen (R3), ein Moment ist die Begrüßung (R4). Schläft es, schläft es weiter; Antippen rüttelt es kurz wach (R2 a). Alles entschieden, wird gebaut
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 4. Für alle Regeln im Kern: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Anteile ganzzahlig rechnen (Prozent), nichts aufsummieren, was Kommazahlen braucht. Die Schlafzeit kommt aus `sleepOf(form, stage)`, die Uhrzeit am Ort aus `minuteOfDay` in `time.ts`. Gewürfelt wird nur über `rand` aus `random.ts`; ein neuer Kanal ist ein neuer Eintrag in `CHANNELS`, und Kanalnamen werden nie umbenannt. Fällt dieselbe Art von Wurf mehrmals in eine Minute (zwei Snacks), zählt `index` hoch
 5. Reihenfolge im Takt: Erst wirkt die vergangene Minute mit dem alten Schlaf-Zustand, dann wird der neue Moment bestimmt. Zähler für wache Minuten (M1.5, M1.6) gehören in den ersten Teil. Ein `utc-offset`-Eintrag wirkt ab dem nächsten Takt
@@ -134,7 +134,7 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 
 Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
 
-**R. Zu Beginn von M2.8 (2026-12-17) – Richtung, bevor gebaut wird.** Entschieden am 2026-12-17 (Entscheidungslog): R1 Variante (b), R3 und R4 wie vorgeschlagen. **R2 offen:** Philipp fragt, ob man Mochipo wecken können soll; Claudes Antwort steht unter R2.
+**R. Zu Beginn von M2.8 (2026-12-17) – Richtung, bevor gebaut wird.** Entschieden am 2026-12-17 (Entscheidungslog): R1 Variante (b), R2 Variante (a) Wachrütteln, R3 und R4 wie vorgeschlagen.
 
 - **R1 Karte oder Begrüßung?** Bedenken: Eine Textkarte beim Öffnen ist der harte Wechsel, den „Nahtlos im Spiel“ vermeiden soll, und für Kinder ist Text die schwächste Form. Für eine Karte bleibt außerdem kaum Freundliches übrig. Schlüpfen, Entwicklung, Reifung und Abschied spielen schon als Moment (M2.7). Häufchen, Hunger, Traurigkeit und Krankheit zeigt die Szene selbst. Quengeln wartet ohnehin auf den Besuch, Pflegefehler sollen nicht genannt werden. Übrig bleiben Schlafen und Aufwachen. Varianten: (a) **Begrüßung in der Szene statt Karte** (Empfehlung; in `docs/design.md` als „fehlt“ geführt): Mochipo freut sich, dass du da bist, und je länger die Pause, desto größer die Freude. Danach hüpft die Blase dessen, was es gerade braucht. (b) wie (a), dazu eine kleine Zeile mit nur Schönem („Mochipo hat 8 Stunden geschlafen“). (c) Karte wie geplant, mit freundlichen Sätzen. (d) später zusätzlich: ein Tagebuch „Zuletzt“ im Status, nur auf Abruf, für Neugierige und Eltern. Bei (a) entfällt das Kriterium „Texte mit Mehrzahl“, bei (d) wandert es dorthin
 - **R2 Schläft Mochipo beim Öffnen,** schläft es weiter: höchstens ein Murmeln, kein Aufwachen (Empfehlung). Philipp: „aber vielleicht will man ihn wecken können“. Heute lehnt der Kern im Schlaf jede Pflege ab, Antippen bringt nichts. Varianten: (a) **Wachrütteln ohne Folgen im Kern** (Empfehlung): Antippen lässt Mochipo blinzeln, grummeln, kurz ein Auge öffnen; dann schläft es weiter. Man sieht, dass es dich bemerkt, und es fühlt sich nicht tot an. (b) **Echtes Wecken mit Folge:** neue Aktion im Kern, Mochipo ist eine Weile wach und dann müde und mürrisch, schläft bald wieder ein. Das braucht neue Regeln und Balancing (Wecken als Pflegefehler? gegen Dauerwecken durch Kinder?) und gehört eher nach der Testwoche. (c) Kein Wecken, nur weiterschlafen wie bisher
@@ -489,6 +489,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
+
+- **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.8 R2 entschieden** · Philipp: Wachrütteln ohne Folgen im Kern (a). Richtung von M2.8 steht, Bau beginnt · offen: nichts
 
 - **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.7 abgenommen, M2.8 Richtung** · Philipp: Abschied ist gut, M2.7 ganz abgenommen. R1 (b) Begrüßung in der Szene mit kleiner Zeile, R3 und R4 wie vorgeschlagen. `Blossoms.tsx` in `BlossomField.tsx` umbenannt, `npm run check` jetzt auch auf dem Mac grün · offen: R2, Wecken ja oder nein
 

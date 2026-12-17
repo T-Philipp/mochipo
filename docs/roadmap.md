@@ -50,7 +50,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
-| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | in Arbeit · Claude Code · 2026-12-17 · R1, R3, R4 entschieden, R2 offen |
+| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | in Arbeit · Claude Code · 2026-12-17 · Richtung entschieden (R1 bis R4) |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
@@ -394,7 +394,7 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 - [ ] Dazu eine kleine Zeile, die nur Schönes sagt (etwa „Mochipo hat 8 Stunden geschlafen“), gebaut aus den Ereignissen von `simulate` (`src/core/events.ts`)
 - [ ] Kein Schmollen wegen Abwesenheit (R3): Ist Mochipo hungrig, traurig oder krank, ist die Freude kürzer und matter, dann zeigt es den Grund
 - [ ] Steht ein Moment an, ist er die Begrüßung (R4)
-- [ ] Schläft Mochipo beim Öffnen: offen (R2, Wecken ja oder nein)
+- [ ] Schläft Mochipo beim Öffnen, schläft es weiter, höchstens ein Murmeln; Antippen im Schlaf rüttelt es kurz wach (blinzeln, grummeln, ein Auge auf), ohne Folgen im Kern (R2 a)
 - [ ] Texte über i18n mit Mehrzahl („einmal / zweimal / 3-mal“)
 
 ### M2.9 PWA: offline und installierbar
