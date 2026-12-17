@@ -27,8 +27,8 @@ const base = () => `${import.meta.env.BASE_URL}figuren/`;
 let loading: Promise<ReadonlyMap<FormId, string>> | undefined;
 
 /**
- * Adresse des Vorschaubilds je Form. Einmal geladen und gemerkt; die App lädt es nach dem
- * Start im Leerlauf vor, damit die Galerie beim Öffnen nichts nachlädt.
+ * Adresse des Vorschaubilds je Form. Einmal geladen und gemerkt. Geladen wird erst beim
+ * Öffnen der Galerie, nicht vorab (Philipp, 2026-12-17, M2.9 T3).
  */
 export function previews(): Promise<ReadonlyMap<FormId, string>> {
 	loading ??= Promise.all(

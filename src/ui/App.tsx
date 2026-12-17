@@ -2,15 +2,15 @@ import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
 import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
-import { previews } from "./game/gallery";
 import type { Game } from "./game/game";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
+import { checkForUpdate, keepFigures, whenHidden } from "./offline";
 import { VIEWS } from "./screens";
 import { Home } from "./screens/Home";
 
-/** Nach dem Start: so lange, bis die Galerie im Leerlauf vorlädt. */
-const PRELOAD_MS = 4000;
+/** So lange muss eine Figur stehen, bis die anderen aus dem Speicher fliegen (M2.9, Platzhalter). */
+const KEEP_AFTER_MS = 10_000;
 
 /**
  * App-Shell (M2.1): Die Szene (`src/scene/`, M2.3) füllt die ganze Fläche, auf dem Handy
@@ -57,32 +57,46 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		const greet = () => {
 			if (document.visibilityState === "visible") director.greet();
 		};
+		// Wer wegsieht, bekommt eine wartende neue Version, sobald der Stand gespeichert ist (M2.9, T2)
 		const onVisibility = () => {
 			update();
-			if (document.visibilityState === "hidden") void session.leave();
-			else greet();
+			if (document.visibilityState === "hidden")
+				void session.leave().then(whenHidden);
+			else {
+				greet();
+				checkForUpdate();
+			}
 		};
 		const onLeave = () => void session.leave();
+		// Wieder online: Ein Moment, dessen Bild fehlte, spielt jetzt (M2.9, T3 a)
+		const onOnline = () => director.retry();
 		void session.ready.then(() => {
 			update();
 			greet();
 		});
-		// Die Galerie lädt im Leerlauf vor, damit beim Öffnen nichts nachlädt (M2.3, M2.7 c)
-		const preload = window.setTimeout(
-			() => void previews().catch(console.error),
-			PRELOAD_MS,
-		);
 		const timer = window.setInterval(update, game.refreshMs);
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
+		window.addEventListener("online", onOnline);
 		return () => {
 			window.clearInterval(timer);
-			window.clearTimeout(preload);
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("pagehide", onLeave);
+			window.removeEventListener("online", onOnline);
 			director.stop();
 		};
 	}, []);
+
+	// Steht eine Figur eine Weile, braucht niemand mehr die anderen (M2.9, T3)
+	const figure = director.look.value?.figure;
+	useEffect(() => {
+		if (!figure) return;
+		// Nicht, solange ein Moment ansteht oder läuft: Dann lädt gerade die nächste Figur
+		const timer = window.setTimeout(() => {
+			if (director.settled()) keepFigures([figure]);
+		}, KEEP_AFTER_MS);
+		return () => window.clearTimeout(timer);
+	}, [figure]);
 
 	const setting = PLACES[game.place.value].setting;
 	return (

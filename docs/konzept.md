@@ -340,7 +340,7 @@ Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand�
                                         ▲ │
                                 laden   │ ▼ speichern
                                    Speicher (IndexedDB)
-Service Worker: Offline-Cache für App und Ebenen
+Service Worker: App je Version offline, Ebenen erst bei Bedarf (M2.9)
 Blender-Pipeline (lokal) → Build/Deploy → Vercel (statisch, Bots gesperrt)
 ```
 
@@ -366,11 +366,11 @@ Leitlinie (Entscheidung vom 2026-12-15): Nichts wird so festgenagelt, dass spät
 5. **Alles Gespeicherte trägt eine Version.** Schema-Version mit Migrationen für die Datenbank, Regelversion im Snapshot (neue Regeln gelten ab jetzt, nie rückwirkend), Versionsnummer im Format der Ebenen.
 6. **Eine Figur ist eine Liste von Ebenen.** Das Format beschreibt je Form beliebig viele Ebenen samt Art (mit dem Körper verformt oder starr an einem Ankerpunkt) und benannte Ankerpunkte. Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene. Unbekannte Arten werden übersprungen.
 
-Ausgeliefert wird so, dass Änderungen ankommen: Der Service Worker lädt neue Versionen von App und Bildern nach, Bilder neuer Inhalte erst bei Bedarf.
+Ausgeliefert wird so, dass Änderungen ankommen (M2.9, entschieden am 2026-12-17): Der Service Worker hält die App je Version offline bereit; eine neue Version lädt im Hintergrund und wird beim nächsten Wegsehen still aktiv, ohne Frage. Bilder werden nur bei Bedarf geladen und nur die gebrauchten gespeichert; nichts wird vorab geladen, die Datenmenge bleibt so klein wie möglich. Fehlt offline das Bild einer neuen Form, bleibt Mochipo sichtbar in der alten, bis das Bild da ist; der Kern rechnet trotzdem weiter.
 
 ## Datenmodell
 
-Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher; deshalb kommt der Installationshinweis vor dem ersten Ei. Export und Import sichern die eigenen Daten als Datei (M2.13).
+Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher. Die Installation bleibt trotzdem freiwillig und steht nur in den Einstellungen (entschieden am 2026-12-17); wer später installiert, beginnt dort neu oder zieht mit Export und Import um. Export und Import sichern die eigenen Daten als Datei (M2.13).
 
 **Seit M2.2 (2026-12-16) steht der Aufbau der Datenbank in `src/store/schema.ts`** (Übersicht in `src/store/README.md`): Tier, Log und Snapshot hängen an der ID des Tiers, das Log liegt als ein Datensatz je Eintrag vor, jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen. Zwei offene Fenster überschreiben sich nicht; Daten einer neueren App werden nicht angefasst, sondern die App lädt sich neu.
 

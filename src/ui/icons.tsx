@@ -197,6 +197,32 @@ export const IconSettings = () => (
 	</Icon>
 );
 
+/** Handy mit Plus: auf den Home-Bildschirm legen (M2.9). */
+export const IconInstall = () => (
+	<Icon>
+		<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" fill="none" />
+		<path d="M12 8.6v6.4M8.8 11.8h6.4" fill="none" />
+	</Icon>
+);
+
+/** Teilen wie in Safari: Kasten mit Pfeil nach oben (M2.9). */
+export const IconShare = () => (
+	<Icon>
+		<path
+			d="M8.5 9.5H6.8v10.7h10.4V9.5h-1.7M12 3.2v11M8.6 6.4 12 3.2l3.4 3.2"
+			fill="none"
+		/>
+	</Icon>
+);
+
+/** „Zum Home-Bildschirm“ wie in Safari: Plus im Kasten (M2.9). */
+export const IconAddHome = () => (
+	<Icon>
+		<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.4" fill="none" />
+		<path d="M12 8.4v7.2M8.4 12h7.2" fill="none" />
+	</Icon>
+);
+
 /** Stern: bisherige Gefährten (M2.4). */
 export const IconCompanions = () => (
 	<Icon>

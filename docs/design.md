@@ -121,7 +121,7 @@ Gemeinsamer Grundsatz (entschieden am 2026-12-15): **Besondere Momente warten au
 
 **Schlüpfen**
 
-1. Davor, vor allem auf dem iPhone: der Hinweis, die App zuerst auf den Home-Bildschirm zu legen (sonst beginnt man nach der Installation mit einem neuen Ei).
+1. ~~Davor, vor allem auf dem iPhone: der Hinweis, die App zuerst auf den Home-Bildschirm zu legen~~ – entfällt (Philipp, 2026-12-17, M2.9): Die Installation ist freiwillig und steht nur in den Einstellungen, als Bildfolge fast ohne Text.
 2. Das Ei liegt auf dem Teppich und wackelt ab und zu. Antippen lässt es stärker wackeln; nach einigen Tipps oder nach der Schlüpfzeit zeigen sich Risse.
 3. Ein heller Schein, die Schale fällt ab, das Baby sitzt da, blinzelt und gibt seinen ersten Laut von sich.
 4. ~~Namen vergeben~~ – entfällt (Philipp, 2026-12-17): Mochipo heißt Mochipo, wie Tamagotchi; so prägt sich auch der Name der App ein.

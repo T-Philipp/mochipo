@@ -4,13 +4,19 @@ import { locale, t } from "./i18n";
 import { requestPersistence } from "./store/persist";
 import { App } from "./ui/App";
 import { createGame } from "./ui/game/game";
+import { listenForInstall } from "./ui/install";
 import { createNav } from "./ui/nav";
+import { registerWorker } from "./ui/offline";
 import "./ui/app.css";
 
 effect(() => {
 	document.documentElement.lang = locale.value;
 	document.title = t("app.name");
 });
+
+// Offline und installierbar (M2.9)
+registerWorker();
+listenForInstall();
 
 const root = document.getElementById("app");
 if (root) {

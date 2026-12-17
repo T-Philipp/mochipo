@@ -19,6 +19,13 @@ export const de = {
 	nav: {
 		back: "Zurück",
 	},
+	// Einstellungen. Installation seit M2.9: freiwillig, fast ohne Text (T4)
+	settings: {
+		install: {
+			label: "Auf den Home-Bildschirm",
+			ios: "Auf den Home-Bildschirm: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“",
+		},
+	},
 	// Gerüst der App-Shell (M2.1): entfällt, sobald die Screens Inhalt und echte Einstiege haben.
 	shell: {
 		draft: "Hier wird noch gebaut.",

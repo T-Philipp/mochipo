@@ -51,7 +51,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
-| M2.9 | PWA: offline und installierbar | M2.1 | in Arbeit · Claude Code · 2026-12-17 · Richtung entschieden (T1 bis T5) |
+| M2.9 | PWA: offline und installierbar | M2.1 | in Arbeit · Claude Code · 2026-12-17 · gebaut und lokal committet, vor dem Push V1 bis V3 (`docs/stand.md`), dann Test live (T5) |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
@@ -399,13 +399,13 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 
 ### M2.9 PWA: offline und installierbar
 
-- [ ] Manifest, Icons (vorläufig aus Testrender 04), Service Worker
-- [ ] Startet offline nach dem ersten Besuch
-- [ ] Aktualisierung: Neue Versionen von App und Bildern kommen bei laufendem Spielstand sauber an, ohne Frage (T2: aktiv beim nächsten Wegsehen); Bilder werden erst bei Bedarf geladen und nur die gebrauchten gespeichert (T3)
-- [ ] Offline ohne das Bild der neuen Form: Mochipo bleibt sichtbar in der alten, der Moment spielt, sobald das Bild da ist (T3 a)
-- [ ] Vorschaubilder der Galerie erst beim Öffnen der Galerie (T3)
-- [ ] Installation freiwillig, nur in den Einstellungen, fast ohne Text; auf dem iPhone als Bildfolge „Teilen → Zum Home-Bildschirm“ (T4)
-- [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten
+- [x] Manifest, Icons (vorläufig aus Testrender 04), Service Worker – `public/manifest.webmanifest`, `public/icons/`, eigener Worker in `src/sw/` (T1), gebaut von einem Plugin in `vite.config.ts`
+- [x] Startet offline nach dem ersten Besuch (Playwright mit `vite preview`)
+- [x] Aktualisierung: Neue Versionen von App und Bildern kommen bei laufendem Spielstand sauber an, ohne Frage (T2: aktiv beim nächsten Wegsehen); Bilder werden erst bei Bedarf geladen und nur die gebrauchten gespeichert (T3)
+- [x] Offline ohne das Bild der neuen Form: Mochipo bleibt sichtbar in der alten, der Moment spielt, sobald das Bild da ist (T3 a)
+- [x] Vorschaubilder der Galerie erst beim Öffnen der Galerie (T3)
+- [x] Installation freiwillig, nur in den Einstellungen, fast ohne Text; auf dem iPhone als Bildfolge „Teilen → Zum Home-Bildschirm“ (T4)
+- [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten (im Code: nur Status 200 mit passendem Inhaltstyp, `storable` in `src/sw/rules.ts`; live auf Philipps Android-Handy noch offen, T5)
 
 ### M2.10 Einstellungen und Töne (Platzhalter)
 

@@ -88,6 +88,40 @@ body {
 	font-weight: 600;
 }
 
+/* Installation in den Einstellungen (M2.9) */
+.install {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.install svg {
+	width: 26px;
+	height: 26px;
+}
+
+.install-steps {
+	justify-content: center;
+	gap: 14px;
+	margin: 8px 0;
+}
+
+.install-step {
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	border: 2.5px solid currentColor;
+	border-radius: 14px;
+	background: var(--paper);
+}
+
+.install-arrow::before {
+	content: "→";
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
 .visually-hidden {
 	position: absolute;
 	width: 1px;

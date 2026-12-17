@@ -67,6 +67,10 @@ export interface Director {
 	 * begrüßt Mochipo ihn, sobald die Bühne bereit ist. Steht ein Moment an, nicht (R4).
 	 */
 	greet(): void;
+	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
+	retry(): void;
+	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns (M2.9, Aufräumen). */
+	settled(): boolean;
 	/** Beendet die Vorführung des Abschieds. */
 	endDemo(): void;
 	/** Die Bühne ist da (oder weg, `undefined`). */
@@ -160,6 +164,8 @@ const AFTER_BURST_MS = 350;
 const GREET_DELAY_MS = 500;
 /** So viele Ereignisse merkt sich die Regie für die kleine Zeile. */
 const AWAY_MAX = 60;
+/** So lange wartet ein Moment, dessen Bild fehlte, bis zum nächsten Versuch (Platzhalter). */
+const RETRY_MS = 30_000;
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -187,6 +193,8 @@ export function createDirector(session: Session): Director {
 	let dueGreeting: GreetingPlan | undefined;
 	/** Für dieses „zuletzt hingesehen“ ist schon begrüßt: Laden und Sichtbarwerden melden sich beide. */
 	let greetedFor: number | undefined;
+	/** Vorher kein neuer Versuch, einen Moment zu spielen, dessen Bild fehlte (`performance.now()`). */
+	let retryAt = 0;
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -257,6 +265,9 @@ export function createDirector(session: Session): Director {
 		const from = lookOfShown(seen, state);
 		show(from);
 		if (!stage) return;
+		// Fehlte eben ein Bild, wartet der Moment noch (T3 a)
+		if (performance.now() < retryAt) return;
+		retryAt = 0;
 		const seenNow = () => session.markShown(now);
 		if (moment === "hatch") {
 			const live = hatchedLive;
@@ -328,6 +339,11 @@ export function createDirector(session: Session): Director {
 			await on.prepare([...new Set([from.figure, to.figure])]);
 		} catch (error) {
 			console.error(error);
+			// Fehlt das Bild der neuen Form (offline), bleibt die alte stehen (T3 a)
+			if (onSwap) {
+				waitForImages(on, from);
+				return;
+			}
 		}
 		if (stage !== on) {
 			playing = false;
@@ -372,6 +388,11 @@ export function createDirector(session: Session): Director {
 			await on.prepare(["egg", baby.figure]);
 		} catch (error) {
 			console.error(error);
+			// Fehlt das Bild des Babys (offline), bleibt das Ei stehen (T3 a)
+			if (onBurst) {
+				waitForImages(on, lookFor("egg", "egg", [], 1));
+				return;
+			}
 		}
 		if (stage !== on) {
 			playing = false;
@@ -439,6 +460,19 @@ export function createDirector(session: Session): Director {
 		welcome();
 	}
 
+	/**
+	 * Ein Moment konnte nicht spielen, weil ein Bild fehlt (offline, M2.9 T3 a): Das
+	 * Gesehene bleibt stehen und gilt nicht als vorbei. Neuer Versuch nach `RETRY_MS` oder
+	 * sobald das Netz zurück ist (`retry`).
+	 */
+	function waitForImages(on: Stage, seen: Look) {
+		playing = false;
+		retryAt = performance.now() + RETRY_MS;
+		if (stage !== on) return;
+		look.value = seen;
+		on.setLook(seen);
+	}
+
 	/** Spielt eine wartende Begrüßung, sobald die Bühne frei ist. */
 	function welcome() {
 		const due = dueGreeting;
@@ -483,6 +517,17 @@ export function createDirector(session: Session): Director {
 		announced,
 		memory,
 		greeted,
+		settled() {
+			const state = session.state.value;
+			const shown = look.value;
+			if (playing || retryAt !== 0 || !state || !shown) return false;
+			return shown.figure === lookOf(state).figure;
+		},
+		retry() {
+			if (retryAt === 0) return;
+			retryAt = 0;
+			sync();
+		},
 		greet() {
 			const state = session.state.value;
 			const pet = session.pet.value;

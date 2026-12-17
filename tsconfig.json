@@ -18,5 +18,6 @@
 		"types": ["vite/client", "node"],
 		"allowImportingTsExtensions": true
 	},
-	"include": ["src", "tools", "vite.config.ts"]
+	"include": ["src", "tools", "vite.config.ts"],
+	"exclude": ["src/sw/worker.ts"]
 }
