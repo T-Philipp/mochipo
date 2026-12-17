@@ -3,6 +3,7 @@ import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import { BACKDROPS } from "../../scene/layout";
 import {
+	callsOf,
 	HOME,
 	ITEMS,
 	itemsAt,
@@ -65,5 +66,22 @@ describe("Orte", () => {
 			expect(itemsAt(place, baby())).not.toContain("medicine");
 			expect(itemsAt(place, sick)).toContain("medicine");
 		}
+	});
+});
+
+describe("Rufen der Blasen", () => {
+	it("Hunger, Laune und Sauberkeit rufen fast leer, die Schlaf-Blase nach dem Licht", () => {
+		expect(callsOf("hunger", baby({ fullness: 1 }), pet)).toBe(true);
+		expect(callsOf("hunger", baby({ fullness: 2 }), pet)).toBe(false);
+		expect(callsOf("clean", baby({ poops: 3 }), pet)).toBe(true);
+		// Schlafend bei Licht ruft sie, ohne Licht nicht – die Kraft ist in beiden Fällen gleich
+		const night = { minute: 23 * HOUR, asleep: true };
+		expect(callsOf("sleep", baby({ ...night, lightOn: true }), pet)).toBe(true);
+		expect(callsOf("sleep", baby({ ...night, lightOn: false }), pet)).toBe(
+			false,
+		);
+		expect(levelOf("sleep", baby({ ...night, lightOn: true }), pet)).toBe(
+			levelOf("sleep", baby({ ...night, lightOn: false }), pet),
+		);
 	});
 });

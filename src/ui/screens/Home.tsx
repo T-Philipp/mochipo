@@ -5,6 +5,7 @@ import type { PropPlacement } from "../../scene/stage";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import {
+	callsOf,
 	HOME,
 	ITEMS,
 	type Item,
@@ -26,6 +27,7 @@ import {
 	IconFood,
 	IconHeart,
 	IconHome,
+	IconLight,
 	IconPlay,
 	IconSettings,
 	IconSleep,
@@ -83,19 +85,25 @@ const ITEM_ICONS: Readonly<Record<ItemName, () => preact.JSX.Element>> = {
 function NeedBubble(props: {
 	need: Need;
 	level: Level;
+	/** Die Blase ruft: Hier ist etwas zu tun. */
+	calls: boolean;
+	/** Nur Schlaf: Mochipo schläft bei Licht – ein kleines Zeichen sagt es. */
+	lightStillOn?: boolean;
 	here: boolean;
 	/** Mochipo schläft: Die Blase ist gedämpft und führt nirgendwohin (J4). */
 	resting: boolean;
 	onPress: () => void;
 }) {
 	const Icon = NEED_ICONS[props.need];
-	const level = t(`home.level.${props.need}`, { level: props.level });
+	const level = props.lightStillOn
+		? `${t(`home.level.${props.need}`, { level: props.level })}. ${t("home.lightStillOn")}`
+		: t(`home.level.${props.need}`, { level: props.level });
 	return (
 		<button
 			type="button"
 			class="need"
 			data-kind={props.need}
-			data-low={!props.resting && props.level <= 1}
+			data-low={!props.resting && props.calls}
 			aria-disabled={props.resting || undefined}
 			aria-current={props.here ? "location" : undefined}
 			style={`--fill:${props.level * 25}%`}
@@ -106,6 +114,11 @@ function NeedBubble(props: {
 			}}
 		>
 			<Icon />
+			{props.lightStillOn && (
+				<span class="need-badge">
+					<IconLight />
+				</span>
+			)}
 		</button>
 	);
 }
@@ -389,6 +402,8 @@ export function Home({
 							key={need}
 							need={need}
 							level={levelOf(need, state, pet)}
+							calls={callsOf(need, state, pet)}
+							lightStillOn={need === "sleep" && state.asleep && state.lightOn}
 							here={placeOf(need) === here}
 							resting={state.asleep && need !== "sleep"}
 							onPress={() => {

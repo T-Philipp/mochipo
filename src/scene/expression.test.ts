@@ -12,6 +12,7 @@ import {
 	moodFor,
 	outcomeOf,
 	REACTIONS,
+	restCalls,
 	restLevel,
 	speaks,
 	viewOf,
@@ -24,7 +25,7 @@ const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
 const at = (hours: number, minutes = 0) =>
 	2 * DAY + hours * 60 + minutes - 12 * 60;
 
-/** Ein waches Kind um 14 Uhr; es schläft von 20 bis 7 Uhr. */
+/** Ein waches Kind um 14 Uhr; es schläft von 20 bis 6:30 Uhr. */
 const child = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",
@@ -81,19 +82,46 @@ describe("Füllstände der Blasen", () => {
 		).toEqual([4, 3, 2, 1, 0]);
 	});
 
-	it("Die Schlaf-Blase ruft, wenn Mochipo müde ist oder im Hellen schläft", () => {
-		expect(restLevel(child(), pet)).toBe(4);
-		expect(restLevel(child({ minute: at(19, 45) }), pet)).toBe(1);
-		expect(restLevel(child({ minute: at(22), asleep: true }), pet)).toBe(1);
-		expect(
-			restLevel(child({ minute: at(22), asleep: true, lightOn: false }), pet),
-		).toBe(4);
+	it("Die Schlaf-Blase zeigt die Kraft: tagsüber sinkt sie, im Schlaf füllt sie sich", () => {
+		// Das Kind wacht um 6:30 auf, ist ab 17 Uhr müde und schläft ab 20 Uhr
+		const kraft = (
+			hours: number,
+			minutes = 0,
+			change: Partial<PetState> = {},
+		) => restLevel(child({ minute: at(hours, minutes), ...change }), pet);
+		expect(kraft(6, 30)).toBe(4);
+		expect(kraft(9)).toBe(4);
+		expect(kraft(11)).toBe(3);
+		expect(kraft(14)).toBe(2);
+		expect(kraft(16, 59)).toBe(2);
+		// Müde: jetzt geht das Licht aus
+		expect(kraft(17)).toBe(1);
+		expect(kraft(19, 59)).toBe(1);
+		// Im Schlaf, mit oder ohne Licht, füllt sie sich bis zum Aufwachen
+		expect(kraft(20)).toBe(1);
+		expect(kraft(22, 0, { asleep: true })).toBe(2);
+		expect(kraft(22, 0, { asleep: true, lightOn: false })).toBe(2);
+		expect(kraft(2, 0, { asleep: true, lightOn: false })).toBe(3);
+		expect(kraft(5, 30, { asleep: true, lightOn: false })).toBe(4);
+		// Der Takt hinkt: Kurz nach der Weckzeit schläft es noch und ist ausgeschlafen
+		expect(kraft(6, 31, { asleep: true })).toBe(4);
+		// Das Ei hat keine Schlafzeit
+		expect(restLevel(child({ stage: "egg", form: "egg" }), pet)).toBe(4);
+	});
+
+	it("Die Schlaf-Blase ruft, solange das Licht an ist und Mochipo müde ist oder schläft", () => {
+		expect(restCalls(child(), pet)).toBe(false);
+		expect(restCalls(child({ minute: at(19, 45) }), pet)).toBe(true);
+		expect(restCalls(child({ minute: at(22), asleep: true }), pet)).toBe(true);
 		// Die Schlafzeit hat begonnen, der Takt hat es noch nicht gemerkt
-		expect(restLevel(child({ minute: at(20) }), pet)).toBe(1);
-		// Müde, das Licht ist schon aus: Mochipo schläft gleich ein, es gibt nichts zu tun
-		expect(restLevel(child({ minute: at(19, 45), lightOn: false }), pet)).toBe(
-			4,
+		expect(restCalls(child({ minute: at(20) }), pet)).toBe(true);
+		// Licht aus: nichts zu tun, auch wenn die Kraft noch niedrig ist
+		expect(restCalls(child({ minute: at(19, 45), lightOn: false }), pet)).toBe(
+			false,
 		);
+		expect(
+			restCalls(child({ minute: at(22), asleep: true, lightOn: false }), pet),
+		).toBe(false);
 	});
 });
 

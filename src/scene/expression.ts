@@ -10,9 +10,19 @@
  */
 
 import { isProud } from "../core/actions";
+import { BALANCE, type Balance, DAY } from "../core/balance";
+import { CATALOG, sleepOf } from "../core/forms";
 import { isSleepTime, isTired } from "../core/sleep";
+import { inSpan, minuteOfDay } from "../core/time";
 import { traitsOf } from "../core/traits";
-import type { CareKind, Level, Pet, PetState, Traits } from "../core/types";
+import type {
+	CareKind,
+	Catalog,
+	Level,
+	Pet,
+	PetState,
+	Traits,
+} from "../core/types";
 import type { CharacterName, Reaction } from "./character";
 import type { BackdropName } from "./layout";
 import { type Look, lookFor } from "./looks";
@@ -103,14 +113,45 @@ export const cleanliness = (state: Pick<PetState, "poops">): Level =>
 	(4 - state.poops) as Level;
 
 /**
- * Füllstand der Schlaf-Blase. Der Kern kennt keine Müdigkeit als Zahl; die Blase ruft,
- * wenn Mochipo müde ist oder im Hellen schläft. Ist das Licht schon aus, ist alles getan –
- * auch wenn Mochipo noch nicht eingeschlafen ist (M2.4).
+ * Füllstand der Schlaf-Blase als Kraft (Philipp, 2026-12-17, ersetzt J3): Sie sinkt
+ * tagsüber vom Aufwachen bis zur Müdigkeit von 4 auf 2, steht in der Müdigkeit auf 1
+ * und füllt sich im Schlaf bis zum Aufwachen wieder auf – ob mit oder ohne Licht. Der
+ * Kern kennt keine Kraft; sie folgt allein der Uhr und der Schlafzeit der Form. Ob die
+ * Blase ruft, sagt `restCalls`.
  */
-export function restLevel(state: Shown, pet: Pick<Pet, "createdAt">): Level {
-	if (!state.lightOn) return 4;
-	if (state.asleep || isSleepTime(state, pet, state.minute)) return 1;
-	return isTired(state, pet) ? 1 : 4;
+export function restLevel(
+	state: Shown,
+	pet: Born,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+): Level {
+	const sleep = sleepOf(state.form, state.stage, catalog);
+	if (sleep === null) return 4;
+	const now = minuteOfDay(pet, state.minute, state.utcOffsetMinutes);
+	const span = (from: number, to: number) => (((to - from) % DAY) + DAY) % DAY;
+	const tiredAt = sleep.from - balance.sleep.tiredBeforeMinutes;
+	if (state.asleep || inSpan(now, sleep.from, sleep.to)) {
+		// Schläft Mochipo noch kurz nach der Weckzeit (der Takt hinkt), ist es ausgeschlafen
+		const night = span(sleep.from, sleep.to);
+		const slept = span(sleep.from, now);
+		const done = night > 0 && slept < night ? slept / night : 1;
+		return (1 + Math.round(3 * done)) as Level;
+	}
+	if (inSpan(now, (tiredAt + DAY) % DAY, sleep.from)) return 1;
+	const day = span(sleep.to, tiredAt);
+	const used = day > 0 ? span(sleep.to, now) / day : 1;
+	return Math.max(2, 4 - Math.floor(3 * used)) as Level;
+}
+
+/**
+ * Ruft die Schlaf-Blase? Ja, solange das Licht an ist und Mochipo müde ist oder schläft:
+ * Dann ist etwas zu tun. Ist das Licht aus, ruht sie, auch wenn die Kraft noch niedrig ist.
+ */
+export function restCalls(state: Shown, pet: Born): boolean {
+	if (!state.lightOn || state.death) return false;
+	return (
+		state.asleep || isSleepTime(state, pet, state.minute) || isTired(state, pet)
+	);
 }
 
 /** Ein Bedürfnis ruft, wenn sein Füllstand fast leer ist. */

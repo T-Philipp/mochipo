@@ -64,6 +64,14 @@ export const IconSleep = () => (
 	</Icon>
 );
 
+/** Glühbirne: Das Licht ist an (Zeichen an der Schlaf-Blase). */
+export const IconLight = () => (
+	<Icon>
+		<path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" />
+		<path d="M9.8 19h4.4M10.6 21.2h2.8" fill="none" />
+	</Icon>
+);
+
 /** Herz: Status. */
 export const IconHeart = () => (
 	<Icon>

@@ -8,7 +8,13 @@
  * Platzhalter: Wo Gegenstände stehen.
  */
 import type { CareKind, Level, Pet, PetState } from "../../core/types";
-import { cleanliness, restLevel, type Setting } from "../../scene/expression";
+import {
+	cleanliness,
+	isLow,
+	restCalls,
+	restLevel,
+	type Setting,
+} from "../../scene/expression";
 import type { PropKind } from "../../scene/props";
 
 /** Bedürfnisse in der Reihenfolge der Blasen. */
@@ -146,6 +152,20 @@ export function levelOf(
 		case "sleep":
 			return restLevel(state, pet);
 	}
+}
+
+/**
+ * Ruft die Blase (sie hüpft)? Hunger, Laune und Sauberkeit rufen, wenn sie fast leer
+ * sind. Die Schlaf-Blase zeigt die Kraft und ruft, wenn das Licht aus soll (`restCalls`).
+ */
+export function callsOf(
+	need: Need,
+	state: PetState,
+	pet: Pick<Pet, "createdAt">,
+): boolean {
+	return need === "sleep"
+		? restCalls(state, pet)
+		: isLow(levelOf(need, state, pet));
 }
 
 /** Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. */

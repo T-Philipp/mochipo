@@ -131,6 +131,7 @@ export const de = {
 			clean: "Sauberkeit {level} von 4",
 			sleep: "Kraft {level} von 4",
 		},
+		lightStillOn: "Mochipo schläft, das Licht ist noch an",
 		back: "Zurück ins Zimmer",
 		status: "Wie geht es Mochipo?",
 		item: {
