@@ -205,3 +205,159 @@ export const Egg = () => (
 		<ellipse cx="21" cy="22" rx="4" ry="7" fill="#fff" opacity="0.8" />
 	</svg>
 );
+
+/** Haus: zurück ins Zimmer (M2.4). */
+export const IconHome = () => (
+	<Icon>
+		<path d="M3.5 11.5L12 4l8.5 7.5" fill="none" />
+		<path d="M6 10v9.5h4.5v-5h3v5H18V10" fill="none" />
+	</Icon>
+);
+
+/** Zahnrad: Einstellungen (M2.4). */
+export const IconSettings = () => (
+	<Icon>
+		<circle cx="12" cy="12" r="3" fill="none" />
+		<path
+			d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"
+			fill="none"
+		/>
+		<circle cx="12" cy="12" r="6.4" fill="none" />
+	</Icon>
+);
+
+/** Stern: bisherige Gefährten (M2.4). */
+export const IconCompanions = () => (
+	<Icon>
+		<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+	</Icon>
+);
+
+/*
+ * Gegenstände in der Szene (M2.4): farbig, ohne Schrift. Platzhalter, bis Requisiten in
+ * M3.7 gestaltet werden.
+ */
+
+/** Schale mit Reis: Mahlzeit. */
+export const Meal = () => (
+	<svg viewBox="0 0 60 44" aria-hidden="true">
+		<ellipse
+			cx="30"
+			cy="17"
+			rx="21"
+			ry="11"
+			fill="#fffaf2"
+			stroke="#8a6f57"
+			stroke-width="2.4"
+		/>
+		<circle cx="22" cy="13" r="2" fill="#f3e3d0" />
+		<circle cx="33" cy="11" r="2" fill="#f3e3d0" />
+		<circle cx="38" cy="17" r="1.6" fill="#7fc08a" />
+		<path
+			d="M5 20h50a25 20 0 0 1-50 0z"
+			fill="#8fc1e3"
+			stroke="#1f4266"
+			stroke-width="2.4"
+			stroke-linejoin="round"
+		/>
+		<path
+			d="M14 27q16 6 32 0"
+			stroke="#fffaf2"
+			stroke-width="2.4"
+			fill="none"
+			stroke-linecap="round"
+		/>
+	</svg>
+);
+
+/** Keks mit Streuseln: Snack. */
+export const Snack = () => (
+	<svg viewBox="0 0 44 44" aria-hidden="true">
+		<circle
+			cx="22"
+			cy="22"
+			r="18"
+			fill="#f2c07a"
+			stroke="#8a6f57"
+			stroke-width="2.4"
+		/>
+		<circle cx="15" cy="16" r="2.6" fill="#7a4f37" />
+		<circle cx="27" cy="13" r="2.2" fill="#7a4f37" />
+		<circle cx="29" cy="25" r="2.6" fill="#7a4f37" />
+		<circle cx="17" cy="28" r="2.2" fill="#7a4f37" />
+		<path
+			d="M21 20l3 1M10 22l2 2M33 17l1 3"
+			stroke="#f58fb0"
+			stroke-width="2.2"
+			stroke-linecap="round"
+		/>
+	</svg>
+);
+
+/** Löffel mit Saft: Medizin. */
+export const Medicine = () => (
+	<svg viewBox="0 0 60 34" aria-hidden="true">
+		<path
+			d="M24 17h32"
+			stroke="#b9cbd6"
+			stroke-width="5"
+			stroke-linecap="round"
+		/>
+		<ellipse
+			cx="15"
+			cy="17"
+			rx="12"
+			ry="9"
+			fill="#fffaf2"
+			stroke="#1f4266"
+			stroke-width="2.4"
+		/>
+		<ellipse cx="15" cy="17" rx="8" ry="5.5" fill="#f58fb0" />
+		<path
+			d="M10 15q2-2 5-2"
+			stroke="#fff"
+			stroke-width="1.6"
+			fill="none"
+			stroke-linecap="round"
+		/>
+	</svg>
+);
+
+/** Schwamm: Baden. */
+export const Sponge = () => (
+	<svg viewBox="0 0 56 40" aria-hidden="true">
+		<rect
+			x="4"
+			y="6"
+			width="48"
+			height="28"
+			rx="10"
+			fill="#ffe08a"
+			stroke="#8a6f57"
+			stroke-width="2.4"
+		/>
+		<rect x="4" y="6" width="48" height="9" rx="4.5" fill="#9fd8c8" />
+		<circle cx="16" cy="23" r="2.2" fill="#f2c56a" />
+		<circle cx="28" cy="27" r="1.8" fill="#f2c56a" />
+		<circle cx="38" cy="21" r="2.4" fill="#f2c56a" />
+	</svg>
+);
+
+/** Bunter Ball: Spielen auf der Wiese, Anstoßen im Zimmer. */
+export const Ball = () => (
+	<svg viewBox="0 0 44 44" aria-hidden="true">
+		<circle cx="22" cy="22" r="18" fill="#fffaf2" />
+		<path d="M22 4a18 18 0 0 1 15.6 9L22 22z" fill="#f58fb0" />
+		<path d="M37.6 31A18 18 0 0 1 22 40V22z" fill="#8fc1e3" />
+		<path d="M6.4 31A18 18 0 0 1 6.4 13L22 22z" fill="#ffd35c" />
+		<circle
+			cx="22"
+			cy="22"
+			r="18"
+			fill="none"
+			stroke="#1f4266"
+			stroke-width="2.4"
+		/>
+		<ellipse cx="15" cy="12" rx="3.6" ry="2.2" fill="#fff" opacity="0.8" />
+	</svg>
+);

@@ -4,14 +4,19 @@ import { Companions } from "./Companions";
 import { Evolve } from "./Evolve";
 import { Farewell } from "./Farewell";
 import { Hatch } from "./Hatch";
-import { Home } from "./Home";
 import { Minigame } from "./Minigame";
 import { Settings } from "./Settings";
 import { Status } from "./Status";
 
-/** Zu jedem Screen des Zustandsautomaten (`nav.ts`) die Ansicht. Fehlt eine, meldet es die Typprüfung. */
-export const VIEWS: Record<Screen, ComponentType<ScreenProps>> = {
-	home: Home,
+/**
+ * Zu jedem Screen des Zustandsautomaten (`nav.ts`) die Ansicht. Fehlt eine, meldet es die
+ * Typprüfung. Der Hauptbildschirm (`Home.tsx`) steht nicht hier: Er braucht das Spiel und
+ * wird von der App selbst gezeigt.
+ */
+export const VIEWS: Record<
+	Exclude<Screen, "home">,
+	ComponentType<ScreenProps>
+> = {
 	status: Status,
 	minigame: Minigame,
 	hatch: Hatch,

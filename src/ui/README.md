@@ -4,13 +4,26 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 
 | Datei | Inhalt |
 | --- | --- |
-| `App.tsx` | App-Shell: Die Szene füllt die Fläche, darüber der Hauptbildschirm mit der Bedienung in einer mittleren Spalte. Ein Screen ersetzt ihn (`full`) oder legt sich als Karte darüber (`overlay`) |
+| `App.tsx` | App-Shell: Die Szene füllt die Fläche, darüber der Hauptbildschirm mit der Bedienung in einer mittleren Spalte. Ein Screen ersetzt ihn (`full`) oder legt sich als Karte darüber (`overlay`). Rechnet das Spiel regelmäßig bis jetzt und speichert beim Verlassen |
 | `nav.ts` | Screens als Zustandsautomat: Liste der acht Screens mit ihrer Art (`root`, `place`, `moment`) und Darstellung (`full`, `overlay`), dazu `createNav()`. Hängt nicht am Browser-Verlauf |
-| `screens/index.ts` | zu jedem Screen die Ansicht |
+| `screens/index.ts` | zu jedem Screen außer dem Hauptbildschirm die Ansicht |
 | `screens/titles.ts` | zu jedem Screen der Name (über `t()`) |
 | `screens/ScreenFrame.tsx` | Rahmen aller Screens außer dem Hauptbildschirm: Überschrift, bei Orten der Weg zurück (Knopf, Escape, beim Overlay ein Tipp daneben), bei Momenten „Weiter“ |
-| `screens/Home.tsx` | Hauptbildschirm; bis M2.4 mit einer vorläufigen Liste aller Screens |
+| `screens/Home.tsx` | Hauptbildschirm (M2.4): Bedürfnis-Blasen, Gegenstände des Orts, Häufchen, Ei, Wunsch beim Quengeln, Abschied (Platzhalter bis M2.7), unter `/?zeitraffer` der Zeitraffer |
+| `game/game.ts` | das laufende Spiel: Sitzung, Regie, Bühne, Ort, Zeitraffer; entsteht einmal in `main.tsx` |
+| `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten, ohne Speicher |
+| `game/director.ts` | Regie: Zustand des Kerns → Figur, Charakter, Stimmung; Reaktion auf jede Pflege; feiert Schlüpfen und Entwicklung; Streicheln im stolzen Moment ist Loben |
+| `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände; wann es zurück ins Zimmer geht |
+| `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste |
+| `game/Wish.tsx` | Wunsch beim Quengeln, wegwischen ist Schimpfen |
+| `game/clock.ts` | Spieluhr mit Zeitraffer (auch für die Werkbank) |
+| `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
+| `icons.tsx` | Symbole und Gegenstände als SVG, ohne Schrift (auch für die Werkbank) |
 | `screens/*.tsx` | je Screen eine Datei, noch ohne Inhalt (M2.5 bis M2.10) |
 | `app.css` | Layout der Shell. Die Szene dahinter kommt aus `src/scene/` |
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.
+
+Neuer Ort: Eintrag in `PLACES` (`game/places.ts`) mit Hintergrund aus `src/scene/layout.ts` (je eine Fassung mit und ohne Licht), Gegenständen und der Blase, die hinführt. Neuer Gegenstand: Eintrag in `ITEMS` mit Handgriff und Pflege, Bild in `icons.tsx` und `ITEM_ICONS` (`Home.tsx`), Text unter `home.item` in `src/i18n/de.ts`.
+
+`/?zeitraffer`: dieselbe App mit schneller Uhr (×1, ×60, ×600) und eigener Datenbank `mochipo-zeitraffer`, damit der echte Spielstand nie Zeiten aus der Zukunft bekommt.

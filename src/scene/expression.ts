@@ -104,11 +104,12 @@ export const cleanliness = (state: Pick<PetState, "poops">): Level =>
 
 /**
  * Füllstand der Schlaf-Blase. Der Kern kennt keine Müdigkeit als Zahl; die Blase ruft,
- * wenn Mochipo müde ist oder im Hellen schläft.
+ * wenn Mochipo müde ist oder im Hellen schläft. Ist das Licht schon aus, ist alles getan –
+ * auch wenn Mochipo noch nicht eingeschlafen ist (M2.4).
  */
 export function restLevel(state: Shown, pet: Pick<Pet, "createdAt">): Level {
-	if (state.asleep || isSleepTime(state, pet, state.minute))
-		return state.lightOn ? 1 : 4;
+	if (!state.lightOn) return 4;
+	if (state.asleep || isSleepTime(state, pet, state.minute)) return 1;
 	return isTired(state, pet) ? 1 : 4;
 }
 

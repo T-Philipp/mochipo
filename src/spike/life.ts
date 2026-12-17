@@ -19,16 +19,18 @@ import {
 } from "../core/simulate";
 import type { LogEntry, Pet, PetState, Snapshot } from "../core/types";
 import {
-	type BenchClock,
+	type GameClock,
 	gameTime,
 	jumpTo,
 	type Speed,
 	startClock,
 	withSpeed,
-} from "./clock";
+} from "../ui/game/clock";
 import { nextCare } from "./keeper";
 
 const MINUTE = 60_000;
+/** Geschwindigkeiten des Zeitraffers in der Werkbank. */
+export const SPEEDS = [1, 60, 3600] as const;
 /** Schrittweite beim Sprung: Der Pfleger schaut so oft vorbei. */
 const JUMP_STEP_MINUTES = 30;
 /** Längster Sprung, damit ein Fehler die Seite nicht festhält. */
@@ -52,7 +54,7 @@ interface Life {
 /** Der Zustand, wie ihn der Kern zuletzt gerechnet hat. */
 export const pet = signal<Pet | undefined>(undefined);
 export const current = signal<PetState | undefined>(undefined);
-export const clock = signal<BenchClock>(startClock(Date.now()));
+export const clock = signal<GameClock>(startClock(Date.now()));
 /** Länge des Logs, zum Anzeigen. */
 export const entries = signal(0);
 /** Was der Kern zuletzt meldete, neueste zuerst – für die Liste unter der Lupe. */

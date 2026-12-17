@@ -113,6 +113,8 @@ Philipps Einwand zum klickbaren Entwurf: Viermal eine Blase antippen, damit Moch
 
 Der klickbare Entwurf unten zeigt noch den Stand davor (Blase antippen löst die Pflege aus). Er bleibt als Skizze von Blasen, Status und Momenten gültig; die Pflege am Ort wird mit dem echten Kern in Phase 2 gebaut (M2.4).
 
+**Gebaut in M2.4 (2026-12-17):** Zimmer, Küche, Bad und Wiese, jeder Ort mit und ohne Licht (Philipp: „Wir brauchen jedes Zimmer dann halt auch in der Variante mit Licht und ohne Licht“). Erziehen ohne Knöpfe: Quengelt Mochipo, zeigt eine Gedankenblase einen Wunsch – wegwischen heißt Nein und ist Schimpfen; im stolzen Moment strahlt Mochipo, Streicheln ist dann Loben. Medizin erscheint bei Krankheit an jedem Ort und wird wie Futter zum Mund gezogen. Mochipo reagiert am Kopf, am Bauch und an der Seite verschieden. Einzelheiten und Platzhalter: `src/ui/README.md`, `docs/stand.md` (J).
+
 ## Abläufe (Entwurf, beschrieben statt gebaut)
 
 Gemeinsamer Grundsatz (entschieden am 2026-12-15): **Besondere Momente warten auf den Besuch.** Schlüpfen, Entwicklung, Reifeform und Abschied laufen erst ab, wenn die App offen ist – niemand verpasst sie, passend zu „ohne Besuch passiert wenig“. Der Kern rechnet den Zeitpunkt aus, die Szene spielt den Moment beim nächsten Öffnen.

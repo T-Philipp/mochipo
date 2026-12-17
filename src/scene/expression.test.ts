@@ -90,6 +90,10 @@ describe("Füllstände der Blasen", () => {
 		).toBe(4);
 		// Die Schlafzeit hat begonnen, der Takt hat es noch nicht gemerkt
 		expect(restLevel(child({ minute: at(20) }), pet)).toBe(1);
+		// Müde, das Licht ist schon aus: Mochipo schläft gleich ein, es gibt nichts zu tun
+		expect(restLevel(child({ minute: at(19, 45), lightOn: false }), pet)).toBe(
+			4,
+		);
 	});
 });
 

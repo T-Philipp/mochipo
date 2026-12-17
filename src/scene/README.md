@@ -5,7 +5,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | Datei | Inhalt |
 | --- | --- |
 | `Scene.tsx`, `scene.css` | die Szene als Komponente: alle Hintergründe übereinander, Zeichenfläche, Bühne; achtet auf `prefers-reduced-motion` |
-| `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger, stellt sich nach verlorenem Grafik-Kontext wieder her |
+| `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger (Kopf, Bauch, Seite), stellt sich nach verlorenem Grafik-Kontext wieder her. Seit M2.4: `locate` (Mund und Körper auf dem Bildschirm), `watch` (schaut auf Herangetragenes, öffnet den Mund), `attend` (mehr Einfälle) |
 | `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |
 | `figure.ts` | **Format der Ebenen**: liest und prüft `figur.json` (rein). Beschrieben in `docs/konzept.md` |
 | `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens (Blüte, Pusteblume), Verblassen im Alter (rein) |
@@ -15,7 +15,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Haltungen, Mund, Augen, Effekte, Stimmungen, Charaktere (rein) |
 | `motion.ts` | volle oder ruhige Bewegung (rein) |
 | `sounds.ts`, `audio.ts` | Laute als Daten und Klangerzeugung mit Web Audio |
-| `backdrops/` | Hintergründe als Vektorbilder |
+| `backdrops/` | Hintergründe als Vektorbilder: Zimmer, Küche, Bad, Wiese, je mit und ohne Licht (`-dark`) |
 
 Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder) und entstehen mit `sh blender/durchstich.sh`.
 

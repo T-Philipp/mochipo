@@ -12,8 +12,8 @@ import type {
 	TraitId,
 } from "../core/types";
 import { fmt, t } from "../i18n";
-import { SPEEDS } from "./clock";
-import { IconClose } from "./icons";
+
+import { IconClose } from "../ui/icons";
 import {
 	clock,
 	entries,
@@ -22,6 +22,7 @@ import {
 	minutesLeft,
 	newEgg,
 	recent,
+	SPEEDS,
 	setSpeed,
 	toggleVacation,
 	write,

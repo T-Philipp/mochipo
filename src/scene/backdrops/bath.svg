@@ -24,6 +24,6 @@
 <rect y="150" width="440" height="90" fill="#eaf4f8"/>
 <path d="M0 163 H440 M0 180 H440 M0 201 H440 M0 226 H440 M0 150 L-198 240 M22 150 L-156 240 M44 150 L-114 240 M66 150 L-73 240 M88 150 L-31 240 M110 150 L11 240 M132 150 L53 240 M154 150 L95 240 M176 150 L136 240 M198 150 L178 240 M220 150 L220 240 M242 150 L262 240 M264 150 L304 240 M286 150 L345 240 M308 150 L387 240 M330 150 L429 240 M352 150 L471 240 M374 150 L513 240 M396 150 L554 240 M418 150 L596 240 M440 150 L638 240" stroke="#d3e6ee" stroke-width="1.1" fill="none"/>
 <rect y="143" width="440" height="7.5" fill="#f6fbfd"/><path d="M0 143 H440" stroke="#cfe3ee" stroke-width="1"/>
-<rect x="132" y="158" width="176" height="27" rx="13.5" fill="#b9a9ee"/><rect x="140" y="162" width="160" height="19" rx="9.5" fill="#d4c9f7"/>
-<path d="M164 162 V181 M188 162 V181 M212 162 V181 M236 162 V181 M260 162 V181 M284 162 V181" stroke="#c4b6f2" stroke-width="3"/>
+<rect x="160" y="160" width="120" height="22" rx="11" fill="#cbbff4"/><rect x="166" y="163.5" width="108" height="15" rx="7.5" fill="#e2dafb"/>
+<path d="M184 163.5 V178.5 M202 163.5 V178.5 M220 163.5 V178.5 M238 163.5 V178.5 M256 163.5 V178.5" stroke="#d3c8f6" stroke-width="2.4"/>
 </svg>

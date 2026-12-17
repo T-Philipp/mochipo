@@ -22,7 +22,8 @@ describe("Screens", () => {
 
 	it("haben alle eine Ansicht und einen Namen", () => {
 		for (const id of ALL) {
-			expect(VIEWS[id], id).toBeTypeOf("function");
+			// Den Hauptbildschirm zeigt die App selbst, mit dem Spiel
+			if (id !== "home") expect(VIEWS[id], id).toBeTypeOf("function");
 			expect(TITLES[id]().trim(), id).not.toBe("");
 			// Ein fehlender Text käme als Schlüssel zurück
 			expect(TITLES[id](), id).not.toContain("screen.");

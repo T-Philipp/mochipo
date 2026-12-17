@@ -3,6 +3,7 @@ import { render } from "preact";
 import { locale, t } from "./i18n";
 import { requestPersistence } from "./store/persist";
 import { App } from "./ui/App";
+import { createGame } from "./ui/game/game";
 import { createNav } from "./ui/nav";
 import "./ui/app.css";
 
@@ -19,7 +20,11 @@ if (root) {
 			render(<module.Spike />, root);
 		});
 	} else {
-		render(<App nav={createNav()} />, root);
+		// `/?zeitraffer`: schnelle Uhr und eigene Datenbank zum Ausprobieren (M2.4)
+		const game = createGame({
+			timelapse: new URLSearchParams(location.search).has("zeitraffer"),
+		});
+		render(<App nav={createNav()} game={game} />, root);
 		// Der Browser soll den Spielstand nicht von sich aus löschen (M2.2)
 		void requestPersistence();
 	}

@@ -24,7 +24,7 @@
 <rect y="150" width="440" height="90" fill="#343e68"/>
 <path d="M0 163 H440 M0 180 H440 M0 201 H440 M0 226 H440 M0 150 L-198 240 M22 150 L-156 240 M44 150 L-114 240 M66 150 L-73 240 M88 150 L-31 240 M110 150 L11 240 M132 150 L53 240 M154 150 L95 240 M176 150 L136 240 M198 150 L178 240 M220 150 L220 240 M242 150 L262 240 M264 150 L304 240 M286 150 L345 240 M308 150 L387 240 M330 150 L429 240 M352 150 L471 240 M374 150 L513 240 M396 150 L554 240 M418 150 L596 240 M440 150 L638 240" stroke="#323b64" stroke-width="1.1" fill="none"/>
 <rect y="143" width="440" height="7.5" fill="#495793"/><path d="M0 143 H440" stroke="#45528a" stroke-width="1"/>
-<rect x="132" y="158" width="176" height="27" rx="13.5" fill="#4f548a"/><rect x="140" y="162" width="160" height="19" rx="9.5" fill="#4a558f"/>
-<path d="M164 162 V181 M188 162 V181 M212 162 V181 M236 162 V181 M260 162 V181 M284 162 V181" stroke="#4d558c" stroke-width="3"/>
+<rect x="160" y="160" width="120" height="22" rx="11" fill="#4b558e"/><rect x="166" y="163.5" width="108" height="15" rx="7.5" fill="#495692"/>
+<path d="M184 163.5 V178.5 M202 163.5 V178.5 M220 163.5 V178.5 M238 163.5 V178.5 M256 163.5 V178.5" stroke="#4a558f" stroke-width="2.4"/>
 <ellipse cx="220" cy="170" rx="70" ry="9" fill="#c9d5ff" opacity="0.12"/>
 </svg>

@@ -1,0 +1,218 @@
+import "fake-indexeddb/auto";
+import { IDBFactory } from "fake-indexeddb";
+import { openDB } from "idb";
+import { beforeEach, describe, expect, it } from "vitest";
+import { DB_NAME } from "../../store/schema";
+import { type OpenResult, openStore } from "../../store/store";
+import { createSession, IDLE_SAVE_MS, type Session } from "./session";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const T0 = Date.UTC(2026, 11, 17, 9, 0);
+
+let now = T0;
+let reloads = 0;
+let ids = 0;
+
+beforeEach(() => {
+	globalThis.indexedDB = new IDBFactory();
+	now = T0;
+	reloads = 0;
+	ids = 0;
+});
+
+function start(
+	open: () => Promise<OpenResult> = () => openStore({ name: DB_NAME }),
+): Session {
+	return createSession({
+		open,
+		now: () => now,
+		offsetAt: () => 60,
+		seed: () => 4242,
+		newId: () => `pet-${++ids}`,
+		reload: () => {
+			reloads++;
+		},
+	});
+}
+
+/** Wartet, bis alles gespeichert ist. */
+async function settled(session: Session) {
+	await session.ready;
+	await session.persist();
+}
+
+/** Bringt ein frisches Ei zum Schlüpfen: Antippen hilft, die Zeit tut den Rest. */
+async function hatched(session: Session) {
+	await session.ready;
+	for (let i = 0; i < 400 && session.state.value?.stage === "egg"; i++) {
+		now += 5 * MINUTE;
+		session.write({ kind: "stroke" });
+	}
+	expect(session.state.value?.stage).toBe("baby");
+}
+
+describe("Spielsitzung", () => {
+	it("legt beim ersten Öffnen ein Ei und speichert es", async () => {
+		const session = start();
+		await settled(session);
+		expect(session.phase.value).toBe("ready");
+		expect(session.state.value?.stage).toBe("egg");
+		expect(session.pet.value?.id).toBe("pet-1");
+
+		// Beim nächsten Öffnen ist dasselbe Ei da, kein neues
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.id).toBe("pet-1");
+		expect(ids).toBe(1);
+	});
+
+	it("schreibt jede Aktion ins Log und rechnet nach dem Neuladen gleich weiter", async () => {
+		const session = start();
+		await hatched(session);
+		now += 2 * HOUR;
+		expect(session.write({ kind: "meal" })).toBeUndefined();
+		expect(session.write({ kind: "medicine" })).toBe("not-sick");
+		await settled(session);
+		const before = session.state.value;
+
+		const again = start();
+		await again.ready;
+		expect(again.state.value).toEqual(before);
+	});
+
+	it("rechnet nach einer langen Pause aus dem Log nach", async () => {
+		const session = start();
+		await hatched(session);
+		await settled(session);
+		now += 3 * HOUR;
+		const again = start();
+		await again.ready;
+		session.refresh(false);
+		expect(again.state.value).toEqual(session.state.value);
+		expect(again.state.value?.fullness).toBeLessThan(4);
+	});
+
+	it("speichert ohne neue Einträge nur selten", async () => {
+		const session = start();
+		await settled(session);
+		const writes = async () => {
+			const db = await openDB(DB_NAME);
+			const snapshot = await db.get("snapshot", "pet-1");
+			db.close();
+			return snapshot.state.minute as number;
+		};
+		now += 10 * MINUTE;
+		session.refresh(false);
+		await session.persist();
+		const first = await writes();
+		now += 40_000;
+		session.refresh(false);
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		// Noch keine Minute ohne Speichern vergangen: Der gespeicherte Snapshot bleibt
+		expect(await writes()).toBe(first);
+		now += IDLE_SAVE_MS;
+		session.refresh(false);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(await writes()).toBeGreaterThan(first);
+	});
+
+	it("meldet ein Quengeln erst als gesehen, wenn jemand hinsieht", async () => {
+		const session = start();
+		await hatched(session);
+		// Bis Mochipo quengelt: satt und froh halten, damit es keinen Grund hat
+		for (let i = 0; i < 2000 && !session.state.value?.whining; i++) {
+			now += 10 * MINUTE;
+			session.refresh(false);
+			const state = session.state.value;
+			if (state && !state.asleep && state.fullness < 3)
+				session.write({ kind: "meal" });
+		}
+		const whining = session.state.value?.whining;
+		expect(whining?.seenAt).toBeNull();
+		session.refresh(true);
+		expect(session.state.value?.whining?.seenAt).not.toBeNull();
+	});
+
+	it("spielt ohne Speicher weiter, wenn der Browser keinen hergibt", async () => {
+		const session = start(async () => ({ ok: false, reason: "failed" }));
+		await session.ready;
+		expect(session.phase.value).toBe("unsaved");
+		expect(session.state.value?.stage).toBe("egg");
+		await hatched(session);
+	});
+
+	it("lädt neu, wenn die Daten von einer neueren App stammen", async () => {
+		const session = start(async () => ({ ok: false, reason: "newer" }));
+		await session.ready;
+		expect(reloads).toBe(1);
+		expect(session.state.value).toBeUndefined();
+	});
+
+	it("lädt neu, wenn ein anderes Fenster weiter ist", async () => {
+		const one = start();
+		await settled(one);
+		const two = start();
+		await two.ready;
+		now += MINUTE;
+		one.write({ kind: "stroke" });
+		await one.persist();
+		two.write({ kind: "stroke" });
+		await two.persist();
+		expect(reloads).toBe(1);
+	});
+
+	it("spielt kaputte Daten nicht und löscht nichts", async () => {
+		const session = start();
+		await settled(session);
+		const raw = await openDB(DB_NAME);
+		await raw.delete("snapshot", "pet-1");
+		raw.close();
+
+		const again = start();
+		await again.ready;
+		expect(again.phase.value).toBe("broken");
+		expect(again.state.value).toBeUndefined();
+		const check = await openDB(DB_NAME);
+		expect(await check.count("pet")).toBe(1);
+		check.close();
+	});
+
+	it("legt nach dem Abschied ein neues Ei und behält die Erinnerung", async () => {
+		const session = start();
+		await hatched(session);
+		// Ganz ohne Pflege verhungert das Baby nach rund zwei Tagen
+		for (let i = 0; i < 30 && !session.state.value?.death; i++) {
+			now += 6 * HOUR;
+			session.refresh(false);
+		}
+		const death = session.state.value?.death;
+		expect(death?.cause).toBe("hunger");
+		await session.newEgg();
+		await settled(session);
+		expect(session.pet.value?.id).toBe("pet-2");
+		expect(session.state.value?.stage).toBe("egg");
+
+		const store = await openStore({ name: DB_NAME });
+		if (!store.ok) throw new Error("kein Speicher");
+		const [companion] = await store.store.companions();
+		expect(companion).toMatchObject({ petId: "pet-1", cause: "hunger" });
+		expect(companion?.diedAt).toBeLessThanOrEqual(now);
+		expect(await store.store.loadGame()).toMatchObject({
+			kind: "game",
+			game: { pet: { id: "pet-2" } },
+		});
+		store.store.close();
+	});
+
+	it("merkt sich jede gesehene Form", async () => {
+		const session = start();
+		await hatched(session);
+		await settled(session);
+		const store = await openStore({ name: DB_NAME });
+		if (!store.ok) throw new Error("kein Speicher");
+		const forms = (await store.store.unlocks()).map((unlock) => unlock.form);
+		expect(forms).toEqual(expect.arrayContaining(["egg", "baby"]));
+		store.store.close();
+	});
+});

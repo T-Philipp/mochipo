@@ -44,7 +44,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
-| M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | in Arbeit · Claude Code (Opus) auf CachyOS · 2026-12-17 |
+| M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | in Arbeit · Claude Code (Opus) auf CachyOS · 2026-12-17 · gebaut, wartet auf Philipps Blick |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
@@ -343,13 +343,14 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 
 Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 2026-12-15).
 
-- [ ] Vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf) zeigen den Füllstand und führen an den passenden Ort; Tippflächen mindestens 48 × 48 px, für Vorlesehilfen benannt
-- [ ] Pflege am Ort mit einem Handgriff: Futter zum Mund, Schwamm, Lampe; Antippen bewirkt dasselbe wie Ziehen
-- [ ] Erziehen ohne Knöpfe: Wie man lobt und schimpft, wird hier neu überlegt (Entscheidung vom 2026-12-16); Medizin bei Krankheit
-- [ ] Antippen von Mochipo = Streicheln
-- [ ] Orte als Daten: Hintergrund, Gegenstände, Handgriff
-- [ ] Jede Aktion landet im Log und läuft durch `simulate`
-- [ ] Offen, aus dem Lebenslauf-Simulator (2026-12-16): Ein Besuch ist nach rund 2,5 Minuten erledigt, danach gibt es nichts mehr zu tun. Klären, was es zu sehen und zu tun gibt, wenn alles versorgt ist – etwa Reaktionen auf Antippen, Leerlauf-Animationen; betrifft auch Szene (M2.3) und Minispiel (M2.6)
+- [x] Vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf) zeigen den Füllstand und führen an den passenden Ort; Tippflächen mindestens 48 × 48 px, für Vorlesehilfen benannt
+- [x] Pflege am Ort mit einem Handgriff: Futter zum Mund, Schwamm, Lampe; Antippen bewirkt dasselbe wie Ziehen
+- [x] Erziehen ohne Knöpfe (Philipp, 2026-12-17): Wunsch beim Quengeln wegwischen ist Schimpfen, Streicheln im stolzen Moment ist Loben; Medizin erscheint bei Krankheit an jedem Ort
+- [x] Antippen von Mochipo = Streicheln (Kopf, Bauch und Seite reagieren verschieden)
+- [x] Orte als Daten: Hintergrund, Gegenstände, Handgriff (`src/ui/game/places.ts`); Zimmer, Küche, Bad und Wiese, jeder Ort mit und ohne Licht (Philipp, 2026-12-17)
+- [x] Jede Aktion landet im Log und läuft durch `simulate`; der Spielstand wird gespeichert (`src/ui/game/session.ts`)
+- [x] Was nach der Pflege bleibt (Philipp, 2026-12-17): Antippen an verschiedenen Stellen, mehr Einfälle, solange sich jemand beschäftigt, ein Ball im Zimmer. Größeres nach der Testwoche
+- [x] Zum Ausprobieren: `/?zeitraffer` mit ×1, ×60, ×600 und eigener Datenbank (Philipp, 2026-12-17)
 
 ### M2.5 Status-Screen
 

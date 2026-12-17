@@ -166,6 +166,8 @@ export interface Stage {
 }
 
 const MAX_PIXEL_RATIO = 3;
+/** Mund, der sich dem Herangetragenen öffnet: weiter als `round` (Platzhalter). */
+const EXPECTING_MOUTH = { width: 0.6, curve: 0, open: 2.4, wave: 0 } as const;
 /** So lange nach der letzten Beschäftigung kommen Einfälle öfter (Platzhalter). */
 const ATTENTION_SECONDS = 25;
 /** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
@@ -802,7 +804,7 @@ export function createStage(options: StageOptions): Stage {
 		const restingMouth = MOUTHS[reaction?.mouth ?? mood.mouth];
 		const wantedMouth =
 			expecting > 0.01
-				? mixMouth(restingMouth, MOUTHS.round, expecting)
+				? mixMouth(restingMouth, EXPECTING_MOUTH, expecting)
 				: restingMouth;
 		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
 		breathe = smooth(breathe, reaction ? 0 : (mood.breathe ?? 0), 6, seconds);

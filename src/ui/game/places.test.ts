@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { initialState } from "../../core/state";
+import type { PetState } from "../../core/types";
+import { BACKDROPS } from "../../scene/layout";
+import {
+	HOME,
+	ITEMS,
+	isDone,
+	itemsAt,
+	levelOf,
+	NEEDS,
+	PLACES,
+	type PlaceName,
+	placeOf,
+} from "./places";
+
+const pet = { createdAt: 0 };
+const HOUR = 60;
+
+const baby = (change: Partial<PetState> = {}): PetState => ({
+	...initialState(60, null),
+	stage: "baby",
+	form: "baby",
+	minute: 14 * HOUR,
+	fullness: 2,
+	mood: 2,
+	...change,
+});
+
+describe("Orte", () => {
+	it("hat für jede Blase genau einen Ort", () => {
+		const needs = Object.values(PLACES).map((place) => place.need);
+		expect([...needs].sort()).toEqual([...NEEDS].sort());
+		for (const need of NEEDS) expect(PLACES[placeOf(need)].need).toBe(need);
+		expect(placeOf("sleep")).toBe(HOME);
+	});
+
+	it("zeigt jeden Ort mit einem vorhandenen Hintergrund, mit und ohne Licht", () => {
+		for (const place of Object.values(PLACES)) {
+			expect(BACKDROPS).toContain(place.setting);
+			expect(BACKDROPS).toContain(`${place.setting}-dark`);
+		}
+	});
+
+	it("legt nur bekannte Gegenstände an die Orte", () => {
+		for (const place of Object.values(PLACES))
+			for (const item of place.items) expect(ITEMS[item]).toBeDefined();
+	});
+
+	it("führt jede Pflege des Kerns über einen Gegenstand", () => {
+		const cares = new Set(Object.values(ITEMS).map((item) => item.care));
+		for (const care of ["meal", "snack", "medicine", "clean", "play", "light"])
+			expect(cares).toContain(care);
+	});
+
+	it("liest die Füllstände der Blasen aus dem Zustand", () => {
+		const state = baby({ fullness: 1, mood: 3, poops: 2 });
+		expect(levelOf("hunger", state, pet)).toBe(1);
+		expect(levelOf("mood", state, pet)).toBe(3);
+		expect(levelOf("clean", state, pet)).toBe(2);
+	});
+
+	it("geht zurück ins Zimmer, sobald das Bedürfnis des Orts gestillt ist", () => {
+		expect(isDone("kitchen", baby({ fullness: 3 }), pet)).toBe(false);
+		expect(isDone("kitchen", baby({ fullness: 4 }), pet)).toBe(true);
+		expect(isDone("meadow", baby({ mood: 4 }), pet)).toBe(true);
+		expect(isDone("bath", baby({ poops: 0 }), pet)).toBe(true);
+		expect(isDone("bath", baby({ poops: 1 }), pet)).toBe(false);
+		// Im Zimmer ist man schon
+		expect(isDone(HOME, baby({ fullness: 4, mood: 4 }), pet)).toBe(false);
+	});
+
+	it("bringt die Medizin bei Krankheit an jeden Ort", () => {
+		const sick = baby({ illness: { dosesLeft: 1 } });
+		for (const place of Object.keys(PLACES) as PlaceName[]) {
+			expect(itemsAt(place, baby())).not.toContain("medicine");
+			expect(itemsAt(place, sick)).toContain("medicine");
+		}
+	});
+});

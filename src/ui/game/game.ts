@@ -1,0 +1,116 @@
+/**
+ * Das laufende Spiel (M2.4): Sitzung, Regie, Bühne, Ort und – nur unter `/?zeitraffer` –
+ * der Zeitraffer. Entsteht einmal in `main.tsx` und wird an App und Hauptbildschirm gereicht.
+ */
+import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
+import type { Stage } from "../../scene/stage";
+import { DB_NAME } from "../../store/schema";
+import { openStore } from "../../store/store";
+import { type GameClock, gameTime, startClock, withSpeed } from "./clock";
+import { createDirector, type Director } from "./director";
+import { HOME, type PlaceName } from "./places";
+import { createSession, type Session } from "./session";
+
+/** Eigene Datenbank für den Zeitraffer: Der echte Spielstand bekommt nie Zeiten aus der Zukunft. */
+export const TIMELAPSE_DB = `${DB_NAME}-zeitraffer`;
+/** Geschwindigkeiten des Zeitraffers (Philipp, 2026-12-17, I4). */
+export const TIMELAPSE_SPEEDS = [1, 60, 600] as const;
+
+export interface Timelapse {
+	readonly speed: ReadonlySignal<number>;
+	setSpeed(speed: number): void;
+}
+
+export interface Game {
+	readonly session: Session;
+	readonly director: Director;
+	/** Die Bühne der Szene, sobald die erste Figur geladen ist. */
+	readonly stage: Signal<Stage | undefined>;
+	/** Wo man gerade ist. */
+	readonly place: Signal<PlaceName>;
+	/** So oft rechnet das Spiel bis jetzt (ms). */
+	readonly refreshMs: number;
+	/** Nur unter `/?zeitraffer`. */
+	readonly timelapse: Timelapse | undefined;
+}
+
+/** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
+const TIMELAPSE_CLOCK_KEY = "mochipo-zeitraffer-uhr";
+
+/**
+ * Uhr des Zeitraffers beim Öffnen: dort, wo sie zuletzt stand, plus die echte Zeit
+ * seitdem. Sonst läge die Spielzeit nach dem Neuladen hinter dem gespeicherten Stand.
+ */
+function resumeClock(real: number): GameClock {
+	try {
+		const saved = JSON.parse(
+			localStorage.getItem(TIMELAPSE_CLOCK_KEY) ?? "null",
+		) as { real?: unknown; game?: unknown } | null;
+		if (typeof saved?.real === "number" && typeof saved.game === "number")
+			return {
+				real,
+				game: Math.max(real, saved.game + Math.max(0, real - saved.real)),
+				speed: 1,
+			};
+	} catch {
+		// Kein Speicher oder Unlesbares: dann beginnt die Uhr bei der echten Zeit
+	}
+	return startClock(real);
+}
+
+function rememberClock(clock: GameClock, real: number) {
+	try {
+		localStorage.setItem(
+			TIMELAPSE_CLOCK_KEY,
+			JSON.stringify({ real, game: gameTime(clock, real) }),
+		);
+	} catch {
+		// Ohne Speicher beginnt der Zeitraffer beim nächsten Mal mit der echten Zeit
+	}
+}
+
+/** Abstand der Ortszeit zu UTC in Minuten, wie ihn der Browser zur Zeit `at` kennt. */
+const offsetAt = (at: number) => -new Date(at).getTimezoneOffset();
+
+export function createGame(options: { readonly timelapse: boolean }): Game {
+	const clock = signal<GameClock>(
+		options.timelapse ? resumeClock(Date.now()) : startClock(Date.now()),
+	);
+	const now = options.timelapse
+		? () => {
+				const real = Date.now();
+				rememberClock(clock.value, real);
+				return gameTime(clock.value, real);
+			}
+		: () => Date.now();
+	const session = createSession({
+		open: () =>
+			openStore({
+				name: options.timelapse ? TIMELAPSE_DB : DB_NAME,
+				onLost: () => location.reload(),
+			}),
+		now,
+		offsetAt,
+		seed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+		newId: () => crypto.randomUUID(),
+		// Zwei Fenster oder eine neuere App: still neu laden (Platzhalter G3)
+		reload: () => location.reload(),
+	});
+	const speed = signal(1);
+	return {
+		session,
+		director: createDirector(session),
+		stage: signal(undefined),
+		place: signal(HOME),
+		refreshMs: options.timelapse ? 250 : 1000,
+		timelapse: options.timelapse
+			? {
+					speed,
+					setSpeed(next) {
+						clock.value = withSpeed(clock.value, next, Date.now());
+						speed.value = next;
+					},
+				}
+			: undefined,
+	};
+}

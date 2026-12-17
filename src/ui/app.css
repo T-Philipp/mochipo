@@ -97,18 +97,7 @@ body {
 	white-space: nowrap;
 }
 
-/* --- Hauptbildschirm --- */
-.home {
-	align-content: end;
-}
-
-/* Gerüst (M2.1): Liste aller Screens, entfällt mit den echten Einstiegen */
-.draft-menu {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	justify-content: center;
-}
+/* --- Hauptbildschirm: src/ui/game/game.css --- */
 
 /*
  * --- Alle anderen Screens ---

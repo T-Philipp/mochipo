@@ -20,7 +20,6 @@ import {
 } from "../scene/expression";
 import { type Look, lookFor } from "../scene/looks";
 import type { MoodName } from "../scene/moods";
-import { Inspector } from "./Inspector";
 import {
 	Egg,
 	IconAge,
@@ -40,7 +39,8 @@ import {
 	IconWeight,
 	Lamp,
 	Poop,
-} from "./icons";
+} from "../ui/icons";
+import { Inspector } from "./Inspector";
 import { current, newEgg, pet, refresh, takeEvents, write } from "./life";
 import {
 	benchCharacter,

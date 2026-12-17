@@ -26,7 +26,6 @@ export const de = {
 	},
 	// Gerüst der App-Shell (M2.1): entfällt, sobald die Screens Inhalt und echte Einstiege haben.
 	shell: {
-		menu: "Alle Bildschirme",
 		draft: "Hier wird noch gebaut.",
 	},
 	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt mit der Werkbank, spätestens vor M2.12.
@@ -270,6 +269,53 @@ export const de = {
 		no: "nein",
 		none: "–",
 		minuteAt: "Minute {minute}",
+	},
+	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
+	home: {
+		need: {
+			hunger: "Hunger: in die Küche",
+			mood: "Laune: auf die Wiese",
+			clean: "Sauberkeit: ins Bad",
+			sleep: "Schlaf: ins Zimmer",
+		},
+		level: {
+			hunger: "Sattheit {level} von 4",
+			mood: "Laune {level} von 4",
+			clean: "Sauberkeit {level} von 4",
+			sleep: "Kraft {level} von 4",
+		},
+		back: "Zurück ins Zimmer",
+		status: "Wie geht es Mochipo?",
+		item: {
+			meal: "Mahlzeit: zum Mund ziehen oder antippen",
+			snack: "Snack: zum Mund ziehen oder antippen",
+			medicine: "Medizin: zum Mund ziehen oder antippen",
+			sponge: "Schwamm: über Mochipo rubbeln oder antippen",
+			ball: "Ball: zu Mochipo werfen oder antippen",
+			toy: "Ball zum Anstoßen",
+			lampOn: "Licht ausmachen",
+			lampOff: "Licht anmachen",
+		},
+		poop: "Häufchen wegmachen",
+		egg: "Ei: Antippen hilft beim Schlüpfen",
+		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		unsaved: "Dieser Browser speichert das Spiel nicht.",
+		broken: "Der Spielstand lässt sich nicht lesen. Es wurde nichts gelöscht.",
+		// Platzhalter bis M2.7
+		farewell: {
+			title: "Abschied",
+			hunger: "Mochipo ist verhungert.",
+			sickness: "Mochipo ist an einer Krankheit gestorben.",
+			oldAge: "Mochipo ist alt geworden und friedlich eingeschlafen.",
+			days: { one: "Es lebte {count} Tag.", other: "Es lebte {count} Tage." },
+			newEgg: "Neues Ei",
+		},
+		// Nur unter /?zeitraffer sichtbar, für Entwickler
+		timelapse: {
+			label: "Zeitraffer",
+			speed: "×{speed}",
+			screens: "Weitere Bildschirme",
+		},
 	},
 	away: {
 		poops: {
