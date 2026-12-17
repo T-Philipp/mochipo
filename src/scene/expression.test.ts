@@ -7,11 +7,16 @@ import {
 	backdropFor,
 	characterFor,
 	cleanliness,
+	GREET_LOW,
+	GREETINGS,
 	GROWN,
+	greetingFor,
 	MOOD_RULES,
+	MURMUR,
 	moodFor,
 	outcomeOf,
 	REACTIONS,
+	ROUSED,
 	restCalls,
 	restLevel,
 	speaks,
@@ -170,6 +175,63 @@ describe("REACTIONS", () => {
 		expect(speaks(REACTIONS.ate)).toBe(true);
 		expect(speaks({ seconds: 1, eyes: "closed" })).toBe(false);
 		expect(speaks(undefined)).toBe(false);
+	});
+});
+
+describe("Begrüßung (M2.8)", () => {
+	const all = [
+		...Object.values(GREETINGS).flatMap((byCharacter) =>
+			Object.values(byCharacter),
+		),
+		GREET_LOW,
+		MURMUR,
+		ROUSED,
+	];
+
+	it("nutzt nur einmalige Animationen und bringt immer einen Laut mit", () => {
+		for (const reaction of all) {
+			if (reaction.clip) expect(CLIPS[reaction.clip].loop).toBe(false);
+			expect(speaks(reaction)).toBe(true);
+		}
+	});
+
+	it("wird mit der Pause größer: am größten mit Hüpfer und Herzen", () => {
+		for (const character of ["calm", "playful", "cuddly"] as const) {
+			const small = GREETINGS.small[character];
+			const huge = GREETINGS.huge[character];
+			expect(small.clip).toBeUndefined();
+			expect(huge.clip).toBe("hop");
+			expect(huge.effects).toContain("hearts");
+			expect(huge.seconds).toBeGreaterThan(small.seconds);
+		}
+	});
+
+	it("ist matt bei Hunger, Traurigkeit und Krankheit, und im Schlaf nur ein Murmeln", () => {
+		const well = child({ fullness: 4, mood: 4 });
+		expect(greetingFor("big", "cuddly", well)).toBe(GREETINGS.big.cuddly);
+		for (const low of [
+			{ fullness: 1 },
+			{ mood: 0 },
+			{ health: "sick" },
+		] as Partial<PetState>[])
+			expect(greetingFor("huge", "playful", { ...well, ...low })).toBe(
+				GREET_LOW,
+			);
+		// Quengeln verdeckt den Hunger nicht
+		const whiny = {
+			...well,
+			fullness: 0,
+			whining: { since: 1, seenAt: null, seenFor: 0 },
+		};
+		expect(moodFor(whiny as PetState, { createdAt: 0 })).toBe("whiny");
+		expect(greetingFor("huge", "playful", whiny as PetState)).toBe(GREET_LOW);
+		expect(GREET_LOW.clip).toBeUndefined();
+		expect(GREET_LOW.effects).toBeUndefined();
+		expect(greetingFor("huge", "cuddly", { ...well, asleep: true })).toBe(
+			MURMUR,
+		);
+		// Die Augen bleiben zu: Mochipo schläft weiter (R2)
+		expect(MURMUR.eyes).toBeUndefined();
 	});
 });
 

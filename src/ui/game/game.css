@@ -608,6 +608,15 @@
 	}
 }
 
+/* Die kleine Zeile der Begrüßung steht länger als der Name einer Form (LINE_MS in Home.tsx) */
+.greeting-line {
+	width: max-content;
+	max-width: min(88vw, 24em);
+	white-space: normal;
+	text-align: center;
+	animation-duration: 5s;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.moment-name {
 		animation-name: moment-name-calm;

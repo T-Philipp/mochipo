@@ -175,7 +175,8 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Spiel | enttäuscht nach verlorenem Spiel | fehlt |
 | Schlaf | einschlafen, aufwachen, gähnen | fehlt (gähnen als Laut vorhanden) |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
-| Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen, schmollen, weiterschlafen | fehlt |
+| Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
+| Schlaf | im Schlaf angetippt: blinzeln, grummeln, weiterschlafen | gebaut (M2.8); „ein Auge auf“ wartet auf „halb zu“ (M3.2) |
 | Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
 | Urlaub | Mochipo ruht im Urlaubs-Modus | fehlt |
 

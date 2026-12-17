@@ -7,6 +7,7 @@
  * - Schlüpfen, neue Form und Reifung werden gefeiert, sobald die Figur da ist
  * - seit M2.7 am Vergleich mit dem, was der Spieler zuletzt gesehen hat (`Pet.shown`):
  *   Geschah es bei geschlossener App, spielt der Moment beim nächsten Öffnen
+ * - seit M2.8 die Begrüßung nach einer Pause; ein Moment ersetzt sie (R4)
  *
  * Kennt kein DOM; Zeitgeber und Uhr des Browsers kommen über `performance` und
  * `setTimeout`.
@@ -29,16 +30,25 @@ import {
 	AGED,
 	characterFor,
 	GROWN,
+	greetingFor,
 	HATCHED,
 	moodFor,
 	type Outcome,
 	outcomeOf,
 	REACTIONS,
+	ROUSED,
 	speaks,
 } from "../../scene/expression";
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
 import type { Stage } from "../../scene/stage";
+import {
+	type AwayEvent,
+	type AwayLine,
+	type GreetingPlan,
+	isAwayEvent,
+	planGreeting,
+} from "./greeting";
 import type { Session } from "./session";
 
 export interface Director {
@@ -50,6 +60,13 @@ export interface Director {
 	readonly announced: ReadonlySignal<Announcement | undefined>;
 	/** Nach dem Abschied: was die Erinnerungskarte zeigt (M2.7 c). */
 	readonly memory: ReadonlySignal<Memory | undefined>;
+	/** Zuletzt gespielte Begrüßung (M2.8), für die kleine Zeile und den Fingerzeig danach. */
+	readonly greeted: ReadonlySignal<Greeted | undefined>;
+	/**
+	 * Der Spieler ist da (Laden oder Rückkehr aus dem Hintergrund): Nach einer Pause
+	 * begrüßt Mochipo ihn, sobald die Bühne bereit ist. Steht ein Moment an, nicht (R4).
+	 */
+	greet(): void;
 	/** Beendet die Vorführung des Abschieds. */
 	endDemo(): void;
 	/** Die Bühne ist da (oder weg, `undefined`). */
@@ -87,6 +104,15 @@ export interface Memory {
 	readonly fresh: boolean;
 	/** Vorführung: Der Knopf beendet sie, statt ein Ei zu legen. */
 	readonly demo: boolean;
+}
+
+export interface Greeted {
+	/** `performance.now()` beim Beginn. */
+	readonly at: number;
+	/** Dauer der Begrüßung in Sekunden: Danach hüpft die Blase dessen, was Mochipo braucht. */
+	readonly seconds: number;
+	/** Die kleine Zeile, falls es Schönes zu sagen gibt (R1 b). */
+	readonly line: AwayLine | undefined;
 }
 
 export interface Announcement {
@@ -130,6 +156,10 @@ function lookOfShown(shown: Shown, state: PetState): Look {
 const BEFORE_BURST_MS = 700;
 /** Nach dem Aufspringen: dann blinzelt das Baby und gibt seinen ersten Laut. */
 const AFTER_BURST_MS = 350;
+/** So lange nach dem Erscheinen der Figur beginnt die Begrüßung (Platzhalter). */
+const GREET_DELAY_MS = 500;
+/** So viele Ereignisse merkt sich die Regie für die kleine Zeile. */
+const AWAY_MAX = 60;
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -149,6 +179,14 @@ export function createDirector(session: Session): Director {
 	const hatchedAt = signal(0);
 	const announced = signal<Announcement | undefined>(undefined);
 	const memory = signal<Memory | undefined>(undefined);
+	const greeted = signal<Greeted | undefined>(undefined);
+	/** Schlafen, Aufwachen und Ende einer Pause der letzten Zeit, für die kleine Zeile; nur vom Tier `awayOf`. */
+	let away: AwayEvent[] = [];
+	let awayOf: string | undefined;
+	/** Eine Begrüßung wartet auf die Bühne. */
+	let dueGreeting: GreetingPlan | undefined;
+	/** Für dieses „zuletzt hingesehen“ ist schon begrüßt: Laden und Sichtbarwerden melden sich beide. */
+	let greetedFor: number | undefined;
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -174,7 +212,13 @@ export function createDirector(session: Session): Director {
 	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
 	 */
 	function follow(state: PetState, pet: Pet) {
-		session.takeEvents();
+		// Ein neues Ei zählt seine Minuten wieder ab 0: Was das alte Tier tat, gilt nicht mehr
+		if (awayOf !== pet.id) {
+			awayOf = pet.id;
+			away = [];
+		}
+		const events = session.takeEvents().filter(isAwayEvent);
+		if (events.length > 0) away = [...away, ...events].slice(-AWAY_MAX);
 		const next = characterFor(traitsOf(state));
 		if (character !== next) {
 			character = next;
@@ -184,6 +228,7 @@ export function createDirector(session: Session): Director {
 		lastForm = state.form;
 		if (playing) return;
 		if (state.death) {
+			dueGreeting = undefined;
 			farewell(state, pet);
 			return;
 		}
@@ -206,6 +251,8 @@ export function createDirector(session: Session): Director {
 				session.markShown(now);
 			return;
 		}
+		// Ein Moment ist die Begrüßung (R4): Eine wartende verfällt
+		dueGreeting = undefined;
 		// Bis die Bühne da ist, steht das Gesehene (das Ei mit allen Rissen)
 		const from = lookOfShown(seen, state);
 		show(from);
@@ -378,7 +425,10 @@ export function createDirector(session: Session): Director {
 		follow(state, pet);
 		if (!stage || playing) return;
 		const next = moodFor(state, pet);
-		if (next === shownMood) return;
+		if (next === shownMood) {
+			welcome();
+			return;
+		}
 		const wait = busyUntil - performance.now();
 		if (!now && wait > 0) {
 			later(() => sync(), wait + 50);
@@ -386,6 +436,32 @@ export function createDirector(session: Session): Director {
 		}
 		shownMood = next;
 		stage.setMood(next, quiet);
+		welcome();
+	}
+
+	/** Spielt eine wartende Begrüßung, sobald die Bühne frei ist. */
+	function welcome() {
+		const due = dueGreeting;
+		if (!due || !stage || playing) return;
+		dueGreeting = undefined;
+		const on = stage;
+		later(() => {
+			const state = session.state.value;
+			const pet = session.pet.value;
+			if (stage !== on || playing || !state || !pet) return;
+			if (state.death || state.form === "egg") return;
+			const reaction = greetingFor(
+				due.size,
+				characterFor(traitsOf(state)),
+				state,
+			);
+			react(reaction);
+			greeted.value = {
+				at: performance.now(),
+				seconds: reaction.seconds,
+				line: due.line,
+			};
+		}, GREET_DELAY_MS);
 	}
 
 	function perform(care: CareKind, result?: "won" | "lost") {
@@ -406,6 +482,25 @@ export function createDirector(session: Session): Director {
 		hatchedAt,
 		announced,
 		memory,
+		greeted,
+		greet() {
+			const state = session.state.value;
+			const pet = session.pet.value;
+			const seenAt = pet?.seen?.at;
+			if (!state || !pet || seenAt === undefined || seenAt === greetedFor)
+				return;
+			greetedFor = seenAt;
+			// Ein Moment ist die Begrüßung (R4)
+			const now: Shown = {
+				form: state.form,
+				stage: state.stage,
+				growths: state.growths,
+			};
+			const moment = momentOf(pet.shown ?? now, now) !== "none";
+			// Jede Rückkehr plant neu: Eine liegengebliebene Begrüßung verfällt
+			dueGreeting = planGreeting(state, pet, away, moment);
+			welcome();
+		},
 		endDemo() {
 			if (!memory.value?.demo) return;
 			memory.value = undefined;
@@ -492,6 +587,11 @@ export function createDirector(session: Session): Director {
 		stroke(zone) {
 			if (playing) return false;
 			const state = session.state.value;
+			// Im Schlaf: wachrütteln, ohne Folgen im Kern (R2 a); eine laufende Reaktion spielt zu Ende
+			if (state?.asleep && !state.death) {
+				if (performance.now() >= busyUntil) react(ROUSED);
+				return false;
+			}
 			// Stolzer Moment: Streicheln ist Loben (Philipp, 2026-12-17, I1)
 			if (state && isProud(state) && !state.asleep) {
 				perform("praise");

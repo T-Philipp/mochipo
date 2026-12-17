@@ -253,7 +253,16 @@ export const de = {
 			value: "{percent} %",
 		},
 	},
+	// Kleine Zeile nach der Begrüßung (M2.8): nur Schönes, keine Versäumnisse. Platzhalter
 	away: {
+		slept: {
+			one: "Mochipo hat eine Stunde geschlafen.",
+			other: "Mochipo hat {count} Stunden geschlafen.",
+		},
+		sleeping: {
+			one: "Mochipo schläft seit einer Stunde.",
+			other: "Mochipo schläft seit {count} Stunden.",
+		},
 		poops: {
 			one: "{name} hat ein Häufchen gemacht.",
 			other: "{name} hat {count} Häufchen gemacht.",

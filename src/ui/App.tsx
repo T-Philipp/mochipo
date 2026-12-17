@@ -53,12 +53,20 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 			session.refresh(document.visibilityState === "visible");
 			director.sync();
 		};
+		// Wer wieder hinsieht, wird nach einer Pause begrüßt; wer wegsieht, wird gemerkt (M2.8)
+		const greet = () => {
+			if (document.visibilityState === "visible") director.greet();
+		};
 		const onVisibility = () => {
 			update();
-			if (document.visibilityState === "hidden") void session.persist();
+			if (document.visibilityState === "hidden") void session.leave();
+			else greet();
 		};
-		const onLeave = () => void session.persist();
-		void session.ready.then(update);
+		const onLeave = () => void session.leave();
+		void session.ready.then(() => {
+			update();
+			greet();
+		});
 		// Die Galerie lädt im Leerlauf vor, damit beim Öffnen nichts nachlädt (M2.3, M2.7 c)
 		const preload = window.setTimeout(
 			() => void previews().catch(console.error),

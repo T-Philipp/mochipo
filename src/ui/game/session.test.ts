@@ -94,6 +94,21 @@ describe("Spielsitzung", () => {
 		expect(again.state.value).toEqual(closed.state.value);
 	});
 
+	it("merkt sich, wann der Spieler zuletzt hingesehen hat (M2.8)", async () => {
+		const session = start();
+		await settled(session);
+		// Ein frisches Ei: noch nie weggesehen, also keine Begrüßung
+		expect(session.pet.value?.seen).toBeUndefined();
+		now += 3 * HOUR;
+		await session.leave();
+		expect(session.pet.value?.seen).toEqual({ at: now, asleep: false });
+
+		now += 5 * HOUR;
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.seen).toEqual({ at: T0 + 3 * HOUR, asleep: false });
+	});
+
 	it("schreibt jede Aktion ins Log und rechnet nach dem Neuladen gleich weiter", async () => {
 		const session = start();
 		await hatched(session);

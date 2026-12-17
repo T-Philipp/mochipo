@@ -63,6 +63,20 @@ export interface Pet {
 	 * von vor M2.7: dann gilt das Jetzt als gesehen. Der Kern benutzt es nicht.
 	 */
 	readonly shown?: Shown | undefined;
+	/**
+	 * Zuletzt hingesehen (M2.8): Daran misst die Begrüßung die Pause. Gesetzt, wenn der
+	 * Spieler die App verlässt. Fehlt bei Tieren von vor M2.8 und bei einem frischen Ei:
+	 * dann keine Begrüßung. Der Kern benutzt es nicht.
+	 */
+	readonly seen?: Seen | undefined;
+}
+
+/** Wann der Spieler zuletzt hingesehen hat, und ob Mochipo da schlief. */
+export interface Seen {
+	/** Unix-Zeit in ms. */
+	readonly at: number;
+	/** Schlief Mochipo, als der Spieler wegsah? Dann zählt sein Schlaf ab da. */
+	readonly asleep: boolean;
 }
 
 /** Form, Stufe und Reifungen, so wie sie zu sehen waren. */

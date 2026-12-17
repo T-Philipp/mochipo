@@ -87,8 +87,10 @@ export interface Session {
 	takeEvents(): readonly SimulationEvent[];
 	/** Nach dem Abschied: Erinnerung ablegen und ein neues Ei legen. */
 	newEgg(): Promise<void>;
-	/** Speichert sofort, was noch fehlt (Seite wird verlassen). */
+	/** Speichert sofort, was noch fehlt. */
 	persist(): Promise<void>;
+	/** Der Spieler sieht weg (App im Hintergrund, Seite verlassen): merkt sich Zeit und Schlaf und speichert. */
+	leave(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
 	markShown(shown: Shown): void;
 	/** Für die Galerie (M2.7 c): Erinnerungen, die jüngste zuerst, und gesehene Formen. */
@@ -106,7 +108,8 @@ interface Life {
 	readonly saved: number;
 }
 
-const EVENTS_MAX = 40;
+/** So viele Ereignisse hält die Sitzung, bis die Szene sie abholt; reicht für Tage ohne Besuch. */
+const EVENTS_MAX = 200;
 const MS_PER_MINUTE = 60_000;
 
 export function createSession(options: SessionOptions): Session {
@@ -349,6 +352,18 @@ export function createSession(options: SessionOptions): Session {
 			await begin(egg(options.now()), null);
 		},
 		persist: () => save(true),
+		leave() {
+			if (life) {
+				const seen = {
+					at: options.now(),
+					asleep: state.value?.asleep ?? false,
+				};
+				life = { ...life, pet: { ...life.pet, seen } };
+				pet.value = life.pet;
+				petChanged = true;
+			}
+			return save(true);
+		},
 		async memories() {
 			await ready;
 			if (!store) return { companions: [], seen: [] };

@@ -247,6 +247,122 @@ export const GROWN: Reaction = {
 	sound: "giggle",
 };
 
+/** Größe einer Begrüßung beim Öffnen (M2.8); ab wann welche gilt, steht in `src/ui/game/greeting.ts`. */
+export type GreetSize = "small" | "big" | "huge";
+
+/**
+ * Begrüßung beim Öffnen (M2.8, Platzhalter): je länger die Pause, desto größer die
+ * Freude – erst Blick und Laut, dann ein Hüpfer, am größten Hüpfer mit Herzen. Der
+ * Charakter färbt sie. Eine neue Größe oder ein neuer Charakter ist ein neuer Eintrag.
+ */
+export const GREETINGS: Readonly<
+	Record<GreetSize, Readonly<Record<CharacterName, Reaction>>>
+> = {
+	small: {
+		calm: { seconds: 1.3, eyes: "happy", mouth: "smile", sound: "hum" },
+		playful: { seconds: 1.3, eyes: "happy", mouth: "grin", sound: "eheh" },
+		cuddly: { seconds: 1.5, eyes: "happy", mouth: "smile", sound: "hmhm" },
+	},
+	big: {
+		calm: {
+			seconds: 1.8,
+			eyes: "happy",
+			mouth: "smile",
+			clip: "wiggle",
+			sound: "hum",
+		},
+		playful: {
+			seconds: 2.2,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "hop",
+			sound: "giggle",
+		},
+		cuddly: {
+			seconds: 2.2,
+			eyes: "happy",
+			mouth: "smile",
+			effects: ["hearts"],
+			clip: "wiggle",
+			sound: "coo",
+		},
+	},
+	huge: {
+		calm: {
+			seconds: 2.4,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["hearts", "sparkles"],
+			clip: "hop",
+			sound: "coo",
+		},
+		playful: {
+			seconds: 2.8,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["hearts", "sparkles"],
+			clip: "hop",
+			sound: "giggle",
+		},
+		cuddly: {
+			seconds: 2.8,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["hearts", "sparkles"],
+			clip: "hop",
+			sound: "coo",
+		},
+	},
+};
+
+/**
+ * Freude, aber matt (R3): Ist Mochipo hungrig, traurig oder krank, ist die Begrüßung
+ * kürzer, ohne Hüpfer und Funkeln; danach zeigt die Stimmung den Grund. Kein Schmollen.
+ */
+export const GREET_LOW: Reaction = {
+	seconds: 1.1,
+	eyes: "happy",
+	mouth: "smile",
+	sound: "hmhm",
+};
+
+/** Schläft Mochipo beim Öffnen, schläft es weiter und murmelt nur (R2). */
+export const MURMUR: Reaction = { seconds: 1.2, mouth: "tiny", sound: "hmhm" };
+
+/**
+ * Antippen im Schlaf (R2 a, Philipp 2026-12-17): Mochipo blinzelt, grummelt und schläft
+ * weiter. Ohne Folgen im Kern. Platzhalter: beide Augen statt eines, bis es „halb zu“
+ * als eigenes Bild gibt (M3.2).
+ */
+export const ROUSED: Reaction = {
+	seconds: 1.5,
+	eyes: "open",
+	mouth: "wavy",
+	clip: "wiggle",
+	sound: "grumble",
+};
+
+/**
+ * Ist Mochipo hungrig, traurig oder krank? Dann fällt die Freude matt aus (R3). Am Zustand
+ * gemessen, nicht an der Stimmung: Quengeln oder Stolz verdecken sie sonst.
+ */
+export const feelsLow = (
+	state: Pick<PetState, "fullness" | "mood" | "health">,
+): boolean =>
+	state.fullness <= 1 || state.mood === 0 || state.health !== "healthy";
+
+/** Die Begrüßung zu Größe, Charakter und Zustand. */
+export function greetingFor(
+	size: GreetSize,
+	character: CharacterName,
+	state: Pick<PetState, "asleep" | "fullness" | "mood" | "health">,
+): Reaction {
+	if (state.asleep) return MURMUR;
+	if (feelsLow(state)) return GREET_LOW;
+	return GREETINGS[size][character];
+}
+
 /** Bringt die Reaktion einen eigenen Laut mit (direkt oder über ihre Animation)? */
 export function speaks(reaction: Reaction | undefined): boolean {
 	return Boolean(reaction?.sound || reaction?.clip);

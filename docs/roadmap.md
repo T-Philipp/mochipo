@@ -50,7 +50,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
-| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | in Arbeit · Claude Code · 2026-12-17 · Richtung entschieden (R1 bis R4) |
+| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
@@ -390,12 +390,12 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 
 ### M2.8 „Während du weg warst …“
 
-- [ ] ~~Karte beim Öffnen nach längerer Pause~~ – ersetzt (Philipp, 2026-12-17, R1 b): **Begrüßung in der Szene** beim Laden und bei der Rückkehr aus dem Hintergrund; je länger die Pause, desto größer die Freude; danach hüpft die Blase dessen, was Mochipo braucht. Keine Liste der Versäumnisse (2026-12-16)
-- [ ] Dazu eine kleine Zeile, die nur Schönes sagt (etwa „Mochipo hat 8 Stunden geschlafen“), gebaut aus den Ereignissen von `simulate` (`src/core/events.ts`)
-- [ ] Kein Schmollen wegen Abwesenheit (R3): Ist Mochipo hungrig, traurig oder krank, ist die Freude kürzer und matter, dann zeigt es den Grund
-- [ ] Steht ein Moment an, ist er die Begrüßung (R4)
-- [ ] Schläft Mochipo beim Öffnen, schläft es weiter, höchstens ein Murmeln; Antippen im Schlaf rüttelt es kurz wach (blinzeln, grummeln, ein Auge auf), ohne Folgen im Kern (R2 a)
-- [ ] Texte über i18n mit Mehrzahl („einmal / zweimal / 3-mal“)
+- [x] ~~Karte beim Öffnen nach längerer Pause~~ – ersetzt (Philipp, 2026-12-17, R1 b): **Begrüßung in der Szene** beim Laden und bei der Rückkehr aus dem Hintergrund; je länger die Pause, desto größer die Freude; danach hüpft die Blase dessen, was Mochipo braucht. Keine Liste der Versäumnisse (2026-12-16). Gemessen ab „zuletzt hingesehen“ (`Pet.seen`); Größe in `src/ui/game/greeting.ts`, Reaktionen in `src/scene/expression.ts`
+- [x] Dazu eine kleine Zeile, die nur Schönes sagt (etwa „Mochipo hat 8 Stunden geschlafen“), gebaut aus den Ereignissen von `simulate` (`src/core/events.ts`); vorerst nur der Schlaf („hat 6 Stunden geschlafen“, „schläft seit 4 Stunden“)
+- [x] Kein Schmollen wegen Abwesenheit (R3): Ist Mochipo hungrig, traurig oder krank, ist die Freude kürzer und matter, dann zeigt es den Grund
+- [x] Steht ein Moment an, ist er die Begrüßung (R4)
+- [x] Schläft Mochipo beim Öffnen, schläft es weiter, höchstens ein Murmeln; Antippen im Schlaf rüttelt es kurz wach (blinzeln, grummeln, ein Auge auf), ohne Folgen im Kern (R2 a)
+- [x] Texte über i18n mit Mehrzahl (`away` in `src/i18n/de.ts`). Mehrere Nächte nennen nur die Stunden zusammen, ohne „2-mal“: So bleibt es eine Mehrzahl über eine Zahl
 
 ### M2.9 PWA: offline und installierbar
 

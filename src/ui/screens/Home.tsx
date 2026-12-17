@@ -7,6 +7,7 @@ import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
+import type { AwayLine } from "../game/greeting";
 import {
 	callsOf,
 	HOME,
@@ -67,6 +68,8 @@ const TOY_LOG_MS = 60_000;
 const HINT_MS = 4000;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
 const NAME_MS = 3500;
+/** So lange steht die kleine Zeile der Begrüßung über Mochipo (Platzhalter, wie in `game.css`). */
+const LINE_MS = 5000;
 /** Momente zum Vorführen im Zeitraffer (Q8). */
 const DEMOS: readonly DemoMoment[] = [
 	"hatch",
@@ -175,6 +178,13 @@ function PoopButton(props: { game: Game; index: number }) {
 			</div>
 		</button>
 	);
+}
+
+/** Text der kleinen Zeile nach der Begrüßung (M2.8). */
+function awayText(line: AwayLine): string {
+	return line.kind === "sleeping"
+		? t("away.sleeping", { count: line.hours })
+		: t("away.slept", { count: line.hours });
 }
 
 /**
@@ -350,6 +360,20 @@ export function Home({
 	const wishTop = located ? located.body.top - 40 : undefined;
 	const news = director.announced.value;
 	const showName = news && performance.now() - news.at < NAME_MS;
+	// Nach der Begrüßung (M2.8): die kleine Zeile, dann hüpft die Blase dessen, was Mochipo braucht
+	const greeted = director.greeted.value;
+	const sinceGreeting = greeted ? performance.now() - greeted.at : Infinity;
+	const greetingLine =
+		greeted?.line && sinceGreeting < LINE_MS ? greeted.line : undefined;
+	const afterGreeting = sinceGreeting - (greeted?.seconds ?? 0) * 1000;
+	const greetingHint =
+		afterGreeting >= 0 && afterGreeting < HINT_MS
+			? // Im Schlaf ruhen die anderen Blasen, nur die Schlaf-Blase führt weiter
+				NEEDS.find(
+					(need) =>
+						callsOf(need, state, pet) && (!state.asleep || need === "sleep"),
+				)
+			: undefined;
 	const items = alive && !egg ? itemsAt(here, state, playing) : [];
 
 	return (
@@ -438,6 +462,18 @@ export function Home({
 				</p>
 			)}
 
+			{/* Die kleine Zeile der Begrüßung, nur Schönes; blendet sich selbst aus (M2.8) */}
+			{greetingLine && greeted && !showName && (
+				<p
+					key={greeted.at}
+					class="moment-name greeting-line"
+					role="status"
+					style={located ? `top:${located.top - 24}px` : undefined}
+				>
+					{awayText(greetingLine)}
+				</p>
+			)}
+
 			{PLACES[here].poops &&
 				alive &&
 				POOP_SPOTS.slice(0, state.poops).map((spot, index) => (
@@ -489,7 +525,7 @@ export function Home({
 							lightStillOn={need === "sleep" && state.asleep && state.lightOn}
 							here={placeOf(need) === here}
 							resting={state.asleep && need !== "sleep"}
-							hint={justHatched && need === "hunger"}
+							hint={(justHatched && need === "hunger") || need === greetingHint}
 							onPress={() => {
 								const target = placeOf(need);
 								goTo(target === here && target !== HOME ? HOME : target);
