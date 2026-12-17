@@ -432,11 +432,11 @@ Steht in der Übersicht vor M2.11. Anlass: „nach ein paar Aktionen für lange 
 
 Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und Abwechslung, nicht Ertrag oder Fortschritt („Niemand wird stundenlang den selben Ball werfen“).
 
-- [ ] (a) Spielen geht immer, mit Abwechslung (a1 erledigt und abgenommen am 2026-12-17), belohnt mit Freude statt Laune: (a1) bei voller Laune freut sich Mochipo jedes Mal etwas anders, je Charakter, und schubst den Ball manchmal zurück; (a2) neues Spiel „Verstecken“ auf der Wiese; (a3) neues Spiel „Seifenblasen“ im Bad; in jedem Spiel wird es etwas schneller, wer gut ist. Jeder Baustein wird Philipp gezeigt. Entfallen: Spielen zählt für den Charakter (AB1), Blüten sammeln (AB3)
+- [ ] (a) Spielen geht immer, mit Abwechslung (a1 und a2 erledigt und abgenommen am 2026-12-17; offen: a3 Seifenblasen), belohnt mit Freude statt Laune: (a1) bei voller Laune freut sich Mochipo jedes Mal etwas anders, je Charakter, und schubst den Ball manchmal zurück; (a2) neues Spiel „Verstecken“ auf der Wiese; (a3) neues Spiel „Seifenblasen“ im Bad; in jedem Spiel wird es etwas schneller, wer gut ist. Jeder Baustein wird Philipp gezeigt. Entfallen: Spielen zählt für den Charakter (AB1), Blüten sammeln (AB3)
 - [ ] (b) Kleine Wünsche wie bei den Sims: Mochipo teilt ab und zu einen Wunsch in einer Gedankenblase mit (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
 - [ ] (c) Ohne Besuch ruhiger: Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
 - [ ] (d) Mochipo lebt sichtbar: herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
-- [ ] (f) Pflege als Spiel (Philipp, 2026-12-17, AE): ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden (offen, AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
+- [ ] (f) Pflege als Spiel (Philipp, 2026-12-17, AE): ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden: eine Sauberkeits-Blase mit zwei Ursachen, Häufchen und Schmutz (AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
 - [ ] (e) Sammeln: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
 ### M2.11 End-to-End-Test im Zeitraffer
