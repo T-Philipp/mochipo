@@ -57,8 +57,13 @@ export const de = {
 		scene: {
 			label: "Szene",
 			room: "Zimmer",
+			"room-dark": "Zimmer dunkel",
+			kitchen: "Küche",
+			"kitchen-dark": "Küche dunkel",
+			bath: "Bad",
+			"bath-dark": "Bad dunkel",
 			meadow: "Wiese",
-			night: "Nacht",
+			"meadow-dark": "Wiese dunkel",
 		},
 		error: "Dieser Browser kann die Vorschau nicht darstellen.",
 		stats:
@@ -76,6 +81,7 @@ export const de = {
 			tired: "Müde",
 			asleep: "Schläft",
 			whiny: "Quengelig",
+			proud: "Stolz",
 			sick: "Krank",
 			hungry: "Hungrig",
 		},

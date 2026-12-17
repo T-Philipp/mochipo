@@ -1,8 +1,14 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Sound } from "./audio";
+import bath from "./backdrops/bath.svg";
+import bathDark from "./backdrops/bath-dark.svg";
+import kitchen from "./backdrops/kitchen.svg";
+import kitchenDark from "./backdrops/kitchen-dark.svg";
 import meadow from "./backdrops/meadow.svg";
-import night from "./backdrops/night.svg";
+import meadowDark from "./backdrops/meadow-dark.svg";
 import room from "./backdrops/room.svg";
+import roomDark from "./backdrops/room-dark.svg";
+import type { TouchZone } from "./character";
 import { BACKDROPS, type BackdropName } from "./layout";
 import type { Look } from "./looks";
 import { createStage, type Stage, type Stats } from "./stage";
@@ -10,8 +16,13 @@ import "./scene.css";
 
 const BACKDROP_IMAGES: Readonly<Record<BackdropName, string>> = {
 	room,
+	"room-dark": roomDark,
+	kitchen,
+	"kitchen-dark": kitchenDark,
+	bath,
+	"bath-dark": bathDark,
 	meadow,
-	night,
+	"meadow-dark": meadowDark,
 };
 
 export interface SceneProps {
@@ -29,7 +40,7 @@ export interface SceneProps {
 	readonly onError?: ((error: unknown) => void) | undefined;
 	readonly onStats?: ((stats: Stats) => void) | undefined;
 	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
-	readonly onPet?: (() => boolean) | undefined;
+	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 }
 
 /**
@@ -57,7 +68,7 @@ export function Scene(props: SceneProps) {
 				base: `${import.meta.env.BASE_URL}figuren/`,
 				sound: props.sound,
 				onStats: (stats) => latest.current.onStats?.(stats),
-				onPet: () => latest.current.onPet?.() ?? true,
+				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
 			});
 		} catch (error) {
 			latest.current.onError?.(error);

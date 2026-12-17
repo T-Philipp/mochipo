@@ -43,6 +43,16 @@ export const MOODS = {
 		breathe: 0.35,
 	},
 	whiny: { clip: "huff", eyes: "open", mouth: "frown", effects: ["steam"] },
+	/**
+	 * Stolz (M2.4): strahlt und schaut erwartungsvoll – der Moment, in dem Streicheln
+	 * als Loben zählt. Platzhalter, bis der Ausdruck in M3.4 gestaltet wird.
+	 */
+	proud: {
+		clip: "sway",
+		eyes: "open",
+		mouth: "grin",
+		effects: ["sparkles"],
+	},
 	sick: { clip: "shiver", eyes: "spiral", mouth: "wavy", effects: [] },
 	/** Hungrig: sackt etwas zusammen, der Mund geht auf und zu. */
 	hungry: {

@@ -7,6 +7,7 @@ import { traitsOf } from "../core/traits";
 import type { CareKind, Level, PetState } from "../core/types";
 import { fmt, t } from "../i18n";
 import {
+	backdropFor,
 	characterFor,
 	cleanliness,
 	GROWN,
@@ -135,8 +136,10 @@ function sync(quiet = false, now = false) {
 	const who = pet.value;
 	if (mode.value !== "game" || !state || !who) return;
 	follow(state);
-	if (state.asleep) scene.value = "night";
-	else scene.value = performance.now() < playUntil ? "meadow" : "room";
+	scene.value = backdropFor(
+		state,
+		!state.asleep && performance.now() < playUntil ? "meadow" : "room",
+	);
 
 	if (!live.stage) return;
 	if (grownPending) {

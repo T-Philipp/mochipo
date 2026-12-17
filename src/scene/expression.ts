@@ -9,6 +9,7 @@
  * steht in `looks.ts`.
  */
 
+import { isProud } from "../core/actions";
 import { isSleepTime, isTired } from "../core/sleep";
 import { traitsOf } from "../core/traits";
 import type { CareKind, Level, Pet, PetState, Traits } from "../core/types";
@@ -69,6 +70,7 @@ type Shown = Pick<
 	| "whining"
 	| "fullness"
 	| "mood"
+	| "proudUntil"
 >;
 
 type Born = Pick<Pet, "createdAt">;
@@ -84,6 +86,7 @@ export const MOOD_RULES: readonly {
 	{ mood: "asleep", when: (state) => Boolean(state.death) || state.asleep },
 	{ mood: "sick", when: (state) => state.health !== "healthy" },
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
+	{ mood: "proud", when: (state) => isProud(state) },
 	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
 	{ mood: "hungry", when: (state) => state.fullness <= 1 },
 	{ mood: "tired", when: (state, pet) => isTired(state, pet) },
@@ -112,9 +115,18 @@ export function restLevel(state: Shown, pet: Pick<Pet, "createdAt">): Level {
 /** Ein Bedürfnis ruft, wenn sein Füllstand fast leer ist. */
 export const isLow = (value: Level) => value <= 1;
 
-/** Hintergrund zum Zustand: nachts die Nacht, sonst das Zimmer. Die Wiese gehört dem Spielen. */
-export const backdropFor = (state: Pick<PetState, "asleep">): BackdropName =>
-	state.asleep ? "night" : "room";
+/** Orte mit eigenem Hintergrund; jeder hat eine Fassung mit und ohne Licht. */
+export type Setting = "room" | "kitchen" | "bath" | "meadow";
+
+/**
+ * Hintergrund zu Ort und Licht (Philipp, 2026-12-17): Ist das Licht aus, zeigt jeder Ort
+ * seine dunkle Fassung. Schläft Mochipo bei Licht, bleibt es hell – das ist der Fehler,
+ * den man sehen soll.
+ */
+export const backdropFor = (
+	state: Pick<PetState, "lightOn">,
+	setting: Setting = "room",
+): BackdropName => (state.lightOn ? setting : `${setting}-dark`);
 
 /** Charakter der Figur nach dem stärksten Zug: verspielt, verschmust, sonst ruhig. */
 export function characterFor(traits: Traits): CharacterName {

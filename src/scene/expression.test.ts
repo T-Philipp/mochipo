@@ -36,6 +36,22 @@ const child = (change: Partial<PetState> = {}): PetState => ({
 });
 
 describe("moodFor", () => {
+	it("zeigt den stolzen Moment, solange Loben zählt", () => {
+		const minute = at(14);
+		expect(moodFor(child({ proudUntil: minute + 5 }), pet)).toBe("proud");
+		expect(moodFor(child({ proudUntil: minute }), pet)).toBe("content");
+		// Quengeln geht vor
+		expect(
+			moodFor(
+				child({
+					proudUntil: minute + 5,
+					whining: { since: minute, seenAt: null, seenFor: 0 },
+				}),
+				pet,
+			),
+		).toBe("whiny");
+	});
+
 	it("wählt die dringendste Stimmung zuerst", () => {
 		expect(moodFor(child(), pet)).toBe("content");
 		expect(moodFor(child({ mood: 4 }), pet)).toBe("happy");
@@ -142,13 +158,27 @@ describe("viewOf", () => {
 		expect(view.backdrop).toBe("room");
 	});
 
-	it("zeigt nachts die Nacht und ein schlafendes Mochipo", () => {
-		const asleep = child({ asleep: true });
-		expect(backdropFor(asleep)).toBe("night");
+	it("zeigt ohne Licht das dunkle Zimmer und ein schlafendes Mochipo", () => {
+		const asleep = child({ asleep: true, lightOn: false });
 		expect(viewOf(asleep, pet)).toMatchObject({
 			mood: "asleep",
-			backdrop: "night",
+			backdrop: "room-dark",
 		});
+	});
+
+	it("bleibt hell, solange das Licht brennt – auch im Schlaf", () => {
+		expect(viewOf(child({ asleep: true, lightOn: true }), pet).backdrop).toBe(
+			"room",
+		);
+	});
+
+	it("zeigt jeden Ort mit und ohne Licht", () => {
+		for (const setting of ["room", "kitchen", "bath", "meadow"] as const) {
+			expect(backdropFor(child({ lightOn: true }), setting)).toBe(setting);
+			expect(backdropFor(child({ lightOn: false }), setting)).toBe(
+				`${setting}-dark`,
+			);
+		}
 	});
 
 	it("zeigt für das Ei keine Figur", () => {

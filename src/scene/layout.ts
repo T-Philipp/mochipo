@@ -16,6 +16,19 @@ export const FIGURE_PER_HEIGHT = 9 / 16;
  */
 export const FIGURE_SCALE = 0.72;
 
-/** Hintergründe: je einer als Vektorbild unter `backdrops/`. */
-export const BACKDROPS = ["room", "meadow", "night"] as const;
+/**
+ * Hintergründe: je einer als Vektorbild unter `backdrops/`. Jeder Ort hat eine Fassung mit
+ * Licht und eine ohne (`-dark`, Philipp, 2026-12-17); welcher Ort welche zeigt, steht in
+ * `src/ui/game/places.ts`.
+ */
+export const BACKDROPS = [
+	"room",
+	"room-dark",
+	"kitchen",
+	"kitchen-dark",
+	"bath",
+	"bath-dark",
+	"meadow",
+	"meadow-dark",
+] as const;
 export type BackdropName = (typeof BACKDROPS)[number];

@@ -30,10 +30,45 @@
 	);
 }
 
-.scene[data-backdrop="night"] {
+.scene[data-backdrop="room-dark"] {
 	background: linear-gradient(
 		rgb(45 55 100) 0 var(--edge),
 		rgb(59 64 104) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="kitchen"] {
+	background: linear-gradient(
+		rgb(230 243 223) 0 var(--edge),
+		rgb(243 228 204) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="kitchen-dark"] {
+	background: linear-gradient(
+		rgb(51 60 102) 0 var(--edge),
+		rgb(51 60 102) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="bath"] {
+	background: linear-gradient(
+		rgb(226 241 248) 0 var(--edge),
+		rgb(234 244 248) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="bath-dark"] {
+	background: linear-gradient(
+		rgb(52 62 104) 0 var(--edge),
+		rgb(52 62 104) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="meadow-dark"] {
+	background: linear-gradient(
+		rgb(21 29 71) 0 var(--edge),
+		rgb(54 72 63) var(--edge) 100%
 	);
 }
 

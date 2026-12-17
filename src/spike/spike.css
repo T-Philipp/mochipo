@@ -8,7 +8,7 @@
 	color: rgb(24 44 60);
 }
 
-.spike-frame[data-scene="night"] {
+.spike-frame[data-scene$="-dark"] {
 	color: rgb(226 232 255);
 }
 

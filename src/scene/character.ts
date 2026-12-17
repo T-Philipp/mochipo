@@ -20,6 +20,36 @@ export interface Reaction {
 	readonly sound?: CueName;
 }
 
+/**
+ * Wo Mochipo angetippt wurde (M2.4): oben am Kopf, am Bauch oder an der Seite. Jede Stelle
+ * bewirkt etwas anderes; für den Kern ist jedes Antippen Streicheln.
+ */
+export type TouchZone = "head" | "belly" | "side";
+
+/**
+ * Stelle eines Tipps aus seiner Lage im Körper: `x` von −1 (links) bis 1 (rechts),
+ * `y` von 0 (Boden) bis 1 (Scheitel). Platzhalter, die Grenzen sind geschätzt.
+ */
+export function touchZone(x: number, y: number): TouchZone {
+	if (Math.abs(x) > 0.62) return "side";
+	return y >= 0.55 ? "head" : "belly";
+}
+
+/**
+ * Reaktion je Stelle. Am Kopf antwortet der Charakter (`onPet`); am Bauch kitzelt es,
+ * an der Seite weicht Mochipo überrascht aus. Eine neue Stelle ist ein neuer Eintrag.
+ */
+export const TOUCHES: Readonly<Record<Exclude<TouchZone, "head">, Reaction>> = {
+	belly: {
+		seconds: 1.5,
+		eyes: "happy",
+		mouth: "grin",
+		clip: "wiggle",
+		sound: "giggle",
+	},
+	side: { seconds: 1.1, eyes: "open", mouth: "round", sound: "eheh" },
+};
+
 /** Was Mochipo von sich aus tun kann, wenn es zufrieden ist. */
 export type IdleAct = "hop" | "wiggle" | "look";
 

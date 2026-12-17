@@ -16,6 +16,9 @@ import {
 	fingerprint,
 	pickIdleAct,
 	type Reaction,
+	TOUCHES,
+	type TouchZone,
+	touchZone,
 } from "./character";
 import { CLIPS, type ClipName, overlayClip, sampleClip } from "./clips";
 import {
@@ -102,8 +105,30 @@ export interface StageOptions {
 	readonly sound?: Sound | undefined;
 	/** Messwerte einmal je Sekunde, für die Werkbank. */
 	readonly onStats?: ((stats: Stats) => void) | undefined;
-	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
-	readonly onPet?: (() => boolean) | undefined;
+	/**
+	 * Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. `zone` sagt,
+	 * wo der Finger traf.
+	 */
+	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
+}
+
+/** Ein Punkt in Pixeln des Fensters (wie `clientX`, `clientY`). */
+export interface ScreenPoint {
+	readonly x: number;
+	readonly y: number;
+}
+
+/** Wo die Figur gerade auf dem Bildschirm steht, in Pixeln des Fensters. */
+export interface Located {
+	/** Mitte des Mundes in Ruhe. */
+	readonly mouth: ScreenPoint;
+	/** Umriss des Körpers. */
+	readonly body: {
+		readonly left: number;
+		readonly top: number;
+		readonly right: number;
+		readonly bottom: number;
+	};
 }
 
 export interface Stage {
@@ -126,12 +151,23 @@ export interface Stage {
 	react(reaction: Reaction): void;
 	/** Volle Bewegung oder die ruhige Fassung (`prefers-reduced-motion`). */
 	setMotion(name: MotionName): void;
+	/** Lage von Mund und Körper auf dem Bildschirm; `undefined` ohne Figur. */
+	locate(): Located | undefined;
+	/**
+	 * Etwas wird herangetragen (Futter, Medizin): Mochipo schaut hin und öffnet den Mund,
+	 * je näher es dem Mund kommt. `undefined` beendet das.
+	 */
+	watch(point: ScreenPoint | undefined): void;
+	/** Jemand beschäftigt sich mit Mochipo: Eine Weile kommen Einfälle öfter. */
+	attend(): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
 }
 
 const MAX_PIXEL_RATIO = 3;
+/** So lange nach der letzten Beschäftigung kommen Einfälle öfter (Platzhalter). */
+const ATTENTION_SECONDS = 25;
 /** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
 const MAX_GRAB = 0.2;
 const GRAB_RADIUS = 0.29;
@@ -448,6 +484,13 @@ export function createStage(options: StageOptions): Stage {
 	let clipTime = 0;
 	let reaction: (Reaction & { until: number }) | undefined;
 	let idleIn = 4;
+	/** Bis hierhin beschäftigt sich jemand mit Mochipo; dann kommen Einfälle öfter. */
+	let attentiveUntil = 0;
+	/** Herangetragenes in Bildkoordinaten der Figur (`watch`). */
+	let watched: { x: number; y: number } | undefined;
+	let watchedScreen: ScreenPoint | undefined;
+	/** Wie weit der Mund dem Herangetragenen entgegen offen steht, 0 bis 1. */
+	let expecting = 0;
 	let lookUntil = 0;
 	let lookSide = 1;
 
@@ -524,8 +567,8 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
-	/** Zeiger-Position in Bildkoordinaten der Figur. */
-	function toFigure(event: PointerEvent, rig: Rig) {
+	/** Punkt in Pixeln des Fensters → Bildkoordinaten der Figur. */
+	function toFigure(event: { clientX: number; clientY: number }, rig: Rig) {
 		const rect = canvas.getBoundingClientRect();
 		const size = figureSize(rect.width, rect.height) * scale;
 		return {
@@ -533,6 +576,28 @@ export function createStage(options: StageOptions): Stage {
 			y:
 				rig.groundY +
 				(rect.height * GROUND - (event.clientY - rect.top)) / size,
+		};
+	}
+
+	/** Bildkoordinaten der Figur → Pixel des Fensters. */
+	function toScreen(x: number, y: number, rig: Rig): ScreenPoint {
+		const rect = canvas.getBoundingClientRect();
+		const size = figureSize(rect.width, rect.height) * scale;
+		return {
+			x: rect.left + rect.width / 2 + (x - 0.5) * size,
+			y: rect.top + rect.height * GROUND - (y - rig.groundY) * size,
+		};
+	}
+
+	/** Mund in Ruhe, in Bildkoordinaten; ohne Mund-Ebene etwas über der Körpermitte. */
+	function mouthOf(loaded: Loaded): { x: number; y: number } {
+		const layers = shownName === undefined ? undefined : parts.get(shownName);
+		const mouthPart = layers?.find((part) => part.kind === "mouth");
+		if (mouthPart?.kind === "mouth")
+			return { x: mouthPart.anchor.x, y: mouthPart.anchor.y };
+		return {
+			x: loaded.rig.groundX,
+			y: loaded.rig.groundY + loaded.rig.height * 0.45,
 		};
 	}
 
@@ -559,6 +624,7 @@ export function createStage(options: StageOptions): Stage {
 		if (dx * dx + dy * dy > 1) return;
 		canvas.setPointerCapture(event.pointerId);
 		activePointer = event.pointerId;
+		attentiveUntil = time + ATTENTION_SECONDS;
 		grabOrigin = point;
 		finger = point;
 		fingerMoved = 0;
@@ -591,7 +657,16 @@ export function createStage(options: StageOptions): Stage {
 				});
 			squash.velocity -= 1.6 * motion.sway;
 			sound.play("blub", voice);
-			if (options.onPet?.() ?? true) react(character.onPet);
+			const { rig } = shown;
+			const zone = touchZone(
+				(finger.x - rig.groundX) / (rig.width / 2),
+				(finger.y - rig.groundY) / rig.height,
+			);
+			// An der Seite weicht Mochipo vom Finger weg
+			if (zone === "side")
+				lean.velocity -= Math.sign(finger.x - rig.groundX) * 2.2 * motion.sway;
+			if (options.onPet?.(zone) ?? true)
+				react(zone === "head" ? character.onPet : TOUCHES[zone]);
 		}
 		finger = undefined;
 	}
@@ -617,7 +692,8 @@ export function createStage(options: StageOptions): Stage {
 
 		// Einfälle: nur wenn Mochipo zufrieden ist und gerade nichts anderes passiert
 		if (isContent && !finger && !once && !reaction) {
-			idleIn -= seconds;
+			// Schaut jemand zu und beschäftigt sich, kommen Einfälle doppelt so oft
+			idleIn -= time < attentiveUntil ? seconds * 2 : seconds;
 			if (idleIn <= 0) {
 				const [from, to] = character.idleEvery;
 				idleIn = from + Math.random() * (to - from);
@@ -708,8 +784,26 @@ export function createStage(options: StageOptions): Stage {
 		}
 		blink = Math.max(0, blink - seconds);
 
+		// Herangetragenes: Je näher es dem Mund kommt, desto weiter geht er auf
+		if (watchedScreen)
+			watched = toFigure(
+				{ clientX: watchedScreen.x, clientY: watchedScreen.y },
+				rig,
+			);
+		let near = 0;
+		if (watched && shown && !reaction) {
+			const mouthAt = mouthOf(shown);
+			const distance = Math.hypot(watched.x - mouthAt.x, watched.y - mouthAt.y);
+			near = Math.max(0, Math.min(1, 1.25 - distance / (rig.width * 0.9)));
+		}
+		expecting = smooth(expecting, near, 10, seconds);
+
 		// Mund: gleitet zur gewünschten Form, atmet bei Bedarf mit
-		const wantedMouth = MOUTHS[reaction?.mouth ?? mood.mouth];
+		const restingMouth = MOUTHS[reaction?.mouth ?? mood.mouth];
+		const wantedMouth =
+			expecting > 0.01
+				? mixMouth(restingMouth, MOUTHS.round, expecting)
+				: restingMouth;
 		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
 		breathe = smooth(breathe, reaction ? 0 : (mood.breathe ?? 0), 6, seconds);
 
@@ -728,9 +822,10 @@ export function createStage(options: StageOptions): Stage {
 		// Blick: zum Finger, bei einem Einfall zur Seite, sonst geradeaus
 		let lookX = 0;
 		let lookY = 0;
-		if (finger) {
-			lookX = (finger.x - rig.groundX) * 0.06;
-			lookY = (finger.y - (rig.groundY + rig.height / 2)) * 0.06;
+		const target = finger ?? watched;
+		if (target) {
+			lookX = (target.x - rig.groundX) * 0.06;
+			lookY = (target.y - (rig.groundY + rig.height / 2)) * 0.06;
 		} else if (time < lookUntil) lookX = lookSide * 0.012 * unit;
 		gazeX = smooth(gazeX, clamp(lookX, 0.012 * unit), 8, seconds);
 		gazeY = smooth(gazeY, clamp(lookY, 0.01 * unit), 8, seconds);
@@ -1015,6 +1110,38 @@ export function createStage(options: StageOptions): Stage {
 		setMotion(name) {
 			motion = MOTIONS[name];
 			if (!motion.ripples) ripples = [];
+		},
+		locate() {
+			if (!shown) return undefined;
+			const { rig } = shown;
+			const mouthAt = mouthOf(shown);
+			const topLeft = toScreen(
+				rig.groundX - rig.width / 2,
+				rig.groundY + rig.height,
+				rig,
+			);
+			const bottomRight = toScreen(
+				rig.groundX + rig.width / 2,
+				rig.groundY,
+				rig,
+			);
+			return {
+				mouth: toScreen(mouthAt.x, mouthAt.y, rig),
+				body: {
+					left: topLeft.x,
+					top: topLeft.y,
+					right: bottomRight.x,
+					bottom: bottomRight.y,
+				},
+			};
+		},
+		watch(point) {
+			watchedScreen = point;
+			if (!point) watched = undefined;
+			attentiveUntil = time + ATTENTION_SECONDS;
+		},
+		attend() {
+			attentiveUntil = time + ATTENTION_SECONDS;
 		},
 		demo() {
 			// Altes verstummen lassen, damit sich zwei Hörproben nicht mischen
