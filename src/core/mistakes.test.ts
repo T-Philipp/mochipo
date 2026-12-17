@@ -33,6 +33,8 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 const TEST: Balance = {
 	...BALANCE,
 	careMistakes: { ...BALANCE.careMistakes, emptyMinutes: 3 * 60 },
+	// Ohne Zubettgehzeit: Licht aus am Abend lässt Mochipo nicht früher einschlafen (M2.15 f)
+	sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
 };
 
 interface Options {

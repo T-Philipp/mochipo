@@ -24,7 +24,10 @@ import {
 	ROUSED,
 	restCalls,
 	restLevel,
+	SLEEPY_PET,
 	speaks,
+	TIRED_ACTS,
+	TUCKED_IN,
 	viewOf,
 } from "./expression";
 import { MOODS } from "./moods";
@@ -99,7 +102,7 @@ describe("Füllstände der Blasen", () => {
 	});
 
 	it("Die Schlaf-Blase zeigt die Kraft: tagsüber sinkt sie, im Schlaf füllt sie sich", () => {
-		// Das Kind wacht um 6:30 auf, ist ab 17 Uhr müde und schläft ab 20 Uhr
+		// Das Kind wacht um 6:30 auf, ist ab 19 Uhr müde (seit M2.15 f) und schläft ab 20 Uhr
 		const kraft = (
 			hours: number,
 			minutes = 0,
@@ -108,10 +111,11 @@ describe("Füllstände der Blasen", () => {
 		expect(kraft(6, 30)).toBe(4);
 		expect(kraft(9)).toBe(4);
 		expect(kraft(11)).toBe(3);
-		expect(kraft(14)).toBe(2);
+		expect(kraft(14)).toBe(3);
 		expect(kraft(16, 59)).toBe(2);
-		// Müde: jetzt geht das Licht aus
-		expect(kraft(17)).toBe(1);
+		expect(kraft(18, 59)).toBe(2);
+		// Müde: die letzte Stunde vor der Schlafzeit
+		expect(kraft(19)).toBe(1);
 		expect(kraft(19, 59)).toBe(1);
 		// Im Schlaf, mit oder ohne Licht, füllt sie sich bis zum Aufwachen
 		expect(kraft(20)).toBe(1);
@@ -341,5 +345,17 @@ describe("Freude beim Spielen (M2.15 a)", () => {
 	it("lässt verspielte Mochipos den Ball am öftesten zurückschubsen", () => {
 		expect(RETURN_CHANCE.playful).toBeGreaterThan(RETURN_CHANCE.cuddly);
 		expect(RETURN_CHANCE.cuddly).toBeGreaterThan(RETURN_CHANCE.calm);
+	});
+});
+
+describe("Müde, aber lebendig, und ins Bett bringen (M2.15 f)", () => {
+	it("hat mehrere müde Einfälle, Kuscheln und Zudecken, alle mit Laut", () => {
+		expect(TIRED_ACTS.length).toBeGreaterThanOrEqual(3);
+		for (const reaction of [...TIRED_ACTS, SLEEPY_PET, TUCKED_IN]) {
+			expect(speaks(reaction)).toBe(true);
+			if (reaction.clip) expect(CLIPS[reaction.clip].loop).toBe(false);
+		}
+		expect(TUCKED_IN.sound).toBe("yawn");
+		expect(SLEEPY_PET.eyes).toBe("closed");
 	});
 });

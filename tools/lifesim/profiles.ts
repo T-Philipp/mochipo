@@ -38,6 +38,11 @@ export interface Profile {
 	/** Streichelt einmal je Besuch. */
 	readonly strokes: boolean;
 	/**
+	 * Bringt Mochipo schon in der Zubettgehzeit ins Bett (Licht aus, M2.15 f). `false`: Licht
+	 * aus erst, wenn es schon schläft – die Nachteule spielt lieber noch.
+	 */
+	readonly earlyBed?: boolean;
+	/**
 	 * Alltag: so könnten echte Spieler vorbeischauen. Spielstil: einseitige Bots, die
 	 * zeigen, dass jede Form erreichbar ist (Prüfpunkt P1).
 	 */
@@ -171,6 +176,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "nachteule",
 		label: "Nachteule",
+		earlyBed: false,
 		weekday: evenings,
 		weekend: evenings,
 	},

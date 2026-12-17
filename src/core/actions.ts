@@ -20,7 +20,7 @@ import { develop } from "./evolve";
 import { CATALOG, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { CHANNELS } from "./random";
-import { isSleepTime, isTired } from "./sleep";
+import { isBedtime, isSleepTime } from "./sleep";
 import { tallyOf } from "./state";
 import { localDay, minuteOfDay } from "./time";
 import { isEvening } from "./traits";
@@ -126,10 +126,11 @@ function act(
 	// Das Licht lässt sich auch bedienen, während Mochipo schläft.
 	if (action.kind === "light-off") {
 		if (!state.lightOn) return "no-change";
+		// Ab der Zubettgehzeit darf das Licht aus; im Dunkeln schläft Mochipo dann ein (AE1 a)
 		const bedtime =
 			state.asleep ||
 			isSleepTime(state, pet, state.minute, catalog) ||
-			isTired(state, pet, catalog, balance);
+			isBedtime(state, pet, catalog, balance);
 		if (!bedtime) return "not-tired";
 		return {
 			...state,

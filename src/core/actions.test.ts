@@ -863,7 +863,11 @@ describe("Jede angenommene Aktion", () => {
 		};
 		const numbers = {
 			...BALANCE,
-			sleep: { ...BALANCE.sleep, tiredBeforeMinutes: 30 },
+			sleep: {
+				...BALANCE.sleep,
+				tiredBeforeMinutes: 30,
+				bedtimeBeforeMinutes: 30,
+			},
 			traits: { ...BALANCE.traits, eveningFrom: 13 * 60 },
 			critical: { ...BALANCE.critical, afterSickMinutes: 5 },
 			discipline: { ...BALANCE.discipline, right: 40, proudMinutes: 3 },
@@ -879,7 +883,7 @@ describe("Jede angenommene Aktion", () => {
 			);
 		// Stufe aus dem Katalog: nimmt Pflege an (die Laune baut ab), eigene Verdauung
 		expect(done(run(sprite, "meal")).digestion).toEqual([7]);
-		// Müdigkeit: 30 Minuten vor 15 Uhr
+		// Zubettgehzeit: 30 Minuten vor 15 Uhr
 		expect(reason(run({ ...sprite, minute: at(14, 29) }, "light-off"))).toBe(
 			"not-tired",
 		);

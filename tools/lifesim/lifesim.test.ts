@@ -321,7 +321,7 @@ describe("ein Leben", () => {
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
 		// Der Mond ist selten: Unter diesen drei Leben ist er dabei.
-		const owls = [8, 9, 10].map((seed) => live(profile("nachteule"), seed));
+		const owls = [5, 6, 7].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 

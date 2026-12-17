@@ -9,7 +9,7 @@
  * Seine Pflege prägt den Charakter.
  */
 import { isProud } from "../../src/core/actions";
-import { isSleepTime, isTired } from "../../src/core/sleep";
+import { isBedtime, isSleepTime } from "../../src/core/sleep";
 import type { CareAction, Pet, PetState } from "../../src/core/types";
 import { MAX_PLAYS, type Profile } from "./profiles";
 
@@ -60,7 +60,11 @@ export function nextAction(
 		memory.eggStrokes++;
 		return { kind: "stroke" };
 	}
-	if (state.asleep) return state.lightOn ? { kind: "light-off" } : null;
+	if (state.asleep) {
+		if (state.lightOn) return { kind: "light-off" };
+		// Saubermachen geht auch im Schlaf (W4): das Häufchen nach dem Abendessen
+		return state.poops > 0 ? { kind: "clean" } : null;
+	}
 
 	if (state.whining && memory.whiningDecided !== state.whining.since) {
 		memory.whiningDecided = state.whining.since;
@@ -84,7 +88,11 @@ export function nextAction(
 		memory.stroked = true;
 		return { kind: "stroke" };
 	}
-	const bedtime = isTired(state, pet) || isSleepTime(state, pet, state.minute);
+	// Ab der Zubettgehzeit bringt der Bot Mochipo ins Bett (M2.15 f, AE1 a). Die Nachteule
+	// macht das Licht erst aus, wenn Mochipo schon schläft (oben) – sie will noch spielen
+	if (profile.earlyBed === false) return null;
+	const bedtime =
+		isBedtime(state, pet) || isSleepTime(state, pet, state.minute);
 	if (state.lightOn && bedtime) return { kind: "light-off" };
 	return null;
 }

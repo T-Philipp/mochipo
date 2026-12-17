@@ -436,7 +436,7 @@ Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und A
 - [ ] (b) Kleine Wünsche wie bei den Sims: Mochipo teilt ab und zu einen Wunsch in einer Gedankenblase mit (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
 - [ ] (c) Ohne Besuch ruhiger: Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
 - [ ] (d) Mochipo lebt sichtbar: herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
-- [ ] (f) Pflege als Spiel (Philipp, 2026-12-17, AE): ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden: eine Sauberkeits-Blase mit zwei Ursachen, Häufchen und Schmutz (AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
+- [ ] (f) Pflege als Spiel (Philipp, 2026-12-17, AE) – Teil 1 gebaut (ins Bett bringen, müde eine Stunde, lebendig müde): ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden: eine Sauberkeits-Blase mit zwei Ursachen, Häufchen und Schmutz (AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
 - [ ] (e) Sammeln: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
 ### M2.11 End-to-End-Test im Zeitraffer

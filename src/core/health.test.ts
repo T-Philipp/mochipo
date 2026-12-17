@@ -364,15 +364,20 @@ describe("Krank", () => {
 
 	it("lässt die Frist im Schlaf ruhen", () => {
 		// Krank ab 19 Uhr: eine wache Stunde, die Nacht, dann elf wache Stunden.
+		// Ohne Zubettgehzeit, damit Licht aus am Abend nicht früher schlafen lässt (M2.15 f)
+		const late = {
+			...BALANCE,
+			sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
+		};
 		const evening = ill({ minute: at(19), lightOn: false });
-		const morning = until(evening, at(6, 30), { keep: SATED });
+		const morning = until(evening, at(6, 30), { keep: SATED, balance: late });
 		expect(morning.timers.sickMinutes).toBe(60);
-		expect(until(morning, at(17, 29) + DAY, { keep: SATED }).health).toBe(
-			"sick",
-		);
-		expect(until(morning, at(17, 30) + DAY, { keep: SATED }).health).toBe(
-			"critical",
-		);
+		expect(
+			until(morning, at(17, 29) + DAY, { keep: SATED, balance: late }).health,
+		).toBe("sick");
+		expect(
+			until(morning, at(17, 30) + DAY, { keep: SATED, balance: late }).health,
+		).toBe("critical");
 	});
 
 	it("wird mit Medizin gesund, bevor es kritisch wird", () => {

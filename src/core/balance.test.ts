@@ -177,7 +177,11 @@ describe("Zusagen aus dem Konzept", () => {
 			lightMinutes: 1 * HOUR,
 			maxPerKindAndDay: 1,
 		});
-		expect(sleep).toEqual({ decayPercent: 20, tiredBeforeMinutes: 3 * HOUR });
+		expect(sleep).toEqual({
+			decayPercent: 20,
+			tiredBeforeMinutes: 1 * HOUR,
+			bedtimeBeforeMinutes: 3 * HOUR,
+		});
 	});
 
 	it("nennen die Auslöser der Krankheit", () => {

@@ -377,6 +377,41 @@ export const PUSH: Reaction = {
 	sound: "boing",
 };
 
+/**
+ * Müde, aber lebendig (M2.15 f, AE1 c): In der letzten Stunde vor der Schlafzeit gähnt
+ * Mochipo ab und zu, reibt sich die Augen oder nickt kurz ein, statt starr dazustehen.
+ */
+export const TIRED_ACTS: readonly Reaction[] = [
+	{ seconds: 1.8, eyes: "closed", mouth: "round", sound: "yawn" },
+	{
+		seconds: 1.3,
+		eyes: "closed",
+		mouth: "wavy",
+		clip: "wiggle",
+		sound: "hmhm",
+	},
+	{ seconds: 2.0, eyes: "closed", mouth: "tiny", sound: "sigh" },
+	{ seconds: 1.0, eyes: "happy", mouth: "tiny", sound: "hum" },
+];
+
+/** Gekrault, während es müde ist: Es kuschelt sich mit geschlossenen Augen in die Hand. */
+export const SLEEPY_PET: Reaction = {
+	seconds: 1.8,
+	eyes: "closed",
+	mouth: "smile",
+	effects: ["hearts"],
+	sound: "hum",
+};
+
+/** Ins Bett gebracht (AE1 a): Licht aus, Mochipo gähnt zufrieden und kuschelt sich ein. */
+export const TUCKED_IN: Reaction = {
+	seconds: 2.0,
+	eyes: "closed",
+	mouth: "smile",
+	clip: "wiggle",
+	sound: "yawn",
+};
+
 /** Größe einer Begrüßung beim Öffnen (M2.8); ab wann welche gilt, steht in `src/ui/game/greeting.ts`. */
 export type GreetSize = "small" | "big" | "huge";
 

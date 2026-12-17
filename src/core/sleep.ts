@@ -27,7 +27,29 @@ export function isSleepTime(
 	);
 }
 
-/** Ist Mochipo jetzt müde? Das ist die Zeit kurz vor der Schlafzeit. */
+/**
+ * Zubettgehzeit (M2.15 f, AE1 a): die Zeit kurz vor der Schlafzeit, in der das Licht aus
+ * darf. Ist es dann dunkel, schläft Mochipo ein – man bringt es ins Bett.
+ */
+export function isBedtime(
+	state: Sleeper & Pick<PetState, "minute">,
+	pet: Pick<Pet, "createdAt">,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+	minute: number = state.minute,
+): boolean {
+	const sleep = sleepOf(state.form, state.stage, catalog);
+	if (sleep === null) return false;
+	const from =
+		(((sleep.from - balance.sleep.bedtimeBeforeMinutes) % DAY) + DAY) % DAY;
+	return inSpan(
+		minuteOfDay(pet, minute, state.utcOffsetMinutes),
+		from,
+		sleep.from,
+	);
+}
+
+/** Ist Mochipo jetzt müde? Das ist die letzte Stunde vor der Schlafzeit. */
 export function isTired(
 	state: Sleeper & Pick<PetState, "minute">,
 	pet: Pick<Pet, "createdAt">,

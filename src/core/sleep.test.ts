@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE, DAY } from "./balance";
 import { healthOf } from "./health";
-import { isSleepTime, isTired } from "./sleep";
+import { isBedtime, isSleepTime, isTired } from "./sleep";
 import { initialState } from "./state";
+import { tick } from "./tick";
 import { localDay } from "./time";
 import type { PetState } from "./types";
 
@@ -34,9 +35,9 @@ describe("Schlafzeit", () => {
 });
 
 describe("Müdigkeit", () => {
-	it("beginnt drei Stunden vor der Schlafzeit und endet mit ihr", () => {
-		expect(isTired(child(at(16, 59)), pet)).toBe(false);
-		expect(isTired(child(at(17)), pet)).toBe(true);
+	it("beginnt eine Stunde vor der Schlafzeit und endet mit ihr (AE1 b)", () => {
+		expect(isTired(child(at(18, 59)), pet)).toBe(false);
+		expect(isTired(child(at(19)), pet)).toBe(true);
 		expect(isTired(child(at(19, 59)), pet)).toBe(true);
 		expect(isTired(child(at(20)), pet)).toBe(false);
 		expect(isTired(child(at(9)), pet)).toBe(false);
@@ -44,8 +45,8 @@ describe("Müdigkeit", () => {
 
 	it("richtet sich nach der Form", () => {
 		const moon = { stage: "adult", form: "secret-moon" };
-		expect(isTired(child(at(19, 59), moon), pet)).toBe(false);
-		expect(isTired(child(at(20), moon), pet)).toBe(true);
+		expect(isTired(child(at(21, 59), moon), pet)).toBe(false);
+		expect(isTired(child(at(22), moon), pet)).toBe(true);
 	});
 
 	it("reicht über Mitternacht zurück, wenn die Schlafzeit früh am Tag beginnt", () => {
@@ -133,5 +134,33 @@ describe("Gesundheit", () => {
 		expect(healthOf({ ...base, death: { cause: "old-age", minute: 9 } })).toBe(
 			"dead",
 		);
+	});
+});
+
+describe("Zubettgehzeit (M2.15 f, AE1 a)", () => {
+	const who = { ...pet, seed: 7 };
+	it("beginnt drei Stunden vor der Schlafzeit und endet mit ihr", () => {
+		expect(isBedtime(child(at(16, 59)), pet)).toBe(false);
+		expect(isBedtime(child(at(17)), pet)).toBe(true);
+		expect(isBedtime(child(at(19, 59)), pet)).toBe(true);
+		expect(isBedtime(child(at(20)), pet)).toBe(false);
+	});
+
+	it("lässt Mochipo im Dunkeln einschlafen und mit Licht wieder aufwachen", () => {
+		const dark = { ...child(at(18)), lightOn: false };
+		const asleep = tick(dark, who);
+		expect(asleep.asleep).toBe(true);
+		// Bleibt bis zur Schlafzeit und durch die Nacht liegen
+		let night = asleep;
+		while (night.minute < at(21)) night = tick(night, who);
+		expect(night.asleep).toBe(true);
+		// Licht wieder an vor der Schlafzeit: wach
+		const lit = tick({ ...asleep, lightOn: true }, who);
+		expect(lit.asleep).toBe(false);
+	});
+
+	it("schläft vor der Zubettgehzeit nicht ein, auch im Dunkeln", () => {
+		const afternoon = { ...child(at(15)), lightOn: false };
+		expect(tick(afternoon, who).asleep).toBe(false);
 	});
 });

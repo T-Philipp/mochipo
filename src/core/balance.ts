@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 3;
+export const RULES_VERSION = 4;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -132,11 +132,17 @@ const values = {
 		 */
 		decayPercent: 20,
 		/**
-		 * So lange vor der Schlafzeit ist Mochipo müde; ab dann darf das Licht aus.
-		 * Entschieden am 2026-12-16 (vorher 2 Stunden): Wer um 19 oder 20 Uhr zum letzten
-		 * Mal vorbeischaut, kann das Licht auch beim Erwachsenen schon ausmachen.
+		 * So lange vor der Schlafzeit sieht Mochipo müde aus (Philipp, 2026-12-17, AE1 b:
+		 * eine Stunde statt drei, sonst ist es den ganzen Abend starr).
 		 */
-		tiredBeforeMinutes: 3 * HOUR,
+		tiredBeforeMinutes: 1 * HOUR,
+		/**
+		 * Zubettgehzeit: So lange vor der Schlafzeit darf das Licht aus, und im Dunkeln schläft
+		 * Mochipo dann ein (AE1 a, „ins Bett bringen“). Drei Stunden wie am 2026-12-16
+		 * entschieden: Wer um 19 oder 20 Uhr zum letzten Mal vorbeischaut, bringt auch den
+		 * Erwachsenen schon ins Bett, ohne dass er später bei Licht schläft.
+		 */
+		bedtimeBeforeMinutes: 3 * HOUR,
 	},
 
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */

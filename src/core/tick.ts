@@ -30,7 +30,7 @@ import { causeOfDeath, maybeSick, settle } from "./health";
 import { stageIsOver } from "./lifespan";
 import { neglect } from "./mistakes";
 import { CHANNELS } from "./random";
-import { isSleepTime } from "./sleep";
+import { isBedtime, isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
 import { resume, vacationIsOver } from "./vacation";
 import { whine } from "./whining";
@@ -101,7 +101,10 @@ export function tick(
 		(awake && state.health === "critical" ? 1 : 0);
 
 	// 3. Der neue Moment – hier schon bestimmt, damit der Zustand in einem Stück entsteht
-	const asleep = isSleepTime(state, pet, minute, catalog);
+	// Schlafzeit, oder ins Bett gebracht: in der Zubettgehzeit bei ausgeschaltetem Licht (AE1 a)
+	const asleep =
+		isSleepTime(state, pet, minute, catalog) ||
+		(!state.lightOn && isBedtime(state, pet, catalog, balance, minute));
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
 

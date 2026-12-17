@@ -214,7 +214,12 @@ describe("Nach dem Sehen", () => {
 			whining: { since: at(19) + DAY, seenAt: at(19, 58) + DAY, seenFor: 0 },
 			lightOn: false,
 		});
-		const morning = until(evening, at(6, 30) + DAY);
+		// Ohne Zubettgehzeit, damit Licht aus Mochipo nicht schon um 19:58 schlafen lässt (M2.15 f)
+		const late = {
+			...BALANCE,
+			sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
+		};
+		const morning = until(evening, at(6, 30) + DAY, { balance: late });
 		expect(morning).toMatchObject({ asleep: false, discipline: 50 });
 		expect(morning.whining?.seenFor).toBe(2);
 		// Am Morgen laufen die restlichen acht Minuten.

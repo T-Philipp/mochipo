@@ -40,7 +40,10 @@ import {
 	REACTIONS,
 	RETURN_CHANCE,
 	ROUSED,
+	SLEEPY_PET,
 	speaks,
+	TIRED_ACTS,
+	TUCKED_IN,
 } from "../../scene/expression";
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
@@ -174,6 +177,8 @@ const GREET_DELAY_MS = 500;
 const AWAY_MAX = 60;
 /** So lange wartet ein Moment, dessen Bild fehlte, bis zum nächsten Versuch (Platzhalter). */
 const RETRY_MS = 30_000;
+/** Müde Einfälle: alle so viele Millisekunden, von bis (Platzhalter). */
+const TIRED_EVERY_MS = [6000, 12_000] as const;
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -205,6 +210,8 @@ export function createDirector(session: Session): Director {
 	let retryAt = 0;
 	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
 	let lastJoy: number | undefined;
+	/** Nächster müder Einfall (`performance.now()`), AE1 c. */
+	let nextTiredAt = 0;
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -458,6 +465,7 @@ export function createDirector(session: Session): Director {
 		const next = moodFor(state, pet);
 		if (next === shownMood) {
 			welcome();
+			tiredAct();
 			return;
 		}
 		const wait = busyUntil - performance.now();
@@ -481,6 +489,23 @@ export function createDirector(session: Session): Director {
 		if (stage !== on) return;
 		look.value = seen;
 		on.setLook(seen);
+	}
+
+	/** Müde, aber lebendig (AE1 c): ab und zu ein Gähnen, Augenreiben oder Einnicken. */
+	function tiredAct() {
+		if (shownMood !== "tired" || !stage || playing) return;
+		const now = performance.now();
+		if (now < busyUntil) return;
+		if (nextTiredAt === 0 || now < nextTiredAt) {
+			if (nextTiredAt === 0) nextTiredAt = now + TIRED_EVERY_MS[0];
+			return;
+		}
+		const act =
+			TIRED_ACTS[Math.floor(Math.random() * TIRED_ACTS.length)] ??
+			TIRED_ACTS[0];
+		if (act) react(act);
+		const [from, to] = TIRED_EVERY_MS;
+		nextTiredAt = now + from + Math.random() * (to - from);
 	}
 
 	/** Spielt eine wartende Begrüßung, sobald die Bühne frei ist. */
@@ -514,11 +539,15 @@ export function createDirector(session: Session): Director {
 				? session.write({ kind: care, result: result ?? "won" })
 				: session.write({ kind: care } as { kind: Exclude<CareKind, "play"> });
 		const outcome = outcomeOf(care, refused !== undefined, result);
-		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4)
+		const now = session.state.value;
+		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4); Licht aus zur
+		// Zubettgehzeit bringt Mochipo ins Bett (AE1 a)
 		const reaction =
-			outcome === "cleaned" && session.state.value?.asleep
+			outcome === "cleaned" && now?.asleep
 				? CLEANED_ASLEEP
-				: REACTIONS[outcome];
+				: outcome === "sleeps" && now && !now.asleep
+					? TUCKED_IN
+					: REACTIONS[outcome];
 		// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
 		sync(speaks(reaction), true);
 		if (reaction) react(reaction);
@@ -649,6 +678,13 @@ export function createDirector(session: Session): Director {
 			// Im Schlaf: wachrütteln, ohne Folgen im Kern (R2 a); eine laufende Reaktion spielt zu Ende
 			if (state?.asleep && !state.death) {
 				if (performance.now() >= busyUntil) react(ROUSED);
+				return false;
+			}
+			// Müde: Es kuschelt sich in die Hand (AE1 c); gestreichelt ist es trotzdem
+			if (shownMood === "tired") {
+				session.write({ kind: "stroke" });
+				sync();
+				react(SLEEPY_PET);
 				return false;
 			}
 			// Stolzer Moment: Streicheln ist Loben (Philipp, 2026-12-17, I1)
