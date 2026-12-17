@@ -54,6 +54,7 @@ const OUTCOMES: Readonly<Record<CareKind, Outcome>> = {
 	praise: "praised",
 	stroke: "stroked",
 	toy: "played",
+	wash: "cleaned",
 	"light-off": "sleeps",
 	"light-on": "wakes",
 };
@@ -84,6 +85,7 @@ type Shown = Pick<
 	| "mood"
 	| "proudUntil"
 	| "vacation"
+	| "spots"
 >;
 
 type Born = Pick<Pet, "createdAt">;
@@ -108,6 +110,8 @@ export const MOOD_RULES: readonly {
 	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
 	{ mood: "hungry", when: (state) => state.fullness <= 1 },
 	{ mood: "tired", when: (state, pet) => isTired(state, pet) },
+	// Schmutzig: etwas unzufrieden, ohne Folgen im Kern (AE2)
+	{ mood: "awkward", when: (state) => state.spots >= 2 },
 	{ mood: "happy", when: (state) => state.mood === 4 && state.fullness >= 3 },
 ];
 
@@ -116,9 +120,12 @@ export function moodFor(state: Shown, pet: Born): MoodName {
 	return MOOD_RULES.find((rule) => rule.when(state, pet))?.mood ?? "content";
 }
 
-/** Füllstand der Sauberkeit: sinkt mit jedem Häufchen. */
-export const cleanliness = (state: Pick<PetState, "poops">): Level =>
-	(4 - state.poops) as Level;
+/**
+ * Füllstand der Sauberkeit: sinkt mit jedem Häufchen und jedem Fleck (AE2: eine Blase,
+ * zwei Ursachen).
+ */
+export const cleanliness = (state: Pick<PetState, "poops" | "spots">): Level =>
+	Math.max(0, 4 - state.poops - state.spots) as Level;
 
 /**
  * Füllstand der Schlaf-Blase als Kraft (Philipp, 2026-12-17, ersetzt J3): Sie sinkt
@@ -230,6 +237,17 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
  * keine Bewegung, die Augen bleiben zu; nur ein kurzes Funkeln.
  */
 export const CLEANED_ASLEEP: Reaction = { seconds: 1.2, effects: ["sparkles"] };
+
+/** Frisch gewaschen (AE2): der letzte Fleck ist ab – Seifenblasen und Freude. */
+export const FRESH: Reaction = {
+	seconds: 2.2,
+	eyes: "happy",
+	mouth: "grin",
+	// Die Schlaf-Bläschen dienen hier als Seifenblasen
+	effects: ["sleep", "sparkles"],
+	clip: "hop",
+	sound: "giggle",
+};
 
 /** Das Baby ist da (M2.7): ein heller Schein ist verflogen, es staunt und gibt seinen ersten Laut. */
 export const HATCHED: Reaction = {

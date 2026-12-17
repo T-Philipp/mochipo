@@ -50,8 +50,10 @@ describe("Orte", () => {
 
 	it("führt jede Pflege des Kerns über einen Gegenstand", () => {
 		const cares = new Set(Object.values(ITEMS).map((item) => item.care));
-		for (const care of ["meal", "snack", "medicine", "clean", "toy", "light"])
+		for (const care of ["meal", "snack", "medicine", "wash", "toy", "light"])
 			expect(cares).toContain(care);
+		// Häufchen macht man direkt im Zimmer weg (eigene Knöpfe), Flecken im Bad (AE2)
+		expect(PLACES.room.poops).toBe(true);
 		// Spielen ist das Minispiel: Der Blütenbaum auf der Wiese startet es (M2.6)
 		expect(PLACES.meadow.items).toContain("tree");
 	});
@@ -64,7 +66,17 @@ describe("Orte", () => {
 			if ("dark" in item.prop) expect(ids).toContain(item.prop.dark);
 		}
 		// Was die Bühne selbst setzt: Häufchen, Blüten, Glanz der Bälle
-		for (const id of ["poop", "petal", "shine"]) expect(ids).toContain(id);
+		for (const id of [
+			"poop",
+			"petal",
+			"shine",
+			"bush",
+			"leaf",
+			"spot-mud",
+			"spot-grass",
+			"spot-crumbs",
+		])
+			expect(ids).toContain(id);
 	});
 
 	it("nimmt im Minispiel den Ball von der Wiese", () => {
@@ -104,5 +116,13 @@ describe("Rufen der Blasen", () => {
 		expect(levelOf("sleep", baby({ ...night, lightOn: true }), pet)).toBe(
 			levelOf("sleep", baby({ ...night, lightOn: false }), pet),
 		);
+	});
+});
+
+describe("Sauberkeit mit zwei Ursachen (M2.15 f, AE2)", () => {
+	it("führt zu den Häufchen ins Zimmer, sonst ins Bad", () => {
+		expect(placeOf("clean", { poops: 1 })).toBe(HOME);
+		expect(placeOf("clean", { poops: 0 })).toBe("bath");
+		expect(placeOf("hunger", { poops: 2 })).toBe("kitchen");
 	});
 });

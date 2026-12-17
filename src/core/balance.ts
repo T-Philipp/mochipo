@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 7;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -158,6 +158,14 @@ const values = {
 	 * schrieb – die App vermerkt einen Besuch alle zwei Minuten, solange sie sichtbar ist.
 	 */
 	presenceMinutes: 5,
+
+	/**
+	 * Flecken (Philipp, 2026-12-17, AE2): Mochipo wird nur beim Spielen und Naschen schmutzig,
+	 * also nur, wenn jemand da ist; Flecken sind kein Pflegefehler und machen nicht krank. Im
+	 * Bad wäscht man sie einzeln ab. Wahrscheinlichkeit je Spielrunde, je Ballwurf, je Snack
+	 * (Platzhalter).
+	 */
+	dirt: { maxSpots: 3, perGame: 0.33, perToyHit: 0.08, perSnack: 0.2 },
 
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */
 	care: {

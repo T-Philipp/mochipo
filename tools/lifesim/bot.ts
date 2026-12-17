@@ -78,6 +78,8 @@ export function nextAction(
 	}
 	if (state.illness) return { kind: "medicine" };
 	if (state.poops > 0) return { kind: "clean" };
+	// Flecken einzeln abwaschen (M2.15 f, AE2)
+	if (state.spots > 0) return { kind: "wash" };
 	if (state.fullness < FULL)
 		return { kind: roll() < profile.snackShare ? "snack" : "meal" };
 	if (state.mood < FULL && memory.plays < profile.maxPlays) {

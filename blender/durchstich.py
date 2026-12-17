@@ -871,6 +871,59 @@ item(
     line=0.45,
 )
 
+# --- Flecken auf dem Gelee (M2.15 f, AE2): flach zur Kamera wie die Blütenblätter. Matsch
+# (vom Spielen auf der Wiese), Grasfleck, Krümel (vom Naschen). Die Bühne setzt sie auf den
+# Körper und lässt sie mitwackeln.
+def splat(radius, at, stretch=(1.0, 1.0)):
+    """Ein flacher Klecks in der Ebene zur Kamera, um `at` (x, y in der Bildebene) versetzt."""
+    sx, sy = stretch
+
+    def shape(co):
+        v = face_camera @ Vector((co.x * sx + at[0], co.y * sy + at[1], co.z * 0.18))
+        v.z += PETAL_LIFT
+        return v
+
+    return ball(radius, (0, 0, 0), shape)
+
+
+mud = soft("ItemSpotMud", (0.55, 0.38, 0.26), rough=0.6, coat=0.2)
+grass = soft("ItemSpotGrass", (0.45, 0.72, 0.32), rough=0.55, coat=0.2)
+crumb = soft("ItemSpotCrumb", (0.92, 0.75, 0.48), rough=0.6, coat=0.1)
+item(
+    "spot-mud",
+    [
+        (splat(0.05, (0, 0)), mud),
+        (splat(0.032, (0.045, 0.02)), mud),
+        (splat(0.028, (-0.04, -0.025)), mud),
+        (splat(0.014, (0.07, -0.035)), mud),
+    ],
+    frame=0.24,
+    height=2 * PETAL_LIFT,
+    line=0.4,
+)
+item(
+    "spot-grass",
+    [
+        (splat(0.03, (0, 0), (2.2, 0.7)), grass),
+        (splat(0.024, (0.02, -0.035), (1.8, 0.6)), grass),
+    ],
+    frame=0.24,
+    height=2 * PETAL_LIFT,
+    line=0.4,
+)
+item(
+    "spot-crumbs",
+    [
+        (splat(0.014, (0, 0)), crumb),
+        (splat(0.011, (0.035, 0.018)), crumb),
+        (splat(0.012, (-0.03, 0.022)), crumb),
+        (splat(0.009, (0.012, -0.03)), crumb),
+    ],
+    frame=0.2,
+    height=2 * PETAL_LIFT,
+    line=0.4,
+)
+
 # --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
 # Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
 lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
@@ -935,7 +988,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf"]
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

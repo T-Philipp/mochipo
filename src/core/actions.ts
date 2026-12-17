@@ -47,6 +47,7 @@ export type Refusal =
 	| "not-tired"
 	| "no-change"
 	| "nothing-to-clean"
+	| "nothing-to-wash"
 	| "critical"
 	| "not-paused"
 	| "unknown";
@@ -77,6 +78,24 @@ function digest(
 	);
 	const spacing = from + Math.floor(roll * (to - from + 1));
 	return [...state.digestion, Math.max(...state.digestion) + spacing];
+}
+
+/**
+ * Spielen und Naschen machen manchmal einen Fleck (AE2). Gewürfelt mit laufender Nummer,
+ * damit mehrere Würfe in einer Minute je für sich zählen.
+ */
+function soil(
+	state: PetState,
+	pet: Who,
+	chance: number,
+	balance: Balance,
+): PetState {
+	const roll = rand(pet.seed, state.minute, CHANNELS.dirt, state.dirtRolls);
+	const spots =
+		roll < chance
+			? Math.min(balance.dirt.maxSpots, state.spots + 1)
+			: state.spots;
+	return { ...state, spots, dirtRolls: state.dirtRolls + 1 };
 }
 
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
@@ -194,7 +213,13 @@ function act(
 			);
 			const snacked = counted(
 				{
-					...heavier(state, care.snack.weight, balance),
+					// Naschen krümelt manchmal (AE2)
+					...soil(
+						heavier(state, care.snack.weight, balance),
+						pet,
+						balance.dirt.perSnack,
+						balance,
+					),
 					fullness: raise(state.fullness, care.snack.fullness, balance),
 					mood: raise(state.mood, care.snack.mood, balance),
 					recentSnacks: [...recent, state.minute],
@@ -224,7 +249,12 @@ function act(
 			return cherished(
 				counted(
 					{
-						...heavier(state, effect.weight, balance),
+						...soil(
+							heavier(state, effect.weight, balance),
+							pet,
+							balance.dirt.perGame,
+							balance,
+						),
 						mood: raise(state.mood, effect.mood, balance),
 						proudUntil: won
 							? state.minute + discipline.proudMinutes
@@ -240,6 +270,9 @@ function act(
 		case "clean":
 			if (state.poops === 0) return "nothing-to-clean";
 			return counted({ ...state, poops: 0 }, pet, balance);
+		case "wash":
+			if (state.spots === 0) return "nothing-to-wash";
+			return counted({ ...state, spots: state.spots - 1 }, pet, balance);
 		case "medicine": {
 			if (!state.illness) return "not-sick";
 			const dosesLeft = state.illness.dosesLeft - 1;
@@ -291,7 +324,12 @@ function act(
 			// Jeder Treffer zählt; alle `hitsPerMood` Treffer ein Punkt Laune (AH). Als Pflege
 			// (Spielstil, Abend) zählt nur der volle Punkt, sonst ließe sich der Stil mit
 			// Bällen hochtreiben
-			const played = cherished(state, pet);
+			const played = soil(
+				cherished(state, pet),
+				pet,
+				balance.dirt.perToyHit,
+				balance,
+			);
 			const hits = state.toyHits + 1;
 			if (hits < care.toy.hitsPerMood) return { ...played, toyHits: hits };
 			return counted(

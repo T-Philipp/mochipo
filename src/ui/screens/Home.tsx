@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
-import { PUSH, REACTIONS } from "../../scene/expression";
+import { FRESH, PUSH, REACTIONS } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { canPlay } from "../game/blossoms";
@@ -326,6 +326,12 @@ export function Home({
 		stage?.setProps(onStage);
 	}, [stage, placements]);
 
+	// Flecken auf dem Gelee (AE2): Die Bühne setzt sie auf den Körper
+	const spots = state && !state.death && !egg ? state.spots : 0;
+	useEffect(() => {
+		stage?.setSpots(spots);
+	}, [stage, spots]);
+
 	// Escape führt von einem Ort zurück ins Zimmer
 	useEffect(() => {
 		if (here === HOME || inert) return;
@@ -389,6 +395,14 @@ export function Home({
 		if (care === undefined) return;
 		if (care === "light") {
 			director.perform(current.lightOn ? "light-off" : "light-on");
+			return;
+		}
+		if (care === "wash") {
+			// Fleck für Fleck (AE2); ist der letzte ab, freut sich Mochipo frisch gewaschen
+			const last = current.spots === 1;
+			const { outcome, seconds } = director.perform("wash");
+			if (last && outcome === "cleaned")
+				window.setTimeout(() => director.react(FRESH), seconds * 600);
 			return;
 		}
 		director.perform(care);
@@ -592,13 +606,13 @@ export function Home({
 							level={levelOf(need, state, pet)}
 							calls={callsOf(need, state, pet)}
 							lightStillOn={need === "sleep" && state.asleep && state.lightOn}
-							here={placeOf(need) === here}
+							here={placeOf(need, state) === here}
 							resting={
 								Boolean(state.vacation) || (state.asleep && need !== "sleep")
 							}
 							hint={(justHatched && need === "hunger") || need === greetingHint}
 							onPress={() => {
-								const target = placeOf(need);
+								const target = placeOf(need, state);
 								goTo(target === here && target !== HOME ? HOME : target);
 							}}
 						/>

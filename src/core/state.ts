@@ -90,6 +90,8 @@ export function initialState(
 		lastStrokeAt: null,
 		toyHits: 0,
 		presentUntil: 0,
+		spots: 0,
+		dirtRolls: 0,
 	};
 }
 

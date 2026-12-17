@@ -241,6 +241,47 @@ describe("Ballspielen", () => {
 	});
 });
 
+describe("Flecken und Waschen (M2.15 f, AE2)", () => {
+	const many = (
+		from: PetState,
+		what: SimpleCareKind | CareAction,
+		times: number,
+	) => {
+		let current = from;
+		for (let i = 0; i < times; i++) {
+			const result = apply(current, what);
+			current = result.ok ? result.state : current;
+		}
+		return current;
+	};
+
+	it("Spielen, Ballwerfen und Naschen machen manchmal einen Fleck, höchstens drei", () => {
+		const played = many(state({ mood: 0 }), play("won"), 40);
+		expect(played.spots).toBeGreaterThan(0);
+		expect(played.spots).toBeLessThanOrEqual(BALANCE.dirt.maxSpots);
+		expect(played.dirtRolls).toBe(40);
+		expect(many(state(), "toy", 100).spots).toBeGreaterThan(0);
+		expect(many(state({ fullness: 0 }), "snack", 30).spots).toBeGreaterThan(0);
+		// Essen und Streicheln machen nicht schmutzig
+		expect(many(state({ fullness: 0 }), "meal", 3).dirtRolls).toBe(0);
+	});
+
+	it("wäscht einen Fleck nach dem anderen ab, ohne Flecken wird es abgelehnt", () => {
+		const dirty = state({ spots: 2 });
+		const once = done(apply(dirty, "wash"));
+		expect(once.spots).toBe(1);
+		expect(done(apply(once, "wash")).spots).toBe(0);
+		expect(reason(apply(state({ spots: 0 }), "wash"))).toBe("nothing-to-wash");
+		expect(once.style.careTotal).toBe(1);
+	});
+
+	it("ist dasselbe Ergebnis bei denselben Würfen", () => {
+		const a = many(state({ mood: 0 }), play("won"), 20);
+		const b = many(state({ mood: 0 }), play("won"), 20);
+		expect(a.spots).toBe(b.spots);
+	});
+});
+
 describe("Saubermachen", () => {
 	it("entfernt alle Häufchen und setzt den Zähler zurück", () => {
 		const dirty = state({ poops: 3, timers: timers({ dirtyMinutes: 200 }) });

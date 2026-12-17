@@ -219,6 +219,8 @@ export interface Stage {
 	 * bleibt hell, damit das Gelee nicht trüb wirkt.
 	 */
 	setDark(dark: boolean): void;
+	/** So viele Flecken sitzen auf Mochipo (M2.15 f, AE2); sie blenden weich ein und aus. */
+	setSpots(count: number): void;
 	/**
 	 * Mochipo hüpft an diese Stelle, in Szenen-Einheiten von der Mitte (Minispiel, M2.6).
 	 * Es bleibt auf der Bühne; 0 ist sein Platz in der Mitte.
@@ -313,6 +315,17 @@ const clamp = (value: number, limit: number) =>
 	Math.max(-limit, Math.min(limit, value));
 
 /** Stumm: für eine Bühne ohne Klang. */
+/**
+ * Wo die Flecken auf dem Körper sitzen (Anteil von Breite und Höhe, vom Boden in der Mitte)
+ * und welches Bild (M2.15 f, AE2, Platzhalter): erst Matsch, dann Gras, dann Krümel – unten
+ * an den Seiten, weg vom Gesicht.
+ */
+const SPOTS = [
+	{ sprite: "spot-mud", x: -0.3, y: 0.16, size: 0.24, angle: 0.3 },
+	{ sprite: "spot-grass", x: 0.31, y: 0.22, size: 0.24, angle: -0.5 },
+	{ sprite: "spot-crumbs", x: -0.02, y: 0.07, size: 0.2, angle: 0 },
+] as const;
+
 const SILENT: Pick<Sound, "play" | "level" | "hush"> = {
 	play() {},
 	level: () => 0,
@@ -713,6 +726,9 @@ export function createStage(options: StageOptions): Stage {
 	/** Wie stark der Mund mit dem Atem auf- und zugeht; blendet weich ein und aus. */
 	let breathe = 0;
 	const effectLevels = new Map<EffectName, number>();
+	/** Flecken auf dem Gelee: wie viele, und wie weit jeder eingeblendet ist (AE2). */
+	let spotCount = 0;
+	const spotLevels = SPOTS.map(() => 0);
 
 	const grabX: Spring = { value: 0, velocity: 0 };
 	const grabY: Spring = { value: 0, velocity: 0 };
@@ -1101,6 +1117,16 @@ export function createStage(options: StageOptions): Stage {
 				: restingMouth;
 		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
 		breathe = smooth(breathe, reaction ? 0 : (mood.breathe ?? 0), 6, seconds);
+
+		// Flecken blenden weich ein und aus
+		SPOTS.forEach((_, index) => {
+			spotLevels[index] = smooth(
+				spotLevels[index] ?? 0,
+				index < spotCount ? 1 : 0,
+				4,
+				seconds,
+			);
+		});
 
 		// Effekte blenden weich ein und aus
 		for (const name of EFFECT_NAMES) {
@@ -1547,6 +1573,30 @@ export function createStage(options: StageOptions): Stage {
 			}
 		}
 
+		// Flecken: sitzen auf dem Körper und wackeln mit (AE2)
+		if (propsTexture)
+			SPOTS.forEach((spot, index) => {
+				const level = spotLevels[index] ?? 0;
+				const mesh = propMeshes.get(spot.sprite);
+				if (level < 0.01 || !mesh || !propsTexture) return;
+				place(
+					rig.groundX + spot.x * rig.width,
+					rig.groundY + spot.y * rig.height,
+					point,
+				);
+				const half = (spot.size * rig.width * (0.6 + 0.4 * level)) / 2;
+				const cos = Math.cos(spot.angle) * half;
+				const sin = Math.sin(spot.angle) * half;
+				let n = 0;
+				for (const sy of [-1, 1]) {
+					for (const sx of [-1, 1]) {
+						quadPositions[n++] = (point[0] ?? 0) + sx * cos - sy * sin;
+						quadPositions[n++] = (point[1] ?? 0) + sx * sin + sy * cos;
+					}
+				}
+				painter.draw(mesh, quadPositions, propsTexture, level * 0.92);
+			});
+
 		// Effekt-Elemente: Der Ankerpunkt wandert mit dem Körper, die Bahn ist frei
 		if (!effectsTexture) return;
 		for (const name of EFFECT_NAMES) {
@@ -1953,6 +2003,9 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setDark(dark) {
 			darkTarget = dark ? 1 : 0;
+		},
+		setSpots(count) {
+			spotCount = Math.max(0, Math.min(SPOTS.length, count));
 		},
 		propAt(name) {
 			const entry = props.get(name);

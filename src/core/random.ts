@@ -21,6 +21,8 @@ export const CHANNELS = {
 	whining: "whining",
 	/** Abstand eines weiteren Häufchens aus derselben Fütterung (M2.15 f, AE3). */
 	poopSpacing: "poop-spacing",
+	/** Wird Mochipo beim Spielen oder Naschen schmutzig? (M2.15 f, AE2) */
+	dirt: "dirt",
 	/** Vorsilbe: Je Zug würfelt das Temperament auf `temperament-<Zug>`. */
 	temperament: "temperament",
 } as const;

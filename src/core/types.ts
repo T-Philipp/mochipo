@@ -101,7 +101,9 @@ export type SimpleCareKind =
 	| "scold"
 	| "stroke"
 	/** Ballspielen außerhalb eines Minispiels: kleine Belohnung (2026-12-17). */
-	| "toy";
+	| "toy"
+	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
+	| "wash";
 
 /**
  * Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms.
@@ -332,6 +334,10 @@ export interface PetState {
 	 * Log (Pflege, Besuch) zählt für `presenceMinutes`. 0: noch nie.
 	 */
 	readonly presentUntil: number;
+	/** Flecken auf dem Gelee, vom Spielen und Naschen (M2.15 f, AE2); 0 bis `dirt.maxSpots`. */
+	readonly spots: number;
+	/** Laufende Nummer der Würfe für Flecken: Mehrere in einer Minute würfeln je für sich. */
+	readonly dirtRolls: number;
 }
 
 // ── Katalog: Stufen, Formen, Reifungen ───────────────────────────────────────

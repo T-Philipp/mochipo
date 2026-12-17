@@ -95,10 +95,19 @@ describe("moodFor", () => {
 });
 
 describe("Füllstände der Blasen", () => {
-	it("Sauberkeit sinkt mit jedem Häufchen", () => {
+	it("Sauberkeit sinkt mit jedem Häufchen und jedem Fleck (AE2)", () => {
 		expect(
-			([0, 1, 2, 3, 4] as const).map((poops) => cleanliness({ poops })),
+			([0, 1, 2, 3, 4] as const).map((poops) =>
+				cleanliness({ poops, spots: 0 }),
+			),
 		).toEqual([4, 3, 2, 1, 0]);
+		expect(cleanliness({ poops: 0, spots: 2 })).toBe(2);
+		expect(cleanliness({ poops: 3, spots: 3 })).toBe(0);
+	});
+
+	it("Flecken machen Mochipo etwas unzufrieden (AE2)", () => {
+		expect(moodFor(child({ spots: 1 }), { createdAt: 0 })).not.toBe("awkward");
+		expect(moodFor(child({ spots: 2 }), { createdAt: 0 })).toBe("awkward");
 	});
 
 	it("Die Schlaf-Blase zeigt die Kraft: tagsüber sinkt sie, im Schlaf füllt sie sich", () => {

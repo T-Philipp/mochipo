@@ -44,6 +44,7 @@ const USEFUL: ReadonlySet<CareAction["kind"]> = new Set([
 	"snack",
 	"play",
 	"clean",
+	"wash",
 	"medicine",
 	"light-off",
 	"praise",

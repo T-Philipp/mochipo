@@ -231,6 +231,7 @@ describe("Kanäle", () => {
 			sicknessFromHunger: "sickness-hunger",
 			sicknessSeverity: "sickness-severity",
 			poopSpacing: "poop-spacing",
+			dirt: "dirt",
 			whining: "whining",
 			temperament: "temperament",
 		});

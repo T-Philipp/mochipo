@@ -78,9 +78,10 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "medicine", kind: "thing" },
 	},
+	/** Im Bad: Flecken einzeln abwaschen (M2.15 f, AE2); die Häufchen macht man im Zimmer weg. */
 	sponge: {
 		gesture: "rub",
-		care: "clean",
+		care: "wash",
 		x: 0.34,
 		y: 0.12,
 		prop: { sprite: "sponge", kind: "thing" },
@@ -157,7 +158,12 @@ export type PlaceName = keyof typeof PLACES;
 export const HOME: PlaceName = "room";
 
 /** Ort zu einer Blase. */
-export function placeOf(need: Need): PlaceName {
+export function placeOf(
+	need: Need,
+	state?: Pick<PetState, "poops">,
+): PlaceName {
+	// Sauberkeit hat zwei Ursachen (AE2): Häufchen im Zimmer, Flecken im Bad – erst die Häufchen
+	if (need === "clean" && state && state.poops > 0) return HOME;
 	const found = (Object.keys(PLACES) as PlaceName[]).find(
 		(name) => PLACES[name].need === need,
 	);
