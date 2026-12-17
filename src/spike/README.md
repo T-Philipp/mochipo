@@ -4,9 +4,6 @@ Erreichbar über `/?durchstich`. Seit M2.3 läuft die Werkbank auf der Szene des
 
 | Datei | Inhalt |
 | --- | --- |
-| `Spike.tsx`, `state.ts`, `spike.css` | Bedienleiste: Stimmungen, Charaktere, Figur, Hintergrund, Klang |
-| `Game.tsx`, `icons.tsx`, `game.css` | Entwurf des Hauptbildschirms am echten Kern |
-| `Inspector.tsx` | Kern-Werte: Zeitraffer, Sprung, Pause, neues Ei, alle Aktionen, alle Werte |
-| `life.ts` | ein Leben am echten Kern: Tier, Log und Snapshot in der Seite, `simulate` bis jetzt |
-| `clock.ts` | Uhr der Werkbank mit Zeitraffer und Sprung (rein) |
-| `keeper.ts` | Grundpflege für den Sprung zur nächsten Stufe (rein) |
+| `Spike.tsx`, `state.ts`, `spike.css` | Bedienleiste: Stimmungen, Charaktere, Figur, Hintergrund, Klang; ein Link zum Spiel im Zeitraffer (`/?zeitraffer`) |
+
+Das Spiel der Werkbank (Entwurf des Hauptbildschirms, Kern-Werte, Sprung zur nächsten Stufe) ist am 2026-12-17 entfernt: Das echte Spiel unter `/?zeitraffer` ersetzt es (Philipp: „zeitraffer reicht“). Symbole und Spieluhr liegen seit M2.4 in `src/ui/`.

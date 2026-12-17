@@ -19,7 +19,8 @@
 	pointer-events: none;
 }
 
-.spike-scene button {
+.spike-scene button,
+.spike-scene a {
 	pointer-events: auto;
 }
 
@@ -124,9 +125,14 @@
 	left: 84px;
 }
 
-/* Wechsel zum Entwurf des Hauptbildschirms */
+/* Link zum Spiel im Zeitraffer, sieht aus wie die Knöpfe daneben */
 .spike-game {
 	left: 156px;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	padding: 0 14px;
+	text-decoration: none;
 }
 
 .spike-controls[hidden] {

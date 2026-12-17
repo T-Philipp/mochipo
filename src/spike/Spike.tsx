@@ -8,16 +8,11 @@ import { plainLook } from "../scene/looks";
 import { MOODS, type MoodName } from "../scene/moods";
 import { Scene } from "../scene/Scene";
 import type { Stage } from "../scene/stage";
-import { Game } from "./Game";
 import {
-	benchCharacter,
-	benchLook,
-	benchScene,
 	character,
 	failed,
 	live,
 	look,
-	mode,
 	mood,
 	muted,
 	PITCHES,
@@ -88,12 +83,9 @@ export function Spike() {
 				onStats={(next) => {
 					stats.value = next;
 				}}
-				onPet={() => live.onPet?.() ?? true}
 			/>
 			<div class="spike-scene">
-				{mode.value === "game" ? (
-					<Game />
-				) : (
+				{
 					<>
 						<p class="spike-stats" aria-live="off">
 							{failed.value
@@ -301,20 +293,12 @@ export function Spike() {
 								))}
 							</div>
 						</div>
-						<button
-							type="button"
-							class="spike-sound spike-game"
-							onClick={() => {
-								benchScene.value = scene.value;
-								benchLook.value = look.value;
-								benchCharacter.value = character.value;
-								mode.value = "game";
-							}}
-						>
-							{t("spike.game")}
-						</button>
+						{/* Das Spiel selbst läuft unter /?zeitraffer (Philipp, 2026-12-17) */}
+						<a class="spike-sound spike-game" href="?zeitraffer">
+							{t("spike.timelapse")}
+						</a>
 					</>
-				)}
+				}
 			</div>
 		</main>
 	);

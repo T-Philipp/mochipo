@@ -15,28 +15,14 @@ export const look = signal<Look | undefined>(plainLook("adult-balanced"));
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
 
-/**
- * Die laufende Bühne. Es gibt nur eine, für alle Figuren; `ready` zählt hoch, sobald sie da ist.
- * `onPet`: Was beim Antippen (Streicheln) zusätzlich geschieht; `false` heißt abgelehnt,
- * dann zeigt die Bühne keine Freude.
- */
-export const live: {
-	stage: Stage | undefined;
-	onPet: (() => boolean) | undefined;
-} = { stage: undefined, onPet: undefined };
+/** Die laufende Bühne. Es gibt nur eine, für alle Figuren; `ready` zählt hoch, sobald sie da ist. */
+export const live: { stage: Stage | undefined } = { stage: undefined };
 export const ready = signal(0);
 
-/** Werkbank mit Reglern oder Entwurf des Hauptbildschirms. */
-export const mode = signal<"bench" | "game">("bench");
-/** In der Werkbank gewählte Figur und Charakter; der Spiel-Entwurf stellt sie beim Verlassen wieder her. */
-export const benchLook = signal<Look | undefined>(plainLook("adult-balanced"));
-export const benchCharacter = signal<CharacterName>("calm");
 export const muted = signal(false);
 
 /** Gezeigter Hintergrund (`BACKDROPS` in `src/scene/layout.ts`). */
 export const scene = signal<BackdropName>("room");
-/** In der Werkbank gewählte Szene; der Spiel-Entwurf stellt sie beim Verlassen wieder her. */
-export const benchScene = signal<BackdropName>("room");
 /** Bedienleiste ein- oder ausgeblendet, um die Szene frei zu sehen. */
 export const panel = signal(true);
 

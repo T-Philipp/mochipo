@@ -418,7 +418,7 @@ Steht in der Übersicht vor M2.12.
 ### M2.12 Produktiv-Deploy
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
-- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`, `game` und `bench` (Entscheidung vom 2026-12-16 zu M2.3). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen
+- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
 
