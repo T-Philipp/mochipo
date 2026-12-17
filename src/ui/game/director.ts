@@ -28,6 +28,7 @@ import type {
 import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
 import {
 	AGED,
+	CLEANED_ASLEEP,
 	characterFor,
 	GROWN,
 	greetingFor,
@@ -504,7 +505,11 @@ export function createDirector(session: Session): Director {
 				? session.write({ kind: care, result: result ?? "won" })
 				: session.write({ kind: care } as { kind: Exclude<CareKind, "play"> });
 		const outcome = outcomeOf(care, refused !== undefined, result);
-		const reaction = REACTIONS[outcome];
+		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4)
+		const reaction =
+			outcome === "cleaned" && session.state.value?.asleep
+				? CLEANED_ASLEEP
+				: REACTIONS[outcome];
 		// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
 		sync(speaks(reaction), true);
 		if (reaction) react(reaction);

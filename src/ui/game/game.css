@@ -189,23 +189,10 @@
 	z-index: 2;
 }
 
-.scene-item-art {
-	display: grid;
-	width: 100%;
-	filter: drop-shadow(0 3px 0 rgb(31 66 102 / 0.18));
-}
-
-.scene-item-art svg {
-	display: block;
-	width: 100%;
-	height: auto;
-	overflow: visible;
-}
-
 /*
  * Gegenstände auf der Bühne (seit 2026-12-17): Die Bühne zeichnet sie und führt den Knopf
- * mit (Lage und Größe inline). Er bleibt für Finger, Tastatur und Vorlesehilfe; sein
- * Ersatzbild zeigt er nur, solange die Bühne das Bild nicht hat.
+ * mit (Lage und Größe inline). Er bleibt für Finger, Tastatur und Vorlesehilfe. Ohne Bild
+ * auf der Bühne gibt es auch den Knopf nicht (W2 a).
  */
 .scene-item[data-placed] {
 	left: 0;
@@ -215,7 +202,7 @@
 	place-items: center;
 }
 
-.scene-item[data-drawn="true"] .scene-item-art {
+.scene-item:not([data-drawn="true"]) {
 	visibility: hidden;
 }
 
@@ -234,30 +221,6 @@
 .scene-item[data-item="lamp"] {
 	width: max(48px, calc(var(--unit) * 0.2));
 	height: calc(var(--unit) * 0.42);
-}
-
-.scene-item[data-item="lamp"] .scene-item-art {
-	height: 100%;
-	filter: none;
-}
-
-.lamp-shade {
-	fill: rgb(196 190 214);
-	stroke: rgb(120 112 150);
-}
-
-.lamp-glow {
-	fill: rgb(255 240 170);
-	opacity: 0;
-}
-
-.scene-item-art[data-on="true"] .lamp-shade {
-	fill: rgb(255 221 138);
-	stroke: rgb(214 164 68);
-}
-
-.scene-item-art[data-on="true"] .lamp-glow {
-	opacity: 0.45;
 }
 
 /* Schaum beim Rubbeln: Bläschen, die aufsteigen und vergehen */
@@ -493,11 +456,6 @@
 .chip[aria-pressed="true"] {
 	background: var(--ink);
 	color: rgb(255 255 255);
-}
-
-/* Am Ende: höhere Spezifität als die übrigen Regeln für Bilder in Knöpfen */
-.scene-item[data-item="lamp"] svg {
-	height: 100%;
 }
 
 /*

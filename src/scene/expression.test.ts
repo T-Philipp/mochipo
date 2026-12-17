@@ -5,6 +5,7 @@ import type { PetState, Traits } from "../core/types";
 import { CLIPS } from "./clips";
 import {
 	backdropFor,
+	CLEANED_ASLEEP,
 	characterFor,
 	cleanliness,
 	GREET_LOW,
@@ -187,6 +188,11 @@ describe("Begrüßung (M2.8)", () => {
 		MURMUR,
 		ROUSED,
 	];
+
+	it("macht im Schlaf leise sauber: ohne Laut, Bewegung und offene Augen (W4)", () => {
+		expect(speaks(CLEANED_ASLEEP)).toBe(false);
+		expect(CLEANED_ASLEEP.eyes).toBeUndefined();
+	});
 
 	it("nutzt nur einmalige Animationen und bringt immer einen Laut mit", () => {
 		for (const reaction of all) {

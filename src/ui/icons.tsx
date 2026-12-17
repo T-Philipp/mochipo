@@ -130,45 +130,6 @@ export const IconClose = () => (
 	</Icon>
 );
 
-/** Stehlampe in der Szene. Der Schirm leuchtet, wenn das Licht an ist. */
-export const Lamp = () => (
-	<svg viewBox="0 0 40 84" aria-hidden="true">
-		<circle class="lamp-glow" cx="20" cy="16" r="19" />
-		<path
-			d="M20 28v48"
-			stroke="#8a6f57"
-			stroke-width="3"
-			stroke-linecap="round"
-		/>
-		<path
-			d="M9 80h22"
-			stroke="#8a6f57"
-			stroke-width="5"
-			stroke-linecap="round"
-		/>
-		<path
-			class="lamp-shade"
-			d="M11 5h18l5 23H6z"
-			stroke-width="2"
-			stroke-linejoin="round"
-		/>
-	</svg>
-);
-
-/** Häufchen in der Szene: ein weicher, pastelliger Klecks. */
-export const Poop = () => (
-	<svg viewBox="0 0 40 34" aria-hidden="true">
-		<path
-			d="M7 30a6 6 0 0 1-1-11.5A6 6 0 0 1 13 11a6 6 0 0 1 9.5-4.5A6.5 6.5 0 0 1 30 14a6.5 6.5 0 0 1 4 11.5A5 5 0 0 1 32 30z"
-			fill="#c9a888"
-			stroke="#8a6f57"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		<circle cx="15" cy="16" r="2.6" fill="#f3e3d0" opacity="0.8" />
-	</svg>
-);
-
 /** Lupe: alle Werte des Kerns. */
 export const IconInspect = () => (
 	<Icon>
@@ -235,38 +196,6 @@ export const IconCompanions = () => (
  * M3.7 gestaltet werden.
  */
 
-/** Schale mit Reis: Mahlzeit. */
-export const Meal = () => (
-	<svg viewBox="0 0 60 44" aria-hidden="true">
-		<ellipse
-			cx="30"
-			cy="17"
-			rx="21"
-			ry="11"
-			fill="#fffaf2"
-			stroke="#8a6f57"
-			stroke-width="2.4"
-		/>
-		<circle cx="22" cy="13" r="2" fill="#f3e3d0" />
-		<circle cx="33" cy="11" r="2" fill="#f3e3d0" />
-		<circle cx="38" cy="17" r="1.6" fill="#7fc08a" />
-		<path
-			d="M5 20h50a25 20 0 0 1-50 0z"
-			fill="#8fc1e3"
-			stroke="#1f4266"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		<path
-			d="M14 27q16 6 32 0"
-			stroke="#fffaf2"
-			stroke-width="2.4"
-			fill="none"
-			stroke-linecap="round"
-		/>
-	</svg>
-);
-
 /** Cupcake: Snack (wie das Bild aus Blender, seit 2026-12-17). */
 export const Snack = () => (
 	<svg viewBox="0 0 44 44" aria-hidden="true">
@@ -303,55 +232,6 @@ export const Snack = () => (
 	</svg>
 );
 
-/** Löffel mit Saft: Medizin. */
-export const Medicine = () => (
-	<svg viewBox="0 0 60 34" aria-hidden="true">
-		<path
-			d="M24 17h32"
-			stroke="#b9cbd6"
-			stroke-width="5"
-			stroke-linecap="round"
-		/>
-		<ellipse
-			cx="15"
-			cy="17"
-			rx="12"
-			ry="9"
-			fill="#fffaf2"
-			stroke="#1f4266"
-			stroke-width="2.4"
-		/>
-		<ellipse cx="15" cy="17" rx="8" ry="5.5" fill="#f58fb0" />
-		<path
-			d="M10 15q2-2 5-2"
-			stroke="#fff"
-			stroke-width="1.6"
-			fill="none"
-			stroke-linecap="round"
-		/>
-	</svg>
-);
-
-/** Schwamm: Baden. */
-export const Sponge = () => (
-	<svg viewBox="0 0 56 40" aria-hidden="true">
-		<rect
-			x="4"
-			y="6"
-			width="48"
-			height="28"
-			rx="10"
-			fill="#ffe08a"
-			stroke="#8a6f57"
-			stroke-width="2.4"
-		/>
-		<rect x="4" y="6" width="48" height="9" rx="4.5" fill="#9fd8c8" />
-		<circle cx="16" cy="23" r="2.2" fill="#f2c56a" />
-		<circle cx="28" cy="27" r="1.8" fill="#f2c56a" />
-		<circle cx="38" cy="21" r="2.4" fill="#f2c56a" />
-	</svg>
-);
-
 /** Bunter Ball: Spielen auf der Wiese, Anstoßen im Zimmer. */
 export const Ball = () => (
 	<svg viewBox="0 0 44 44" aria-hidden="true">
@@ -368,36 +248,6 @@ export const Ball = () => (
 			stroke-width="2.4"
 		/>
 		<ellipse cx="15" cy="12" rx="3.6" ry="2.2" fill="#fff" opacity="0.8" />
-	</svg>
-);
-
-/** Blütenbaum auf der Wiese (M2.6): antippen, und die Blüten fallen. */
-export const Tree = () => (
-	<svg viewBox="0 0 64 72" aria-hidden="true">
-		<path
-			d="M29 70c1-10 1-20-1-30h8c-2 10-2 20-1 30z"
-			fill="#a77b5a"
-			stroke="#1f4266"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		<path
-			d="M32 6c9 0 15 6 15 12 7 1 12 7 11 14-1 8-9 12-17 11-3 4-8 5-12 3-5 3-12 1-14-4-7-1-11-7-10-13 1-6 6-9 11-9 1-8 8-14 16-14z"
-			fill="#ffd1df"
-			stroke="#1f4266"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		{[
-			[22, 20],
-			[38, 16],
-			[46, 30],
-			[30, 32],
-			[16, 32],
-			[40, 40],
-		].map(([cx, cy]) => (
-			<circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.6" fill="#f58fb0" />
-		))}
 	</svg>
 );
 

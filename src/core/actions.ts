@@ -140,7 +140,8 @@ function act(
 	if (action.kind === "light-on")
 		return state.lightOn ? "no-change" : { ...state, lightOn: true };
 
-	if (state.asleep) return "asleep";
+	// Saubermachen geht auch im Schlaf, leise, ohne zu wecken (Philipp, 2026-12-17, W4)
+	if (state.asleep && action.kind !== "clean") return "asleep";
 
 	switch (action.kind) {
 		case "meal": {

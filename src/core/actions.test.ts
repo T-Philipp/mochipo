@@ -749,15 +749,28 @@ describe("Ablehnung", () => {
 		expect(full).toEqual(copy);
 	});
 
-	it("gilt im Schlaf für alles außer dem Licht", () => {
+	it("gilt im Schlaf für alles außer dem Licht und dem Saubermachen", () => {
 		const asleep = state({ minute: at(23), asleep: true, poops: 1 });
 		for (const what of ALL) {
 			const kind = typeof what === "string" ? what : what.kind;
-			if (kind === "light-off") expect(apply(asleep, what).ok).toBe(true);
+			if (kind === "light-off" || kind === "clean")
+				expect(apply(asleep, what).ok, kind).toBe(true);
 			else if (kind === "light-on")
 				expect(reason(apply(asleep, what))).toBe("no-change");
 			else expect(reason(apply(asleep, what)), kind).toBe("asleep");
 		}
+	});
+
+	it("macht im Schlaf sauber, ohne zu wecken (W4)", () => {
+		const asleep = state({ minute: at(23), asleep: true, poops: 2 });
+		const result = apply(asleep, "clean");
+		if (!result.ok) throw new Error(result.reason);
+		expect(result.state.poops).toBe(0);
+		expect(result.state.asleep).toBe(true);
+		expect(result.state.lightOn).toBe(asleep.lightOn);
+		expect(reason(apply(state({ asleep: true, poops: 0 }), "clean"))).toBe(
+			"nothing-to-clean",
+		);
 	});
 
 	it("gilt nicht für eine Stufe, in der nur die Laune abbaut", () => {

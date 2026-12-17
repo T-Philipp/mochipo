@@ -24,7 +24,6 @@ import {
 import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { Wish } from "../game/Wish";
 import {
-	Ball,
 	IconClean,
 	IconCompanions,
 	IconFood,
@@ -34,13 +33,6 @@ import {
 	IconPlay,
 	IconSettings,
 	IconSleep,
-	Lamp,
-	Meal,
-	Medicine,
-	Poop,
-	Snack,
-	Sponge,
-	Tree,
 } from "../icons";
 import type { ScreenProps } from "../nav";
 import { TITLES } from "./titles";
@@ -94,17 +86,6 @@ const NEED_ICONS = {
 	clean: IconClean,
 	sleep: IconSleep,
 } as const;
-
-const ITEM_ICONS: Readonly<Record<ItemName, () => preact.JSX.Element>> = {
-	meal: Meal,
-	snack: Snack,
-	medicine: Medicine,
-	sponge: Sponge,
-	ball: Ball,
-	toy: Ball,
-	tree: Tree,
-	lamp: Lamp,
-};
 
 /** Bedürfnis-Blase: zeigt den Füllstand und führt an den passenden Ort. */
 function NeedBubble(props: {
@@ -172,11 +153,7 @@ function PoopButton(props: { game: Game; index: number }) {
 			onClick={() => {
 				props.game.director.perform("clean");
 			}}
-		>
-			<div class="scene-item-art">
-				<Poop />
-			</div>
-		</button>
+		></button>
 	);
 }
 
@@ -480,25 +457,16 @@ export function Home({
 					<PoopButton key={spot.x} game={game} index={index} />
 				))}
 
-			{items.map((name) => {
-				const Icon = ITEM_ICONS[name];
-				return (
-					<SceneItem
-						key={`${here}-${name}`}
-						name={name}
-						game={game}
-						label={itemLabel(name, state)}
-						onUse={use}
-					>
-						<div
-							class="scene-item-art"
-							data-on={name === "lamp" && state.lightOn}
-						>
-							<Icon />
-						</div>
-					</SceneItem>
-				);
-			})}
+			{/* Gezeichnet werden die Gegenstände von der Bühne, mit ihren Bildern aus Blender (W2 a) */}
+			{items.map((name) => (
+				<SceneItem
+					key={`${here}-${name}`}
+					name={name}
+					game={game}
+					label={itemLabel(name, state)}
+					onUse={use}
+				/>
+			))}
 
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
 

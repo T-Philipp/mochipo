@@ -2,6 +2,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
 import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
+import { requestPersistence } from "../store/persist";
 import type { Game } from "./game/game";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
@@ -89,6 +90,14 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 
 	// Steht eine Figur eine Weile, braucht niemand mehr die anderen (M2.9, T3)
 	const figure = director.look.value?.figure;
+	// Der Browser soll den Spielstand nicht von sich aus löschen (M2.2). Gefragt wird erst,
+	// wenn ein Mochipo geschlüpft ist: Firefox fragt mit einem eigenen Fenster (W6)
+	const asked = useRef(false);
+	useEffect(() => {
+		if (asked.current || !figure || figure === "egg") return;
+		asked.current = true;
+		void requestPersistence();
+	}, [figure]);
 	useEffect(() => {
 		if (!figure) return;
 		// Nicht, solange ein Moment ansteht oder läuft: Dann lädt gerade die nächste Figur

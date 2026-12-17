@@ -1,7 +1,6 @@
 import { effect } from "@preact/signals";
 import { render } from "preact";
 import { locale, t } from "./i18n";
-import { requestPersistence } from "./store/persist";
 import { App } from "./ui/App";
 import { createGame } from "./ui/game/game";
 import { listenForInstall } from "./ui/install";
@@ -31,7 +30,5 @@ if (root) {
 			timelapse: new URLSearchParams(location.search).has("zeitraffer"),
 		});
 		render(<App nav={createNav()} game={game} />, root);
-		// Der Browser soll den Spielstand nicht von sich aus löschen (M2.2)
-		void requestPersistence();
 	}
 }

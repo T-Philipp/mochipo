@@ -219,6 +219,12 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
 	},
 };
 
+/**
+ * Saubermachen im Schlaf (W4, Philipp 2026-12-17): leise, ohne zu wecken – kein Laut,
+ * keine Bewegung, die Augen bleiben zu; nur ein kurzes Funkeln.
+ */
+export const CLEANED_ASLEEP: Reaction = { seconds: 1.2, effects: ["sparkles"] };
+
 /** Das Baby ist da (M2.7): ein heller Schein ist verflogen, es staunt und gibt seinen ersten Laut. */
 export const HATCHED: Reaction = {
 	seconds: 2.2,

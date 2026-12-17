@@ -1,21 +1,3 @@
-/**
- * Gegenstand in der Szene mit seinem Handgriff (M2.4, `places.ts`).
- *
- * Seit 2026-12-17 zeichnet die Bühne die Gegenstände mit Schwerkraft, Schwung und Schatten
- * (`src/scene/props.ts`). Dieser Knopf liegt unsichtbar darüber, wandert mit und nimmt
- * Finger, Tastatur und Vorlesehilfe an; fehlt das Bild, zeigt er sein Ersatzbild.
- *
- * - `feed`: Futter oder Medizin zum Mund ziehen; Mochipo schaut hin und öffnet den Mund.
- *   Woanders losgelassen, fällt es herunter
- * - `rub`: mit dem Schwamm über Mochipo rubbeln, es schäumt
- * - `toss`: werfen – mit dem Schwung des Fingers. Trifft der Ball Mochipo, meldet die Bühne
- *   das (`Game.propHit`)
- * - `press`: antippen (Lampe, Blütenbaum); die Bühne zeichnet sie, sie lassen sich nicht ziehen
- *
- * Antippen bewirkt bei jedem Handgriff dasselbe wie die Geste: Das Futter fliegt im Bogen
- * zum Mund, der Ball zu Mochipo, der Schwamm rubbelt von selbst. Mit der Tastatur genauso.
- */
-import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Located, ScreenPoint, Stage } from "../../scene/stage";
 import type { Game } from "./game";
@@ -40,7 +22,6 @@ export interface SceneItemProps {
 	readonly label: string;
 	/** Der Handgriff ist getan. */
 	readonly onUse: (name: ItemName) => void;
-	readonly children: ComponentChildren;
 }
 
 interface Drag {
@@ -313,8 +294,6 @@ export function SceneItem(props: SceneItemProps) {
 				// Tipps mit dem Finger sind schon behandelt; hier kommt nur die Tastatur an
 				if (event.detail === 0) auto();
 			}}
-		>
-			{props.children}
-		</button>
+		></button>
 	);
 }
