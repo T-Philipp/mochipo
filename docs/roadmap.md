@@ -55,7 +55,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · 2026-12-17 · Philipp sieht es an |
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
-| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | in Arbeit · Claude Code · 2026-12-17 · Richtung bei Philipp (AK) |
+| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | in Arbeit · Claude Code · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
@@ -441,7 +441,7 @@ Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und A
 
 ### M2.11 End-to-End-Test im Zeitraffer
 
-Zu Beginn Bedenken und Vorschläge vorgelegt (2026-12-17, AK in `docs/stand.md`); gebaut wird nach Philipps Entscheidung.
+Richtung entschieden am 2026-12-17 (AK, Entscheidungslog): Playwright spult die Browser-Uhr im echten Spiel vor; ein gepflegtes und ein vernachlässigtes Leben; nicht bei jedem Push, sondern auf Knopfdruck, etwa beim Abschluss eines Meilensteins.
 
 - [ ] Playwright spielt ein Leben im Zeitraffer vom Ei bis zum Abschied
 - [ ] Läuft in CI
