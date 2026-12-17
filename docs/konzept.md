@@ -14,7 +14,7 @@ Mochipo ist ein Tamagotchi-artiges Spiel als Web-App: Man zieht ein glibberiges 
 - Pflege-Aktionen, Pflegefehler, Krankheit, Schlaf und Tod
 - Entwicklung über 6 Stufen, je nach Spielstil und Pflege (Zahl der Formen: siehe Lebenszyklus)
 - Urlaubs-Modus: Mochipo pausiert begrenzt
-- einfacher Export und Import der eigenen Daten
+- ~~einfacher Export und Import der eigenen Daten~~ – entfällt (2026-12-17): Mochipo lebt in seinem Gerät; Kopien des Mochipo anderer soll es nicht geben
 - Ausdruck der Gefühle über Animationen und einen Ausdrucks-Baukasten (Ebenen aus Blender, im Browser verformt)
 - Galerie „Bisherige Gefährten“ mit freigeschalteten Formen
 - installierbar als PWA, offline-fähig
@@ -370,7 +370,7 @@ Ausgeliefert wird so, dass Änderungen ankommen (M2.9, entschieden am 2026-12-17
 
 ## Datenmodell
 
-Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher. Die Installation bleibt trotzdem freiwillig und steht nur in den Einstellungen (entschieden am 2026-12-17); wer später installiert, beginnt dort neu oder zieht mit Export und Import um. Export und Import sichern die eigenen Daten als Datei (M2.13).
+Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher. Die Installation bleibt trotzdem freiwillig und steht nur in den Einstellungen (entschieden am 2026-12-17); wer später installiert, beginnt dort neu. Export und Import gibt es nicht (entschieden am 2026-12-17). Ist der Spielstand unlesbar, kann man neu anfangen; Erinnerungen und entdeckte Formen bleiben. Export und Import sichern die eigenen Daten als Datei (M2.13).
 
 **Seit M2.2 (2026-12-16) steht der Aufbau der Datenbank in `src/store/schema.ts`** (Übersicht in `src/store/README.md`): Tier, Log und Snapshot hängen an der ID des Tiers, das Log liegt als ein Datensatz je Eintrag vor, jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen. Zwei offene Fenster überschreiben sich nicht; Daten einer neueren App werden nicht angefasst, sondern die App lädt sich neu.
 
@@ -446,7 +446,7 @@ Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die 
 6. **Entwicklung:** Leuchten, neue Form, Name der Form – in der Szene.
 7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“ – in der Szene.
 8. **Bisherige Gefährten:** Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis.
-9. **Einstellungen:** Ton, Infos, Installationshinweis, Urlaubs-Modus, Export und Import.
+9. **Einstellungen:** Lautstärke, Vibration, Urlaubs-Modus, Installation, Info und Datenschutz (M2.10). Export und Import entfallen (2026-12-17).
 
 Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne Lesen spielbar; Ton standardmäßig an mit Stummschalter; Vibration bei Rufen auf Android; Systemschriften; `prefers-reduced-motion` respektieren.
 
