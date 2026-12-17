@@ -238,6 +238,16 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
  */
 export const CLEANED_ASLEEP: Reaction = { seconds: 1.2, effects: ["sparkles"] };
 
+/** Lieblingsessen (M2.15 f): genießt mit geschlossenen Augen, Herzen. */
+export const FAVORITE: Reaction = {
+	seconds: 2.0,
+	eyes: "closed",
+	mouth: "smile",
+	effects: ["hearts"],
+	clip: "wiggle",
+	sound: "hmhm",
+};
+
 /** Ein Wunsch ist erfüllt (M2.15 b): Mochipo freut sich mit Herzen. */
 export const WISH_GRANTED: Reaction = {
 	seconds: 2.0,

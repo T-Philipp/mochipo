@@ -659,6 +659,43 @@ naruto = items["meal"]["objects"][3]
 naruto.rotation_euler = (math.radians(-35), 0, 0)
 naruto.location += Vector((0.08, -0.1, 0.27))
 
+# --- Abwechslung beim Füttern (M2.15 f): Suppe und Obstteller neben der Reisschale. Gleiche
+# Schale, damit alle drei gleich groß wirken und gleich in der Küche stehen
+soup = soft("ItemSoup", (1.0, 0.72, 0.38), rough=0.25, coat=0.6, emit=0.06)
+carrot = soft("ItemCarrot", (1.0, 0.55, 0.22), rough=0.4, coat=0.4)
+herb = soft("ItemHerb", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)
+item(
+    "meal-soup",
+    [
+        (lathe([(0, 0), (0.12, 0), (0.13, 0.025), (0.21, 0.07), (0.275, 0.15), (0.3, 0.2), (0.3, 0.215), (0, 0.215)]), bowl),
+        (lathe([(0, 0.2), (0.27, 0.2), (0.28, 0.222), (0, 0.226)]), soup),
+        (ball(0.04, (-0.08, -0.06, 0.232), lambda co: Vector((co.x, co.y, co.z * 0.5))), carrot),
+        (ball(0.036, (0.09, -0.04, 0.232), lambda co: Vector((co.x, co.y, co.z * 0.5))), carrot),
+        (ball(0.024, (0.0, -0.13, 0.234)), herb),
+        (ball(0.022, (-0.12, 0.05, 0.234)), herb),
+    ],
+    frame=0.72,
+    height=0.29,
+)
+plate = soft("ItemPlate", (0.95, 0.97, 1.0), rough=0.3, coat=0.6)
+apple = soft("ItemApple", (1.0, 0.42, 0.45), rough=0.3, coat=0.6)
+apple_in = soft("ItemAppleIn", (1.0, 0.95, 0.8), rough=0.5, coat=0.2)
+berry = soft("ItemBerry", (0.45, 0.4, 0.85), rough=0.3, coat=0.6)
+item(
+    "meal-fruit",
+    [
+        (lathe([(0, 0), (0.2, 0), (0.3, 0.04), (0.32, 0.06), (0, 0.06)]), plate),
+        (ball(0.09, (-0.09, 0.02, 0.12), lambda co: Vector((co.x, co.y * 0.6, co.z))), apple),
+        (ball(0.06, (-0.04, -0.03, 0.13), lambda co: Vector((co.x, co.y * 0.4, co.z))), apple_in),
+        (ball(0.085, (0.1, 0.04, 0.12), lambda co: Vector((co.x, co.y * 0.6, co.z))), apple),
+        (ball(0.035, (0.02, -0.12, 0.1)), berry),
+        (ball(0.032, (0.12, -0.1, 0.09)), berry),
+        (ball(0.03, (-0.15, -0.1, 0.09)), berry),
+    ],
+    frame=0.72,
+    height=0.29,
+)
+
 frosting = soft("ItemFrosting", (1.0, 0.63, 0.76), rough=0.3, coat=0.7)
 item(
     "snack",
@@ -1002,7 +1039,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble"]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

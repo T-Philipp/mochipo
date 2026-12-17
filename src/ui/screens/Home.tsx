@@ -2,7 +2,13 @@ import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
-import { FRESH, moodFor, PUSH, REACTIONS } from "../../scene/expression";
+import {
+	FAVORITE,
+	FRESH,
+	moodFor,
+	PUSH,
+	REACTIONS,
+} from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";
@@ -14,6 +20,7 @@ import { TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
 import { startLife } from "../game/life";
+import { favoriteOf, mealOf } from "../game/meals";
 import {
 	callsOf,
 	HOME,
@@ -348,10 +355,17 @@ export function Home({
 	if (state && !state.death && !egg) {
 		for (const name of itemsAt(here, state, playing)) {
 			const { prop, x, y }: Item = ITEMS[name];
-			if (prop)
+			// Die Mahlzeit wechselt: Reis, Suppe, Obst (M2.15 f)
+			const sprite =
+				name === "meal"
+					? mealOf(state.style.meals)
+					: !state.lightOn && prop?.dark
+						? prop.dark
+						: prop?.sprite;
+			if (prop && sprite)
 				onStage.push({
 					name,
-					sprite: !state.lightOn && prop.dark ? prop.dark : prop.sprite,
+					sprite,
 					kind: prop.kind,
 					x,
 					z: y,
@@ -448,6 +462,14 @@ export function Home({
 		if (care === undefined) return;
 		if (care === "light") {
 			director.perform(current.lightOn ? "light-off" : "light-on");
+			return;
+		}
+		if (care === "meal") {
+			// Lieblingsessen: Nach dem Kauen genießt Mochipo mit Herzen (M2.15 f)
+			const dish = mealOf(current.style.meals);
+			const { outcome, seconds } = director.perform("meal");
+			if (outcome === "ate" && pet && dish === favoriteOf(pet.seed))
+				window.setTimeout(() => director.react(FAVORITE), seconds * 900);
 			return;
 		}
 		if (care === "wash") {

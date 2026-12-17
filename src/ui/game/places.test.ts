@@ -75,6 +75,9 @@ describe("Orte", () => {
 			"spot-mud",
 			"spot-grass",
 			"spot-crumbs",
+			"bubble",
+			"meal-soup",
+			"meal-fruit",
 		])
 			expect(ids).toContain(id);
 	});
