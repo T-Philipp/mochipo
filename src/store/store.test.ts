@@ -442,7 +442,20 @@ describe("Einstellungen", () => {
 		expect(await store.settings()).toEqual(DEFAULT_SETTINGS);
 		await store.saveSettings({ sound: false });
 		store.close();
-		expect(await (await open()).settings()).toEqual({ sound: false });
+		expect(await (await open()).settings()).toEqual({
+			...DEFAULT_SETTINGS,
+			sound: false,
+		});
+	});
+
+	it("halten die Lautstärke zwischen 0 und 1 (M2.10)", async () => {
+		const store = await open();
+		await store.saveSettings({ volume: 3 });
+		expect((await store.settings()).volume).toBe(1);
+		await store.saveSettings({ volume: -1 });
+		expect((await store.settings()).volume).toBe(0);
+		await store.saveSettings({ volume: 0.35 });
+		expect((await store.settings()).volume).toBe(0.35);
 	});
 
 	it("nehmen die Vorgabe, wenn ein gespeicherter Wert nicht passt, und lassen Unbekanntes liegen", async () => {

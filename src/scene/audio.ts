@@ -23,6 +23,8 @@ export interface Sound {
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
+	/** Lautstärke 0..1 (M2.10); 0 ist so still wie stumm. */
+	setVolume(volume: number): void;
 	/** Bricht alle laufenden und geplanten Laute ab, etwa vor einer neuen Hörprobe. */
 	hush(): void;
 	/** Klangbild der Stimme, zum Vergleichen in der Werkbank. */
@@ -457,12 +459,19 @@ export function renderEvents(
 	}
 }
 
+/** Verstärkung bei voller Lautstärke. */
+const MAX_GAIN = 0.8;
+
 export function createSound(): Sound {
 	let context: AudioContext | undefined;
 	let chain: AudioNode | undefined;
 	let master: GainNode | undefined;
 	let muted = false;
+	let volume = 1;
 	let timbre: Timbre = "pure";
+	/** Lauter als 0,8 ist der Klang nie (so klang er in der Werkbank). */
+	const gainNow = () => (muted ? 0 : MAX_GAIN * volume);
+	const silent = () => muted || volume <= 0;
 	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];
@@ -476,7 +485,7 @@ export function createSound(): Sound {
 			if (!context) {
 				context = new AudioContext();
 				master = context.createGain();
-				master.gain.value = muted ? 0 : 0.8;
+				master.gain.value = gainNow();
 				master.connect(context.destination);
 				chain = createChain(context, master);
 				bus = context.createGain();
@@ -485,7 +494,7 @@ export function createSound(): Sound {
 			if (context.state === "suspended") void context.resume();
 		},
 		play(cue, voice, delay = 0) {
-			if (!context || !bus || muted || context.state !== "running") return;
+			if (!context || !bus || silent() || context.state !== "running") return;
 			const now = context.currentTime;
 			pending = pending.filter((event) => event.start + event.length > now);
 			phrases = phrases.filter((phrase) => phrase.end > now);
@@ -505,13 +514,18 @@ export function createSound(): Sound {
 			pending.push(...events);
 		},
 		level() {
-			if (!context || muted) return 0;
+			if (!context || silent()) return 0;
 			return mouthLevel(pending, context.currentTime);
 		},
 		setMuted(next) {
 			muted = next;
 			if (context && master)
-				master.gain.setTargetAtTime(next ? 0 : 0.8, context.currentTime, 0.03);
+				master.gain.setTargetAtTime(gainNow(), context.currentTime, 0.03);
+		},
+		setVolume(next) {
+			volume = Math.min(1, Math.max(0, next));
+			if (context && master)
+				master.gain.setTargetAtTime(gainNow(), context.currentTime, 0.03);
 		},
 		hush() {
 			if (!context || !chain) return;

@@ -236,7 +236,7 @@ export function Home({
 		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
 	}, [hit]);
 
-	// Ruft eine Blase neu, vibriert das Handy kurz – nur bei offener App und mit Ton (M2.10, Y5)
+	// Ruft eine Blase neu, vibriert das Handy kurz – nur bei offener App und eingeschalteter Vibration (M2.10)
 	const calling =
 		state && pet && !state.death && !state.vacation
 			? NEEDS.filter((need) => callsOf(need, state, pet)).join(" ")
@@ -245,11 +245,13 @@ export function Home({
 	useEffect(() => {
 		const before = calledBefore.current;
 		calledBefore.current = calling;
-		if (before === undefined || !game.soundOn.value) return;
+		if (before === undefined || !game.settings.value.vibration) return;
 		const fresh = calling
 			.split(" ")
 			.some((need) => need !== "" && !before.split(" ").includes(need));
-		if (fresh && document.visibilityState === "visible")
+		// Vor der ersten Berührung lässt der Browser keine Vibration zu
+		const touched = navigator.userActivation?.hasBeenActive ?? true;
+		if (fresh && touched && document.visibilityState === "visible")
 			navigator.vibrate?.(CALL_VIBRATION);
 	}, [calling]);
 

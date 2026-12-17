@@ -95,6 +95,21 @@ export const IconMute = () => (
 	</Icon>
 );
 
+/** Handy mit Schwingungen: Vibration (M2.10). */
+export const IconVibrate = () => (
+	<Icon>
+		<rect x="8" y="4" width="8" height="16" rx="1.8" fill="none" />
+		<path d="M4.6 9v6M2.6 10.5v3M19.4 9v6M21.4 10.5v3" fill="none" />
+	</Icon>
+);
+
+/** Pfeil nach rechts: Zeile führt weiter (M2.10). */
+export const IconChevron = () => (
+	<Icon>
+		<path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" />
+	</Icon>
+);
+
 /** Koffer: Urlaubs-Modus (M2.10). */
 export const IconSuitcase = () => (
 	<Icon>

@@ -96,13 +96,18 @@ describe("Spielsitzung", () => {
 
 	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
 		const session = start();
-		expect(await session.settings()).toEqual({ sound: true });
-		await session.saveSettings({ sound: false });
+		const defaults = { sound: true, volume: 1, vibration: true };
+		expect(await session.settings()).toEqual(defaults);
+		await session.saveSettings({ sound: false, volume: 0.4 });
 		const again = start();
-		expect(await again.settings()).toEqual({ sound: false });
+		expect(await again.settings()).toEqual({
+			sound: false,
+			volume: 0.4,
+			vibration: true,
+		});
 
 		const without = start(async () => ({ ok: false, reason: "failed" }));
-		expect(await without.settings()).toEqual({ sound: true });
+		expect(await without.settings()).toEqual(defaults);
 		await without.saveSettings({ sound: false });
 	});
 

@@ -21,11 +21,23 @@ export const de = {
 	},
 	// Einstellungen. Installation seit M2.9: freiwillig, fast ohne Text (T4)
 	settings: {
-		sound: "Ton und Vibration",
+		volume: {
+			label: "Lautstärke",
+			off: "Stumm",
+			mute: "Stumm schalten",
+		},
+		vibration: {
+			label: "Vibration",
+			hint: "Kurz, wenn Mochipo ruft",
+		},
 		vacation: {
-			label: "Urlaubs-Modus: Mochipo ruht und altert nicht, höchstens 14 Tage",
-			critical:
-				"Urlaubs-Modus: geht nicht, solange es Mochipo sehr schlecht geht",
+			label: "Urlaubs-Modus",
+			hint: "Mochipo ruht und altert nicht, höchstens 14 Tage",
+			left: {
+				one: "Mochipo ruht noch {count} Tag",
+				other: "Mochipo ruht noch {count} Tage",
+			},
+			critical: "Geht nicht, solange es Mochipo sehr schlecht geht",
 		},
 		info: "Info und Datenschutz",
 		back: "Zurück zu den Einstellungen",
@@ -45,6 +57,8 @@ export const de = {
 		},
 		install: {
 			label: "Auf den Home-Bildschirm",
+			hint: "Mochipo als App, auch ohne Netz",
+			action: "Installieren",
 			ios: "Auf den Home-Bildschirm: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“",
 		},
 	},

@@ -6,7 +6,7 @@ import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
 import { createSound, type Sound } from "../../scene/audio";
 import type { Stage } from "../../scene/stage";
 import { DB_NAME } from "../../store/schema";
-import { openStore } from "../../store/store";
+import { DEFAULT_SETTINGS, openStore, type Settings } from "../../store/store";
 import { type GameClock, gameTime, startClock, withSpeed } from "./clock";
 import { createDirector, type Director } from "./director";
 import { HOME, type PlaceName } from "./places";
@@ -44,10 +44,10 @@ export interface Game {
 	readonly petalListeners: Set<(name: string, caught: boolean) => void>;
 	/** Der Klang der Szene (M2.10). Zu hören erst nach der ersten Berührung. */
 	readonly sound: Sound;
-	/** Ton und Vibration an (Einstellung, Vorgabe an; Philipp, 2026-12-17, Y1 und Y5). */
-	readonly soundOn: ReadonlySignal<boolean>;
-	/** Schaltet Ton und Vibration und merkt es sich. */
-	setSoundOn(on: boolean): void;
+	/** Die Einstellungen, wie sie gerade gelten (Vorgaben, bis der Speicher geantwortet hat). */
+	readonly settings: ReadonlySignal<Settings>;
+	/** Ändert Einstellungen, wendet sie an und merkt sie sich. */
+	setSettings(changes: Partial<Settings>): void;
 }
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
@@ -114,18 +114,19 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 	});
 	const speed = signal(1);
 	const sound = createSound();
-	const soundOn = signal(true);
-	void session.settings().then((settings) => {
-		soundOn.value = settings.sound;
-		sound.setMuted(!settings.sound);
-	});
+	const settings = signal<Settings>(DEFAULT_SETTINGS);
+	const apply = (next: Settings) => {
+		settings.value = next;
+		sound.setMuted(!next.sound);
+		sound.setVolume(next.volume);
+	};
+	void session.settings().then(apply);
 	return {
 		sound,
-		soundOn,
-		setSoundOn(on) {
-			soundOn.value = on;
-			sound.setMuted(!on);
-			void session.saveSettings({ sound: on });
+		settings,
+		setSettings(changes) {
+			apply({ ...settings.value, ...changes });
+			void session.saveSettings(changes);
 		},
 		session,
 		director: createDirector(session),

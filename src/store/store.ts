@@ -62,13 +62,21 @@ export interface Progress {
  */
 export type Saved = "saved" | "stale";
 
-/** Einstellungen mit ihren Vorgaben. Weitere kommen mit M2.10 dazu. */
+/** Einstellungen mit ihren Vorgaben (M2.10). */
 export interface Settings {
-	/** Ton an oder aus. */
+	/** Ton an oder aus (stumm schalten, die Lautstärke bleibt gemerkt). */
 	readonly sound: boolean;
+	/** Lautstärke 0..1. */
+	readonly volume: number;
+	/** Kurze Vibration, wenn Mochipo ruft (Android). */
+	readonly vibration: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { sound: true };
+export const DEFAULT_SETTINGS: Settings = {
+	sound: true,
+	volume: 1,
+	vibration: true,
+};
 
 export interface Store {
 	loadGame(): Promise<LoadResult>;
@@ -384,7 +392,14 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 					? (value as Settings[K])
 					: DEFAULT_SETTINGS[key];
 			};
-			return { sound: pick("sound") };
+			const volume = pick("volume");
+			return {
+				sound: pick("sound"),
+				volume: Number.isFinite(volume)
+					? Math.min(1, Math.max(0, volume))
+					: DEFAULT_SETTINGS.volume,
+				vibration: pick("vibration"),
+			};
 		},
 
 		saveSettings(changes) {
