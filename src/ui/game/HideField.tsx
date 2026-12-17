@@ -1,7 +1,8 @@
 /**
  * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Philipp 2026-12-17, AD). Regeln in `hide.ts`.
  *
- * Mochipo lädt mit einem Wunsch ein (Gedankenblase mit Busch); ein Tipp startet die Runde.
+ * Mochipo lädt mit einem Wunsch ein (Gedankenblase mit Busch, `FriendlyWish.tsx`); ein Tipp
+ * startet die Runde.
  * Drei Büsche ploppen vorn auf der Wiese auf. Ein Blätterregen nimmt kurz die Sicht, Mochipo
  * verschwindet und sitzt danach hinter einem Busch – der raschelt ab und zu (je nach Können
  * seltener oder gar nicht). Tippt man den richtigen Busch an, schrumpft er weg, und Mochipo
@@ -14,7 +15,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
-import { Bush } from "../icons";
 import { canPlay, counts } from "./blossoms";
 import type { Game } from "./game";
 import {
@@ -300,56 +300,5 @@ function BushButton(props: {
 				if (!props.disabled) props.onTap();
 			}}
 		/>
-	);
-}
-
-/** So lange steht die Einladung da, und so lange dauert es bis zur nächsten (ms, Platzhalter). */
-const INVITE_SHOW_MS = 9000;
-const INVITE_FIRST_MS = 5000;
-const INVITE_AGAIN_MS = 45_000;
-
-/**
- * Mochipos Wunsch (AD1, der erste Wunsch aus M2.15 b): eine freundliche Gedankenblase mit
- * einem Busch. Ein Tipp startet „Verstecken“; nach ein paar Sekunden geht sie von selbst.
- */
-export function useInvite(ready: boolean): {
-	readonly shown: boolean;
-	accept(): void;
-} {
-	const [shown, setShown] = useState(false);
-	useEffect(() => {
-		if (!ready) {
-			setShown(false);
-			return;
-		}
-		let timer = window.setTimeout(function show() {
-			setShown(true);
-			timer = window.setTimeout(() => {
-				setShown(false);
-				timer = window.setTimeout(show, INVITE_AGAIN_MS);
-			}, INVITE_SHOW_MS);
-		}, INVITE_FIRST_MS);
-		return () => window.clearTimeout(timer);
-	}, [ready]);
-	return { shown, accept: () => setShown(false) };
-}
-
-export function Invite(props: {
-	top: number | undefined;
-	label: string;
-	onAccept: () => void;
-}) {
-	return (
-		<button
-			type="button"
-			class="wish invite"
-			style={props.top === undefined ? undefined : `top:${props.top}px`}
-			aria-label={props.label}
-			onClick={props.onAccept}
-		>
-			<span class="wish-cloud" aria-hidden="true">
-				<Bush />
-			</span>
-		</button>
 	);
 }

@@ -222,9 +222,17 @@ export const de = {
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		// Mochipos Wünsche (M2.15 b): Spiel-Wünsche per Tipp, die anderen durch Tun
+		wishes: {
+			pet: "Mochipo möchte gekrault werden. Tipp es an!",
+			ball: "Mochipo möchte, dass du den Ball wirfst.",
+			hide: "Mochipo möchte Verstecken spielen. Antippen und los!",
+			blossoms: "Mochipo möchte Blüten fangen. Antippen und los!",
+			bubbles: "Mochipo möchte Seifenblasen. Antippen und los!",
+			snack: "Mochipo hätte gern einen Snack.",
+		},
 		// Verstecken auf der Wiese (M2.15 a2): Mochipos Wunsch und die drei Büsche
 		hide: {
-			invite: "Mochipo möchte Verstecken spielen. Antippen und los!",
 			count: "Verstecke dieser Runde",
 			left: "Busch links",
 			middle: "Busch in der Mitte",

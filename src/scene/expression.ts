@@ -238,6 +238,16 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
  */
 export const CLEANED_ASLEEP: Reaction = { seconds: 1.2, effects: ["sparkles"] };
 
+/** Ein Wunsch ist erfüllt (M2.15 b): Mochipo freut sich mit Herzen. */
+export const WISH_GRANTED: Reaction = {
+	seconds: 2.0,
+	eyes: "happy",
+	mouth: "smile",
+	effects: ["hearts"],
+	clip: "wiggle",
+	sound: "coo",
+};
+
 /** Frisch gewaschen (AE2): der letzte Fleck ist ab – Seifenblasen und Freude. */
 export const FRESH: Reaction = {
 	seconds: 2.2,

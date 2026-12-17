@@ -1,0 +1,61 @@
+/**
+ * Kleine Wünsche wie bei den Sims (M2.15 b, Philipp 2026-12-17): Mochipo teilt ab und zu in
+ * einer freundlichen Gedankenblase mit, was es gerade möchte. Ein Spiel-Wunsch startet per
+ * Tipp, einen Handlungs-Wunsch erfüllt man, indem man es tut. Erfüllt gibt es Freude; die
+ * Zuwendung zählt die Handlung selbst (der Kern bleibt unverändert). Reine Daten und
+ * Funktionen; Anzeige in `FriendlyWish.tsx`.
+ */
+import type { PlaceName } from "./places";
+
+/** Handlungen, die die Regie meldet (`Director.acted`). */
+export type Act =
+	"stroke" | "toy" | "meal" | "snack" | "wash" | "clean" | "play" | "medicine";
+
+/** Spiele, die ein Wunsch starten kann. */
+export type Game = "hide" | "blossoms" | "bubbles";
+
+export type WishId = "pet" | "ball" | "hide" | "blossoms" | "bubbles" | "snack";
+
+export interface Wish {
+	readonly id: WishId;
+	/** Wo der Wunsch vorkommt. */
+	readonly places: readonly PlaceName[];
+	/** Erfüllt durch diese Handlung … */
+	readonly act?: Act;
+	/** … oder ein Tipp startet dieses Spiel. */
+	readonly game?: Game;
+}
+
+/** Alle Wünsche; ein neuer Wunsch ist ein neuer Eintrag (Platzhalter). */
+export const WISHES: readonly Wish[] = [
+	{ id: "pet", places: ["room", "kitchen", "bath", "meadow"], act: "stroke" },
+	{ id: "ball", places: ["room", "meadow"], act: "toy" },
+	{ id: "hide", places: ["meadow"], game: "hide" },
+	{ id: "blossoms", places: ["meadow"], game: "blossoms" },
+	{ id: "bubbles", places: ["bath"], game: "bubbles" },
+	{ id: "snack", places: ["kitchen"], act: "snack" },
+];
+
+/** Zeiten der Wünsche in ms (Platzhalter): erster nach, sichtbar für, nächster nach. */
+export const WISH_TIMES = {
+	first: 6000,
+	game: 10_000,
+	act: 20_000,
+	again: 40_000,
+} as const;
+
+/** Ein Wunsch für diesen Ort, nicht derselbe wie zuletzt; `roll` von 0 bis unter 1. */
+export function pickWish(
+	place: PlaceName,
+	roll: number,
+	previous?: WishId,
+	wishes: readonly Wish[] = WISHES,
+): Wish | undefined {
+	const here = wishes.filter((wish) => wish.places.includes(place));
+	const fresh =
+		here.length > 1 ? here.filter((wish) => wish.id !== previous) : here;
+	return fresh[Math.min(fresh.length - 1, Math.floor(roll * fresh.length))];
+}
+
+/** Erfüllt diese Handlung den Wunsch? */
+export const fulfills = (wish: Wish, act: Act): boolean => wish.act === act;

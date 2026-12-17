@@ -107,6 +107,20 @@ export const Bush = () => (
 	</Icon>
 );
 
+/** Drei Seifenblasen: Mochipos Wunsch im Bad (M2.15 a3). */
+export const Bubbles = () => (
+	<Icon>
+		<circle cx="9" cy="13.5" r="4.6" fill="rgb(220 240 255)" />
+		<circle cx="16.4" cy="9" r="3.2" fill="rgb(220 240 255)" />
+		<circle cx="16.6" cy="16.4" r="2" fill="rgb(220 240 255)" />
+		<path
+			d="M7.2 11.6a2.4 2.4 0 0 1 2-1.4"
+			fill="none"
+			stroke="rgb(255 255 255)"
+		/>
+	</Icon>
+);
+
 /** Handy mit Schwingungen: Vibration (M2.10). */
 export const IconVibrate = () => (
 	<Icon>

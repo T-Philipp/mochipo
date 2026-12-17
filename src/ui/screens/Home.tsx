@@ -6,10 +6,11 @@ import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
+import { FriendlyWish, useWishes } from "../game/FriendlyWish";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
-import { HideField, Invite, useHide, useInvite } from "../game/HideField";
+import { HideField, useHide } from "../game/HideField";
 import {
 	callsOf,
 	HOME,
@@ -258,8 +259,19 @@ export function Home({
 	// Verstecken (M2.15 a2): Mochipo lädt mit einem Wunsch ein
 	const hide = useHide(game, onMeadow);
 	const playing = blossoms.round !== undefined || hide.round !== undefined;
-	const invite = useInvite(
-		onMeadow && !playing && !state?.whining && !state?.asleep,
+	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
+	const wishes = useWishes(
+		game,
+		here,
+		!inert &&
+			state !== undefined &&
+			canPlay(state) &&
+			!playing &&
+			!state.whining &&
+			!state.asleep,
+		here === "meadow"
+			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
+			: {},
 	);
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
@@ -387,6 +399,7 @@ export function Home({
 			// Ball im Zimmer und auf der Wiese: Jeder Treffer bringt ein wenig Laune (AH), und
 			// Mochipo freut sich jedes Mal etwas anders
 			if (session.write({ kind: "toy" }) === undefined) {
+				director.note("toy");
 				director.sync();
 				cheer(name);
 			} else if (REACTIONS.refused) director.react(REACTIONS.refused);
@@ -574,14 +587,11 @@ export function Home({
 
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
 			{hide.round && <HideField game={game} hide={hide} />}
-			{invite.shown && !playing && (
-				<Invite
+			{wishes.wish && !playing && (
+				<FriendlyWish
+					wish={wishes.wish}
 					top={wishTop}
-					label={t("home.hide.invite")}
-					onAccept={() => {
-						invite.accept();
-						hide.start();
-					}}
+					onAccept={wishes.accept}
 				/>
 			)}
 

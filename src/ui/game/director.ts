@@ -56,6 +56,19 @@ import {
 	planGreeting,
 } from "./greeting";
 import type { Session } from "./session";
+import type { Act } from "./wishes";
+
+const ACTS: readonly string[] = [
+	"stroke",
+	"toy",
+	"meal",
+	"snack",
+	"wash",
+	"clean",
+	"play",
+	"medicine",
+];
+const isAct = (care: string): care is Act => ACTS.includes(care);
 
 export interface Director {
 	/** Figur und Fassung für die Szene; `undefined`, bis der Spielstand da ist. */
@@ -75,6 +88,12 @@ export interface Director {
 	greet(): void;
 	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
 	retry(): void;
+	/** Zuletzt getane Handlung (Kraulen, Ball, Füttern …), für die Wünsche (M2.15 b). */
+	readonly acted: ReadonlySignal<
+		{ readonly act: Act; readonly at: number } | undefined
+	>;
+	/** Meldet eine Handlung, die nicht über die Regie lief (Ball). */
+	note(act: Act): void;
 	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns (M2.9, Aufräumen). */
 	settled(): boolean;
 	/** Beendet die Vorführung des Abschieds. */
@@ -208,6 +227,13 @@ export function createDirector(session: Session): Director {
 	let greetedFor: number | undefined;
 	/** Vorher kein neuer Versuch, einen Moment zu spielen, dessen Bild fehlte (`performance.now()`). */
 	let retryAt = 0;
+	/** Zuletzt getane Handlung, für die Wünsche (M2.15 b). */
+	const acted = signal<{ readonly act: Act; readonly at: number } | undefined>(
+		undefined,
+	);
+	function note(act: Act) {
+		acted.value = { act, at: performance.now() };
+	}
 	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
 	let lastJoy: number | undefined;
 	/** Nächster müder Einfall (`performance.now()`), AE1 c. */
@@ -539,6 +565,7 @@ export function createDirector(session: Session): Director {
 				? session.write({ kind: care, result: result ?? "won" })
 				: session.write({ kind: care } as { kind: Exclude<CareKind, "play"> });
 		const outcome = outcomeOf(care, refused !== undefined, result);
+		if (refused === undefined && isAct(care)) note(care);
 		const now = session.state.value;
 		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4); Licht aus zur
 		// Zubettgehzeit bringt Mochipo ins Bett (AE1 a)
@@ -560,6 +587,8 @@ export function createDirector(session: Session): Director {
 		announced,
 		memory,
 		greeted,
+		acted,
+		note,
 		settled() {
 			const state = session.state.value;
 			const shown = look.value;
@@ -683,6 +712,7 @@ export function createDirector(session: Session): Director {
 			// Müde: Es kuschelt sich in die Hand (AE1 c); gestreichelt ist es trotzdem
 			if (shownMood === "tired") {
 				session.write({ kind: "stroke" });
+				note("stroke");
 				sync();
 				react(SLEEPY_PET);
 				return false;
@@ -693,6 +723,7 @@ export function createDirector(session: Session): Director {
 				return false;
 			}
 			const refused = session.write({ kind: "stroke" });
+			note("stroke");
 			sync();
 			// Am Bauch und an der Seite reagiert Mochipo auch, wenn es nicht als Streicheln zählt
 			return refused === undefined || zone !== "head";

@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { PLACES, type PlaceName } from "./places";
+import { fulfills, pickWish, WISHES } from "./wishes";
+
+describe("Kleine Wünsche (M2.15 b)", () => {
+	it("hat für jeden Ort mindestens einen Wunsch, jeder mit Handlung oder Spiel", () => {
+		for (const place of Object.keys(PLACES) as PlaceName[])
+			expect(pickWish(place, 0)).toBeDefined();
+		for (const wish of WISHES)
+			expect(Boolean(wish.act) !== Boolean(wish.game)).toBe(true);
+	});
+
+	it("wünscht nur, was an diesem Ort geht, und nie zweimal hintereinander dasselbe", () => {
+		for (let i = 0; i < 50; i++) {
+			const roll = (i * 0.37) % 1;
+			const meadow = pickWish("meadow", roll, "hide");
+			expect(meadow?.places).toContain("meadow");
+			expect(meadow?.id).not.toBe("hide");
+			expect(pickWish("kitchen", roll)?.places).toContain("kitchen");
+		}
+	});
+
+	it("erkennt die Handlung, die einen Wunsch erfüllt", () => {
+		const pet = WISHES.find((wish) => wish.id === "pet");
+		if (!pet) throw new Error("kein Wunsch zum Kraulen");
+		expect(fulfills(pet, "stroke")).toBe(true);
+		expect(fulfills(pet, "toy")).toBe(false);
+	});
+});
