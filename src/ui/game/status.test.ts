@@ -88,6 +88,18 @@ describe("Stufen", () => {
 		).toBe(1);
 	});
 
+	it("zeigt beim Senior keinen Fortschritt, der den Abschied ankündigt", () => {
+		expect(
+			stageProgress(
+				state({
+					stage: "senior",
+					livedMinutes: 40 * DAY,
+					stageEnteredAt: 38 * DAY,
+				}),
+			),
+		).toBeNull();
+	});
+
 	it("zeigt bei den Erwachsenen keinen Fortschritt, weil die Dauer an der Pflege hängt", () => {
 		expect(
 			stageProgress(

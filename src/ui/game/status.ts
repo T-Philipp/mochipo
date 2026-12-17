@@ -42,7 +42,8 @@ export function stagePath(catalog: Catalog = CATALOG): readonly StageId[] {
 /**
  * Wie weit die aktuelle Stufe ist, von 0 bis 1 – nur bei fester Dauer. Bei den
  * Erwachsenen hängt die Dauer an Fehlern und Zuwendung; dort `null`, damit der Strich
- * nicht zurückspringt und nichts Verborgenes verrät.
+ * nicht zurückspringt und nichts Verborgenes verrät. In der letzten Stufe (Senior) auch
+ * `null`: Der Strich zeigte, wie nah der Abschied ist (Philipp, 2026-12-17).
  */
 export function stageProgress(
 	state: Pick<
@@ -52,7 +53,7 @@ export function stageProgress(
 	catalog: Catalog = CATALOG,
 ): number | null {
 	const stage = stageOf(state.stage, catalog);
-	if (stage.duration.kind !== "fixed") return null;
+	if (stage.duration.kind !== "fixed" || stage.next === null) return null;
 	const total = stageMinutes(stage, state);
 	if (total <= 0) return 1;
 	const done = state.livedMinutes - state.stageEnteredAt + state.stageCredit;

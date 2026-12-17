@@ -47,7 +47,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
-| M2.5 | Status-Screen | M2.4 | in Arbeit · Claude Code · 2026-12-17 – gebaut, Philipp sieht es an |
+| M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | offen |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
@@ -361,7 +361,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 - [x] ~~Sattheit und Laune als Symbole~~, Alter, Gewicht, Erziehung, Stufe – ohne Lesen verständlich. Entschieden am 2026-12-17 (K1 bis K7): Sattheit und Laune stehen schon in den Blasen und kommen nicht doppelt; die Stufe ist ein Weg aus Blättchen mit Füllstrich bei fester Dauer, das Alter in Tagen (am ersten Tag in Stunden), das Gewicht mit Waage und Zeiger leicht / gut / rundlich, die Erziehung in vier Abschnitten
 - [x] Die Karte klappt schmal unter dem Herz auf, Mochipo bleibt sichtbar und anfassbar; auf breiten Bildschirmen steht sie neben der Figur
-- [ ] Philipp hat es angesehen
+- [x] Philipp hat es angesehen (2026-12-17): passt, beim Senior kein Füllstrich
 
 ### M2.6 Minispiel
 
