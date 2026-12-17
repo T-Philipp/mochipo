@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "gegenstaende.0097421c.webp",
+	"image": "gegenstaende.a41c5c5c.webp",
 	"columns": 4,
 	"rows": 3,
 	"sprites": [
@@ -66,6 +66,18 @@
 			"size": 0.44828,
 			"anchor": [0.5, 0.0479],
 			"box": [0.1385, 0.0324, 0.8769, 0.9553]
+		},
+		{
+			"id": "lamp-on",
+			"size": 0.37931,
+			"anchor": [0.5, 0.0636],
+			"box": [0.2409, 0.0326, 0.7591, 0.9492]
+		},
+		{
+			"id": "lamp-off",
+			"size": 0.37931,
+			"anchor": [0.5, 0.0636],
+			"box": [0.2409, 0.0326, 0.7591, 0.9492]
 		}
 	]
 }

@@ -10,7 +10,7 @@
  * - `rub`: mit dem Schwamm über Mochipo rubbeln, es schäumt
  * - `toss`: werfen – mit dem Schwung des Fingers. Trifft der Ball Mochipo, meldet die Bühne
  *   das (`Game.propHit`)
- * - `press`: antippen (Lampe, bleibt ein Element im Dokument)
+ * - `press`: antippen (Lampe, Blütenbaum); die Bühne zeichnet sie, sie lassen sich nicht ziehen
  *
  * Antippen bewirkt bei jedem Handgriff dasselbe wie die Geste: Das Futter fliegt im Bogen
  * zum Mund, der Ball zu Mochipo, der Schwamm rubbelt von selbst. Mit der Tastatur genauso.

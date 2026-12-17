@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import atlas from "../../../public/figuren/gegenstaende.json";
 import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import { BACKDROPS } from "../../scene/layout";
@@ -53,6 +54,17 @@ describe("Orte", () => {
 			expect(cares).toContain(care);
 		// Spielen ist das Minispiel: Der Blütenbaum auf der Wiese startet es (M2.6)
 		expect(PLACES.meadow.items).toContain("tree");
+	});
+
+	it("findet jedes Bild der Gegenstände im Bild aus Blender", () => {
+		const ids = new Set(atlas.sprites.map((sprite) => sprite.id));
+		for (const item of Object.values(ITEMS)) {
+			if (!("prop" in item)) continue;
+			expect(ids, item.prop.sprite).toContain(item.prop.sprite);
+			if ("dark" in item.prop) expect(ids).toContain(item.prop.dark);
+		}
+		// Was die Bühne selbst setzt: Häufchen, Blüten, Glanz der Bälle
+		for (const id of ["poop", "petal", "shine"]) expect(ids).toContain(id);
 	});
 
 	it("nimmt im Minispiel den Ball von der Wiese", () => {

@@ -1579,6 +1579,8 @@ export function createStage(options: StageOptions): Stage {
 				if (entry && !entry.prop.leaving) {
 					entry.prop.homeX = x;
 					entry.prop.homeZ = z;
+					// Anderes Bild am selben Platz: die Lampe an und aus
+					entry.sprite = placement.sprite;
 					continue;
 				}
 				props.delete(placement.name);

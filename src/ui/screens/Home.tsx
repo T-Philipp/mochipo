@@ -223,7 +223,13 @@ export function Home({
 		for (const name of itemsAt(here, state, playing)) {
 			const { prop, x, y }: Item = ITEMS[name];
 			if (prop)
-				onStage.push({ name, sprite: prop.sprite, kind: prop.kind, x, z: y });
+				onStage.push({
+					name,
+					sprite: !state.lightOn && prop.dark ? prop.dark : prop.sprite,
+					kind: prop.kind,
+					x,
+					z: y,
+				});
 		}
 		if (PLACES[here].poops)
 			POOP_SPOTS.slice(0, state.poops).forEach((spot, index) => {
@@ -237,7 +243,9 @@ export function Home({
 			});
 		onStage.push(...blossoms.petals);
 	}
-	const placements = onStage.map((prop) => prop.name).join(" ");
+	const placements = onStage
+		.map((prop) => `${prop.name}:${prop.sprite}`)
+		.join(" ");
 	useEffect(() => {
 		stage?.setProps(onStage);
 	}, [stage, placements]);

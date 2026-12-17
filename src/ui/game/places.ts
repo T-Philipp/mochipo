@@ -45,10 +45,15 @@ export interface Item {
 	readonly x: number;
 	readonly y: number;
 	/**
-	 * Bild auf der Bühne (`gegenstaende.json` aus Blender) und wie es sich bewegt. Ohne Bild
-	 * bleibt der Gegenstand ein Element im Dokument (die Lampe gehört zum Zimmer).
+	 * Bild auf der Bühne (`gegenstaende.json` aus Blender) und wie es sich bewegt; `dark`:
+	 * Bild bei ausgeschaltetem Licht (die Lampe). Ohne Bild bliebe der Gegenstand ein
+	 * Element im Dokument.
 	 */
-	readonly prop?: { readonly sprite: string; readonly kind: PropKind };
+	readonly prop?: {
+		readonly sprite: string;
+		readonly dark?: string;
+		readonly kind: PropKind;
+	};
 }
 
 export const ITEMS = {
@@ -107,7 +112,14 @@ export const ITEMS = {
 		y: -0.14,
 		prop: { sprite: "tree", kind: "thing" },
 	},
-	lamp: { gesture: "press", care: "light", x: 0.38, y: 0 },
+	/** Seit 2026-12-17 ein Gegenstand der Bühne: steht knapp hinter Mochipo und dem Ball. */
+	lamp: {
+		gesture: "press",
+		care: "light",
+		x: 0.38,
+		y: -0.03,
+		prop: { sprite: "lamp-on", dark: "lamp-off", kind: "thing" },
+	},
 } as const satisfies Record<string, Item>;
 
 export type ItemName = keyof typeof ITEMS;

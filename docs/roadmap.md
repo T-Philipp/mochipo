@@ -48,7 +48,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | erledigt |
-| M2.6 | Minispiel | M2.4 | in Arbeit · Claude Code · 2026-12-17 · gebaut, Philipp sieht es sich an (Platzhalter P) |
+| M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |

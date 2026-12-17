@@ -729,7 +729,39 @@ item(
     height=1.2,
 )
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree"]
+# --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
+# Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
+lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
+LAMP_BASE = lathe([(0, 0), (0.17, 0), (0.185, 0.025), (0.16, 0.06), (0, 0.06)])
+LAMP_STEM = lathe([(0, 0.05), (0.024, 0.05), (0.024, 0.68), (0, 0.68)])
+LAMP_SHADE = lathe(
+    [(0, 0.98), (0.07, 0.98), (0.15, 0.94), (0.23, 0.83), (0.28, 0.7), (0.285, 0.665), (0.25, 0.655), (0, 0.655)]
+)
+for name, shade, bulb in [
+    (
+        "lamp-on",
+        soft("ItemShadeOn", (1.0, 0.72, 0.28), rough=0.4, coat=0.3, emit=0.45),
+        soft("ItemBulbOn", (1.0, 0.95, 0.7), rough=0.2, coat=0.5, emit=1.5),
+    ),
+    (
+        "lamp-off",
+        soft("ItemShadeOff", (0.78, 0.76, 0.86), rough=0.5, coat=0.3),
+        soft("ItemBulbOff", (0.92, 0.92, 0.95), rough=0.2, coat=0.6),
+    ),
+]:
+    item(
+        name,
+        [
+            (LAMP_BASE, lamp_wood),
+            (LAMP_STEM, lamp_wood),
+            (LAMP_SHADE, shade),
+            (ball(0.055, (0, 0, 0.64)), bulb),
+        ],
+        frame=1.1,
+        height=0.98,
+    )
+
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE
