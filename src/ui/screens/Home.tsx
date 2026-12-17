@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
-import { BlossomField, useBlossoms } from "../game/Blossoms";
+import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import type { Game } from "../game/game";

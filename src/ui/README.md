@@ -19,7 +19,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände (`levelOf`) und ob eine Blase ruft (`callsOf`; die Schlaf-Blase zeigt die Kraft und ruft nach dem Licht) |
 | `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste. Die Bühne zeichnet und bewegt den Gegenstand (`src/scene/props.ts`), der Knopf liegt unsichtbar darüber und wandert mit; fehlt das Bild, zeigt er sein Ersatzbild aus `icons.tsx` |
 | `game/Wish.tsx` | Wunsch beim Quengeln, wegwischen ist Schimpfen |
-| `game/Blossoms.tsx` | Minispiel „Blüten fangen“ auf der Wiese (M2.6): Runde mit Zeitplan, Zähler oben, Spielfeld für Ziehen, Tippen und Pfeiltasten; Ergebnis ins Log über die Regie. Kein eigener Screen, der Blütenbaum startet es |
+| `game/BlossomField.tsx` | Minispiel „Blüten fangen“ auf der Wiese (M2.6): Runde mit Zeitplan, Zähler oben, Spielfeld für Ziehen, Tippen und Pfeiltasten; Ergebnis ins Log über die Regie. Kein eigener Screen, der Blütenbaum startet es |
 | `game/blossoms.ts` | reine Planung einer Runde: wann und wo die Blüten fallen (`planDrops`), Ergebnis (`resultOf`), ob eine Runde zählt (`counts`) und starten darf (`canPlay`) |
 | `game/clock.ts` | Spieluhr mit Zeitraffer (auch für die Werkbank) |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |

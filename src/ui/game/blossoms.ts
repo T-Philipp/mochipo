@@ -1,6 +1,6 @@
 /**
  * Minispiel „Blüten fangen“ (M2.6): Planung einer Runde und ihr Ergebnis. Rein, damit es
- * sich prüfen lässt; Zufall kommt als Funktion herein. Ablauf und Bühne: `Blossoms.tsx`.
+ * sich prüfen lässt; Zufall kommt als Funktion herein. Ablauf und Bühne: `BlossomField.tsx`.
  */
 import { BALANCE, type Balance } from "../../core/balance";
 import type { PetState } from "../../core/types";

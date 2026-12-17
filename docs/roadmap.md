@@ -49,8 +49,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · (a) und (b) abgenommen, (c) gebaut, Philipp sieht es beim nächsten Mal an |
-| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | in Arbeit · Claude Code · 2026-12-17 · Richtung vorgelegt (R in `docs/stand.md`), wartet auf Philipp |
+| M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
+| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | in Arbeit · Claude Code · 2026-12-17 · R1, R3, R4 entschieden, R2 offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
@@ -365,7 +365,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 ### M2.6 Minispiel
 
-- [x] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log (2026-12-17: `src/ui/game/Blossoms.tsx`, Planung `blossoms.ts`, Zahlen in `balance.ts`; Ziehen, Tippen neben Mochipo und Pfeiltasten. Nach Philipps Entscheidungen O1 bis O7: gewonnen Laune +2, verloren +1; Runden bei voller Laune ohne Eintrag; Abbruch ohne Eintrag; krank startet der Baum nicht)
+- [x] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log (2026-12-17: `src/ui/game/BlossomField.tsx`, Planung `blossoms.ts`, Zahlen in `balance.ts`; Ziehen, Tippen neben Mochipo und Pfeiltasten. Nach Philipps Entscheidungen O1 bis O7: gewonnen Laune +2, verloren +1; Runden bei voller Laune ohne Eintrag; Abbruch ohne Eintrag; krank startet der Baum nicht)
 - [x] Nahtlos ins Spiel integriert (Philipp, 2026-12-16): kein harter Wechsel auf eine eigene Seite, die Szene geht ins Spiel über und wieder zurück. Der Rahmen aus M2.1 mit Überschrift ist nur Gerüst (2026-12-17: Der Blütenbaum auf der Wiese startet die Runde, der Screen `minigame` ist entfallen)
 - [x] Ball auf der Wiese als kleine Belohnung (Philipp, 2026-12-17, O1): Aktion `toy` im Kern, Laune +1 höchstens alle 30 Minuten; ins Log höchstens einmal je Minute, Freude bei jedem Treffer
 - [x] Mochipo hüpft seitlich über die Bühne (`moveTo` in `src/scene/stage.ts`), vorerst nur im Minispiel; Spielfeld ist die ganze Breite, auch auf dem Desktop (Philipp, O3)
@@ -390,7 +390,11 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 
 ### M2.8 „Während du weg warst …“
 
-- [ ] Karte beim Öffnen nach längerer Pause, gebaut aus den Ereignissen von `simulate` (alle Arten in `src/core/events.ts`). Abgestimmt am 2026-12-16: keine Liste der Versäumnisse – „Belohnen statt bestrafen“ und „Emotionen erklären das Spiel“; Mochipo zeigt Hunger lieber selbst, statt dass eine Karte ihn aufzählt
+- [ ] ~~Karte beim Öffnen nach längerer Pause~~ – ersetzt (Philipp, 2026-12-17, R1 b): **Begrüßung in der Szene** beim Laden und bei der Rückkehr aus dem Hintergrund; je länger die Pause, desto größer die Freude; danach hüpft die Blase dessen, was Mochipo braucht. Keine Liste der Versäumnisse (2026-12-16)
+- [ ] Dazu eine kleine Zeile, die nur Schönes sagt (etwa „Mochipo hat 8 Stunden geschlafen“), gebaut aus den Ereignissen von `simulate` (`src/core/events.ts`)
+- [ ] Kein Schmollen wegen Abwesenheit (R3): Ist Mochipo hungrig, traurig oder krank, ist die Freude kürzer und matter, dann zeigt es den Grund
+- [ ] Steht ein Moment an, ist er die Begrüßung (R4)
+- [ ] Schläft Mochipo beim Öffnen: offen (R2, Wecken ja oder nein)
 - [ ] Texte über i18n mit Mehrzahl („einmal / zweimal / 3-mal“)
 
 ### M2.9 PWA: offline und installierbar
