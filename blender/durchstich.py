@@ -519,7 +519,8 @@ def soft(name, color, rough=0.45, coat=0.4, emit=0.0):
 items = {}
 
 
-def item(name, parts, frame, height, radius=None, glints=()):
+def item(name, parts, frame, height, radius=None, glints=(), line=1.0):
+    """`line`: Kontur dünner (<1) für sehr kleine Gegenstände, bei denen sie sonst das Bild füllt."""
     objects = []
     for i, (build, material, *rest) in enumerate(parts):
         # Mehrere Materialien (Wasserball): die Flächen wählen ihres über den Index
@@ -533,7 +534,7 @@ def item(name, parts, frame, height, radius=None, glints=()):
     # Mitte des Gegenstands auf das Ziel der Kamera, der Boden liegt eine halbe Höhe darunter
     for o in objects:
         o.location.z -= height / 2
-    items[name] = {"objects": objects, "frame": frame, "height": height, "radius": radius}
+    items[name] = {"objects": objects, "frame": frame, "height": height, "radius": radius, "line": line}
 
 
 bowl = soft("ItemBowl", (0.42, 0.66, 0.93), rough=0.25, coat=0.8)
@@ -678,7 +679,57 @@ item(
     height=0.36,
 )
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop"]
+# --- Minispiel „Blüten fangen“ (M2.6): Blüte, die vom Himmel trudelt, und der Blütenbaum
+petal_pink = soft("ItemPetal", (1.0, 0.66, 0.78), rough=0.35, coat=0.5, emit=0.12)
+petal_heart = soft("ItemPetalHeart", (1.0, 0.8, 0.25), rough=0.4, coat=0.3, emit=0.1)
+PETAL_LIFT = 0.07
+
+
+def petal_leaf(angle):
+    """Ein Blütenblatt in der Ebene zur Kamera, um `angle` gedreht."""
+    c, s = math.cos(angle), math.sin(angle)
+
+    def shape(co):
+        x, y, z = co.x * 0.62, co.y + 0.042, co.z * 0.22
+        v = face_camera @ Vector((x * c - y * s, x * s + y * c, z))
+        v.z += PETAL_LIFT
+        return v
+
+    return ball(0.045, (0, 0, 0), shape)
+
+
+heart_at = towards_camera * 0.012
+item(
+    "petal",
+    [(petal_leaf(k * 2 * math.pi / 5), petal_pink) for k in range(5)]
+    + [(ball(0.02, (heart_at.x, heart_at.y, heart_at.z + PETAL_LIFT)), petal_heart)],
+    frame=0.2,
+    height=2 * PETAL_LIFT,
+    line=0.45,
+)
+# Die Mitte ohne Kontur, sonst sitzt ein Ring darum
+heart = items["petal"]["objects"][-1]
+noline.objects.link(heart)
+sc.collection.objects.unlink(heart)
+
+bark = soft("ItemBark", (0.6, 0.42, 0.3), rough=0.7, coat=0.0)
+crown_back = soft("ItemCrown", (1.0, 0.72, 0.82), rough=0.45, coat=0.3, emit=0.1)
+crown_front = soft("ItemCrownFront", (1.0, 0.82, 0.88), rough=0.45, coat=0.3, emit=0.15)
+item(
+    "tree",
+    [
+        (lathe([(0, 0), (0.1, 0), (0.075, 0.12), (0.06, 0.45), (0.05, 0.62), (0, 0.62)]), bark),
+        (ball(0.3, (0, 0, 0.82)), crown_back),
+        (ball(0.22, (-0.25, 0, 0.7)), crown_back),
+        (ball(0.23, (0.26, 0, 0.72)), crown_back),
+        (ball(0.2, (-0.13, 0, 1.0)), crown_front),
+        (ball(0.19, (0.15, 0, 1.0)), crown_front),
+    ],
+    frame=1.3,
+    height=1.2,
+)
+
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE
@@ -688,9 +739,10 @@ for i, name in enumerate(ITEM_NAMES):
     frame = spec["frame"]
     cam.data.ortho_scale = frame
     # Kontur so dick wie bei der Figur, gemessen an der Welt
-    r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE
+    r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE * spec["line"]
     layer.update()
-    render(sc, os.path.join(out_dir, "gegenstaende", f"{i}-{name}.png"), spec["objects"])
+    # Zweistellig, damit die Bilder in der Shell in dieser Reihenfolge kommen
+    render(sc, os.path.join(out_dir, "gegenstaende", f"{i:02d}-{name}.png"), spec["objects"])
     # Ankerpunkt: Mitte der Standfläche, bei Bällen die Mitte der Kugel (0..1, Ursprung unten links)
     base = tgt.matrix_world.translation + Vector((0, 0, -spec["height"] / 2 + (spec["radius"] or 0)))
     anchor = world_to_camera_view(sc, cam, base)
@@ -701,6 +753,13 @@ for i, name in enumerate(ITEM_NAMES):
         sprite["radius"] = round(spec["radius"] / FIGURE_ORTHO, 5)
     sprites.append(sprite)
 cam.data.ortho_scale = 1.2
+# Leere Felder, bis die letzte Zeile voll ist: Die Shell setzt immer vier nebeneinander
+blank = bpy.data.images.new("ItemBlank", ITEM_TILE, ITEM_TILE, alpha=True)
+blank.pixels = [0.0] * (4 * ITEM_TILE * ITEM_TILE)
+blank.file_format = "PNG"
+for i in range(len(ITEM_NAMES), math.ceil(len(ITEM_NAMES) / ITEM_COLUMNS) * ITEM_COLUMNS):
+    blank.filepath_raw = os.path.join(out_dir, "gegenstaende", f"{i:02d}-leer.png")
+    blank.save()
 
 with open(os.path.join(out_dir, "gegenstaende.json"), "w", encoding="utf-8") as f:
     json.dump(

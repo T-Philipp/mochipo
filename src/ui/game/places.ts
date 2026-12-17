@@ -80,10 +80,13 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "sponge", kind: "thing" },
 	},
-	/** Auf der Wiese: Spielen, wenn der Ball Mochipo trifft. Bis zum Minispiel (M2.6) zählt das als gewonnen. */
+	/**
+	 * Auf der Wiese: Ballspielen, wenn der Ball Mochipo trifft – ein bisschen Laune, weniger
+	 * als das Minispiel (Philipp, 2026-12-17, O1).
+	 */
 	ball: {
 		gesture: "toss",
-		care: "play",
+		care: "toy",
 		x: 0.34,
 		y: 0.12,
 		prop: { sprite: "ball", kind: "ball" },
@@ -95,6 +98,14 @@ export const ITEMS = {
 		x: -0.36,
 		y: 0.2,
 		prop: { sprite: "toy", kind: "ball" },
+	},
+	/** Auf der Wiese: Antippen startet das Minispiel „Blüten fangen“ (M2.6, O2). Steht hinter Mochipo. */
+	tree: {
+		gesture: "press",
+		care: undefined,
+		x: -0.34,
+		y: -0.14,
+		prop: { sprite: "tree", kind: "thing" },
 	},
 	lamp: { gesture: "press", care: "light", x: 0.38, y: 0 },
 } as const satisfies Record<string, Item>;
@@ -119,7 +130,12 @@ export const PLACES = {
 		items: ["meal", "snack"],
 		poops: false,
 	},
-	meadow: { setting: "meadow", need: "mood", items: ["ball"], poops: false },
+	meadow: {
+		setting: "meadow",
+		need: "mood",
+		items: ["tree", "ball"],
+		poops: false,
+	},
 	bath: { setting: "bath", need: "clean", items: ["sponge"], poops: false },
 } as const satisfies Record<string, Place>;
 
@@ -168,12 +184,18 @@ export function callsOf(
 		: isLow(levelOf(need, state, pet));
 }
 
-/** Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. */
+/**
+ * Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. Im
+ * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen.
+ */
 export function itemsAt(
 	place: PlaceName,
 	state: PetState,
+	playing = false,
 ): readonly ItemName[] {
-	const items: ItemName[] = [...PLACES[place].items];
+	const items: ItemName[] = PLACES[place].items.filter(
+		(name) => !(playing && name === "ball"),
+	);
 	if (state.illness) items.push("medicine");
 	return items;
 }

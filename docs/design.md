@@ -102,7 +102,7 @@ Philipps Einwand zum klickbaren Entwurf: Viermal eine Blase antippen, damit Moch
 | Blase | Ort | Handgriff |
 | --- | --- | --- |
 | Hunger | Küche | Mahlzeit oder Snack zum Mund ziehen; der Mund geht auf, wenn das Futter nah kommt |
-| Laune | Wiese | „Blüten fangen“: Mochipo ziehen oder links und rechts tippen |
+| Laune | Wiese | Blütenbaum antippen: „Blüten fangen“, Mochipo ziehen oder links und rechts tippen. Daneben der Ball zum Werfen (kleine Belohnung) |
 | Sauberkeit | Bad | mit dem Schwamm über Mochipo rubbeln, Schaum entsteht; Häufchen antippen |
 | Schlaf | Schlafplatz | das Licht an der Lampe ausmachen |
 

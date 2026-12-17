@@ -48,7 +48,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | erledigt |
-| M2.6 | Minispiel | M2.4 | in Arbeit · Claude Code · 2026-12-17 |
+| M2.6 | Minispiel | M2.4 | in Arbeit · Claude Code · 2026-12-17 · gebaut, Philipp sieht es sich an (Platzhalter P) |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
@@ -365,8 +365,11 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 ### M2.6 Minispiel
 
-- [ ] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log
-- [ ] Nahtlos ins Spiel integriert (Philipp, 2026-12-16): kein harter Wechsel auf eine eigene Seite, die Szene geht ins Spiel über und wieder zurück. Der Rahmen aus M2.1 mit Überschrift ist nur Gerüst
+- [x] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log (2026-12-17: `src/ui/game/Blossoms.tsx`, Planung `blossoms.ts`, Zahlen in `balance.ts`; Ziehen, Tippen neben Mochipo und Pfeiltasten. Nach Philipps Entscheidungen O1 bis O7: gewonnen Laune +2, verloren +1; Runden bei voller Laune ohne Eintrag; Abbruch ohne Eintrag; krank startet der Baum nicht)
+- [x] Nahtlos ins Spiel integriert (Philipp, 2026-12-16): kein harter Wechsel auf eine eigene Seite, die Szene geht ins Spiel über und wieder zurück. Der Rahmen aus M2.1 mit Überschrift ist nur Gerüst (2026-12-17: Der Blütenbaum auf der Wiese startet die Runde, der Screen `minigame` ist entfallen)
+- [x] Ball auf der Wiese als kleine Belohnung (Philipp, 2026-12-17, O1): Aktion `toy` im Kern, Laune +1 höchstens alle 30 Minuten; ins Log höchstens einmal je Minute, Freude bei jedem Treffer
+- [x] Mochipo hüpft seitlich über die Bühne (`moveTo` in `src/scene/stage.ts`), vorerst nur im Minispiel; Spielfeld ist die ganze Breite, auch auf dem Desktop (Philipp, O3)
+- [x] Blüten und Blütenbaum als Gegenstände aus Blender (`blender/durchstich.py`), Blüten trudeln (`petal` in `src/scene/props.ts`)
 
 ### M2.7 Lebenszyklus-Screens
 
@@ -376,6 +379,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [ ] Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt
 - [ ] Schlüpfen und Entwicklung sind nahtlos ins Spiel integriert (Philipp, 2026-12-16): Sie spielen in der Szene mit Mochipo, ohne harten Wechsel auf eine eigene Seite. Der Rahmen aus M2.1 mit Überschrift und „Weiter“ ist nur Gerüst
 - [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
+- [ ] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): Die Screens `hatch`, `evolve` und `farewell` entfallen, sobald ihr nahtloser Ersatz in der Szene steht; danach kennt `src/ui/nav.ts` nur noch Status, Gefährten und Einstellungen
 - [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis
 
 ### M2.8 „Während du weg warst …“

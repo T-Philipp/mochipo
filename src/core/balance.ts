@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -145,17 +145,26 @@ const values = {
 		// Entschieden am 2026-12-16: Ein Snack macht auch satt. Sein Preis sind das
 		// Gewicht und das Krankheitsrisiko. Die Höhe ist ein Startwert.
 		snack: { fullness: 1, mood: 1, weight: 2 },
-		playWon: { mood: 1, weight: -1 },
-		// Annahme: Auch ein verlorenes Spiel ist Bewegung, hebt aber die Laune nicht.
-		playLost: { mood: 0, weight: -1 },
+		// Philipp, 2026-12-17: Die echten Minispiele belohnen deutlich mehr als der Ball.
+		// Annahme für die Höhe: gewonnen +2, verloren +1 („Belohnen statt bestrafen“).
+		playWon: { mood: 2, weight: -1 },
+		playLost: { mood: 1, weight: -1 },
 		stroke: { mood: 1, bonusEveryMinutes: 1 * HOUR },
+		// Ballspielen (2026-12-17): lustig und belohnt, aber weniger als ein Minispiel.
+		// Annahme: Laune +1 höchstens alle 30 Minuten, zählt als Zuwendung, nicht als
+		// Spiel für den Charakter und nicht fürs Gewicht.
+		toy: { mood: 1, bonusEveryMinutes: 30 },
 	},
 
 	// Annahme: Leichter wird Mochipo nicht.
 	minWeight: 1,
 
-	/** Minispiel „Blüten fangen“ (Konzept). */
-	minigame: { blossoms: 8, seconds: 15, toWin: 5 },
+	/**
+	 * Minispiel „Blüten fangen“ (Konzept): so viele Blüten in so vielen Sekunden, ab `toWin`
+	 * gefangenen gewonnen. `fallSeconds`: so lange trudelt eine Blüte vom Himmel bis zum
+	 * Boden (Platzhalter, M2.6).
+	 */
+	minigame: { blossoms: 8, seconds: 15, toWin: 5, fallSeconds: 4 },
 
 	discipline: {
 		max: 100,

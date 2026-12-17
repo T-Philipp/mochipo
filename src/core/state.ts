@@ -88,6 +88,7 @@ export function initialState(
 		recentSnacks: [],
 		digestion: [],
 		lastStrokeAt: null,
+		lastToyAt: null,
 	};
 }
 

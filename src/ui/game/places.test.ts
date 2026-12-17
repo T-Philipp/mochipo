@@ -49,8 +49,17 @@ describe("Orte", () => {
 
 	it("führt jede Pflege des Kerns über einen Gegenstand", () => {
 		const cares = new Set(Object.values(ITEMS).map((item) => item.care));
-		for (const care of ["meal", "snack", "medicine", "clean", "play", "light"])
+		for (const care of ["meal", "snack", "medicine", "clean", "toy", "light"])
 			expect(cares).toContain(care);
+		// Spielen ist das Minispiel: Der Blütenbaum auf der Wiese startet es (M2.6)
+		expect(PLACES.meadow.items).toContain("tree");
+	});
+
+	it("nimmt im Minispiel den Ball von der Wiese", () => {
+		const state = baby();
+		expect(itemsAt("meadow", state)).toContain("ball");
+		expect(itemsAt("meadow", state, true)).not.toContain("ball");
+		expect(itemsAt("meadow", state, true)).toContain("tree");
 	});
 
 	it("liest die Füllstände der Blasen aus dem Zustand", () => {

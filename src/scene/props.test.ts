@@ -208,3 +208,43 @@ describe("Essen und Wegräumen", () => {
 		expect(events.some((event) => event.kind === "gone")).toBe(true);
 	});
 });
+
+describe("Blüten", () => {
+	const petal = {
+		size: 0.08,
+		box: [0.2, 0.2, 0.8, 0.8],
+		radius: undefined,
+	} as const;
+
+	it("trudelt langsam und pendelt, statt zu fallen", () => {
+		const prop = createProp("petal", 1, 0, 1);
+		expect(prop.resting).toBe(false);
+		const xs: number[] = [];
+		for (let i = 0; i < 4; i++) {
+			run(prop, petal, open, 0.25);
+			xs.push(prop.x);
+		}
+		// Nach einer Sekunde erst um das Sinken gesunken, nicht frei gefallen
+		expect(prop.h).toBeCloseTo(1 - PHYSICS.petalFall, 1);
+		expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.02);
+		expect(Math.max(...xs.map((x) => Math.abs(x - 1)))).toBeLessThanOrEqual(
+			PHYSICS.petalSway + 1e-9,
+		);
+	});
+
+	it("über Mochipo ist sie gefangen", () => {
+		const prop = createProp("petal", 0.02, 0, 0.6);
+		const events = run(prop, petal, withMochipo, 2);
+		expect(events.filter((event) => event.kind === "caught")).toHaveLength(1);
+		expect(events.some((event) => event.kind === "missed")).toBe(false);
+		expect(prop.leaving).toBe(true);
+	});
+
+	it("neben Mochipo landet sie am Boden und ist verloren", () => {
+		const prop = createProp("petal", 1.2, 0, 0.6);
+		const events = run(prop, petal, withMochipo, 2);
+		expect(events.filter((event) => event.kind === "missed")).toHaveLength(1);
+		expect(events.some((event) => event.kind === "caught")).toBe(false);
+		expect(events.some((event) => event.kind === "gone")).toBe(true);
+	});
+});

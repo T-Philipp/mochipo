@@ -30,7 +30,6 @@ export type ScreenInfo = {
 export const SCREENS = {
 	home: { kind: "root", look: "full" },
 	status: { kind: "place", look: "popover" },
-	minigame: { kind: "place", look: "full" },
 	companions: { kind: "place", look: "overlay" },
 	settings: { kind: "place", look: "overlay" },
 	hatch: { kind: "moment", look: "full" },

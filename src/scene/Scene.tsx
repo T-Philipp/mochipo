@@ -43,6 +43,8 @@ export interface SceneProps {
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen. */
 	readonly onPropHit?: ((name: string) => void) | undefined;
+	/** Eine Blüte ist gefangen oder gelandet (Minispiel, M2.6). */
+	readonly onPetal?: ((name: string, caught: boolean) => void) | undefined;
 }
 
 /**
@@ -72,6 +74,7 @@ export function Scene(props: SceneProps) {
 				onStats: (stats) => latest.current.onStats?.(stats),
 				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
 				onPropHit: (name) => latest.current.onPropHit?.(name),
+				onPetal: (name, caught) => latest.current.onPetal?.(name, caught),
 			});
 		} catch (error) {
 			latest.current.onError?.(error);

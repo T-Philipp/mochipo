@@ -52,6 +52,7 @@ const OUTCOMES: Readonly<Record<CareKind, Outcome>> = {
 	scold: "scolded",
 	praise: "praised",
 	stroke: "stroked",
+	toy: "played",
 	"light-off": "sleeps",
 	"light-on": "wakes",
 };

@@ -5,7 +5,6 @@ import { Companions } from "./Companions";
 import { Evolve } from "./Evolve";
 import { Farewell } from "./Farewell";
 import { Hatch } from "./Hatch";
-import { Minigame } from "./Minigame";
 import { Settings } from "./Settings";
 import { Status } from "./Status";
 
@@ -20,7 +19,6 @@ export const VIEWS: Record<
 	ComponentType<ScreenProps & { game: Game }>
 > = {
 	status: Status,
-	minigame: Minigame,
 	hatch: Hatch,
 	evolve: Evolve,
 	farewell: Farewell,

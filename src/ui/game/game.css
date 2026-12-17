@@ -555,3 +555,75 @@
 .scene-item[data-item="lamp"] svg {
 	height: 100%;
 }
+
+/*
+ * Minispiel „Blüten fangen“ (M2.6): Das Spielfeld liegt über der ganzen Szene, damit ein
+ * Tipp Mochipo hüpfen lässt statt es zu streicheln. Oben die Leiste und die Blasen bleiben
+ * bedienbar, die Blasen treten zurück. Oben zählt eine Reihe aus Blüten mit.
+ */
+.blossom-field {
+	position: fixed;
+	inset: 0;
+	z-index: 4;
+	/* Die Spalte lässt Finger zur Szene durch (app.css); das Feld fängt sie selbst */
+	pointer-events: auto;
+	touch-action: none;
+	user-select: none;
+}
+
+.home[data-playing] .home-top {
+	position: relative;
+	z-index: 6;
+}
+
+/* Der Zeitraffer räumt während der Runde den Platz für den Zähler */
+.home[data-playing] .timelapse {
+	visibility: hidden;
+}
+
+.home[data-playing] .needs {
+	z-index: 6;
+	opacity: 0.45;
+	transition: opacity 0.3s;
+}
+
+.blossom-count {
+	position: fixed;
+	top: calc(max(12px, env(safe-area-inset-top)) + 60px);
+	left: 50%;
+	z-index: 6;
+	display: flex;
+	gap: 4px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: var(--paper);
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.blossom-count > span {
+	display: grid;
+	width: 26px;
+	height: 26px;
+	color: #fff;
+	opacity: 0.55;
+	transition:
+		color 0.2s,
+		opacity 0.2s,
+		scale 0.2s;
+}
+
+.blossom-count > span[data-mark="caught"] {
+	color: #f58fb0;
+	opacity: 1;
+	scale: 1.15;
+}
+
+.blossom-count > span[data-mark="missed"] {
+	opacity: 0.25;
+}
+
+.blossom-icon {
+	width: 100%;
+	height: 100%;
+}

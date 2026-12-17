@@ -6,8 +6,9 @@
  * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Licht, das auch im
  * Schlaf geht – dann Schlaf – dann die Regeln der einzelnen Aktion.
  *
- * Platzhalter, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel kostet
- * nur Gewicht. Loben außerhalb eines stolzen Moments wird angenommen und bewirkt
+ * Platzhalter, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel hebt die
+ * Laune weniger als ein gewonnenes, ohne stolzen Moment. Ballspielen (`toy`) hebt die
+ * Laune höchstens alle 30 Minuten und zählt als Zuwendung. Loben außerhalb eines stolzen Moments wird angenommen und bewirkt
  * nichts. Licht aus in der müden Zeit lässt Mochipo nicht früher einschlafen. Wer
  * krank ist, nimmt auch keinen Snack. Im Schlaf gehen auch Saubermachen und Medizin
  * nicht. Streicheln bei voller Laune verbraucht den Bonus der Stunde.
@@ -261,6 +262,23 @@ function act(
 				{ strokes: style.strokes + 1 },
 			);
 		}
+		case "toy": {
+			if (state.illness) return "sick";
+			const played = cherished(state, pet);
+			const due =
+				state.lastToyAt === null ||
+				state.minute - state.lastToyAt >= care.toy.bonusEveryMinutes;
+			if (!due) return played;
+			return counted(
+				{
+					...played,
+					mood: raise(state.mood, care.toy.mood, balance),
+					lastToyAt: state.minute,
+				},
+				pet,
+				balance,
+			);
+		}
 		default:
 			// Eine Aktion aus einer neueren Version: überspringen statt abstürzen.
 			return "unknown";
@@ -316,6 +334,7 @@ export function applyAction(
 					discipline: state.discipline,
 					whining: state.whining,
 					lastStrokeAt: state.lastStrokeAt,
+					lastToyAt: state.lastToyAt,
 				}
 			: result,
 		balance,

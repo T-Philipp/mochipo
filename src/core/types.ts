@@ -69,7 +69,9 @@ export type SimpleCareKind =
 	| "light-on"
 	| "praise"
 	| "scold"
-	| "stroke";
+	| "stroke"
+	/** Ballspielen außerhalb eines Minispiels: kleine Belohnung (2026-12-17). */
+	| "toy";
 
 /**
  * Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms.
@@ -293,6 +295,8 @@ export interface PetState {
 	readonly digestion: readonly number[];
 	/** Uhr-Minute des letzten Streichelns, das gezählt hat. */
 	readonly lastStrokeAt: number | null;
+	/** Uhr-Minute des letzten Ballspiels, das die Laune hob. */
+	readonly lastToyAt: number | null;
 }
 
 // ── Katalog: Stufen, Formen, Reifungen ───────────────────────────────────────

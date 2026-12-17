@@ -366,6 +366,63 @@ export const Ball = () => (
 	</svg>
 );
 
+/** Blütenbaum auf der Wiese (M2.6): antippen, und die Blüten fallen. */
+export const Tree = () => (
+	<svg viewBox="0 0 64 72" aria-hidden="true">
+		<path
+			d="M29 70c1-10 1-20-1-30h8c-2 10-2 20-1 30z"
+			fill="#a77b5a"
+			stroke="#1f4266"
+			stroke-width="2.4"
+			stroke-linejoin="round"
+		/>
+		<path
+			d="M32 6c9 0 15 6 15 12 7 1 12 7 11 14-1 8-9 12-17 11-3 4-8 5-12 3-5 3-12 1-14-4-7-1-11-7-10-13 1-6 6-9 11-9 1-8 8-14 16-14z"
+			fill="#ffd1df"
+			stroke="#1f4266"
+			stroke-width="2.4"
+			stroke-linejoin="round"
+		/>
+		{[
+			[22, 20],
+			[38, 16],
+			[46, 30],
+			[30, 32],
+			[16, 32],
+			[40, 40],
+		].map(([cx, cy]) => (
+			<circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.6" fill="#f58fb0" />
+		))}
+	</svg>
+);
+
+/** Eine Blüte, wie sie im Minispiel fällt; Zähler oben (M2.6). */
+export const Blossom = () => (
+	<svg class="blossom-icon" viewBox="0 0 24 24" aria-hidden="true">
+		{[0, 72, 144, 216, 288].map((angle) => (
+			<ellipse
+				key={angle}
+				cx="12"
+				cy="6.6"
+				rx="3.6"
+				ry="5"
+				transform={`rotate(${angle} 12 12)`}
+				fill="currentColor"
+				stroke="#1f4266"
+				stroke-width="1.4"
+			/>
+		))}
+		<circle
+			cx="12"
+			cy="12"
+			r="2.6"
+			fill="#ffd35c"
+			stroke="#1f4266"
+			stroke-width="1.4"
+		/>
+	</svg>
+);
+
 // ── Status (M2.5): Blättchen der Stufen, Alter, Gewicht, Erziehung ──────────
 
 /** Stängel mit zwei Blättern unten, für Knospe, Blüte und Pusteblume. */

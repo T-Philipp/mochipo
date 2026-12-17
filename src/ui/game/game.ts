@@ -36,6 +36,11 @@ export interface Game {
 	readonly timelapse: Timelapse | undefined;
 	/** Zuletzt hat ein Ball Mochipo getroffen (Name aus `places.ts`, Zeitpunkt). */
 	readonly propHit: Signal<{ name: string; at: number } | undefined>;
+	/**
+	 * Wer hören will, wenn eine Blüte gefangen ist oder landet (Minispiel, M2.6). Ein Satz
+	 * statt eines Signals: Zwei Blüten im selben Bild gehen sonst eine verloren.
+	 */
+	readonly petalListeners: Set<(name: string, caught: boolean) => void>;
 }
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
@@ -108,6 +113,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		place: signal(HOME),
 		refreshMs: options.timelapse ? 250 : 1000,
 		propHit: signal(undefined),
+		petalListeners: new Set(),
 		timelapse: options.timelapse
 			? {
 					speed,

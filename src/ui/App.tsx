@@ -79,6 +79,9 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 				}}
 				onPet={(zone) => director.stroke(zone)}
 				onPropHit={(name) => (game.propHit.value = { name, at: Date.now() })}
+				onPetal={(name, caught) => {
+					for (const listener of game.petalListeners) listener(name, caught);
+				}}
 			/>
 			{(atHome || SCREENS[id].look !== "full") && (
 				<Home nav={nav} game={game} inert={SCREENS[id].look === "overlay"} />

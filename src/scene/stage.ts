@@ -125,6 +125,8 @@ export interface StageOptions {
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen (`name` aus `setProps`). */
 	readonly onPropHit?: ((name: string) => void) | undefined;
+	/** Eine Blüte ist gefangen (`true`) oder am Boden gelandet (`false`). */
+	readonly onPetal?: ((name: string, caught: boolean) => void) | undefined;
 }
 
 /**
@@ -138,6 +140,8 @@ export interface PropPlacement {
 	readonly kind: PropKind;
 	readonly x: number;
 	readonly z: number;
+	/** Erscheint oben über dem Bildschirmrand und braucht so viele Sekunden bis zum Boden (Blüten). */
+	readonly fall?: number;
 }
 
 /** Ein Punkt in Pixeln des Fensters (wie `clientX`, `clientY`). */
@@ -213,12 +217,27 @@ export interface Stage {
 	 * bleibt hell, damit das Gelee nicht trüb wirkt.
 	 */
 	setDark(dark: boolean): void;
+	/**
+	 * Mochipo hüpft an diese Stelle, in Szenen-Einheiten von der Mitte (Minispiel, M2.6).
+	 * Es bleibt auf der Bühne; 0 ist sein Platz in der Mitte.
+	 */
+	moveTo(x: number): void;
+	/** Wo Mochipo gerade steht, in Szenen-Einheiten von der Mitte. */
+	standing(): number;
+	/** Halbe Breite der Bühne in Szenen-Einheiten: So weit kann Mochipo zur Seite. */
+	reach(): number;
+	/** Waagrechte Stelle im Fenster (`clientX`) in Szenen-Einheiten von der Mitte. */
+	sceneX(clientX: number): number;
+	/** Der Gegenstand wackelt kurz (der Blütenbaum, wenn das Spiel beginnt). */
+	wiggleProp(name: string): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
 }
 
 const MAX_PIXEL_RATIO = 3;
+/** So lange braucht Mochipo, um einmal quer über die Bühne zu hüpfen (Platzhalter, M2.6). */
+const MOVE_SECONDS = 0.8;
 /** Mund, der sich dem Herangetragenen öffnet: weiter als `round` (Platzhalter). */
 const EXPECTING_MOUTH = { width: 0.6, curve: 0, open: 2.4, wave: 0 } as const;
 /** So lange nach der letzten Beschäftigung kommen Einfälle öfter (Platzhalter). */
@@ -637,6 +656,11 @@ export function createStage(options: StageOptions): Stage {
 	let propTint: number[] = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 	let gazeX = 0;
 	let gazeY = 0;
+	/** Wo Mochipo steht und wohin es will, in der Welt von der Mitte aus (M2.6). */
+	let standX = 0;
+	let standTarget = 0;
+	/** Verschiebung der Figur in ihren Bildkoordinaten. */
+	const shiftOf = () => standX / scale;
 
 	/** Nimmt die gewünschte Figur, sobald sie geladen ist. */
 	function applyLook() {
@@ -691,7 +715,7 @@ export function createStage(options: StageOptions): Stage {
 		const rect = canvas.getBoundingClientRect();
 		const size = figureSize(rect.width, rect.height) * scale;
 		return {
-			x: 0.5 + (event.clientX - rect.left - rect.width / 2) / size,
+			x: 0.5 - shiftOf() + (event.clientX - rect.left - rect.width / 2) / size,
 			y:
 				rig.groundY +
 				(rect.height * GROUND - (event.clientY - rect.top)) / size,
@@ -703,7 +727,7 @@ export function createStage(options: StageOptions): Stage {
 		const rect = canvas.getBoundingClientRect();
 		const size = figureSize(rect.width, rect.height) * scale;
 		return {
-			x: rect.left + rect.width / 2 + (x - 0.5) * size,
+			x: rect.left + rect.width / 2 + (x + shiftOf() - 0.5) * size,
 			y: rect.top + rect.height * GROUND - (y - rig.groundY) * size,
 		};
 	}
@@ -754,7 +778,7 @@ export function createStage(options: StageOptions): Stage {
 			left: -half,
 			right: half,
 			dome: {
-				x: (rig.groundX - 0.5) * scale,
+				x: (rig.groundX - 0.5) * scale + standX,
 				halfWidth: (rig.width / 2) * scale,
 				height: rig.height * scale,
 			},
@@ -876,6 +900,16 @@ export function createStage(options: StageOptions): Stage {
 					lookSide = Math.random() < 0.5 ? -1 : 1;
 				} else playOnce(act);
 			}
+		}
+
+		// Zur Seite: Mochipo hüpft hin, so schnell, dass es die Bühne in 0,8 s quert
+		const away = standTarget - standX;
+		if (Math.abs(away) > 0.002) {
+			const world = worldNow();
+			const speed = (world.right - world.left) / MOVE_SECONDS;
+			standX += Math.sign(away) * Math.min(Math.abs(away), speed * seconds);
+			if (once?.clip !== "hop") playOnce("hop");
+			attentiveUntil = time + ATTENTION_SECONDS;
 		}
 
 		// Haltung: Die einmalige Animation überschreibt nur ihre eigenen Größen der Stimmung
@@ -1030,6 +1064,14 @@ export function createStage(options: StageOptions): Stage {
 			const sprite = spriteOf(entry.sprite) ?? FALLBACK_SPRITE;
 			for (const event of stepProp(entry.prop, sprite, world, seconds)) {
 				if (event.kind === "gone") props.delete(name);
+				if (event.kind === "caught" || event.kind === "missed") {
+					if (event.kind === "caught") {
+						squash.velocity -= 1.6 * motion.sway;
+						sound.play("blub", voice);
+					}
+					options.onPetal?.(name, event.kind === "caught");
+					continue;
+				}
 				if (event.kind !== "hit" || !shown || !world.dome) continue;
 				// Getroffen: eine Welle an der Stelle, Mochipo wankt vom Ball weg und staucht sich
 				const strength = Math.min(1, event.speed / 3);
@@ -1364,7 +1406,11 @@ export function createStage(options: StageOptions): Stage {
 			);
 			drawPropShadows();
 			drawProps(false);
+			const baseX = -0.5 * scaleX;
+			const baseY = 1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY;
+			painter.shift(baseX + shiftOf() * scaleX, baseY);
 			if (shown && layers) draw(shown, layers);
+			painter.shift(baseX, baseY);
 			drawProps(true);
 		}
 
@@ -1504,6 +1550,21 @@ export function createStage(options: StageOptions): Stage {
 		attend() {
 			attentiveUntil = time + ATTENTION_SECONDS;
 		},
+		moveTo(x) {
+			const world = worldNow();
+			const half = (shown?.rig.width ?? 0.4) * scale * 0.5;
+			const limit = Math.max(0, world.right - half);
+			standTarget = Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
+		},
+		standing: () => standX * FIGURE_SCALE,
+		reach: () => worldNow().right * FIGURE_SCALE,
+		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
+		wiggleProp(name) {
+			const entry = props.get(name);
+			if (!entry) return;
+			entry.prop.squash.velocity -= 5;
+			entry.prop.angle = 0.12;
+		},
 		setProps(list) {
 			const wanted = new Set(list.map((placement) => placement.name));
 			for (const [name, entry] of props)
@@ -1521,8 +1582,14 @@ export function createStage(options: StageOptions): Stage {
 					continue;
 				}
 				props.delete(placement.name);
+				// Vom Himmel: knapp über dem oberen Rand der Bühne
+				const sky = placement.fall
+					? (cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15
+					: 0;
+				const prop = createProp(placement.kind, x, z, sky);
+				if (placement.fall) prop.sink = sky / placement.fall;
 				props.set(placement.name, {
-					prop: createProp(placement.kind, x, z),
+					prop,
 					sprite: placement.sprite,
 					grab: undefined,
 				});

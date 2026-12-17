@@ -6,8 +6,9 @@ import { TITLES } from "./screens/titles";
 const ALL = Object.keys(SCREENS) as Screen[];
 
 describe("Screens", () => {
-	it("gibt es acht, genau einer ist der Hauptbildschirm", () => {
-		expect(ALL).toHaveLength(8);
+	it("gibt es sieben, genau einer ist der Hauptbildschirm", () => {
+		// Das Minispiel ist seit M2.6 kein Screen mehr, es läuft auf der Wiese
+		expect(ALL).toHaveLength(7);
 		expect(ALL.filter((id) => SCREENS[id].kind === "root")).toEqual([ROOT]);
 	});
 
@@ -16,8 +17,8 @@ describe("Screens", () => {
 		expect(overlays).toEqual(["companions", "settings"]);
 		// Der Status klappt unter dem Herz auf, Mochipo bleibt anfassbar
 		expect(SCREENS.status.look).toBe("popover");
-		// Das Minispiel und die Momente bekommen keinen Kasten
-		for (const id of ["minigame", "hatch", "evolve", "farewell"] as const) {
+		// Die Momente bekommen keinen Kasten
+		for (const id of ["hatch", "evolve", "farewell"] as const) {
 			expect(SCREENS[id].look, id).toBe("full");
 		}
 	});

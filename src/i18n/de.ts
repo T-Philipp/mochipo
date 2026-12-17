@@ -13,7 +13,6 @@ export const de = {
 	screen: {
 		home: "Zuhause",
 		status: "Status",
-		minigame: "Blüten fangen",
 		hatch: "Schlüpfen",
 		evolve: "Entwicklung",
 		farewell: "Abschied",
@@ -141,10 +140,16 @@ export const de = {
 			sponge: "Schwamm: über Mochipo rubbeln oder antippen",
 			ball: "Ball: zu Mochipo werfen oder antippen",
 			toy: "Ball zum Anstoßen",
+			tree: "Blütenbaum: antippen, und die Blüten fallen",
 			lampOn: "Licht ausmachen",
 			lampOff: "Licht anmachen",
 		},
 		poop: "Häufchen wegmachen",
+		blossoms: {
+			count: "{caught} von {total} Blüten gefangen",
+			field:
+				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
+		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
 		unsaved: "Dieser Browser speichert das Spiel nicht.",

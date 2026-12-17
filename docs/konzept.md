@@ -31,7 +31,7 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 | Wert | Bereich | sichtbar? | Was ihn ändert |
 | --- | --- | --- | --- |
 | Sattheit | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
-| Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Spielen +1, Snack +1 |
+| Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Minispiel gewonnen +2, verloren +1, Ballspielen +1 (höchstens alle 30 Minuten), Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen, Saubermachen entfernt alle |
 | Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
 | Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
@@ -42,7 +42,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 ### Aktionen
 
 1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer: Sie machen satt und froh, aber dick und in Mengen krank (entschieden am 2026-12-16).
-2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Blüten fallen vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Weitere Spiele kommen später.
+2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Antippen des Blütenbaums startet es, ohne eigenen Bildschirm. Blüten trudeln vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Auch Verlieren hebt die Laune ein wenig. Ist die Laune schon voll, zählt eine Runde nicht mehr, gespielt werden darf trotzdem. Daneben liegt auf der Wiese ein Ball: Trifft er Mochipo, ist das Ballspielen, eine kleine Belohnung, deutlich weniger als das Minispiel (entschieden am 2026-12-17). Weitere Spiele kommen später und belohnen wie das Minispiel deutlich mehr als der Ball.
 3. **Saubermachen:** entfernt alle Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
 5. **Licht aus/an:** Licht aus ist erlaubt, sobald Mochipo müde ist (drei Stunden vor der Schlafzeit; entschieden am 2026-12-16, vorher zwei). Morgens geht das Licht von selbst an.
@@ -398,7 +398,7 @@ interface Pet {
 
 interface CareAction {
   at: number;
-  kind: 'meal' | 'snack' | 'play' | 'clean' | 'medicine'
+  kind: 'meal' | 'snack' | 'play' | 'toy' | 'clean' | 'medicine'
       | 'lightOff' | 'lightOn' | 'praise' | 'scold' | 'pet';
   result?: 'won' | 'lost';
 }
@@ -440,7 +440,7 @@ Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die 
 1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Wie man lobt und schimpft, wird in M2.4 neu überlegt (ohne Knöpfe, entschieden am 2026-12-16); Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause. Grundlage sind die Ereignisse des Kerns (M1.10); gezeigt wird keine Liste der Versäumnisse, sondern was Freude macht oder erklärt – Hunger zeigt Mochipo lieber selbst.
 3. **Status:** das Herz oben links klappt eine schmale Karte auf, Mochipo bleibt sichtbar und anfassbar. Sie zeigt, was sonst nirgends steht: die Stufe als Weg aus Blättchen, das Alter in Tagen, das Gewicht gemessen am Normalgewicht der Stufe (leicht, gut, rundlich) und die Erziehung in vier Abschnitten. Sattheit und Laune zeigen die Blasen (entschieden am 2026-12-17).
-4. **Minispiel:** Vollbild in der Wiesen-Umgebung, acht Blüten in rund 15 Sekunden.
+4. **Minispiel:** kein eigener Bildschirm, es läuft auf der Wiese selbst (seit M2.6). Der Blütenbaum startet es, oben zählt eine Reihe aus acht Blüten mit, die Blasen treten zurück.
 5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben. Davor steht der Installationshinweis (wichtig auf dem iPhone).
 6. **Entwicklung:** Leuchten, neue Form, Name der Form.
 7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“.

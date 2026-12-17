@@ -157,9 +157,11 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(BALANCE.care).toEqual({
 			meal: { fullness: 1, weight: 1 },
 			snack: { fullness: 1, mood: 1, weight: 2 },
-			playWon: { mood: 1, weight: -1 },
-			playLost: { mood: 0, weight: -1 },
+			// Minispiele belohnen deutlich mehr als der Ball (Philipp, 2026-12-17)
+			playWon: { mood: 2, weight: -1 },
+			playLost: { mood: 1, weight: -1 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
+			toy: { mood: 1, bonusEveryMinutes: 30 },
 		});
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,

@@ -59,6 +59,7 @@ const ALL: readonly (CareAction | SimpleCareKind)[] = [
 	"praise",
 	"scold",
 	"stroke",
+	"toy",
 ];
 
 describe("Mahlzeit", () => {
@@ -158,16 +159,16 @@ describe("Snack", () => {
 });
 
 describe("Spielen", () => {
-	it("hebt nach einem Sieg die Laune, macht leichter und stolz", () => {
+	it("hebt nach einem Sieg die Laune deutlich, macht leichter und stolz", () => {
 		const played = done(apply(state(), play("won")));
-		expect(played).toMatchObject({ mood: 3, weight: 9 });
+		expect(played).toMatchObject({ mood: 4, weight: 9 });
 		expect(played.proudUntil).toBe(at(14) + BALANCE.discipline.proudMinutes);
 		expect(played.style).toMatchObject({ plays: 1, careTotal: 1 });
 	});
 
-	it("kostet nach einer Niederlage nur Gewicht", () => {
+	it("hebt nach einer Niederlage die Laune ein wenig, ohne stolzen Moment", () => {
 		const played = done(apply(state(), play("lost")));
-		expect(played).toMatchObject({ mood: 2, weight: 9, proudUntil: null });
+		expect(played).toMatchObject({ mood: 3, weight: 9, proudUntil: null });
 		expect(played.style.plays).toBe(1);
 	});
 
@@ -189,6 +190,40 @@ describe("Spielen", () => {
 	it("lässt das Gewicht nicht unter die Untergrenze fallen", () => {
 		const light = state({ weight: BALANCE.minWeight });
 		expect(done(apply(light, play("won"))).weight).toBe(BALANCE.minWeight);
+	});
+});
+
+describe("Ballspielen", () => {
+	it("hebt die Laune, zählt als Zuwendung, aber nicht als Spiel und nicht fürs Gewicht", () => {
+		const played = done(apply(state(), "toy"));
+		expect(played).toMatchObject({ mood: 3, weight: 10, lastToyAt: at(14) });
+		expect(played.style).toMatchObject({ plays: 0, careTotal: 1 });
+		expect(played.proudUntil).toBeNull();
+		expect(affectionDays(played)).toBe(1);
+	});
+
+	it("hebt die Laune höchstens alle 30 Minuten, weniger als ein Minispiel", () => {
+		const first = done(apply(state(), "toy"));
+		const soon = done(apply({ ...first, minute: at(14, 29) }, "toy"));
+		expect(soon.mood).toBe(3);
+		expect(soon.style.careTotal).toBe(1);
+		const later = done(apply({ ...first, minute: at(14, 30) }, "toy"));
+		expect(later.mood).toBe(4);
+		expect(BALANCE.care.toy.mood).toBeLessThan(BALANCE.care.playWon.mood);
+	});
+
+	it("geht nicht, solange Mochipo krank ist", () => {
+		const sick = state({ illness: { dosesLeft: 1 }, health: "sick" });
+		expect(reason(apply(sick, "toy"))).toBe("sick");
+	});
+
+	it("Ballspielen eines Helfers verbraucht die halbe Stunde nicht", () => {
+		const result = applyAction(
+			state(),
+			{ at: 0, kind: "toy", helper: true },
+			pet,
+		);
+		expect(result.ok && result.state.lastToyAt).toBeNull();
 	});
 });
 

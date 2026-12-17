@@ -73,16 +73,24 @@ webp "$work/effekte.png" -o "$out/effekte.webp"
 cp "$work/effekte.json" "$out/"
 stamp "$out" effekte.webp "$out/effekte.json"
 
-# Gegenstände (M2.4): vier Spalten, zwei Zeilen, in der Reihenfolge von gegenstaende.json
+# Gegenstände (M2.4, M2.6): vier Spalten, so viele Zeilen wie nötig, in der Reihenfolge von
+# gegenstaende.json; Blender füllt die letzte Zeile mit leeren Feldern auf
 rm -f "$out"/gegenstaende.*
 set -- "$work"/gegenstaende/*.png
-[ $# -eq 8 ] || {
-	echo "Es müssen acht Gegenstände sein, gerendert sind $#"
+[ $(($# % 4)) -eq 0 ] || {
+	echo "Gegenstände: $# Bilder, erwartet ist ein Vielfaches von vier"
 	exit 1
 }
-stack hstack "$work/gegenstaende-oben.png" "$1" "$2" "$3" "$4"
-stack hstack "$work/gegenstaende-unten.png" "$5" "$6" "$7" "$8"
-stack vstack "$work/gegenstaende.png" "$work/gegenstaende-oben.png" "$work/gegenstaende-unten.png"
+rows=""
+row=0
+while [ $# -gt 0 ]; do
+	stack hstack "$work/gegenstaende-zeile$row.png" "$1" "$2" "$3" "$4"
+	rows="$rows $work/gegenstaende-zeile$row.png"
+	row=$((row + 1))
+	shift 4
+done
+# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+stack vstack "$work/gegenstaende.png" $rows
 webp "$work/gegenstaende.png" -o "$out/gegenstaende.webp"
 cp "$work/gegenstaende.json" "$out/"
 stamp "$out" gegenstaende.webp "$out/gegenstaende.json"

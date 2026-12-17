@@ -2,6 +2,8 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
+import { BlossomField, useBlossoms } from "../game/Blossoms";
+import { canPlay } from "../game/blossoms";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import {
@@ -37,18 +39,14 @@ import {
 	Poop,
 	Snack,
 	Sponge,
+	Tree,
 } from "../icons";
 import type { Screen, ScreenProps } from "../nav";
 import { TITLES } from "./titles";
 import "../game/game.css";
 
-/** Screens, die noch keinen Einstieg im Spiel haben (M2.6, M2.7); nur im Zeitraffer erreichbar. */
-const WITHOUT_ENTRY: readonly Screen[] = [
-	"minigame",
-	"hatch",
-	"evolve",
-	"farewell",
-];
+/** Screens, die noch keinen Einstieg im Spiel haben (M2.7); nur im Zeitraffer erreichbar. */
+const WITHOUT_ENTRY: readonly Screen[] = ["hatch", "evolve", "farewell"];
 
 /**
  * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn, in
@@ -63,6 +61,18 @@ const POOP_SPOTS = [
 
 /** Nach einem Treffer zählt der nächste erst nach dieser Pause (ms): Ein Ball springt oft mehrmals. */
 const HIT_PAUSE_MS = 1500;
+/**
+ * Der Ball auf der Wiese schreibt höchstens so oft ins Log (ms); Mochipo freut sich bei
+ * jedem Treffer (Philipp, 2026-12-17, O1).
+ */
+const TOY_LOG_MS = 60_000;
+/** Freude über einen Ball, der nichts ins Log schreibt. */
+const BALL_JOY = {
+	seconds: 1.4,
+	eyes: "happy",
+	mouth: "grin",
+	clip: "hop",
+} as const;
 
 const NEED_ICONS = {
 	hunger: IconFood,
@@ -78,6 +88,7 @@ const ITEM_ICONS: Readonly<Record<ItemName, () => preact.JSX.Element>> = {
 	sponge: Sponge,
 	ball: Ball,
 	toy: Ball,
+	tree: Tree,
 	lamp: Lamp,
 };
 
@@ -189,6 +200,13 @@ export function Home({
 	const phase = session.phase.value;
 	const here = place.value;
 	const lastHit = useRef(0);
+	const lastToy = useRef(Number.NEGATIVE_INFINITY);
+	// Minispiel „Blüten fangen“: nur auf der Wiese und solange Mochipo spielen kann
+	const blossoms = useBlossoms(
+		game,
+		here === "meadow" && !inert && state !== undefined && canPlay(state),
+	);
+	const playing = blossoms.round !== undefined;
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
 	const hit = game.propHit.value;
@@ -202,7 +220,7 @@ export function Home({
 	const stage = game.stage.value;
 	const onStage: PropPlacement[] = [];
 	if (state && !state.death && state.stage !== "egg") {
-		for (const name of itemsAt(here, state)) {
+		for (const name of itemsAt(here, state, playing)) {
 			const { prop, x, y }: Item = ITEMS[name];
 			if (prop)
 				onStage.push({ name, sprite: prop.sprite, kind: prop.kind, x, z: y });
@@ -217,6 +235,7 @@ export function Home({
 					z: spot.row,
 				});
 			});
+		onStage.push(...blossoms.petals);
 	}
 	const placements = onStage.map((prop) => prop.name).join(" ");
 	useEffect(() => {
@@ -243,22 +262,30 @@ export function Home({
 		const current = session.state.value;
 		if (!current) return;
 		const { care } = ITEMS[name];
+		if (name === "tree") {
+			// Krank, im Schlaf oder als Ei schüttelt sich der Baum nicht (O7)
+			blossoms.start();
+			return;
+		}
 		if (care === undefined) {
 			// Der Ball im Zimmer: nur Freude, kein Eintrag im Log
-			director.react({
-				seconds: 1.4,
-				eyes: "happy",
-				mouth: "grin",
-				clip: "hop",
-			});
+			director.react(BALL_JOY);
 			return;
+		}
+		if (care === "toy") {
+			// Der Ball auf der Wiese: ein bisschen Laune, aber nicht bei jedem Treffer ins Log
+			const now = Date.now();
+			if (now - lastToy.current < TOY_LOG_MS) {
+				director.react(BALL_JOY);
+				return;
+			}
+			lastToy.current = now;
 		}
 		if (care === "light") {
 			director.perform(current.lightOn ? "light-off" : "light-on");
 			return;
 		}
-		if (care === "play") director.perform("play", "won");
-		else director.perform(care);
+		director.perform(care);
 	}
 
 	if (phase === "broken")
@@ -279,10 +306,15 @@ export function Home({
 	const awake = alive && !state.asleep && !state.vacation;
 	const located = game.stage.value?.locate();
 	const wishTop = located ? located.body.top - 40 : undefined;
-	const items = alive && !egg ? itemsAt(here, state) : [];
+	const items = alive && !egg ? itemsAt(here, state, playing) : [];
 
 	return (
-		<section class="column home" inert={inert} data-place={here}>
+		<section
+			class="column home"
+			inert={inert}
+			data-place={here}
+			data-playing={playing || undefined}
+		>
 			<h1 class="visually-hidden" tabIndex={-1}>
 				{TITLES.home()}
 			</h1>
@@ -383,7 +415,9 @@ export function Home({
 				);
 			})}
 
-			{awake && state.whining && (
+			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
+
+			{awake && state.whining && !playing && (
 				<Wish
 					key={state.whining.since}
 					wants={state.whining.since % 2 === 0 ? "snack" : "ball"}

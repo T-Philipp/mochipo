@@ -8,6 +8,10 @@
  * `z` vom Boden unter Mochipo nach vorn (im Bild nach unten), `h` die Höhe über dem Boden.
  * Gezeichnet wird ein Gegenstand bei (`x`, `h − z`).
  *
+ * Blüten (M2.6, Minispiel „Blüten fangen“) fallen nicht, sie trudeln: langsam, pendelnd,
+ * ohne Schwerkraft. Berühren sie die Kuppel, sind sie gefangen; am Boden sind sie verloren.
+ * Beides meldet `stepProp`, danach verschwindet die Blüte.
+ *
  * Mochipo selbst ist für Bälle eine Kuppel: die obere Hälfte einer Ellipse, die auf dem
  * Boden steht. Dass ein Ball weiter vorn liegt (`z`), zählt beim Zusammenstoß nicht – so
  * trifft ein rollender Ball, statt vorbeizurollen.
@@ -102,6 +106,7 @@ export interface Material {
 export const MATERIALS = {
 	ball: { bounce: 0.62, friction: 0.7, squash: 0.35 },
 	thing: { bounce: 0.22, friction: 9, squash: 0.25 },
+	petal: { bounce: 0, friction: 20, squash: 0 },
 } as const satisfies Record<string, Material>;
 
 export type PropKind = keyof typeof MATERIALS;
@@ -119,6 +124,12 @@ export const PHYSICS = {
 	consumeSeconds: 0.18,
 	/** So lange, bis Nachschub erscheint. */
 	respawnSeconds: 0.7,
+	/** Blüten: Sinken in Welt je Sekunde (ohne Angabe der Bühne), Pendeln zur Seite (Welt) und wie oft je Sekunde. */
+	petalFall: 0.55,
+	petalSway: 0.1,
+	petalSwayHz: 0.55,
+	/** Blüten: Radius für das Fangen, in der Welt. */
+	petalRadius: 0.035,
 } as const;
 
 /** Mochipo für Zusammenstöße: obere Hälfte einer Ellipse auf dem Boden. */
@@ -160,6 +171,10 @@ export interface Prop {
 	leaving: boolean;
 	/** Ruht am Boden. */
 	resting: boolean;
+	/** Blüten: Sekunden seit dem Erscheinen, für das Pendeln. */
+	age: number;
+	/** Blüten: Sinken in Welt je Sekunde. */
+	sink: number;
 }
 
 export type PropEvent =
@@ -171,17 +186,21 @@ export type PropEvent =
 			readonly y: number;
 	  }
 	| { readonly kind: "arrived" }
+	/** Eine Blüte hat Mochipo berührt (gefangen) oder den Boden (verloren). */
+	| { readonly kind: "caught" }
+	| { readonly kind: "missed" }
 	| { readonly kind: "respawned" }
 	| { readonly kind: "gone" };
 
-export function createProp(kind: PropKind, x: number, z: number): Prop {
+/** `h`: Höhe beim Erscheinen; eine Blüte beginnt oben am Himmel. */
+export function createProp(kind: PropKind, x: number, z: number, h = 0): Prop {
 	return {
 		kind,
 		homeX: x,
 		homeZ: z,
 		x,
 		z,
-		h: 0,
+		h,
 		vx: 0,
 		vh: 0,
 		angle: 0,
@@ -192,7 +211,9 @@ export function createProp(kind: PropKind, x: number, z: number): Prop {
 		flight: undefined,
 		consumed: undefined,
 		leaving: false,
-		resting: true,
+		resting: h <= 0,
+		age: 0,
+		sink: PHYSICS.petalFall,
 	};
 }
 
@@ -300,6 +321,8 @@ export function stepProp(
 		return events;
 	}
 
+	if (prop.kind === "petal") return trundle(prop, world, seconds, events);
+
 	// Fliegen und Fallen
 	const speed = Math.hypot(prop.vx, prop.vh);
 	if (speed > PHYSICS.maxSpeed) {
@@ -361,6 +384,44 @@ export function stepProp(
 		}
 	}
 	prop.angle += prop.spin * seconds;
+	return events;
+}
+
+/** Eine Blüte trudelt: sinkt gleichmäßig, pendelt zur Seite, wird gefangen oder landet. */
+function trundle(
+	prop: Prop,
+	world: World,
+	seconds: number,
+	events: PropEvent[],
+): PropEvent[] {
+	if (prop.leaving) return events;
+	prop.age += seconds;
+	const swing = Math.sin(prop.age * PHYSICS.petalSwayHz * 2 * Math.PI);
+	prop.h = Math.max(0, prop.h - prop.sink * seconds);
+	prop.x = Math.min(
+		world.right - PHYSICS.petalRadius,
+		Math.max(
+			world.left + PHYSICS.petalRadius,
+			prop.homeX + swing * PHYSICS.petalSway,
+		),
+	);
+	prop.angle = swing * 0.6;
+	const { dome } = world;
+	if (dome) {
+		const r = PHYSICS.petalRadius;
+		const nx = (prop.x - dome.x) / (dome.halfWidth + r);
+		const ny = prop.h / (dome.height + r);
+		if (nx * nx + ny * ny < 1) {
+			prop.leaving = true;
+			events.push({ kind: "caught" });
+			return events;
+		}
+	}
+	if (prop.h <= 0) {
+		prop.leaving = true;
+		prop.resting = true;
+		events.push({ kind: "missed" });
+	}
 	return events;
 }
 

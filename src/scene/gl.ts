@@ -79,6 +79,8 @@ export interface Painter {
 	/** Bild als Textur (Alpha vormultipliziert, Ursprung unten links). */
 	createTexture(source: TexImageSource): WebGLTexture;
 	begin(scaleX: number, scaleY: number, offsetX: number, offsetY: number): void;
+	/** Verschiebt alles, was danach gezeichnet wird (Mochipo an seinem Platz, M2.6). */
+	shift(offsetX: number, offsetY: number): void;
 	draw(
 		mesh: Mesh,
 		positions: Float32Array,
@@ -243,6 +245,9 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 			gl.uniform2f(uScale, scaleX, scaleY);
 			gl.uniform2f(uOffset, offsetX, offsetY);
 			gl.activeTexture(gl.TEXTURE0);
+		},
+		shift(offsetX, offsetY) {
+			gl.uniform2f(uOffset, offsetX, offsetY);
 		},
 		draw(mesh, positions, texture, alpha, tint = NO_TINT) {
 			gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positions);
