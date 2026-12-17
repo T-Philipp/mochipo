@@ -4,6 +4,12 @@ import { BALANCE, type Balance, DAY, HOUR } from "./balance";
 
 /** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
 const EMPTY = BALANCE.careMistakes.emptyMinutes;
+/** Abbau gleich schnell, ob jemand da ist oder nicht (M2.15 c prüft `tick.test.ts`). */
+const NEUTRAL: Balance = {
+	...BALANCE,
+	decayWhilePresentPercent: 100,
+	decayWhileAwayPercent: 100,
+};
 /** So viele Snacks in 24 Stunden sind gefahrlos; jeder weitere würfelt mit `SNACK_CHANCE`. */
 const SNACK_LIMIT = BALANCE.sickness.snackLimit;
 const SNACK_CHANCE = BALANCE.sickness.chancePerSnackOverLimit;
@@ -48,7 +54,12 @@ const SATED = { fullness: 4, mood: 4 } as const;
 const until = (from: PetState, minute: number, options: Options = {}) => {
 	let current = from;
 	while (current.minute < minute) {
-		current = tick(current, options.who ?? pet, undefined, options.balance);
+		current = tick(
+			current,
+			options.who ?? pet,
+			undefined,
+			options.balance ?? NEUTRAL,
+		);
 		if (options.keep) current = { ...current, ...options.keep };
 	}
 	return current;

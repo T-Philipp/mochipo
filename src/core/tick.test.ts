@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, DAY } from "./balance";
+import { BALANCE, type Balance, DAY } from "./balance";
 import { CATALOG } from "./forms";
 import { initialState } from "./state";
 import { tick } from "./tick";
@@ -23,9 +23,20 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 });
 const base = state;
 
+/**
+ * Die Grundregel des Abbaus prüfen diese Tests mit gleicher Geschwindigkeit, ob jemand da
+ * ist oder nicht; was die Anwesenheit ändert, prüft „Ohne Besuch ruhiger“ (M2.15 c).
+ */
+const NEUTRAL: Balance = {
+	...BALANCE,
+	decayWhilePresentPercent: 100,
+	decayWhileAwayPercent: 100,
+};
+
 const advance = (from: PetState, minutes: number, who = pet): PetState => {
 	let current = from;
-	for (let i = 0; i < minutes; i++) current = tick(current, who);
+	for (let i = 0; i < minutes; i++)
+		current = tick(current, who, undefined, NEUTRAL);
 	return current;
 };
 
@@ -151,7 +162,7 @@ describe("Abbau im Schlaf", () => {
 	it("nimmt den Rest mit, wenn eine Frist nicht glatt aufgeht", () => {
 		// 30 % im Schlaf: 7.500 Hundertstel sind nach 250 Minuten voll, nichts bleibt.
 		// Aus dem Wachen kommen 50 Hundertstel Vorsprung mit: Es reicht eine Minute früher.
-		const third = { ...BALANCE, sleep: { ...BALANCE.sleep, decayPercent: 30 } };
+		const third = { ...NEUTRAL, sleep: { ...BALANCE.sleep, decayPercent: 30 } };
 		const run = (from: PetState, minutes: number) => {
 			let current = from;
 			for (let i = 0; i < minutes; i++)
@@ -170,7 +181,7 @@ describe("Abbau im Schlaf", () => {
 	});
 
 	it("richtet sich nach den Zahlen, die man hereingibt", () => {
-		const half = { ...BALANCE, sleep: { ...BALANCE.sleep, decayPercent: 50 } };
+		const half = { ...NEUTRAL, sleep: { ...BALANCE.sleep, decayPercent: 50 } };
 		let current = asleep();
 		for (let i = 0; i < 150; i++) current = tick(current, pet, undefined, half);
 		expect(current.fullness).toBe(3);
@@ -353,7 +364,8 @@ describe("Eigener Katalog", () => {
 	};
 	const run = (from: PetState, minutes: number) => {
 		let current = from;
-		for (let i = 0; i < minutes; i++) current = tick(current, pet, catalog);
+		for (let i = 0; i < minutes; i++)
+			current = tick(current, pet, catalog, NEUTRAL);
 		return current;
 	};
 
@@ -420,5 +432,32 @@ describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
 			presentUntil: Number.MAX_SAFE_INTEGER,
 		});
 		expect(advance(here, 2)).toMatchObject({ poops: 1, digestion: [] });
+	});
+});
+
+describe("Ohne Besuch ruhiger (M2.15 c)", () => {
+	// Mittags, wach (das Tier ist um 11 Uhr UTC entstanden, eine Stunde Abstand zu UTC)
+	const child = (presentUntil: number) =>
+		state({ minute: 2 * DAY, presentUntil });
+
+	it("nimmt Sattheit und Laune dreimal so schnell, solange jemand da ist", () => {
+		// Kind: sonst alle 75 Minuten, da alle 25
+		const here = child(Number.MAX_SAFE_INTEGER);
+		let current = here;
+		for (let i = 0; i < 25; i++) current = tick(current, pet);
+		expect(current.fullness).toBe(here.fullness - 1);
+		current = here;
+		for (let i = 0; i < 24; i++) current = tick(current, pet);
+		expect(current.fullness).toBe(here.fullness);
+	});
+
+	it("nimmt halb so schnell, wenn niemand da ist", () => {
+		// Kind: sonst alle 75 Minuten, weg alle 150
+		const away = child(0);
+		let current = away;
+		for (let i = 0; i < 149; i++) current = tick(current, pet);
+		expect(current.fullness).toBe(away.fullness);
+		current = tick(current, pet);
+		expect(current.fullness).toBe(away.fullness - 1);
 	});
 });

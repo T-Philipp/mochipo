@@ -57,6 +57,8 @@ Ein Pflegefehler entsteht, wenn …
 - Häufchen länger als **4 Stunden** liegen bleiben,
 - das Licht nach Beginn des Nachtschlafs länger als **1 Stunde** an bleibt (Nickerchen zählen nicht).
 
+**Ohne Besuch ruhiger** (entschieden am 2026-12-17, M2.15 c): Solange jemand da ist (die App ist sichtbar oder jemand hat in den letzten fünf Minuten etwas getan), sinken Sattheit und Laune dreimal so schnell; ist niemand da, halb so schnell. Wer drin ist, hat etwas zu tun; wer weg ist, findet kein ausgehungertes Mochipo. Häufchen, Schlaf und die Fristen der Pflegefehler bleiben davon unberührt.
+
 **Ohne Besuch passiert wenig.** Pflegefehler sind je Abwesenheit gedeckelt (Startwert: höchstens einer je Art und Tag). Grundloses Quengeln wartet bis zum nächsten Besuch und kostet in der Abwesenheit nichts. Wer es dann nicht mit Schimpfen beantwortet, verliert Erziehung; ein Pflegefehler ist das nicht.
 
 **Balancing-Ziel:** Wer dreimal am Tag schaut, pflegt gut. Vernachlässigung entsteht erst über Tage. Seltene Formen gibt es nur bei sehr guter Pflege.

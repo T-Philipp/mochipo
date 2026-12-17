@@ -121,6 +121,19 @@ export const PROFILES: readonly Profile[] = [
 	{
 		...base,
 		kind: "style",
+		id: "spielkind",
+		label: "Spielkind",
+		// Kommt oft und spielt, sobald die Laune nicht voll ist (M2.15: seit die Laune ohne
+		// Besuch langsamer sinkt, entsteht „verspielt“ nur noch bei einem echten Vielspieler)
+		weekday: [at(7), at(10), at(13), at(15, 30), at(17, 30), at(19, 30)],
+		weekend: [at(8), at(10), at(12), at(14), at(16), at(18), at(19, 30)],
+		winRate: 0.8,
+		snackShare: 0,
+		strokes: false,
+	},
+	{
+		...base,
+		kind: "style",
 		id: "kuschler",
 		label: "Kuschler",
 		weekday: fourTimes,

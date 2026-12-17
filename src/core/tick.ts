@@ -70,7 +70,15 @@ export function tick(
 
 	// 1. Die vergangene Minute
 	const stage = stageOf(state.stage, catalog);
-	const step = state.asleep ? balance.sleep.decayPercent : AWAKE;
+	// Ohne Besuch ruhiger (M2.15 c): da schneller, weg langsamer; im Schlaf wie bisher gedämpft
+	const base = state.asleep ? balance.sleep.decayPercent : AWAKE;
+	const present = minute <= state.presentUntil;
+	const step =
+		(base *
+			(present
+				? balance.decayWhilePresentPercent
+				: balance.decayWhileAwayPercent)) /
+		100;
 	const fullness = wearDown(
 		state.fullness,
 		state.timers.fullnessProgress,

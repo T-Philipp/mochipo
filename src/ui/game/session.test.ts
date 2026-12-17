@@ -210,10 +210,12 @@ describe("Spielsitzung", () => {
 		const session = start();
 		await hatched(session);
 		// Bis Mochipo quengelt: satt und froh halten, damit es keinen Grund hat
-		for (let i = 0; i < 2000 && !session.state.value?.whining; i++) {
+		for (let i = 0; i < 2000; i++) {
 			now += 10 * MINUTE;
 			session.refresh(false);
 			const state = session.state.value;
+			// Sofort aufhören, sonst sähe die Mahlzeit das Quengeln (wer füttert, ist da)
+			if (state?.whining) break;
 			if (state && !state.asleep && state.fullness < 3)
 				session.write({ kind: "meal" });
 		}

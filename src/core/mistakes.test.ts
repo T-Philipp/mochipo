@@ -35,6 +35,9 @@ const TEST: Balance = {
 	careMistakes: { ...BALANCE.careMistakes, emptyMinutes: 3 * 60 },
 	// Ohne Zubettgehzeit: Licht aus am Abend lässt Mochipo nicht früher einschlafen (M2.15 f)
 	sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
+	// Abbau gleich schnell, ob jemand da ist oder nicht (M2.15 c prüft `tick.test.ts`)
+	decayWhilePresentPercent: 100,
+	decayWhileAwayPercent: 100,
 };
 
 interface Options {

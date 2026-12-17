@@ -2,7 +2,7 @@
 
 Erzeugt mit `npm run lifesim` (M1.11). **Nicht von Hand ändern** – nach jeder Änderung an `src/core/balance.ts` oder an den Regeln neu erzeugen und den Unterschied ansehen.
 
-Regelversion 7 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
+Regelversion 8 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
 
 Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.
 
@@ -16,6 +16,7 @@ Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus,
 | Snack-Fan | 7:30, 13:00, 16:00, 20:00 | 7:30, 13:00, 16:00, 20:00 | nie | 70 % | 60 % | 80 % | bis voll, höchstens 6 | ja |
 | Vergesslich | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | 25 % der Besuche, 10 % der Tage | 70 % | 10 % | 50 % | bis voll, höchstens 6 | ja |
 | Wochenendpause | 6:30, 12:30, 18:00, 21:30 | Pause Fr abends bis So abends | nie | 70 % | 10 % | 80 % | bis voll, höchstens 6 | ja |
+| Spielkind | 7:00, 10:00, 13:00, 15:30, 17:30, 19:30 | 8:00, 10:00, 12:00, 14:00, 16:00, 18:00, 19:30 | nie | 80 % | 0 % | 80 % | bis voll, höchstens 6 | nein |
 | Kuschler | 7:00, 12:30, 16:30, 19:30 | 7:00, 12:30, 16:30, 19:30 | nie | 70 % | 10 % | 80 % | nie | ja |
 | Kuschler, dreimal | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | nie | 70 % | 10 % | 80 % | nie | ja |
 | Nascher | 7:00, 12:30, 16:30, 19:30 | 7:00, 12:30, 16:30, 19:30 | nie | 70 % | 90 % | 80 % | nie | nein |
@@ -29,35 +30,37 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten. Zwischen zwei Handg
 
 | Profil | Lebensdauer in Tagen (Median, Spanne) | Kalendertage (Median) | Tod: Alter | Tod: Hunger | Tod: Krankheit | Tod: lebt noch | Pflegefehler (Median) | krank (Mittel) | Reifeform |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schulkind | 51,5 (45,5–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1,0 | 0,2 | 100 % |
-| Berufstätig | 48,5 (38,0–53,0) | 48,5 | 100 | 0 | 0 | 0 | 3,0 | 0,4 | 95 % |
-| Dreimal am Tag | 51,5 (50,0–53,0) | 51,5 | 100 | 0 | 0 | 0 | 1,0 | 0,1 | 0 % |
-| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 18,3 | 100 % |
-| Vergesslich | 37,0 (3,2–38,0) | 37,0 | 97 | 3 | 0 | 0 | 44,0 | 3,8 | 0 % |
-| Wochenendpause | 48,5 (39,0–53,1) | 66,5 | 100 | 0 | 0 | 0 | 3,0 | 0,4 | 61 % |
+| Schulkind | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
+| Berufstätig | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 90 % |
+| Dreimal am Tag | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 0 % |
+| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,2 | 100 % |
+| Vergesslich | 37,0 (6,2–38,5) | 37,0 | 96 | 4 | 0 | 0 | 32,5 | 2,3 | 0 % |
+| Wochenendpause | 53,0 (53,0–53,1) | 73,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 58 % |
+| Spielkind | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 0 % |
 | Kuschler | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
-| Kuschler, dreimal | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 25,0 | 0,1 | 0 % |
-| Nascher | 52,0 (49,5–53,0) | 52,0 | 100 | 0 | 0 | 0 | 0,0 | 66,8 | 0 % |
-| Streng | 38,0 (38,0–42,5) | 38,0 | 100 | 0 | 0 | 0 | 13,0 | 0,1 | 0 % |
-| Lässt alles durchgehen | 32,0 (32,0–32,0) | 32,0 | 100 | 0 | 0 | 0 | 33,0 | 0,1 | 0 % |
-| Nachteule | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 82,0 | 9,3 | 0 % |
+| Kuschler, dreimal | 48,5 (42,5–53,0) | 48,5 | 100 | 0 | 0 | 0 | 3,0 | 0,0 | 0 % |
+| Nascher | 46,0 (44,5–47,0) | 46,0 | 100 | 0 | 0 | 0 | 0,0 | 2,6 | 0 % |
+| Streng | 50,0 (44,0–53,0) | 50,0 | 100 | 0 | 0 | 0 | 2,0 | 0,0 | 0 % |
+| Lässt alles durchgehen | 32,0 (32,0–32,0) | 32,0 | 100 | 0 | 0 | 0 | 33,0 | 0,0 | 0 % |
+| Nachteule | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 46,0 | 7,2 | 0 % |
 
 ## Pflegefehler nach Art (Mittel je Leben)
 
 | Profil | Hunger | Laune | Häufchen | Licht |
 | --- | --- | --- | --- | --- |
-| Schulkind | 0,9 | 0,1 | 0,0 | 0,0 |
-| Berufstätig | 1,6 | 1,5 | 0,0 | 0,0 |
-| Dreimal am Tag | 0,4 | 0,0 | 0,0 | 0,4 |
+| Schulkind | 0,0 | 0,0 | 0,0 | 0,0 |
+| Berufstätig | 0,0 | 0,0 | 0,0 | 0,0 |
+| Dreimal am Tag | 0,0 | 0,0 | 0,0 | 0,4 |
 | Snack-Fan | 0,0 | 0,0 | 0,0 | 0,2 |
-| Vergesslich | 16,1 | 15,3 | 0,0 | 11,4 |
-| Wochenendpause | 1,8 | 1,5 | 0,0 | 0,0 |
+| Vergesslich | 10,6 | 8,3 | 0,0 | 12,7 |
+| Wochenendpause | 0,0 | 0,0 | 0,0 | 0,0 |
+| Spielkind | 0,0 | 0,0 | 0,0 | 0,0 |
 | Kuschler | 0,0 | 0,0 | 0,0 | 0,0 |
-| Kuschler, dreimal | 0,4 | 24,0 | 0,0 | 0,5 |
+| Kuschler, dreimal | 0,0 | 3,0 | 0,0 | 0,5 |
 | Nascher | 0,0 | 0,0 | 0,0 | 0,0 |
-| Streng | 0,4 | 12,1 | 0,0 | 0,5 |
-| Lässt alles durchgehen | 0,4 | 32,0 | 0,0 | 0,6 |
-| Nachteule | 38,0 | 38,0 | 0,0 | 15,0 |
+| Streng | 0,0 | 1,2 | 0,0 | 0,5 |
+| Lässt alles durchgehen | 0,0 | 32,0 | 0,0 | 0,6 |
+| Nachteule | 29,4 | 5,7 | 0,0 | 10,7 |
 
 ## Etwas zu tun? Handgriffe je Besuch
 
@@ -65,78 +68,84 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 
 | Profil | Stufe | Besuche | Handgriffe je Besuch | beschäftigt, Minuten | leer | schlafend angetroffen |
 | --- | --- | --- | --- | --- | --- | --- |
-| Schulkind | Baby | 279 | 9,5 | 1,9 | 0 % |  |
-|  | Kind | 1173 | 6,7 | 1,8 | 0 % |  |
-|  | Jugend | 2936 | 6,4 | 1,8 | 0 % |  |
-|  | Erwachsen | 17531 | 6,0 | 1,8 | 0 % |  |
-|  | Senior | 2481 | 6,0 | 1,8 | 0 % |  |
-|  | alle | 24400 | 6,1 | 1,8 | 0 % | 5 % |
-| Berufstätig | Baby | 203 | 10,1 | 1,8 | 0 % |  |
-|  | Kind | 763 | 8,8 | 2,0 | 0 % |  |
-|  | Jugend | 1824 | 8,6 | 2,0 | 0 % |  |
-|  | Erwachsen | 11827 | 8,0 | 1,6 | 0 % |  |
-|  | Senior | 1807 | 8,0 | 1,7 | 0 % |  |
-|  | alle | 16424 | 8,1 | 1,7 | 0 % | 15 % |
+| Schulkind | Baby | 277 | 8,2 | 2,0 | 0 % |  |
+|  | Kind | 1159 | 5,3 | 2,2 | 0 % |  |
+|  | Jugend | 2928 | 5,1 | 2,3 | 0 % |  |
+|  | Erwachsen | 18150 | 4,7 | 2,1 | 0 % |  |
+|  | Senior | 2490 | 4,7 | 2,2 | 0 % |  |
+|  | alle | 25004 | 4,8 | 2,2 | 0 % | 5 % |
+| Berufstätig | Baby | 203 | 10,0 | 1,8 | 0 % |  |
+|  | Kind | 763 | 6,5 | 2,0 | 0 % |  |
+|  | Jugend | 1865 | 6,5 | 2,3 | 0 % |  |
+|  | Erwachsen | 13479 | 5,8 | 2,0 | 0 % |  |
+|  | Senior | 1808 | 5,8 | 1,9 | 0 % |  |
+|  | alle | 18118 | 6,0 | 2,0 | 0 % | 14 % |
 | Dreimal am Tag | Baby | 150 | 9,5 | 2,0 | 0 % |  |
-|  | Kind | 742 | 8,8 | 1,9 | 0 % |  |
-|  | Jugend | 2100 | 8,3 | 1,7 | 0 % |  |
-|  | Erwachsen | 10711 | 8,2 | 1,7 | 0 % |  |
-|  | Senior | 1496 | 8,2 | 1,7 | 0 % |  |
-|  | alle | 15199 | 8,3 | 1,7 | 0 % | 2 % |
-| Snack-Fan | Baby | 253 | 8,0 | 2,1 | 0 % |  |
-|  | Kind | 1061 | 6,4 | 1,9 | 0 % |  |
-|  | Jugend | 2803 | 6,2 | 1,8 | 0 % |  |
-|  | Erwachsen | 14689 | 6,2 | 1,8 | 0 % |  |
-|  | Senior | 1999 | 6,1 | 1,9 | 0 % |  |
-|  | alle | 20805 | 6,2 | 1,9 | 0 % | 1 % |
-| Vergesslich | Baby | 120 | 9,0 | 1,8 | 0 % |  |
-|  | Kind | 495 | 8,7 | 1,9 | 0 % |  |
-|  | Jugend | 1391 | 8,4 | 1,7 | 0 % |  |
-|  | Erwachsen | 4310 | 8,3 | 1,7 | 0 % |  |
-|  | Senior | 979 | 8,4 | 1,7 | 0 % |  |
-|  | alle | 7295 | 8,4 | 1,7 | 0 % | 2 % |
-| Wochenendpause | Baby | 205 | 10,0 | 1,8 | 0 % |  |
-|  | Kind | 762 | 8,9 | 2,0 | 0 % |  |
-|  | Jugend | 1759 | 8,8 | 2,1 | 0 % |  |
-|  | Erwachsen | 11846 | 7,6 | 1,6 | 0 % |  |
-|  | Senior | 1868 | 7,5 | 1,6 | 0 % |  |
-|  | alle | 16440 | 7,8 | 1,7 | 0 % | 18 % |
-| Kuschler | Baby | 253 | 5,5 | 1,7 | 0 % |  |
-|  | Kind | 1203 | 4,2 | 1,9 | 0 % |  |
-|  | Jugend | 2798 | 4,1 | 1,9 | 0 % |  |
-|  | Erwachsen | 14800 | 4,1 | 1,9 | 0 % |  |
-|  | Senior | 1997 | 4,1 | 1,9 | 0 % |  |
-|  | alle | 21051 | 4,2 | 1,9 | 0 % | 0 % |
-| Kuschler, dreimal | Baby | 153 | 5,2 | 1,9 | 0 % |  |
-|  | Kind | 744 | 5,0 | 1,8 | 0 % |  |
-|  | Jugend | 2110 | 4,8 | 1,6 | 0 % |  |
-|  | Erwachsen | 6593 | 4,7 | 1,6 | 0 % |  |
-|  | Senior | 1501 | 4,7 | 1,6 | 0 % |  |
-|  | alle | 11101 | 4,8 | 1,6 | 0 % | 2 % |
-| Nascher | Baby | 254 | 6,0 | 1,5 | 0 % |  |
-|  | Kind | 1203 | 4,9 | 1,3 | 0 % |  |
-|  | Jugend | 2797 | 4,9 | 1,3 | 0 % |  |
-|  | Erwachsen | 14224 | 4,8 | 1,3 | 0 % |  |
-|  | Senior | 2004 | 4,8 | 1,2 | 0 % |  |
-|  | alle | 20482 | 4,8 | 1,3 | 0 % | 0 % |
+|  | Kind | 744 | 6,9 | 2,0 | 0 % |  |
+|  | Jugend | 2093 | 6,4 | 1,9 | 0 % |  |
+|  | Erwachsen | 10925 | 6,3 | 1,8 | 0 % |  |
+|  | Senior | 1489 | 6,3 | 1,8 | 0 % |  |
+|  | alle | 15401 | 6,4 | 1,9 | 0 % | 2 % |
+| Snack-Fan | Baby | 251 | 7,2 | 2,1 | 0 % |  |
+|  | Kind | 1032 | 4,5 | 2,1 | 0 % |  |
+|  | Jugend | 2805 | 4,1 | 1,9 | 0 % |  |
+|  | Erwachsen | 14667 | 4,1 | 1,9 | 0 % |  |
+|  | Senior | 2007 | 4,1 | 1,9 | 0 % |  |
+|  | alle | 20762 | 4,2 | 1,9 | 0 % | 1 % |
+| Vergesslich | Baby | 120 | 8,9 | 1,8 | 0 % |  |
+|  | Kind | 508 | 7,2 | 1,9 | 0 % |  |
+|  | Jugend | 1397 | 6,8 | 1,8 | 0 % |  |
+|  | Erwachsen | 4132 | 6,8 | 1,8 | 0 % |  |
+|  | Senior | 935 | 6,8 | 1,8 | 0 % |  |
+|  | alle | 7092 | 6,9 | 1,8 | 0 % | 2 % |
+| Wochenendpause | Baby | 205 | 9,9 | 1,8 | 0 % |  |
+|  | Kind | 768 | 6,5 | 2,1 | 0 % |  |
+|  | Jugend | 1749 | 6,7 | 2,3 | 0 % |  |
+|  | Erwachsen | 13667 | 5,7 | 1,9 | 0 % |  |
+|  | Senior | 1859 | 5,7 | 1,9 | 0 % |  |
+|  | alle | 18248 | 5,9 | 1,9 | 0 % | 18 % |
+| Spielkind | Baby | 454 | 7,5 | 2,1 | 0 % |  |
+|  | Kind | 1500 | 4,8 | 2,3 | 0 % |  |
+|  | Jugend | 4272 | 4,4 | 2,2 | 0 % |  |
+|  | Erwachsen | 23249 | 4,3 | 2,1 | 0 % |  |
+|  | Senior | 3163 | 4,4 | 2,1 | 0 % |  |
+|  | alle | 32638 | 4,4 | 2,1 | 0 % | 2 % |
+| Kuschler | Baby | 255 | 5,3 | 1,9 | 0 % |  |
+|  | Kind | 1198 | 3,1 | 1,9 | 0 % |  |
+|  | Jugend | 2805 | 3,1 | 1,9 | 0 % |  |
+|  | Erwachsen | 14794 | 3,1 | 1,9 | 0 % |  |
+|  | Senior | 2001 | 3,1 | 1,9 | 0 % |  |
+|  | alle | 21053 | 3,1 | 1,9 | 0 % | 0 % |
+| Kuschler, dreimal | Baby | 153 | 5,1 | 1,9 | 0 % |  |
+|  | Kind | 746 | 3,9 | 1,8 | 0 % |  |
+|  | Jugend | 2098 | 3,7 | 1,9 | 0 % |  |
+|  | Erwachsen | 9614 | 3,7 | 1,9 | 0 % |  |
+|  | Senior | 1509 | 3,7 | 1,9 | 0 % |  |
+|  | alle | 14120 | 3,7 | 1,9 | 0 % | 2 % |
+| Nascher | Baby | 255 | 5,6 | 1,5 | 0 % |  |
+|  | Kind | 1197 | 2,8 | 0,9 | 0 % |  |
+|  | Jugend | 2805 | 2,6 | 0,8 | 0 % |  |
+|  | Erwachsen | 11988 | 2,6 | 0,9 | 0 % |  |
+|  | Senior | 2006 | 2,6 | 0,9 | 0 % |  |
+|  | alle | 18251 | 2,7 | 0,9 | 0 % | 1 % |
 | Streng | Baby | 154 | 7,0 | 1,7 | 0 % |  |
-|  | Kind | 757 | 6,9 | 1,6 | 0 % |  |
-|  | Jugend | 2093 | 6,7 | 1,5 | 0 % |  |
-|  | Erwachsen | 6750 | 6,7 | 1,5 | 0 % |  |
-|  | Senior | 1509 | 6,7 | 1,5 | 0 % |  |
-|  | alle | 11263 | 6,7 | 1,5 | 0 % | 2 % |
+|  | Kind | 752 | 6,0 | 1,8 | 0 % |  |
+|  | Jugend | 2103 | 5,8 | 1,7 | 0 % |  |
+|  | Erwachsen | 10365 | 5,8 | 1,8 | 0 % |  |
+|  | Senior | 1503 | 5,8 | 1,7 | 0 % |  |
+|  | alle | 14877 | 5,8 | 1,8 | 0 % | 2 % |
 | Lässt alles durchgehen | Baby | 156 | 5,0 | 2,2 | 0 % |  |
-|  | Kind | 733 | 4,9 | 2,1 | 0 % |  |
-|  | Jugend | 2110 | 4,7 | 1,8 | 0 % |  |
-|  | Erwachsen | 4790 | 4,7 | 1,8 | 0 % |  |
-|  | Senior | 1508 | 4,7 | 1,8 | 0 % |  |
-|  | alle | 9297 | 4,7 | 1,8 | 0 % | 3 % |
+|  | Kind | 738 | 3,8 | 1,9 | 0 % |  |
+|  | Jugend | 2098 | 3,6 | 1,7 | 0 % |  |
+|  | Erwachsen | 4798 | 3,6 | 1,7 | 0 % |  |
+|  | Senior | 1490 | 3,6 | 1,7 | 0 % |  |
+|  | alle | 9280 | 3,6 | 1,7 | 0 % | 3 % |
 | Nachteule | Baby | 60 | 9,8 | 2,7 | 0 % |  |
-|  | Kind | 589 | 6,5 | 2,3 | 0 % |  |
-|  | Jugend | 1769 | 6,0 | 2,2 | 0 % |  |
-|  | Erwachsen | 7457 | 5,5 | 2,1 | 0 % |  |
-|  | Senior | 1694 | 5,5 | 2,0 | 0 % |  |
-|  | alle | 11569 | 5,6 | 2,1 | 0 % | 24 % |
+|  | Kind | 592 | 5,8 | 2,6 | 0 % |  |
+|  | Jugend | 1756 | 5,5 | 2,4 | 1 % |  |
+|  | Erwachsen | 7120 | 4,9 | 2,3 | 1 % |  |
+|  | Senior | 1617 | 4,9 | 2,3 | 1 % |  |
+|  | alle | 11145 | 5,1 | 2,3 | 1 % | 26 % |
 
 ## Formen
 
@@ -146,22 +155,22 @@ Alle 15 Formen nach dem Ei werden erreicht.
 
 | Form | Stufe | erreicht von |
 | --- | --- | --- |
-| `baby` | baby | Schulkind 100 %, Berufstätig 100 %, Dreimal am Tag 100 %, Snack-Fan 100 %, Vergesslich 100 %, Wochenendpause 100 %, Kuschler 100 %, Kuschler, dreimal 100 %, Nascher 100 %, Streng 100 %, Lässt alles durchgehen 100 %, Nachteule 100 % |
-| `child-lively` | child | Berufstätig 2 %, Dreimal am Tag 4 %, Snack-Fan 9 %, Vergesslich 17 %, Wochenendpause 1 %, Kuschler, dreimal 7 %, Nascher 95 %, Streng 30 %, Lässt alles durchgehen 77 %, Nachteule 14 % |
-| `child-gentle` | child | Schulkind 100 %, Berufstätig 98 %, Dreimal am Tag 96 %, Snack-Fan 91 %, Vergesslich 83 %, Wochenendpause 99 %, Kuschler 100 %, Kuschler, dreimal 93 %, Nascher 5 %, Streng 70 %, Lässt alles durchgehen 23 %, Nachteule 86 % |
-| `teen-wild` | teen | Berufstätig 16 %, Dreimal am Tag 13 %, Vergesslich 4 %, Wochenendpause 19 %, Lässt alles durchgehen 78 % |
-| `teen-gentle` | teen | Schulkind 39 %, Berufstätig 31 %, Dreimal am Tag 27 %, Snack-Fan 1 %, Vergesslich 51 %, Wochenendpause 31 %, Kuschler 100 %, Kuschler, dreimal 88 %, Streng 89 %, Nachteule 81 % |
-| `teen-round` | teen | Schulkind 61 %, Berufstätig 53 %, Dreimal am Tag 60 %, Snack-Fan 99 %, Vergesslich 44 %, Wochenendpause 50 %, Kuschler, dreimal 12 %, Nascher 100 %, Streng 11 %, Lässt alles durchgehen 22 %, Nachteule 19 % |
-| `secret-star` | adult | Schulkind 69 %, Berufstätig 17 %, Dreimal am Tag 27 %, Wochenendpause 17 % |
-| `secret-heart` | adult | Schulkind 31 %, Snack-Fan 100 %, Kuschler 100 % |
-| `secret-moon` | adult | Nachteule 39 % |
-| `adult-playful` | adult | Berufstätig 11 %, Dreimal am Tag 5 %, Vergesslich 1 %, Wochenendpause 17 % |
+| `baby` | baby | Schulkind 100 %, Berufstätig 100 %, Dreimal am Tag 100 %, Snack-Fan 100 %, Vergesslich 100 %, Wochenendpause 100 %, Spielkind 100 %, Kuschler 100 %, Kuschler, dreimal 100 %, Nascher 100 %, Streng 100 %, Lässt alles durchgehen 100 %, Nachteule 100 % |
+| `child-lively` | child | Schulkind 1 %, Berufstätig 2 %, Dreimal am Tag 4 %, Snack-Fan 10 %, Vergesslich 16 %, Wochenendpause 1 %, Spielkind 12 %, Kuschler, dreimal 7 %, Nascher 96 %, Streng 32 %, Lässt alles durchgehen 77 %, Nachteule 14 % |
+| `child-gentle` | child | Schulkind 99 %, Berufstätig 98 %, Dreimal am Tag 96 %, Snack-Fan 90 %, Vergesslich 84 %, Wochenendpause 99 %, Spielkind 88 %, Kuschler 100 %, Kuschler, dreimal 93 %, Nascher 4 %, Streng 68 %, Lässt alles durchgehen 23 %, Nachteule 86 % |
+| `teen-wild` | teen | Berufstätig 2 %, Dreimal am Tag 1 %, Vergesslich 1 %, Wochenendpause 2 %, Spielkind 83 %, Kuschler, dreimal 1 %, Lässt alles durchgehen 78 % |
+| `teen-gentle` | teen | Schulkind 96 %, Berufstätig 68 %, Dreimal am Tag 63 %, Snack-Fan 2 %, Vergesslich 70 %, Wochenendpause 79 %, Kuschler 100 %, Kuschler, dreimal 86 %, Streng 92 %, Nachteule 90 % |
+| `teen-round` | teen | Schulkind 4 %, Berufstätig 30 %, Dreimal am Tag 36 %, Snack-Fan 98 %, Vergesslich 29 %, Wochenendpause 19 %, Spielkind 17 %, Kuschler, dreimal 13 %, Nascher 100 %, Streng 8 %, Lässt alles durchgehen 22 %, Nachteule 10 % |
+| `secret-star` | adult | Schulkind 89 %, Berufstätig 16 %, Dreimal am Tag 10 %, Wochenendpause 2 % |
+| `secret-heart` | adult | Schulkind 11 %, Snack-Fan 100 %, Kuschler 100 % |
+| `secret-moon` | adult | Nachteule 24 % |
+| `adult-playful` | adult | Spielkind 80 % |
 | `adult-gourmand` | adult | Nascher 100 % |
-| `adult-cuddly` | adult | Berufstätig 22 %, Dreimal am Tag 27 %, Vergesslich 3 %, Wochenendpause 22 %, Kuschler, dreimal 97 %, Nachteule 12 % |
-| `adult-dutiful` | adult | Vergesslich 18 %, Streng 79 %, Nachteule 8 % |
+| `adult-cuddly` | adult | Berufstätig 51 %, Dreimal am Tag 60 %, Vergesslich 7 %, Wochenendpause 51 %, Kuschler, dreimal 97 %, Nachteule 10 % |
+| `adult-dutiful` | adult | Vergesslich 22 %, Streng 78 %, Nachteule 7 % |
 | `adult-rascal` | adult | Lässt alles durchgehen 78 % |
-| `adult-balanced` | adult | Berufstätig 50 %, Dreimal am Tag 41 %, Vergesslich 76 %, Wochenendpause 44 %, Kuschler, dreimal 3 %, Streng 21 %, Lässt alles durchgehen 22 %, Nachteule 41 % |
+| `adult-balanced` | adult | Berufstätig 33 %, Dreimal am Tag 30 %, Vergesslich 69 %, Wochenendpause 47 %, Spielkind 20 %, Kuschler, dreimal 3 %, Streng 22 %, Lässt alles durchgehen 22 %, Nachteule 59 % |
 
 ## Prüfung der Bots
 
-Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `play: asleep` 3×, `play: dead` 1×, `praise: asleep` 10×, `praise: dead` 1×, `snack: dead` 1×, `stroke: asleep` 6×, `stroke: dead` 2×, `wash: asleep` 3×, `wash: dead` 2×.
+Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `meal: dead` 1×, `play: asleep` 2×, `play: dead` 2×, `praise: asleep` 5×, `praise: dead` 2×, `stroke: asleep` 3×, `wash: asleep` 6×, `wash: dead` 1×.

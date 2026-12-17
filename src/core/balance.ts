@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 7;
+export const RULES_VERSION = 8;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -158,6 +158,13 @@ const values = {
 	 * schrieb – die App vermerkt einen Besuch alle zwei Minuten, solange sie sichtbar ist.
 	 */
 	presenceMinutes: 5,
+	/**
+	 * Ohne Besuch ruhiger (Philipp, 2026-12-17, M2.15 c, AK): Solange jemand da ist, sinken
+	 * Sattheit und Laune so viel Prozent so schnell, sonst so viel Prozent. Ganze Zahlen,
+	 * damit der Takt ohne Rundungsfehler rechnet. Häufchen, Schlaf und Fristen bleiben.
+	 */
+	decayWhilePresentPercent: 300,
+	decayWhileAwayPercent: 50,
 
 	/**
 	 * Flecken (Philipp, 2026-12-17, AE2): Mochipo wird nur beim Spielen und Naschen schmutzig,

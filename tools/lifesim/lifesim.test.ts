@@ -320,8 +320,10 @@ describe("ein Leben", () => {
 			["laissez-faire", "adult-rascal"],
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
-		// Der Mond ist selten: Unter diesen drei Leben ist er dabei.
-		const owls = [5, 6, 7].map((seed) => live(profile("nachteule"), seed));
+		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
+		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));
+		expect(players.map((life) => life.adultForm)).toContain("adult-playful");
+		const owls = [11, 12, 13].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 
