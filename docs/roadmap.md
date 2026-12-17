@@ -52,7 +52,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
-| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | in Arbeit · Claude Code · 2026-12-17 · gebaut, wartet aufs Anhören (Y2) |
+| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | offen |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
@@ -412,7 +412,8 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 ### M2.10 Einstellungen und Töne (Platzhalter)
 
 - [x] Ton an/aus, Info-Seite, Urlaubs-Modus – `src/ui/screens/Settings.tsx`: drei Symbole (Ton und Vibration, Koffer, Info); Ton anfangs an, gemerkt im Speicher; in der Pause schläft Mochipo, die Blasen ruhen, oben ein Koffer mit den restlichen Tagen
-- [ ] Ton von Philipp lokal angehört (Y2), erst dann gepusht
+- [x] Ton von Philipp lokal angehört (Y2), erst dann gepusht („Text und Ton passt“)
+- [x] Einstellungen mit Text und Lautstärkeregler, mit Liebe zum Detail gestaltet (Philipp, 2026-12-17): Zeilen mit farbigen Kacheln, eigene Schalter, Regler mit Hörprobe, Vibration als eigener Schalter
 - [x] Kurze Datenschutzerklärung auf der Info-Seite (Entscheidung vom 2026-12-16) – Entwurf in `src/i18n/de.ts` (`settings.about`), keine Rechtsberatung, Philipp prüft; Kontakt als „philipp [at] tavra [punkt] de“
 - [x] Kurze Vibration bei Rufen auf Android – zweimal 40 ms, wenn eine Blase neu ruft, nur bei offener App und mit Ton
 
