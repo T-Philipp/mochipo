@@ -302,6 +302,7 @@ Arten von Ebenen:
 Regeln:
 
 - **Augen und Mund sind Einträge in der Reihenfolge** wie jede andere Ebene – so kann etwas davor liegen (Brille, Hutkrempe). **Beide dürfen fehlen** (Ei).
+- **`preview`** (seit M2.7 c, nicht beim Ei): Dateiname eines kleinen Bilds der ganzen Figur für die Galerie „Bisherige Gefährten“; die Szene liest es nicht.
 - **Unbekannte Arten werden übersprungen, unbekannte Felder überlesen.** Solche Ergänzungen erhöhen die Version nicht. Nur was eine ältere App falsch zeichnen ließe, bekommt eine neue Nummer.
 - **Bilder tragen ihre Prüfsumme im Namen** (`body.c75d57a7.webp`, die ersten acht Stellen von SHA-256) und liegen neben der Beschreibung; `image` ist ein Dateiname, kein Pfad. `figur.json` selbst hat einen festen Namen. So passen Bild und Beschreibung nach einem Update zusammen, und Bilder dürfen dauerhaft im Cache bleiben (M2.9).
 - **Jedes Bild ist zugeschnitten** auf das, was es zeigt, mit vier Pixeln durchsichtigem Rand.

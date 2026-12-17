@@ -6,17 +6,18 @@
 		0.572393536567688
 	],
 	"line": [179, 124, 69],
+	"preview": "vorschau.de8144f6.webp",
 	"layers": [
 		{
 			"id": "body",
 			"kind": "grid",
-			"image": "body.a8a1d0c8.webp",
+			"image": "body.76a1feec.webp",
 			"box": [0.23046875, 0.1162109375, 0.76953125, 0.5830078125]
 		},
 		{
 			"id": "face",
 			"kind": "grid",
-			"image": "face.57d609b9.webp",
+			"image": "face.b18cc985.webp",
 			"box": [0.3203125, 0.2060546875, 0.6796875, 0.26171875]
 		},
 		{
@@ -30,7 +31,7 @@
 		{
 			"id": "eyes",
 			"kind": "eyes",
-			"image": "eyes.d17045de.webp",
+			"image": "eyes.39703d2e.webp",
 			"states": [
 				{
 					"id": "open",

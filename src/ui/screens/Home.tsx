@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/Blossoms";
 import { canPlay } from "../game/blossoms";
-import type { DemoMoment } from "../game/director";
+import type { DemoMoment, Memory } from "../game/director";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import {
@@ -41,12 +41,9 @@ import {
 	Sponge,
 	Tree,
 } from "../icons";
-import type { Screen, ScreenProps } from "../nav";
+import type { ScreenProps } from "../nav";
 import { TITLES } from "./titles";
 import "../game/game.css";
-
-/** Screens, die noch keinen Einstieg im Spiel haben (M2.7); nur im Zeitraffer erreichbar. */
-const WITHOUT_ENTRY: readonly Screen[] = ["farewell"];
 
 /**
  * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn, in
@@ -71,7 +68,15 @@ const HINT_MS = 4000;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
 const NAME_MS = 3500;
 /** Momente zum Vorführen im Zeitraffer (Q8). */
-const DEMOS: readonly DemoMoment[] = ["hatch", "evolve", "mature", "age"];
+const DEMOS: readonly DemoMoment[] = [
+	"hatch",
+	"evolve",
+	"mature",
+	"age",
+	"farewell",
+];
+/** So lange nach dem Abschied, bis „Neues Ei“ erscheint (Platzhalter). */
+const NEW_EGG_MS = 3000;
 /** Freude über einen Ball, der nichts ins Log schreibt. */
 const BALL_JOY = {
 	seconds: 1.4,
@@ -172,21 +177,36 @@ function PoopButton(props: { game: Game; index: number }) {
 	);
 }
 
-/** Abschied, Platzhalter bis M2.7: Ursache, Alter – und ein neues Ei. */
-function Farewell(props: { state: PetState; onNewEgg: () => void }) {
-	const { death, livedMinutes } = props.state;
-	if (!death) return null;
-	const cause = death.cause === "old-age" ? "oldAge" : death.cause;
+/**
+ * Erinnerungskarte nach dem Abschied (M2.7 c): Form, Alter, ein freundlicher Satz und die
+ * Ursache sanft gesagt. „Neues Ei“ erscheint eben nach dem Abschied erst nach ein paar
+ * Sekunden, damit der Moment nicht weggeklickt wird.
+ */
+function MemoryCard(props: { memory: Memory; onNewEgg: () => void }) {
+	const { memory } = props;
+	const [ready, setReady] = useState(!memory.fresh);
+	useEffect(() => {
+		if (ready) return;
+		const id = window.setTimeout(() => setReady(true), NEW_EGG_MS);
+		return () => window.clearTimeout(id);
+	}, [ready]);
+	const cause = memory.cause === "old-age" ? "oldAge" : memory.cause;
 	return (
 		<div class="card farewell" role="dialog" aria-labelledby="farewell-title">
 			<h2 id="farewell-title">{t("home.farewell.title")}</h2>
-			<p>{t(`home.farewell.${cause}`)}</p>
+			<p class="farewell-form">{formName(memory.form)}</p>
 			<p>
-				{t("home.farewell.days", { count: Math.floor(livedMinutes / 1440) })}
+				{t("home.farewell.days", {
+					count: Math.max(1, Math.ceil(memory.livedMinutes / 1440)),
+				})}{" "}
+				{t(`home.farewell.${cause}`)}
 			</p>
-			<button type="button" class="pill" onClick={props.onNewEgg}>
-				{t("home.farewell.newEgg")}
-			</button>
+			<p>{t("home.farewell.thanks")}</p>
+			{ready && (
+				<button type="button" class="pill" onClick={props.onNewEgg}>
+					{memory.demo ? t("home.farewell.back") : t("home.farewell.newEgg")}
+				</button>
+			)}
 		</div>
 	);
 }
@@ -391,9 +411,7 @@ export function Home({
 				</p>
 			)}
 
-			{game.timelapse && (
-				<Timelapse game={game} onScreen={(screen) => nav.go(screen)} />
-			)}
+			{game.timelapse && <Timelapse game={game} />}
 
 			{/* Das Ei steht auf der Bühne und wird dort angetippt; der Knopf ist für Tastatur und Vorlesehilfe */}
 			{egg && alive && (
@@ -481,10 +499,15 @@ export function Home({
 				</nav>
 			)}
 
-			{!alive && (
-				<Farewell
-					state={state}
+			{director.memory.value && (
+				<MemoryCard
+					key={director.memory.value.demo ? "vorfuehrung" : pet.id}
+					memory={director.memory.value}
 					onNewEgg={() => {
+						if (director.memory.value?.demo) {
+							director.endDemo();
+							return;
+						}
 						place.value = HOME;
 						void session.newEgg();
 					}}
@@ -499,7 +522,7 @@ export function Home({
  * Einstieg. Die Spieluhr läuft dem echten Tag voraus; ohne sie weiß man nicht, warum
  * Mochipo am Vormittag schläft (Frage N, 2026-12-17). Sie zeigt sich mit jedem Takt neu.
  */
-function Timelapse(props: { game: Game; onScreen: (screen: Screen) => void }) {
+function Timelapse(props: { game: Game }) {
 	const timelapse = props.game.timelapse;
 	if (!timelapse) return null;
 	const time = fmt.date(timelapse.now(), {
@@ -536,16 +559,6 @@ function Timelapse(props: { game: Game; onScreen: (screen: Screen) => void }) {
 						onClick={() => props.game.director.demo(moment)}
 					>
 						{t(`home.timelapse.${moment}`)}
-					</button>
-				))}
-				{WITHOUT_ENTRY.map((screen) => (
-					<button
-						key={screen}
-						type="button"
-						class="chip"
-						onClick={() => props.onScreen(screen)}
-					>
-						{TITLES[screen]()}
 					</button>
 				))}
 			</details>

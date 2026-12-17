@@ -199,6 +199,10 @@ def render_form(name, form):
         layers.append(("glasses", group("Glasses")))
     for option in sprouts:
         layers.append((f"sprout-{option}", group(f"Sprout-{option}-")))
+    # Vorschaubild für die Galerie (M2.7 c): die ganze Figur mit offenen Augen, Mund und dem
+    # gewöhnlichen Blättchen; durchstich.sh verkleinert es
+    preview = layers[0][1] + layers[1][1] + group("Glasses", "Mouth") + states["open"] + group(f"Sprout-{sprouts[0]}-")
+    layers.append(("vorschau", preview))
     boxes = {}
     crops = []
     for layer_id, objects in layers:
@@ -234,6 +238,8 @@ def render_form(name, form):
         "id": name,
         "body": body_box,
         "line": srgb(F["line"]),
+        # Vorschau für die Galerie, kein Teil der Szene
+        "preview": "vorschau.webp",
         # Reihenfolge = Zeichenreihenfolge. Die Bildnamen bekommen in durchstich.sh ihre Prüfsumme.
         "layers": [
             grid("body"),

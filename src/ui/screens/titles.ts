@@ -5,7 +5,6 @@ import type { Screen } from "../nav";
 export const TITLES: Record<Screen, () => string> = {
 	home: () => t("screen.home"),
 	status: () => t("screen.status"),
-	farewell: () => t("screen.farewell"),
 	companions: () => t("screen.companions"),
 	settings: () => t("screen.settings"),
 };

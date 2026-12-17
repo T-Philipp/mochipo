@@ -5,7 +5,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | Datei | Inhalt |
 | --- | --- |
 | `Scene.tsx`, `scene.css` | die Szene als Komponente: alle Hintergründe übereinander, Zeichenfläche, Bühne; achtet auf `prefers-reduced-motion` |
-| `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger (Kopf, Bauch, Seite), stellt sich nach verlorenem Grafik-Kontext wieder her. Seit M2.4: `locate` (Mund und Körper auf dem Bildschirm), `watch` (schaut auf Herangetragenes, öffnet den Mund), `attend` (mehr Einfälle) |
+| `stage.ts` | Bühne: lädt Figuren, rechnet und zeichnet je Bild, verarbeitet den Finger (Kopf, Bauch, Seite), stellt sich nach verlorenem Grafik-Kontext wieder her. Seit M2.4: `locate` (Mund und Körper auf dem Bildschirm), `watch` (schaut auf Herangetragenes, öffnet den Mund), `attend` (mehr Einfälle). Seit M2.7 (c): `fadeAway` (Abschied: aufhellen, als Licht aufsteigen) und `restore` |
 | `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |
 | `figure.ts` | **Format der Ebenen**: liest und prüft `figur.json` (rein). Beschrieben in `docs/konzept.md` |
 | `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens (Blüte, Pusteblume), Verblassen im Alter (rein) |

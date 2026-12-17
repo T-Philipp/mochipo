@@ -2,11 +2,15 @@ import { useEffect, useRef } from "preact/hooks";
 import { t } from "../i18n";
 import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
+import { previews } from "./game/gallery";
 import type { Game } from "./game/game";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
 import { VIEWS } from "./screens";
 import { Home } from "./screens/Home";
+
+/** Nach dem Start: so lange, bis die Galerie im Leerlauf vorlädt. */
+const PRELOAD_MS = 4000;
 
 /**
  * App-Shell (M2.1): Die Szene (`src/scene/`, M2.3) füllt die ganze Fläche, auf dem Handy
@@ -55,11 +59,17 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		};
 		const onLeave = () => void session.persist();
 		void session.ready.then(update);
+		// Die Galerie lädt im Leerlauf vor, damit beim Öffnen nichts nachlädt (M2.3, M2.7 c)
+		const preload = window.setTimeout(
+			() => void previews().catch(console.error),
+			PRELOAD_MS,
+		);
 		const timer = window.setInterval(update, game.refreshMs);
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
 		return () => {
 			window.clearInterval(timer);
+			window.clearTimeout(preload);
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("pagehide", onLeave);
 			director.stop();

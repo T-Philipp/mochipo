@@ -10,13 +10,13 @@
 		{
 			"id": "inside",
 			"kind": "grid",
-			"image": "inside.55b6297a.webp",
+			"image": "inside.f39562ff.webp",
 			"box": [0.37890625, 0.1796875, 0.62109375, 0.3916015625]
 		},
 		{
 			"id": "shell",
 			"kind": "grid",
-			"image": "shell.de4d929c.webp",
+			"image": "shell.84f055f2.webp",
 			"box": [0.3271484375, 0.1552734375, 0.6728515625, 0.5625]
 		},
 		{

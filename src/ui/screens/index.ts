@@ -2,7 +2,6 @@ import type { ComponentType } from "preact";
 import type { Game } from "../game/game";
 import type { Screen, ScreenProps } from "../nav";
 import { Companions } from "./Companions";
-import { Farewell } from "./Farewell";
 import { Settings } from "./Settings";
 import { Status } from "./Status";
 
@@ -17,7 +16,6 @@ export const VIEWS: Record<
 	ComponentType<ScreenProps & { game: Game }>
 > = {
 	status: Status,
-	farewell: Farewell,
 	companions: Companions,
 	settings: Settings,
 };

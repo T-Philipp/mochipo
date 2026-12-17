@@ -6,17 +6,18 @@
 		0.6472247242927551
 	],
 	"line": [111, 162, 63],
+	"preview": "vorschau.9152a758.webp",
 	"layers": [
 		{
 			"id": "body",
 			"kind": "grid",
-			"image": "body.c3befb15.webp",
+			"image": "body.0d70526d.webp",
 			"box": [0.142578125, 0.0576171875, 0.857421875, 0.658203125]
 		},
 		{
 			"id": "face",
 			"kind": "grid",
-			"image": "face.6d94133e.webp",
+			"image": "face.fb430020.webp",
 			"box": [0.255859375, 0.201171875, 0.744140625, 0.275390625]
 		},
 		{
@@ -70,12 +71,12 @@
 				},
 				{
 					"id": "bloom",
-					"image": "sprout-bloom.9177ab1e.webp",
+					"image": "sprout-bloom.2c16cba5.webp",
 					"box": [0.380859375, 0.595703125, 0.619140625, 0.916015625]
 				},
 				{
 					"id": "seed",
-					"image": "sprout-seed.7cf5feeb.webp",
+					"image": "sprout-seed.2c950c61.webp",
 					"box": [0.4111328125, 0.595703125, 0.5859375, 0.8857421875]
 				}
 			]

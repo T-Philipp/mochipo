@@ -66,6 +66,14 @@ describe("Figuren aus Blender", () => {
 		}
 	});
 
+	it("bringen ein Vorschaubild für die Galerie mit, außer dem Ei", () => {
+		for (const name of FACED) {
+			const { preview } = read(name) as { preview?: string };
+			expect(preview, name).toMatch(/^vorschau\.[0-9a-f]{8}\.webp$/);
+			expect(existsSync(join(folder(name), preview ?? "")), name).toBe(true);
+		}
+	});
+
 	it("zeigen das Ei mit Baby, Schale und Rissen in drei Stufen, ohne Gesicht", () => {
 		const egg = parseFigure(read("egg"));
 		expect(egg.layers.map((layer) => layer.id)).toEqual([

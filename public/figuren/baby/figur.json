@@ -6,17 +6,18 @@
 		0.5276415348052979
 	],
 	"line": [173, 111, 139],
+	"preview": "vorschau.3763e2c0.webp",
 	"layers": [
 		{
 			"id": "body",
 			"kind": "grid",
-			"image": "body.bea817da.webp",
+			"image": "body.7bf93bb9.webp",
 			"box": [0.275390625, 0.1484375, 0.724609375, 0.5390625]
 		},
 		{
 			"id": "face",
 			"kind": "grid",
-			"image": "face.93bcca41.webp",
+			"image": "face.8f4c5daa.webp",
 			"box": [0.3515625, 0.2099609375, 0.6484375, 0.2568359375]
 		},
 		{
@@ -65,7 +66,7 @@
 			"options": [
 				{
 					"id": "keim",
-					"image": "sprout-keim.9f6d0ca8.webp",
+					"image": "sprout-keim.a57b69b9.webp",
 					"box": [0.4423828125, 0.5048828125, 0.5595703125, 0.609375]
 				}
 			]

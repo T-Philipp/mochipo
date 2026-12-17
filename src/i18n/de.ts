@@ -13,13 +13,11 @@ export const de = {
 	screen: {
 		home: "Zuhause",
 		status: "Status",
-		farewell: "Abschied",
 		companions: "Bisherige Gefährten",
 		settings: "Einstellungen",
 	},
 	nav: {
 		back: "Zurück",
-		done: "Weiter",
 	},
 	// Gerüst der App-Shell (M2.1): entfällt, sobald die Screens Inhalt und echte Einstiege haben.
 	shell: {
@@ -178,14 +176,19 @@ export const de = {
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
 		unsaved: "Dieser Browser speichert das Spiel nicht.",
 		broken: "Der Spielstand lässt sich nicht lesen. Es wurde nichts gelöscht.",
-		// Platzhalter bis M2.7
+		// Erinnerungskarte nach dem Abschied (M2.7 c). Platzhalter, die Ursache sanft gesagt
 		farewell: {
-			title: "Abschied",
-			hunger: "Mochipo ist verhungert.",
-			sickness: "Mochipo ist an einer Krankheit gestorben.",
-			oldAge: "Mochipo ist alt geworden und friedlich eingeschlafen.",
-			days: { one: "Es lebte {count} Tag.", other: "Es lebte {count} Tage." },
+			title: "In Erinnerung",
+			days: {
+				one: "Mochipo war {count} Tag bei dir.",
+				other: "Mochipo war {count} Tage bei dir.",
+			},
+			hunger: "Am Ende hatte es zu lange Hunger.",
+			sickness: "Eine Krankheit war zu schwer für es.",
+			oldAge: "Es ist alt geworden und friedlich eingeschlafen.",
+			thanks: "Danke, dass du dich um es gekümmert hast.",
 			newEgg: "Neues Ei",
+			back: "Zurück",
 		},
 		// Nur unter /?zeitraffer sichtbar, für Entwickler
 		timelapse: {
@@ -197,10 +200,24 @@ export const de = {
 			evolve: "Entwicklung",
 			mature: "Erblühen",
 			age: "Altwerden",
+			farewell: "Abschied",
 			clock: "Spielzeit:",
 		},
 	},
 	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen
+	// Bisherige Gefährten (M2.7 c). Platzhalter
+	companions: {
+		memories: "Erinnerungen",
+		none: "Noch keine. Hier erscheint jedes Mochipo, wenn es sich verabschiedet hat.",
+		days: { one: "{count} Tag", other: "{count} Tage" },
+		forms: "Formen: {seen} von {all} entdeckt",
+		// Hinweise auf ungesehene Geheimformen (docs/konzept.md)
+		secret: {
+			"secret-moon": "etwas mit Mond und Sternen",
+			"secret-heart": "etwas mit Herzen",
+			"secret-star": "etwas mit einem Stern",
+		},
+	},
 	status: {
 		unnamed: "Mochipo",
 		stages: "Stufe: {stage}",

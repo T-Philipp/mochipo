@@ -6,7 +6,7 @@ import { TITLES } from "./titles";
 
 /**
  * Rahmen für alle Screens außer dem Hauptbildschirm (M2.1): Überschrift und der Weg hinaus.
- * Ein Ort hat oben den Weg zurück (auch über Escape), ein Moment endet unten mit „Weiter“.
+ * Ein Ort hat oben den Weg zurück (auch über Escape). Momente sind seit M2.7 keine Screens mehr.
  * Ohne Inhalt zeigt der Rahmen den Hinweis, dass hier noch gebaut wird.
  *
  * Darstellung laut `SCREENS`: `full` füllt die ganze Fläche, `overlay` ist eine Karte über
@@ -88,11 +88,6 @@ export function ScreenFrame(props: {
 			<div class="screen-body">
 				{props.children ?? <p class="draft">{t("shell.draft")}</p>}
 			</div>
-			{kind === "moment" && (
-				<button type="button" class="pill" onClick={nav.home}>
-					{t("nav.done")}
-				</button>
-			)}
 		</>
 	);
 

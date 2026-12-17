@@ -246,6 +246,13 @@ export interface Stage {
 	 * ohne Silhouette und Wabbeln (Reifung, Altwerden). Erfüllt sich am Ende.
 	 */
 	transform(swap: () => void, short: boolean): Promise<void>;
+	/**
+	 * Abschied (M2.7 c): Mochipo wird hell und steigt als kleines Licht auf; danach ist keine
+	 * Figur mehr zu sehen. `animated: false` nimmt sie ohne Ablauf weg (Abschied schon gesehen).
+	 */
+	fadeAway(animated: boolean): Promise<void>;
+	/** Nach dem Abschied oder einer Vorführung: Die Figur ist wieder zu sehen. */
+	restore(): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
@@ -259,6 +266,8 @@ const BURST_SECONDS = 2.4;
  * Entwicklung: so lange hellt Mochipo auf (`rise`), so hell wird es (`peak`, 1 = weiß), so
  * lange kehrt die Farbe zurück (`fall`). Platzhalter.
  */
+/** Abschied: so lange hellt Mochipo auf, so lange schwebt das Licht. Platzhalter. */
+const AWAY = { rise: 1.6, float: 2.6 } as const;
 const CHANGE = {
 	full: { rise: 1.6, peak: 1, fall: 0.8 },
 	short: { rise: 0.45, peak: 0.55, fall: 0.55 },
@@ -498,6 +507,9 @@ export function createStage(options: StageOptions): Stage {
 		  }
 		| undefined;
 	let bright = 0;
+	/** Laufender Abschied und das aufsteigende Licht (in der Welt, `age` in Sekunden). */
+	let away: { age: number; done: () => void } | undefined;
+	let light: { x: number; y: number; age: number; size: number } | undefined;
 	let effectsTexture: WebGLTexture | undefined;
 	let propsTexture: WebGLTexture | undefined;
 	/** Je Bild der Gegenstände ein Viereck mit seinem Ausschnitt. */
@@ -1332,6 +1344,62 @@ export function createStage(options: StageOptions): Stage {
 		done();
 	}
 
+	/** Ein Schritt des Abschieds: aufhellen, dann statt der Figur ein Licht, das aufsteigt. */
+	function stepAway(seconds: number) {
+		if (light) light.age += seconds;
+		if (!away) return;
+		away.age += seconds;
+		if (away.age < AWAY.rise) {
+			const t = away.age / AWAY.rise;
+			bright = t * t * (3 - 2 * t);
+			return;
+		}
+		if (!light) {
+			const dome = worldNow().dome;
+			burstFigure = shownName;
+			bright = 0;
+			flash();
+			if (dome)
+				light = {
+					x: dome.x,
+					y: dome.height / 2,
+					age: 0,
+					size: dome.height * 0.45,
+				};
+		}
+		if (away.age < AWAY.rise + AWAY.float) return;
+		const { done } = away;
+		away = undefined;
+		light = undefined;
+		done();
+	}
+
+	/** Das Licht beim Abschied: steigt, wird kleiner, pulsiert leicht, verblasst am Ende. */
+	function drawLight() {
+		if (!light || !glowTexture) return;
+		const t = Math.min(1, light.age / AWAY.float);
+		const pulse = 1 + 0.08 * Math.sin(light.age * 7);
+		const half = light.size * (1 - 0.55 * t) * pulse;
+		const y = light.y + 0.55 * t * t + 0.12 * t;
+		const x = light.x + 0.03 * Math.sin(light.age * 2.4) * motion.sway;
+		quadPositions.set([
+			figureX(x - half),
+			figureY(y - half),
+			figureX(x + half),
+			figureY(y - half),
+			figureX(x - half),
+			figureY(y + half),
+			figureX(x + half),
+			figureY(y + half),
+		]);
+		painter.draw(
+			unitQuad,
+			quadPositions,
+			glowTexture,
+			Math.min(1, (1 - t) * 2.5),
+		);
+	}
+
 	/** Heller Schein beim Schlüpfen: wächst und verblasst. */
 	function drawGlow() {
 		if (!glow || !glowTexture) return;
@@ -1527,6 +1595,7 @@ export function createStage(options: StageOptions): Stage {
 		resize();
 		stepProps(seconds);
 		stepChange(seconds);
+		stepAway(seconds);
 		if (glow) glow.age += seconds;
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
@@ -1552,6 +1621,7 @@ export function createStage(options: StageOptions): Stage {
 			painter.shift(baseX, baseY);
 			drawProps(true);
 			drawGlow();
+			drawLight();
 		}
 
 		frames++;
@@ -1721,6 +1791,23 @@ export function createStage(options: StageOptions): Stage {
 				change = { age: 0, short, swapped: false, swap, done: resolve };
 			});
 		},
+		fadeAway(animated) {
+			if (!animated || !shown) {
+				burstFigure = shownName;
+				return Promise.resolve();
+			}
+			away?.done();
+			return new Promise<void>((resolve) => {
+				away = { age: 0, done: resolve };
+			});
+		},
+		restore() {
+			away?.done();
+			away = undefined;
+			light = undefined;
+			bright = 0;
+			burstFigure = undefined;
+		},
 		burst() {
 			const dome = worldNow().dome;
 			if (!dome || !shown) return;
@@ -1876,6 +1963,8 @@ export function createStage(options: StageOptions): Stage {
 			destroyed = true;
 			change?.done();
 			change = undefined;
+			away?.done();
+			away = undefined;
 			cancelAnimationFrame(handle);
 			canvas.removeEventListener("pointerdown", onPointerDown);
 			canvas.removeEventListener("pointermove", onPointerMove);

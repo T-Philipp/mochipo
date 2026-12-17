@@ -176,7 +176,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Schlaf | einschlafen, aufwachen, gähnen | fehlt (gähnen als Laut vorhanden) |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen, schmollen, weiterschlafen | fehlt |
-| Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform und Altwerden gebaut in der Szene (M2.7 a, b); Abschied fehlt (M2.7 c) |
+| Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
 | Urlaub | Mochipo ruht im Urlaubs-Modus | fehlt |
 
 Augenzustände, die dafür noch fehlen: halb zu (bisher durch Stauchen), feucht, zusammengekniffen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.

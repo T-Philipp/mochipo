@@ -16,7 +16,14 @@ import { isProud } from "../../core/actions";
 import { formOf, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
 import { traitsOf } from "../../core/traits";
-import type { CareKind, FormId, Pet, PetState, Shown } from "../../core/types";
+import type {
+	CareKind,
+	DeathCause,
+	FormId,
+	Pet,
+	PetState,
+	Shown,
+} from "../../core/types";
 import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
 import {
 	AGED,
@@ -41,6 +48,10 @@ export interface Director {
 	readonly hatchedAt: ReadonlySignal<number>;
 	/** Zuletzt gespielte Entwicklung, für den Namen der Form (`at`: `performance.now()`). */
 	readonly announced: ReadonlySignal<Announcement | undefined>;
+	/** Nach dem Abschied: was die Erinnerungskarte zeigt (M2.7 c). */
+	readonly memory: ReadonlySignal<Memory | undefined>;
+	/** Beendet die Vorführung des Abschieds. */
+	endDemo(): void;
 	/** Die Bühne ist da (oder weg, `undefined`). */
 	setStage(stage: Stage | undefined): void;
 	/** Bringt Figur, Charakter und Stimmung auf den Stand des Kerns. */
@@ -66,7 +77,17 @@ export interface Director {
 export type Moment = "none" | "hatch" | Change;
 /** Neue Form oder Stufe, eine Reifung, das Altwerden. */
 export type Change = "evolved" | "matured" | "aged";
-export type DemoMoment = "hatch" | "evolve" | "mature" | "age";
+export type DemoMoment = "hatch" | "evolve" | "mature" | "age" | "farewell";
+
+export interface Memory {
+	readonly form: FormId;
+	readonly livedMinutes: number;
+	readonly cause: DeathCause;
+	/** Eben gesehen: „Neues Ei“ erst nach ein paar Sekunden. */
+	readonly fresh: boolean;
+	/** Vorführung: Der Knopf beendet sie, statt ein Ei zu legen. */
+	readonly demo: boolean;
+}
 
 export interface Announcement {
 	readonly kind: Change;
@@ -127,6 +148,7 @@ export function createDirector(session: Session): Director {
 	let hatchedLive = false;
 	const hatchedAt = signal(0);
 	const announced = signal<Announcement | undefined>(undefined);
+	const memory = signal<Memory | undefined>(undefined);
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -161,6 +183,15 @@ export function createDirector(session: Session): Director {
 		if (lastForm === "egg" && state.form !== "egg") hatchedLive = true;
 		lastForm = state.form;
 		if (playing) return;
+		if (state.death) {
+			farewell(state, pet);
+			return;
+		}
+		// Ein neues Ei nach dem Abschied
+		if (memory.value) {
+			memory.value = undefined;
+			stage?.restore();
+		}
 		const now: Shown = {
 			form: state.form,
 			stage: state.stage,
@@ -168,7 +199,7 @@ export function createDirector(session: Session): Director {
 		};
 		const seen = pet.shown ?? now;
 		const moment = momentOf(seen, now);
-		if (moment === "none" || state.death) {
+		if (moment === "none") {
 			show(lookOf(state));
 			// Auch ohne Moment: die Stufe nachtragen, die ältere Einträge nicht kennen
 			if (!pet.shown || moment !== "none" || seen.stage === undefined)
@@ -185,6 +216,51 @@ export function createDirector(session: Session): Director {
 			hatchedLive = false;
 			void hatch(stage, lookOf(state), live, seenNow);
 		} else void change(stage, from, lookOf(state), moment, state.form, seenNow);
+	}
+
+	/**
+	 * Abschied (M2.7 c): Mochipo schläft ein, wird hell und steigt als Licht auf; danach die
+	 * Erinnerungskarte. War er schon zu sehen (`shown.gone`), gleich die Karte.
+	 */
+	function farewell(state: PetState, pet: Pet) {
+		show(lookOf(state));
+		const death = state.death;
+		if (!death || !stage || memory.value) return;
+		const card = (fresh: boolean): Memory => ({
+			form: state.form,
+			livedMinutes: state.livedMinutes,
+			cause: death.cause,
+			fresh,
+			demo: false,
+		});
+		if (pet.shown?.gone) {
+			void stage.fadeAway(false);
+			memory.value = card(false);
+			return;
+		}
+		const on = stage;
+		const last = lookOf(state);
+		playing = true;
+		// Erst muss die Figur zu sehen sein, dann schläft sie ein und wird zum Licht
+		void on
+			.prepare([last.figure])
+			.catch((error: unknown) => console.error(error))
+			.then(() => {
+				on.setLook(last);
+				on.setMood("asleep", true);
+				return on.fadeAway(true);
+			})
+			.then(() => {
+				playing = false;
+				if (stage !== on) return;
+				session.markShown({
+					form: state.form,
+					stage: state.stage,
+					growths: state.growths,
+					gone: true,
+				});
+				memory.value = card(true);
+			});
 	}
 
 	/**
@@ -329,6 +405,15 @@ export function createDirector(session: Session): Director {
 		look,
 		hatchedAt,
 		announced,
+		memory,
+		endDemo() {
+			if (!memory.value?.demo) return;
+			memory.value = undefined;
+			stage?.restore();
+			playing = false;
+			shownMood = undefined;
+			sync();
+		},
 		setStage(next) {
 			stage = next;
 			if (!next) return;
@@ -349,6 +434,26 @@ export function createDirector(session: Session): Director {
 						? lookOf(state)
 						: lookFor("baby", "baby");
 				void hatch(stage, target, false);
+				return;
+			}
+			if (moment === "farewell") {
+				if (!state || state.death) return;
+				const on = stage;
+				playing = true;
+				on.setMood("asleep", true);
+				void on.fadeAway(true).then(() => {
+					if (stage !== on) {
+						playing = false;
+						return;
+					}
+					memory.value = {
+						form: state.form,
+						livedMinutes: state.livedMinutes,
+						cause: "old-age",
+						fresh: true,
+						demo: true,
+					};
+				});
 				return;
 			}
 			if (moment === "evolve") {

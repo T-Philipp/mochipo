@@ -10,7 +10,7 @@
  * Art:
  * - `root`: der Hauptbildschirm
  * - `place`: ein Ort, den der Spieler aufsucht und selbst wieder verlässt
- * - `moment`: ein Moment, den das Spiel auslöst und der mit „Weiter“ endet
+ * - Momente (Schlüpfen, Entwicklung, Abschied) sind seit M2.7 keine Screens, sie spielen in der Szene
  *
  * Darstellung (Philipp, 2026-12-16: kein Hochformat-Kasten für das Minispiel):
  * - `full`: füllt die ganze Fläche, auf dem Desktop wie auf dem Handy
@@ -23,7 +23,7 @@
 import { type ReadonlySignal, signal } from "@preact/signals";
 
 export type ScreenInfo = {
-	kind: "root" | "place" | "moment";
+	kind: "root" | "place";
 	look: "full" | "overlay" | "popover";
 };
 
@@ -32,7 +32,6 @@ export const SCREENS = {
 	status: { kind: "place", look: "popover" },
 	companions: { kind: "place", look: "overlay" },
 	settings: { kind: "place", look: "overlay" },
-	farewell: { kind: "moment", look: "full" },
 } as const satisfies Record<string, ScreenInfo>;
 
 export type Screen = keyof typeof SCREENS;

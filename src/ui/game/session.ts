@@ -91,6 +91,11 @@ export interface Session {
 	persist(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
 	markShown(shown: Shown): void;
+	/** Für die Galerie (M2.7 c): Erinnerungen, die jüngste zuerst, und gesehene Formen. */
+	memories(): Promise<{
+		readonly companions: readonly Companion[];
+		readonly seen: readonly FormId[];
+	}>;
 }
 
 interface Life {
@@ -344,6 +349,15 @@ export function createSession(options: SessionOptions): Session {
 			await begin(egg(options.now()), null);
 		},
 		persist: () => save(true),
+		async memories() {
+			await ready;
+			if (!store) return { companions: [], seen: [] };
+			const [companions, unlocks] = await Promise.all([
+				store.companions(),
+				store.unlocks(),
+			]);
+			return { companions, seen: unlocks.map((unlock) => unlock.form) };
+		},
 		markShown(shown) {
 			if (!life) return;
 			life = { ...life, pet: { ...life.pet, shown } };

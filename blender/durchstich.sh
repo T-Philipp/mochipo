@@ -57,7 +57,12 @@ for form in "$work"/*/; do
 	cp "${form}figur.json" "$dest/"
 	# Ebenen: jede auf ihren Ausschnitt zugeschnitten (zuschnitt.tsv aus Blender)
 	while IFS="$(printf '\t')" read -r layer x y width height; do
-		webp -crop "$x" "$y" "$width" "$height" "${form}$layer.png" -o "$dest/$layer.webp"
+		# Die Vorschau für die Galerie wird klein (M2.7 c)
+		if [ "$layer" = vorschau ]; then
+			webp -crop "$x" "$y" "$width" "$height" -resize 0 200 "${form}$layer.png" -o "$dest/$layer.webp"
+		else
+			webp -crop "$x" "$y" "$width" "$height" "${form}$layer.png" -o "$dest/$layer.webp"
+		fi
 		stamp "$dest" "$layer.webp" "$dest/figur.json"
 	done <"${form}zuschnitt.tsv"
 	# Augen: je Zustand eine Zeile (das Ei hat keine)

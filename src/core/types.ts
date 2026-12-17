@@ -71,6 +71,8 @@ export interface Shown {
 	/** Seit M2.7 (b), für das Altwerden: Der Senior behält seine Form. Fehlt in älteren Einträgen. */
 	readonly stage?: StageId | undefined;
 	readonly growths: readonly GrowthId[];
+	/** Seit M2.7 (c): Der Abschied ist gesehen; beim Öffnen gleich die Erinnerungskarte. */
+	readonly gone?: boolean | undefined;
 }
 
 /** Pflege-Aktionen ohne weitere Angaben. */

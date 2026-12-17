@@ -6,17 +6,18 @@
 		0.6761203408241272
 	],
 	"line": [134, 80, 173],
+	"preview": "vorschau.311999f0.webp",
 	"layers": [
 		{
 			"id": "body",
 			"kind": "grid",
-			"image": "body.42e6743e.webp",
+			"image": "body.23e0acbb.webp",
 			"box": [0.142578125, 0.0576171875, 0.857421875, 0.6875]
 		},
 		{
 			"id": "face",
 			"kind": "grid",
-			"image": "face.7016ee0c.webp",
+			"image": "face.2d39e092.webp",
 			"box": [0.255859375, 0.201171875, 0.744140625, 0.275390625]
 		},
 		{

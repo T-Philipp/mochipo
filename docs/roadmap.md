@@ -49,7 +49,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.7 | Lebenszyklus-Screens | M2.4 | in Arbeit · Claude Code · 2026-12-17 · (a) abgenommen, (b) gebaut, wartet auf Philipps Blick |
+| M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · (a) und (b) abgenommen, (c) gebaut, Philipp sieht es beim nächsten Mal an |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
@@ -379,14 +379,14 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 - [x] (a) Ei aus Blender in Ebenen, aus M3.11 vorgezogen (Philipp, 2026-12-17, Q3: „gleich richtig“): Gelee-Ei mit Tupfen und Baby darin, Risse in Stufen nach dem Fortschritt (Zeit und Antippen), Schalenhälften zum Aufplatzen – `public/figuren/egg/` (Ebenen `inside`, `shell`, Auswahl `cracks` 1 bis 3), Hälften `shell-top` und `shell-bottom` im Gegenstandsbild
 - [x] (a) Schlüpfen in der Szene: Risse wachsen, heller Schein, die Schale springt auf, das Baby blinzelt und gibt seinen ersten Laut; danach hüpft die Hunger-Blase einmal. **Kein Name** (Philipp, 2026-12-17, Q4): Mochipo heißt Mochipo. Das Ei steht auf der Bühne und wird dort angetippt; das gezeichnete Ei im Dokument ist weg
 - [x] (b) Entwicklungsmoment: Leuchten, helle Silhouette, Funken, neue Form, Freudenhüpfer, Name der Form (vorerst Platzhalter-Namen); Reifeform als kurze Fassung – dazu das Altwerden in der kurzen Fassung, ohne Hüpfer. Bühne `transform`, Regie `change`
-- [x] Momente warten auf den Besuch: Die App merkt sich im Speicher, welche Form zuletzt gezeigt wurde, und spielt beim Öffnen genau einen Übergang von dort zur jetzigen Form (Q2) – Feld `shown` am Tier (Form, Stufe, Reifungen), `momentOf` in `src/ui/game/director.ts`. Der Abschied folgt in (c)
-- [ ] Im Zeitraffer statt „Weitere Bildschirme“: „Moment zeigen“ führt Schlüpfen, Entwicklung und Abschied vor, ohne den Spielstand zu ändern (Q8) – Schlüpfen, Entwicklung, Erblühen und Altwerden stehen; der Abschied öffnet bis (c) noch seinen alten Screen
+- [x] Momente warten auf den Besuch: Die App merkt sich im Speicher, welche Form zuletzt gezeigt wurde, und spielt beim Öffnen genau einen Übergang von dort zur jetzigen Form (Q2) – Feld `shown` am Tier (Form, Stufe, Reifungen), `momentOf` in `src/ui/game/director.ts`. Seit (c) auch der Abschied: Ist er gesehen (`shown.gone`), zeigt das Öffnen gleich die Erinnerungskarte
+- [x] Im Zeitraffer statt „Weitere Bildschirme“: „Moment zeigen“ führt Schlüpfen, Entwicklung, Erblühen, Altwerden und Abschied vor, ohne den Spielstand zu ändern (Q8)
 - [x] ~~Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt~~ – ersetzt durch Q2: genau ein Übergang vom Gesehenen zum Jetzt
 - [x] Schlüpfen und Entwicklung sind nahtlos ins Spiel integriert (Philipp, 2026-12-16): Sie spielen in der Szene mit Mochipo, ohne harten Wechsel auf eine eigene Seite. Der Rahmen aus M2.1 mit Überschrift und „Weiter“ ist nur Gerüst
-- [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
-- [ ] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): Die Screens `hatch`, `evolve` und `farewell` entfallen, sobald ihr nahtloser Ersatz in der Szene steht; danach kennt `src/ui/nav.ts` nur noch Status, Gefährten und Einstellungen – `hatch` und `evolve` sind weg
-- [ ] (c) „Bisherige Gefährten“: Erinnerungskarten und Galerie aller Formen; Vorschaubild je Form aus Blender, ungesehene Formen als Silhouette aus demselben Bild (CSS) mit Hinweis (Q7)
-- [ ] Unlesbarer Spielstand: weiter nur ein Hinweis, nichts Zerstörerisches bis zum Export in M2.13 (Q9)
+- [x] (c) Abschied: Mochipo schläft ein, wird hell und steigt als kleines Licht auf (Bühne `fadeAway`); dann die Erinnerungskarte ohne Namen mit Form, Tagen, freundlichem Satz und sanft gesagter Ursache; „Neues Ei“ erst nach 3 s. Spielt auch beim Öffnen, wenn Mochipo in der Abwesenheit gestorben ist
+- [x] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): `hatch`, `evolve` und `farewell` sind weg, `src/ui/nav.ts` kennt nur noch Status, Gefährten und Einstellungen; die Art `moment` und „Weiter“ entfallen
+- [x] (c) „Bisherige Gefährten“: Erinnerungskarten und Galerie aller 15 Formen; Vorschaubild je Form aus Blender (`vorschau.webp`, `preview` in `figur.json`), ungesehene Formen als Silhouette aus demselben Bild (CSS) mit Hinweis: Stufe, bei Geheimformen der Hinweis aus `docs/konzept.md` (Q7)
+- [x] Unlesbarer Spielstand: weiter nur ein Hinweis, nichts Zerstörerisches bis zum Export in M2.13 (Q9) – nichts zu bauen
 
 ### M2.8 „Während du weg warst …“
 

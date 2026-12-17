@@ -1,7 +1,112 @@
+import { useEffect, useState } from "preact/hooks";
+import type { Companion, FormId } from "../../core/types";
+import { fmt, formName, t } from "../../i18n";
+import { GALLERY_FORMS, hintFor, previews } from "../game/gallery";
+import type { Game } from "../game/game";
 import type { ScreenProps } from "../nav";
 import { ScreenFrame } from "./ScreenFrame";
 
-/** Bisherige Gefährten: Liste und Galerie. Inhalt in M2.7. */
-export function Companions({ nav }: ScreenProps) {
-	return <ScreenFrame id="companions" nav={nav} />;
+interface Loaded {
+	readonly companions: readonly Companion[];
+	readonly seen: ReadonlySet<FormId>;
+	readonly images: ReadonlyMap<FormId, string>;
+}
+
+/**
+ * Bisherige Gefährten (M2.7 c): oben die Erinnerungskarten der bisherigen Mochipos, darunter
+ * alle Formen. Ungesehene stehen als Silhouette mit einem kleinen Hinweis da (Q7).
+ */
+export function Companions({ nav, game }: ScreenProps & { game: Game }) {
+	const [loaded, setLoaded] = useState<Loaded | undefined>(undefined);
+	useEffect(() => {
+		let ended = false;
+		void Promise.all([
+			game.session.memories(),
+			previews().catch((error: unknown) => {
+				console.error(error);
+				return new Map<FormId, string>();
+			}),
+		]).then(([memories, images]) => {
+			if (ended) return;
+			setLoaded({
+				companions: memories.companions,
+				seen: new Set(memories.seen),
+				images,
+			});
+		});
+		return () => {
+			ended = true;
+		};
+	}, [game]);
+
+	return (
+		<ScreenFrame id="companions" nav={nav}>
+			{loaded && (
+				<div class="gallery">
+					<h2>{t("companions.memories")}</h2>
+					{loaded.companions.length === 0 ? (
+						<p class="gallery-empty">{t("companions.none")}</p>
+					) : (
+						<ul class="gallery-memories">
+							{loaded.companions.map((companion) => (
+								<li key={companion.petId} class="gallery-memory">
+									<Preview src={loaded.images.get(companion.form)} />
+									<div>
+										<p class="gallery-name">{formName(companion.form)}</p>
+										<p>
+											{t("companions.days", {
+												count: Math.max(
+													1,
+													Math.ceil(companion.livedMinutes / 1440),
+												),
+											})}
+											{" · "}
+											{fmt.date(companion.diedAt, {
+												day: "numeric",
+												month: "long",
+												year: "numeric",
+											})}
+										</p>
+									</div>
+								</li>
+							))}
+						</ul>
+					)}
+					<h2>
+						{t("companions.forms", {
+							seen: GALLERY_FORMS.filter((form) => loaded.seen.has(form))
+								.length,
+							all: GALLERY_FORMS.length,
+						})}
+					</h2>
+					<ul class="gallery-forms">
+						{GALLERY_FORMS.map((form) => {
+							const seen = loaded.seen.has(form);
+							const hint = hintFor(form);
+							return (
+								<li key={form} class="gallery-form" data-seen={seen}>
+									<Preview src={loaded.images.get(form)} />
+									<p>
+										{seen
+											? formName(form)
+											: hint.kind === "secret"
+												? t(`companions.secret.${hint.form as SecretForm}`)
+												: t(`status.stage.${hint.stage as GalleryStage}`)}
+									</p>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			)}
+		</ScreenFrame>
+	);
+}
+
+type SecretForm = "secret-star" | "secret-heart" | "secret-moon";
+type GalleryStage = "baby" | "child" | "teen" | "adult";
+
+function Preview(props: { src: string | undefined }) {
+	if (!props.src) return <span class="gallery-image" aria-hidden="true" />;
+	return <img class="gallery-image" src={props.src} alt="" />;
 }
