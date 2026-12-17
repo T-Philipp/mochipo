@@ -123,3 +123,17 @@ export function disciplineParts(discipline: number, parts = 4): number[] {
 		Math.min(1, Math.max(0, (clamped - index * per) / per)),
 	);
 }
+
+/**
+ * Restliche Tage der Pause (Urlaubs-Modus, M2.10), aufgerundet: am ersten Tag 14, am
+ * letzten 1. Ohne Pause `null`.
+ */
+export function vacationDaysLeft(
+	state: Pick<PetState, "vacation" | "minute">,
+	balance: Balance = BALANCE,
+): number | null {
+	if (!state.vacation) return null;
+	const left =
+		balance.vacation.maxMinutes - (state.minute - state.vacation.since);
+	return Math.max(1, Math.ceil(left / DAY));
+}

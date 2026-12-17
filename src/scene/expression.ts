@@ -83,6 +83,7 @@ type Shown = Pick<
 	| "fullness"
 	| "mood"
 	| "proudUntil"
+	| "vacation"
 >;
 
 type Born = Pick<Pet, "createdAt">;
@@ -95,7 +96,12 @@ export const MOOD_RULES: readonly {
 	readonly mood: MoodName;
 	readonly when: (state: Shown, pet: Born) => boolean;
 }[] = [
-	{ mood: "asleep", when: (state) => Boolean(state.death) || state.asleep },
+	// In der Pause (Urlaubs-Modus, M2.10) ruht Mochipo; Platzhalter: es schläft
+	{
+		mood: "asleep",
+		when: (state) =>
+			Boolean(state.death) || state.asleep || Boolean(state.vacation),
+	},
 	{ mood: "sick", when: (state) => state.health !== "healthy" },
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
 	{ mood: "proud", when: (state) => isProud(state) },

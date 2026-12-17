@@ -3,6 +3,7 @@
  * der Zeitraffer. Entsteht einmal in `main.tsx` und wird an App und Hauptbildschirm gereicht.
  */
 import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
+import { createSound, type Sound } from "../../scene/audio";
 import type { Stage } from "../../scene/stage";
 import { DB_NAME } from "../../store/schema";
 import { openStore } from "../../store/store";
@@ -41,6 +42,12 @@ export interface Game {
 	 * statt eines Signals: Zwei Blüten im selben Bild gehen sonst eine verloren.
 	 */
 	readonly petalListeners: Set<(name: string, caught: boolean) => void>;
+	/** Der Klang der Szene (M2.10). Zu hören erst nach der ersten Berührung. */
+	readonly sound: Sound;
+	/** Ton und Vibration an (Einstellung, Vorgabe an; Philipp, 2026-12-17, Y1 und Y5). */
+	readonly soundOn: ReadonlySignal<boolean>;
+	/** Schaltet Ton und Vibration und merkt es sich. */
+	setSoundOn(on: boolean): void;
 }
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
@@ -106,7 +113,20 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		reload: () => location.reload(),
 	});
 	const speed = signal(1);
+	const sound = createSound();
+	const soundOn = signal(true);
+	void session.settings().then((settings) => {
+		soundOn.value = settings.sound;
+		sound.setMuted(!settings.sound);
+	});
 	return {
+		sound,
+		soundOn,
+		setSoundOn(on) {
+			soundOn.value = on;
+			sound.setMuted(!on);
+			void session.saveSettings({ sound: on });
+		},
 		session,
 		director: createDirector(session),
 		stage: signal(undefined),

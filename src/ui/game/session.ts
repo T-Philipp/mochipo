@@ -29,7 +29,12 @@ import type {
 	Shown,
 	Snapshot,
 } from "../../core/types";
-import type { OpenResult, Store } from "../../store/store";
+import {
+	DEFAULT_SETTINGS,
+	type OpenResult,
+	type Settings,
+	type Store,
+} from "../../store/store";
 
 /** Ein Eintrag ohne Zeitpunkt; den setzt die Sitzung. */
 export type Draft = LogEntry extends infer E
@@ -93,6 +98,10 @@ export interface Session {
 	leave(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
 	markShown(shown: Shown): void;
+	/** Einstellungen (M2.10); ohne Speicher die Vorgaben. */
+	settings(): Promise<Settings>;
+	/** Speichert geänderte Einstellungen; ohne Speicher gelten sie nur bis zum Neuladen. */
+	saveSettings(changes: Partial<Settings>): Promise<void>;
 	/** Für die Galerie (M2.7 c): Erinnerungen, die jüngste zuerst, und gesehene Formen. */
 	memories(): Promise<{
 		readonly companions: readonly Companion[];
@@ -365,6 +374,18 @@ export function createSession(options: SessionOptions): Session {
 				petChanged = true;
 			}
 			return save(true);
+		},
+		async settings() {
+			await ready;
+			if (!store) return DEFAULT_SETTINGS;
+			return store.settings().catch((error: unknown) => {
+				console.error(error);
+				return DEFAULT_SETTINGS;
+			});
+		},
+		async saveSettings(changes) {
+			await ready;
+			await store?.saveSettings(changes).catch(console.error);
 		},
 		async memories() {
 			await ready;

@@ -88,6 +88,50 @@ body {
 	font-weight: 600;
 }
 
+/* Einstellungen (M2.10): große Symbole, die Wörter sind für Vorlesehilfen */
+.settings-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 16px;
+	margin: 4px 0 16px;
+}
+
+.setting {
+	display: grid;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	border: 2.5px solid currentColor;
+	border-radius: 20px;
+	background: var(--paper);
+}
+
+.setting svg {
+	width: 38px;
+	height: 38px;
+}
+
+.setting[aria-pressed="true"] {
+	background: var(--ink);
+	color: rgb(255 255 255);
+}
+
+/* Der Ton zeigt seinen Zustand am Symbol (Lautsprecher oder durchgestrichen), nicht an der Farbe */
+.setting.setting-sound[aria-pressed="true"] {
+	background: var(--paper);
+	color: inherit;
+}
+
+.setting:disabled {
+	opacity: 0.4;
+}
+
+.about p {
+	margin: 0 0 12px;
+	line-height: 1.45;
+}
+
 /* Installation in den Einstellungen (M2.9) */
 .install {
 	display: flex;

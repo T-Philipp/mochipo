@@ -9,6 +9,7 @@ import {
 	seenState,
 	stagePath,
 	stageProgress,
+	vacationDaysLeft,
 	weightOf,
 } from "./status";
 
@@ -172,5 +173,16 @@ describe("Gesehener Zustand (M2.9, V2)", () => {
 				gone: true,
 			}),
 		).toEqual({ state: child, waiting: false });
+	});
+});
+
+describe("Urlaubs-Modus (M2.10)", () => {
+	it("zählt die restlichen Tage aufgerundet, am letzten Tag 1", () => {
+		expect(vacationDaysLeft({ vacation: null, minute: 0 })).toBeNull();
+		expect(vacationDaysLeft({ vacation: { since: 0 }, minute: 0 })).toBe(14);
+		expect(vacationDaysLeft({ vacation: { since: 0 }, minute: DAY })).toBe(13);
+		expect(
+			vacationDaysLeft({ vacation: { since: 0 }, minute: 14 * DAY - 1 }),
+		).toBe(1);
 	});
 });

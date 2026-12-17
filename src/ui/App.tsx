@@ -79,11 +79,15 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
 		window.addEventListener("online", onOnline);
+		// Der Browser lässt Ton erst nach einer Berührung zu (M2.10)
+		const unlock = () => game.sound.unlock();
+		window.addEventListener("pointerdown", unlock);
 		return () => {
 			window.clearInterval(timer);
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("pagehide", onLeave);
 			window.removeEventListener("online", onOnline);
+			window.removeEventListener("pointerdown", unlock);
 			director.stop();
 		};
 	}, []);
@@ -114,6 +118,7 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 				backdrop={backdropFor(state ?? { lightOn: true }, setting)}
 				look={director.look.value}
 				label={t("scene.label")}
+				sound={game.sound}
 				onStage={(stage) => {
 					game.stage.value = stage;
 					director.setStage(stage);

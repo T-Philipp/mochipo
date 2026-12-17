@@ -22,6 +22,7 @@ import {
 	placeOf,
 } from "../game/places";
 import { SceneItem, useBoundProp } from "../game/SceneItem";
+import { vacationDaysLeft } from "../game/status";
 import { Wish } from "../game/Wish";
 import {
 	IconClean,
@@ -33,6 +34,7 @@ import {
 	IconPlay,
 	IconSettings,
 	IconSleep,
+	IconSuitcase,
 } from "../icons";
 import type { ScreenProps } from "../nav";
 import { TITLES } from "./titles";
@@ -56,6 +58,8 @@ const HIT_PAUSE_MS = 1500;
  * jedem Treffer (Philipp, 2026-12-17, O1).
  */
 const TOY_LOG_MS = 60_000;
+/** Kurze Vibration, wenn eine Blase neu ruft (Android, M2.10): zweimal 40 ms (Platzhalter). */
+const CALL_VIBRATION = [40, 60, 40];
 /** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
 const HINT_MS = 4000;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
@@ -232,6 +236,23 @@ export function Home({
 		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
 	}, [hit]);
 
+	// Ruft eine Blase neu, vibriert das Handy kurz – nur bei offener App und mit Ton (M2.10, Y5)
+	const calling =
+		state && pet && !state.death && !state.vacation
+			? NEEDS.filter((need) => callsOf(need, state, pet)).join(" ")
+			: "";
+	const calledBefore = useRef<string | undefined>(undefined);
+	useEffect(() => {
+		const before = calledBefore.current;
+		calledBefore.current = calling;
+		if (before === undefined || !game.soundOn.value) return;
+		const fresh = calling
+			.split(" ")
+			.some((need) => need !== "" && !before.split(" ").includes(need));
+		if (fresh && document.visibilityState === "visible")
+			navigator.vibrate?.(CALL_VIBRATION);
+	}, [calling]);
+
 	// Zählt, was zu sehen ist: Beim Schlüpfen steht das Ei noch kurz da, obwohl der Kern weiter ist
 	const egg = (director.look.value?.figure ?? "egg") === "egg";
 
@@ -333,6 +354,7 @@ export function Home({
 		performance.now() - director.hatchedAt.value < HINT_MS;
 	const alive = !state.death;
 	const awake = alive && !state.asleep && !state.vacation;
+	const daysLeft = vacationDaysLeft(state);
 	const located = game.stage.value?.locate();
 	const wishTop = located ? located.body.top - 40 : undefined;
 	const news = director.announced.value;
@@ -387,6 +409,18 @@ export function Home({
 				>
 					<IconHeart />
 				</button>
+				{/* In der Pause: Koffer mit den restlichen Tagen; führt zu den Einstellungen (M2.10) */}
+				{daysLeft !== null && (
+					<button
+						type="button"
+						class="round vacation-badge"
+						aria-label={t("home.vacation", { count: daysLeft })}
+						onClick={() => nav.go("settings")}
+					>
+						<IconSuitcase />
+						<span class="vacation-days">{fmt.number(daysLeft)}</span>
+					</button>
+				)}
 				<span class="home-gap" />
 				<button
 					type="button"
@@ -492,7 +526,9 @@ export function Home({
 							calls={callsOf(need, state, pet)}
 							lightStillOn={need === "sleep" && state.asleep && state.lightOn}
 							here={placeOf(need) === here}
-							resting={state.asleep && need !== "sleep"}
+							resting={
+								Boolean(state.vacation) || (state.asleep && need !== "sleep")
+							}
 							hint={(justHatched && need === "hunger") || need === greetingHint}
 							onPress={() => {
 								const target = placeOf(need);

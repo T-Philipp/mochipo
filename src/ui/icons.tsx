@@ -87,6 +87,34 @@ export const IconSound = () => (
 	</Icon>
 );
 
+/** Lautsprecher durchgestrichen: Ton aus (M2.10). */
+export const IconMute = () => (
+	<Icon>
+		<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+		<path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" />
+	</Icon>
+);
+
+/** Koffer: Urlaubs-Modus (M2.10). */
+export const IconSuitcase = () => (
+	<Icon>
+		<rect x="3.6" y="7.6" width="16.8" height="11.6" rx="2.4" fill="none" />
+		<path
+			d="M9 7.6V5.8a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 5.8v1.8M8 7.6v11.6M16 7.6v11.6"
+			fill="none"
+		/>
+	</Icon>
+);
+
+/** Kleines i im Kreis: Info und Datenschutz (M2.10). */
+export const IconInfo = () => (
+	<Icon>
+		<circle cx="12" cy="12" r="8.6" fill="none" />
+		<path d="M12 11v5.6" fill="none" />
+		<circle cx="12" cy="7.8" r="0.9" />
+	</Icon>
+);
+
 /** Schieberegler: zurück zur Werkbank. */
 export const IconBench = () => (
 	<Icon>

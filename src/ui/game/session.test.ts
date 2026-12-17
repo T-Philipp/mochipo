@@ -94,6 +94,18 @@ describe("Spielsitzung", () => {
 		expect(again.state.value).toEqual(closed.state.value);
 	});
 
+	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
+		const session = start();
+		expect(await session.settings()).toEqual({ sound: true });
+		await session.saveSettings({ sound: false });
+		const again = start();
+		expect(await again.settings()).toEqual({ sound: false });
+
+		const without = start(async () => ({ ok: false, reason: "failed" }));
+		expect(await without.settings()).toEqual({ sound: true });
+		await without.saveSettings({ sound: false });
+	});
+
 	it("merkt sich, wann der Spieler zuletzt hingesehen hat (M2.8)", async () => {
 		const session = start();
 		await settled(session);

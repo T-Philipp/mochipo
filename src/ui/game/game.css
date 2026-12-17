@@ -378,6 +378,24 @@
 	text-align: center;
 }
 
+/* Pause (Urlaubs-Modus, M2.10): Koffer mit den restlichen Tagen */
+.vacation-badge {
+	position: relative;
+}
+
+.vacation-days {
+	position: absolute;
+	right: -4px;
+	bottom: -4px;
+	min-width: 22px;
+	padding: 1px 5px;
+	border-radius: 11px;
+	background: var(--ink);
+	color: rgb(255 255 255);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
 .notice-pill {
 	justify-self: center;
 	margin: 10px 0 0;

@@ -43,6 +43,12 @@ const child = (change: Partial<PetState> = {}): PetState => ({
 });
 
 describe("moodFor", () => {
+	it("lässt Mochipo in der Pause ruhen (M2.10)", () => {
+		expect(moodFor(child({ vacation: { since: 0 } }), { createdAt: 0 })).toBe(
+			"asleep",
+		);
+	});
+
 	it("zeigt den stolzen Moment, solange Loben zählt", () => {
 		const minute = at(14);
 		expect(moodFor(child({ proudUntil: minute + 5 }), pet)).toBe("proud");

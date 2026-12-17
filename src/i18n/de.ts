@@ -21,6 +21,28 @@ export const de = {
 	},
 	// Einstellungen. Installation seit M2.9: freiwillig, fast ohne Text (T4)
 	settings: {
+		sound: "Ton und Vibration",
+		vacation: {
+			label: "Urlaubs-Modus: Mochipo ruht und altert nicht, höchstens 14 Tage",
+			critical:
+				"Urlaubs-Modus: geht nicht, solange es Mochipo sehr schlecht geht",
+		},
+		info: "Info und Datenschutz",
+		back: "Zurück zu den Einstellungen",
+		// Info-Seite (M2.10). Entwurf, keine Rechtsberatung; Philipp prüft. Die Adresse für Menschen, nicht für Bots (Y4)
+		about: {
+			title: "Info und Datenschutz",
+			game: "Mochipo ist ein kleines Spiel für Familie und Freunde, ohne Werbung und ohne Konto.",
+			device:
+				"Dein Spielstand bleibt auf diesem Gerät, im Speicher des Browsers. Niemand außer dir sieht ihn. Löschst du die Website-Daten, ist er weg.",
+			tracking:
+				"Es gibt kein Tracking und keine Analyse. Das Spiel lädt nichts von fremden Servern.",
+			host: "Die Seite liegt bei Vercel. Wie jeder Webserver verarbeitet Vercel dabei deine IP-Adresse. Die Abwehr von Bots kann ein technisch nötiges Cookie setzen.",
+			offline:
+				"Damit Mochipo auch ohne Netz startet, speichert der Browser die App und die gebrauchten Bilder.",
+			contact:
+				"Verantwortlich: Philipp Tavra, E-Mail: philipp [at] tavra [punkt] de",
+		},
 		install: {
 			label: "Auf den Home-Bildschirm",
 			ios: "Auf den Home-Bildschirm: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“",
@@ -147,6 +169,11 @@ export const de = {
 			aged: "Mochipo wird alt",
 		},
 		asleep: "Mochipo schläft",
+		// Urlaubs-Modus (M2.10): Koffer mit den restlichen Tagen
+		vacation: {
+			one: "Urlaubs-Modus, noch {count} Tag",
+			other: "Urlaubs-Modus, noch {count} Tage",
+		},
 		need: {
 			hunger: "Hunger: in die Küche",
 			mood: "Laune: auf die Wiese",
