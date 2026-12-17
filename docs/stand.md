@@ -139,7 +139,7 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 
 Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
 
-**AD. Entwurf für (a2) „Verstecken“ auf der Wiese (2026-12-17) – offen, Philipp entscheidet.**
+**AD. Entwurf für (a2) „Verstecken“ auf der Wiese (2026-12-17).** Entschieden (Entscheidungslog): AD1 Start als Wunsch von Mochipo (damit kommt mit (a2) der erste Wunsch aus (b)), AD2 zählt für die Laune wie „Blüten fangen“, AD3 Büsche aus Blender. Der Entwurf:
 
 - Ablauf (Vorschlag): Auf der Wiese stehen zwei Büsche neben dem Blütenbaum. Tippt man einen Busch an, kichert Mochipo, ein Blätterregen verdeckt kurz die Sicht, und Mochipo ist hinter einem der drei Verstecke (Busch links, Baum, Busch rechts). Ein Blättchen schaut heraus oder das Versteck raschelt – ein kleiner Hinweis. Richtig getippt: Mochipo springt jubelnd hervor. Falsch: das Versteck wackelt leer, Mochipo kichert irgendwo; nach drei Fehlversuchen zeigt es sich von selbst. Eine Runde sind drei Verstecke. Wer oft findet, bekommt weniger Hinweise, und Mochipo wechselt manchmal heimlich das Versteck (AB2)
 - **AD1 Start:** über einen Busch, wie der Baum „Blüten fangen“ startet (Empfehlung). Alternative: Mochipo lädt von selbst ein (Gedankenblase) – das gehört eher zu den Wünschen in (b)
