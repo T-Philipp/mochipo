@@ -5,6 +5,7 @@ import type { Game } from "../game/game";
 import {
 	ageOf,
 	disciplineParts,
+	seenState,
 	stagePath,
 	stageProgress,
 	type WeightBand,
@@ -70,11 +71,12 @@ function iconOf(stage: StageId, state: PetState): ComponentType {
 }
 
 /** Der Weg durch die Stufen: erreichte kräftig, die aktuelle hervorgehoben, kommende blass. */
-function Stages(props: { state: PetState }) {
+function Stages(props: { state: PetState; waiting: boolean }) {
 	const { state } = props;
 	const path = stagePath();
 	const now = path.indexOf(state.stage);
-	const progress = stageProgress(state);
+	// Wartet der Moment noch (offline), ist die gesehene Stufe voll
+	const progress = props.waiting ? 1 : stageProgress(state);
 	const name = stageName(state);
 	const label =
 		progress === null
@@ -170,8 +172,10 @@ function Discipline(props: { state: PetState }) {
  * klappt unter dem Herz auf; Mochipo bleibt sichtbar und lässt sich weiter anfassen.
  */
 export function Status({ nav, game }: ScreenProps & { game: Game }) {
-	const state = game.session.state.value;
 	const pet = game.session.pet.value;
+	const core = game.session.state.value;
+	const seen = core ? seenState(core, pet?.shown) : undefined;
+	const state = seen?.state;
 	const egg = state?.stage === "egg";
 	return (
 		<ScreenFrame
@@ -192,7 +196,7 @@ export function Status({ nav, game }: ScreenProps & { game: Game }) {
 		>
 			{state ? (
 				<div class="status">
-					<Stages state={state} />
+					<Stages state={state} waiting={seen?.waiting ?? false} />
 					<ul class="status-rows">
 						<li>
 							<IconAge />

@@ -9,7 +9,29 @@
 import { BALANCE, type Balance, DAY, HOUR } from "../../core/balance";
 import { CATALOG, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
-import type { Catalog, PetState, StageId } from "../../core/types";
+import type { Catalog, PetState, Shown, StageId } from "../../core/types";
+
+/**
+ * Der Zustand, wie der Spieler ihn gesehen hat (M2.9, V2): Wartet ein Moment offline auf
+ * sein Bild, zeigt der Status noch die gesehene Stufe und Form, nicht die neue des Kerns.
+ * `waiting`: Der Moment steht noch aus.
+ */
+export function seenState(
+	state: PetState,
+	shown: Shown | undefined,
+): { readonly state: PetState; readonly waiting: boolean } {
+	if (!shown || shown.gone) return { state, waiting: false };
+	const stage = shown.stage ?? state.stage;
+	const waiting =
+		stage !== state.stage ||
+		shown.form !== state.form ||
+		shown.growths.join() !== state.growths.join();
+	if (!waiting) return { state, waiting };
+	return {
+		state: { ...state, stage, form: shown.form, growths: shown.growths },
+		waiting,
+	};
+}
 
 /** Alter seit dem Ei in gelebter Zeit; die Pause zählt nicht. Das Ei dauert höchstens Minuten. */
 export type Age =

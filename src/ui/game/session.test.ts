@@ -247,14 +247,23 @@ describe("Spielsitzung", () => {
 		store.store.close();
 	});
 
-	it("merkt sich jede gesehene Form", async () => {
+	it("schaltet eine Form erst frei, wenn ihr Moment gespielt ist (M2.9, V2)", async () => {
 		const session = start();
 		await hatched(session);
 		await settled(session);
-		const store = await openStore({ name: DB_NAME });
-		if (!store.ok) throw new Error("kein Speicher");
-		const forms = (await store.store.unlocks()).map((unlock) => unlock.form);
-		expect(forms).toEqual(expect.arrayContaining(["egg", "baby"]));
-		store.store.close();
+		const unlocked = async () => {
+			const store = await openStore({ name: DB_NAME });
+			if (!store.ok) throw new Error("kein Speicher");
+			const forms = (await store.store.unlocks()).map((unlock) => unlock.form);
+			store.store.close();
+			return forms;
+		};
+		// Geschlüpft im Kern, aber noch nicht gezeigt (etwa offline): nur das Ei
+		expect(await unlocked()).toEqual(["egg"]);
+
+		session.markShown({ form: "baby", stage: "baby", growths: [] });
+		session.refresh(true);
+		await settled(session);
+		expect(await unlocked()).toEqual(expect.arrayContaining(["egg", "baby"]));
 	});
 });

@@ -179,9 +179,11 @@ export function createSession(options: SessionOptions): Session {
 			pet.value = current.pet;
 			state.value = result.state;
 		});
-		if (result.state.form !== seenForm) {
-			seenForm = result.state.form;
-			void store?.unlock(result.state.form, now).catch(console.error);
+		// Frei in der Galerie wird eine Form erst, wenn ihr Moment gespielt ist (M2.9, V2)
+		const seen = current.pet.shown?.form ?? result.state.form;
+		if (seen !== seenForm) {
+			seenForm = seen;
+			void store?.unlock(seen, now).catch(console.error);
 		}
 		return result.events;
 	}

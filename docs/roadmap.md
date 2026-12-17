@@ -404,6 +404,7 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 - [x] Aktualisierung: Neue Versionen von App und Bildern kommen bei laufendem Spielstand sauber an, ohne Frage (T2: aktiv beim nächsten Wegsehen); Bilder werden erst bei Bedarf geladen und nur die gebrauchten gespeichert (T3)
 - [x] Offline ohne das Bild der neuen Form: Mochipo bleibt sichtbar in der alten, der Moment spielt, sobald das Bild da ist (T3 a)
 - [x] Vorschaubilder der Galerie erst beim Öffnen der Galerie (T3)
+- [x] Offline ohne Spoiler: Status zeigt die gesehene Form, die Galerie schaltet erst nach dem Moment frei (V2)
 - [x] Installation freiwillig, nur in den Einstellungen, fast ohne Text; auf dem iPhone als Bildfolge „Teilen → Zum Home-Bildschirm“ (T4)
 - [ ] Geprüft: „Bot Protection → Challenge“ stört weder Installation noch Offline-Start noch Aktualisierung; der Service Worker speichert keine Challenge-Antworten (im Code: nur Status 200 mit passendem Inhaltstyp, `storable` in `src/sw/rules.ts`; live auf Philipps Android-Handy noch offen, T5)
 

@@ -6,6 +6,7 @@ import type { PetState } from "../../core/types";
 import {
 	ageOf,
 	disciplineParts,
+	seenState,
 	stagePath,
 	stageProgress,
 	weightOf,
@@ -138,5 +139,38 @@ describe("Erziehung", () => {
 		expect(disciplineParts(65)).toEqual([1, 1, 0.6, 0]);
 		expect(disciplineParts(100)).toEqual([1, 1, 1, 1]);
 		expect(disciplineParts(140)).toEqual([1, 1, 1, 1]);
+	});
+});
+
+describe("Gesehener Zustand (M2.9, V2)", () => {
+	const child = {
+		...initialState(60, null),
+		stage: "child",
+		form: "child-lively",
+		growths: [],
+	} as PetState;
+
+	it("zeigt die gesehene Stufe, solange der Moment wartet", () => {
+		const seen = seenState(child, { form: "baby", stage: "baby", growths: [] });
+		expect(seen.waiting).toBe(true);
+		expect(seen.state.stage).toBe("baby");
+		expect(seen.state.form).toBe("baby");
+	});
+
+	it("zeigt den Kern, wenn alles gesehen ist, nichts gemerkt ist oder der Abschied gesehen ist", () => {
+		const same = { form: "child-lively", stage: "child", growths: [] } as const;
+		expect(seenState(child, same)).toEqual({ state: child, waiting: false });
+		expect(seenState(child, undefined)).toEqual({
+			state: child,
+			waiting: false,
+		});
+		expect(
+			seenState(child, {
+				form: "baby",
+				stage: "baby",
+				growths: [],
+				gone: true,
+			}),
+		).toEqual({ state: child, waiting: false });
 	});
 });
