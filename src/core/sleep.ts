@@ -1,6 +1,6 @@
 /**
- * Schlafzeit und Müdigkeit (M1.3, M1.4). Reine Funktionen: Sie fragen nur, wie spät
- * es am Ort ist und welche Schlafzeit zur Form gehört.
+ * Schlafzeit, Zubettgehzeit und Müdigkeit (M1.3, M1.4, M2.15 f). Reine Funktionen: Sie
+ * fragen nur, wie spät es am Ort ist und welche Schlafzeit zur Form gehört.
  */
 import { BALANCE, type Balance, DAY } from "./balance";
 import { CATALOG, sleepOf } from "./forms";
@@ -28,6 +28,27 @@ export function isSleepTime(
 }
 
 /**
+ * Liegt die Uhr-Minute in der Spanne kurz vor der Schlafzeit? Die Spanne beginnt so viele
+ * Minuten vorher und endet mit der Schlafzeit; sie darf über Mitternacht zurückreichen.
+ */
+function beforeSleep(
+	state: Sleeper,
+	pet: Pick<Pet, "createdAt">,
+	minute: number,
+	minutesBefore: number,
+	catalog: Catalog,
+): boolean {
+	const sleep = sleepOf(state.form, state.stage, catalog);
+	if (sleep === null) return false;
+	const from = (((sleep.from - minutesBefore) % DAY) + DAY) % DAY;
+	return inSpan(
+		minuteOfDay(pet, minute, state.utcOffsetMinutes),
+		from,
+		sleep.from,
+	);
+}
+
+/**
  * Zubettgehzeit (M2.15 f, AE1 a): die Zeit kurz vor der Schlafzeit, in der das Licht aus
  * darf. Ist es dann dunkel, schläft Mochipo ein – man bringt es ins Bett.
  */
@@ -38,31 +59,27 @@ export function isBedtime(
 	balance: Balance = BALANCE,
 	minute: number = state.minute,
 ): boolean {
-	const sleep = sleepOf(state.form, state.stage, catalog);
-	if (sleep === null) return false;
-	const from =
-		(((sleep.from - balance.sleep.bedtimeBeforeMinutes) % DAY) + DAY) % DAY;
-	return inSpan(
-		minuteOfDay(pet, minute, state.utcOffsetMinutes),
-		from,
-		sleep.from,
+	return beforeSleep(
+		state,
+		pet,
+		minute,
+		balance.sleep.bedtimeBeforeMinutes,
+		catalog,
 	);
 }
 
-/** Ist Mochipo jetzt müde? Das ist die letzte Stunde vor der Schlafzeit. */
+/** Ist Mochipo jetzt müde? Das ist die Zeit kurz vor der Schlafzeit (`tiredBeforeMinutes`). */
 export function isTired(
 	state: Sleeper & Pick<PetState, "minute">,
 	pet: Pick<Pet, "createdAt">,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): boolean {
-	const sleep = sleepOf(state.form, state.stage, catalog);
-	if (sleep === null) return false;
-	const from =
-		(((sleep.from - balance.sleep.tiredBeforeMinutes) % DAY) + DAY) % DAY;
-	return inSpan(
-		minuteOfDay(pet, state.minute, state.utcOffsetMinutes),
-		from,
-		sleep.from,
+	return beforeSleep(
+		state,
+		pet,
+		state.minute,
+		balance.sleep.tiredBeforeMinutes,
+		catalog,
 	);
 }

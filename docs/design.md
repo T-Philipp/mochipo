@@ -1,6 +1,6 @@
 # Grunddesign (Entwurf)
 
-Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern entsteht; ausgearbeitet wird in Phase 3. Alles hier lässt sich in der Werkbank ansehen und anhören: `npm run dev`, dann http://localhost:5173/?durchstich (oder https://mochipo.tavra.de/?durchstich für den gepushten Stand).
+Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern entsteht; ausgearbeitet wird in Phase 3. Ausdruck, Charaktere, Hintergründe und Klang lassen sich in der Werkbank ansehen und anhören: `npm run dev`, dann http://localhost:5173/?durchstich (oder https://mochipo.tavra.de/?durchstich für den gepushten Stand). Das Spiel selbst läuft seit M2.4 in der App, zum Ausprobieren unter http://localhost:5173/?zeitraffer; was davon gebaut ist, steht jeweils unter „Gebaut in …“.
 
 ## Stand der Bausteine
 
@@ -8,15 +8,15 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | --- | --- | --- |
 | Ausdrucks-Baukasten (Haltung, Augen, Mund, Effekte) | für gut befunden | `src/scene/clips.ts`, `face.ts`, `effects.ts`, `moods.ts` |
 | Charakter im Verhalten | für gut befunden | `src/scene/character.ts` |
-| Zwei Formen durch dieselbe Pipeline | gebaut, Urteil zum Aussehen des Babys offen | `blender/durchstich.py`, `public/figuren/` |
+| Zwei Formen durch dieselbe Pipeline | gebaut; seit M3.12 haben alle 15 Formen ihre eigene Figur | `blender/durchstich.py`, `blender/formen.py`, `public/figuren/` |
 | Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/scene/sounds.ts`, `audio.ts` |
-| Hintergründe | drei Szenen als Entwurf, für gut befunden | `src/scene/backdrops/` |
+| Hintergründe | drei Szenen als Entwurf, für gut befunden; seit M2.4 vier Orte, je mit und ohne Licht | `src/scene/backdrops/` |
 | UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
 | Liste der Animationen | beschrieben, siehe unten | – |
 
 ## Klang
 
-Erzeugt im Browser, ohne Tondateien. Die Laute sind Daten; die Stimme ergibt sich aus Größe, Charakter und Startwert. Fünf Klangbilder standen in der Werkbank zum Vergleich (Reiter „Klang“), dazu drei Tonlagen. **Entschieden ist „Rein“** (Philipp, 2026-12-15): Nur dort war die doppelt klingende Tonspur ganz weg. Die übrigen bleiben bis M2.3 zum Vergleich in der Werkbank.
+Erzeugt im Browser, ohne Tondateien. Die Laute sind Daten; die Stimme ergibt sich aus Größe, Charakter und Startwert. Fünf Klangbilder standen in der Werkbank zum Vergleich (Reiter „Klang“), dazu drei Tonlagen. **Entschieden ist „Rein“** (Philipp, 2026-12-15): Nur dort war die doppelt klingende Tonspur ganz weg. Die übrigen bleiben zum Vergleich in der Werkbank.
 
 | Klangbild | Idee |
 | --- | --- |
@@ -37,6 +37,8 @@ Drei Szenen als Vektorbilder im Stil der Wiese aus Testrender 04: flach, pastell
 - **Zimmer** (Standard): cremefarbene Wand, Fenster, Regal, Bild, Hängelampe, Holzboden mit Teppich.
 - **Wiese** (Spielen): Himmel, Sonne, Wolken, blasse Hügel, Blumen.
 - **Nacht** (Schlaf): dasselbe Zimmer im Dunkeln, Mond und Sterne im Fenster, Nachtlicht im Regal.
+
+**Gebaut in M2.4 (2026-12-17):** vier Orte statt drei Szenen, Zimmer, Küche, Bad und Wiese, je mit und ohne Licht (`room`, `kitchen`, `bath`, `meadow` und ihre Fassungen `-dark`); die Nacht ist das dunkle Zimmer. Ersetzt werden die Zeichnungen in M3.7.
 
 Zwei Lehren aus dem Durchstich sind eingearbeitet:
 
@@ -67,7 +69,7 @@ Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction
 
 ## UI und UX: drei Vorschläge zum Vergleich
 
-**Entschieden (Philipp, 2026-12-15): B, ergänzt um C.** Ausdrücklich vorläufig – zeigt sich, dass die vier Blasen unnötig sind oder anders besser wirken, wird das nachträglich geändert. Gebaut sind Hauptbildschirm und Status als klickbarer Entwurf (siehe unten); offen sind die Abläufe für Schlüpfen, Entwicklung und Abschied.
+**Entschieden (Philipp, 2026-12-15): B, ergänzt um C.** Ausdrücklich vorläufig – zeigt sich, dass die vier Blasen unnötig sind oder anders besser wirken, wird das nachträglich geändert. Gebaut waren Hauptbildschirm und Status als klickbarer Entwurf (siehe unten); die Abläufe für Schlüpfen, Entwicklung und Abschied sind seit M2.7 in der Szene gebaut.
 
 | | A · Leiste unten | B · Bedürfnis-Blasen | C · Alles zum Anfassen |
 | --- | --- | --- | --- |
@@ -78,13 +80,13 @@ Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com/threads/a-introduction
 
 ### Klickbarer Entwurf des Hauptbildschirms
 
-In der Werkbank über den Knopf „Spiel“ (`src/spike/Game.tsx`). Seit M1.12 (2026-12-16) läuft dahinter der echte Spielkern (`src/spike/life.ts`); die frühere Attrappe `mock.ts` ist entfernt.
+War in der Werkbank über den Knopf „Spiel“ zu sehen, seit M1.12 (2026-12-16) mit dem echten Spielkern. **Am 2026-12-17 entfernt:** Das echte Spiel unter `/?zeitraffer` ersetzt ihn. Die Punkte unten beschreiben den Entwurf, nicht das heutige Spiel.
 
 - **Vier Blasen unten:** Hunger, Laune, Sauberkeit, Schlaf. Der Füllstand steht wie Flüssigkeit in einer Glaskugel; ist eine fast leer, hüpft sie. Hunger öffnet die Wahl zwischen Mahlzeit und Snack, Laune spielt (die Szene wechselt kurz auf die Wiese), Sauberkeit räumt die Häufchen weg, Schlaf schaltet das Licht.
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
 - **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht. **Gebaut in M2.5 (2026-12-17) anders:** ohne die Füllstände (die stehen in den Blasen), dafür die Stufe als Weg aus Blättchen, Alter, Gewicht mit Waage und Erziehung; die Karte klappt unter dem Herz auf und dunkelt nichts ab. Bild: `docs/bilder/status-m2.5.png`.
-- **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/scene/expression.ts` übersetzt ihren Zustand in eine Stimmung (`moodFor()`) und das Ergebnis einer Aktion in eine Reaktion.
+- **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/scene/expression.ts` übersetzt den Zustand des Kerns in eine Stimmung (`moodFor()`, Regeln in `MOOD_RULES`) und das Ergebnis einer Aktion in eine Reaktion.
 
 Zur Zielgruppe (Philipp, 2026-12-15): Gedacht ist das Spiel für Spieler ab etwa acht Jahren, die lesen können; es soll trotzdem ohne Lesen funktionieren. Die Empfehlung von 2 × 2 cm je Tippfläche gilt für Kleinkinder und ist damit kein Muss.
 
@@ -102,16 +104,16 @@ Philipps Einwand zum klickbaren Entwurf: Viermal eine Blase antippen, damit Moch
 | Blase | Ort | Handgriff |
 | --- | --- | --- |
 | Hunger | Küche | Mahlzeit oder Snack zum Mund ziehen; der Mund geht auf, wenn das Futter nah kommt |
-| Laune | Wiese | Blütenbaum antippen: „Blüten fangen“, Mochipo ziehen oder links und rechts tippen. Daneben der Ball zum Werfen (kleine Belohnung) |
-| Sauberkeit | Bad | mit dem Schwamm über Mochipo rubbeln, Schaum entsteht; Häufchen antippen |
-| Schlaf | Schlafplatz | das Licht an der Lampe ausmachen |
+| Laune | Wiese | Blütenbaum antippen: „Blüten fangen“, Mochipo ziehen oder links und rechts tippen. Daneben der Ball zum Werfen (kleine Belohnung); seit M2.15 auch „Verstecken“ |
+| Sauberkeit | Bad | mit dem Schwamm über Mochipo rubbeln, Schaum entsteht; Häufchen antippen. Gebaut: Häufchen liegen im Zimmer, im Bad wäscht man seit M2.15 Flecken ab; die Blase führt zuerst zu den Häufchen |
+| Schlaf | Schlafplatz (gebaut: das Zimmer) | das Licht an der Lampe ausmachen |
 
 - **Kurz bleiben:** ein Handgriff je Pflege, rund zehn Sekunden. Wer dreimal am Tag schaut, soll nicht jedes Mal Minuten brauchen.
 - **Für kleine Kinder:** Antippen bewirkt dasselbe wie Ziehen – das Futter fliegt dann von selbst zum Mund.
 - **Überall möglich:** Streicheln und Ziehen an Mochipo. Schimpfen und Loben erscheinen im passenden Moment bei Mochipo, Medizin bei Krankheit.
 - **Erweiterbar:** Jeder Ort ist ein Eintrag aus Hintergrund, Gegenständen und Handgriff.
 
-Der klickbare Entwurf unten zeigt noch den Stand davor (Blase antippen löst die Pflege aus). Er bleibt als Skizze von Blasen, Status und Momenten gültig; die Pflege am Ort wird mit dem echten Kern in Phase 2 gebaut (M2.4).
+Der klickbare Entwurf oben zeigt noch den Stand davor (Blase antippen löst die Pflege aus). Er bleibt als Skizze von Blasen, Status und Momenten gültig; die Pflege am Ort wird mit dem echten Kern in Phase 2 gebaut (M2.4).
 
 **Gebaut in M2.4 (2026-12-17):** Zimmer, Küche, Bad und Wiese, jeder Ort mit und ohne Licht (Philipp: „Wir brauchen jedes Zimmer dann halt auch in der Variante mit Licht und ohne Licht“). Erziehen ohne Knöpfe: Quengelt Mochipo, zeigt eine Gedankenblase einen Wunsch – wegwischen heißt Nein und ist Schimpfen; im stolzen Moment strahlt Mochipo, Streicheln ist dann Loben. Medizin erscheint bei Krankheit an jedem Ort und wird wie Futter zum Mund gezogen. Mochipo reagiert am Kopf, am Bauch und an der Seite verschieden. Die Gegenstände liegen auf der Bühne und kommen aus Blender: Sie fallen, prallen auf, rollen und werfen einen Schatten; ein geworfener Ball prallt von Mochipo ab (Philipp: „fühlt sich eher so an, als würde man nur nen div rumschieben“ – deshalb Physik statt verschobener Bilder). Einzelheiten und Platzhalter: `src/ui/README.md`, `docs/stand.md` (J).
 
@@ -151,14 +153,14 @@ Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte 
 - Die Szene füllt die ganze Fläche; auf breiten Bildschirmen sieht man mehr vom Raum (Fenster, Regal) statt eines Rahmens.
 - Figur und Bedienung behalten ihre Größe relativ zur Szenen-Einheit (so breit wie ein Handy im Hochformat). Die Blasen stehen unten in einer mittleren Spalte dieser Breite.
 - Karten (Status, Erinnerung) öffnen sich neben der Figur statt über ihr, wenn Platz ist.
-- Kein Kasten im Hochformat auf dem Desktop (Philipp, 2026-12-16): Das Minispiel und die Momente (Schlüpfen, Entwicklung, Abschied) füllen die ganze Fläche. Status, „Bisherige Gefährten“ und Einstellungen sind ein Overlay: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt. Seit M2.1 so gebaut, die Karte steht vorerst in der Mitte.
+- Kein Kasten im Hochformat auf dem Desktop (Philipp, 2026-12-16): Spiele und Momente (Schlüpfen, Entwicklung, Abschied) haben seit M2.6 und M2.7 keinen eigenen Screen, sie laufen in der Szene über die ganze Fläche. „Bisherige Gefährten“ und Einstellungen sind ein Overlay: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt. Der Status klappt seit M2.5 schmal unter dem Herz auf und steht auf breiten Bildschirmen neben der Figur.
 - Im Querformat auf dem Handy ist die Fläche niedrig: Die Blasen wandern an den rechten Rand, senkrecht untereinander.
 
 Die Werkbank verhält sich in den ersten beiden Punkten schon so. Das passt zu Philipps Tendenz, den gegebenen Platz zu nutzen; entschieden wird mit der Abnahme von M0.6.
 
 ## Liste der Animationen und Ausdrücke für Version 1
 
-Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut). „Entwurf“ heißt: in der Werkbank vorhanden. „fehlt“ heißt: noch zu gestalten (M3.4).
+Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut). „Entwurf“ heißt: in der Werkbank vorhanden. „fehlt“ heißt: noch zu gestalten (M3.4). „gebaut“ heißt: im Spiel, oft als Platzhalter.
 
 | Gruppe | Ausdruck | Stand |
 | --- | --- | --- |
@@ -167,17 +169,18 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Stimmung | stolz (der Moment, in dem Loben zählt) | fehlt |
 | Pflege | kauen, Mahlzeit verweigern | Entwurf |
 | Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | fehlt |
-| Pflege | Schaumbad beim Rubbeln | fehlt (als Skizze: Bläschen und Funkeln) |
+| Pflege | Schaumbad beim Rubbeln | Schaum fehlt; gebaut (M2.15 f): Fleck für Fleck abwaschen, zum Schluss Seifenblasen und Freude (`FRESH`) |
 | Pflege | Medizin nehmen, gesund werden | fehlt (als Skizze: erleichtert mit Funkeln) |
 | Erziehung | geschimpft, gelobt | Entwurf |
 | Berührung | Antippen je Charakter (genießen, hüpfen, Herzen), Ziehen und Nachwabbeln, in die Hand lehnen | Entwurf |
 | Spiel | hüpfen, jubeln | Entwurf |
-| Spiel | enttäuscht nach verlorenem Spiel | fehlt |
-| Schlaf | einschlafen, aufwachen, gähnen | fehlt (gähnen als Laut vorhanden) |
+| Spiel | enttäuscht nach verlorenem Spiel | gebaut (M2.6, Reaktion `lost`) |
+| Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen fehlt |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
 | Schlaf | im Schlaf angetippt: blinzeln, grummeln, weiterschlafen | gebaut (M2.8); „ein Auge auf“ wartet auf „halb zu“ (M3.2) |
 | Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
-| Urlaub | Mochipo ruht im Urlaubs-Modus | fehlt |
+| Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; eine Decke fehlt |
+| Etwas zu tun | Freude je Charakter mit Zurückschubsen, Wünsche, von sich aus hüpfen, allein mit dem Ball spielen, dösen, Lieblingsessen genießen, Fund | gebaut (M2.15), Platzhalter |
 
 Augenzustände, die dafür noch fehlen: halb zu (bisher durch Stauchen), feucht, zusammengekniffen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.

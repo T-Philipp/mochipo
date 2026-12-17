@@ -60,6 +60,7 @@ const ALL: readonly (CareAction | SimpleCareKind)[] = [
 	"scold",
 	"stroke",
 	"toy",
+	"wash",
 ];
 
 describe("Mahlzeit", () => {
@@ -873,6 +874,7 @@ describe("Jede angenommene Aktion", () => {
 		const ready = state({
 			minute: at(19),
 			poops: 2,
+			spots: 1,
 			illness: null,
 			whining: { since: 0, seenAt: null, seenFor: 0 },
 			proudUntil: at(20),

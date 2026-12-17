@@ -17,8 +17,7 @@ import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import { FriendlyWish, useWishes } from "../game/FriendlyWish";
 import { FINDS, type Find, findSpot, pickFind } from "../game/finds";
-import type { Game } from "../game/game";
-import { TIMELAPSE_SPEEDS } from "../game/game";
+import { type Game, TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
 import { startLife } from "../game/life";
@@ -38,7 +37,7 @@ import {
 	placeOf,
 } from "../game/places";
 import { SceneItem, useBoundProp } from "../game/SceneItem";
-import { vacationDaysLeft } from "../game/status";
+import { livedDays, vacationDaysLeft } from "../game/status";
 import { Wish } from "../game/Wish";
 import {
 	IconClean,
@@ -91,7 +90,6 @@ const DEMOS: readonly DemoMoment[] = [
 ];
 /** So lange nach dem Abschied, bis „Neues Ei“ erscheint (Platzhalter). */
 const NEW_EGG_MS = 3000;
-/** Freude über einen Ball, der nichts ins Log schreibt. */
 /** So lange nach dem Beginn der Freude schubst Mochipo den Ball zurück (Anteil, Platzhalter). */
 const PUSH_AFTER = 0.45;
 /** So lange fliegt der zurückgeschubste Ball (Sekunden, Platzhalter). */
@@ -120,9 +118,10 @@ function NeedBubble(props: {
 	onPress: () => void;
 }) {
 	const Icon = NEED_ICONS[props.need];
+	const fill = t(`home.level.${props.need}`, { level: props.level });
 	const level = props.lightStillOn
-		? `${t(`home.level.${props.need}`, { level: props.level })}. ${t("home.lightStillOn")}`
-		: t(`home.level.${props.need}`, { level: props.level });
+		? `${fill}. ${t("home.lightStillOn")}`
+		: fill;
 	return (
 		<button
 			type="button"
@@ -201,7 +200,7 @@ function MemoryCard(props: { memory: Memory; onNewEgg: () => void }) {
 			<p class="farewell-form">{formName(memory.form)}</p>
 			<p>
 				{t("home.farewell.days", {
-					count: Math.max(1, Math.ceil(memory.livedMinutes / 1440)),
+					count: livedDays(memory.livedMinutes),
 				})}{" "}
 				{t(`home.farewell.${cause}`)}
 			</p>
@@ -269,31 +268,26 @@ export function Home({
 	const phase = session.phase.value;
 	const here = place.value;
 	const lastHit = useRef(0);
-	// Minispiel „Blüten fangen“: nur auf der Wiese und solange Mochipo spielen kann
-	const onMeadow =
-		here === "meadow" && !inert && state !== undefined && canPlay(state);
+	// Spielen geht nur, solange Mochipo kann und der Hauptbildschirm bedienbar ist
+	const canPlayNow = !inert && state !== undefined && canPlay(state);
+	// Minispiel „Blüten fangen“ und Verstecken (M2.15 a2) auf der Wiese
+	const onMeadow = here === "meadow" && canPlayNow;
 	const blossoms = useBlossoms(game, onMeadow);
-	// Verstecken (M2.15 a2): Mochipo lädt mit einem Wunsch ein
 	const hide = useHide(game, onMeadow);
 	// Seifenblasen im Bad (M2.15 a3)
-	const inBath =
-		here === "bath" && !inert && state !== undefined && canPlay(state);
-	const bubbles = useBubbles(game, inBath);
+	const bubbles = useBubbles(game, here === "bath" && canPlayNow);
 	const playing =
 		blossoms.round !== undefined ||
 		hide.round !== undefined ||
 		bubbles.round !== undefined;
+	// Frei für Einfälle und Wünsche: kein Spiel, kein Quengeln, kein Schlaf
+	const free = canPlayNow && !playing && !state.whining && !state.asleep;
 	// Mochipo lebt sichtbar (M2.15 d): Einfälle, wenn man es in Ruhe lässt und es ihm gut geht
 	const lifeReady = useRef(signal(false)).current;
 	const lifePlace = useRef(signal<PlaceName>(here)).current;
 	lifeReady.value =
-		!inert &&
-		state !== undefined &&
+		free &&
 		pet !== undefined &&
-		canPlay(state) &&
-		!playing &&
-		!state.whining &&
-		!state.asleep &&
 		["content", "happy"].includes(moodFor(state, pet));
 	lifePlace.value = here;
 	const life = useRef<ReturnType<typeof startLife> | undefined>(undefined);
@@ -333,12 +327,7 @@ export function Home({
 	const wishes = useWishes(
 		game,
 		here,
-		!inert &&
-			state !== undefined &&
-			canPlay(state) &&
-			!playing &&
-			!state.whining &&
-			!state.asleep,
+		free,
 		here === "meadow"
 			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
 			: here === "bath"
@@ -411,7 +400,7 @@ export function Home({
 				});
 			});
 		onStage.push(...blossoms.petals, ...hide.props, ...bubbles.props);
-		// Fundstücke liegen im Zimmer an der Wand (M2.15 e)
+		// Fundstücke liegen im Zimmer vorn am Boden (M2.15 e)
 		if (here === HOME)
 			for (const find of pet?.finds ?? []) {
 				if (!(FINDS as readonly string[]).includes(find)) continue;
@@ -449,7 +438,7 @@ export function Home({
 	}, [here, inert]);
 
 	/** Den Ort wechselt nur, wer es will: Nach der Pflege bleibt man da (Philipp, 2026-12-17). */
-	function goTo(next: typeof here) {
+	function goTo(next: PlaceName) {
 		place.value = next;
 		life.current?.touch();
 		game.stage.value?.moveTo(0);
@@ -725,7 +714,7 @@ export function Home({
 			)}
 
 			{alive && !egg && (
-				<nav class="needs" aria-label={t("screen.home")}>
+				<nav class="needs" aria-label={t("home.needs")}>
 					{NEEDS.map((need) => (
 						<NeedBubble
 							key={need}
@@ -766,8 +755,8 @@ export function Home({
 }
 
 /**
- * Zeitraffer, nur unter `/?zeitraffer`: Spieluhr, Geschwindigkeit und die Screens ohne
- * Einstieg. Die Spieluhr läuft dem echten Tag voraus; ohne sie weiß man nicht, warum
+ * Zeitraffer, nur unter `/?zeitraffer`: Spieluhr, Geschwindigkeit und die Momente zum
+ * Vorführen (Q8). Die Spieluhr läuft dem echten Tag voraus; ohne sie weiß man nicht, warum
  * Mochipo am Vormittag schläft (Frage N, 2026-12-17). Sie zeigt sich mit jedem Takt neu.
  */
 function Timelapse(props: { game: Game }) {

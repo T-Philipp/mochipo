@@ -27,8 +27,6 @@ export const CHANNELS = {
 	temperament: "temperament",
 } as const;
 
-export type Channel = (typeof CHANNELS)[keyof typeof CHANNELS];
-
 /** Verwürfelt 32 Bit gründlich: Jedes Bit der Eingabe wirkt auf jedes der Ausgabe. */
 function mix(value: number): number {
 	let h = value;

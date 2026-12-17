@@ -6,6 +6,7 @@
  * Gemessen wird ab „zuletzt hingesehen“ (`Pet.seen`), in Uhr-Minuten des Tiers.
  */
 import type { SimulationEvent } from "../../core/events";
+import { clockMinute } from "../../core/simulate";
 import type { Pet, PetState } from "../../core/types";
 import type { GreetSize } from "../../scene/expression";
 
@@ -18,8 +19,6 @@ export const GREET_AFTER: Readonly<Record<GreetSize, number>> = {
 	big: 6 * 60,
 	huge: 24 * 60,
 };
-
-const MS_PER_MINUTE = 60_000;
 
 /** Größe der Begrüßung nach einer Pause von `minutes`; zu kurz: keine. */
 export function greetSize(minutes: number): GreetSize | undefined {
@@ -106,7 +105,7 @@ export function planGreeting(
 	const seen = pet.seen;
 	if (!seen || state.death || state.form === "egg" || momentPending)
 		return undefined;
-	const from = Math.floor((seen.at - pet.createdAt) / MS_PER_MINUTE);
+	const from = clockMinute(pet, seen.at);
 	const size = greetSize(state.minute - from);
 	if (!size) return undefined;
 	return {

@@ -71,9 +71,10 @@ export function resultOf(
 
 /**
  * Zählt die Runde im Spiel? Ist die Laune voll, spielt Mochipo nur zum Spaß: kein Eintrag
- * (Philipp, 2026-12-17, O6). Krank fällt nichts vom Baum (O7).
+ * (Philipp, 2026-12-17, O6). Krank fällt nichts vom Baum (O7). Beides gilt für alle Spiele
+ * (Blüten fangen, Verstecken, Seifenblasen).
  */
-export const counts = (state: PetState) => state.mood < 4;
+export const counts = (state: PetState) => state.mood < BALANCE.maxLevel;
 export const canPlay = (state: PetState) =>
 	!state.death &&
 	!state.asleep &&

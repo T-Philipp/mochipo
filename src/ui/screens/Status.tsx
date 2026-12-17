@@ -194,7 +194,7 @@ export function Status({ nav, game }: ScreenProps & { game: Game }) {
 				);
 			}}
 		>
-			{state ? (
+			{state && (
 				<div class="status">
 					<Stages state={state} waiting={seen?.waiting ?? false} />
 					<ul class="status-rows">
@@ -219,8 +219,6 @@ export function Status({ nav, game }: ScreenProps & { game: Game }) {
 						)}
 					</ul>
 				</div>
-			) : (
-				false
 			)}
 		</ScreenFrame>
 	);

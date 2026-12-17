@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE, DAY } from "./balance";
-import { healthOf } from "./health";
 import { isBedtime, isSleepTime, isTired } from "./sleep";
 import { initialState } from "./state";
 import { tick } from "./tick";
-import { localDay } from "./time";
 import type { PetState } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
@@ -64,75 +62,6 @@ describe("Müdigkeit", () => {
 	it("kennt das Ei nicht", () => {
 		expect(isTired({ ...initialState(60, null), minute: at(18) }, pet)).toBe(
 			false,
-		);
-	});
-});
-
-describe("Kalendertag am Ort", () => {
-	it("wechselt um Mitternacht am Ort", () => {
-		const today = localDay(pet, at(23, 59), 60);
-		expect(localDay(pet, 0, 60)).toBe(today);
-		expect(localDay(pet, at(23, 59) + 1, 60)).toBe(today + 1);
-		expect(localDay(pet, at(23, 59) + 1 + DAY, 60)).toBe(today + 2);
-	});
-
-	it("hängt vom Abstand zu UTC ab", () => {
-		// 12 Uhr am Ort bei +60; bei +780 (UTC+13) ist dort schon der nächste Tag.
-		expect(localDay(pet, 0, 780)).toBe(localDay(pet, 0, 60) + 1);
-		expect(localDay(pet, 0, -720)).toBe(localDay(pet, 0, 60) - 1);
-	});
-});
-
-describe("Gesundheit", () => {
-	const base = initialState(60, null);
-	const timers = (change: Partial<PetState["timers"]>) => ({
-		...base.timers,
-		...change,
-	});
-	const { afterSickMinutes, afterHungryMinutes } = BALANCE.critical;
-
-	it("ist gesund ohne Krankheit und krank mit", () => {
-		expect(healthOf(base)).toBe("healthy");
-		expect(healthOf({ ...base, illness: { dosesLeft: 1 } })).toBe("sick");
-	});
-
-	it("wird nach zwölf wachen Stunden Krankheit kritisch", () => {
-		const sick = { ...base, illness: { dosesLeft: 1 } };
-		expect(
-			healthOf({
-				...sick,
-				timers: timers({ sickMinutes: afterSickMinutes - 1 }),
-			}),
-		).toBe("sick");
-		expect(
-			healthOf({ ...sick, timers: timers({ sickMinutes: afterSickMinutes }) }),
-		).toBe("critical");
-	});
-
-	it("wird nach zwölf wachen Stunden Hunger kritisch", () => {
-		expect(
-			healthOf({
-				...base,
-				timers: timers({ hungryMinutes: afterHungryMinutes - 1 }),
-			}),
-		).toBe("healthy");
-		expect(
-			healthOf({
-				...base,
-				timers: timers({ hungryMinutes: afterHungryMinutes }),
-			}),
-		).toBe("critical");
-	});
-
-	it("zählt alte Krankheits-Minuten nicht, wenn die Krankheit vorbei ist", () => {
-		expect(healthOf({ ...base, timers: timers({ sickMinutes: 5000 }) })).toBe(
-			"healthy",
-		);
-	});
-
-	it("ist tot, sobald ein Tod eingetragen ist", () => {
-		expect(healthOf({ ...base, death: { cause: "old-age", minute: 9 } })).toBe(
-			"dead",
 		);
 	});
 });

@@ -79,12 +79,15 @@ export function SceneItem(props: SceneItemProps) {
 	/** Ein Handgriff läuft (Flug, Essen, Rubbeln): keine zweite Eingabe. */
 	const busy = useRef(false);
 	const timers = useRef(new Set<number>());
+	/** Rubbeln ohne Finger läuft Bild für Bild (`requestAnimationFrame`). */
+	const frame = useRef<number | undefined>(undefined);
 	const onStage = item.prop !== undefined;
 	useBoundProp(game, onStage ? name : "", button);
 
 	useEffect(
 		() => () => {
 			for (const id of timers.current) window.clearTimeout(id);
+			if (frame.current !== undefined) cancelAnimationFrame(frame.current);
 			game.stage.value?.watch(undefined);
 		},
 		[],
@@ -136,14 +139,15 @@ export function SceneItem(props: SceneItemProps) {
 				sinceFoam = 0;
 				foam(at, element);
 			}
-			if (t < 1) requestAnimationFrame(step);
+			if (t < 1) frame.current = requestAnimationFrame(step);
 			else {
+				frame.current = undefined;
 				stage.holdProp(name, undefined);
 				done();
 				busy.current = false;
 			}
 		};
-		requestAnimationFrame(step);
+		frame.current = requestAnimationFrame(step);
 	}
 
 	/** Antippen (Finger oder Tastatur): Der Handgriff läuft von selbst. */
@@ -164,18 +168,10 @@ export function SceneItem(props: SceneItemProps) {
 				later(() => eat(stage, located.mouth), FEED_FLIGHT * 1000);
 				return;
 			}
-			case "toss": {
-				if (item.care === undefined) {
-					// Der Ball im Zimmer: ein Stups in Richtung Mochipo
-					const at = stage.propAt(name);
-					const middle = middleOf(located.body);
-					stage.nudgeProp(name, at && at.x > middle.x ? -1 : 1);
-					return;
-				}
+			case "toss":
 				// Der Wurf trifft Mochipo; was dann passiert, meldet die Bühne
 				stage.launchProp(name, middleOf(located.body), TOSS_FLIGHT);
 				return;
-			}
 			case "rub":
 				autoRub(stage, located);
 				return;

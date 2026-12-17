@@ -10,7 +10,8 @@
  *
  * Blüten (M2.6, Minispiel „Blüten fangen“) fallen nicht, sie trudeln: langsam, pendelnd,
  * ohne Schwerkraft. Berühren sie die Kuppel, sind sie gefangen; am Boden sind sie verloren.
- * Beides meldet `stepProp`, danach verschwindet die Blüte.
+ * Beides meldet `stepProp`, danach verschwindet die Blüte. Seifenblasen (M2.15 a3) steigen
+ * ebenso schaukelnd auf; oben entwischen sie.
  *
  * Mochipo selbst ist für Bälle eine Kuppel: die obere Hälfte einer Ellipse, die auf dem
  * Boden steht. Dass ein Ball weiter vorn liegt (`z`), zählt beim Zusammenstoß nicht – so
@@ -202,7 +203,10 @@ export type PropEvent =
 			readonly y: number;
 	  }
 	| { readonly kind: "arrived" }
-	/** Eine Blüte hat Mochipo berührt (gefangen) oder den Boden (verloren). */
+	/**
+	 * Eine Blüte hat Mochipo berührt (gefangen) oder den Boden (verloren); eine Seifenblase
+	 * ist oben entwischt (auch `missed`).
+	 */
 	| { readonly kind: "caught" }
 	| { readonly kind: "missed" }
 	| { readonly kind: "respawned" }

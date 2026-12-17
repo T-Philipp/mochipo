@@ -15,7 +15,7 @@
  * Quengeln einen echten Grund, hört das Quengeln ohne Folgen auf.
  */
 import { BALANCE, type Balance } from "./balance";
-import { CATALOG, stageOf } from "./forms";
+import { CATALOG, hasNeeds, stageOf } from "./forms";
 import { CHANNELS, rand } from "./random";
 import type { Catalog, Pet, PetState } from "./types";
 
@@ -79,11 +79,9 @@ export function whine(
 			: { ...state, whining: { ...whining, seenFor } };
 	}
 
-	const stage = stageOf(state.stage, catalog);
-	const hasNeeds =
-		stage.fullnessEveryMinutes !== null || stage.moodEveryMinutes !== null;
 	const awake = !before.asleep && !state.asleep;
-	if (!hasNeeds || hasReason(state) || !awake) return state;
+	if (!hasNeeds(stageOf(state.stage, catalog)) || hasReason(state) || !awake)
+		return state;
 	if (rand(pet.seed, minute, CHANNELS.whining) >= 1 / everyMinutesOnAverage)
 		return state;
 	return { ...state, whining: { since: minute, seenAt: null, seenFor: 0 } };

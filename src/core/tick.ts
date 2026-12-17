@@ -3,22 +3,24 @@
  * Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
- * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer),
- *    die Verdauung läuft, aus Mahlzeiten werden Häufchen. Die Fristen der Pflegefehler
- *    laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In wachen Minuten
- *    laufen auch die Fristen für Krankheit und den kritischen Zustand.
+ * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer,
+ *    solange jemand da ist schneller, sonst langsamer – M2.15 c), die Verdauung läuft,
+ *    und fällige Häufchen erscheinen, solange jemand da ist (AE3 a). Die Fristen der
+ *    Pflegefehler laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In
+ *    wachen Minuten laufen auch die Fristen für Krankheit und den kritischen Zustand.
  * 2. Folgen: Läuft die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn
  *    die letzte Stufe des Lebens zu Ende ist. Sonst kann es sich entwickeln
  *    (`evolve.ts`), und ein gezählter Fehler bei Hunger oder Schmutz kann krank machen.
- * 3. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf.
- *    Beim Aufwachen geht das Licht von selbst an.
+ *    Zu den Folgen gehört auch das Quengeln (`whining.ts`).
+ * 3. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf; in der
+ *    Zubettgehzeit schläft es auch bei ausgeschaltetem Licht ein (AE1 a). Beim Aufwachen
+ *    geht das Licht von selbst an. Der neue Moment wird vor den Folgen bestimmt, damit
+ *    die Entwicklung schon weiß, ob Mochipo wach ist.
  * 4. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
  *
  * Platzhalter, nicht entschieden: Die Verdauung läuft im Schlaf normal weiter. Ist ein
  * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn. Krank macht nur ein
  * Fehler, den der Deckel zählt.
- *
- * Zu den Folgen gehört auch das Quengeln (`whining.ts`).
  *
  * Tot oder im Urlaubs-Modus läuft nur die Uhr weiter. Die Pause endet nach ihrer
  * Höchstdauer von selbst (`vacation.ts`).
@@ -97,7 +99,7 @@ export function tick(
 	let { digestion, poops } = state;
 	if (digestion.length > 0) {
 		const waiting = digestion.map((minutes) => Math.max(0, minutes - 1));
-		if (minute <= state.presentUntil) {
+		if (present) {
 			const arrived = waiting.filter((minutes) => minutes <= 0).length;
 			digestion = waiting.filter((minutes) => minutes > 0);
 			poops = Math.min(balance.maxPoops, poops + arrived) as PoopCount;

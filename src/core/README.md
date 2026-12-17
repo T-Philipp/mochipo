@@ -8,9 +8,9 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `balance.ts` | alle Balancing-Zahlen und die Regelversion |
 | `forms.ts` | Entwicklungsbaum als Daten (Stufen, Formen, Reifungen), Nachschlagen mit Ersatz für unbekannte IDs, Prüfung des Katalogs |
 | `random.ts` | deterministischer Zufall aus Startwert, Minute und Kanal |
-| `time.ts` | Uhrzeit am Ort aus Startzeit, Minute und Abstand zu UTC |
-| `tick.ts` | Minutentakt: Abbau, Verdauung, Schlafen und Aufwachen |
-| `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen |
+| `time.ts` | Uhrzeit und Kalendertag am Ort aus Startzeit, Minute und Abstand zu UTC |
+| `tick.ts` | Minutentakt: Abbau (schneller, solange jemand da ist), Verdauung und Häufchen, Schlafen und Aufwachen |
+| `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen, samt Flecken und Abstand der Häufchen |
 | `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
 | `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
 | `whining.ts` | grundloses Quengeln: würfeln, auf den Besuch warten, Frist und Erziehung |
@@ -19,7 +19,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `vacation.ts` | Urlaubs-Modus: Pause an und aus, Höchstdauer, Weiterleben |
 | `simulate.ts` | vom Snapshot bis jetzt rechnen, Log-Einträge einspielen und dabei Ereignisse melden, erster Snapshot, Ergänzen älterer Zustände; `predict` rechnet ohne weitere Einträge voraus |
 | `events.ts` | Ereignisse als Unterschied zweier Zustände: Häufchen, Hunger, Krankheit, Schlaf, Pflegefehler, besondere Momente, Abschied, abgelehnte Einträge |
-| `sleep.ts` | Schlafzeit und Müdigkeit |
+| `sleep.ts` | Schlafzeit, Zubettgehzeit und Müdigkeit |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
 | `state.ts` | Startzustand (mit Startwert des Tiers: `initialState(utcOffset, seed)`), Zähler je Stufe |

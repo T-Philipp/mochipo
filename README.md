@@ -25,4 +25,6 @@ npm run check      # Typen, Biome, i18n, Tests
 | [docs/roadmap.md](docs/roadmap.md) | Meilensteine und Aufgaben |
 | [docs/konzept.md](docs/konzept.md) | Spielkonzept und Architektur |
 | [docs/entscheidungen.md](docs/entscheidungen.md) | Entscheidungslog |
+| [docs/design.md](docs/design.md) | Grunddesign: Ausdruck, Klang, Hintergründe, Bedienung, Abläufe |
+| [docs/balancing.md](docs/balancing.md) | Bericht des Lebenslauf-Simulators (erzeugt mit `npm run lifesim`) |
 | [docs/i18n.md](docs/i18n.md) | Texte und Übersetzbarkeit |

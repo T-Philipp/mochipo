@@ -4,10 +4,12 @@ import { t } from "../../i18n";
 import { type Nav, SCREENS, type Screen } from "../nav";
 import { TITLES } from "./titles";
 
+/** So lange nach dem Öffnen schließt ein Tipp neben die Karte noch nicht (Doppeltipp auf den Einstieg). */
+const OPEN_GUARD_MS = 400;
+
 /**
  * Rahmen für alle Screens außer dem Hauptbildschirm (M2.1): Überschrift und der Weg hinaus.
  * Ein Ort hat oben den Weg zurück (auch über Escape). Momente sind seit M2.7 keine Screens mehr.
- * Ohne Inhalt zeigt der Rahmen den Hinweis, dass hier noch gebaut wird.
  *
  * Darstellung laut `SCREENS`: `full` füllt die ganze Fläche, `overlay` ist eine Karte über
  * dem abgedunkelten Hauptbildschirm; ein Tipp daneben schließt sie. `popover` ist eine
@@ -15,9 +17,6 @@ import { TITLES } from "./titles";
  * Ein Tipp ins Leere schließt sie, ein Tipp auf einen Knopf oder auf Mochipo nicht
  * (`keepOpen`).
  */
-/** So lange nach dem Öffnen schließt ein Tipp neben die Karte noch nicht (Doppeltipp auf den Einstieg). */
-const OPEN_GUARD_MS = 400;
-
 export function ScreenFrame(props: {
 	id: Screen;
 	nav: Nav;
@@ -85,9 +84,7 @@ export function ScreenFrame(props: {
 					</button>
 				)}
 			</header>
-			<div class="screen-body">
-				{props.children ?? <p class="draft">{t("shell.draft")}</p>}
-			</div>
+			<div class="screen-body">{props.children}</div>
 		</>
 	);
 

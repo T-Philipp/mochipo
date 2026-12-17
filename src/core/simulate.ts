@@ -31,20 +31,19 @@
  * Oberfläche lädt dann die neue Version. Ein älterer Snapshot wird ergänzt (`migrate`).
  */
 import { type ActionResult, applyAction } from "./actions";
-import { BALANCE, type Balance, RULES_VERSION } from "./balance";
+import { BALANCE, type Balance, HOUR, RULES_VERSION } from "./balance";
 import { eventsBetween, type SimulationEvent } from "./events";
 import { CATALOG } from "./forms";
 import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
+import { MS_PER_MINUTE } from "./time";
 import type { Catalog, LogEntry, Pet, PetState, Snapshot } from "./types";
 import { endVacation, startVacation } from "./vacation";
 import { noticeWhining } from "./whining";
 
-const MS_PER_MINUTE = 60_000;
-
 /** Größter Abstand zu UTC, den es auf der Erde gibt, in Minuten (−12 bis +14 Stunden). */
-const OFFSET_RANGE = { min: -12 * 60, max: 14 * 60 } as const;
+const OFFSET_RANGE = { min: -12 * HOUR, max: 14 * HOUR } as const;
 
 export type { SimulationEvent } from "./events";
 

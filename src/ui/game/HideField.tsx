@@ -13,9 +13,10 @@
  * oder kurze Enttäuschung; wer abbricht (Ort verlassen, einschlafen, krank), schreibt nichts.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
+import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
-import { canPlay, counts } from "./blossoms";
+import { canPlay } from "./blossoms";
 import type { Game } from "./game";
 import {
 	firstSeek,
@@ -163,12 +164,7 @@ export function useHide(game: Game, active: boolean): Hide {
 		setRound((current) =>
 			current ? { ...current, phase: "done", seek, result } : current,
 		);
-		const state = game.session.state.value;
-		if (state && counts(state)) game.director.perform("play", result);
-		else if (result === "won") game.director.joy();
-		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
-		// Zuletzt melden, sonst überschreibt der Eintrag der Runde den Sieg (Fundstücke, M2.15 e)
-		if (result === "won") game.director.note("won");
+		game.director.endRound(result);
 		skill.current = nextSkill(skill.current, result);
 		later(() => {
 			setRound(undefined);
@@ -190,7 +186,7 @@ export function useHide(game: Game, active: boolean): Hide {
 	}
 
 	function tap(spot: number) {
-		if (!round || round.phase !== "seek") return;
+		if (round?.phase !== "seek") return;
 		const result = guess(round.seek, spot);
 		if (result.kind === "found") {
 			game.director.joy();
@@ -264,7 +260,7 @@ export function HideField(props: { game: Game; hide: Hide }) {
 	return (
 		<>
 			<ol class="hide-count" aria-label={t("home.hide.count")}>
-				{[0, 1, 2].map((i) => (
+				{Array.from({ length: BALANCE.hideAndSeek.hides }, (_, i) => (
 					<li key={i} data-found={round.seek.found[i]} />
 				))}
 			</ol>

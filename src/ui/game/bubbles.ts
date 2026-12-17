@@ -24,7 +24,7 @@ const SPREAD = 0.8;
 
 /** Sekunden, bis eine Blase oben entwischt, je Stufe des Könnens. */
 export const riseSeconds = (skill: Skill, balance: Balance = BALANCE): number =>
-	balance.bubbles.riseSeconds[skill] ?? balance.bubbles.riseSeconds[0] ?? 4;
+	balance.bubbles.riseSeconds[skill];
 
 export function planBubbles(
 	reach: number,

@@ -3,6 +3,7 @@ import type { Companion, FormId } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
 import { GALLERY_FORMS, hintFor, previews } from "../game/gallery";
 import type { Game } from "../game/game";
+import { livedDays } from "../game/status";
 import type { ScreenProps } from "../nav";
 import { ScreenFrame } from "./ScreenFrame";
 
@@ -26,14 +27,17 @@ export function Companions({ nav, game }: ScreenProps & { game: Game }) {
 				console.error(error);
 				return new Map<FormId, string>();
 			}),
-		]).then(([memories, images]) => {
-			if (ended) return;
-			setLoaded({
-				companions: memories.companions,
-				seen: new Set(memories.seen),
-				images,
-			});
-		});
+		])
+			.then(([memories, images]) => {
+				if (ended) return;
+				setLoaded({
+					companions: memories.companions,
+					seen: new Set(memories.seen),
+					images,
+				});
+			})
+			// Lässt sich der Speicher nicht lesen, bleibt die Karte leer, statt Falsches zu zeigen
+			.catch((error: unknown) => console.error(error));
 		return () => {
 			ended = true;
 		};
@@ -55,10 +59,7 @@ export function Companions({ nav, game }: ScreenProps & { game: Game }) {
 										<p class="gallery-name">{formName(companion.form)}</p>
 										<p>
 											{t("companions.days", {
-												count: Math.max(
-													1,
-													Math.ceil(companion.livedMinutes / 1440),
-												),
+												count: livedDays(companion.livedMinutes),
 											})}
 											{" · "}
 											{fmt.date(companion.diedAt, {

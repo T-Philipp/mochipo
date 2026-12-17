@@ -15,9 +15,8 @@ export const look = signal<Look | undefined>(plainLook("adult-balanced"));
 export const stats = signal<Stats | undefined>(undefined);
 export const failed = signal(false);
 
-/** Die laufende Bühne. Es gibt nur eine, für alle Figuren; `ready` zählt hoch, sobald sie da ist. */
+/** Die laufende Bühne. Es gibt nur eine, für alle Figuren. */
 export const live: { stage: Stage | undefined } = { stage: undefined };
-export const ready = signal(0);
 
 export const muted = signal(false);
 

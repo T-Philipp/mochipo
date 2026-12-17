@@ -84,11 +84,14 @@ describe("Sprachen", () => {
 
 	it("t() übersetzt mit der aktuellen Sprache", () => {
 		expect(t("app.name")).toBe("Mochipo");
-		expect(t("away.poops", { name: "Mochipo", count: 2 })).toBe(
-			"Mochipo hat 2 Häufchen gemacht.",
+		expect(t("away.slept", { count: 2 })).toBe(
+			"Mochipo hat 2 Stunden geschlafen.",
 		);
-		expect(t("away.poops", { name: "Mochipo", count: 1 })).toBe(
-			"Mochipo hat ein Häufchen gemacht.",
+		expect(t("away.slept", { count: 1 })).toBe(
+			"Mochipo hat eine Stunde geschlafen.",
+		);
+		expect(t("home.found", { find: "eine Feder" })).toBe(
+			"Mochipo hat eine Feder gefunden!",
 		);
 	});
 
@@ -104,13 +107,13 @@ describe("Sprachen", () => {
 
 	it("prüft Schlüssel und Parameter zur Übersetzungszeit", () => {
 		expectTypeOf<"app.name">().toExtend<Key>();
-		expectTypeOf<"away.poops">().toExtend<Key>();
+		expectTypeOf<"away.slept">().toExtend<Key>();
 		// @ts-expect-error – unbekannter Schlüssel
 		t("gibt.es.nicht");
 		// @ts-expect-error – Mehrzahl-Text ohne Parameter
-		t("away.poops");
-		// @ts-expect-error – Parameter „name“ fehlt
-		t("away.poops", { count: 2 });
+		t("away.slept");
+		// @ts-expect-error – Parameter „find“ fehlt
+		t("home.found", {});
 		// @ts-expect-error – Text ohne Platzhalter bekommt keine Parameter
 		t("app.name", { name: "x" });
 	});

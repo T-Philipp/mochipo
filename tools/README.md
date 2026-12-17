@@ -1,6 +1,15 @@
 # tools – Hilfsskripte
 
-TypeScript-Skripte für die Entwicklung: Lebenslauf-Simulator (M1.11), Ebenen-Packer (M3.6), Doku-Wächter (M0.5).
+TypeScript-Skripte für die Entwicklung, ausgeführt direkt mit Node 26 (`node tools/…ts`). Der Ebenen-Packer (M3.6) kommt noch; bis dahin packt `blender/durchstich.sh`.
+
+| Datei | Inhalt |
+| --- | --- |
+| `doc-guard.ts`, `doc-guard-rule.ts` | Doku-Wächter (M0.5): Wer `src/`, `blender/` oder `tools/` ändert, muss `docs/stand.md` mitändern. Läuft als Git-Hook (`.githooks/pre-commit`, `--staged`), in der CI (`--range`) und als `npm run check:docs` (letzter Commit) |
+| `check-i18n.ts`, `i18n-scan.ts` | `npm run check:i18n`: findet sichtbaren Text direkt im JSX, gelesen mit dem Parser aus Vite (`docs/i18n.md`) |
+| `setup.ts` | läuft nach `npm install` (`prepare`): richtet den Git-Hook ein und lädt Playwright-Chromium, in CI und auf Vercel übersprungen |
+| `lifesim.ts`, `lifesim/` | Lebenslauf-Simulator (M1.11), siehe unten |
+
+Tests: `npx vitest run tools`.
 
 ## Lebenslauf-Simulator (M1.11)
 
@@ -15,5 +24,8 @@ npm run lifesim -- --stdout     # nur ausgeben
 - `lifesim/bot.ts` – was ein Bot bei einem Besuch als Nächstes tut. Reine Funktion.
 - `lifesim/life.ts` – ein ganzes Leben: Besuche, Log, `simulate`, Auswertung über die Ereignisse des Kerns.
 - `lifesim/report.ts` – Tabellen in Markdown.
+- `lifesim/lifesim.test.ts` – Tests für Bots, Leben und Bericht.
+
+Die Bots kennen nur Aktionen des Kerns. Was die App ohne Kern bietet (Wünsche, Einfälle, Essen, Fundstücke) und das Ballspielen (`toy`) spielen sie nicht; Verstecken und Seifenblasen sind für den Kern ein Spiel (`play`) wie „Blüten fangen“.
 
 Nach jeder Änderung an `src/core/balance.ts` oder an den Regeln: `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen. Der Bericht ist reproduzierbar; ändert er sich ohne Regeländerung, hat sich ein Bot geändert.

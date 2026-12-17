@@ -61,8 +61,9 @@ export const NUDGE: Reaction = {
 };
 
 /**
- * Läuft, solange `ready` (Signal: wach, zufrieden, kein Spiel). Liefert eine Funktion, die
- * die Ruhe zurücksetzt (bei jeder Berührung); räumt beim Aufruf von `stop` auf.
+ * Läuft, solange `ready` (Signal: wach, zufrieden, kein Spiel). `touch` setzt die Ruhe
+ * zurück (bei jeder Berührung), `nudgedAt` sagt, wann Mochipo zuletzt selbst den Ball
+ * gestupst hat, `stop` räumt auf.
  */
 export function startLife(
 	game: Game,
@@ -84,9 +85,15 @@ export function startLife(
 		return id;
 	};
 
-	function home() {
-		if (backTimer !== undefined) window.clearTimeout(backTimer);
+	function clearBack() {
+		if (backTimer === undefined) return;
+		window.clearTimeout(backTimer);
+		timers.delete(backTimer);
 		backTimer = undefined;
+	}
+
+	function home() {
+		clearBack();
 		if (ready.value) game.stage.value?.moveTo(0);
 	}
 
@@ -98,7 +105,7 @@ export function startLife(
 	}
 
 	function backLater() {
-		if (backTimer !== undefined) window.clearTimeout(backTimer);
+		clearBack();
 		backTimer = later(home, LIFE_TIMES.backAfter);
 	}
 

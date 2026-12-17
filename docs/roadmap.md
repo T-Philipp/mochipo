@@ -47,14 +47,14 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
-| M2.5 | Status-Screen | M2.4 | erledigt |
-| M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
-| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
-| M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
-| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · Claude Code · 2026-12-17 · Philipp sieht es an |
-| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · Claude Code · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
+| M2.5 | Status-Screen | M2.4 | erledigt · 2026-12-17 |
+| M2.6 | Minispiel | M2.4 | erledigt · 2026-12-17 |
+| M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · 2026-12-17 · von Philipp abgenommen |
+| M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · 2026-12-17 · Platzhalter bleiben (W7: „Wird schon passen“) |
+| M2.9 | PWA: offline und installierbar | M2.1 | erledigt · 2026-12-17 · live auf Android getestet |
+| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · 2026-12-17 |
+| M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · 2026-12-17 · Philipp sieht es an |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
@@ -68,8 +68,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.6 | Ebenen-Packer | M3.5, M2.3 | offen |
 | M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
 | M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
-| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.9 | offen |
-| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.14, P3 | offen |
+| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.12 | offen |
+| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.15, P3 | offen |
 | M4.1 | Geräusche | P3 | offen |
 | M4.2 | Balancing aus der Testwoche | P2 | offen |
 | M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
@@ -97,7 +97,7 @@ Vite-Projekt mit TypeScript (`strict`, `noUncheckedIndexedAccess`), Preact und `
 - [x] `npm run dev` startet eine leere Seite mit dunklem Rahmen rgb(18,18,18)
 - [x] `npm run check` führt Typprüfung, Linter und Tests aus und ist grün
 - [x] `npm run build` erzeugt einen statischen Build in `dist/`
-- [x] `engines.node` in `package.json` auf `>=26`, `.nvmrc` mit `26`
+- [x] `engines.node` in `package.json` auf `>=26`, `.nvmrc` mit `26` (seit 2026-12-15 `26.x`)
 - [x] Alle Abhängigkeiten in der neuesten Version
 - [x] Ordner `src/core`, `src/i18n`, `src/store`, `src/scene`, `src/ui`, `blender`, `tools` angelegt (mit kurzer README je Ordner)
 
@@ -144,7 +144,7 @@ Prüft den Grafikweg, bevor das Grunddesign entsteht (Entscheidung vom 2026-12-1
 - [x] Folgen nachgezogen: Phase 3 und M2.3 in dieser Roadmap, Abschnitte Emotionen, Ebenen, Pipeline und Architektur in `docs/konzept.md`
 - [x] Stack und Ordnerstruktur in `CLAUDE.md` angepasst (mit Philipps Zustimmung, 2026-12-15)
 
-Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkbank; dort wird er in `src/scene/` überführt und aufgelöst.
+Der Prototyp in `src/spike/` bleibt bis M2.3 bestehen und dient M0.6 als Werkbank; dort wird er in `src/scene/` überführt und aufgelöst. Seit der Entscheidung vom 2026-12-16 bleibt die Werkbank als Entwickler-Werkzeug auf `src/scene/` und entfällt spätestens vor M2.12.
 
 ### M0.6 Grunddesign als Entwurf
 
@@ -212,7 +212,7 @@ Alles in `src/core/`, rein funktional, vollständig getestet. Grafik gibt es hie
 ### M1.4 Aktionen einspielen
 
 - [x] `applyAction(state, action, pet) → state | Ablehnung` (`src/core/actions.ts`); die Ablehnung nennt einen Grund als stabile ID
-- [x] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht aus ab „müde“ (morgens von selbst an), Streicheln-Bonus höchstens einmal pro Stunde
+- [x] Regeln: Mahlzeit bei voller Sattheit abgelehnt, Medizin nur bei Krankheit, Licht aus ab „müde“ (morgens von selbst an; seit M2.15 f ab der Zubettgehzeit, drei Stunden vor der Schlafzeit), Streicheln-Bonus höchstens einmal pro Stunde
 - [x] Gewicht und Zuwendung werden mitgeführt, dazu der Spielstil für die Charakterzüge
 - [x] Tests für jede Aktion – auch für Loben und Schimpfen; M1.7 bringt das Quengeln selbst
 
@@ -322,14 +322,14 @@ Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass un
 ### M2.2 Speicher-Adapter
 
 - [x] IndexedDB über `idb`, Bereiche laut Konzept; Snapshot mit Regelversion – `src/store/` (Übersicht in `src/store/README.md`). Jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen; zwei offene Fenster überschreiben sich nicht (`stale`)
-- [x] `navigator.storage.persist()` beim ersten Start – bei jedem Start, solange die Zusage fehlt (`src/store/persist.ts`, aufgerufen in `src/main.tsx`)
+- [x] `navigator.storage.persist()` beim ersten Start – bei jedem Start, solange die Zusage fehlt (`src/store/persist.ts`). Seit W6 (2026-12-17) fragt `src/ui/App.tsx` erst, wenn das erste Ei geschlüpft ist
 - [x] Schema-Version mit Migrationsgerüst: Liste `MIGRATIONS` in `src/store/schema.ts`, dazu `schema` je Datensatz. Daten einer neueren App werden nicht angefasst (`newer`); ein gescheiterter Schritt lässt die Datenbank, wie sie war
 - [x] Test: Ein Spielstand mit unbekannter Form- oder Accessoire-ID wird geladen und fällt auf einen Ersatz zurück – der Kern wählt den Ersatz für die Form, die fremden IDs bleiben beim Speichern erhalten. Accessoires kennt der Kern noch nicht: Das fremde Feld reist unverändert mit
 - [x] Tests mit `fake-indexeddb` (`src/store/store.test.ts`); zusätzlich am echten IndexedDB in Chromium und der Safari-Engine geprüft
 
 ### M2.3 Szene mit verformten Ebenen
 
-- [x] WebGL-2-Renderer mit Ebenen: Schatten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente (`src/scene/stage.ts`, `gl.ts`). Die Hintergründe bleiben Bilder im Dokument, Gegenstände zum Anfassen sind Elemente im Dokument (Philipp, 2026-12-16)
+- [x] WebGL-2-Renderer mit Ebenen: Schatten, Mochipo (Körper, Gesicht, Augen, gezeichneter Mund), Effekt-Elemente (`src/scene/stage.ts`, `gl.ts`). Die Hintergründe bleiben Bilder im Dokument, Gegenstände zum Anfassen sind Elemente im Dokument (Philipp, 2026-12-16; seit M2.4 liegen die Gegenstände auf der Bühne, seit M2.6 auch die Lampe)
 - [x] Ein Wechsel von Screen oder Ort lädt nichts nach: Hintergründe und Bilder sind vorher geladen, sonst fühlt sich der Wechsel nicht flüssig an (Philipp, 2026-12-16). In der Werkbank lädt die Wiese erst beim ersten Spielen. Gemessen in Chromium: null Anfragen beim Wechsel von Screen, Hintergrund, Figur und über ein ganzes Leben im Spiel-Entwurf
 - [x] Verformung, Animationen, Ausdrücke und Charakter aus der Werkbank `src/spike/` nach `src/scene/` überführt; `public/durchstich/` aufgelöst. Die Werkbank selbst bleibt als Entwickler-Werkzeug unter `/?durchstich` und läuft auf der neuen Szene, ohne eigenen Zeichen-Code (Philipp, 2026-12-16); sie entfällt spätestens vor M2.12
 - [x] Der Kern liefert nur Zustand und Charakterzüge; die Szene wählt daraus den Ausdruck (Katalog als Daten): `viewOf` und `MOOD_RULES` in `src/scene/expression.ts`
@@ -352,7 +352,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [x] Antippen von Mochipo = Streicheln (Kopf, Bauch und Seite reagieren verschieden)
 - [x] Orte als Daten: Hintergrund, Gegenstände, Handgriff (`src/ui/game/places.ts`); Zimmer, Küche, Bad und Wiese, jeder Ort mit und ohne Licht (Philipp, 2026-12-17)
 - [x] Jede Aktion landet im Log und läuft durch `simulate`; der Spielstand wird gespeichert (`src/ui/game/session.ts`)
-- [x] Was nach der Pflege bleibt (Philipp, 2026-12-17): Antippen an verschiedenen Stellen, mehr Einfälle, solange sich jemand beschäftigt, ein Ball im Zimmer. Größeres nach der Testwoche
+- [x] Was nach der Pflege bleibt (Philipp, 2026-12-17): Antippen an verschiedenen Stellen, mehr Einfälle, solange sich jemand beschäftigt, ein Ball im Zimmer. Größeres nach der Testwoche (ersetzt am 2026-12-17 durch M2.15 „Etwas zu tun“)
 - [x] Zum Ausprobieren: `/?zeitraffer` mit ×1, ×60, ×600 und eigener Datenbank (Philipp, 2026-12-17)
 - [x] Gegenstände auf der Bühne (WebGL) mit echter Bewegung: Schwerkraft, Werfen mit dem Schwung des Fingers, Aufprallen, Rollen mit Drehung, Kontaktschatten; der Ball stößt Mochipo an (Philipp, 2026-12-17: „fühlt sich eher so an, als würde man nur nen div rumschieben“)
 - [x] Gegenstände in Blender gerendert, im Look von Mochipo: Schale, Snack, Medizin, Schwamm, Ball, Ball im Zimmer, Häufchen (aus M3.7 vorgezogen, Philipp, 2026-12-17)
@@ -368,18 +368,18 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 - [x] „Blüten fangen“ laut Konzept: acht Blüten in rund 15 Sekunden, Ziehen oder Tippen links und rechts, ab fünf gefangenen gewonnen; Ergebnis als Aktion im Log (2026-12-17: `src/ui/game/BlossomField.tsx`, Planung `blossoms.ts`, Zahlen in `balance.ts`; Ziehen, Tippen neben Mochipo und Pfeiltasten. Nach Philipps Entscheidungen O1 bis O7: gewonnen Laune +2, verloren +1; Runden bei voller Laune ohne Eintrag; Abbruch ohne Eintrag; krank startet der Baum nicht)
 - [x] Nahtlos ins Spiel integriert (Philipp, 2026-12-16): kein harter Wechsel auf eine eigene Seite, die Szene geht ins Spiel über und wieder zurück. Der Rahmen aus M2.1 mit Überschrift ist nur Gerüst (2026-12-17: Der Blütenbaum auf der Wiese startet die Runde, der Screen `minigame` ist entfallen)
-- [x] Ball auf der Wiese als kleine Belohnung (Philipp, 2026-12-17, O1): Aktion `toy` im Kern, Laune +1 höchstens alle 30 Minuten; ins Log höchstens einmal je Minute, Freude bei jedem Treffer
-- [x] Mochipo hüpft seitlich über die Bühne (`moveTo` in `src/scene/stage.ts`), vorerst nur im Minispiel; Spielfeld ist die ganze Breite, auch auf dem Desktop (Philipp, O3)
+- [x] Ball auf der Wiese als kleine Belohnung (Philipp, 2026-12-17, O1): Aktion `toy` im Kern, Laune +1 höchstens alle 30 Minuten; ins Log höchstens einmal je Minute, Freude bei jedem Treffer (seit M2.15: je Treffer ein Viertel Laune, auch im Zimmer, AH)
+- [x] Mochipo hüpft seitlich über die Bühne (`moveTo` in `src/scene/stage.ts`), vorerst nur im Minispiel (seit M2.15 d auch von sich aus); Spielfeld ist die ganze Breite, auch auf dem Desktop (Philipp, O3)
 - [x] Blüten und Blütenbaum als Gegenstände aus Blender (`blender/durchstich.py`), Blüten trudeln (`petal` in `src/scene/props.ts`)
 
 ### M2.7 Lebenszyklus-Screens
 
 Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): (a) Schlüpfen, (b) Entwicklung und Reifeform, (c) Abschied und Galerie.
 
-- [ ] ~~Installationshinweis vor dem ersten Ei~~ – verschoben nach M2.9 (Philipp, 2026-12-17, Q1): Er ergibt erst Sinn, wenn die App installierbar ist
+- [x] ~~Installationshinweis vor dem ersten Ei~~ – verschoben nach M2.9 (Philipp, 2026-12-17, Q1): Er ergibt erst Sinn, wenn die App installierbar ist
 - [x] (a) Ei aus Blender in Ebenen, aus M3.11 vorgezogen (Philipp, 2026-12-17, Q3: „gleich richtig“): Gelee-Ei mit Tupfen und Baby darin, Risse in Stufen nach dem Fortschritt (Zeit und Antippen), Schalenhälften zum Aufplatzen – `public/figuren/egg/` (Ebenen `inside`, `shell`, Auswahl `cracks` 1 bis 3), Hälften `shell-top` und `shell-bottom` im Gegenstandsbild
 - [x] (a) Schlüpfen in der Szene: Risse wachsen, heller Schein, die Schale springt auf, das Baby blinzelt und gibt seinen ersten Laut; danach hüpft die Hunger-Blase einmal. **Kein Name** (Philipp, 2026-12-17, Q4): Mochipo heißt Mochipo. Das Ei steht auf der Bühne und wird dort angetippt; das gezeichnete Ei im Dokument ist weg
-- [x] (b) Entwicklungsmoment: Leuchten, helle Silhouette, Funken, neue Form, Freudenhüpfer, Name der Form (vorerst Platzhalter-Namen); Reifeform als kurze Fassung – dazu das Altwerden in der kurzen Fassung, ohne Hüpfer. Bühne `transform`, Regie `change`
+- [x] (b) Entwicklungsmoment: Leuchten, helle Silhouette, Funken, neue Form, Freudenhüpfer, Name der Form (vorerst Platzhalter-Namen); Reifeform als kurze Fassung – dazu das Altwerden in der kurzen Fassung, ohne Hüpfer. Bühne `transform`, Regie `change`. Bild: `docs/bilder/entwicklung-m2.7.png`
 - [x] Momente warten auf den Besuch: Die App merkt sich im Speicher, welche Form zuletzt gezeigt wurde, und spielt beim Öffnen genau einen Übergang von dort zur jetzigen Form (Q2) – Feld `shown` am Tier (Form, Stufe, Reifungen), `momentOf` in `src/ui/game/director.ts`. Seit (c) auch der Abschied: Ist er gesehen (`shown.gone`), zeigt das Öffnen gleich die Erinnerungskarte
 - [x] Im Zeitraffer statt „Weitere Bildschirme“: „Moment zeigen“ führt Schlüpfen, Entwicklung, Erblühen, Altwerden und Abschied vor, ohne den Spielstand zu ändern (Q8)
 - [x] ~~Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt~~ – ersetzt durch Q2: genau ein Übergang vom Gesehenen zum Jetzt
@@ -387,7 +387,7 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 - [x] (c) Abschied: Mochipo schläft ein, wird hell und steigt als kleines Licht auf (Bühne `fadeAway`); dann die Erinnerungskarte ohne Namen mit Form, Tagen, freundlichem Satz und sanft gesagter Ursache; „Neues Ei“ erst nach 3 s. Spielt auch beim Öffnen, wenn Mochipo in der Abwesenheit gestorben ist
 - [x] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): `hatch`, `evolve` und `farewell` sind weg, `src/ui/nav.ts` kennt nur noch Status, Gefährten und Einstellungen; die Art `moment` und „Weiter“ entfallen
 - [x] (c) „Bisherige Gefährten“: Erinnerungskarten und Galerie aller 15 Formen; Vorschaubild je Form aus Blender (`vorschau.webp`, `preview` in `figur.json`), ungesehene Formen als Silhouette aus demselben Bild (CSS) mit Hinweis: Stufe, bei Geheimformen der Hinweis aus `docs/konzept.md` (Q7)
-- [x] Unlesbarer Spielstand: weiter nur ein Hinweis, nichts Zerstörerisches bis zum Export in M2.13 (Q9) – nichts zu bauen
+- [x] Unlesbarer Spielstand: weiter nur ein Hinweis, nichts Zerstörerisches bis zum Export in M2.13 (Q9) – nichts zu bauen. Seit M2.13 gibt es stattdessen „Neu anfangen“
 
 ### M2.8 „Während du weg warst …“
 
@@ -411,32 +411,32 @@ Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): 
 
 ### M2.10 Einstellungen und Töne (Platzhalter)
 
-- [x] Ton an/aus, Info-Seite, Urlaubs-Modus – `src/ui/screens/Settings.tsx`: drei Symbole (Ton und Vibration, Koffer, Info); Ton anfangs an, gemerkt im Speicher; in der Pause schläft Mochipo, die Blasen ruhen, oben ein Koffer mit den restlichen Tagen
+- [x] Ton an/aus, Info-Seite, Urlaubs-Modus – `src/ui/screens/Settings.tsx`: drei Symbole (Ton und Vibration, Koffer, Info), später als Zeilen gestaltet (unten); Ton anfangs an, gemerkt im Speicher; in der Pause schläft Mochipo, die Blasen ruhen, oben ein Koffer mit den restlichen Tagen
 - [x] Ton von Philipp lokal angehört (Y2), erst dann gepusht („Text und Ton passt“)
 - [x] Einstellungen mit Text und Lautstärkeregler, mit Liebe zum Detail gestaltet (Philipp, 2026-12-17): Zeilen mit farbigen Kacheln, eigene Schalter, Regler mit Hörprobe, Vibration als eigener Schalter
 - [x] Kurze Datenschutzerklärung auf der Info-Seite (Entscheidung vom 2026-12-16) – Entwurf in `src/i18n/de.ts` (`settings.about`), keine Rechtsberatung, Philipp prüft; Kontakt als „philipp [at] tavra [punkt] de“
-- [x] Kurze Vibration bei Rufen auf Android – zweimal 40 ms, wenn eine Blase neu ruft, nur bei offener App und mit Ton
+- [x] Kurze Vibration bei Rufen auf Android – zweimal 40 ms, wenn eine Blase neu ruft, nur bei offener App; seit der Gestaltung mit eigenem Schalter statt an den Ton gekoppelt
 
 ### M2.13 ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand
 
 Steht in der Übersicht vor M2.11. **Export und Import entfallen** (Philipp, 2026-12-17, AA): Mit einer Datei ließe sich das Mochipo eines Klassenkameraden kopieren, und kein Hash verhindert das ohne Server und Konten. Mochipo lebt in seinem Gerät, wie beim Tamagotchi; ein Umzugs-Code bleibt für spätere Versionen.
 
-- [ ] ~~Eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen~~ – entfällt
-- [ ] ~~Import prüft Schema- und Regelversion~~ – entfällt
+- [x] ~~Eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen~~ – entfällt
+- [x] ~~Import prüft Schema- und Regelversion~~ – entfällt
 - [x] Unlesbarer Spielstand: „Neu anfangen“ mit Sicherheitsabfrage; verworfen wird nur das kaputte Spiel, Erinnerungen, entdeckte Formen und Einstellungen bleiben (ersetzt den Ausweg über den Export aus Q9) – `BrokenCard` in `Home.tsx`, `session.startOver`, `store.discardGame`
 - [x] Tests
 
 ### M2.15 Etwas zu tun
 
-Steht in der Übersicht vor M2.11. Anlass: „nach ein paar Aktionen für lange Zeit nichts zu tun“ (Philipp, 2026-12-17, X); der Simulator misst 2,5 Minuten Beschäftigung je Besuch. Leitlinie: Wer drin ist, hat immer etwas zu tun. Gebaut in fünf Schritten, jeder wird Philipp gezeigt; zu Beginn jedes Schritts Bedenken und die dann anstehenden Einzelheiten. Alle mit Tests, (c) und (e) zusätzlich mit dem Lebenslauf-Simulator.
+Steht in der Übersicht vor M2.11. Anlass: „nach ein paar Aktionen für lange Zeit nichts zu tun“ (Philipp, 2026-12-17, X); der Simulator misst 2,5 Minuten Beschäftigung je Besuch. Leitlinie: Wer drin ist, hat immer etwas zu tun. Geplant in fünf Schritten, mit (f) „Pflege als Spiel“ wurden es sechs (a bis f); zu Beginn jedes Schritts Bedenken und die dann anstehenden Einzelheiten. Alle mit Tests, (c) und (f) zusätzlich mit dem Lebenslauf-Simulator ((e) ändert den Kern nicht). Ab (b) auf Philipps Wunsch nach Claudes Empfehlungen ohne Rückfragen gebaut (Entscheidungslog).
 
 Ziel (Philipp, 2026-12-17): den Spieler unterhalten – immer etwas zu tun und Abwechslung, nicht Ertrag oder Fortschritt („Niemand wird stundenlang den selben Ball werfen“).
 
-- [x] (a) Spielen geht immer, mit Abwechslung (a1 und a2 abgenommen am 2026-12-17; a3 Seifenblasen im Bad gebaut am 2026-12-17), belohnt mit Freude statt Laune: (a1) bei voller Laune freut sich Mochipo jedes Mal etwas anders, je Charakter, und schubst den Ball manchmal zurück; (a2) neues Spiel „Verstecken“ auf der Wiese; (a3) neues Spiel „Seifenblasen“ im Bad; in jedem Spiel wird es etwas schneller, wer gut ist. Jeder Baustein wird Philipp gezeigt. Entfallen: Spielen zählt für den Charakter (AB1), Blüten sammeln (AB3)
+- [x] (a) Spielen geht immer, mit Abwechslung (a1 und a2 abgenommen am 2026-12-17; a3 Seifenblasen im Bad gebaut am 2026-12-17), belohnt mit Freude statt Laune: (a1) bei voller Laune freut sich Mochipo jedes Mal etwas anders, je Charakter, und schubst den Ball manchmal zurück; (a2) neues Spiel „Verstecken“ auf der Wiese; (a3) neues Spiel „Seifenblasen“ im Bad; in jedem Spiel wird es etwas schwerer, wer gut ist (gebaut für Verstecken und Seifenblasen; „Blüten fangen“ hat bisher weder steigende Schwierigkeit noch Rekord, AB2 offen). Jeder Baustein wird Philipp gezeigt. Entfallen: Spielen zählt für den Charakter (AB1), Blüten sammeln (AB3)
 - [x] (b) Kleine Wünsche wie bei den Sims (2026-12-17: Kraulen überall, Ball im Zimmer und auf der Wiese, Verstecken und Blüten fangen auf der Wiese, Seifenblasen im Bad, Snack in der Küche; `wishes.ts`, `FriendlyWish.tsx`): Mochipo teilt ab und zu einen Wunsch in einer Gedankenblase mit (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
 - [x] (c) Ohne Besuch ruhiger (2026-12-17: da dreimal, weg halb so schnell; Simulator mit neuem Profil „Spielkind“): Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
 - [x] (d) Mochipo lebt sichtbar (2026-12-17: zur Seite hüpfen und zurück, allein mit dem Ball, nach 45 s Ruhe dösen; `life.ts`): herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
-- [x] (f) Pflege als Spiel (Philipp, 2026-12-17, AE; Füttern mit Abwechslung und Lieblingsessen gebaut am 2026-12-17, `meals.ts`) – Teil 1 gebaut (ins Bett bringen, müde eine Stunde, lebendig müde); Ballspielen je Treffer ein Viertel Laune (AH) gebaut; Häufchen verteilt und wartend auf den Besuch (AE3 a) gebaut; Baden mit Flecken (AE2, AI) gebaut; offen in (f): Füttern mit Vorlieben, Kauen, Abwechslung: ins Bett bringen (Licht aus in der Müdigkeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde, müde aber lebendig; Häufchen verteilt statt gleichzeitig; Baden: eine Sauberkeits-Blase mit zwei Ursachen, Häufchen und Schmutz (AE2); später Füttern mit Vorlieben, Kauen, Abwechslung. Reihenfolge: (f) zuerst, dann (c), dann der Rest
+- [x] (f) Pflege als Spiel (Philipp, 2026-12-17, AE), alles gebaut am 2026-12-17: ins Bett bringen (Licht aus ab der Zubettgehzeit, Mochipo schläft bald ein, kleines Ritual), müde nur noch eine Stunde und dabei lebendig (AE1); Ballspielen je Treffer ein Viertel Laune (AH); Häufchen verteilt und wartend auf den Besuch (AE3 a); Baden mit Flecken, eine Sauberkeits-Blase mit zwei Ursachen (AE2, AI, Bild `docs/bilder/baden-m2.15.png`); Füttern mit Abwechslung und Lieblingsessen ohne Wirkung im Kern (`meals.ts`). Reihenfolge war: (f) zuerst, dann (c), dann der Rest
 - [x] (e) Sammeln, bewusst leicht (2026-12-17, ohne Währung und Tausch wegen „sonst wird das noch zu einem Rollenspiel“): nach einer gewonnenen Runde zu 40 % ein neues Fundstück (Muschel, Stein, Feder, Kleeblatt, Murmel, Sternchen aus Blender), es liegt danach im Zimmer vorn am Boden; gehört zum jeweiligen Mochipo (`finds.ts`). Ursprünglich geplant: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
 ### M2.11 End-to-End-Test im Zeitraffer
@@ -455,7 +455,7 @@ Steht in der Übersicht vor M2.12.
 ### M2.12 Produktiv-Deploy
 
 - [ ] `mochipo.tavra.de` zeigt die spielbare Version
-- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen
+- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen (der Zeitraffer läuft seit M2.4 im Spiel unter `/?zeitraffer`)
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
 
@@ -516,7 +516,7 @@ Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
 
 - [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
 - [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
-- [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt
+- [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt – entfallen am 2026-12-17 mit dem Spiel der Werkbank
 
 ### M3.3 Formen-Generator
 
@@ -543,8 +543,8 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 
 ### M3.7 Hintergründe, Requisiten und Effekt-Elemente
 
-- [ ] Zimmer, Wiese, Nacht im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
-- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17; offen: Schaum)
+- [ ] Hintergründe der vier Orte (Zimmer, Küche, Bad, Wiese, je mit und ohne Licht, seit M2.4 als Zeichnungen in `src/scene/backdrops/`) im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum)
 - [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
 - [ ] Bodenschatten für Mochipo
 

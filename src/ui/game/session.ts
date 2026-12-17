@@ -1,8 +1,7 @@
 /**
  * Spielsitzung (M2.4): ein Leben am echten Kern, gespeichert in IndexedDB.
  *
- * Ablauf wie in der Werkbank (`src/spike/life.ts`), aber mit Speicher: Jede Aktion kommt
- * mit Zeitpunkt ins Log, dann rechnet `simulate` vom letzten Snapshot bis jetzt, dann
+ * Jede Aktion kommt mit Zeitpunkt ins Log, dann rechnet `simulate` vom letzten Snapshot bis jetzt, dann
  * werden die neuen Einträge samt Snapshot gespeichert (`saveProgress`). Ohne neue
  * Einträge wird höchstens einmal je `IDLE_SAVE_MS` gespeichert: Das Log allein genügt,
  * um denselben Stand wieder auszurechnen, der Snapshot spart nur Rechenzeit.
@@ -10,8 +9,8 @@
  * Kennt kein DOM und keine Uhr: Zeit, Zufall, Speicher und Neuladen kommen als Optionen
  * herein. So laufen dieselben Wege im Test mit `fake-indexeddb`.
  *
- * Platzhalter bis M2.7: Gibt es kein Tier, liegt sofort ein neues Ei da; nach dem
- * Abschied legt `newEgg` das nächste.
+ * Gibt es kein Tier, liegt sofort ein neues Ei da; nach dem Abschied legt `newEgg` das
+ * nächste.
  */
 import { batch, type ReadonlySignal, signal } from "@preact/signals";
 import type { Refusal } from "../../core/actions";
@@ -20,6 +19,7 @@ import {
 	type SimulationEvent,
 	simulate,
 } from "../../core/simulate";
+import { MS_PER_MINUTE } from "../../core/time";
 import type {
 	Companion,
 	FormId,
@@ -96,7 +96,7 @@ export interface Session {
 	persist(): Promise<void>;
 	/** Der Spieler sieht weg (App im Hintergrund, Seite verlassen): merkt sich Zeit und Schlaf und speichert. */
 	leave(): Promise<void>;
-	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
+	/** Merkt sich, was der Spieler gesehen hat (Form, Stufe, Reifungen, Abschied), und speichert es. */
 	markShown(shown: Shown): void;
 	/** Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. */
 	addFind(find: string): void;
@@ -130,8 +130,7 @@ const EVENTS_MAX = 200;
  * So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms):
  * kürzer als `presenceMinutes` im Kern, damit niemand zwischendurch als weg gilt.
  */
-export const PRESENCE_EVERY_MS = 2 * 60_000;
-const MS_PER_MINUTE = 60_000;
+export const PRESENCE_EVERY_MS = 2 * MS_PER_MINUTE;
 
 export function createSession(options: SessionOptions): Session {
 	const phase = signal<Phase>("loading");
@@ -228,13 +227,19 @@ export function createSession(options: SessionOptions): Session {
 				const append = current.log.slice(current.saved);
 				const withPet = petChanged;
 				petChanged = false;
-				const result = await target.saveProgress({
-					petId: current.pet.id,
-					knownEntries: current.saved,
-					append,
-					snapshot: current.snapshot,
-					...(withPet ? { pet: current.pet } : {}),
-				});
+				const result = await target
+					.saveProgress({
+						petId: current.pet.id,
+						knownEntries: current.saved,
+						append,
+						snapshot: current.snapshot,
+						...(withPet ? { pet: current.pet } : {}),
+					})
+					.catch((error: unknown) => {
+						// Gescheitert: Das Tier kommt beim nächsten Speichern wieder mit
+						if (withPet) petChanged = true;
+						throw error;
+					});
 				if (result === "stale") {
 					reload();
 					return;

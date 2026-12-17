@@ -18,17 +18,16 @@ registerWorker();
 listenForInstall();
 
 const root = document.getElementById("app");
+const params = new URLSearchParams(location.search);
 if (root) {
-	if (new URLSearchParams(location.search).has("durchstich")) {
+	if (params.has("durchstich")) {
 		// Grafik-Durchstich (M0.8): eigener Baustein, wird nur bei Bedarf geladen
 		import("./spike/Spike").then((module) => {
 			render(<module.Spike />, root);
 		});
 	} else {
 		// `/?zeitraffer`: schnelle Uhr und eigene Datenbank zum Ausprobieren (M2.4)
-		const game = createGame({
-			timelapse: new URLSearchParams(location.search).has("zeitraffer"),
-		});
+		const game = createGame({ timelapse: params.has("zeitraffer") });
 		render(<App nav={createNav()} game={game} />, root);
 	}
 }

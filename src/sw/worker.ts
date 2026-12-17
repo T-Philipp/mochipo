@@ -44,14 +44,7 @@ self.addEventListener("install", (event) => {
 			for (const path of SHELL) {
 				const response = await fetch(path, { cache: "no-cache" });
 				const strategy = path === PAGE ? "page" : "shell";
-				if (
-					!storable(
-						response.status,
-						response.redirected,
-						response.headers.get("content-type"),
-						strategy,
-					)
-				)
+				if (!fits(response, strategy))
 					throw new Error(`${path}: ${response.status}`);
 				// Die Seite muss zu dieser Version gehören: keine Challenge, kein Deploy dazwischen
 				if (

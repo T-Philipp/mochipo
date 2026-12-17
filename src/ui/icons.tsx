@@ -1,6 +1,7 @@
 /**
- * Symbole für den UI-Entwurf (M0.6). Schlichte, selbst gezeichnete Formen ohne Schrift;
- * die Beschriftung für Vorlesehilfen trägt der Knopf, nicht das Symbol.
+ * Symbole der Bedienung (seit dem UI-Entwurf in M0.6). Schlichte, selbst gezeichnete Formen
+ * ohne Schrift; die Beschriftung für Vorlesehilfen trägt der Knopf, nicht das Symbol.
+ * Gegenstände auf der Bühne sind Bilder aus Blender, nicht von hier (W2 a).
  */
 import type { ComponentChildren } from "preact";
 
@@ -25,17 +26,6 @@ export const IconFood = () => (
 	<Icon>
 		<path d="M5.5 11.5a6.5 5.5 0 0 1 13 0z" fill="none" />
 		<path d="M3 11.5h18a9 8.5 0 0 1-18 0z" />
-	</Icon>
-);
-
-/** Keks: Snack. */
-export const IconSnack = () => (
-	<Icon>
-		<circle cx="12" cy="12" r="8.5" fill="none" />
-		<circle cx="9" cy="9.5" r="1" />
-		<circle cx="14.5" cy="8.5" r="1" />
-		<circle cx="15" cy="14" r="1" />
-		<circle cx="10" cy="15" r="1" />
 	</Icon>
 );
 
@@ -153,57 +143,6 @@ export const IconInfo = () => (
 		<circle cx="12" cy="12" r="8.6" fill="none" />
 		<path d="M12 11v5.6" fill="none" />
 		<circle cx="12" cy="7.8" r="0.9" />
-	</Icon>
-);
-
-/** Schieberegler: zurück zur Werkbank. */
-export const IconBench = () => (
-	<Icon>
-		<path d="M4 7h16M4 12h16M4 17h16" fill="none" />
-		<circle cx="9" cy="7" r="2" />
-		<circle cx="15" cy="12" r="2" />
-		<circle cx="8" cy="17" r="2" />
-	</Icon>
-);
-
-/** Fläschchen mit Kreuz: Medizin. */
-export const IconMedicine = () => (
-	<Icon>
-		<path
-			d="M9.5 3h5v3.5l2 2.5v10.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V9l2-2.5z"
-			fill="none"
-		/>
-		<path d="M12 11v6M9 14h6" fill="none" />
-	</Icon>
-);
-
-/** Durchgestrichener Kreis: Schimpfen („nein“). */
-export const IconScold = () => (
-	<Icon>
-		<circle cx="12" cy="12" r="8.5" fill="none" />
-		<path d="M6 18L18 6" fill="none" />
-	</Icon>
-);
-
-/** Stern: Loben. */
-export const IconPraise = () => (
-	<Icon>
-		<path d="M12 3.2l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.5l6-.7z" />
-	</Icon>
-);
-
-/** Kreuz: Schließen. */
-export const IconClose = () => (
-	<Icon>
-		<path d="M6 6l12 12M18 6L6 18" fill="none" />
-	</Icon>
-);
-
-/** Lupe: alle Werte des Kerns. */
-export const IconInspect = () => (
-	<Icon>
-		<circle cx="10.5" cy="10.5" r="6" fill="none" />
-		<path d="M15 15l5.5 5.5" fill="none" />
 	</Icon>
 );
 

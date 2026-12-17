@@ -88,7 +88,7 @@ function glide(param: AudioParam, event: SoundEvent, factor = 1) {
 
 /**
  * Klangbilder der Stimme. Entschieden ist „pure“ (Philipp, 2026-12-15); die anderen
- * bleiben bis M2.3 zum Vergleich in der Werkbank. Dieselben Laute, anders erzeugt:
+ * bleiben zum Vergleich in der Werkbank, solange es sie gibt. Dieselben Laute, anders erzeugt:
  * - soft: zwei weiche Schwingungen mit tiefer Oktave und Vokalfärbung
  * - pure: fast reiner Ton, wie eine Okarina
  * - jelly: blubbrig – jede Silbe schwappt von unten an und wabbelt

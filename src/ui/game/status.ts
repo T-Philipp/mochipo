@@ -49,6 +49,13 @@ export function ageOf(
 	return { unit: "days", count: Math.floor(lived / DAY) };
 }
 
+/**
+ * Gelebte Tage eines Mochipo für Erinnerungskarte und Galerie: angefangene Tage zählen,
+ * mindestens einer.
+ */
+export const livedDays = (livedMinutes: number): number =>
+	Math.max(1, Math.ceil(livedMinutes / DAY));
+
 /** Die Stufen in der Reihenfolge eines Lebens, vom Start bis zur letzten. */
 export function stagePath(catalog: Catalog = CATALOG): readonly StageId[] {
 	const path: StageId[] = [];

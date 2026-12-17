@@ -1,6 +1,6 @@
 /**
  * Regie (M2.4): bringt den Zustand des Kerns auf die Bühne und lässt Mochipo auf jede
- * Pflege reagieren. Das Muster stammt aus der Werkbank (`src/spike/Game.tsx`):
+ * Pflege reagieren. Das Muster stammt aus der früheren Werkbank:
  *
  * - erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
  * - ein Stimmungswechsel wartet, bis eine laufende Reaktion vorbei ist
@@ -48,6 +48,7 @@ import {
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
 import type { Stage } from "../../scene/stage";
+import { counts } from "./blossoms";
 import {
 	type AwayEvent,
 	type AwayLine,
@@ -88,11 +89,14 @@ export interface Director {
 	greet(): void;
 	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
 	retry(): void;
-	/** Zuletzt getane Handlung (Kraulen, Ball, Füttern …), für die Wünsche (M2.15 b). */
+	/**
+	 * Zuletzt getane Handlung (Kraulen, Ball, Füttern, gewonnene Runde …): für die Wünsche
+	 * (M2.15 b), Mochipos Einfälle (d) und die Fundstücke (e).
+	 */
 	readonly acted: ReadonlySignal<
 		{ readonly act: Act; readonly at: number } | undefined
 	>;
-	/** Meldet eine Handlung, die nicht über die Regie lief (Ball). */
+	/** Meldet eine Handlung, die nicht über `perform` lief (Ball, gewonnene Runde). */
 	note(act: Act): void;
 	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns (M2.9, Aufräumen). */
 	settled(): boolean;
@@ -114,13 +118,19 @@ export interface Director {
 	): { readonly outcome: Outcome; readonly seconds: number };
 	/** Antippen von Mochipo. Im stolzen Moment ist das Loben. */
 	stroke(zone: TouchZone): boolean;
-	/** Eine kurze Reaktion ohne Pflege (Ball im Zimmer). */
+	/** Eine kurze Reaktion ohne Pflege (Spiele, Wünsche, Mochipos Einfälle). */
 	react(reaction: Reaction): void;
 	/**
 	 * Freude beim Spielen ohne Eintrag (M2.15 a): jedes Mal etwas anders, je Charakter.
 	 * Sagt, wie lange sie dauert und ob Mochipo den Ball zurückschubsen will.
 	 */
 	joy(): { readonly seconds: number; readonly returnsBall: boolean };
+	/**
+	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen): ins Log nur, wenn die
+	 * Laune nicht voll ist (O6), sonst Freude oder kurze Enttäuschung. Ein Sieg wird zuletzt
+	 * gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke, M2.15 e).
+	 */
+	endRound(result: "won" | "lost"): void;
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
 	demo(moment: DemoMoment): void;
 	stop(): void;
@@ -200,6 +210,8 @@ const AWAY_MAX = 60;
 const RETRY_MS = 30_000;
 /** Müde Einfälle: alle so viele Millisekunden, von bis (Platzhalter). */
 const TIRED_EVERY_MS = [6000, 12_000] as const;
+/** Eine Runde verloren, die nichts ins Log schreibt: kurz enttäuscht. */
+const LET_DOWN: Reaction = { seconds: 1.2, eyes: "closed", mouth: "frown" };
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -300,8 +312,7 @@ export function createDirector(session: Session): Director {
 		if (moment === "none") {
 			show(lookOf(state));
 			// Auch ohne Moment: die Stufe nachtragen, die ältere Einträge nicht kennen
-			if (!pet.shown || moment !== "none" || seen.stage === undefined)
-				session.markShown(now);
+			if (!pet.shown || seen.stage === undefined) session.markShown(now);
 			return;
 		}
 		// Ein Moment ist die Begrüßung (R4): Eine wartende verfällt
@@ -583,6 +594,19 @@ export function createDirector(session: Session): Director {
 		return { outcome, seconds: reaction?.seconds ?? 0 };
 	}
 
+	function joy() {
+		const state = session.state.value;
+		const name = state ? characterFor(traitsOf(state)) : "calm";
+		const { reaction, index } = pickJoy(name, Math.random(), lastJoy);
+		lastJoy = index;
+		react(reaction);
+		const awake = Boolean(state && !state.asleep && !state.death);
+		return {
+			seconds: reaction.seconds,
+			returnsBall: awake && Math.random() < RETURN_CHANCE[name],
+		};
+	}
+
 	return {
 		look,
 		hatchedAt,
@@ -734,17 +758,13 @@ export function createDirector(session: Session): Director {
 			return refused === undefined || zone !== "head";
 		},
 		react,
-		joy() {
+		joy,
+		endRound(result) {
 			const state = session.state.value;
-			const name = state ? characterFor(traitsOf(state)) : "calm";
-			const { reaction, index } = pickJoy(name, Math.random(), lastJoy);
-			lastJoy = index;
-			react(reaction);
-			const awake = Boolean(state && !state.asleep && !state.death);
-			return {
-				seconds: reaction.seconds,
-				returnsBall: awake && Math.random() < RETURN_CHANCE[name],
-			};
+			if (state && counts(state)) perform("play", result);
+			else if (result === "won") joy();
+			else react(LET_DOWN);
+			if (result === "won") note("won");
 		},
 		stop() {
 			for (const id of timers) window.clearTimeout(id);

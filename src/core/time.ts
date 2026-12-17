@@ -6,7 +6,16 @@
 import { DAY } from "./balance";
 import type { Pet } from "./types";
 
-const MS_PER_MINUTE = 60_000;
+/** Millisekunden je Minute: Zeitpunkte kommen als Unix-Zeit in ms herein. */
+export const MS_PER_MINUTE = 60_000;
+
+/** Minuten seit 1970 in Ortszeit für den Moment, in dem die Uhr-Minute erreicht ist. */
+const localMinutes = (
+	pet: Pick<Pet, "createdAt">,
+	minute: number,
+	utcOffsetMinutes: number,
+): number =>
+	Math.floor(pet.createdAt / MS_PER_MINUTE) + minute + utcOffsetMinutes;
 
 /**
  * Uhrzeit am Ort als Minuten seit Mitternacht (0 bis 1439) für den Moment, in dem
@@ -18,8 +27,7 @@ export function minuteOfDay(
 	minute: number,
 	utcOffsetMinutes: number,
 ): number {
-	const total =
-		Math.floor(pet.createdAt / MS_PER_MINUTE) + minute + utcOffsetMinutes;
+	const total = localMinutes(pet, minute, utcOffsetMinutes);
 	return ((total % DAY) + DAY) % DAY;
 }
 
@@ -29,10 +37,7 @@ export function localDay(
 	minute: number,
 	utcOffsetMinutes: number,
 ): number {
-	return Math.floor(
-		(Math.floor(pet.createdAt / MS_PER_MINUTE) + minute + utcOffsetMinutes) /
-			DAY,
-	);
+	return Math.floor(localMinutes(pet, minute, utcOffsetMinutes) / DAY);
 }
 
 /**

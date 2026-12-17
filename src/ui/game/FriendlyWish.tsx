@@ -10,13 +10,14 @@ import { WISH_GRANTED } from "../../scene/expression";
 import { Ball, Blossom, Bubbles, Bush, IconHeart, Snack } from "../icons";
 import type { Game } from "./game";
 import type { PlaceName } from "./places";
+import { wobble } from "./Wish";
 import {
 	fulfills,
+	type MiniGame,
 	pickWish,
 	WISH_TIMES,
 	WISHES,
 	type Wish,
-	type Game as WishGame,
 	type WishId,
 } from "./wishes";
 
@@ -37,7 +38,7 @@ export function useWishes(
 	game: Game,
 	place: PlaceName,
 	ready: boolean,
-	games: Partial<Record<WishGame, () => void>>,
+	games: Partial<Record<MiniGame, () => void>>,
 ): Wishes {
 	const [wish, setWish] = useState<Wish | undefined>(undefined);
 	const previous = useRef<WishId | undefined>(undefined);
@@ -109,19 +110,17 @@ export function FriendlyWish(props: {
 	top: number | undefined;
 	onAccept: () => void;
 }) {
-	const [wobble, setWobble] = useState(0);
 	const Icon = ICONS[props.wish.id];
 	return (
 		<button
 			key={props.wish.id}
 			type="button"
 			class="wish invite"
-			data-wobble={wobble % 2 === 1 || undefined}
 			style={props.top === undefined ? undefined : `top:${props.top}px`}
 			aria-label={t(`home.wishes.${props.wish.id}`)}
-			onClick={() => {
+			onClick={(event) => {
 				if (props.wish.game) props.onAccept();
-				else setWobble((count) => count + 1);
+				else wobble(event.currentTarget);
 			}}
 		>
 			<span class="wish-cloud" aria-hidden="true">

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Rendert die Platzhalter-Figuren und legt sie im Ebenen-Format nach public/figuren/ (M0.8, M0.6, M2.3).
+# Rendert die Figuren aller Formen samt Ei, die Effekte und die Gegenstände und legt sie im
+# Ebenen-Format nach public/figuren/ (M0.8, M0.6, M2.3, seit M3.12 alle Formen).
 # Jede Ebene wird auf den Ausschnitt zugeschnitten, der etwas zeigt; jedes Bild trägt seine
 # Prüfsumme im Namen, damit Bild und Beschreibung nach einem Update zusammenpassen.
 # Aufruf aus dem Projektordner: sh blender/durchstich.sh [form ...]

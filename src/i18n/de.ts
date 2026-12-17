@@ -32,7 +32,7 @@ export const de = {
 		},
 		vacation: {
 			label: "Urlaubs-Modus",
-			hint: "Mochipo ruht und altert nicht, höchstens 14 Tage",
+			hint: "Mochipo ruht und altert nicht, höchstens {days} Tage",
 			left: {
 				one: "Mochipo ruht noch {count} Tag",
 				other: "Mochipo ruht noch {count} Tage",
@@ -61,10 +61,6 @@ export const de = {
 			action: "Installieren",
 			ios: "Auf den Home-Bildschirm: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“",
 		},
-	},
-	// Gerüst der App-Shell (M2.1): entfällt, sobald die Screens Inhalt und echte Einstiege haben.
-	shell: {
-		draft: "Hier wird noch gebaut.",
 	},
 	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt mit der Werkbank, spätestens vor M2.12.
 	spike: {
@@ -128,25 +124,8 @@ export const de = {
 			playful: "Verspielt",
 			cuddly: "Verschmust",
 		},
-		// Arbeitsnamen der Formen für die Werkbank; Namen für Spieler kommen mit der Galerie
 		form: {
 			label: "Form",
-			egg: "Ei",
-			baby: "Baby",
-			"child-lively": "Kind lebhaft",
-			"child-gentle": "Kind sanft",
-			"teen-wild": "Jugend wild",
-			"teen-gentle": "Jugend sanft",
-			"teen-round": "Jugend rund",
-			"adult-playful": "Verspielt",
-			"adult-gourmand": "Verfressen",
-			"adult-cuddly": "Verschmust",
-			"adult-dutiful": "Brav",
-			"adult-rascal": "Frech",
-			"adult-balanced": "Ausgeglichen",
-			"secret-star": "Stern",
-			"secret-heart": "Herz",
-			"secret-moon": "Mond",
 		},
 		sprout: {
 			label: "Blättchen der Erwachsenen",
@@ -155,7 +134,6 @@ export const de = {
 			seed: "Pusteblume",
 		},
 	},
-	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
 	// Namen der Formen (M2.7 b). Platzhalter: die Arbeitsnamen, bis Philipp sie im Spiel sieht (Q5)
 	form: {
 		egg: "Ei",
@@ -175,6 +153,7 @@ export const de = {
 		"secret-heart": "Herz",
 		"secret-moon": "Mond",
 	},
+	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
 	home: {
 		// Nach einer Entwicklung, kurz über Mochipo (M2.7 b)
 		moment: {
@@ -183,6 +162,8 @@ export const de = {
 			aged: "Mochipo wird alt",
 		},
 		asleep: "Mochipo schläft",
+		// Leiste der Bedürfnis-Blasen, für Vorlesehilfen
+		needs: "Bedürfnisse",
 		// Urlaubs-Modus (M2.10): Koffer mit den restlichen Tagen
 		vacation: {
 			one: "Urlaubs-Modus, noch {count} Tag",
@@ -209,7 +190,7 @@ export const de = {
 			medicine: "Medizin: zum Mund ziehen oder antippen",
 			sponge: "Schwamm: über Mochipo rubbeln oder antippen",
 			ball: "Ball: zu Mochipo werfen oder antippen",
-			toy: "Ball zum Anstoßen",
+			toy: "Ball: zu Mochipo werfen oder antippen",
 			tree: "Blütenbaum: antippen, und die Blüten fallen",
 			lampOn: "Licht ausmachen",
 			lampOff: "Licht anmachen",
@@ -222,7 +203,7 @@ export const de = {
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
-		// Fundstücke (M2.15 e): kurz über Mochipo, danach liegen sie im Zimmer an der Wand
+		// Fundstücke (M2.15 e): kurz über Mochipo, danach liegen sie im Zimmer vorn am Boden
 		found: "Mochipo hat {find} gefunden!",
 		finds: {
 			"find-shell": "eine Muschel",
@@ -293,7 +274,6 @@ export const de = {
 			clock: "Spielzeit:",
 		},
 	},
-	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen
 	// Bisherige Gefährten (M2.7 c). Platzhalter
 	companions: {
 		memories: "Erinnerungen",
@@ -307,6 +287,7 @@ export const de = {
 			"secret-star": "etwas mit einem Stern",
 		},
 	},
+	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen
 	status: {
 		unnamed: "Mochipo",
 		stages: "Stufe: {stage}",
@@ -351,10 +332,6 @@ export const de = {
 		sleeping: {
 			one: "Mochipo schläft seit einer Stunde.",
 			other: "Mochipo schläft seit {count} Stunden.",
-		},
-		poops: {
-			one: "{name} hat ein Häufchen gemacht.",
-			other: "{name} hat {count} Häufchen gemacht.",
 		},
 	},
 } as const;

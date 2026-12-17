@@ -6,7 +6,8 @@
  * Eine Runde: Mochipo versteckt sich nacheinander `hides`-mal hinter einem von `spots`
  * Büschen. Je Versteck hat man `tries` Versuche; danach zeigt es sich von selbst. Ab
  * `toWin` gefundenen ist die Runde gewonnen. Wer gewinnt, steigt eine Stufe auf: weniger
- * Rascheln, und Mochipo wechselt manchmal heimlich das Versteck (AB2).
+ * Rascheln, und Mochipo wechselt manchmal heimlich das Versteck (AB2); wer verliert, steigt
+ * eine ab. Die Stufe nutzen auch die Seifenblasen (`bubbles.ts`).
  */
 import { BALANCE, type Balance } from "../../core/balance";
 
@@ -31,7 +32,7 @@ export function rustleSeconds(
 	skill: Skill,
 	balance: Balance = BALANCE,
 ): number | undefined {
-	const seconds = balance.hideAndSeek.rustleSeconds[skill] ?? 0;
+	const seconds = balance.hideAndSeek.rustleSeconds[skill];
 	return seconds > 0 ? seconds : undefined;
 }
 
@@ -41,7 +42,7 @@ export function switches(
 	roll: number,
 	balance: Balance = BALANCE,
 ): boolean {
-	return roll < (balance.hideAndSeek.switchChance[skill] ?? 0);
+	return roll < balance.hideAndSeek.switchChance[skill];
 }
 
 /** Stand einer Runde. */

@@ -38,8 +38,10 @@ export interface Game {
 	/** Zuletzt hat ein Ball Mochipo getroffen (Name aus `places.ts`, Zeitpunkt). */
 	readonly propHit: Signal<{ name: string; at: number } | undefined>;
 	/**
-	 * Wer hören will, wenn eine Blüte gefangen ist oder landet (Minispiel, M2.6). Ein Satz
-	 * statt eines Signals: Zwei Blüten im selben Bild gehen sonst eine verloren.
+	 * Wer hören will, wenn etwas Fallendes oder Steigendes die Bühne verlässt: eine Blüte
+	 * gefangen oder gelandet (M2.6), ein Blatt beim Verstecken, eine Seifenblase oben
+	 * entwischt (M2.15 a). Ein Satz statt eines Signals: Zwei im selben Bild gehen sonst
+	 * eines verloren.
 	 */
 	readonly petalListeners: Set<(name: string, caught: boolean) => void>;
 	/** Der Klang der Szene (M2.10). Zu hören erst nach der ersten Berührung. */

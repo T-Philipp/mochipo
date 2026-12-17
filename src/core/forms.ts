@@ -30,8 +30,8 @@ import type {
 } from "./types";
 
 /**
- * Baut den Katalog aus einem Satz Zahlen. So rechnet auch der Lebenslauf-Simulator
- * mit eigenen Zahlen, ohne dass hier etwas doppelt steht.
+ * Baut den Katalog aus einem Satz Zahlen. So können Tests und Werkzeuge (etwa der
+ * Lebenslauf-Simulator) mit eigenen Zahlen rechnen, ohne dass hier etwas doppelt steht.
  */
 export function catalogFrom(balance: Balance): Catalog {
 	const { stages, formChoice, secrets, bloom, sleepByForm } = balance;
@@ -250,6 +250,15 @@ export function stageOf(id: StageId, catalog: Catalog = CATALOG): StageDef {
 	if (!stage) throw new CatalogError("Katalog: Ersatz-Stufe fehlt");
 	return stage;
 }
+
+/**
+ * Hat die Stufe Bedürfnisse? Eine Stufe ohne (das Ei) nimmt keine Pflege an und quengelt
+ * nicht.
+ */
+export const hasNeeds = (
+	stage: Pick<StageDef, "fullnessEveryMinutes" | "moodEveryMinutes">,
+): boolean =>
+	stage.fullnessEveryMinutes !== null || stage.moodEveryMinutes !== null;
 
 /** Die Formen, die beim Eintritt in eine Stufe zur Wahl stehen, in Reihenfolge des Katalogs. */
 export const formsOf = (

@@ -76,6 +76,7 @@
 			rgb(255 255 255 / 0.8) var(--fill) 100%
 		);
 	transition: transform 0.2s;
+	position: relative;
 }
 
 .need svg {
@@ -107,10 +108,6 @@
 }
 
 /* Mochipo schläft bei Licht: kleine Glühbirne oben an der Schlaf-Blase */
-.need {
-	position: relative;
-}
-
 .need-badge {
 	position: absolute;
 	top: -6px;
@@ -299,11 +296,6 @@
 		invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Handlungs-Wunsch angetippt: Die Blase wackelt und zeigt, dass man es tun muss */
-.wish.invite[data-wobble] .wish-cloud {
-	animation: wish-hint 0.7s ease-in-out;
-}
-
 @keyframes invite-pop {
 	from {
 		scale: 0.3;
@@ -415,9 +407,19 @@
 	}
 }
 
-/* Ein Tipp zeigt, wie es geht: die Blase wackelt seitwärts */
+/*
+ * Ein Tipp zeigt, wie es geht: Die Blase wackelt seitwärts (`wobble` in Wish.tsx). Beim
+ * Quengeln heißt das „wegwischen“, bei Mochipos Wunsch „tu es“.
+ */
 .wish.wish-hint .wish-cloud {
 	animation: wish-hint 0.7s ease-in-out;
+}
+
+/* Mochipos Wunsch schwebt nach dem Wackeln weiter (ohne die Einblendung zu wiederholen) */
+.wish.invite.wish-hint .wish-cloud {
+	animation:
+		wish-float 2.4s ease-in-out infinite,
+		wish-hint 0.7s ease-in-out;
 }
 
 @keyframes wish-hint {
@@ -443,8 +445,14 @@
 	}
 
 	.need[data-hint],
-	.wish-cloud {
+	.wish-cloud,
+	.wish.invite:not(.wish-hint) .wish-cloud {
 		animation: none;
+	}
+
+	/* Das Wackeln bleibt als Rückmeldung, das Schweben nicht */
+	.wish.invite.wish-hint .wish-cloud {
+		animation: wish-hint 0.7s ease-in-out;
 	}
 
 	.foam {
@@ -459,12 +467,6 @@
 	border-radius: 22px;
 	background: rgb(255 255 255 / 0.95);
 	pointer-events: auto;
-}
-
-.notice {
-	align-self: center;
-	margin: 0;
-	text-align: center;
 }
 
 /* Pause (Urlaubs-Modus, M2.10): Koffer mit den restlichen Tagen */

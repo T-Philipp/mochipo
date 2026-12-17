@@ -1,6 +1,6 @@
 # src/spike – Werkbank (Entwickler-Werkzeug)
 
-Erreichbar über `/?durchstich`. Seit M2.3 läuft die Werkbank auf der Szene des Spiels (`src/scene/`) und hat keinen eigenen Zeichen-Code mehr. Sie bleibt, bis das Spiel ihre Teile ersetzt hat (M2.4 bis M2.10), und entfällt spätestens vor M2.12 (Entscheidung vom 2026-12-16).
+Erreichbar über `/?durchstich`. Seit M2.3 läuft die Werkbank auf der Szene des Spiels (`src/scene/`) und hat keinen eigenen Zeichen-Code mehr. Sie bleibt als Entwickler-Werkzeug (Philipp, 2026-12-16) und entfällt spätestens vor M2.12.
 
 | Datei | Inhalt |
 | --- | --- |

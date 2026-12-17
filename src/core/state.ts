@@ -103,23 +103,20 @@ export const tallyOf = (
 	(Object.hasOwn(state.tallies, stage) ? state.tallies[stage] : undefined) ??
 	NO_TALLY;
 
+/** Summe eines Zählers über das ganze Leben oder nur über die genannten Stufen. */
+const sumOf =
+	(field: keyof StageTally) =>
+	(
+		state: Pick<PetState, "tallies">,
+		stages: readonly StageId[] = Object.keys(state.tallies),
+	): number =>
+		stages.reduce((sum, stage) => sum + tallyOf(state, stage)[field], 0);
+
 /** Pflegefehler im ganzen Leben oder nur in den genannten Stufen. */
-export const careMistakes = (
-	state: Pick<PetState, "tallies">,
-	stages: readonly StageId[] = Object.keys(state.tallies),
-): number =>
-	stages.reduce((sum, stage) => sum + tallyOf(state, stage).careMistakes, 0);
+export const careMistakes = sumOf("careMistakes");
 
 /** Tage mit Zuwendung im ganzen Leben oder nur in den genannten Stufen. */
-export const affectionDays = (
-	state: Pick<PetState, "tallies">,
-	stages: readonly StageId[] = Object.keys(state.tallies),
-): number =>
-	stages.reduce((sum, stage) => sum + tallyOf(state, stage).affectionDays, 0);
+export const affectionDays = sumOf("affectionDays");
 
 /** Gezähltes Streicheln im ganzen Leben oder nur in den genannten Stufen. */
-export const strokesIn = (
-	state: Pick<PetState, "tallies">,
-	stages: readonly StageId[] = Object.keys(state.tallies),
-): number =>
-	stages.reduce((sum, stage) => sum + tallyOf(state, stage).strokes, 0);
+export const strokesIn = sumOf("strokes");

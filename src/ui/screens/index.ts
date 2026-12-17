@@ -7,8 +7,8 @@ import { Status } from "./Status";
 
 /**
  * Zu jedem Screen des Zustandsautomaten (`nav.ts`) die Ansicht. Fehlt eine, meldet es die
- * Typprüfung. Der Hauptbildschirm (`Home.tsx`) steht nicht hier: Er braucht das Spiel und
- * wird von der App selbst gezeigt. Jeder Screen bekommt das laufende Spiel; wer es nicht
+ * Typprüfung. Der Hauptbildschirm (`Home.tsx`) steht nicht hier: Die App zeigt ihn selbst,
+ * auch unter `overlay` und `popover`. Jeder Screen bekommt das laufende Spiel; wer es nicht
  * braucht, lässt es weg.
  */
 export const VIEWS: Record<

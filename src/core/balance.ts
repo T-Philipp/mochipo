@@ -31,6 +31,9 @@ type DeepReadonly<T> = T extends object
  */
 const POOP_AFTER_MINUTES = 2;
 
+/** Ein Wert je Stufe des Könnens in den Spielen (0 bis 2, `Skill` in `src/ui/game/hide.ts`). */
+type PerSkill = [number, number, number];
+
 /** Abbau ab der Stufe Kind (Konzept, „Startwerte“). */
 const grownUp = {
 	fullnessEveryMinutes: 75,
@@ -151,7 +154,7 @@ const values = {
 	 * dem vorigen, gewürfelt zwischen von und bis (Platzhalter) – dann gibt es später wieder
 	 * etwas zu tun.
 	 */
-	poopSpacingMinutes: [20, 40],
+	poopSpacingMinutes: [20, 40] as [from: number, to: number],
 	/**
 	 * Ein Häufchen erscheint nur, während jemand da ist (AE3 a); warst du weg, wartet es bis
 	 * zu deinem nächsten Öffnen. Da ist, wer in den letzten so vielen Minuten etwas ins Log
@@ -207,7 +210,12 @@ const values = {
 	 * Sekunden bis eine Blase oben entwischt; die letzte startet so früh, dass auch sie
 	 * die Runde zu Ende steigen kann.
 	 */
-	bubbles: { bubbles: 12, seconds: 16, toWin: 8, riseSeconds: [4.5, 3.6, 2.8] },
+	bubbles: {
+		bubbles: 12,
+		seconds: 16,
+		toWin: 8,
+		riseSeconds: [4.5, 3.6, 2.8] as PerSkill,
+	},
 
 	/**
 	 * Fundstücke (M2.15 e, Platzhalter): so wahrscheinlich findet Mochipo nach einer
@@ -216,19 +224,19 @@ const values = {
 	finds: { chance: 0.4 },
 
 	/**
-	 * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Platzhalter): so viele Verstecke je Runde,
-	 * so viele Versuche je Versteck, ab `toWin` gefundenen gewonnen. Je Stufe des Könnens
-	 * (0 bis 2): alle wie viele Sekunden das Versteck raschelt (0: nie) und wie wahrscheinlich
-	 * Mochipo heimlich das Versteck wechselt. Die Stufe steigt mit jeder gewonnenen Runde.
+	 * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Platzhalter): so viele Büsche (`spots`),
+	 * so oft versteckt sich Mochipo je Runde (`hides`), so viele Versuche je Versteck, ab
+	 * `toWin` gefundenen gewonnen. Je Stufe des Könnens (0 bis 2): alle wie viele Sekunden
+	 * das Versteck raschelt (0: nie) und wie wahrscheinlich Mochipo heimlich das Versteck
+	 * wechselt. Die Stufe steigt mit jeder gewonnenen Runde und sinkt mit jeder verlorenen.
 	 */
-
 	hideAndSeek: {
 		spots: 3,
 		hides: 3,
 		tries: 3,
 		toWin: 2,
-		rustleSeconds: [2.2, 3.6, 0],
-		switchChance: [0, 0.2, 0.4],
+		rustleSeconds: [2.2, 3.6, 0] as PerSkill,
+		switchChance: [0, 0.2, 0.4] as PerSkill,
 	},
 
 	discipline: {

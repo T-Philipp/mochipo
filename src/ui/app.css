@@ -435,6 +435,8 @@ button.setting-tile[aria-pressed="true"] {
 		max(12px, env(safe-area-inset-left));
 	background: rgb(31 66 102 / 0.32);
 	pointer-events: auto;
+	/* Über allem des Hauptbildschirms, auch über Wunschblasen und Spielen (`game.css`) */
+	z-index: 10;
 }
 
 /* Die Karte ist so hoch wie ihr Inhalt; Breite und Mindesthöhe sind Platzhalter */
@@ -476,15 +478,6 @@ button.setting-tile[aria-pressed="true"] {
 	overflow: auto;
 }
 
-.draft {
-	margin: 0;
-	opacity: 0.75;
-}
-
-.screen > .pill {
-	justify-self: center;
-}
-
 /*
  * Popover (Status, M2.5): eine schmale Karte unter dem Knopf in der obersten Leiste. Nichts
  * wird abgedunkelt, der Hauptbildschirm bleibt bedienbar; die Schicht selbst fängt keinen Finger.
@@ -492,6 +485,8 @@ button.setting-tile[aria-pressed="true"] {
 .popover-layer {
 	position: absolute;
 	inset: 0;
+	/* Über den Wunschblasen und Gegenständen (`game.css`), damit nichts die Karte verdeckt */
+	z-index: 10;
 	width: min(100%, max(var(--unit), 320px));
 	margin-inline: auto;
 	padding: calc(max(12px, env(safe-area-inset-top)) + 62px)

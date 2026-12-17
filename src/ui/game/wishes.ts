@@ -21,7 +21,7 @@ export type Act =
 	| "won";
 
 /** Spiele, die ein Wunsch starten kann. */
-export type Game = "hide" | "blossoms" | "bubbles";
+export type MiniGame = "hide" | "blossoms" | "bubbles";
 
 export type WishId = "pet" | "ball" | "hide" | "blossoms" | "bubbles" | "snack";
 
@@ -32,7 +32,7 @@ export interface Wish {
 	/** Erfüllt durch diese Handlung … */
 	readonly act?: Act;
 	/** … oder ein Tipp startet dieses Spiel. */
-	readonly game?: Game;
+	readonly game?: MiniGame;
 }
 
 /** Alle Wünsche; ein neuer Wunsch ist ein neuer Eintrag (Platzhalter). */
@@ -45,11 +45,15 @@ export const WISHES: readonly Wish[] = [
 	{ id: "snack", places: ["kitchen"], act: "snack" },
 ];
 
-/** Zeiten der Wünsche in ms (Platzhalter): erster nach, sichtbar für, nächster nach. */
+/** Zeiten der Wünsche in ms (Platzhalter). */
 export const WISH_TIMES = {
+	/** Der erste Wunsch so lange nach dem Ankommen am Ort (oder sobald Mochipo bereit ist) … */
 	first: 6000,
+	/** … sichtbar so lange: ein Spiel-Wunsch … */
 	game: 10_000,
+	/** … ein Handlungs-Wunsch, der mehr Zeit braucht … */
 	act: 20_000,
+	/** … und der nächste so lange danach. */
 	again: 40_000,
 } as const;
 

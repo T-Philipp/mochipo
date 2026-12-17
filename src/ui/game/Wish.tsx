@@ -20,6 +20,13 @@ export interface WishProps {
 	readonly top: number | undefined;
 }
 
+/** Die Blase wackelt seitwärts und zeigt, wie es geht; startet neu, auch wenn sie gerade wackelt. */
+export function wobble(bubble: HTMLElement) {
+	bubble.classList.remove("wish-hint");
+	void bubble.offsetWidth;
+	bubble.classList.add("wish-hint");
+}
+
 export function Wish(props: WishProps) {
 	const element = useRef<HTMLButtonElement>(null);
 	const drag = useRef<{ pointer: number; x: number; dx: number }>(undefined);
@@ -42,15 +49,6 @@ export function Wish(props: WishProps) {
 		move(direction * window.innerWidth * 0.6, AWAY_MS);
 		bubble.style.opacity = "0";
 		window.setTimeout(props.onRefuse, AWAY_MS);
-	}
-
-	function wobble() {
-		const bubble = element.current;
-		if (!bubble) return;
-		bubble.classList.remove("wish-hint");
-		// Neu starten, auch wenn die Animation gerade läuft
-		void bubble.offsetWidth;
-		bubble.classList.add("wish-hint");
 	}
 
 	return (
@@ -78,7 +76,8 @@ export function Wish(props: WishProps) {
 				if (Math.abs(current.dx) >= SWIPE_PX) away(Math.sign(current.dx));
 				else {
 					move(0, 200);
-					if (Math.abs(current.dx) < 8) wobble();
+					if (Math.abs(current.dx) < 8 && element.current)
+						wobble(element.current);
 				}
 			}}
 			onPointerCancel={() => {

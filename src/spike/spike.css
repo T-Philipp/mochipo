@@ -62,10 +62,6 @@
 	grid-template-columns: repeat(3, 1fr);
 }
 
-.spike-row-two {
-	grid-template-columns: repeat(2, 1fr);
-}
-
 .spike-row-five {
 	grid-template-columns: repeat(5, 1fr);
 }

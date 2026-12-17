@@ -25,8 +25,8 @@ const KEEP_AFTER_MS = 10_000;
  * Alle sichtbaren Texte kommen über t() aus src/i18n.
  *
  * Seit M2.4 läuft das Spiel (`game/`): Die Szene zeigt Mochipo am Ort, an dem man gerade
- * ist, hell oder dunkel je nach Licht. Stumm, bis es den Ton-Schalter gibt (M2.10); zu
- * hören ist der Klang in der Werkbank.
+ * ist, hell oder dunkel je nach Licht. Seit M2.10 mit Ton, sobald der Browser ihn nach der
+ * ersten Berührung zulässt; Lautstärke in den Einstellungen.
  */
 export function App({ nav, game }: ScreenProps & { game: Game }) {
 	const id = nav.screen.value;

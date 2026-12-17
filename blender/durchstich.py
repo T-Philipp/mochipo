@@ -9,7 +9,8 @@ Je Form aus `formen.py` (Silhouette, Farbe, Merkmale, Blättchen):
   `docs/konzept.md`, „Format der Ebenen“)
 
 Dazu einmal für alle Formen: Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen)
-mit je 256 px und `effekte.json`.
+mit je 256 px und `effekte.json`, die Gegenstände (`ITEM_NAMES`) in einem Bild mit
+`gegenstaende.json` und das Ei (`render_egg`, seit M2.7).
 
 Der Mund wird nicht gerendert: Der Browser zeichnet ihn als Kurve.
 

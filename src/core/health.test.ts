@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, type Balance, DAY, HOUR } from "./balance";
+import { CATALOG } from "./forms";
+import { causeOfDeath, healthOf, maybeSick } from "./health";
+import { stageIsOver, stageMinutes } from "./lifespan";
+import { CHANNELS, rand } from "./random";
+import { initialState } from "./state";
+import { tick } from "./tick";
+import type { Catalog, PetState, SimpleCareKind } from "./types";
 
 /** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
 const EMPTY = BALANCE.careMistakes.emptyMinutes;
@@ -13,14 +20,6 @@ const NEUTRAL: Balance = {
 /** So viele Snacks in 24 Stunden sind gefahrlos; jeder weitere würfelt mit `SNACK_CHANCE`. */
 const SNACK_LIMIT = BALANCE.sickness.snackLimit;
 const SNACK_CHANCE = BALANCE.sickness.chancePerSnackOverLimit;
-
-import { CATALOG } from "./forms";
-import { causeOfDeath, maybeSick } from "./health";
-import { stageIsOver, stageMinutes } from "./lifespan";
-import { CHANNELS, rand } from "./random";
-import { initialState } from "./state";
-import { tick } from "./tick";
-import type { Catalog, PetState, SimpleCareKind } from "./types";
 
 const createdAt = Date.UTC(2027, 0, 10, 11, 0);
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
@@ -76,6 +75,55 @@ const act = (from: PetState, kind: SimpleCareKind, who = pet): PetState => {
 const share = (hits: number) => hits / PETS.length;
 const { afterSickMinutes, afterHungryMinutes, deathAfterMinutes } =
 	BALANCE.critical;
+
+describe("Gesundheit", () => {
+	const base = initialState(60, null);
+
+	it("ist gesund ohne Krankheit und krank mit", () => {
+		expect(healthOf(base)).toBe("healthy");
+		expect(healthOf({ ...base, illness: { dosesLeft: 1 } })).toBe("sick");
+	});
+
+	it("wird nach zwölf wachen Stunden Krankheit kritisch", () => {
+		const sick = { ...base, illness: { dosesLeft: 1 } };
+		expect(
+			healthOf({
+				...sick,
+				timers: timers({ sickMinutes: afterSickMinutes - 1 }),
+			}),
+		).toBe("sick");
+		expect(
+			healthOf({ ...sick, timers: timers({ sickMinutes: afterSickMinutes }) }),
+		).toBe("critical");
+	});
+
+	it("wird nach zwölf wachen Stunden Hunger kritisch", () => {
+		expect(
+			healthOf({
+				...base,
+				timers: timers({ hungryMinutes: afterHungryMinutes - 1 }),
+			}),
+		).toBe("healthy");
+		expect(
+			healthOf({
+				...base,
+				timers: timers({ hungryMinutes: afterHungryMinutes }),
+			}),
+		).toBe("critical");
+	});
+
+	it("zählt alte Krankheits-Minuten nicht, wenn die Krankheit vorbei ist", () => {
+		expect(healthOf({ ...base, timers: timers({ sickMinutes: 5000 }) })).toBe(
+			"healthy",
+		);
+	});
+
+	it("ist tot, sobald ein Tod eingetragen ist", () => {
+		expect(healthOf({ ...base, death: { cause: "old-age", minute: 9 } })).toBe(
+			"dead",
+		);
+	});
+});
 
 describe("Krank werden", () => {
 	it("würfelt für jedes Tier gleich, egal wie oft man fragt", () => {

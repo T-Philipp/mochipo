@@ -102,7 +102,10 @@ export type SimpleCareKind =
 	| "praise"
 	| "scold"
 	| "stroke"
-	/** Ballspielen außerhalb eines Minispiels: kleine Belohnung (2026-12-17). */
+	/**
+	 * Ein Treffer beim Ballspielen außerhalb eines Minispiels: kleine Belohnung, ein paar
+	 * Treffer heben die Laune (`care.toy.hitsPerMood`, M2.15 AH).
+	 */
 	| "toy"
 	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
 	| "wash";
@@ -110,11 +113,12 @@ export type SimpleCareKind =
 /**
  * Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms.
  *
- * `helper`: Pflege durch einen Helfer statt durch den Spieler – in der Werkbank der
- * Pfleger beim Sprung (M1.12). Sie wirkt auf die Werte, prägt aber nicht den Charakter:
+ * `helper`: Pflege durch einen Helfer statt durch den Spieler (M1.12, entschieden von
+ * Philipp am 2026-12-16). Sie wirkt auf die Werte, prägt aber nicht den Charakter:
  * kein Spielstil, keine Zuwendung, kein stolzer Moment, keine Erziehung (Loben und
- * Schimpfen bewirken nichts), und ein Quengeln gilt nicht als gesehen. Entschieden
- * von Philipp am 2026-12-16.
+ * Schimpfen bewirken nichts), und ein Quengeln gilt nicht als gesehen; sie zählt auch
+ * nicht als Besuch. Geschrieben hat das Feld nur der Pfleger beim Sprung im Spiel der
+ * Werkbank, das seit 2026-12-17 entfallen ist – derzeit setzt es niemand.
  */
 export type CareAction =
 	| {
@@ -230,7 +234,7 @@ export interface MistakeDay {
 /** Was in einer Stufe zusammenkam. */
 export interface StageTally {
 	readonly careMistakes: number;
-	/** Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln). */
+	/** Tage mit mindestens einer Zuwendung (Spielen, Ballspielen, Loben, Streicheln). */
 	readonly affectionDays: number;
 	/**
 	 * Gezähltes Streicheln: höchstens einmal je Stunde (`care.stroke.bonusEveryMinutes`).
@@ -246,7 +250,10 @@ export interface StyleCounters {
 	readonly snacks: number;
 	/** Streicheln, höchstens einmal je Stunde gezählt. */
 	readonly strokes: number;
-	/** Füttern, Spielen, Saubermachen, Medizin und Streicheln (gezählt wie `strokes`). */
+	/**
+	 * Füttern, Spielen, Saubermachen, Waschen, Medizin, Streicheln (gezählt wie `strokes`)
+	 * und Ballspielen (je voller Punkt Laune).
+	 */
 	readonly careTotal: number;
 	/** Davon am Abend, in Ortszeit. */
 	readonly careEvening: number;

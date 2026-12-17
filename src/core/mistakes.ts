@@ -24,9 +24,7 @@ import { localDay } from "./time";
 import type { CareMistakeKind, Catalog, Pet, PetState } from "./types";
 
 interface Neglect extends Pick<PetState, "timers" | "tallies" | "mistakeDays"> {
-	/** Arten, deren Frist in dieser Minute voll wurde – auch wenn der Deckel sie nicht zählt. */
-	readonly due: readonly CareMistakeKind[];
-	/** Davon gezählt. */
+	/** Arten, deren Frist in dieser Minute voll wurde und die der Deckel zählt. */
 	readonly counted: readonly CareMistakeKind[];
 }
 
@@ -66,6 +64,7 @@ export function neglect(
 		lightOnAsleepMinutes: state.timers.lightOnAsleepMinutes + (lit ? 1 : 0),
 	};
 
+	// Arten, deren Frist in dieser Minute voll wurde – auch wenn der Deckel sie nicht zählt
 	const due: CareMistakeKind[] = [];
 	if (
 		hungry &&
@@ -83,7 +82,7 @@ export function neglect(
 	const counted: CareMistakeKind[] = [];
 	if (due.length === 0) {
 		const { tallies, mistakeDays } = state;
-		return { timers, tallies, mistakeDays, due, counted };
+		return { timers, tallies, mistakeDays, counted };
 	}
 
 	const day = localDay(pet, minute, state.utcOffsetMinutes);
@@ -106,5 +105,5 @@ export function neglect(
 		};
 		counted.push(kind);
 	}
-	return { timers, tallies, mistakeDays, due, counted };
+	return { timers, tallies, mistakeDays, counted };
 }

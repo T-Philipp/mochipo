@@ -43,7 +43,10 @@ export interface SceneProps {
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen. */
 	readonly onPropHit?: ((name: string) => void) | undefined;
-	/** Eine Blüte ist gefangen oder gelandet (Minispiel, M2.6). */
+	/**
+	 * Eine Blüte ist gefangen oder gelandet (Minispiel, M2.6); `caught: false` meldet auch
+	 * eine Seifenblase, die oben entwischt ist (M2.15 a3).
+	 */
 	readonly onPetal?: ((name: string, caught: boolean) => void) | undefined;
 }
 

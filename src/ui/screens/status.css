@@ -73,14 +73,11 @@
 }
 
 .status-rows li {
+	--icon: 30px;
 	display: flex;
 	gap: 10px;
 	align-items: center;
 	min-height: 30px;
-}
-
-.status-rows li {
-	--icon: 30px;
 }
 
 .status-value {
@@ -99,6 +96,7 @@
 	margin-left: auto;
 	padding-bottom: 8px;
 	border-bottom: 2px solid rgb(31 66 102 / 0.25);
+	--icon: 26px;
 }
 
 .status-scale > [data-band] {
@@ -110,10 +108,6 @@
 
 .status-scale > [data-on="true"] {
 	opacity: 1;
-}
-
-.status-scale {
-	--icon: 26px;
 }
 
 .status-pointer {

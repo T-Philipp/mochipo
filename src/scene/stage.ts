@@ -125,7 +125,10 @@ export interface StageOptions {
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen (`name` aus `setProps`). */
 	readonly onPropHit?: ((name: string) => void) | undefined;
-	/** Eine Blüte ist gefangen (`true`) oder am Boden gelandet (`false`). */
+	/**
+	 * Eine Blüte ist gefangen (`true`) oder am Boden gelandet (`false`); `false` auch für eine
+	 * Seifenblase, die oben entwischt ist.
+	 */
 	readonly onPetal?: ((name: string, caught: boolean) => void) | undefined;
 }
 
@@ -270,12 +273,12 @@ const MAX_PIXEL_RATIO = 3;
 /** Schlüpfen: so lange leuchtet der Schein, so lange liegen die Schalenhälften. */
 const GLOW_SECONDS = 0.9;
 const BURST_SECONDS = 2.4;
+/** Abschied: so lange hellt Mochipo auf, so lange schwebt das Licht. Platzhalter. */
+const AWAY = { rise: 1.6, float: 2.6 } as const;
 /**
  * Entwicklung: so lange hellt Mochipo auf (`rise`), so hell wird es (`peak`, 1 = weiß), so
  * lange kehrt die Farbe zurück (`fall`). Platzhalter.
  */
-/** Abschied: so lange hellt Mochipo auf, so lange schwebt das Licht. Platzhalter. */
-const AWAY = { rise: 1.6, float: 2.6 } as const;
 const CHANGE = {
 	full: { rise: 1.6, peak: 1, fall: 0.8 },
 	short: { rise: 0.45, peak: 0.55, fall: 0.55 },
@@ -316,7 +319,6 @@ const smooth = (from: number, to: number, rate: number, seconds: number) =>
 const clamp = (value: number, limit: number) =>
 	Math.max(-limit, Math.min(limit, value));
 
-/** Stumm: für eine Bühne ohne Klang. */
 /**
  * Wo die Flecken auf dem Körper sitzen (Anteil von Breite und Höhe, vom Boden in der Mitte)
  * und welches Bild (M2.15 f, AE2, Platzhalter): erst Matsch, dann Gras, dann Krümel – unten
@@ -328,6 +330,7 @@ const SPOTS = [
 	{ sprite: "spot-crumbs", x: -0.02, y: 0.07, size: 0.2, angle: 0 },
 ] as const;
 
+/** Stumm: für eine Bühne ohne Klang. */
 const SILENT: Pick<Sound, "play" | "level" | "hush"> = {
 	play() {},
 	level: () => 0,
@@ -781,17 +784,17 @@ export function createStage(options: StageOptions): Stage {
 		tint = tintMatrix(wanted.hue, wanted.saturation);
 		choices = wanted.choices;
 		if (shown === next && scale === wanted.scale) return;
-		// Eine kleinere Figur klingt höher
 		scale = wanted.scale;
+		if (shown !== next) {
+			shown = next;
+			shownName = wanted.figure;
+			burstFigure = undefined;
+			// Die Delle gehört zur alten Figur
+			releaseFinger();
+			ripples = [];
+		}
+		// Eine kleinere Figur klingt höher
 		voice = voiceNow();
-		if (shown === next) return;
-		shown = next;
-		shownName = wanted.figure;
-		burstFigure = undefined;
-		voice = voiceNow();
-		// Die Delle gehört zur alten Figur
-		releaseFinger();
-		ripples = [];
 	}
 
 	function releaseFinger() {
@@ -892,16 +895,21 @@ export function createStage(options: StageOptions): Stage {
 		};
 	}
 
+	/** Stelle für Mochipo in Szenen-Einheiten → Welt, begrenzt auf die Bühne. */
+	function standWithin(x: number): number {
+		const half = (shown?.rig.width ?? 0.4) * scale * 0.5;
+		const limit = Math.max(0, worldNow().right - half);
+		return Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
+	}
+
 	/** Mund in Ruhe, in Bildkoordinaten; ohne Mund-Ebene etwas über der Körpermitte. */
-	function mouthOf(loaded: Loaded): { x: number; y: number } {
-		const layers = shownName === undefined ? undefined : parts.get(shownName);
-		const mouthPart = layers?.find((part) => part.kind === "mouth");
-		if (mouthPart?.kind === "mouth")
-			return { x: mouthPart.anchor.x, y: mouthPart.anchor.y };
-		return {
-			x: loaded.rig.groundX,
-			y: loaded.rig.groundY + loaded.rig.height * 0.45,
-		};
+	function mouthOf({ figure, rig }: Loaded): { x: number; y: number } {
+		const layer = figure.layers.find((each) => each.kind === "mouth");
+		if (layer?.kind === "mouth") {
+			const { x, y } = mouthAnchorFromBox(layer.box);
+			return { x, y };
+		}
+		return { x: rig.groundX, y: rig.groundY + rig.height * 0.45 };
 	}
 
 	function playOnce(clip: ClipName) {
@@ -1009,12 +1017,12 @@ export function createStage(options: StageOptions): Stage {
 			}
 		}
 
-		// Zur Seite: Mochipo hüpft hin, so schnell, dass es die Bühne in 0,8 s quert
-		const away = standTarget - standX;
-		if (Math.abs(away) > 0.002) {
+		// Zur Seite: Mochipo hüpft hin, so schnell, dass es die Bühne in `MOVE_SECONDS` quert
+		const toGo = standTarget - standX;
+		if (Math.abs(toGo) > 0.002) {
 			const world = worldNow();
 			const speed = (world.right - world.left) / MOVE_SECONDS;
-			standX += Math.sign(away) * Math.min(Math.abs(away), speed * seconds);
+			standX += Math.sign(toGo) * Math.min(Math.abs(toGo), speed * seconds);
 			if (once?.clip !== "hop") playOnce("hop");
 			attentiveUntil = time + ATTENTION_SECONDS;
 		}
@@ -1214,6 +1222,24 @@ export function createStage(options: StageOptions): Stage {
 	// --- Zeichnen ---
 	const point = [0, 0];
 
+	/** Aufrechtes Viereck von (`left`, `bottom`) bis (`right`, `top`) nach `quadPositions`. */
+	function boxQuad(left: number, bottom: number, right: number, top: number) {
+		quadPositions.set([left, bottom, right, bottom, left, top, right, top]);
+	}
+
+	/** Quadrat um (`x`, `y`) mit halber Kantenlänge `half`, um `angle` gedreht, nach `quadPositions`. */
+	function squareQuad(x: number, y: number, half: number, angle: number) {
+		const cos = Math.cos(angle) * half;
+		const sin = Math.sin(angle) * half;
+		let n = 0;
+		for (const sy of [-1, 1]) {
+			for (const sx of [-1, 1]) {
+				quadPositions[n++] = x + sx * cos - sy * sin;
+				quadPositions[n++] = y + sx * sin + sy * cos;
+			}
+		}
+	}
+
 	/** Kontaktschatten der Gegenstände: kleiner und blasser, je höher sie sind. */
 	function drawPropShadows() {
 		if (!shadowTexture) return;
@@ -1232,16 +1258,12 @@ export function createStage(options: StageOptions): Stage {
 			const halfHeight = halfWidth * 0.24;
 			const x = prop.x + ((left + right) / 2 - sprite.anchor[0]) * sprite.size;
 			const y = -prop.z;
-			quadPositions.set([
+			boxQuad(
 				figureX(x - halfWidth),
 				figureY(y - halfHeight),
 				figureX(x + halfWidth),
-				figureY(y - halfHeight),
-				figureX(x - halfWidth),
 				figureY(y + halfHeight),
-				figureX(x + halfWidth),
-				figureY(y + halfHeight),
-			]);
+			);
 			painter.draw(
 				unitQuad,
 				quadPositions,
@@ -1320,7 +1342,8 @@ export function createStage(options: StageOptions): Stage {
 			if (!entry || entry.prop.leaving) continue;
 			const { prop, sprite: id } = entry;
 			if (element.dataset.placed === undefined) element.dataset.placed = "";
-			const sprite = spriteOf(id) ?? FALLBACK_SPRITE;
+			const known = spriteOf(id);
+			const sprite = known ?? FALLBACK_SPRITE;
 			rect ??= canvas.getBoundingClientRect();
 			const unit = unitPixels(rect);
 			const center = centerOf(prop, sprite);
@@ -1337,7 +1360,7 @@ export function createStage(options: StageOptions): Stage {
 			const h = `${Math.round(height)}px`;
 			if (element.style.width !== w) element.style.width = w;
 			if (element.style.height !== h) element.style.height = h;
-			const drawn = propsTexture && spriteOf(id) ? "true" : "false";
+			const drawn = propsTexture && known ? "true" : "false";
 			if (element.dataset.drawn !== drawn) element.dataset.drawn = drawn;
 		}
 	}
@@ -1416,16 +1439,12 @@ export function createStage(options: StageOptions): Stage {
 		const half = light.size * (1 - 0.55 * t) * pulse;
 		const y = light.y + 0.55 * t * t + 0.12 * t;
 		const x = light.x + 0.03 * Math.sin(light.age * 2.4) * motion.sway;
-		quadPositions.set([
+		boxQuad(
 			figureX(x - half),
 			figureY(y - half),
 			figureX(x + half),
-			figureY(y - half),
-			figureX(x - half),
 			figureY(y + half),
-			figureX(x + half),
-			figureY(y + half),
-		]);
+		);
 		painter.draw(
 			unitQuad,
 			quadPositions,
@@ -1434,7 +1453,7 @@ export function createStage(options: StageOptions): Stage {
 		);
 	}
 
-	/** Heller Schein beim Schlüpfen: wächst und verblasst. */
+	/** Heller Schein (`flash`: Schlüpfen, Entwicklung, Abschied): wächst und verblasst. */
 	function drawGlow() {
 		if (!glow || !glowTexture) return;
 		const t = glow.age / GLOW_SECONDS;
@@ -1443,16 +1462,12 @@ export function createStage(options: StageOptions): Stage {
 			return;
 		}
 		const half = glow.size * (0.7 + 1.3 * Math.sqrt(t));
-		quadPositions.set([
+		boxQuad(
 			figureX(glow.x - half),
 			figureY(glow.y - half),
 			figureX(glow.x + half),
-			figureY(glow.y - half),
-			figureX(glow.x - half),
 			figureY(glow.y + half),
-			figureX(glow.x + half),
-			figureY(glow.y + half),
-		]);
+		);
 		painter.draw(unitQuad, quadPositions, glowTexture, (1 - t) ** 1.5);
 	}
 
@@ -1466,16 +1481,12 @@ export function createStage(options: StageOptions): Stage {
 		const halfWidth = rig.width * 0.56 * widthFactor * (1 - 0.3 * lift);
 		const halfHeight = 0.03 * unit * (1 - 0.3 * lift);
 		const y = rig.groundY + 0.004;
-		quadPositions.set([
+		boxQuad(
 			rig.groundX - halfWidth,
 			y - halfHeight,
 			rig.groundX + halfWidth,
-			y - halfHeight,
-			rig.groundX - halfWidth,
 			y + halfHeight,
-			rig.groundX + halfWidth,
-			y + halfHeight,
-		]);
+		);
 		painter.draw(unitQuad, quadPositions, shadowTexture, 0.55 - 0.25 * lift);
 	}
 
@@ -1577,27 +1588,19 @@ export function createStage(options: StageOptions): Stage {
 
 		// Flecken: sitzen auf dem Körper und wackeln mit (AE2)
 		if (propsTexture)
-			SPOTS.forEach((spot, index) => {
+			for (const [index, spot] of SPOTS.entries()) {
 				const level = spotLevels[index] ?? 0;
 				const mesh = propMeshes.get(spot.sprite);
-				if (level < 0.01 || !mesh || !propsTexture) return;
+				if (level < 0.01 || !mesh) continue;
 				place(
 					rig.groundX + spot.x * rig.width,
 					rig.groundY + spot.y * rig.height,
 					point,
 				);
 				const half = (spot.size * rig.width * (0.6 + 0.4 * level)) / 2;
-				const cos = Math.cos(spot.angle) * half;
-				const sin = Math.sin(spot.angle) * half;
-				let n = 0;
-				for (const sy of [-1, 1]) {
-					for (const sx of [-1, 1]) {
-						quadPositions[n++] = (point[0] ?? 0) + sx * cos - sy * sin;
-						quadPositions[n++] = (point[1] ?? 0) + sx * sin + sy * cos;
-					}
-				}
+				squareQuad(point[0] ?? 0, point[1] ?? 0, half, spot.angle);
 				painter.draw(mesh, quadPositions, propsTexture, level * 0.92);
-			});
+			}
 
 		// Effekt-Elemente: Der Ankerpunkt wandert mit dem Körper, die Bahn ist frei
 		if (!effectsTexture) return;
@@ -1614,18 +1617,12 @@ export function createStage(options: StageOptions): Stage {
 					named ? named[1] : rig.groundY + particle.anchorY * rig.height,
 					point,
 				);
-				const x = (point[0] ?? 0) + particle.x * rig.width;
-				const y = (point[1] ?? 0) + particle.y * rig.height;
-				const half = (particle.size * rig.width) / 2;
-				const cos = Math.cos(particle.rotation) * half;
-				const sin = Math.sin(particle.rotation) * half;
-				let n = 0;
-				for (const sy of [-1, 1]) {
-					for (const sx of [-1, 1]) {
-						quadPositions[n++] = x + sx * cos - sy * sin;
-						quadPositions[n++] = y + sx * sin + sy * cos;
-					}
-				}
+				squareQuad(
+					(point[0] ?? 0) + particle.x * rig.width,
+					(point[1] ?? 0) + particle.y * rig.height,
+					(particle.size * rig.width) / 2,
+					particle.rotation,
+				);
 				const uvs = effectUvs[EFFECT_SPRITES.indexOf(particle.sprite)];
 				if (uvs) painter.setUvs(effectMesh, uvs);
 				painter.draw(
@@ -1662,16 +1659,11 @@ export function createStage(options: StageOptions): Stage {
 			const size = figureSize(cssWidth, cssHeight) * scale;
 			const scaleX = (2 * size) / cssWidth;
 			const scaleY = (2 * size) / cssHeight;
-			painter.begin(
-				scaleX,
-				scaleY,
-				-0.5 * scaleX,
-				1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY,
-			);
+			const baseX = -0.5 * scaleX;
+			const baseY = 1 - 2 * GROUND - groundOfShown() * scaleY;
+			painter.begin(scaleX, scaleY, baseX, baseY);
 			drawPropShadows();
 			drawProps(false);
-			const baseX = -0.5 * scaleX;
-			const baseY = 1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY;
 			painter.shift(baseX + shiftOf() * scaleX, baseY);
 			painter.brighten(bright);
 			if (shown && layers && shownName !== burstFigure && !hiddenFigure)
@@ -1699,7 +1691,8 @@ export function createStage(options: StageOptions): Stage {
 			frames = 0;
 			scriptMs = 0;
 		}
-		handle = requestAnimationFrame(frame);
+		// Endet die Bühne während dieses Bildes (aus einem Rückruf), keine weitere Runde
+		if (!destroyed) handle = requestAnimationFrame(frame);
 	}
 	handle = requestAnimationFrame(frame);
 
@@ -1831,17 +1824,11 @@ export function createStage(options: StageOptions): Stage {
 			attentiveUntil = time + ATTENTION_SECONDS;
 		},
 		moveTo(x) {
-			const world = worldNow();
-			const half = (shown?.rig.width ?? 0.4) * scale * 0.5;
-			const limit = Math.max(0, world.right - half);
-			standTarget = Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
+			standTarget = standWithin(x);
 		},
 		standing: () => standX * FIGURE_SCALE,
 		placeAt(x) {
-			const world = worldNow();
-			const half = (shown?.rig.width ?? 0.4) * scale * 0.5;
-			const limit = Math.max(0, world.right - half);
-			standTarget = Math.max(-limit, Math.min(limit, x / FIGURE_SCALE));
+			standTarget = standWithin(x);
 			standX = standTarget;
 		},
 		setHidden(hidden) {
@@ -1886,11 +1873,11 @@ export function createStage(options: StageOptions): Stage {
 			const side = Math.random() < 0.5 ? -1 : 1;
 			const strength = motion.sway;
 			// Die obere Hälfte fliegt hoch und zur Seite, die untere hüpft zur anderen
-			const parts = [
+			const halves = [
 				["shell-top", 1.1 * side, 2.6, 7 * side],
 				["shell-bottom", -0.55 * side, 1.3, -2.5 * side],
 			] as const;
-			for (const [id, vx, vh, spin] of parts) {
+			for (const [id, vx, vh, spin] of halves) {
 				const sprite = spriteOf(id);
 				if (!sprite) continue;
 				const prop = createProp("thing", dome.x, 0.02, sprite.seat ?? 0);
@@ -1932,19 +1919,17 @@ export function createStage(options: StageOptions): Stage {
 					continue;
 				}
 				props.delete(placement.name);
-				// Vom Himmel: knapp über dem oberen Rand der Bühne
-				const sky = placement.fall
-					? (cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15
-					: 0;
-				const prop = createProp(placement.kind, x, z, sky);
+				// Knapp über dem oberen Rand der Bühne
+				const sky =
+					(cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15;
+				// Blüten fallen vom Himmel
+				const prop = createProp(placement.kind, x, z, placement.fall ? sky : 0);
 				if (placement.fall) prop.sink = sky / placement.fall;
 				// Seifenblasen: vom Boden bis über den oberen Rand
 				if (placement.rise) {
-					const top =
-						(cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15;
 					prop.h = 0.12;
-					prop.top = top;
-					prop.sink = -(top - prop.h) / placement.rise;
+					prop.top = sky;
+					prop.sink = -(sky - prop.h) / placement.rise;
 				}
 				props.set(placement.name, {
 					prop,

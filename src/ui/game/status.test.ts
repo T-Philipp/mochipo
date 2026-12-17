@@ -6,6 +6,7 @@ import type { PetState } from "../../core/types";
 import {
 	ageOf,
 	disciplineParts,
+	livedDays,
 	seenState,
 	stagePath,
 	stageProgress,
@@ -44,6 +45,15 @@ describe("Alter", () => {
 			unit: "days",
 			count: 12,
 		});
+	});
+});
+
+describe("Gelebte Tage", () => {
+	it("zählt angefangene Tage, mindestens einen", () => {
+		expect(livedDays(0)).toBe(1);
+		expect(livedDays(DAY)).toBe(1);
+		expect(livedDays(DAY + 1)).toBe(2);
+		expect(livedDays(3 * DAY - HOUR)).toBe(3);
 	});
 });
 

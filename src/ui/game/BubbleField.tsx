@@ -14,7 +14,7 @@ import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import { Bubbles as BubblesIcon } from "../icons";
-import { canPlay, counts } from "./blossoms";
+import { canPlay } from "./blossoms";
 import { type Bubble, planBubbles, resultOf, riseSeconds } from "./bubbles";
 import type { Game } from "./game";
 import { nextSkill, type Skill } from "./hide";
@@ -77,6 +77,7 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 		if (!stage || !state || round || !canPlay(state)) return;
 		clear();
 		settled.current = false;
+		stage.attend();
 		rise.current = riseSeconds(skill.current);
 		const bubbles = planBubbles(stage.reach(), Math.random, rounds.current++);
 		setRound({
@@ -157,12 +158,7 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 	useEffect(() => {
 		if (!result || settled.current) return;
 		settled.current = true;
-		const state = game.session.state.value;
-		if (state && counts(state)) game.director.perform("play", result);
-		else if (result === "won") game.director.joy();
-		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
-		// Zuletzt melden, sonst überschreibt der Eintrag der Runde den Sieg (Fundstücke, M2.15 e)
-		if (result === "won") game.director.note("won");
+		game.director.endRound(result);
 		skill.current = nextSkill(skill.current, result);
 		later(() => setRound(undefined), AFTER_MS);
 	}, [result]);

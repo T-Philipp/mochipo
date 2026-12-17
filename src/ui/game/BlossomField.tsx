@@ -15,7 +15,7 @@ import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import { Blossom } from "../icons";
-import { canPlay, counts, type Drop, planDrops, resultOf } from "./blossoms";
+import { canPlay, type Drop, planDrops, resultOf } from "./blossoms";
 import type { Game } from "./game";
 
 /** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
@@ -141,13 +141,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 	useEffect(() => {
 		if (!result || settled.current) return;
 		settled.current = true;
-		const state = game.session.state.value;
-		if (state && counts(state)) game.director.perform("play", result);
-		// Nur zum Spaß (volle Laune): gewonnen gibt es Freude, jedes Mal etwas anders (M2.15 a)
-		else if (result === "won") game.director.joy();
-		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
-		// Zuletzt melden, sonst überschreibt der Eintrag der Runde den Sieg (Fundstücke, M2.15 e)
-		if (result === "won") game.director.note("won");
+		game.director.endRound(result);
 		later(() => {
 			setRound(undefined);
 			game.stage.value?.moveTo(0);

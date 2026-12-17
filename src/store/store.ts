@@ -52,7 +52,7 @@ export interface Progress {
 	/** Neue Einträge, in ihrer Reihenfolge. */
 	readonly append: readonly LogEntry[];
 	readonly snapshot: Snapshot;
-	/** Nur, wenn sich das Tier selbst geändert hat (Name beim Schlüpfen). */
+	/** Nur, wenn sich das Tier selbst geändert hat (etwa `shown`, `seen`, `finds`). */
 	readonly pet?: Pet;
 }
 

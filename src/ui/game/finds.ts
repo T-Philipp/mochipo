@@ -1,13 +1,13 @@
 /**
  * Sammeln, bewusst leicht (M2.15 e, Philipp 2026-12-17: „sonst wird das noch zu einem
  * Rollenspiel“): Nach einer gewonnenen Runde findet Mochipo manchmal ein Fundstück, das es
- * noch nicht hat. Es liegt danach im Zimmer an der Wand. Keine Währung, kein Tausch, nichts
+ * noch nicht hat. Es liegt danach im Zimmer vorn am Boden. Keine Währung, kein Tausch, nichts
  * zu kaufen; die Funde gehören zum jeweiligen Mochipo (`Pet.finds`). Reine Daten und
  * Funktionen; Bilder aus Blender.
  */
 import { BALANCE } from "../../core/balance";
 
-/** Alle Fundstücke, in der Reihenfolge, in der sie an der Wand liegen. */
+/** Alle Fundstücke, in der Reihenfolge ihrer Plätze im Zimmer (`findSpot`). */
 export const FINDS = [
 	"find-shell",
 	"find-pebble",

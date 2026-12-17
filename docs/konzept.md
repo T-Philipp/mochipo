@@ -1,6 +1,6 @@
 # Konzept Mochipo
 
-Stand: 2026-12-16. Änderungen nur nach Entscheidung von Philipp; neue Entscheidungen zusätzlich in `entscheidungen.md`.
+Stand: 2026-12-17. Änderungen nur nach Entscheidung von Philipp; neue Entscheidungen zusätzlich in `entscheidungen.md`.
 
 ## Überblick
 
@@ -30,8 +30,8 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 
 | Wert | Bereich | sichtbar? | Was ihn ändert |
 | --- | --- | --- | --- |
-| Sattheit | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
-| Laune | 0–4 Stück | ja, als Symbole | sinkt mit der Zeit, Minispiel gewonnen +2, verloren +1, Ballspielen je Treffer ein Viertel (vier Treffer +1, im Zimmer und auf der Wiese, seit 2026-12-17), Verstecken gewonnen +2, verloren +1, Snack +1 |
+| Sattheit | 0–4 Stück | ja, als Blase | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
+| Laune | 0–4 Stück | ja, als Blase | sinkt mit der Zeit, Spiel gewonnen +2, verloren +1 (Blüten fangen, Verstecken, Seifenblasen), Ballspielen je Treffer ein Viertel (vier Treffer +1, im Zimmer und auf der Wiese, seit 2026-12-17), Streicheln +1 höchstens einmal je Stunde, Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen: das erste kurz danach, weitere aus derselben Fütterung 20 bis 40 Minuten später; sie erscheinen nur, während jemand da ist, sonst kurz nach dem nächsten Öffnen (seit 2026-12-17). Saubermachen entfernt alle, auch im Schlaf |
 | Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
 | Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
@@ -42,7 +42,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 ### Aktionen
 
 1. **Füttern:** Mahlzeit oder Snack. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit. Snacks nimmt es immer: Sie machen satt und froh, aber dick und in Mengen krank (entschieden am 2026-12-16).
-2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Antippen des Blütenbaums startet es, ohne eigenen Bildschirm. Blüten trudeln vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Auch Verlieren hebt die Laune ein wenig. Ist die Laune schon voll, zählt eine Runde nicht mehr, gespielt werden darf trotzdem. Daneben liegt auf der Wiese ein Ball: Trifft er Mochipo, ist das Ballspielen, eine kleine Belohnung, deutlich weniger als das Minispiel (entschieden am 2026-12-17). Weitere Spiele kommen später und belohnen wie das Minispiel deutlich mehr als der Ball.
+2. **Spielen:** das Minispiel „Blüten fangen“ auf der Wiese. Antippen des Blütenbaums startet es, ohne eigenen Bildschirm. Blüten trudeln vom Himmel, Mochipo fängt sie – durch Ziehen oder durch Tippen links und rechts. Rund 15 Sekunden, acht Blüten; ab fünf gefangenen ist gewonnen. Auch Verlieren hebt die Laune ein wenig. Ist die Laune schon voll, zählt eine Runde nicht mehr, gespielt werden darf trotzdem. Daneben liegt auf der Wiese ein Ball: Trifft er Mochipo, ist das Ballspielen, eine kleine Belohnung, deutlich weniger als das Minispiel (entschieden am 2026-12-17). Seit M2.15 gibt es zwei weitere Spiele, „Verstecken“ auf der Wiese und „Seifenblasen“ im Bad; sie belohnen wie das Minispiel deutlich mehr als der Ball (siehe „Etwas zu tun“).
 3. **Saubermachen und Baden** (seit 2026-12-17 zwei Ursachen, eine Blase): Häufchen macht man im Zimmer weg, auch im Schlaf. Beim Spielen und Naschen bekommt Mochipo manchmal Flecken (Matsch, Gras, Krümel; höchstens drei, nur wenn jemand da ist); im Bad rubbelt man sie mit dem Schwamm einzeln ab, der letzte bringt Seifenblasen und Freude. Flecken sind kein Pflegefehler und machen nicht krank, ab zwei ist Mochipo etwas unzufrieden. Die Sauberkeits-Blase zeigt beides zusammen und führt zuerst zu den Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
 5. **Licht aus/an und ins Bett bringen:** Licht aus ist ab der Zubettgehzeit erlaubt, drei Stunden vor der Schlafzeit (entschieden am 2026-12-16). Seit 2026-12-17 (M2.15 f) bringt man Mochipo damit ins Bett: Im Dunkeln schläft es binnen einer Minute ein und schläft bis zum Morgen; Licht an weckt es wieder. Müde sieht es nur in der letzten Stunde vor der Schlafzeit aus und ist dann lebendig müde (gähnt, reibt sich die Augen, nickt ein, kuschelt sich beim Kraulen in die Hand). Morgens geht das Licht von selbst an.
@@ -53,7 +53,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 
 Ein Pflegefehler entsteht, wenn …
 
-- Sattheit oder Laune länger als **5 Stunden** auf 0 stehen (jeder weitere 5-Stunden-Block zählt erneut). Von voll bis zum ersten Fehler vergehen so rund 10 Stunden ohne Füttern und 11 ohne Zuwendung (entschieden am 2026-12-16, vorher 3 Stunden),
+- Sattheit oder Laune länger als **5 Stunden** auf 0 stehen (jeder weitere 5-Stunden-Block zählt erneut). Von voll bis zum ersten Fehler vergehen so im Grundtakt rund 10 Stunden ohne Füttern und 11 ohne Zuwendung, ohne Besuch seit M2.15 (c) rund 15 und 17 (entschieden am 2026-12-16, vorher 3 Stunden),
 - Häufchen länger als **4 Stunden** liegen bleiben,
 - das Licht nach Beginn des Nachtschlafs länger als **1 Stunde** an bleibt (Nickerchen zählen nicht).
 
@@ -71,13 +71,13 @@ Ein Pflegefehler entsteht, wenn …
 
 ### Schlaf
 
-Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–6:30 Uhr, Kind 20–6:30 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 22–6:30 Uhr (entschieden am 2026-12-16, vorher 21:30–7:30 und für Baby und Kind bis 7 Uhr: Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich.
+Jede Stufe hat feste Schlafzeiten (Startwerte): Baby 19–6:30 Uhr, Kind 20–6:30 Uhr, Jugend 21–6:30 Uhr, Erwachsen und Senior 22–6:30 Uhr (entschieden am 2026-12-16, vorher 21:30–7:30 und für Baby und Kind bis 7 Uhr: Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können), die Geheimform `secret-moon` 23–9 Uhr. Keine Einstellung durch den Spieler. Die Schlafzeiten gelten in Ortszeit. Im Schlaf sinken Sattheit und Laune nur mit 20 % der normalen Geschwindigkeit, die Fristen bis „kritisch“ und bis zum Tod ruhen, und außer dem Licht gibt es keine Pflegefehler. Wecken ist nicht möglich: Licht an weckt nur ein Mochipo, das in der Zubettgehzeit ins Bett gebracht wurde (M2.15 f); im Schlaf angetippt, rüttelt es sich kurz wach und schläft weiter, ohne Folgen im Kern (M2.8).
 
 **Offen (2026-12-16): Morgenbesuch weckt.** Ein Besuch kurz vor der Aufwachzeit, etwa in der letzten Stunde, könnte Mochipo wecken („Guten Morgen“). Das wäre natürlicher als jede feste Uhrzeit: Wer früh aus dem Haus muss, fände kein schlafendes Mochipo mehr vor. Neue Mechanik, noch nicht entschieden.
 
 ### Urlaubs-Modus
 
-Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und es passiert nichts. Dafür sind im Kern Lebenszeit und Uhrzeit getrennt: Alter und Stufen zählen gelebte Minuten, die Schlafzeiten hängen an der Uhr. Grenzen (entschieden am 2026-12-15): Der Schalter liegt in den Einstellungen. Eine Pause dauert höchstens 14 Tage und endet dann von selbst. Solange Mochipo kritisch ist, lässt sie sich nicht einschalten. In der Pause ruht Mochipo sichtbar; ein Tipp beendet sie.
+Der Spieler kann Mochipo begrenzt pausieren. In der Pause altert es nicht, und es passiert nichts. Dafür sind im Kern Lebenszeit und Uhrzeit getrennt: Alter und Stufen zählen gelebte Minuten, die Schlafzeiten hängen an der Uhr. Grenzen (entschieden am 2026-12-15): Der Schalter liegt in den Einstellungen. Eine Pause dauert höchstens 14 Tage und endet dann von selbst. Solange Mochipo kritisch ist, lässt sie sich nicht einschalten. In der Pause schläft Mochipo, die Blasen ruhen, oben zeigt ein Koffer die restlichen Tage; ein Tipp auf den Koffer führt zu den Einstellungen, wo sich die Pause beenden lässt (M2.10).
 
 ### Krankheit
 
@@ -174,12 +174,12 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 - **Takt:** Schritte von 1 Minute Spielzeit. Beim Öffnen werden alle Schritte seit dem letzten Stand nachgeholt (8 Wochen ≈ 80.000 Schritte).
 - **Zufall nach Minute, nicht nach Aufruf:** Jeder Wurf hängt nur von Startwert, Minutenindex und Kanal ab (zählerbasierter Zufall). Das Ergebnis ist unabhängig davon, wie oft die App geöffnet wurde.
 - **Aktionen** werden mit Zeitstempel ins Pflege-Log geschrieben und in den Takt eingespielt.
-- **Der Snapshot ist die Wahrheit.** Er speichert den zuletzt berechneten Zustand samt Regelversion. Das Log ist nur Tagebuch und wird nie über den Snapshot hinaus neu durchgerechnet. Ändern sich später Regeln oder Zahlen, gelten sie ab dem Snapshot – ein lebendes Tier verändert sich nicht rückwirkend. Das Log wird nur angehängt, nie umsortiert oder gekürzt (auch nicht bei Export und Import): Der Snapshot merkt sich, wie viele Einträge eingerechnet sind. Trifft eine ältere App auf einen Snapshot neuerer Regeln, rechnet sie nicht, sondern lädt sich selbst neu.
+- **Der Snapshot ist die Wahrheit.** Er speichert den zuletzt berechneten Zustand samt Regelversion. Das Log ist nur Tagebuch und wird nie über den Snapshot hinaus neu durchgerechnet. Ändern sich später Regeln oder Zahlen, gelten sie ab dem Snapshot – ein lebendes Tier verändert sich nicht rückwirkend. Das Log wird nur angehängt, nie umsortiert oder gekürzt: Der Snapshot merkt sich, wie viele Einträge eingerechnet sind. Trifft eine ältere App auf einen Snapshot neuerer Regeln, rechnet sie nicht, sondern lädt sich selbst neu.
 - **Ortszeit:** Der Kern kennt keine Uhr und keine Zeitzone. Die Oberfläche schreibt den UTC-Versatz beim Schlüpfen und bei jeder Änderung (Sommerzeit, Reise) als Eintrag ins Log.
 - **Lebenszeit und Uhrzeit sind getrennt:** Alter und Stufen zählen gelebte Minuten (im Urlaubs-Modus stehen sie), Schlafzeiten hängen an der Uhr.
 - **Uhr zurückgestellt:** kein Rückwärtsrechnen, die Simulation wartet. Ein Eintrag mit einem Zeitpunkt vor dem bisher Gerechneten wirkt „jetzt“, in der Minute des Snapshots, statt verloren zu gehen. Vorstellen der Uhr wird nicht abgefangen.
 - **Vorausschau:** Die Simulation kann ohne Aktionen in die Zukunft rechnen – Grundlage für spätere Push-Nachrichten.
-- **Zeitraffer für Tests:** Entwickler-Schalter ×60 / ×3600.
+- **Zeitraffer für Tests:** `/?zeitraffer` mit ×1, ×60 und ×600 und eigener Datenbank (seit M2.4); der Spielstand unter der normalen Adresse bleibt unberührt.
 
 ### Lebensphasen
 
@@ -202,7 +202,7 @@ Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter
 | Laune −1 alle | 40 Min | 90 Min |
 | Häufchen nach Mahlzeit | kurz danach (Startwert: 2 Min) | kurz danach (Startwert: 2 Min) |
 
-Eine volle Anzeige (4) ist nach etwa 5–6 Stunden leer, der erste Pflegefehler kommt nach rund 10–11 Stunden ohne Besuch. Drei Blicke am Tag reichen für gute Pflege.
+Das ist der Grundtakt. Seit M2.15 (c) sinken Sattheit und Laune dreimal so schnell, solange jemand da ist, und halb so schnell ohne Besuch (siehe „Ohne Besuch ruhiger“). Ohne Besuch ist eine volle Anzeige ab dem Kind damit nach rund 10 bis 12 Stunden leer (im Grundtakt 5 bis 6), der erste Pflegefehler kommt 5 Stunden danach. Drei Blicke am Tag reichen für gute Pflege.
 
 ### Dauer der Erwachsenenphase
 
@@ -331,9 +331,9 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 **Erkenntnisse:** Echte Refraktion macht das Innere milchig, deshalb Alpha-Blending. Eckige Lichter erzeugen eckige Glanzflecken, deshalb runde. Vor dunklem Hintergrund wirkt das Gelee trüb, darum lebt Mochipo immer in einer hellen Umgebung, die durchschimmern darf. Ein Herzkern wurde getestet und verworfen.
 
-**Pipeline:** `blender/base.py` (Grundfigur, Augenzustände, Material, Licht, Kamera) → `blender/forms.py` (Formen als Parameter) → `blender/render.py` (Ebenen, headless) → `tools/pack.ts` (zuschneiden, WebP, JSON nach `public/figuren/`). Animationen entstehen nicht in Blender, sondern als Daten im Browser. Läuft lokal auf Philipps Rechnern (CachyOS, Arbeits-Mac).
+**Pipeline (Ziel für Phase 3):** `blender/base.py` (Grundfigur, Augenzustände, Material, Licht, Kamera) → `blender/forms.py` (Formen als Parameter) → `blender/render.py` (Ebenen, headless) → `tools/pack.ts` (zuschneiden, WebP, JSON nach `public/figuren/`). Bis dahin erledigt das `sh blender/durchstich.sh` mit `blender/durchstich.py` und den Formen aus `blender/formen.py` (siehe `blender/README.md`). Animationen entstehen nicht in Blender, sondern als Daten im Browser. Läuft lokal auf Philipps Rechnern (CachyOS, Arbeits-Mac).
 
-**Hintergründe:** Zimmer (Standard), Wiese (Spielen), Nacht (Schlaf). Bodenschatten wird mitgerendert.
+**Hintergründe:** vier Orte, Zimmer, Küche, Bad und Wiese, je mit und ohne Licht (seit M2.4; bis M3.7 Zeichnungen in `src/scene/backdrops/`). Bodenschatten wird mitgerendert.
 
 ## Architektur
 
@@ -374,7 +374,7 @@ Ausgeliefert wird so, dass Änderungen ankommen (M2.9, entschieden am 2026-12-17
 
 ## Datenmodell
 
-Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher. Die Installation bleibt trotzdem freiwillig und steht nur in den Einstellungen (entschieden am 2026-12-17); wer später installiert, beginnt dort neu. Export und Import gibt es nicht (entschieden am 2026-12-17). Ist der Spielstand unlesbar, kann man neu anfangen; Erinnerungen und entdeckte Formen bleiben. Export und Import sichern die eigenen Daten als Datei (M2.13).
+Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Datensatz trägt eine Schema-Version. Auf dem iPhone haben Safari und die installierte App getrennte Speicher. Die Installation bleibt trotzdem freiwillig und steht nur in den Einstellungen (entschieden am 2026-12-17); wer später installiert, beginnt dort neu. Export und Import gibt es nicht (entschieden am 2026-12-17). Ist der Spielstand unlesbar, kann man neu anfangen; Erinnerungen, entdeckte Formen und Einstellungen bleiben (M2.13).
 
 **Seit M2.2 (2026-12-16) steht der Aufbau der Datenbank in `src/store/schema.ts`** (Übersicht in `src/store/README.md`): Tier, Log und Snapshot hängen an der ID des Tiers, das Log liegt als ein Datensatz je Eintrag vor, jedes Schreiben ist alles oder nichts, Log und Snapshot kommen zusammen. Zwei offene Fenster überschreiben sich nicht; Daten einer neueren App werden nicht angefasst, sondern die App lädt sich neu.
 
@@ -387,7 +387,7 @@ Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Daten
 | `snapshot` | zuletzt berechneter Zustand + Minutenindex | laufend überschrieben |
 | `companions` | Erinnerungen an verstorbene Tiere | dauerhaft |
 | `unlocks` | gesehene Formen für die Galerie | dauerhaft |
-| `settings` | Ton an/aus, Sprache, Entwickler-Schalter | dauerhaft |
+| `settings` | Ton an/aus, Lautstärke, Vibration (seit M2.10; Sprache und Entwickler-Schalter noch nicht) | dauerhaft |
 
 ```typescript
 type Stage = 'egg' | 'baby' | 'child' | 'teen' | 'adult' | 'senior';
@@ -442,10 +442,10 @@ Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen. Auf dem Deskt
 
 Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die Adresse bleibt immer dieselbe, die Zurück-Geste des Geräts hat im Spiel keine Aufgabe, und wer neu lädt, beginnt auf dem Hauptbildschirm. Ein Wechsel zwischen Screens lädt nichts nach.
 
-1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Wie man lobt und schimpft, wird in M2.4 neu überlegt (ohne Knöpfe, entschieden am 2026-12-16); Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
+1. **Hauptbildschirm:** Szene mit Mochipo, unten vier Bedürfnis-Blasen (Hunger, Laune, Sauberkeit, Schlaf). Sie zeigen den Füllstand und führen an den passenden Ort; gepflegt wird dort mit der Hand (Futter zum Mund ziehen, mit dem Schwamm rubbeln, das Licht ausmachen). Erzogen wird ohne Knöpfe (entschieden am 2026-12-17, M2.4): Quengelt Mochipo, zeigt eine Gedankenblase einen Wunsch, sie wegzuwischen ist Schimpfen; im stolzen Moment ist Streicheln Loben. Medizin erscheint bei Krankheit. Antippen von Mochipo = Streicheln. Einzelheiten und Entwurf in `docs/design.md`.
 2. **„Während du weg warst …“:** keine Karte, sondern eine Begrüßung in der Szene (entschieden am 2026-12-17). Nach einer Pause freut sich Mochipo, dass du da bist, je länger die Pause, desto größer die Freude; danach hüpft die Blase dessen, was es braucht. Dazu eine kleine Zeile, die nur Schönes sagt (etwa „Mochipo hat 8 Stunden geschlafen“), gebaut aus den Ereignissen des Kerns (M1.10). Keine Liste der Versäumnisse, kein Schmollen: Ist Mochipo hungrig, traurig oder krank, ist die Freude kürzer und matter, und Mochipo zeigt den Grund selbst. Schläft es, schläft es weiter; Antippen rüttelt es kurz wach, ohne Folgen. Steht ein Moment an (Schlüpfen, Entwicklung, Abschied), ist er die Begrüßung. Gemessen wird die Pause ab „zuletzt hingesehen“ (`Pet.seen`).
 3. **Status:** das Herz oben links klappt eine schmale Karte auf, Mochipo bleibt sichtbar und anfassbar. Sie zeigt, was sonst nirgends steht: die Stufe als Weg aus Blättchen, das Alter in Tagen, das Gewicht gemessen am Normalgewicht der Stufe (leicht, gut, rundlich) und die Erziehung in vier Abschnitten. Sattheit und Laune zeigen die Blasen (entschieden am 2026-12-17).
-4. **Minispiel:** kein eigener Bildschirm, es läuft auf der Wiese selbst (seit M2.6). Der Blütenbaum startet es, oben zählt eine Reihe aus acht Blüten mit, die Blasen treten zurück.
+4. **Spiele:** kein eigener Bildschirm, sie laufen am Ort selbst: „Blüten fangen“ (seit M2.6, der Blütenbaum startet es) und „Verstecken“ auf der Wiese, „Seifenblasen“ im Bad (seit M2.15, Start als Wunsch von Mochipo). Oben zählt eine Reihe mit, die Blasen treten zurück.
 5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft – in der Szene, ohne eigenen Bildschirm. Einen Namen vergibt man nicht: Mochipo heißt Mochipo (entschieden am 2026-12-17). Der Installationshinweis kommt mit der Installierbarkeit (M2.9).
 6. **Entwicklung:** Leuchten, neue Form, Name der Form – in der Szene.
 7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“ – in der Szene.

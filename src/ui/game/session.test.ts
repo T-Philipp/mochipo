@@ -136,6 +136,34 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.finds).toEqual(["find-shell", "find-star"]);
 	});
 
+	it("speichert das Tier nach einem gescheiterten Speichern beim nächsten Mal mit", async () => {
+		let failures = 1;
+		const session = start(async () => {
+			const opened = await openStore({ name: DB_NAME });
+			if (!opened.ok) return opened;
+			const store = opened.store;
+			return {
+				...opened,
+				store: {
+					...store,
+					saveProgress: (progress) =>
+						failures-- > 0
+							? Promise.reject(new Error("Speicher voll"))
+							: store.saveProgress(progress),
+				},
+			};
+		});
+		await settled(session);
+		failures = 1;
+		session.addFind("find-shell");
+		await settled(session);
+		expect(session.phase.value).toBe("unsaved");
+		await session.persist();
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.finds).toEqual(["find-shell"]);
+	});
+
 	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
 		const session = start();
 		const defaults = { sound: true, volume: 1, vibration: true };

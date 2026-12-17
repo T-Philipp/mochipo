@@ -1,9 +1,10 @@
 /**
  * Was ein Bot bei einem Besuch als Nächstes tut (M1.11). Reine Funktion.
  *
- * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: Licht im Schlaf aus,
- * Schimpfen beim Quengeln, Loben im stolzen Moment, Medizin, Saubermachen, Füttern und
- * Spielen bis voll, einmal Streicheln, zuletzt das Licht aus, wenn Mochipo müde ist.
+ * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: im Schlaf Licht aus und
+ * Saubermachen; wach Schimpfen beim Quengeln, Loben im stolzen Moment, Medizin, Saubermachen,
+ * Waschen, Füttern und Spielen bis voll, einmal Streicheln, zuletzt ab der Zubettgehzeit
+ * ins Bett bringen (Licht aus).
  * Wie oft er spielt und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Er pflegt als Spieler, nicht als Helfer:
  * Seine Pflege prägt den Charakter.

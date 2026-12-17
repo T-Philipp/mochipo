@@ -3,21 +3,27 @@
  * Reine Funktion. Die Aktion wirkt in der Uhr-Minute, in der der Zustand steht;
  * `simulate` (M1.9) rechnet vorher bis dorthin.
  *
- * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Licht, das auch im
- * Schlaf geht – dann Schlaf – dann die Regeln der einzelnen Aktion.
+ * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Licht und das
+ * Saubermachen, die auch im Schlaf gehen – dann Schlaf – dann die Regeln der einzelnen
+ * Aktion.
  *
  * Platzhalter, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel hebt die
- * Laune weniger als ein gewonnenes, ohne stolzen Moment. Ballspielen (`toy`) hebt die
- * Laune höchstens alle 30 Minuten und zählt als Zuwendung. Loben außerhalb eines stolzen Moments wird angenommen und bewirkt
- * nichts. Licht aus in der müden Zeit lässt Mochipo nicht früher einschlafen. Wer
- * krank ist, nimmt auch keinen Snack. Im Schlaf gehen auch Saubermachen und Medizin
- * nicht. Streicheln bei voller Laune verbraucht den Bonus der Stunde.
+ * Laune weniger als ein gewonnenes, ohne stolzen Moment. Loben außerhalb eines stolzen
+ * Moments wird angenommen und bewirkt nichts. Wer krank ist, nimmt auch keinen Snack. Im
+ * Schlaf geht auch Medizin nicht. Streicheln bei voller Laune verbraucht den Bonus der
+ * Stunde.
  *
- * Gewürfelt wird nur beim Snack: Jeder Snack über dem Limit kann krank machen (M1.6).
+ * Entschieden: Licht aus geht ab der Zubettgehzeit; im Dunkeln schläft Mochipo dann ein
+ * (AE1 a, der Takt in `tick.ts`). Saubermachen geht auch im Schlaf, ohne zu wecken (W4).
+ * Ballspielen (`toy`) zählt jeden Treffer ohne Wartezeit: Ein paar Treffer heben die
+ * Laune um einen Punkt, und jeder Treffer zählt als Zuwendung (AH).
+ *
+ * Gewürfelt wird beim Snack (jeder über dem Limit kann krank machen, M1.6), bei Flecken
+ * vom Spielen und Naschen (AE2) und beim Abstand weiterer Häufchen (AE3).
  */
 import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
-import { CATALOG, stageOf } from "./forms";
+import { CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { CHANNELS, rand } from "./random";
 import { isBedtime, isSleepTime } from "./sleep";
@@ -69,7 +75,7 @@ function digest(
 	balance: Balance,
 ): number[] {
 	if (state.digestion.length === 0) return [poopAfter];
-	const [from = 20, to = from] = balance.poopSpacingMinutes;
+	const [from, to] = balance.poopSpacingMinutes;
 	const roll = rand(
 		pet.seed,
 		state.minute,
@@ -101,10 +107,6 @@ function soil(
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
 export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
 	state.proudUntil !== null && state.minute < state.proudUntil;
-
-/** Eine Stufe ohne Bedürfnisse (das Ei) nimmt keine Pflege an. */
-const takesCare = (stage: StageDef) =>
-	stage.fullnessEveryMinutes !== null || stage.moodEveryMinutes !== null;
 
 const raise = (level: Level, by: number, balance: Balance): Level =>
 	Math.max(0, Math.min(balance.maxLevel, level + by)) as Level;
@@ -362,7 +364,7 @@ export function applyAction(
 	const help = Object.hasOwn(stage.help ?? {}, action.kind)
 		? (stage.help?.[action.kind] ?? 0)
 		: 0;
-	if (!takesCare(stage)) {
+	if (!hasNeeds(stage)) {
 		if (help === 0) return { ok: false, reason: "unhatched" };
 		// Reicht die Hilfe, schlüpft das Ei sofort – nicht erst mit der nächsten Minute.
 		const helped = { ...state, stageCredit: state.stageCredit + help };

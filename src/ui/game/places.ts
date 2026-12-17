@@ -34,8 +34,8 @@ export type Gesture = "feed" | "rub" | "toss" | "press";
 export interface Item {
 	readonly gesture: Gesture;
 	/**
-	 * Pflege, die der Handgriff auslöst; `undefined`: nur zum Spielen, ohne Wirkung im
-	 * Kern (der Ball im Zimmer).
+	 * Pflege, die der Handgriff auslöst; `undefined`: ohne Wirkung im Kern (der Blütenbaum,
+	 * er startet das Minispiel).
 	 */
 	readonly care:
 		| Exclude<CareKind, "light-off" | "light-on">
@@ -97,7 +97,7 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "ball", kind: "ball" },
 	},
-	/** Im Zimmer: ein Ball zum Anstoßen; seit M2.15 (AH) bringt jeder Treffer ein wenig Laune wie auf der Wiese. */
+	/** Im Zimmer: ein Ball zum Werfen; seit M2.15 (AH) bringt jeder Treffer ein wenig Laune wie auf der Wiese. */
 	toy: {
 		gesture: "toss",
 		care: "toy",

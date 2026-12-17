@@ -1,8 +1,8 @@
 /**
- * Spieluhr mit Zeitraffer (M1.12 für die Werkbank, seit M2.4 auch für `/?zeitraffer`).
+ * Spieluhr mit Zeitraffer (M1.12 für die Werkbank, seit M2.4 für `/?zeitraffer`).
  * Reine Funktionen.
  *
- * Gerechnet wird mit einer eigenen Spielzeit, die schneller laufen oder springen kann.
+ * Gerechnet wird mit einer eigenen Spielzeit, die schneller laufen kann.
  * Gemerkt wird ein Anker: welche Spielzeit zu welcher echten Zeit galt und wie schnell sie
  * seitdem läuft. Alle Zeiten in ms. Im echten Spiel läuft die Uhr mit 1 und ist die echte Zeit.
  */
@@ -35,14 +35,3 @@ export const withSpeed = (
 	speed: Speed,
 	real: number,
 ): GameClock => ({ real, game: gameTime(clock, real), speed });
-
-/** Setzt die Spielzeit auf `game`, etwa nach einem Sprung. Nie zurück. */
-export const jumpTo = (
-	clock: GameClock,
-	game: number,
-	real: number,
-): GameClock => ({
-	real,
-	game: Math.max(game, gameTime(clock, real)),
-	speed: clock.speed,
-});

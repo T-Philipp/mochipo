@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
+import { BALANCE, DAY } from "../../core/balance";
 import { fmt, t } from "../../i18n";
 import type { Game } from "../game/game";
 import { vacationDaysLeft } from "../game/status";
@@ -30,7 +31,7 @@ const canVibrate = () =>
  * Einstellungen (M2.10): Lautstärke, Vibration, Urlaubs-Modus, Installation (seit M2.9),
  * Info und Datenschutz. Jede Zeile mit Symbol in einer farbigen Kachel, Text und einem
  * eigenen Schalter (Philipp, 2026-12-17: „Liebe zum Detail ist Kern des Spiels“). Export und
- * Import folgen mit M2.13.
+ * Import gibt es nicht (M2.13, AA).
  */
 export function Settings({ nav, game }: ScreenProps & { game: Game }) {
 	const [about, setAbout] = useState(false);
@@ -231,7 +232,9 @@ function Vacation({ game }: { game: Game }) {
 			? t("settings.vacation.left", { count: days })
 			: critical
 				? t("settings.vacation.critical")
-				: t("settings.vacation.hint");
+				: t("settings.vacation.hint", {
+						days: BALANCE.vacation.maxMinutes / DAY,
+					});
 	return (
 		<Row
 			tone="vacation"
