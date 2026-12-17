@@ -208,6 +208,11 @@ export interface Stage {
 	consumeProp(name: string, at: ScreenPoint): void;
 	/** Mitte des Gegenstands auf dem Bildschirm. */
 	propAt(name: string): ScreenPoint | undefined;
+	/**
+	 * Licht aus: Gegenstände dunkeln mit dem Raum ab (Philipp, 2026-12-17, J14). Mochipo
+	 * bleibt hell, damit das Gelee nicht trüb wirkt.
+	 */
+	setDark(dark: boolean): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
@@ -229,6 +234,8 @@ const MOUTH_THICKNESS = 0.0115;
 const MOUTH_INSIDE = [0.417, 0.435, 0.52] as const;
 const TONGUE = [240, 142, 164] as const;
 const EFFECT_NAMES = Object.keys(EFFECTS) as EffectName[];
+/** Farbe der Gegenstände bei ausgeschaltetem Licht: dunkler und bläulich wie der Raum (Platzhalter). */
+const NIGHT_SHADE = [0.5, 0.55, 0.8] as const;
 /** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
 const FALLBACK_SPRITE: PropSprite = {
 	id: "",
@@ -624,6 +631,10 @@ export function createStage(options: StageOptions): Stage {
 	>();
 	/** Knöpfe über den Gegenständen, nach Namen; dürfen vor dem Gegenstand ankommen. */
 	const elements = new Map<string, HTMLElement>();
+	/** Wie dunkel der Raum ist, 0 bis 1; blendet so weich wie der Hintergrund über. */
+	let darkness = 0;
+	let darkTarget = 0;
+	let propTint: number[] = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 	let gazeX = 0;
 	let gazeY = 0;
 
@@ -1010,6 +1021,9 @@ export function createStage(options: StageOptions): Stage {
 
 	/** Bewegt alle Gegenstände um einen Schritt; Treffer bringen Mochipo ins Wackeln. */
 	function stepProps(seconds: number) {
+		darkness = smooth(darkness, darkTarget, 6, seconds);
+		const shade = NIGHT_SHADE.map((value) => 1 + (value - 1) * darkness);
+		propTint = [shade[0] ?? 1, 0, 0, 0, shade[1] ?? 1, 0, 0, 0, shade[2] ?? 1];
 		if (props.size === 0) return;
 		const world = worldNow();
 		for (const [name, entry] of props) {
@@ -1107,7 +1121,7 @@ export function createStage(options: StageOptions): Stage {
 				quadPositions[n++] = figureY(pivot + (ry - pivot) * squashY);
 			}
 		}
-		painter.draw(mesh, quadPositions, texture, 1);
+		painter.draw(mesh, quadPositions, texture, 1, propTint);
 	}
 
 	/** Gegenstände vor oder hinter Mochipo, je nachdem, wo sie liegen. */
@@ -1571,6 +1585,9 @@ export function createStage(options: StageOptions): Stage {
 			entry.prop.grip = undefined;
 			entry.prop.flight = undefined;
 			entry.prop.consumed = { x: world.x, y: world.y, age: 0 };
+		},
+		setDark(dark) {
+			darkTarget = dark ? 1 : 0;
 		},
 		propAt(name) {
 			const entry = props.get(name);

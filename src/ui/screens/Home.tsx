@@ -84,20 +84,26 @@ function NeedBubble(props: {
 	need: Need;
 	level: Level;
 	here: boolean;
+	/** Mochipo schläft: Die Blase ist gedämpft und führt nirgendwohin (J4). */
+	resting: boolean;
 	onPress: () => void;
 }) {
 	const Icon = NEED_ICONS[props.need];
+	const level = t(`home.level.${props.need}`, { level: props.level });
 	return (
 		<button
 			type="button"
 			class="need"
 			data-kind={props.need}
-			data-low={props.level <= 1}
+			data-low={!props.resting && props.level <= 1}
+			aria-disabled={props.resting || undefined}
 			aria-current={props.here ? "location" : undefined}
 			style={`--fill:${props.level * 25}%`}
 			aria-label={t(`home.need.${props.need}`)}
-			aria-description={t(`home.level.${props.need}`, { level: props.level })}
-			onClick={props.onPress}
+			aria-description={props.resting ? `${level}. ${t("home.asleep")}` : level}
+			onClick={() => {
+				if (!props.resting) props.onPress();
+			}}
 		>
 			<Icon />
 		</button>
@@ -380,6 +386,7 @@ export function Home({
 							need={need}
 							level={levelOf(need, state, pet)}
 							here={placeOf(need) === here}
+							resting={state.asleep && need !== "sleep"}
 							onPress={() => {
 								const target = placeOf(need);
 								goTo(target === here && target !== HOME ? HOME : target);

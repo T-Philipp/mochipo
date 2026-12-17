@@ -12,7 +12,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | `expression.ts` | Zustand des Kerns → was zu sehen ist (`viewOf`, `MOOD_RULES`), Reaktionen auf Aktionen (rein) |
 | `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe |
 | `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein) |
-| `props.ts` | Gegenstände (M2.4): Format von `gegenstaende.json`, Schwerkraft, Würfe, Aufprall, Rollen, Mochipo als Kuppel für Bälle, Essen und Nachschub (rein). Gezeichnet und mit ihren Knöpfen verbunden in `stage.ts` (`setProps`, `bindProp`, `holdProp`, `launchProp`, `nudgeProp`, `consumeProp`, `propAt`) |
+| `props.ts` | Gegenstände (M2.4): Format von `gegenstaende.json`, Schwerkraft, Würfe, Aufprall, Rollen, Mochipo als Kuppel für Bälle, Essen und Nachschub (rein). Gezeichnet und mit ihren Knöpfen verbunden in `stage.ts` (`setProps`, `bindProp`, `holdProp`, `launchProp`, `nudgeProp`, `consumeProp`, `propAt`); bei Licht aus dunkeln sie ab (`setDark`), Mochipo nicht |
 | `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Haltungen, Mund, Augen, Effekte, Stimmungen, Charaktere (rein) |
 | `motion.ts` | volle oder ruhige Bewegung (rein) |
 | `sounds.ts`, `audio.ts` | Laute als Daten und Klangerzeugung mit Web Audio |

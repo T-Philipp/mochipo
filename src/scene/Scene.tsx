@@ -87,6 +87,7 @@ export function Scene(props: SceneProps) {
 		calm.addEventListener("change", applyMotion);
 
 		created.setLook(latest.current.look);
+		created.setDark(latest.current.backdrop.endsWith("-dark"));
 		// Geladen wird die gezeigte Figur; jede weitere, sobald sie gebraucht wird
 		const first = latest.current.look?.figure;
 		created
@@ -109,6 +110,11 @@ export function Scene(props: SceneProps) {
 			created.destroy();
 		};
 	}, []);
+
+	const dark = props.backdrop.endsWith("-dark");
+	useEffect(() => {
+		stage.current?.setDark(dark);
+	}, [dark]);
 
 	const { look } = props;
 	// Es zählt der Inhalt, nicht das Objekt

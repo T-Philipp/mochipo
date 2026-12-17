@@ -106,6 +106,13 @@
 	--tone: rgb(181 169 245);
 }
 
+/* Mochipo schläft: Nur die Schlaf-Blase führt noch ins Zimmer, die anderen ruhen (J4) */
+.need[aria-disabled="true"] {
+	opacity: 0.45;
+	filter: saturate(0.4);
+	cursor: default;
+}
+
 /* Fast leer: Die Blase macht mit kleinen Hüpfern auf sich aufmerksam */
 .need[data-low="true"] {
 	animation: need-nudge 1.4s ease-in-out infinite;

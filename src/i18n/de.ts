@@ -118,6 +118,7 @@ export const de = {
 	},
 	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
 	home: {
+		asleep: "Mochipo schläft",
 		need: {
 			hunger: "Hunger: in die Küche",
 			mood: "Laune: auf die Wiese",

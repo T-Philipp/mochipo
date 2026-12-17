@@ -46,7 +46,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.2 | Speicher-Adapter | P1 | erledigt · 2026-12-16 |
 | M2.3 | Szene mit verformten Ebenen | M2.1 | erledigt · 2026-12-16 |
 | M3.12 | Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen) | M2.3 | erledigt · 2026-12-16 |
-| M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | in Arbeit · Claude Code (Opus) auf CachyOS · 2026-12-17 · gebaut, wartet auf Philipps Blick |
+| M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | offen |
 | M2.6 | Minispiel | M2.4 | offen |
 | M2.7 | Lebenszyklus-Screens | M2.4 | offen |
@@ -355,6 +355,7 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [x] Zum Ausprobieren: `/?zeitraffer` mit ×1, ×60, ×600 und eigener Datenbank (Philipp, 2026-12-17)
 - [x] Gegenstände auf der Bühne (WebGL) mit echter Bewegung: Schwerkraft, Werfen mit dem Schwung des Fingers, Aufprallen, Rollen mit Drehung, Kontaktschatten; der Ball stößt Mochipo an (Philipp, 2026-12-17: „fühlt sich eher so an, als würde man nur nen div rumschieben“)
 - [x] Gegenstände in Blender gerendert, im Look von Mochipo: Schale, Snack, Medizin, Schwamm, Ball, Ball im Zimmer, Häufchen (aus M3.7 vorgezogen, Philipp, 2026-12-17)
+- [x] Von Philipp abgenommen (2026-12-17): Gegenstände „sehr gut, gefällt mir“; keine Rückkehr ins Zimmer von selbst; im Schlaf führt nur die Schlaf-Blase weiter; Gegenstände dunkeln nachts mit dem Raum ab; alle übrigen Platzhalter (J) bestätigt
 
 ### M2.5 Status-Screen
 
