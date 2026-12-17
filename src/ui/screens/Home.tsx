@@ -9,7 +9,6 @@ import {
 	ITEMS,
 	type Item,
 	type ItemName,
-	isDone,
 	itemsAt,
 	levelOf,
 	NEEDS,
@@ -62,9 +61,6 @@ const POOP_SPOTS = [
 
 /** Nach einem Treffer zählt der nächste erst nach dieser Pause (ms): Ein Ball springt oft mehrmals. */
 const HIT_PAUSE_MS = 1500;
-
-/** Nachdem das Bedürfnis eines Orts gestillt ist, so lange bis zur Rückkehr (ms, Platzhalter). */
-const RETURN_AFTER_MS = 600;
 
 const NEED_ICONS = {
 	hunger: IconFood,
@@ -173,15 +169,7 @@ export function Home({
 	const pet = session.pet.value;
 	const phase = session.phase.value;
 	const here = place.value;
-	const returning = useRef<number | undefined>(undefined);
 	const lastHit = useRef(0);
-
-	useEffect(
-		() => () => {
-			window.clearTimeout(returning.current);
-		},
-		[],
-	);
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
 	const hit = game.propHit.value;
@@ -226,24 +214,10 @@ export function Home({
 		return () => window.removeEventListener("keydown", onKey);
 	}, [here, inert]);
 
+	/** Den Ort wechselt nur, wer es will: Nach der Pflege bleibt man da (Philipp, 2026-12-17). */
 	function goTo(next: typeof here) {
-		window.clearTimeout(returning.current);
 		place.value = next;
 		game.stage.value?.attend();
-	}
-
-	/** Nach einer Pflege: Ist das Bedürfnis des Orts gestillt, geht es zurück ins Zimmer. */
-	function afterCare(seconds: number) {
-		const now = session.state.value;
-		const who = session.pet.value;
-		if (!now || !who || !isDone(place.value, now, who)) return;
-		window.clearTimeout(returning.current);
-		returning.current = window.setTimeout(
-			() => {
-				place.value = HOME;
-			},
-			seconds * 1000 + RETURN_AFTER_MS,
-		);
 	}
 
 	function use(name: ItemName) {
@@ -264,11 +238,8 @@ export function Home({
 			director.perform(current.lightOn ? "light-off" : "light-on");
 			return;
 		}
-		const { outcome, seconds } =
-			care === "play"
-				? director.perform("play", "won")
-				: director.perform(care);
-		if (outcome !== "refused") afterCare(seconds);
+		if (care === "play") director.perform("play", "won");
+		else director.perform(care);
 	}
 
 	if (phase === "broken")

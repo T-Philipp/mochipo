@@ -5,7 +5,6 @@ import { BACKDROPS } from "../../scene/layout";
 import {
 	HOME,
 	ITEMS,
-	isDone,
 	itemsAt,
 	levelOf,
 	NEEDS,
@@ -58,16 +57,6 @@ describe("Orte", () => {
 		expect(levelOf("hunger", state, pet)).toBe(1);
 		expect(levelOf("mood", state, pet)).toBe(3);
 		expect(levelOf("clean", state, pet)).toBe(2);
-	});
-
-	it("geht zurück ins Zimmer, sobald das Bedürfnis des Orts gestillt ist", () => {
-		expect(isDone("kitchen", baby({ fullness: 3 }), pet)).toBe(false);
-		expect(isDone("kitchen", baby({ fullness: 4 }), pet)).toBe(true);
-		expect(isDone("meadow", baby({ mood: 4 }), pet)).toBe(true);
-		expect(isDone("bath", baby({ poops: 0 }), pet)).toBe(true);
-		expect(isDone("bath", baby({ poops: 1 }), pet)).toBe(false);
-		// Im Zimmer ist man schon
-		expect(isDone(HOME, baby({ fullness: 4, mood: 4 }), pet)).toBe(false);
 	});
 
 	it("bringt die Medizin bei Krankheit an jeden Ort", () => {

@@ -5,7 +5,7 @@
  * hat einen Handgriff. Ein neuer Ort ist ein Eintrag in `PLACES` mit Hintergrund
  * (`Setting` aus der Szene) und Gegenständen; ein neuer Gegenstand ein Eintrag in `ITEMS`.
  *
- * Platzhalter: Wo Gegenstände stehen und wann es zurück ins Zimmer geht.
+ * Platzhalter: Wo Gegenstände stehen.
  */
 import type { CareKind, Level, Pet, PetState } from "../../core/types";
 import { cleanliness, restLevel, type Setting } from "../../scene/expression";
@@ -146,19 +146,6 @@ export function levelOf(
 		case "sleep":
 			return restLevel(state, pet);
 	}
-}
-
-/**
- * Zurück ins Zimmer, sobald das Bedürfnis des Orts gestillt ist. So bleibt man zum
- * Füttern, bis Mochipo satt ist, und muss nicht nach jedem Happen neu hingehen.
- */
-export function isDone(
-	place: PlaceName,
-	state: PetState,
-	pet: Pick<Pet, "createdAt">,
-): boolean {
-	if (place === HOME) return false;
-	return levelOf(PLACES[place].need, state, pet) === 4;
 }
 
 /** Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. */

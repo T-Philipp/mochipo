@@ -13,7 +13,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/game.ts` | das laufende Spiel: Sitzung, Regie, Bühne, Ort, Zeitraffer; entsteht einmal in `main.tsx` |
 | `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten, ohne Speicher |
 | `game/director.ts` | Regie: Zustand des Kerns → Figur, Charakter, Stimmung; Reaktion auf jede Pflege; feiert Schlüpfen und Entwicklung; Streicheln im stolzen Moment ist Loben |
-| `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände; wann es zurück ins Zimmer geht |
+| `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände |
 | `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste. Die Bühne zeichnet und bewegt den Gegenstand (`src/scene/props.ts`), der Knopf liegt unsichtbar darüber und wandert mit; fehlt das Bild, zeigt er sein Ersatzbild aus `icons.tsx` |
 | `game/Wish.tsx` | Wunsch beim Quengeln, wegwischen ist Schimpfen |
 | `game/clock.ts` | Spieluhr mit Zeitraffer (auch für die Werkbank) |
