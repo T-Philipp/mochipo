@@ -52,9 +52,10 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.7 | Lebenszyklus-Screens | M2.4 | erledigt · Claude Code · 2026-12-17 · von Philipp abgenommen |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
-| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
+| M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | in Arbeit · Claude Code · 2026-12-17 · Richtung vorgelegt (Y in `docs/stand.md`), wartet auf Philipp |
 | M2.13 | Export und Import | M2.2, M2.10 | offen |
-| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | offen |
+| M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
@@ -421,6 +422,16 @@ Steht in der Übersicht vor M2.11.
 - [ ] Eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen
 - [ ] Import prüft Schema- und Regelversion
 - [ ] Tests
+
+### M2.15 Etwas zu tun
+
+Steht in der Übersicht vor M2.11. Anlass: „nach ein paar Aktionen für lange Zeit nichts zu tun“ (Philipp, 2026-12-17, X); der Simulator misst 2,5 Minuten Beschäftigung je Besuch. Leitlinie: Wer drin ist, hat immer etwas zu tun. Gebaut in fünf Schritten, jeder wird Philipp gezeigt; zu Beginn jedes Schritts Bedenken und die dann anstehenden Einzelheiten. Alle mit Tests, (c) und (e) zusätzlich mit dem Lebenslauf-Simulator.
+
+- [ ] (a) Spielen geht immer: Ball und „Blüten fangen“ auch bei voller Laune, belohnt mit Freude statt Laune
+- [ ] (b) Kleine Wünsche: Mochipo wünscht sich ab und zu etwas Bestimmtes (gekrault werden, Ball zugeworfen bekommen, eine Blüte sehen) – freundlich wie ein Gegenstück zum Quengeln; erfüllt gibt es Freude und Zuwendung
+- [ ] (c) Ohne Besuch ruhiger: Bedürfnisse sinken schneller, solange man hinsieht, und langsamer, wenn man weg ist (Kern, neue Regelversion, mit dem Simulator eingestellt)
+- [ ] (d) Mochipo lebt sichtbar: herumlaufen, allein spielen, dösen (aus M3.4 vorgezogen)
+- [ ] (e) Sammeln: gefangene Blüten werden gesammelt, dafür Kleinigkeiten (Hut, Schleife, Deko im Zimmer); erst das Konzept mit Philipp, dann Bilder aus Blender
 
 ### M2.11 End-to-End-Test im Zeitraffer
 
