@@ -41,6 +41,8 @@ export interface SceneProps {
 	readonly onStats?: ((stats: Stats) => void) | undefined;
 	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
+	/** Ein Ball hat Mochipo getroffen. */
+	readonly onPropHit?: ((name: string) => void) | undefined;
 }
 
 /**
@@ -69,6 +71,7 @@ export function Scene(props: SceneProps) {
 				sound: props.sound,
 				onStats: (stats) => latest.current.onStats?.(stats),
 				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
+				onPropHit: (name) => latest.current.onPropHit?.(name),
 			});
 		} catch (error) {
 			latest.current.onError?.(error);

@@ -270,27 +270,39 @@ export const Meal = () => (
 	</svg>
 );
 
-/** Keks mit Streuseln: Snack. */
+/** Cupcake: Snack (wie das Bild aus Blender, seit 2026-12-17). */
 export const Snack = () => (
 	<svg viewBox="0 0 44 44" aria-hidden="true">
-		<circle
-			cx="22"
-			cy="22"
-			r="18"
-			fill="#f2c07a"
-			stroke="#8a6f57"
-			stroke-width="2.4"
-		/>
-		<circle cx="15" cy="16" r="2.6" fill="#7a4f37" />
-		<circle cx="27" cy="13" r="2.2" fill="#7a4f37" />
-		<circle cx="29" cy="25" r="2.6" fill="#7a4f37" />
-		<circle cx="17" cy="28" r="2.2" fill="#7a4f37" />
 		<path
-			d="M21 20l3 1M10 22l2 2M33 17l1 3"
-			stroke="#f58fb0"
-			stroke-width="2.2"
+			d="M10 24h24l-3.2 15h-17.6z"
+			fill="#8fd9c3"
+			stroke="#1f4266"
+			stroke-width="2.4"
+			stroke-linejoin="round"
+		/>
+		<path
+			d="M16 26l1 11M22 26v11M28 26l-1 11"
+			stroke="#5fb79e"
+			stroke-width="2"
 			stroke-linecap="round"
 		/>
+		<path
+			d="M8 24c-1-5 4-7 6-6 0-5 4-7 8-6 4-1 8 1 8 6 2-1 7 1 6 6z"
+			fill="#ffa3bf"
+			stroke="#1f4266"
+			stroke-width="2.4"
+			stroke-linejoin="round"
+		/>
+		<path d="M14 19q8 3 16 0" fill="none" stroke="#e57f9f" stroke-width="1.8" />
+		<circle
+			cx="22"
+			cy="8.5"
+			r="3.6"
+			fill="#e3283f"
+			stroke="#1f4266"
+			stroke-width="2"
+		/>
+		<circle cx="21" cy="7.4" r="1" fill="#fff" />
 	</svg>
 );
 

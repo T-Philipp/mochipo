@@ -32,6 +32,8 @@ export interface Game {
 	readonly refreshMs: number;
 	/** Nur unter `/?zeitraffer`. */
 	readonly timelapse: Timelapse | undefined;
+	/** Zuletzt hat ein Ball Mochipo getroffen (Name aus `places.ts`, Zeitpunkt). */
+	readonly propHit: Signal<{ name: string; at: number } | undefined>;
 }
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
@@ -103,6 +105,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		stage: signal(undefined),
 		place: signal(HOME),
 		refreshMs: options.timelapse ? 250 : 1000,
+		propHit: signal(undefined),
 		timelapse: options.timelapse
 			? {
 					speed,

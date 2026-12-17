@@ -27,6 +27,7 @@ import bmesh
 import bpy
 import numpy
 from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
@@ -415,5 +416,297 @@ for i, (name, objects) in enumerate(EFFECTS.items()):
 
 with open(os.path.join(out_dir, "effekte.json"), "w", encoding="utf-8") as f:
     json.dump({"version": 1, "image": "effekte.webp", "sprites": list(EFFECTS)}, f, indent="\t")
+    f.write("\n")
+
+# --- Gegenstände (M2.4, aus M3.7 vorgezogen): je ein quadratisches Bild, im selben Blickwinkel wie
+# Mochipo. Die Bühne zeichnet sie mit Schwerkraft, Drehung und Kontaktschatten (`src/scene/props.ts`).
+# Maße in Metern wie die Figur: Mochipo ist rund 1,25 m breit, das Bild der Figur zeigt 2,9 m
+FIGURE_ORTHO = 2.9
+ITEM_TILE = 256
+ITEM_COLUMNS = 4
+# Kontur feiner als bei der Figur (3 px bei 768 px auf 2,9 m): Die Bühne zeigt Gegenstände
+# um PROP_SCALE (src/scene/layout.ts) größer, dann ist die Kontur etwas feiner als Mochipos
+FIGURE_LINE = 0.55 * 3.0 / 768
+towards_camera = (cam.matrix_world.translation - tgt.matrix_world.translation).normalized()
+face_camera = Vector((0, 0, 1)).rotation_difference(towards_camera).to_matrix()
+
+
+def lathe(profile, segments=48, ripple=None):
+    """Drehkörper aus (Radius, Höhe); `ripple(winkel, höhe)` verformt den Radius (Rillen)."""
+
+    def build(bm):
+        verts = [bm.verts.new((r, 0, z)) for r, z in profile]
+        edges = [bm.edges.new((a, b)) for a, b in zip(verts, verts[1:])]
+        bmesh.ops.spin(
+            bm, geom=verts + edges, cent=(0, 0, 0), axis=(0, 0, 1), angle=2 * math.pi, steps=segments, use_duplicate=False
+        )
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        if ripple:
+            for v in bm.verts:
+                factor = ripple(math.atan2(v.co.y, v.co.x), v.co.z)
+                v.co.x *= factor
+                v.co.y *= factor
+
+    return build
+
+
+def torus(major, minor, z, segments=48, rings=16):
+    def build(bm):
+        rows = []
+        for i in range(segments):
+            a = i / segments * 2 * math.pi
+            row = []
+            for j in range(rings):
+                b = j / rings * 2 * math.pi
+                radius = major + minor * math.cos(b)
+                row.append(bm.verts.new((radius * math.cos(a), radius * math.sin(a), z + minor * math.sin(b))))
+            rows.append(row)
+        for i in range(segments):
+            for j in range(rings):
+                a, b = rows[i], rows[(i + 1) % segments]
+                bm.faces.new((a[j], b[j], b[(j + 1) % rings], a[(j + 1) % rings]))
+
+    return build
+
+
+def box(size, at=(0, 0, 0)):
+    def build(bm):
+        bmesh.ops.create_cube(bm, size=1.0)
+        for v in bm.verts:
+            v.co.x = v.co.x * size[0] + at[0]
+            v.co.y = v.co.y * size[1] + at[1]
+            v.co.z = v.co.z * size[2] + at[2]
+
+    return build
+
+
+def painted_ball(radius, colors, cap=None, segments=6):
+    """Kugel in Streifen (Wasserball); der Pol schaut zur Kamera, damit Drehen im Bild Rollen ist."""
+
+    def build(bm):
+        bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=radius)
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if cap is not None and abs(c.z) > radius * 0.93:
+                f.material_index = cap
+            else:
+                f.material_index = int((math.atan2(c.y, c.x) + math.pi) / (2 * math.pi) * segments) % segments % len(colors)
+        for v in bm.verts:
+            v.co = face_camera @ v.co
+            v.co.z += radius
+
+    return build
+
+
+def front_dots(radius, dots, size):
+    """Tupfen auf der sichtbaren Seite einer Kugel; (Winkel im Bild, Abstand von der Mitte 0..1)."""
+    made = []
+    right = Vector((1, 0, 0))
+    up = towards_camera.cross(right).normalized()
+    for angle, distance in dots:
+        direction = (towards_camera * math.sqrt(max(0.0, 1 - distance * distance))
+                     + (right * math.cos(angle) + up * math.sin(angle)) * distance).normalized()
+        at = direction * radius
+        made.append(ball(size, (at.x, at.y, at.z + radius), lambda co, d=direction: co - d * co.dot(d) * 0.6))
+    return made
+
+
+def soft(name, color, rough=0.45, coat=0.4, emit=0.0):
+    return mat(name, color, rough=rough, coat=coat, emit=emit)
+
+
+# Je Gegenstand: Teile (Aufbau, Material, ohne Kontur), Bildausschnitt in Metern, Höhe, Kugelradius
+items = {}
+
+
+def item(name, parts, frame, height, radius=None, glints=()):
+    objects = []
+    for i, (build, material, *rest) in enumerate(parts):
+        # Mehrere Materialien (Wasserball): die Flächen wählen ihres über den Index
+        many = material if isinstance(material, list) else [material]
+        o = new_mesh(f"Item-{name}-{i}", build, many[0], rest[0] if rest else ())
+        for m in many[1:]:
+            o.data.materials.append(m)
+        objects.append(o)
+    for j, (at, size) in enumerate(glints):
+        objects.append(glint(f"Item-{name}-glint-{j}", at, size))
+    # Mitte des Gegenstands auf das Ziel der Kamera, der Boden liegt eine halbe Höhe darunter
+    for o in objects:
+        o.location.z -= height / 2
+    items[name] = {"objects": objects, "frame": frame, "height": height, "radius": radius}
+
+
+bowl = soft("ItemBowl", (0.42, 0.66, 0.93), rough=0.25, coat=0.8)
+bowl_inside = soft("ItemBowlInside", (0.93, 0.96, 1.0), rough=0.3, coat=0.6)
+rice = soft("ItemRice", (0.99, 0.96, 0.88), rough=0.7, coat=0.0, emit=0.08)
+item(
+    "meal",
+    [
+        (lathe([(0, 0), (0.12, 0), (0.13, 0.025), (0.21, 0.07), (0.275, 0.15), (0.3, 0.2), (0.3, 0.215), (0, 0.215)]), bowl),
+        (lathe([(0, 0.18), (0.27, 0.18), (0.285, 0.21), (0, 0.21)]), bowl_inside),
+        (ball(0.235, (0, 0, 0.19), lambda co: Vector((co.x, co.y, co.z * 0.5))), rice),
+        (
+            lathe([(0, 0), (0.07, 0), (0.075, 0.012), (0.07, 0.024), (0, 0.024)]),
+            soft("ItemNaruto", (1.0, 0.62, 0.72), rough=0.4),
+        ),
+        (ball(0.04, (-0.085, -0.07, 0.265)), soft("ItemPea", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)),
+        (ball(0.032, (-0.02, -0.12, 0.255)), soft("ItemPea2", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)),
+    ],
+    frame=0.72,
+    height=0.29,
+)
+# Die Scheibe obenauf liegt schräg zur Kamera
+naruto = items["meal"]["objects"][3]
+naruto.rotation_euler = (math.radians(-35), 0, 0)
+naruto.location += Vector((0.08, -0.1, 0.27))
+
+frosting = soft("ItemFrosting", (1.0, 0.63, 0.76), rough=0.3, coat=0.7)
+item(
+    "snack",
+    [
+        (
+            lathe(
+                [(0, 0), (0.11, 0), (0.115, 0.01), (0.15, 0.15), (0.12, 0.15), (0, 0.15)],
+                segments=64,
+                ripple=lambda angle, z: 1 + 0.045 * math.cos(angle * 18) * min(1.0, z / 0.02),
+            ),
+            soft("ItemLiner", (0.53, 0.84, 0.76), rough=0.5),
+        ),
+        (torus(0.115, 0.065, 0.165), frosting),
+        (torus(0.07, 0.055, 0.235), frosting),
+        (ball(0.055, (0, 0, 0.29), lambda co: Vector((co.x, co.y, co.z * (1.4 if co.z > 0 else 1)))), frosting),
+        (ball(0.045, (0.01, -0.01, 0.37)), soft("ItemCherry", (0.9, 0.16, 0.26), rough=0.15, coat=1.0)),
+    ],
+    frame=0.48,
+    height=0.42,
+)
+
+
+def capsule_half(side, length, radius):
+    def shape(co):
+        x = co.x if co.x * side > 0 else 0.0
+        return Vector((x + side * (length / 2 - radius) * (1 if co.x * side > 0 else 0) - side * 0.004, co.y, co.z))
+
+    return ball(radius, (0, 0, radius), shape)
+
+
+item(
+    "medicine",
+    [
+        (capsule_half(-1, 0.38, 0.085), soft("ItemPillWhite", (0.97, 0.97, 0.99), rough=0.12, coat=1.0)),
+        (capsule_half(1, 0.38, 0.085), soft("ItemPillPink", (1.0, 0.42, 0.6), rough=0.12, coat=1.0)),
+    ],
+    frame=0.48,
+    height=0.17,
+)
+items["medicine"]["objects"][0].rotation_euler.z = math.radians(-14)
+items["medicine"]["objects"][1].rotation_euler.z = math.radians(-14)
+
+sponge_pore = soft("ItemPore", (0.88, 0.66, 0.2), rough=0.8, coat=0.0)
+pores = [(-0.11, 0.035), (-0.03, 0.06), (0.06, 0.03), (0.12, 0.07), (-0.07, 0.085), (0.02, 0.095)]
+item(
+    "sponge",
+    [
+        (box((0.36, 0.22, 0.12), (0, 0, 0.06)), soft("ItemSponge", (1.0, 0.84, 0.32), rough=0.75, coat=0.0, emit=0.05),
+         (("BEVEL", {"width": 0.035, "segments": 4}),)),
+        (box((0.36, 0.22, 0.05), (0, 0, 0.145)), soft("ItemScrub", (0.36, 0.72, 0.44), rough=0.6),
+         (("BEVEL", {"width": 0.02, "segments": 3}),)),
+    ],
+    frame=0.48,
+    height=0.17,
+)
+for k, (x, z) in enumerate(pores):
+    o = new_mesh(f"Item-sponge-pore-{k}", ball(0.016, (x, -0.112, z), lambda co: Vector((co.x, co.y * 0.35, co.z))), sponge_pore)
+    noline.objects.link(o)
+    sc.collection.objects.unlink(o)
+    o.location.z -= items["sponge"]["height"] / 2
+    items["sponge"]["objects"].append(o)
+
+white = soft("ItemBallWhite", (0.98, 0.98, 0.98), rough=0.4, coat=0.0, emit=0.2)
+beach = [
+    soft("ItemBallPink", (1.0, 0.32, 0.52), rough=0.4, coat=0.0, emit=0.2),
+    white,
+    soft("ItemBallYellow", (1.0, 0.75, 0.15), rough=0.4, coat=0.0, emit=0.2),
+    white,
+    soft("ItemBallBlue", (0.25, 0.58, 0.95), rough=0.4, coat=0.0, emit=0.2),
+    white,
+]
+BALL_RADIUS = 0.2
+item(
+    "ball",
+    [(painted_ball(BALL_RADIUS, beach, cap=1), beach)],
+    frame=0.48,
+    height=2 * BALL_RADIUS,
+    radius=BALL_RADIUS,
+)
+
+TOY_RADIUS = 0.16
+dots = soft("ItemToyDot", (1.0, 0.4, 0.6), rough=0.4, coat=0.0, emit=0.3)
+item(
+    "toy",
+    [(ball(TOY_RADIUS, (0, 0, TOY_RADIUS)), soft("ItemToy", (0.3, 0.8, 0.7), rough=0.4, coat=0.0, emit=0.3))]
+    + [(b, dots) for b in front_dots(TOY_RADIUS, [(0.3, 0.0), (1.9, 0.62), (3.6, 0.6), (5.2, 0.7)], 0.034)],
+    frame=0.38,
+    height=2 * TOY_RADIUS,
+    radius=TOY_RADIUS,
+)
+# Tupfen ohne Kontur, sonst zerfällt die Kugel in Flecken
+for o in items["toy"]["objects"][1:]:
+    noline.objects.link(o)
+    sc.collection.objects.unlink(o)
+
+# Glanz der Bälle als eigenes Bild: Er dreht sich nicht mit, das Licht bleibt, wo es ist
+shine = clear(mat("ItemShine", (1, 1, 1), rough=0.05, alpha=0.05, coat=1.0, method="BLENDED"))
+# Glanzpunkt oben links auf der Seite zur Kamera
+spot = (towards_camera * 0.75 + Vector((-0.45, 0, 0.45))).normalized() * 0.2
+item("shine", [(ball(0.2, (0, 0, 0.2)), shine)], frame=0.48, height=0.4, radius=0.2,
+     glints=[((spot.x, spot.y, spot.z + 0.2), 0.026)])
+for o in items["shine"]["objects"]:
+    if o.name not in noline.objects:
+        noline.objects.link(o)
+        sc.collection.objects.unlink(o)
+
+poo = soft("ItemPoop", (0.56, 0.37, 0.25), rough=0.35, coat=0.6)
+item(
+    "poop",
+    [
+        (torus(0.13, 0.075, 0.075), poo),
+        (torus(0.085, 0.062, 0.175), poo),
+        (ball(0.07, (0, 0, 0.25), lambda co: Vector((co.x * (1 - 0.5 * max(0, co.z) / 0.07), co.y * (1 - 0.5 * max(0, co.z) / 0.07), co.z * (1.5 if co.z > 0 else 1)))), poo),
+    ],
+    frame=0.5,
+    height=0.36,
+)
+
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop"]
+assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
+os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
+r.resolution_x = r.resolution_y = ITEM_TILE
+sprites = []
+for i, name in enumerate(ITEM_NAMES):
+    spec = items[name]
+    frame = spec["frame"]
+    cam.data.ortho_scale = frame
+    # Kontur so dick wie bei der Figur, gemessen an der Welt
+    r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE
+    layer.update()
+    render(sc, os.path.join(out_dir, "gegenstaende", f"{i}-{name}.png"), spec["objects"])
+    # Ankerpunkt: Mitte der Standfläche, bei Bällen die Mitte der Kugel (0..1, Ursprung unten links)
+    base = tgt.matrix_world.translation + Vector((0, 0, -spec["height"] / 2 + (spec["radius"] or 0)))
+    anchor = world_to_camera_view(sc, cam, base)
+    sprite = {"id": name, "size": round(frame / FIGURE_ORTHO, 5), "anchor": [round(anchor.x, 4), round(anchor.y, 4)]}
+    # Was der Gegenstand im Bild einnimmt (Schatten, Tippfläche): links, unten, rechts, oben, 0..1
+    sprite["box"] = [round(v, 4) for v in image_box(sc, [o for o in spec["objects"] if o.type == "MESH"])]
+    if spec["radius"]:
+        sprite["radius"] = round(spec["radius"] / FIGURE_ORTHO, 5)
+    sprites.append(sprite)
+cam.data.ortho_scale = 1.2
+
+with open(os.path.join(out_dir, "gegenstaende.json"), "w", encoding="utf-8") as f:
+    json.dump(
+        {"version": 1, "image": "gegenstaende.webp", "columns": ITEM_COLUMNS, "rows": math.ceil(len(sprites) / ITEM_COLUMNS), "sprites": sprites},
+        f,
+        indent="\t",
+    )
     f.write("\n")
 print("Durchstich: fertig ->", out_dir)

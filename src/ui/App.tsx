@@ -77,6 +77,7 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 					director.setStage(stage);
 				}}
 				onPet={(zone) => director.stroke(zone)}
+				onPropHit={(name) => (game.propHit.value = { name, at: Date.now() })}
 			/>
 			{(atHome || SCREENS[id].look === "overlay") && (
 				<Home nav={nav} game={game} inert={!atHome} />

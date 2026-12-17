@@ -9,6 +9,7 @@
  */
 import type { CareKind, Level, Pet, PetState } from "../../core/types";
 import { cleanliness, restLevel, type Setting } from "../../scene/expression";
+import type { PropKind } from "../../scene/props";
 
 /** Bedürfnisse in der Reihenfolge der Blasen. */
 export const NEEDS = ["hunger", "mood", "clean", "sleep"] as const;
@@ -37,17 +38,58 @@ export interface Item {
 	/** Lage in Szenen-Einheiten: waagrecht von Mochipo aus, senkrecht vom Boden (nach unten positiv). */
 	readonly x: number;
 	readonly y: number;
+	/**
+	 * Bild auf der Bühne (`gegenstaende.json` aus Blender) und wie es sich bewegt. Ohne Bild
+	 * bleibt der Gegenstand ein Element im Dokument (die Lampe gehört zum Zimmer).
+	 */
+	readonly prop?: { readonly sprite: string; readonly kind: PropKind };
 }
 
 export const ITEMS = {
-	meal: { gesture: "feed", care: "meal", x: 0.36, y: 0.06 },
-	snack: { gesture: "feed", care: "snack", x: 0.36, y: 0.24 },
-	medicine: { gesture: "feed", care: "medicine", x: -0.36, y: 0.1 },
-	sponge: { gesture: "rub", care: "clean", x: 0.36, y: 0.12 },
-	/** Auf der Wiese: Spielen. Bis zum Minispiel (M2.6) zählt jeder Wurf als gewonnen. */
-	ball: { gesture: "toss", care: "play", x: 0.36, y: 0.12 },
+	meal: {
+		gesture: "feed",
+		care: "meal",
+		x: 0.32,
+		y: 0.04,
+		prop: { sprite: "meal", kind: "thing" },
+	},
+	snack: {
+		gesture: "feed",
+		care: "snack",
+		x: 0.4,
+		y: 0.2,
+		prop: { sprite: "snack", kind: "thing" },
+	},
+	medicine: {
+		gesture: "feed",
+		care: "medicine",
+		x: -0.34,
+		y: 0.12,
+		prop: { sprite: "medicine", kind: "thing" },
+	},
+	sponge: {
+		gesture: "rub",
+		care: "clean",
+		x: 0.34,
+		y: 0.12,
+		prop: { sprite: "sponge", kind: "thing" },
+	},
+	/** Auf der Wiese: Spielen, wenn der Ball Mochipo trifft. Bis zum Minispiel (M2.6) zählt das als gewonnen. */
+	ball: {
+		gesture: "toss",
+		care: "play",
+		x: 0.34,
+		y: 0.12,
+		prop: { sprite: "ball", kind: "ball" },
+	},
 	/** Im Zimmer: ein Ball zum Anstoßen, ohne Wirkung im Kern (Philipp, 2026-12-17, I3). */
-	toy: { gesture: "toss", care: undefined, x: -0.4, y: 0.2 },
+	toy: {
+		gesture: "toss",
+		care: undefined,
+		x: -0.36,
+		y: 0.2,
+		prop: { sprite: "toy", kind: "ball" },
+	},
 	lamp: { gesture: "press", care: "light", x: 0.38, y: 0 },
 } as const satisfies Record<string, Item>;
 

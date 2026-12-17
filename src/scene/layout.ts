@@ -17,6 +17,12 @@ export const FIGURE_PER_HEIGHT = 9 / 16;
 export const FIGURE_SCALE = 0.72;
 
 /**
+ * Gegenstände (Schale, Ball …) in Blender-Größe wirken neben Mochipo zu klein, besonders
+ * neben dem Baby; die Bühne zeigt sie um so viel größer (Platzhalter, 2026-12-17).
+ */
+export const PROP_SCALE = 1.6;
+
+/**
  * Hintergründe: je einer als Vektorbild unter `backdrops/`. Jeder Ort hat eine Fassung mit
  * Licht und eine ohne (`-dark`, Philipp, 2026-12-17); welcher Ort welche zeigt, steht in
  * `src/ui/game/places.ts`.

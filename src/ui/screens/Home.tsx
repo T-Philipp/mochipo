@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { t } from "../../i18n";
+import type { PropPlacement } from "../../scene/stage";
 import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import {
 	HOME,
 	ITEMS,
+	type Item,
 	type ItemName,
 	isDone,
 	itemsAt,
@@ -15,7 +17,7 @@ import {
 	PLACES,
 	placeOf,
 } from "../game/places";
-import { SceneItem } from "../game/SceneItem";
+import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { Wish } from "../game/Wish";
 import {
 	Ball,
@@ -52,11 +54,14 @@ const WITHOUT_ENTRY: readonly Screen[] = [
  * Szenen-Einheiten. Außerhalb des Körpers, damit sie dem Streicheln keinen Tipp wegnehmen.
  */
 const POOP_SPOTS = [
-	{ x: -0.33, row: 0 },
-	{ x: -0.43, row: 0 },
-	{ x: -0.38, row: 0.07 },
-	{ x: -0.48, row: 0.07 },
+	{ x: -0.3, row: 0.02 },
+	{ x: -0.42, row: 0.03 },
+	{ x: -0.24, row: 0.14 },
+	{ x: -0.38, row: 0.16 },
 ] as const;
+
+/** Nach einem Treffer zählt der nächste erst nach dieser Pause (ms): Ein Ball springt oft mehrmals. */
+const HIT_PAUSE_MS = 1500;
 
 /** Nachdem das Bedürfnis eines Orts gestillt ist, so lange bis zur Rückkehr (ms, Platzhalter). */
 const RETURN_AFTER_MS = 600;
@@ -109,6 +114,29 @@ function itemLabel(name: ItemName, state: PetState): string {
 	return t(`home.item.${name}`);
 }
 
+/** Ein Häufchen auf der Bühne; antippen macht sauber. */
+function PoopButton(props: { game: Game; index: number }) {
+	const button = useRef<HTMLButtonElement>(null);
+	useBoundProp(props.game, `poop-${props.index}`, button);
+	const spot = POOP_SPOTS[props.index] ?? POOP_SPOTS[0];
+	return (
+		<button
+			ref={button}
+			type="button"
+			class="scene-item poop"
+			style={`--x:${spot.x};--y:${spot.row}`}
+			aria-label={t("home.poop")}
+			onClick={() => {
+				props.game.director.perform("clean");
+			}}
+		>
+			<div class="scene-item-art">
+				<Poop />
+			</div>
+		</button>
+	);
+}
+
 /** Abschied, Platzhalter bis M2.7: Ursache, Alter – und ein neues Ei. */
 function Farewell(props: { state: PetState; onNewEgg: () => void }) {
 	const { death, livedMinutes } = props.state;
@@ -146,6 +174,7 @@ export function Home({
 	const phase = session.phase.value;
 	const here = place.value;
 	const returning = useRef<number | undefined>(undefined);
+	const lastHit = useRef(0);
 
 	useEffect(
 		() => () => {
@@ -153,6 +182,39 @@ export function Home({
 		},
 		[],
 	);
+
+	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
+	const hit = game.propHit.value;
+	useEffect(() => {
+		if (!hit || hit.at - lastHit.current < HIT_PAUSE_MS) return;
+		lastHit.current = hit.at;
+		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
+	}, [hit]);
+
+	// Was auf der Bühne liegt: die Gegenstände des Orts und im Zimmer die Häufchen
+	const stage = game.stage.value;
+	const onStage: PropPlacement[] = [];
+	if (state && !state.death && state.stage !== "egg") {
+		for (const name of itemsAt(here, state)) {
+			const { prop, x, y }: Item = ITEMS[name];
+			if (prop)
+				onStage.push({ name, sprite: prop.sprite, kind: prop.kind, x, z: y });
+		}
+		if (PLACES[here].poops)
+			POOP_SPOTS.slice(0, state.poops).forEach((spot, index) => {
+				onStage.push({
+					name: `poop-${index}`,
+					sprite: "poop",
+					kind: "thing",
+					x: spot.x,
+					z: spot.row,
+				});
+			});
+	}
+	const placements = onStage.map((prop) => prop.name).join(" ");
+	useEffect(() => {
+		stage?.setProps(onStage);
+	}, [stage, placements]);
 
 	// Escape führt von einem Ort zurück ins Zimmer
 	useEffect(() => {
@@ -303,19 +365,8 @@ export function Home({
 
 			{PLACES[here].poops &&
 				alive &&
-				POOP_SPOTS.slice(0, state.poops).map((spot) => (
-					<button
-						key={spot.x}
-						type="button"
-						class="poop"
-						style={`--spot:${spot.x};--row:${spot.row}`}
-						aria-label={t("home.poop")}
-						onClick={() => {
-							director.perform("clean");
-						}}
-					>
-						<Poop />
-					</button>
+				POOP_SPOTS.slice(0, state.poops).map((spot, index) => (
+					<PoopButton key={spot.x} game={game} index={index} />
 				))}
 
 			{items.map((name) => {

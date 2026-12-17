@@ -2,7 +2,8 @@
 # Rendert die Platzhalter-Figuren und legt sie im Ebenen-Format nach public/figuren/ (M0.8, M0.6, M2.3).
 # Jede Ebene wird auf den Ausschnitt zugeschnitten, der etwas zeigt; jedes Bild trägt seine
 # Prüfsumme im Namen, damit Bild und Beschreibung nach einem Update zusammenpassen.
-# Aufruf aus dem Projektordner: sh blender/durchstich.sh
+# Aufruf aus dem Projektordner: sh blender/durchstich.sh [form ...]
+# Mit Formen (etwa „baby“) werden nur diese neu gerendert; Effekte und Gegenstände immer.
 set -eu
 
 for tool in blender ffmpeg cwebp node; do
@@ -40,7 +41,7 @@ stamp() {
 }
 
 # Ohne --python-exit-code endet Blender auch bei einem Fehler im Skript mit Erfolg
-blender -b --python-exit-code 1 -P "$repo/blender/durchstich.py" -- "$work" >"$work/blender.log" 2>&1 || {
+blender -b --python-exit-code 1 -P "$repo/blender/durchstich.py" -- "$work" "$@" >"$work/blender.log" 2>&1 || {
 	tail -30 "$work/blender.log"
 	echo "Blender ist gescheitert. Nichts wurde ersetzt. Protokoll: $work/blender.log"
 	exit 1
@@ -71,6 +72,20 @@ stack hstack "$work/effekte.png" "$work"/effekte/*.png
 webp "$work/effekte.png" -o "$out/effekte.webp"
 cp "$work/effekte.json" "$out/"
 stamp "$out" effekte.webp "$out/effekte.json"
+
+# Gegenstände (M2.4): vier Spalten, zwei Zeilen, in der Reihenfolge von gegenstaende.json
+rm -f "$out"/gegenstaende.*
+set -- "$work"/gegenstaende/*.png
+[ $# -eq 8 ] || {
+	echo "Es müssen acht Gegenstände sein, gerendert sind $#"
+	exit 1
+}
+stack hstack "$work/gegenstaende-oben.png" "$1" "$2" "$3" "$4"
+stack hstack "$work/gegenstaende-unten.png" "$5" "$6" "$7" "$8"
+stack vstack "$work/gegenstaende.png" "$work/gegenstaende-oben.png" "$work/gegenstaende-unten.png"
+webp "$work/gegenstaende.png" -o "$out/gegenstaende.webp"
+cp "$work/gegenstaende.json" "$out/"
+stamp "$out" gegenstaende.webp "$out/gegenstaende.json"
 
 (cd "$repo" && npx biome check --write public/figuren >/dev/null)
 rm -rf "$work"

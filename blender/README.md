@@ -12,8 +12,11 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 
 Dazu einmal für alle Formen fünf Effekt-Bilder mit 256 px (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) und `effekte.json`. Der Mund wird nicht gerendert, der Browser zeichnet ihn.
 
+Dazu die Gegenstände (M2.4, aus M3.7 vorgezogen): Schale, Cupcake, Kapsel, Schwamm, Wasserball, Spielball, der Glanz der Bälle als eigenes Bild (er dreht sich beim Rollen nicht mit) und das Häufchen. Jeder in seinem eigenen Bild mit 256 px, im selben Blickwinkel wie die Figur, zusammen in `gegenstaende.webp` (vier Spalten, zwei Zeilen). `gegenstaende.json` nennt je Bild die Kantenlänge im Maß der Figur, den Standpunkt (Mitte der Standfläche, bei Bällen die Mitte), den Ausschnitt und bei Bällen den Radius; gelesen von `src/scene/props.ts`. Der Wasserball zeigt seinen Pol zur Kamera, so ist Drehen im Bild Rollen.
+
 ```bash
-sh blender/durchstich.sh    # rendert, fügt zusammen, wandelt nach WebP, schneidet jede Ebene zu, hängt die Prüfsumme an den Namen, legt alles nach public/figuren/ (alle Formen rund 40 s)
+sh blender/durchstich.sh        # rendert, fügt zusammen, wandelt nach WebP, schneidet jede Ebene zu, hängt die Prüfsumme an den Namen, legt alles nach public/figuren/ (alle Formen rund 40 s)
+sh blender/durchstich.sh baby   # nur diese Formen neu; Effekte und Gegenstände immer
 ```
 
 Das Skript braucht `blender`, `ffmpeg`, `cwebp` und `node`; `cwebp` kommt unter CachyOS aus dem Paket `libwebp-utils`, auf dem Mac aus `webp` (Homebrew). Zum Ausprobieren einzelner Formen: `blender -b --python-exit-code 1 -P blender/durchstich.py -- /pfad/ausgabe baby adult-dutiful` (nur Blender, ohne WebP). Die Augenzustände findet der Browser über ihren Namen in `figur.json`; jede Figur muss die Zustände aus `EYE_STATES` in `src/scene/face.ts` kennen. Die Reihenfolge der Effekt-Bilder muss zu `EFFECT_SPRITES` in `src/scene/effects.ts` passen. Tests prüfen beides.

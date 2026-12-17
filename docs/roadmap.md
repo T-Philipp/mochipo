@@ -4,6 +4,8 @@ Fünf Phasen, jede endet mit einem Prüfpunkt, den Philipp abnimmt. Der Spielker
 
 Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann. Die Phasen werden der Reihe nach abgearbeitet, auch wenn Phase 3 fachlich nur an Phase 0 hängt.
 
+**Seit 2026-12-17 kommt Phase 3 vor der Testwoche:** Der Prüfpunkt P2 steht nach P3. Die Familie testet nur ein fertiges Spiel; Alpha-Tests übernehmen die Bots des Lebenslauf-Simulators (Philipp, Entscheidungslog).
+
 ## Status-Regeln
 
 - Status-Werte: `offen` · `in Arbeit · <Wer> · <Datum>` · `blockiert: <Grund>` · `erledigt · <Datum>`
@@ -55,7 +57,6 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
-| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** | M2.1–M2.14 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
@@ -67,6 +68,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
 | M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.9 | offen |
+| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.14, P3 | offen |
 | M4.1 | Geräusche | P3 | offen |
 | M4.2 | Balancing aus der Testwoche | P2 | offen |
 | M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
@@ -351,6 +353,8 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 - [x] Jede Aktion landet im Log und läuft durch `simulate`; der Spielstand wird gespeichert (`src/ui/game/session.ts`)
 - [x] Was nach der Pflege bleibt (Philipp, 2026-12-17): Antippen an verschiedenen Stellen, mehr Einfälle, solange sich jemand beschäftigt, ein Ball im Zimmer. Größeres nach der Testwoche
 - [x] Zum Ausprobieren: `/?zeitraffer` mit ×1, ×60, ×600 und eigener Datenbank (Philipp, 2026-12-17)
+- [x] Gegenstände auf der Bühne (WebGL) mit echter Bewegung: Schwerkraft, Werfen mit dem Schwung des Fingers, Aufprallen, Rollen mit Drehung, Kontaktschatten; der Ball stößt Mochipo an (Philipp, 2026-12-17: „fühlt sich eher so an, als würde man nur nen div rumschieben“)
+- [x] Gegenstände in Blender gerendert, im Look von Mochipo: Schale, Snack, Medizin, Schwamm, Ball, Ball im Zimmer, Häufchen (aus M3.7 vorgezogen, Philipp, 2026-12-17)
 
 ### M2.5 Status-Screen
 
@@ -417,11 +421,6 @@ Steht in der Übersicht vor M2.12.
 - [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`, `game` und `bench` (Entscheidung vom 2026-12-16 zu M2.3). Was das Spiel davon braucht (Zeitraffer für M2.11, Entwickler-Schalter), ist bis dahin umgezogen
 - [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
 - [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
-
-### Prüfpunkt P2
-
-- [ ] Eine Woche Test in der Familie
-- [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
 
@@ -508,7 +507,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 ### M3.7 Hintergründe, Requisiten und Effekt-Elemente
 
 - [ ] Zimmer, Wiese, Nacht im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
-- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17; offen: Schaum)
 - [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
 - [ ] Bodenschatten für Mochipo
 
@@ -523,6 +522,13 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 - [ ] Alle Formen im Spiel
 - [ ] Läuft flüssig auf Android und iPhone
 - [ ] Von Philipp abgenommen
+
+### Prüfpunkt P2
+
+Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen lassen. Für Alpha-Tests haben wir die Bots“).
+
+- [ ] Eine Woche Test in der Familie
+- [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
 

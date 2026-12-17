@@ -74,7 +74,7 @@ import {
 	QUAD_INDICES,
 	type Tint,
 } from "./gl";
-import { FIGURE_PER_HEIGHT, FIGURE_SCALE, GROUND } from "./layout";
+import { FIGURE_PER_HEIGHT, FIGURE_SCALE, GROUND, PROP_SCALE } from "./layout";
 import { type Look, tintColor, tintMatrix } from "./looks";
 import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
 import {
@@ -84,6 +84,19 @@ import {
 	type Motion,
 	type MotionName,
 } from "./motion";
+import {
+	createProp,
+	launch,
+	nudge,
+	type Prop,
+	type PropAtlas,
+	type PropKind,
+	type PropSprite,
+	parseProps,
+	spriteUvs,
+	stepProp,
+	type World,
+} from "./props";
 import { CLIP_CUES, CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
 
 export interface Stats {
@@ -110,6 +123,21 @@ export interface StageOptions {
 	 * wo der Finger traf.
 	 */
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
+	/** Ein Ball hat Mochipo getroffen (`name` aus `setProps`). */
+	readonly onPropHit?: ((name: string) => void) | undefined;
+}
+
+/**
+ * Ein Gegenstand auf der Bühne (`props.ts`). `x` und `z` in Szenen-Einheiten wie `--unit`
+ * in CSS: `x` von der Mitte, `z` vom Boden unter Mochipo nach vorn.
+ */
+export interface PropPlacement {
+	readonly name: string;
+	/** Bild aus `gegenstaende.json`. */
+	readonly sprite: string;
+	readonly kind: PropKind;
+	readonly x: number;
+	readonly z: number;
 }
 
 /** Ein Punkt in Pixeln des Fensters (wie `clientX`, `clientY`). */
@@ -160,6 +188,26 @@ export interface Stage {
 	watch(point: ScreenPoint | undefined): void;
 	/** Jemand beschäftigt sich mit Mochipo: Eine Weile kommen Einfälle öfter. */
 	attend(): void;
+	/**
+	 * Gegenstände dieses Orts. Neue ploppen auf, fehlende schrumpfen weg; wer bleibt, behält,
+	 * wo er liegt.
+	 */
+	setProps(props: readonly PropPlacement[]): void;
+	/**
+	 * Ein Element (Knopf für Finger, Tastatur und Vorlesehilfe) wandert mit dem Gegenstand
+	 * mit und bekommt dessen Größe; `data-drawn` sagt, dass die Bühne ihn zeichnet.
+	 */
+	bindProp(name: string, element: HTMLElement | undefined): void;
+	/** Der Finger hält den Gegenstand an dieser Stelle; `undefined` lässt los – mit Schwung. */
+	holdProp(name: string, point: ScreenPoint | undefined): void;
+	/** Wirft den Gegenstand im Bogen, sodass seine Mitte nach `seconds` bei `target` ist. */
+	launchProp(name: string, target: ScreenPoint, seconds: number): void;
+	/** Ein Stups: Der Gegenstand hüpft und rollt in diese Richtung (−1 links, 1 rechts). */
+	nudgeProp(name: string, direction: number): void;
+	/** Der Gegenstand schrumpft in diesen Punkt (Mund) und erscheint später an seinem Platz neu. */
+	consumeProp(name: string, at: ScreenPoint): void;
+	/** Mitte des Gegenstands auf dem Bildschirm. */
+	propAt(name: string): ScreenPoint | undefined;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
@@ -181,6 +229,13 @@ const MOUTH_THICKNESS = 0.0115;
 const MOUTH_INSIDE = [0.417, 0.435, 0.52] as const;
 const TONGUE = [240, 142, 164] as const;
 const EFFECT_NAMES = Object.keys(EFFECTS) as EffectName[];
+/** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
+const FALLBACK_SPRITE: PropSprite = {
+	id: "",
+	size: 0.2,
+	anchor: [0.5, 0.2],
+	box: [0.15, 0.2, 0.85, 0.75],
+};
 
 const figureSize = (width: number, height: number) =>
 	Math.min(width, height * FIGURE_PER_HEIGHT) * FIGURE_SCALE;
@@ -287,6 +342,9 @@ export function createStage(options: StageOptions): Stage {
 	let effectsImage: HTMLImageElement | undefined;
 	let effectsBytes = 0;
 	let effectsLoading: Promise<void> | undefined;
+	let propsAtlas: PropAtlas | undefined;
+	let propsImage: HTMLImageElement | undefined;
+	let propsLoading: Promise<void> | undefined;
 	let destroyed = false;
 
 	async function loadFigure(name: string): Promise<Loaded> {
@@ -325,11 +383,32 @@ export function createStage(options: StageOptions): Stage {
 		effectsBytes = loadedBytes(base + meta.image);
 	}
 
+	async function loadProps(): Promise<void> {
+		const atlas = parseProps(
+			await fetch(`${base}gegenstaende.json`).then((response) => {
+				if (!response.ok) throw new Error("Gegenstände fehlen");
+				return response.json() as Promise<unknown>;
+			}),
+		);
+		propsImage = await loadImage(base + atlas.image);
+		propsAtlas = {
+			...atlas,
+			sprites: atlas.sprites.map((sprite) => ({
+				...sprite,
+				size: sprite.size * PROP_SCALE,
+				radius: sprite.radius && sprite.radius * PROP_SCALE,
+			})),
+		};
+	}
+
 	// --- Am Grafik-Kontext: entsteht neu, wenn er verloren ging ---
 	let lost = false;
 	const parts = new Map<string, readonly Part[]>();
 	let shadowTexture: WebGLTexture | undefined;
 	let effectsTexture: WebGLTexture | undefined;
+	let propsTexture: WebGLTexture | undefined;
+	/** Je Bild der Gegenstände ein Viereck mit seinem Ausschnitt. */
+	const propMeshes = new Map<string, Mesh>();
 	let unitQuad: Mesh;
 	let effectMesh: Mesh;
 	const quadPositions = new Float32Array(8);
@@ -435,7 +514,22 @@ export function createStage(options: StageOptions): Stage {
 		effectMesh = painter.createMesh(FULL, QUAD_INDICES);
 		shadowTexture = painter.createTexture(shadowCanvas());
 		effectsTexture = effectsImage && painter.createTexture(effectsImage);
+		buildProps();
 		for (const [name, figure] of loaded) parts.set(name, buildParts(figure));
+	}
+
+	function buildProps() {
+		propMeshes.clear();
+		propsTexture = undefined;
+		if (!propsAtlas || !propsImage) return;
+		propsTexture = painter.createTexture(propsImage);
+		const atlas = propsAtlas;
+		atlas.sprites.forEach((sprite, index) => {
+			propMeshes.set(
+				sprite.id,
+				painter.createMesh(quadUvs(spriteUvs(atlas, index)), QUAD_INDICES),
+			);
+		});
 	}
 	build();
 
@@ -518,6 +612,18 @@ export function createStage(options: StageOptions): Stage {
 	let activePointer: number | undefined;
 	let fingerMoved = 0;
 	let ripples: Ripple[] = [];
+	/** Gegenstände auf der Bühne, in der Reihenfolge von `setProps`. */
+	const props = new Map<
+		string,
+		{
+			prop: Prop;
+			sprite: string;
+			/** Wo der Finger den Gegenstand gepackt hat, gemessen vom Standpunkt. */
+			grab: { x: number; y: number } | undefined;
+		}
+	>();
+	/** Knöpfe über den Gegenständen, nach Namen; dürfen vor dem Gegenstand ankommen. */
+	const elements = new Map<string, HTMLElement>();
 	let gazeX = 0;
 	let gazeY = 0;
 
@@ -588,6 +694,59 @@ export function createStage(options: StageOptions): Stage {
 		return {
 			x: rect.left + rect.width / 2 + (x - 0.5) * size,
 			y: rect.top + rect.height * GROUND - (y - rig.groundY) * size,
+		};
+	}
+
+	// Welt der Gegenstände (`props.ts`): 1 = Bildbreite einer Figur in Originalgröße, Ursprung
+	// am Boden in der Mitte, y nach oben. Die Figur selbst ist um `scale` vergrößert.
+	const unitPixels = (rect: DOMRect) => figureSize(rect.width, rect.height);
+	function worldOf(point: ScreenPoint) {
+		const rect = canvas.getBoundingClientRect();
+		const unit = unitPixels(rect);
+		return {
+			x: (point.x - rect.left - rect.width / 2) / unit,
+			y: (rect.height * GROUND - (point.y - rect.top)) / unit,
+		};
+	}
+	function screenOfWorld(x: number, y: number, rect: DOMRect): ScreenPoint {
+		const unit = unitPixels(rect);
+		return {
+			x: rect.left + rect.width / 2 + x * unit,
+			y: rect.top + rect.height * GROUND - y * unit,
+		};
+	}
+	/** Welt → Bildkoordinaten der gezeigten Figur, in denen gezeichnet wird. */
+	const groundOfShown = () => shown?.rig.groundY ?? 0;
+	const figureX = (x: number) => 0.5 + x / scale;
+	const figureY = (y: number) => groundOfShown() + y / scale;
+	const spriteOf = (id: string): PropSprite | undefined =>
+		propsAtlas?.sprites.find((sprite) => sprite.id === id);
+	/** Mitte dessen, was man vom Gegenstand sieht, in der Welt. */
+	function centerOf(prop: Prop, sprite: PropSprite) {
+		const [left, bottom, right, top] = sprite.box;
+		const [u, v] = sprite.anchor;
+		return {
+			x: prop.x + ((left + right) / 2 - u) * sprite.size,
+			y:
+				prop.h -
+				prop.z +
+				(sprite.radius ?? 0) +
+				((bottom + top) / 2 - v) * sprite.size,
+		};
+	}
+	function worldNow(): World {
+		const unit = figureSize(cssWidth, cssHeight);
+		const half = cssWidth / 2 / unit;
+		if (!shown) return { left: -half, right: half };
+		const { rig } = shown;
+		return {
+			left: -half,
+			right: half,
+			dome: {
+				x: (rig.groundX - 0.5) * scale,
+				halfWidth: (rig.width / 2) * scale,
+				height: rig.height * scale,
+			},
 		};
 	}
 
@@ -824,7 +983,7 @@ export function createStage(options: StageOptions): Stage {
 		// Blick: zum Finger, bei einem Einfall zur Seite, sonst geradeaus
 		let lookX = 0;
 		let lookY = 0;
-		const target = finger ?? watched;
+		const target = finger ?? watched ?? movingProp();
 		if (target) {
 			lookX = (target.x - rig.groundX) * 0.06;
 			lookY = (target.y - (rig.groundY + rig.height / 2)) * 0.06;
@@ -833,8 +992,180 @@ export function createStage(options: StageOptions): Stage {
 		gazeY = smooth(gazeY, clamp(lookY, 0.01 * unit), 8, seconds);
 	}
 
+	/** Ein Gegenstand, der gerade fliegt, rollt oder gehalten wird: Mochipo schaut hin. */
+	function movingProp(): { x: number; y: number } | undefined {
+		let best: { x: number; y: number } | undefined;
+		let fastest = 0.25;
+		for (const { prop, sprite: id } of props.values()) {
+			const sprite = spriteOf(id);
+			if (!sprite || prop.consumed || prop.leaving) continue;
+			const speed = prop.grip ? 1 : Math.hypot(prop.vx, prop.vh);
+			if (speed <= fastest) continue;
+			fastest = speed;
+			const center = centerOf(prop, sprite);
+			best = { x: figureX(center.x), y: figureY(center.y) };
+		}
+		return best;
+	}
+
+	/** Bewegt alle Gegenstände um einen Schritt; Treffer bringen Mochipo ins Wackeln. */
+	function stepProps(seconds: number) {
+		if (props.size === 0) return;
+		const world = worldNow();
+		for (const [name, entry] of props) {
+			const sprite = spriteOf(entry.sprite) ?? FALLBACK_SPRITE;
+			for (const event of stepProp(entry.prop, sprite, world, seconds)) {
+				if (event.kind === "gone") props.delete(name);
+				if (event.kind !== "hit" || !shown || !world.dome) continue;
+				// Getroffen: eine Welle an der Stelle, Mochipo wankt vom Ball weg und staucht sich
+				const strength = Math.min(1, event.speed / 3);
+				if (motion.ripples)
+					ripples.push({
+						x: figureX(event.x),
+						y: figureY(event.y),
+						age: 0,
+						strength: 0.03 * shown.unit * strength,
+					});
+				lean.velocity -=
+					Math.sign(event.x - world.dome.x) * 3 * strength * motion.sway;
+				squash.velocity -= 2.4 * strength * motion.sway;
+				attentiveUntil = time + ATTENTION_SECONDS;
+				sound.play("blub", voice);
+				options.onPropHit?.(name);
+			}
+		}
+	}
+
 	// --- Zeichnen ---
 	const point = [0, 0];
+
+	/** Kontaktschatten der Gegenstände: kleiner und blasser, je höher sie sind. */
+	function drawPropShadows() {
+		if (!shadowTexture) return;
+		for (const { prop, sprite: id } of props.values()) {
+			const sprite = spriteOf(id);
+			if (!sprite) continue;
+			const height = Math.min(1, prop.h / 0.35);
+			const visible = prop.shown.value;
+			if (visible < 0.02) continue;
+			const [left, , right] = sprite.box;
+			const halfWidth =
+				(((right - left) * sprite.size) / 2) *
+				0.95 *
+				(1 - 0.45 * height) *
+				visible;
+			const halfHeight = halfWidth * 0.24;
+			const x = prop.x + ((left + right) / 2 - sprite.anchor[0]) * sprite.size;
+			const y = -prop.z;
+			quadPositions.set([
+				figureX(x - halfWidth),
+				figureY(y - halfHeight),
+				figureX(x + halfWidth),
+				figureY(y - halfHeight),
+				figureX(x - halfWidth),
+				figureY(y + halfHeight),
+				figureX(x + halfWidth),
+				figureY(y + halfHeight),
+			]);
+			painter.draw(
+				unitQuad,
+				quadPositions,
+				shadowTexture,
+				0.5 * (1 - 0.6 * height) * Math.min(1, visible),
+			);
+		}
+	}
+
+	/** Ein Bild eines Gegenstands: gedreht um den Standpunkt, gestaucht über dem Boden. */
+	function drawSprite(
+		prop: Prop,
+		sprite: PropSprite,
+		mesh: Mesh,
+		texture: WebGLTexture,
+		size: number,
+		angle: number,
+	) {
+		const [u, v] = sprite.anchor;
+		const radius = sprite.radius ?? 0;
+		const ax = prop.x;
+		const ay = prop.h - prop.z + radius;
+		// Stauchen über dem Aufsetzpunkt: bei Bällen die Unterseite
+		const pivot = ay - radius;
+		const squashY = prop.squash.value;
+		const squashX = 1 / Math.sqrt(Math.max(0.3, squashY));
+		const grow = Math.max(0, prop.shown.value);
+		const cos = Math.cos(angle);
+		const sin = Math.sin(angle);
+		let n = 0;
+		for (const sy of [-v, 1 - v]) {
+			for (const sx of [-u, 1 - u]) {
+				const lx = sx * size * grow;
+				const ly = sy * size * grow;
+				const rx = ax + lx * cos - ly * sin;
+				const ry = ay + lx * sin + ly * cos;
+				quadPositions[n++] = figureX(ax + (rx - ax) * squashX);
+				quadPositions[n++] = figureY(pivot + (ry - pivot) * squashY);
+			}
+		}
+		painter.draw(mesh, quadPositions, texture, 1);
+	}
+
+	/** Gegenstände vor oder hinter Mochipo, je nachdem, wo sie liegen. */
+	function drawProps(front: boolean) {
+		const texture = propsTexture;
+		if (!texture) return;
+		const shine = spriteOf("shine");
+		const shineMesh = propMeshes.get("shine");
+		const order = [...props.values()]
+			.filter(({ prop }) => (prop.z >= 0 || prop.grip !== undefined) === front)
+			.sort((a, b) => a.prop.z - b.prop.z);
+		for (const { prop, sprite: id } of order) {
+			const sprite = spriteOf(id);
+			const mesh = propMeshes.get(id);
+			if (!sprite || !mesh || prop.shown.value < 0.02) continue;
+			drawSprite(prop, sprite, mesh, texture, sprite.size, prop.angle);
+			// Bälle: Der Glanz dreht sich nicht mit, das Licht bleibt, wo es ist
+			if (sprite.radius && shine?.radius && shineMesh)
+				drawSprite(
+					prop,
+					sprite,
+					shineMesh,
+					texture,
+					shine.size * (sprite.radius / shine.radius),
+					0,
+				);
+		}
+	}
+
+	/** Knöpfe über den Gegenständen: wandern mit und decken mindestens 48 × 48 px ab. */
+	function placeElements() {
+		let rect: DOMRect | undefined;
+		for (const [name, element] of elements) {
+			const entry = props.get(name);
+			if (!entry || entry.prop.leaving) continue;
+			const { prop, sprite: id } = entry;
+			if (element.dataset.placed === undefined) element.dataset.placed = "";
+			const sprite = spriteOf(id) ?? FALLBACK_SPRITE;
+			rect ??= canvas.getBoundingClientRect();
+			const unit = unitPixels(rect);
+			const center = centerOf(prop, sprite);
+			const at = screenOfWorld(center.x, center.y, rect);
+			const [left, bottom, right, top] = sprite.box;
+			const width = Math.max(48, (right - left) * sprite.size * unit * 1.15);
+			const height = Math.max(48, (top - bottom) * sprite.size * unit * 1.15);
+			const parent = element.offsetParent?.getBoundingClientRect();
+			const x = Math.round(at.x - width / 2 - (parent?.left ?? 0));
+			const y = Math.round(at.y - height / 2 - (parent?.top ?? 0));
+			const style = `translate(${x}px, ${y}px)`;
+			if (element.style.transform !== style) element.style.transform = style;
+			const w = `${Math.round(width)}px`;
+			const h = `${Math.round(height)}px`;
+			if (element.style.width !== w) element.style.width = w;
+			if (element.style.height !== h) element.style.height = h;
+			const drawn = propsTexture && spriteOf(id) ? "true" : "false";
+			if (element.dataset.drawn !== drawn) element.dataset.drawn = drawn;
+		}
+	}
 
 	function drawShadow(
 		rig: Rig,
@@ -1003,8 +1334,10 @@ export function createStage(options: StageOptions): Stage {
 		last = now;
 
 		resize();
+		stepProps(seconds);
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
+		placeElements();
 		if (!lost) {
 			const size = figureSize(cssWidth, cssHeight) * scale;
 			const scaleX = (2 * size) / cssWidth;
@@ -1015,7 +1348,10 @@ export function createStage(options: StageOptions): Stage {
 				-0.5 * scaleX,
 				1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY,
 			);
+			drawPropShadows();
+			drawProps(false);
 			if (shown && layers) draw(shown, layers);
+			drawProps(true);
 		}
 
 		frames++;
@@ -1066,6 +1402,15 @@ export function createStage(options: StageOptions): Stage {
 			if (destroyed || lost || effectsTexture || !effectsImage) return;
 			effectsTexture = painter.createTexture(effectsImage);
 		});
+		// Gegenstände ebenso: Fehlen sie, bleiben die Knöpfe mit ihren Ersatzbildern
+		propsLoading ??= loadProps().catch((error: unknown) => {
+			propsLoading = undefined;
+			console.error(error);
+		});
+		const propsReady = propsLoading.then(() => {
+			if (destroyed || lost || propsTexture) return;
+			buildProps();
+		});
 		const pending = figures.map((name) => {
 			let figure = loading.get(name);
 			if (!figure) {
@@ -1081,7 +1426,7 @@ export function createStage(options: StageOptions): Stage {
 			});
 		});
 		// Was geladen ist, wird gezeigt – auch wenn eine andere Figur gescheitert ist
-		const results = await Promise.allSettled([effects, ...pending]);
+		const results = await Promise.allSettled([effects, propsReady, ...pending]);
 		applyLook();
 		for (const result of results)
 			if (result.status === "rejected") throw result.reason;
@@ -1144,6 +1489,97 @@ export function createStage(options: StageOptions): Stage {
 		},
 		attend() {
 			attentiveUntil = time + ATTENTION_SECONDS;
+		},
+		setProps(list) {
+			const wanted = new Set(list.map((placement) => placement.name));
+			for (const [name, entry] of props)
+				if (!wanted.has(name)) {
+					entry.prop.leaving = true;
+					entry.prop.grip = undefined;
+				}
+			for (const placement of list) {
+				const x = placement.x / FIGURE_SCALE;
+				const z = placement.z / FIGURE_SCALE;
+				const entry = props.get(placement.name);
+				if (entry && !entry.prop.leaving) {
+					entry.prop.homeX = x;
+					entry.prop.homeZ = z;
+					continue;
+				}
+				props.delete(placement.name);
+				props.set(placement.name, {
+					prop: createProp(placement.kind, x, z),
+					sprite: placement.sprite,
+					grab: undefined,
+				});
+			}
+		},
+		bindProp(name, element) {
+			if (element) elements.set(name, element);
+			else elements.delete(name);
+		},
+		holdProp(name, at) {
+			const entry = props.get(name);
+			if (!entry || entry.prop.consumed) return;
+			const { prop } = entry;
+			if (!at) {
+				prop.grip = undefined;
+				prop.resting = false;
+				entry.grab = undefined;
+				return;
+			}
+			const world = worldOf(at);
+			const sprite = spriteOf(entry.sprite) ?? FALLBACK_SPRITE;
+			// Der Gegenstand hängt dort am Finger, wo man ihn gepackt hat
+			entry.grab ??= {
+				x: world.x - prop.x,
+				y: world.y - (prop.h - prop.z + (sprite.radius ?? 0)),
+			};
+			prop.grip = {
+				x: world.x - entry.grab.x,
+				h: world.y - entry.grab.y + prop.z - (sprite.radius ?? 0),
+			};
+			prop.resting = false;
+			attentiveUntil = time + ATTENTION_SECONDS;
+		},
+		launchProp(name, target, seconds) {
+			const entry = props.get(name);
+			if (!entry || entry.prop.consumed) return;
+			const sprite = spriteOf(entry.sprite) ?? FALLBACK_SPRITE;
+			const world = worldOf(target);
+			// Gezielt wird mit der sichtbaren Mitte; ein Ball zählt ab seiner Mitte
+			const center = centerOf(entry.prop, sprite);
+			const offset =
+				center.y - (entry.prop.h - entry.prop.z + (sprite.radius ?? 0));
+			entry.grab = undefined;
+			launch(
+				entry.prop,
+				sprite,
+				{ x: world.x - (center.x - entry.prop.x), y: world.y - offset },
+				seconds,
+			);
+		},
+		nudgeProp(name, direction) {
+			const entry = props.get(name);
+			if (entry) nudge(entry.prop, direction);
+		},
+		consumeProp(name, at) {
+			const entry = props.get(name);
+			if (!entry || entry.prop.consumed) return;
+			const world = worldOf(at);
+			entry.grab = undefined;
+			entry.prop.grip = undefined;
+			entry.prop.flight = undefined;
+			entry.prop.consumed = { x: world.x, y: world.y, age: 0 };
+		},
+		propAt(name) {
+			const entry = props.get(name);
+			if (!entry) return undefined;
+			const center = centerOf(
+				entry.prop,
+				spriteOf(entry.sprite) ?? FALLBACK_SPRITE,
+			);
+			return screenOfWorld(center.x, center.y, canvas.getBoundingClientRect());
 		},
 		demo() {
 			// Altes verstummen lassen, damit sich zwei Hörproben nicht mischen

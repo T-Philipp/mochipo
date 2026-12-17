@@ -166,6 +166,23 @@
 	overflow: visible;
 }
 
+/*
+ * Gegenstände auf der Bühne (seit 2026-12-17): Die Bühne zeichnet sie und führt den Knopf
+ * mit (Lage und Größe inline). Er bleibt für Finger, Tastatur und Vorlesehilfe; sein
+ * Ersatzbild zeigt er nur, solange die Bühne das Bild nicht hat.
+ */
+.scene-item[data-placed] {
+	left: 0;
+	top: 0;
+	min-height: 0;
+	translate: none;
+	place-items: center;
+}
+
+.scene-item[data-drawn="true"] .scene-item-art {
+	visibility: hidden;
+}
+
 .scene-item:focus-visible {
 	outline: 3px solid var(--ink);
 	outline-offset: 4px;
@@ -237,23 +254,8 @@
 }
 
 /* --- Häufchen im Zimmer --- */
-.poop {
-	position: absolute;
-	left: calc(50% + var(--unit) * var(--spot));
-	top: calc(var(--ground) + var(--unit) * (0.035 + var(--row)));
-	display: grid;
-	align-items: end;
+.scene-item.poop {
 	width: max(48px, calc(var(--unit) * 0.13));
-	min-height: 48px;
-	padding: 0;
-	border: 0;
-	background: none;
-	translate: -50% -100%;
-}
-
-.poop svg {
-	display: block;
-	width: 100%;
 }
 
 /* --- Ei, bis Mochipo schlüpft --- */

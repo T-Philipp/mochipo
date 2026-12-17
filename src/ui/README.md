@@ -14,7 +14,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten, ohne Speicher |
 | `game/director.ts` | Regie: Zustand des Kerns → Figur, Charakter, Stimmung; Reaktion auf jede Pflege; feiert Schlüpfen und Entwicklung; Streicheln im stolzen Moment ist Loben |
 | `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände; wann es zurück ins Zimmer geht |
-| `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste |
+| `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste. Die Bühne zeichnet und bewegt den Gegenstand (`src/scene/props.ts`), der Knopf liegt unsichtbar darüber und wandert mit; fehlt das Bild, zeigt er sein Ersatzbild aus `icons.tsx` |
 | `game/Wish.tsx` | Wunsch beim Quengeln, wegwischen ist Schimpfen |
 | `game/clock.ts` | Spieluhr mit Zeitraffer (auch für die Werkbank) |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
@@ -24,6 +24,6 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.
 
-Neuer Ort: Eintrag in `PLACES` (`game/places.ts`) mit Hintergrund aus `src/scene/layout.ts` (je eine Fassung mit und ohne Licht), Gegenständen und der Blase, die hinführt. Neuer Gegenstand: Eintrag in `ITEMS` mit Handgriff und Pflege, Bild in `icons.tsx` und `ITEM_ICONS` (`Home.tsx`), Text unter `home.item` in `src/i18n/de.ts`.
+Neuer Ort: Eintrag in `PLACES` (`game/places.ts`) mit Hintergrund aus `src/scene/layout.ts` (je eine Fassung mit und ohne Licht), Gegenständen und der Blase, die hinführt. Neuer Gegenstand: Modell in `blender/durchstich.py` (Abschnitt Gegenstände, `ITEM_NAMES`), Eintrag in `ITEMS` mit Handgriff, Pflege und `prop` (Bild, Ball oder Ding), Ersatzbild in `icons.tsx` und `ITEM_ICONS` (`Home.tsx`), Text unter `home.item` in `src/i18n/de.ts`.
 
 `/?zeitraffer`: dieselbe App mit schneller Uhr (×1, ×60, ×600) und eigener Datenbank `mochipo-zeitraffer`, damit der echte Spielstand nie Zeiten aus der Zukunft bekommt.

@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import {
+	createProp,
+	launch,
+	nudge,
+	PHYSICS,
+	type Prop,
+	type PropEvent,
+	parseProps,
+	spriteUvs,
+	stepProp,
+	type World,
+} from "./props";
+
+const bowl = {
+	size: 0.25,
+	box: [0.1, 0.2, 0.9, 0.7],
+	radius: undefined,
+} as const;
+const ball = {
+	size: 0.16,
+	box: [0.07, 0.07, 0.93, 0.93],
+	radius: 0.07,
+} as const;
+const open: World = { left: -2, right: 2 };
+const withMochipo: World = {
+	...open,
+	dome: { x: 0, halfWidth: 0.21, height: 0.37 },
+};
+
+function run(
+	prop: Prop,
+	sprite: Parameters<typeof stepProp>[1],
+	world: World,
+	seconds: number,
+): PropEvent[] {
+	const events: PropEvent[] = [];
+	for (let t = 0; t < seconds; t += 1 / 120)
+		events.push(...stepProp(prop, sprite, world, 1 / 120));
+	return events;
+}
+
+describe("Beschreibung aus Blender", () => {
+	it("liest Bilder und lässt kaputte weg", () => {
+		const atlas = parseProps({
+			version: 1,
+			image: "gegenstaende.abc.webp",
+			columns: 4,
+			rows: 2,
+			sprites: [
+				{
+					id: "meal",
+					size: 0.25,
+					anchor: [0.5, 0.3],
+					box: [0.1, 0.2, 0.9, 0.7],
+				},
+				{
+					id: "ball",
+					size: 0.16,
+					anchor: [0.5, 0.5],
+					box: [0, 0, 1, 1],
+					radius: 0.07,
+				},
+				{ id: "kaputt", size: "groß" },
+			],
+		});
+		expect(atlas.sprites.map((sprite) => sprite.id)).toEqual(["meal", "ball"]);
+		expect(atlas.sprites[1]?.radius).toBe(0.07);
+		expect(() => parseProps({ version: 2 })).toThrow();
+	});
+
+	it("findet jedes Bild im Raster, die erste Zeile oben", () => {
+		expect(spriteUvs({ columns: 4, rows: 2 }, 0)).toEqual([0, 0.5, 0.25, 1]);
+		expect(spriteUvs({ columns: 4, rows: 2 }, 5)).toEqual([0.25, 0, 0.5, 0.5]);
+	});
+});
+
+describe("Schwerkraft", () => {
+	it("Losgelassen fällt eine Schale, prallt kaum auf und bleibt liegen", () => {
+		const prop = createProp("thing", 0.3, 0.05);
+		prop.h = 0.4;
+		prop.resting = false;
+		const events = run(prop, bowl, open, 2);
+		expect(prop.h).toBe(0);
+		expect(prop.resting).toBe(true);
+		const landings = events.filter((event) => event.kind === "landed");
+		expect(landings.length).toBeGreaterThanOrEqual(1);
+		expect(landings.length).toBeLessThanOrEqual(2);
+		// Beim Aufprall staucht sie sich
+		expect(prop.x).toBeCloseTo(0.3);
+	});
+
+	it("Ein Ball springt mehrmals und rollt mit Drehung", () => {
+		const prop = createProp("ball", -0.5, 0.1);
+		prop.h = 0.5;
+		prop.vx = 0.8;
+		prop.resting = false;
+		const events = run(prop, ball, open, 1.5);
+		expect(
+			events.filter((event) => event.kind === "landed").length,
+		).toBeGreaterThanOrEqual(2);
+		// Nach rechts rollen heißt im Uhrzeigersinn drehen
+		expect(prop.angle).toBeLessThan(0);
+		run(prop, ball, open, 6);
+		expect(prop.resting).toBe(true);
+	});
+
+	it("Am Rand der Szene prallt alles ab", () => {
+		const prop = createProp("ball", 1.8, 0.1);
+		prop.vx = 3;
+		prop.resting = false;
+		run(prop, ball, open, 0.5);
+		expect(prop.x).toBeLessThan(2);
+		expect(prop.vx).toBeLessThan(0);
+	});
+});
+
+describe("Werfen und Halten", () => {
+	it("Antippen wirft im Bogen genau auf den Mund", () => {
+		const prop = createProp("thing", 0.3, 0.05);
+		const mouth = { x: 0, y: 0.12 };
+		launch(prop, bowl, mouth, 0.5);
+		let arrived = false;
+		let highest = 0;
+		for (let t = 0; t < 0.5 + 1e-9 && !arrived; t += 1 / 240) {
+			const events = stepProp(prop, bowl, open, 1 / 240);
+			highest = Math.max(highest, prop.h - prop.z);
+			arrived = events.some((event) => event.kind === "arrived");
+		}
+		expect(arrived).toBe(true);
+		expect(prop.x).toBeCloseTo(mouth.x, 2);
+		expect(prop.h - prop.z).toBeCloseTo(mouth.y, 1);
+		// Ein Bogen, keine gerade Linie
+		expect(highest).toBeGreaterThan(mouth.y + 0.05);
+	});
+
+	it("Ein gehaltener Gegenstand folgt dem Finger und fliegt mit dessen Schwung weiter", () => {
+		const prop = createProp("thing", 0, 0.05);
+		for (let i = 0; i < 30; i++) {
+			prop.grip = { x: i * 0.02, h: 0.3 };
+			stepProp(prop, bowl, open, 1 / 60);
+		}
+		expect(prop.x).toBeGreaterThan(0.5);
+		// Neigt sich in die Bewegung
+		expect(prop.angle).toBeLessThan(0);
+		prop.grip = undefined;
+		const before = prop.x;
+		stepProp(prop, bowl, open, 1 / 60);
+		expect(prop.vx).toBeGreaterThan(0.5);
+		expect(prop.x).toBeGreaterThan(before);
+	});
+});
+
+describe("Mochipo im Weg", () => {
+	it("Ein Ball prallt von Mochipo ab und meldet den Treffer", () => {
+		const prop = createProp("ball", -0.6, 0.1);
+		launch(prop, ball, { x: 0, y: 0.18 }, 0.45);
+		const events = run(prop, ball, withMochipo, 0.6);
+		const hit = events.find((event) => event.kind === "hit");
+		expect(hit).toBeDefined();
+		// Er fliegt zurück, nicht durch Mochipo hindurch
+		expect(prop.x).toBeLessThan(-0.2);
+	});
+
+	it("Ein rollender Ball stößt an, statt vorbeizurollen", () => {
+		const prop = createProp("ball", -0.6, 0.2);
+		prop.vx = 1.5;
+		prop.resting = false;
+		const events = run(prop, ball, withMochipo, 1);
+		expect(events.some((event) => event.kind === "hit")).toBe(true);
+		expect(prop.x).toBeLessThan(-0.2);
+	});
+
+	it("Futter fliegt durch, es soll ja in den Mund", () => {
+		const prop = createProp("thing", -0.4, 0.05);
+		launch(prop, bowl, { x: 0, y: 0.12 }, 0.4);
+		const events = run(prop, bowl, withMochipo, 0.4);
+		expect(events.some((event) => event.kind === "hit")).toBe(false);
+	});
+
+	it("Ein Stups bringt den Ball im Zimmer ins Rollen", () => {
+		const prop = createProp("ball", -0.5, 0.25);
+		nudge(prop, 1);
+		run(prop, ball, open, 0.3);
+		expect(prop.x).toBeGreaterThan(-0.5);
+	});
+});
+
+describe("Essen und Wegräumen", () => {
+	it("Gegessenes schrumpft in den Mund und kommt an seinem Platz wieder", () => {
+		const prop = createProp("thing", 0.3, 0.05);
+		prop.shown.value = 1;
+		prop.consumed = { x: 0, y: 0.12, age: 0 };
+		run(prop, bowl, open, PHYSICS.consumeSeconds + 0.01);
+		expect(prop.shown.value).toBeLessThan(0.1);
+		const events = run(prop, bowl, open, PHYSICS.respawnSeconds);
+		expect(events.some((event) => event.kind === "respawned")).toBe(true);
+		expect(prop.x).toBe(0.3);
+		run(prop, bowl, open, 0.6);
+		expect(prop.shown.value).toBeCloseTo(1, 1);
+	});
+
+	it("Weggeräumtes verschwindet", () => {
+		const prop = createProp("thing", 0.3, 0.05);
+		prop.shown.value = 1;
+		prop.leaving = true;
+		const events = run(prop, bowl, open, 1);
+		expect(events.some((event) => event.kind === "gone")).toBe(true);
+	});
+});
