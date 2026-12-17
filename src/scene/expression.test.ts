@@ -12,11 +12,15 @@ import {
 	GREETINGS,
 	GROWN,
 	greetingFor,
+	JOYS,
 	MOOD_RULES,
 	MURMUR,
 	moodFor,
 	outcomeOf,
+	PUSH,
+	pickJoy,
 	REACTIONS,
+	RETURN_CHANCE,
 	ROUSED,
 	restCalls,
 	restLevel,
@@ -303,5 +307,39 @@ describe("viewOf", () => {
 		const lively = viewOf(child(), pet).look;
 		const gentle = viewOf(child({ form: "child-gentle" }), pet).look;
 		expect(lively?.figure).not.toBe(gentle?.figure);
+	});
+});
+
+describe("Freude beim Spielen (M2.15 a)", () => {
+	it("hat je Charakter mehrere Freuden, alle mit Laut und ohne Endlos-Animation", () => {
+		for (const joys of Object.values(JOYS)) {
+			expect(joys.length).toBeGreaterThanOrEqual(3);
+			for (const joy of joys) {
+				expect(speaks(joy)).toBe(true);
+				if (joy.clip) expect(CLIPS[joy.clip].loop).toBe(false);
+			}
+		}
+		if (PUSH.clip) expect(CLIPS[PUSH.clip].loop).toBe(false);
+	});
+
+	it("wiederholt nie dieselbe Freude direkt hintereinander und erreicht jede", () => {
+		for (const character of ["calm", "playful", "cuddly"] as const) {
+			const seen = new Set<number>();
+			let previous: number | undefined;
+			for (let i = 0; i < 200; i++) {
+				const { index } = pickJoy(character, (i * 0.37) % 1, previous);
+				if (previous !== undefined) expect(index).not.toBe(previous);
+				expect(index).toBeGreaterThanOrEqual(0);
+				expect(index).toBeLessThan(JOYS[character].length);
+				seen.add(index);
+				previous = index;
+			}
+			expect(seen.size).toBe(JOYS[character].length);
+		}
+	});
+
+	it("lässt verspielte Mochipos den Ball am öftesten zurückschubsen", () => {
+		expect(RETURN_CHANCE.playful).toBeGreaterThan(RETURN_CHANCE.cuddly);
+		expect(RETURN_CHANCE.cuddly).toBeGreaterThan(RETURN_CHANCE.calm);
 	});
 });

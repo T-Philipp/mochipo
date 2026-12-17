@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
+import { PUSH } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { canPlay } from "../game/blossoms";
@@ -77,12 +78,10 @@ const DEMOS: readonly DemoMoment[] = [
 /** So lange nach dem Abschied, bis „Neues Ei“ erscheint (Platzhalter). */
 const NEW_EGG_MS = 3000;
 /** Freude über einen Ball, der nichts ins Log schreibt. */
-const BALL_JOY = {
-	seconds: 1.4,
-	eyes: "happy",
-	mouth: "grin",
-	clip: "hop",
-} as const;
+/** So lange nach dem Beginn der Freude schubst Mochipo den Ball zurück (Anteil, Platzhalter). */
+const PUSH_AFTER = 0.45;
+/** So lange fliegt der zurückgeschubste Ball (Sekunden, Platzhalter). */
+const PUSH_FLIGHT = 0.6;
 
 const NEED_ICONS = {
 	hunger: IconFood,
@@ -344,6 +343,32 @@ export function Home({
 		game.stage.value?.attend();
 	}
 
+	/**
+	 * Freude über den Ball, jedes Mal etwas anders (M2.15 a); manchmal schubst Mochipo ihn
+	 * zurück – zur Seite, von der er kam, und ein Stück nach vorn. So spielt man sich den
+	 * Ball zu.
+	 */
+	function cheer(name: ItemName) {
+		const { seconds, returnsBall } = director.joy();
+		if (!returnsBall) return;
+		window.setTimeout(
+			() => {
+				const on = game.stage.value;
+				const ball = on?.propAt(name);
+				const body = on?.locate()?.body;
+				if (!on || !ball || !body || game.place.value !== here) return;
+				const side = ball.x >= (body.left + body.right) / 2 ? 1 : -1;
+				const x = Math.min(
+					window.innerWidth - 40,
+					Math.max(40, ball.x + side * window.innerWidth * 0.3),
+				);
+				director.react(PUSH);
+				on.launchProp(name, { x, y: ball.y + 24 }, PUSH_FLIGHT);
+			},
+			seconds * PUSH_AFTER * 1000,
+		);
+	}
+
 	function use(name: ItemName) {
 		const current = session.state.value;
 		if (!current) return;
@@ -355,14 +380,14 @@ export function Home({
 		}
 		if (care === undefined) {
 			// Der Ball im Zimmer: nur Freude, kein Eintrag im Log
-			director.react(BALL_JOY);
+			cheer(name);
 			return;
 		}
 		if (care === "toy") {
 			// Der Ball auf der Wiese: ein bisschen Laune, aber nicht bei jedem Treffer ins Log
 			const now = Date.now();
 			if (now - lastToy.current < TOY_LOG_MS) {
-				director.react(BALL_JOY);
+				cheer(name);
 				return;
 			}
 			lastToy.current = now;

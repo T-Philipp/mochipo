@@ -259,6 +259,124 @@ export const GROWN: Reaction = {
 	sound: "giggle",
 };
 
+/**
+ * Freude beim Spielen (M2.15 a, Philipp 2026-12-17: Abwechslung statt Ertrag): Trifft der
+ * Ball Mochipo oder endet eine Runde nur zum Spaß, freut es sich jedes Mal etwas anders –
+ * je Charakter ein kleiner Vorrat. Platzhalter aus dem Baukasten; eine neue Freude ist ein
+ * neuer Eintrag.
+ */
+export const JOYS: Readonly<Record<CharacterName, readonly Reaction[]>> = {
+	calm: [
+		{ seconds: 1.3, eyes: "happy", mouth: "smile", sound: "hum" },
+		{
+			seconds: 1.4,
+			eyes: "closed",
+			mouth: "smile",
+			clip: "wiggle",
+			sound: "hmhm",
+		},
+		{
+			seconds: 1.5,
+			eyes: "happy",
+			mouth: "tiny",
+			effects: ["sparkles"],
+			sound: "hum",
+		},
+		{ seconds: 1.2, eyes: "open", mouth: "round", sound: "eheh" },
+	],
+	playful: [
+		{
+			seconds: 1.4,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "hop",
+			sound: "giggle",
+		},
+		{
+			seconds: 1.6,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "hop",
+			sound: "giggle",
+		},
+		{
+			seconds: 1.2,
+			eyes: "open",
+			mouth: "round",
+			clip: "wiggle",
+			sound: "boing",
+		},
+		{
+			seconds: 1.3,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "wiggle",
+			sound: "eheh",
+		},
+		{ seconds: 1.5, eyes: "closed", mouth: "grin", clip: "hop", sound: "hmhm" },
+	],
+	cuddly: [
+		{
+			seconds: 1.6,
+			eyes: "happy",
+			mouth: "smile",
+			effects: ["hearts"],
+			sound: "coo",
+		},
+		{
+			seconds: 1.4,
+			eyes: "closed",
+			mouth: "smile",
+			clip: "wiggle",
+			sound: "hmhm",
+		},
+		{
+			seconds: 1.5,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["hearts"],
+			clip: "wiggle",
+			sound: "giggle",
+		},
+		{ seconds: 1.3, eyes: "happy", mouth: "tiny", sound: "coo" },
+	],
+};
+
+/**
+ * Wählt eine Freude aus dem Vorrat; nie zweimal hintereinander dieselbe. `roll` von 0 bis
+ * unter 1 (die Szene würfelt), `previous` die Stelle der letzten Freude.
+ */
+export function pickJoy(
+	character: CharacterName,
+	roll: number,
+	previous?: number,
+): { readonly reaction: Reaction; readonly index: number } {
+	const joys = JOYS[character];
+	const choices =
+		joys.length > 1 && previous !== undefined ? joys.length - 1 : joys.length;
+	let index = Math.min(choices - 1, Math.floor(roll * choices));
+	if (previous !== undefined && joys.length > 1 && index >= previous)
+		index += 1;
+	return { reaction: joys[index] ?? (joys[0] as Reaction), index };
+}
+
+/** So oft schubst Mochipo den Ball zurück, wenn er es trifft (Platzhalter): verspielte öfter. */
+export const RETURN_CHANCE: Readonly<Record<CharacterName, number>> = {
+	calm: 0.25,
+	playful: 0.6,
+	cuddly: 0.35,
+};
+
+/** Mochipo schubst den Ball zurück: ein kleiner Hüpfer zum Ball. */
+export const PUSH: Reaction = {
+	seconds: 0.7,
+	eyes: "happy",
+	mouth: "grin",
+	clip: "hop",
+	sound: "boing",
+};
+
 /** Größe einer Begrüßung beim Öffnen (M2.8); ab wann welche gilt, steht in `src/ui/game/greeting.ts`. */
 export type GreetSize = "small" | "big" | "huge";
 

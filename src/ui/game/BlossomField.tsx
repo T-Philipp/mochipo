@@ -141,12 +141,9 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		settled.current = true;
 		const state = game.session.state.value;
 		if (state && counts(state)) game.director.perform("play", result);
-		else
-			game.director.react(
-				result === "won"
-					? { seconds: 1.6, eyes: "happy", mouth: "grin", clip: "hop" }
-					: { seconds: 1.2, eyes: "closed", mouth: "frown" },
-			);
+		// Nur zum Spaß (volle Laune): gewonnen gibt es Freude, jedes Mal etwas anders (M2.15 a)
+		else if (result === "won") game.director.joy();
+		else game.director.react({ seconds: 1.2, eyes: "closed", mouth: "frown" });
 		later(() => {
 			setRound(undefined);
 			game.stage.value?.moveTo(0);

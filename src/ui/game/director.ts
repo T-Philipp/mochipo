@@ -36,7 +36,9 @@ import {
 	moodFor,
 	type Outcome,
 	outcomeOf,
+	pickJoy,
 	REACTIONS,
+	RETURN_CHANCE,
 	ROUSED,
 	speaks,
 } from "../../scene/expression";
@@ -90,6 +92,11 @@ export interface Director {
 	stroke(zone: TouchZone): boolean;
 	/** Eine kurze Reaktion ohne Pflege (Ball im Zimmer). */
 	react(reaction: Reaction): void;
+	/**
+	 * Freude beim Spielen ohne Eintrag (M2.15 a): jedes Mal etwas anders, je Charakter.
+	 * Sagt, wie lange sie dauert und ob Mochipo den Ball zurückschubsen will.
+	 */
+	joy(): { readonly seconds: number; readonly returnsBall: boolean };
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
 	demo(moment: DemoMoment): void;
 	stop(): void;
@@ -196,6 +203,8 @@ export function createDirector(session: Session): Director {
 	let greetedFor: number | undefined;
 	/** Vorher kein neuer Versuch, einen Moment zu spielen, dessen Bild fehlte (`performance.now()`). */
 	let retryAt = 0;
+	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
+	let lastJoy: number | undefined;
 	const timers = new Set<number>();
 
 	function later(action: () => void, milliseconds: number) {
@@ -653,6 +662,18 @@ export function createDirector(session: Session): Director {
 			return refused === undefined || zone !== "head";
 		},
 		react,
+		joy() {
+			const state = session.state.value;
+			const name = state ? characterFor(traitsOf(state)) : "calm";
+			const { reaction, index } = pickJoy(name, Math.random(), lastJoy);
+			lastJoy = index;
+			react(reaction);
+			const awake = Boolean(state && !state.asleep && !state.death);
+			return {
+				seconds: reaction.seconds,
+				returnsBall: awake && Math.random() < RETURN_CHANCE[name],
+			};
+		},
 		stop() {
 			for (const id of timers) window.clearTimeout(id);
 			timers.clear();
