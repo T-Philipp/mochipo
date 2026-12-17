@@ -266,16 +266,17 @@ function act(
 		}
 		case "toy": {
 			if (state.illness) return "sick";
+			// Jeder Treffer zählt; alle `hitsPerMood` Treffer ein Punkt Laune (AH). Als Pflege
+			// (Spielstil, Abend) zählt nur der volle Punkt, sonst ließe sich der Stil mit
+			// Bällen hochtreiben
 			const played = cherished(state, pet);
-			const due =
-				state.lastToyAt === null ||
-				state.minute - state.lastToyAt >= care.toy.bonusEveryMinutes;
-			if (!due) return played;
+			const hits = state.toyHits + 1;
+			if (hits < care.toy.hitsPerMood) return { ...played, toyHits: hits };
 			return counted(
 				{
 					...played,
 					mood: raise(state.mood, care.toy.mood, balance),
-					lastToyAt: state.minute,
+					toyHits: 0,
 				},
 				pet,
 				balance,
@@ -336,7 +337,7 @@ export function applyAction(
 					discipline: state.discipline,
 					whining: state.whining,
 					lastStrokeAt: state.lastStrokeAt,
-					lastToyAt: state.lastToyAt,
+					toyHits: state.toyHits,
 				}
 			: result,
 		balance,

@@ -161,7 +161,7 @@ describe("Zusagen aus dem Konzept", () => {
 			playWon: { mood: 2, weight: -1 },
 			playLost: { mood: 1, weight: -1 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
-			toy: { mood: 1, bonusEveryMinutes: 30 },
+			toy: { mood: 1, hitsPerMood: 4 },
 		});
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,

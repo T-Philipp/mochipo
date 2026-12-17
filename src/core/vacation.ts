@@ -74,7 +74,6 @@ export function resume(
 		lightOn: asleep ? false : state.asleep || state.lightOn,
 		proudUntil: later(state.proudUntil),
 		lastStrokeAt: later(state.lastStrokeAt),
-		lastToyAt: later(state.lastToyAt),
 		recentSnacks: state.recentSnacks.map((minute) => minute + paused),
 		timers: { ...state.timers, lightOnAsleepMinutes: 0 },
 	};

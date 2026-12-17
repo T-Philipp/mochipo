@@ -325,8 +325,8 @@ export interface PetState {
 	readonly digestion: readonly number[];
 	/** Uhr-Minute des letzten Streichelns, das gezählt hat. */
 	readonly lastStrokeAt: number | null;
-	/** Uhr-Minute des letzten Ballspiels, das die Laune hob. */
-	readonly lastToyAt: number | null;
+	/** Treffer mit dem Ball seit dem letzten Punkt Laune (M2.15, AH). */
+	readonly toyHits: number;
 }
 
 // ── Katalog: Stufen, Formen, Reifungen ───────────────────────────────────────

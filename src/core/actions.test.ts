@@ -194,22 +194,32 @@ describe("Spielen", () => {
 });
 
 describe("Ballspielen", () => {
-	it("hebt die Laune, zählt als Zuwendung, aber nicht als Spiel und nicht fürs Gewicht", () => {
-		const played = done(apply(state(), "toy"));
-		expect(played).toMatchObject({ mood: 3, weight: 10, lastToyAt: at(14) });
-		expect(played.style).toMatchObject({ plays: 0, careTotal: 1 });
-		expect(played.proudUntil).toBeNull();
-		expect(affectionDays(played)).toBe(1);
+	const toy = (from: PetState, times: number) => {
+		let current = from;
+		for (let i = 0; i < times; i++) current = done(apply(current, "toy"));
+		return current;
+	};
+
+	it("hebt die Laune ein wenig mit jedem Treffer: vier Treffer sind ein Punkt (AH)", () => {
+		const three = toy(state(), 3);
+		expect(three).toMatchObject({ mood: 2, toyHits: 3, weight: 10 });
+		const four = toy(state(), 4);
+		expect(four).toMatchObject({ mood: 3, toyHits: 0 });
+		expect(toy(state(), 8).mood).toBe(4);
+		expect(BALANCE.care.toy.mood).toBeLessThan(BALANCE.care.playWon.mood);
 	});
 
-	it("hebt die Laune höchstens alle 30 Minuten, weniger als ein Minispiel", () => {
-		const first = done(apply(state(), "toy"));
-		const soon = done(apply({ ...first, minute: at(14, 29) }, "toy"));
-		expect(soon.mood).toBe(3);
-		expect(soon.style.careTotal).toBe(1);
-		const later = done(apply({ ...first, minute: at(14, 30) }, "toy"));
-		expect(later.mood).toBe(4);
-		expect(BALANCE.care.toy.mood).toBeLessThan(BALANCE.care.playWon.mood);
+	it("zählt als Zuwendung, aber nicht als Spiel; als Pflege nur der volle Punkt", () => {
+		const one = toy(state(), 1);
+		expect(affectionDays(one)).toBe(1);
+		expect(one.style).toMatchObject({ plays: 0, careTotal: 0 });
+		expect(toy(state(), 4).style).toMatchObject({ plays: 0, careTotal: 1 });
+		expect(one.proudUntil).toBeNull();
+	});
+
+	it("geht ohne Wartezeit, auch bei voller Laune", () => {
+		const full = toy(state({ mood: 4 }), 4);
+		expect(full).toMatchObject({ mood: 4, toyHits: 0 });
 	});
 
 	it("geht nicht, solange Mochipo krank ist", () => {
@@ -217,13 +227,13 @@ describe("Ballspielen", () => {
 		expect(reason(apply(sick, "toy"))).toBe("sick");
 	});
 
-	it("Ballspielen eines Helfers verbraucht die halbe Stunde nicht", () => {
+	it("Ballspielen eines Helfers zählt nicht mit", () => {
 		const result = applyAction(
 			state(),
 			{ at: 0, kind: "toy", helper: true },
 			pet,
 		);
-		expect(result.ok && result.state.lastToyAt).toBeNull();
+		expect(result.ok && result.state.toyHits).toBe(0);
 	});
 });
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
-import { PUSH } from "../../scene/expression";
+import { PUSH, REACTIONS } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { canPlay } from "../game/blossoms";
@@ -55,11 +55,6 @@ const POOP_SPOTS = [
 
 /** Nach einem Treffer zählt der nächste erst nach dieser Pause (ms): Ein Ball springt oft mehrmals. */
 const HIT_PAUSE_MS = 1500;
-/**
- * Der Ball auf der Wiese schreibt höchstens so oft ins Log (ms); Mochipo freut sich bei
- * jedem Treffer (Philipp, 2026-12-17, O1).
- */
-const TOY_LOG_MS = 60_000;
 /** Kurze Vibration, wenn eine Blase neu ruft (Android, M2.10): zweimal 40 ms (Platzhalter). */
 const CALL_VIBRATION = [40, 60, 40];
 /** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
@@ -256,7 +251,6 @@ export function Home({
 	const phase = session.phase.value;
 	const here = place.value;
 	const lastHit = useRef(0);
-	const lastToy = useRef(Number.NEGATIVE_INFINITY);
 	// Minispiel „Blüten fangen“: nur auf der Wiese und solange Mochipo spielen kann
 	const onMeadow =
 		here === "meadow" && !inert && state !== undefined && canPlay(state);
@@ -383,20 +377,16 @@ export function Home({
 			if (!hide.round) blossoms.start();
 			return;
 		}
-		if (care === undefined) {
-			// Der Ball im Zimmer: nur Freude, kein Eintrag im Log
-			cheer(name);
+		if (care === "toy") {
+			// Ball im Zimmer und auf der Wiese: Jeder Treffer bringt ein wenig Laune (AH), und
+			// Mochipo freut sich jedes Mal etwas anders
+			if (session.write({ kind: "toy" }) === undefined) {
+				director.sync();
+				cheer(name);
+			} else if (REACTIONS.refused) director.react(REACTIONS.refused);
 			return;
 		}
-		if (care === "toy") {
-			// Der Ball auf der Wiese: ein bisschen Laune, aber nicht bei jedem Treffer ins Log
-			const now = Date.now();
-			if (now - lastToy.current < TOY_LOG_MS) {
-				cheer(name);
-				return;
-			}
-			lastToy.current = now;
-		}
+		if (care === undefined) return;
 		if (care === "light") {
 			director.perform(current.lightOn ? "light-off" : "light-on");
 			return;

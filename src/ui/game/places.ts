@@ -96,10 +96,10 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "ball", kind: "ball" },
 	},
-	/** Im Zimmer: ein Ball zum Anstoßen, ohne Wirkung im Kern (Philipp, 2026-12-17, I3). */
+	/** Im Zimmer: ein Ball zum Anstoßen; seit M2.15 (AH) bringt jeder Treffer ein wenig Laune wie auf der Wiese. */
 	toy: {
 		gesture: "toss",
-		care: undefined,
+		care: "toy",
 		x: -0.36,
 		y: 0.2,
 		prop: { sprite: "toy", kind: "ball" },

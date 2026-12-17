@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -156,10 +156,10 @@ const values = {
 		playWon: { mood: 2, weight: -1 },
 		playLost: { mood: 1, weight: -1 },
 		stroke: { mood: 1, bonusEveryMinutes: 1 * HOUR },
-		// Ballspielen (2026-12-17): lustig und belohnt, aber weniger als ein Minispiel.
-		// Annahme: Laune +1 höchstens alle 30 Minuten, zählt als Zuwendung, nicht als
-		// Spiel für den Charakter und nicht fürs Gewicht.
-		toy: { mood: 1, bonusEveryMinutes: 30 },
+		// Ballspielen (Philipp, 2026-12-17, AH): immer ein wenig Freude, aber nicht viel auf
+		// einmal – jeder Treffer zählt, `hitsPerMood` Treffer heben die Laune um `mood`.
+		// Zählt als Zuwendung, nicht als Spiel für den Charakter und nicht fürs Gewicht.
+		toy: { mood: 1, hitsPerMood: 4 },
 	},
 
 	// Annahme: Leichter wird Mochipo nicht.
