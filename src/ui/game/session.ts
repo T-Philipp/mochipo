@@ -56,7 +56,7 @@ export type Phase =
 	| "unsaved"
 	/**
 	 * Der gespeicherte Stand lässt sich nicht lesen. Nichts wird gelöscht und nichts
-	 * gespielt; was der Spieler dann tun kann, ist offen (M2.7).
+	 * gespielt, bis der Spieler neu anfängt (`startOver`, M2.13).
 	 */
 	| "broken";
 
@@ -98,6 +98,11 @@ export interface Session {
 	leave(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
 	markShown(shown: Shown): void;
+	/**
+	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei
+	 * (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
+	 */
+	startOver(): Promise<void>;
 	/** Einstellungen (M2.10); ohne Speicher die Vorgaben. */
 	settings(): Promise<Settings>;
 	/** Speichert geänderte Einstellungen; ohne Speicher gelten sie nur bis zum Neuladen. */
@@ -374,6 +379,13 @@ export function createSession(options: SessionOptions): Session {
 				petChanged = true;
 			}
 			return save(true);
+		},
+		async startOver() {
+			await ready;
+			if (phase.value !== "broken" || !store) return;
+			await store.discardGame();
+			phase.value = "ready";
+			await begin(egg(options.now()), null);
 		},
 		async settings() {
 			await ready;

@@ -100,6 +100,11 @@ export interface Store {
 	unlocks(): Promise<Unlock[]>;
 	settings(): Promise<Settings>;
 	saveSettings(changes: Partial<Settings>): Promise<void>;
+	/**
+	 * Verwirft das laufende Spiel (Tier, Log, Snapshot), etwa wenn es sich nicht lesen
+	 * lässt (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
+	 */
+	discardGame(): Promise<void>;
 	close(): void;
 }
 
@@ -407,6 +412,14 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 				for (const [key, value] of Object.entries(changes)) {
 					fire(tx.objectStore("settings").put({ schema: 1, key, value }));
 				}
+			});
+		},
+
+		discardGame() {
+			return write(db, ["pet", "log", "snapshot"], async (tx) => {
+				fire(tx.objectStore("pet").clear());
+				fire(tx.objectStore("log").clear());
+				fire(tx.objectStore("snapshot").clear());
 			});
 		},
 

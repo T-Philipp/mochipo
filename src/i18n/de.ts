@@ -223,7 +223,15 @@ export const de = {
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
 		unsaved: "Dieser Browser speichert das Spiel nicht.",
-		broken: "Der Spielstand lässt sich nicht lesen. Es wurde nichts gelöscht.",
+		// Unlesbarer Spielstand (M2.13): nichts ist gelöscht, neu anfangen nur nach Rückfrage
+		broken: {
+			title: "Etwas ist durcheinander",
+			text: "Der Spielstand lässt sich nicht lesen. Es wurde nichts gelöscht.",
+			startOver: "Neu anfangen",
+			sure: "Mochipo beginnt dann mit einem neuen Ei. Deine Erinnerungen und entdeckten Formen bleiben.",
+			cancel: "Abbrechen",
+			confirm: "Neues Ei",
+		},
 		// Erinnerungskarte nach dem Abschied (M2.7 c). Platzhalter, die Ursache sanft gesagt
 		farewell: {
 			title: "In Erinnerung",

@@ -203,6 +203,42 @@ function MemoryCard(props: { memory: Memory; onNewEgg: () => void }) {
 }
 
 /**
+ * Unlesbarer Spielstand (M2.13): Nichts ist gelöscht. Wer neu anfangen will, bestätigt es
+ * einmal; verworfen wird nur das kaputte Spiel, die Erinnerungen bleiben.
+ */
+function BrokenCard(props: { onStartOver: () => void }) {
+	const [sure, setSure] = useState(false);
+	return (
+		<div
+			class="card farewell"
+			role="alertdialog"
+			aria-labelledby="broken-title"
+		>
+			<h2 id="broken-title">{t("home.broken.title")}</h2>
+			<p>{sure ? t("home.broken.sure") : t("home.broken.text")}</p>
+			{sure ? (
+				<div class="card-actions">
+					<button type="button" class="pill" onClick={() => setSure(false)}>
+						{t("home.broken.cancel")}
+					</button>
+					<button
+						type="button"
+						class="pill pill-strong"
+						onClick={props.onStartOver}
+					>
+						{t("home.broken.confirm")}
+					</button>
+				</div>
+			) : (
+				<button type="button" class="pill" onClick={() => setSure(true)}>
+					{t("home.broken.startOver")}
+				</button>
+			)}
+		</div>
+	);
+}
+
+/**
  * Hauptbildschirm (M2.4): Szene mit Mochipo, unten die vier Bedürfnis-Blasen. Jede Blase
  * zeigt ihren Füllstand und führt an ihren Ort (`places.ts`); gepflegt wird dort mit der
  * Hand. Antippen von Mochipo ist Streicheln, im stolzen Moment Loben. Quengelt es, steht
@@ -344,9 +380,7 @@ export function Home({
 				<h1 class="visually-hidden" tabIndex={-1}>
 					{TITLES.home()}
 				</h1>
-				<p class="card notice" role="alert">
-					{t("home.broken")}
-				</p>
+				<BrokenCard onStartOver={() => void session.startOver()} />
 			</section>
 		);
 	if (!state || !pet) return null;

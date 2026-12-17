@@ -9,6 +9,7 @@ import { createSession, IDLE_SAVE_MS, type Session } from "./session";
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const T0 = Date.UTC(2026, 11, 17, 9, 0);
+const DAY_MS = 24 * HOUR;
 
 let now = T0;
 let reloads = 0;
@@ -235,6 +236,53 @@ describe("Spielsitzung", () => {
 		const check = await openDB(DB_NAME);
 		expect(await check.count("pet")).toBe(1);
 		check.close();
+	});
+
+	it("fängt nach einem unlesbaren Stand nur auf Wunsch neu an, Erinnerungen bleiben (M2.13)", async () => {
+		const session = start();
+		await settled(session);
+		await session.saveSettings({ volume: 0.3 });
+		const raw = await openDB(DB_NAME);
+		await raw.put("companions", {
+			schema: 1,
+			petId: "alt",
+			name: null,
+			stage: "adult",
+			form: "adult-balanced",
+			growths: [],
+			livedMinutes: 60_000,
+			cause: "old-age",
+			diedAt: T0 - DAY_MS,
+		});
+		await raw.delete("snapshot", "pet-1");
+		raw.close();
+
+		const broken = start();
+		await broken.ready;
+		expect(broken.phase.value).toBe("broken");
+
+		await broken.startOver();
+		await settled(broken);
+		expect(broken.phase.value).toBe("ready");
+		expect(broken.pet.value?.id).toBe("pet-2");
+		expect(broken.state.value?.stage).toBe("egg");
+		expect((await broken.memories()).companions.map((c) => c.petId)).toEqual([
+			"alt",
+		]);
+		expect((await broken.settings()).volume).toBe(0.3);
+
+		// Beim nächsten Öffnen ist das neue Ei da
+		const again = start();
+		await again.ready;
+		expect(again.phase.value).toBe("ready");
+		expect(again.pet.value?.id).toBe("pet-2");
+	});
+
+	it("fängt nur bei unlesbarem Stand neu an", async () => {
+		const session = start();
+		await settled(session);
+		await session.startOver();
+		expect(session.pet.value?.id).toBe("pet-1");
 	});
 
 	it("legt nach dem Abschied ein neues Ei und behält die Erinnerung", async () => {

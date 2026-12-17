@@ -692,6 +692,19 @@
 }
 
 /* --- Erinnerungskarte (M2.7 c) --- */
+.card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+}
+
+.pill-strong {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: rgb(255 255 255);
+}
+
 .farewell-form {
 	font-weight: 700;
 }

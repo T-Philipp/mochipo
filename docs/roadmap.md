@@ -53,7 +53,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | erledigt · Claude Code · 2026-12-17 · gebaut, Philipp sieht es an |
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | in Arbeit · Claude Code · 2026-12-17 · Export und Import entfallen (Philipp) |
+| M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · Claude Code · 2026-12-17 · Philipp sieht es an |
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | offen |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
@@ -423,8 +423,8 @@ Steht in der Übersicht vor M2.11. **Export und Import entfallen** (Philipp, 202
 
 - [ ] ~~Eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen~~ – entfällt
 - [ ] ~~Import prüft Schema- und Regelversion~~ – entfällt
-- [ ] Unlesbarer Spielstand: „Neu anfangen“ mit Sicherheitsabfrage; verworfen wird nur das kaputte Spiel, Erinnerungen, entdeckte Formen und Einstellungen bleiben (ersetzt den Ausweg über den Export aus Q9)
-- [ ] Tests
+- [x] Unlesbarer Spielstand: „Neu anfangen“ mit Sicherheitsabfrage; verworfen wird nur das kaputte Spiel, Erinnerungen, entdeckte Formen und Einstellungen bleiben (ersetzt den Ausweg über den Export aus Q9) – `BrokenCard` in `Home.tsx`, `session.startOver`, `store.discardGame`
+- [x] Tests
 
 ### M2.15 Etwas zu tun
 
