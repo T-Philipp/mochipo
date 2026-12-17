@@ -54,7 +54,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · Claude Code · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · Claude Code · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · Claude Code · 2026-12-17 · Philipp sieht es an |
-| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | offen |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | in Arbeit · Claude Code · 2026-12-17 · (a) Richtung vorgelegt (AB in `docs/stand.md`) |
 | M2.11 | End-to-End-Test im Zeitraffer | M2.4–M2.10, M2.13, M2.15 | offen |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |

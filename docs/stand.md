@@ -56,7 +56,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **M2.15 „Etwas zu tun“** ist die nächste Aufgabe, in fünf Schritten (a bis e). Zu Beginn von (a) Bedenken und die dann anstehenden Einzelheiten nennen
+2. **M2.15 „Etwas zu tun“** begonnen: Bedenken zu (a) liegen vor (AB unter „Offene Fragen“), Philipp entscheidet AB1 bis AB3
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 4. Für alle Regeln im Kern: Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), nie direkt aus dem Modul – so rechnet der Simulator mit eigenen Zahlen (`catalogFrom(balance)`). Anteile ganzzahlig rechnen (Prozent), nichts aufsummieren, was Kommazahlen braucht. Die Schlafzeit kommt aus `sleepOf(form, stage)`, die Uhrzeit am Ort aus `minuteOfDay` in `time.ts`. Gewürfelt wird nur über `rand` aus `random.ts`; ein neuer Kanal ist ein neuer Eintrag in `CHANNELS`, und Kanalnamen werden nie umbenannt. Fällt dieselbe Art von Wurf mehrmals in eine Minute (zwei Snacks), zählt `index` hoch
 5. Reihenfolge im Takt: Erst wirkt die vergangene Minute mit dem alten Schlaf-Zustand, dann wird der neue Moment bestimmt. Zähler für wache Minuten (M1.5, M1.6) gehören in den ersten Teil. Ein `utc-offset`-Eintrag wirkt ab dem nächsten Takt
@@ -138,6 +138,12 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 ## Offene Fragen an Philipp
 
 Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
+
+**AB. Zu Beginn von M2.15 (a) „Spielen geht immer“ (2026-12-17).** Offen, Philipp entscheidet. Befund: Spielen geht schon heute bei voller Laune – „Blüten fangen“ läuft dann „nur zum Spaß“ ohne Eintrag (O6), der Ball im Zimmer jederzeit, der Ball auf der Wiese bringt höchstens alle 30 Minuten Laune. Es fehlt nicht das Spielen, sondern dass es etwas bringt.
+
+- **AB1 Spielen bei voller Laune zählt für den Charakter:** Die Runde kommt ins Log und zählt für „verspielt“ und für Tage mit Zuwendung – damit wirkt sie auf die Form. Aber kein stolzer Moment bei voller Laune, sonst ließe sich die Erziehung über Loben hochtreiben (Befund aus dem Simulator: „Loben schlägt Schimpfen“). Gedeckelt je Tag, Zahl mit dem Simulator (Empfehlung). Folge: Änderung im Kern, neue Regelversion
+- **AB2 Rekord und steigende Schwierigkeit in „Blüten fangen“:** Die beste Runde wird gemerkt und gefeiert, wenn sie fällt; wer oft gewinnt, bekommt schnellere Blüten oder mehr davon. Unterhält für sich, ohne Bedürfnisse (Empfehlung)
+- **AB3 Gefangene Blüten werden schon jetzt gezählt** – als Grundstock für das Sammeln in (e). Wofür man sie eintauscht, entscheidet das Konzept in (e); bis dahin zeigt ein kleiner Zähler, wie viele man hat. Empfehlung: ja, damit Spielen ab sofort einen Ertrag hat. Alternative: (e) vorziehen und Sammeln samt Belohnung gleich mit (a) entwerfen
 
 **AA. Zu Beginn von M2.13 (2026-12-17).** Entschieden (Entscheidungslog): **Export und Import entfallen ganz** (Philipp: Kopien des Mochipo eines Klassenkameraden; Hash hilft nicht). Stattdessen „Neu anfangen“ bei unlesbarem Spielstand. Die ursprüngliche Vorlage: Laut Roadmap: eigene Daten (Tier, Gefährten, freigeschaltete Formen) als Datei sichern und wieder einlesen, Import prüft Schema- und Regelversion, Tests. Wofür es gebraucht wird: auf dem iPhone von Safari in die installierte App umziehen (getrennte Speicher), Gerätewechsel, Sicherung, und als Ausweg bei einem unlesbaren Spielstand (Q9).
 
@@ -557,6 +563,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
+
+- **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.15 begonnen** · Bedenken zu (a) vorgelegt (AB): Spielen geht schon, bringt aber nichts; Vorschläge: zählt für den Charakter (ohne Lob-Farmen, gedeckelt), Rekord und steigende Schwierigkeit, Blüten zählen schon für das Sammeln. Nichts gebaut · offen: AB1 bis AB3
 
 - **2026-12-17 · Claude Code (Opus, Arbeits-Mac) · M2.13 erledigt** · Philipp: Export und Import ganz weglassen (AA, „a“). Gebaut: `store.discardGame` (verwirft Tier, Log, Snapshot), `session.startOver` (nur bei `broken`), Karte mit Rückfrage in `Home.tsx`, Texte unter `home.broken`. Tests dazu, 896 insgesamt. Geprüft mit Playwright: kaputter Stand im Zeitraffer, Karte, Rückfrage, neues Ei, keine Konsolenfehler · offen: Philipps Blick
 
