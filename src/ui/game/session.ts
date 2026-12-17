@@ -14,6 +14,7 @@
  */
 import { batch, type ReadonlySignal, signal } from "@preact/signals";
 import type { Refusal } from "../../core/actions";
+import { BALANCE } from "../../core/balance";
 import {
 	firstSnapshot,
 	type SimulationEvent,
@@ -100,6 +101,8 @@ export interface Session {
 	markShown(shown: Shown): void;
 	/** Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. */
 	addFind(find: string): void;
+	/** Eine Runde „Blüten fangen“ mit so vielen gefangenen Blüten; ein neuer Rekord bleibt bei diesem Mochipo. */
+	noteBlossoms(caught: number): void;
 	/**
 	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei
 	 * (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
@@ -126,11 +129,8 @@ interface Life {
 
 /** So viele Ereignisse hält die Sitzung, bis die Szene sie abholt; reicht für Tage ohne Besuch. */
 const EVENTS_MAX = 200;
-/**
- * So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms):
- * kürzer als `presenceMinutes` im Kern, damit niemand zwischendurch als weg gilt.
- */
-export const PRESENCE_EVERY_MS = 2 * MS_PER_MINUTE;
+/** So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms). */
+export const PRESENCE_EVERY_MS = BALANCE.presenceEveryMinutes * MS_PER_MINUTE;
 
 export function createSession(options: SessionOptions): Session {
 	const phase = signal<Phase>("loading");
@@ -426,6 +426,13 @@ export function createSession(options: SessionOptions): Session {
 			if (!life || life.pet.finds?.includes(find)) return;
 			const finds = [...(life.pet.finds ?? []), find];
 			life = { ...life, pet: { ...life.pet, finds } };
+			pet.value = life.pet;
+			petChanged = true;
+			void save(true);
+		},
+		noteBlossoms(caught) {
+			if (!life || caught <= (life.pet.bestBlossoms ?? -1)) return;
+			life = { ...life, pet: { ...life.pet, bestBlossoms: caught } };
 			pet.value = life.pet;
 			petChanged = true;
 			void save(true);

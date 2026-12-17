@@ -1,6 +1,7 @@
 :root {
-	color-scheme: dark;
-	--frame-bg: rgb(18 18 18);
+	color-scheme: light;
+	/* Hell wie die Wand des Zimmers, auch in Statusleiste und Startbild (`theme-color`, Manifest) */
+	--frame-bg: #fbe9d2;
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -410,7 +411,7 @@ button.setting-tile[aria-pressed="true"] {
  */
 .screen {
 	display: grid;
-	grid-template-rows: auto 1fr auto;
+	grid-template-rows: auto 1fr;
 	gap: 16px;
 	pointer-events: auto;
 }

@@ -136,6 +136,20 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.finds).toEqual(["find-shell", "find-star"]);
 	});
 
+	it("merkt sich den Rekord in „Blüten fangen“ beim Mochipo, nur wenn er steigt (AB2)", async () => {
+		const session = start();
+		await settled(session);
+		expect(session.pet.value?.bestBlossoms).toBeUndefined();
+		session.noteBlossoms(0);
+		expect(session.pet.value?.bestBlossoms).toBe(0);
+		session.noteBlossoms(6);
+		session.noteBlossoms(4);
+		await settled(session);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.bestBlossoms).toBe(6);
+	});
+
 	it("speichert das Tier nach einem gescheiterten Speichern beim nächsten Mal mit", async () => {
 		let failures = 1;
 		const session = start(async () => {

@@ -71,6 +71,8 @@ export interface Pet {
 	readonly seen?: Seen | undefined;
 	/** Fundstücke dieses Mochipo (M2.15 e), Namen der Bilder. Der Kern benutzt sie nicht. */
 	readonly finds?: readonly string[] | undefined;
+	/** Rekord in „Blüten fangen“ (AB2): die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
+	readonly bestBlossoms?: number | undefined;
 }
 
 /** Wann der Spieler zuletzt hingesehen hat, und ob Mochipo da schlief. */
@@ -110,28 +112,17 @@ export type SimpleCareKind =
 	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
 	| "wash";
 
-/**
- * Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms.
- *
- * `helper`: Pflege durch einen Helfer statt durch den Spieler (M1.12, entschieden von
- * Philipp am 2026-12-16). Sie wirkt auf die Werte, prägt aber nicht den Charakter:
- * kein Spielstil, keine Zuwendung, kein stolzer Moment, keine Erziehung (Loben und
- * Schimpfen bewirken nichts), und ein Quengeln gilt nicht als gesehen; sie zählt auch
- * nicht als Besuch. Geschrieben hat das Feld nur der Pfleger beim Sprung im Spiel der
- * Werkbank, das seit 2026-12-17 entfallen ist – derzeit setzt es niemand.
- */
+/** Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms. */
 export type CareAction =
 	| {
 			readonly at: number;
 			readonly kind: SimpleCareKind;
-			readonly helper?: true;
 	  }
 	/** Eine Runde des Minispiels; das Ergebnis meldet die Oberfläche. */
 	| {
 			readonly at: number;
 			readonly kind: "play";
 			readonly result: "won" | "lost";
-			readonly helper?: true;
 	  };
 
 export type CareKind = CareAction["kind"];

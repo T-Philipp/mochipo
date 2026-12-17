@@ -740,8 +740,7 @@ export function createDirector(session: Session): Director {
 			}
 			// Müde: Es kuschelt sich in die Hand (AE1 c); gestreichelt ist es trotzdem
 			if (shownMood === "tired") {
-				session.write({ kind: "stroke" });
-				note("stroke");
+				if (session.write({ kind: "stroke" }) === undefined) note("stroke");
 				sync();
 				react(SLEEPY_PET);
 				return false;
@@ -751,8 +750,9 @@ export function createDirector(session: Session): Director {
 				perform("praise");
 				return false;
 			}
+			// Einen Wunsch erfüllt nur ein angenommenes Streicheln, wie bei jeder Pflege
 			const refused = session.write({ kind: "stroke" });
-			note("stroke");
+			if (refused === undefined) note("stroke");
 			sync();
 			// Am Bauch und an der Seite reagiert Mochipo auch, wenn es nicht als Streicheln zählt
 			return refused === undefined || zone !== "head";

@@ -5,6 +5,7 @@
  *
  * Gemessen wird ab „zuletzt hingesehen“ (`Pet.seen`), in Uhr-Minuten des Tiers.
  */
+import { BALANCE } from "../../core/balance";
 import type { SimulationEvent } from "../../core/events";
 import { clockMinute } from "../../core/simulate";
 import type { Pet, PetState } from "../../core/types";
@@ -15,9 +16,9 @@ import type { GreetSize } from "../../scene/expression";
  * ab 30 Minuten, ab sechs Stunden, ab einem Tag.
  */
 export const GREET_AFTER: Readonly<Record<GreetSize, number>> = {
-	small: 30,
-	big: 6 * 60,
-	huge: 24 * 60,
+	small: BALANCE.greeting.smallMinutes,
+	big: BALANCE.greeting.bigMinutes,
+	huge: BALANCE.greeting.hugeMinutes,
 };
 
 /** Größe der Begrüßung nach einer Pause von `minutes`; zu kurz: keine. */

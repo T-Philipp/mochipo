@@ -241,19 +241,6 @@ describe("Einträge einmischen", () => {
 		expect(result.snapshot.appliedEntries).toBe(2);
 	});
 
-	it("Pflege durch einen Helfer wirkt auf die Werte, aber nicht auf den Spielstil", () => {
-		const from = child({ fullness: 1, mood: 1 });
-		const log: LogEntry[] = [
-			{ at: ms(from.minute), kind: "meal", helper: true },
-			{ at: ms(from.minute), kind: "play", result: "won", helper: true },
-		];
-		const result = run(log, snapshotOf(from), from.minute);
-		expect(result.state.fullness).toBeGreaterThan(from.fullness);
-		expect(result.state.mood).toBeGreaterThan(from.mood);
-		expect(result.state.style).toEqual(from.style);
-		expect(result.state.tallies).toEqual(from.tallies);
-	});
-
 	it("lässt das Ei mit Hilfe sofort schlüpfen", () => {
 		const log: LogEntry[] = Array.from({ length: 10 }, (_, i) => ({
 			at: ms(0, i),

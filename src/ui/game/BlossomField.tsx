@@ -9,14 +9,26 @@
  * Ende: Mochipo freut sich oder ist kurz enttäuscht, hüpft zurück in die Mitte, der Baum
  * wackelt einladend. Ins Log kommt die Runde nur, wenn die Laune nicht schon voll ist
  * (O6); wer abbricht (Ort verlassen, einschlafen, krank), schreibt nichts (O7).
+ *
+ * Wer gewinnt, bekommt mehr und schnellere Blüten, wer verliert, wieder weniger (Stufe des
+ * Könnens wie bei Verstecken). Der Rekord gilt je Mochipo; fällt er, zeigt eine Zeile ihn
+ * an (AB2, Philipp 2026-12-17).
  */
 import { useEffect, useRef, useState } from "preact/hooks";
-import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
 import { Blossom } from "../icons";
-import { canPlay, type Drop, planDrops, resultOf } from "./blossoms";
+import {
+	beatsRecord,
+	canPlay,
+	type Drop,
+	planDrops,
+	type Rules,
+	resultOf,
+	rulesFor,
+} from "./blossoms";
 import type { Game } from "./game";
+import { nextSkill, type Skill } from "./hide";
 
 /** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
 const TAP_PX = 10;
@@ -24,12 +36,20 @@ const TAP_PX = 10;
 const STEP = 0.3;
 /** Nach dem Ende: so lange freut sich Mochipo, bevor es zurück in die Mitte hüpft (ms). */
 const AFTER_MS = 1800;
+/** Bei einem neuen Rekord etwas länger, damit man die Zeile lesen kann (ms). */
+const RECORD_AFTER_MS = 2800;
 /** Danach wackelt der Baum zweimal einladend (ms nach dem Zurückhüpfen). */
 const INVITE_MS = [400, 2600] as const;
 
 type Mark = "caught" | "missed" | undefined;
 
 export interface Round {
+	/** Regeln dieser Runde, nach der Stufe des Könnens. */
+	readonly rules: Rules;
+	/** Rekord dieses Mochipo vor der Runde; `undefined` vor der ersten. */
+	readonly best: number | undefined;
+	/** Ist der Rekord in dieser Runde gefallen? */
+	readonly record: boolean;
 	readonly drops: readonly Drop[];
 	/** Blüten, die gerade fallen. */
 	readonly falling: readonly Drop[];
@@ -52,6 +72,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 	const [round, setRound] = useState<Round | undefined>(undefined);
 	const timers = useRef(new Set<number>());
 	const rounds = useRef(0);
+	const skill = useRef<Skill>(0);
 	const settled = useRef(false);
 
 	function later(action: () => void, milliseconds: number) {
@@ -81,13 +102,17 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		settled.current = false;
 		stage.wiggleProp("tree");
 		stage.attend();
+		const rules = rulesFor(skill.current);
 		const drops = planDrops(
-			BALANCE.minigame,
+			rules,
 			stage.reach(),
 			Math.random,
 			rounds.current++,
 		);
 		setRound({
+			rules,
+			best: game.session.pet.value?.bestBlossoms,
+			record: false,
 			drops,
 			falling: [],
 			marks: drops.map(() => undefined),
@@ -125,7 +150,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 					...current,
 					falling: current.falling.filter((drop) => drop.name !== name),
 					marks,
-					result: resultOf({ caught: caughtCount, missed }),
+					result: resultOf({ caught: caughtCount, missed }, current.rules),
 				};
 			});
 		};
@@ -139,15 +164,24 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 	// Ende der Runde: Eintrag (wenn die Laune nicht voll ist), Freude oder Enttäuschung
 	const result = round?.result;
 	useEffect(() => {
-		if (!result || settled.current) return;
+		if (!round || !result || settled.current) return;
 		settled.current = true;
+		skill.current = nextSkill(skill.current, result);
+		const caught = round.marks.filter((mark) => mark === "caught").length;
+		const record = beatsRecord(caught, round.best);
+		game.session.noteBlossoms(caught);
 		game.director.endRound(result);
-		later(() => {
-			setRound(undefined);
-			game.stage.value?.moveTo(0);
-			for (const wait of INVITE_MS)
-				later(() => game.stage.value?.wiggleProp("tree"), wait);
-		}, AFTER_MS);
+		// Gefeiert wird mit der Zeile; Mochipo reagiert wie sonst auf Sieg oder Niederlage
+		if (record) setRound((current) => current && { ...current, record: true });
+		later(
+			() => {
+				setRound(undefined);
+				game.stage.value?.moveTo(0);
+				for (const wait of INVITE_MS)
+					later(() => game.stage.value?.wiggleProp("tree"), wait);
+			},
+			record ? RECORD_AFTER_MS : AFTER_MS,
+		);
 	}, [result]);
 
 	// Abbruch: Ort verlassen, eingeschlafen, krank geworden
@@ -155,7 +189,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		if (!active && round) stop();
 	}, [active, round !== undefined]);
 
-	const fall = BALANCE.minigame.fallSeconds;
+	const fall = round?.rules.fallSeconds ?? 0;
 	const petals: PropPlacement[] = (round?.falling ?? []).map((drop) => ({
 		name: drop.name,
 		sprite: "petal",
@@ -215,6 +249,22 @@ export function BlossomField(props: { game: Game; round: Round }) {
 					</span>
 				))}
 			</div>
+			{/* Für Vorlesehilfen immer da, damit der neue Rekord angesagt wird */}
+			<p class="visually-hidden" role="status">
+				{round.record ? t("home.blossoms.record", { count: caught }) : ""}
+			</p>
+			{round.record ? (
+				<p class="blossom-best" data-record aria-hidden="true">
+					{t("home.blossoms.record", { count: caught })}
+				</p>
+			) : (
+				round.best !== undefined &&
+				!round.result && (
+					<p class="blossom-best">
+						{t("home.blossoms.best", { count: round.best })}
+					</p>
+				)
+			)}
 			<div
 				class="blossom-field"
 				aria-hidden="true"

@@ -158,9 +158,11 @@ const values = {
 	/**
 	 * Ein Häufchen erscheint nur, während jemand da ist (AE3 a); warst du weg, wartet es bis
 	 * zu deinem nächsten Öffnen. Da ist, wer in den letzten so vielen Minuten etwas ins Log
-	 * schrieb – die App vermerkt einen Besuch alle zwei Minuten, solange sie sichtbar ist.
+	 * schrieb – die App vermerkt einen Besuch alle `presenceEveryMinutes`, solange sie sichtbar ist.
 	 */
 	presenceMinutes: 5,
+	/** So oft vermerkt die App einen Besuch, solange sie sichtbar ist (Spielzeit); kürzer als `presenceMinutes`. */
+	presenceEveryMinutes: 2,
 	/**
 	 * Ohne Besuch ruhiger (Philipp, 2026-12-17, M2.15 c, AK): Solange jemand da ist, sinken
 	 * Sattheit und Laune so viel Prozent so schnell, sonst so viel Prozent. Ganze Zahlen,
@@ -198,11 +200,17 @@ const values = {
 	minWeight: 1,
 
 	/**
-	 * Minispiel „Blüten fangen“ (Konzept): so viele Blüten in so vielen Sekunden, ab `toWin`
-	 * gefangenen gewonnen. `fallSeconds`: so lange trudelt eine Blüte vom Himmel bis zum
-	 * Boden (Platzhalter, M2.6).
+	 * Minispiel „Blüten fangen“ (Konzept, M2.6): so viele Blüten in so vielen Sekunden, ab
+	 * `toWin` gefangenen gewonnen; `fallSeconds`: so lange trudelt eine Blüte vom Himmel bis
+	 * zum Boden. Je Stufe des Könnens (0 bis 2, wie bei Verstecken und Seifenblasen; AB2,
+	 * Platzhalter): mehr Blüten, die schneller fallen, und zum Sieg braucht es mehr.
 	 */
-	minigame: { blossoms: 8, seconds: 15, toWin: 5, fallSeconds: 4 },
+	minigame: {
+		seconds: 15,
+		blossoms: [8, 9, 10] as PerSkill,
+		toWin: [5, 6, 7] as PerSkill,
+		fallSeconds: [4, 3.5, 3] as PerSkill,
+	},
 
 	/**
 	 * Spiel „Seifenblasen“ im Bad (M2.15 a3, Platzhalter): so viele Blasen in so vielen
@@ -222,6 +230,40 @@ const values = {
 	 * gewonnenen Runde etwas Neues. Bei sechs Funden ist die Sammlung nach gut 15 Siegen voll.
 	 */
 	finds: { chance: 0.4 },
+
+	/**
+	 * Mochipos kleine Wünsche (M2.15 b, Platzhalter), in Sekunden: der erste so lange nach
+	 * dem Ankommen am Ort (oder sobald Mochipo bereit ist), sichtbar so lange als Spiel-Wunsch
+	 * oder als Handlungs-Wunsch (braucht mehr Zeit), der nächste so lange danach.
+	 */
+	wishes: {
+		firstSeconds: 6,
+		gameSeconds: 10,
+		actSeconds: 20,
+		againSeconds: 40,
+	},
+
+	/**
+	 * Mochipo lebt sichtbar (M2.15 d, Platzhalter), in Sekunden: so lange Ruhe bis zum ersten
+	 * Einfall, Abstand zweier Einfälle von bis, Dösen erst nach so viel Ruhe, nach so langer
+	 * Zeit an der Seite hüpft es zurück in die Mitte.
+	 */
+	life: {
+		quietSeconds: 8,
+		everySeconds: [7, 14] as [from: number, to: number],
+		dozeAfterSeconds: 45,
+		backAfterSeconds: 9,
+	},
+
+	/** Begrüßung nach einer Pause (M2.8, Platzhalter): ab so vielen Minuten klein, groß, sehr groß. */
+	greeting: { smallMinutes: 30, bigMinutes: 6 * HOUR, hugeMinutes: DAY },
+
+	/**
+	 * Stimmungen und Blasen der Anzeige (Platzhalter, ohne Folgen im Kern): Ein Bedürfnis ruft
+	 * und Mochipo ist hungrig ab diesem Füllstand abwärts (`lowLevel`); schmutzig ab so vielen
+	 * Flecken; glücklich bei voller Laune und mindestens so viel Sattheit.
+	 */
+	moods: { lowLevel: 1 as Level, awkwardSpots: 2, happyFullness: 3 },
 
 	/**
 	 * Spiel „Verstecken“ auf der Wiese (M2.15 a2, Platzhalter): so viele Büsche (`spots`),

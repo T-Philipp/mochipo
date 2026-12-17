@@ -5,22 +5,21 @@
  * Handlung setzt die Ruhe zurück. Unterhält beim Zusehen; der Kern merkt davon nichts.
  */
 import { effect, type ReadonlySignal } from "@preact/signals";
+import { BALANCE } from "../../core/balance";
 import type { Reaction } from "../../scene/character";
 import type { Game } from "./game";
 import { ITEMS, PLACES, type PlaceName } from "./places";
 
 export type LifeAct = "wander" | "ball" | "doze";
 
-/** Zeiten in ms (Platzhalter). */
+const { life } = BALANCE;
+
+/** Zeiten in ms, aus `BALANCE.life`. */
 export const LIFE_TIMES = {
-	/** So lange Ruhe, bis Mochipo etwas von sich aus tut. */
-	quiet: 8000,
-	/** Abstand zwischen zwei Einfällen, von bis. */
-	every: [7000, 14_000],
-	/** Erst nach so viel Ruhe döst es. */
-	dozeAfter: 45_000,
-	/** Nach so langer Zeit an der Seite hüpft es zurück in die Mitte. */
-	backAfter: 9000,
+	quiet: life.quietSeconds * 1000,
+	every: [life.everySeconds[0] * 1000, life.everySeconds[1] * 1000],
+	dozeAfter: life.dozeAfterSeconds * 1000,
+	backAfter: life.backAfterSeconds * 1000,
 } as const;
 
 /** Ein Einfall: Was geht hier gerade? `quietFor`: ms seit der letzten Berührung. */

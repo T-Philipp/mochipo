@@ -65,6 +65,10 @@ describe("Balancing-Zahlen", () => {
 });
 
 describe("Zusagen aus dem Konzept", () => {
+	it("vermerken Besuche öfter, als die Anwesenheit dauert: Wer hinsieht, gilt nie als weg", () => {
+		expect(BALANCE.presenceEveryMinutes).toBeLessThan(BALANCE.presenceMinutes);
+	});
+
 	it("leeren eine volle Anzeige ab der Stufe Kind in etwa fünf bis sechs Stunden", () => {
 		for (const stage of [
 			stages.child,
@@ -214,9 +218,11 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(stages.senior.duration).toEqual({ kind: "fixed", minutes: 5 * DAY });
 	});
 
-	it("machen das Minispiel mit mehr als der Hälfte der Blüten gewinnbar", () => {
+	it("machen das Minispiel auf jeder Stufe mit mehr als der Hälfte der Blüten gewinnbar", () => {
 		const { blossoms, toWin } = BALANCE.minigame;
-		expect(toWin).toBeGreaterThan(blossoms / 2);
-		expect(toWin).toBeLessThanOrEqual(blossoms);
+		blossoms.forEach((count, skill) => {
+			expect(toWin[skill]).toBeGreaterThan(count / 2);
+			expect(toWin[skill]).toBeLessThanOrEqual(count);
+		});
 	});
 });

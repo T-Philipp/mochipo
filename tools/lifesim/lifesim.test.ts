@@ -378,7 +378,7 @@ describe("ein Leben", () => {
 		expect(busy / total).toBeLessThan(4);
 	});
 
-	it("schreibt ins Log wie ein Spieler: Besuch, Handgriffe im Abstand, nie als Helfer", () => {
+	it("schreibt ins Log wie ein Spieler: Besuch, Handgriffe im Abstand", () => {
 		const school = profile("schulkind");
 		let trace: { pet: Pet; log: readonly LogEntry[] } | undefined;
 		const life = live(school, 4, (seen) => {
@@ -402,7 +402,6 @@ describe("ein Leben", () => {
 		expect(first.slice(1).map((entry) => entry.at - arrived)).toEqual(
 			[10, 20, 30, 40, 50, 60, 70].map((seconds) => seconds * 1000),
 		);
-		expect(log.some((entry) => "helper" in entry)).toBe(false);
 		const perDay = log.filter((entry) => entry.kind === "visit").length;
 		expect(perDay / life.calendarDays).toBeGreaterThan(4.5);
 		expect(perDay / life.calendarDays).toBeLessThanOrEqual(5.1);

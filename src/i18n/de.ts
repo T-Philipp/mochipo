@@ -198,6 +198,12 @@ export const de = {
 		poop: "Häufchen wegmachen",
 		blossoms: {
 			count: "{caught} von {total} Blüten gefangen",
+			// Rekord je Mochipo (AB2): beim Start klein, gefeiert, wenn er fällt
+			best: "Rekord: {count}",
+			record: {
+				one: "Neuer Rekord: {count} Blüte!",
+				other: "Neuer Rekord: {count} Blüten!",
+			},
 			field:
 				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
 		},

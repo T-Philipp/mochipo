@@ -219,12 +219,8 @@ export function simulate(
 				action: entry.kind,
 				reason: result.reason,
 			});
-		// Wer etwas ins Log schreibt, ist da (AE3 a); der Abstand zu UTC und Helfer zählen nicht
-		if (
-			!state.death &&
-			entry.kind !== "utc-offset" &&
-			!("helper" in entry && entry.helper)
-		)
+		// Wer etwas ins Log schreibt, ist da (AE3 a); der Abstand zu UTC zählt nicht
+		if (!state.death && entry.kind !== "utc-offset")
 			state = {
 				...state,
 				presentUntil: Math.max(

@@ -20,6 +20,8 @@ Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt n
 | `docs/entscheidungen.md` | Entscheidungslog | bei jeder neuen Entscheidung |
 | `docs/konzept.md` | Spielkonzept, Mechanik, Balancing, Architektur | wenn sich das Konzept ändert (nur nach Entscheidung) |
 | `docs/i18n.md` | Regeln für Texte und Übersetzbarkeit | selten |
+| `docs/design.md` | Stand des Entwurfs: Look, Orte, Abläufe, Animationen | wenn sich der Entwurf ändert |
+| `docs/balancing.md` | Bericht des Lebenslauf-Simulators | nie von Hand: `npm run lifesim` schreibt ihn |
 
 ## Pflichtablauf jeder Arbeitssitzung
 
@@ -74,10 +76,11 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 
 ```
 CLAUDE.md  README.md
-docs/        Konzept, Roadmap, Stand, Entscheidungen, i18n, Formen, Bilder
+docs/        Konzept, Roadmap, Stand, Entscheidungen, Design, Balancing, i18n, Formen, Bilder
 src/core/    Spielkern: reine Funktionen + Tests
 src/i18n/    Texte je Sprache (de.ts ist die Referenz)
 src/store/   IndexedDB-Adapter
+src/sw/      Service Worker (offline, Aktualisierung), gebaut als /sw.js
 src/scene/   Szene in WebGL 2: verformte Ebenen, Animationen und Ausdrücke als Daten
 src/spike/   Werkbank als Entwickler-Werkzeug (/?durchstich), läuft auf src/scene/, entfällt spätestens vor M2.12
 src/ui/      Preact-Screens und Komponenten

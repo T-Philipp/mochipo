@@ -4,8 +4,26 @@
  */
 import { BALANCE, type Balance } from "../../core/balance";
 import type { PetState } from "../../core/types";
+import type { Skill } from "./hide";
 
-export type Rules = Balance["minigame"];
+/** Regeln einer Runde, je nach Stufe des Könnens aus `BALANCE.minigame` (AB2). */
+export interface Rules {
+	readonly blossoms: number;
+	readonly seconds: number;
+	readonly toWin: number;
+	readonly fallSeconds: number;
+}
+
+/** Die Regeln für diese Stufe des Könnens: mehr und schnellere Blüten, wer gut ist. */
+export function rulesFor(skill: Skill, balance: Balance = BALANCE): Rules {
+	const game = balance.minigame;
+	return {
+		blossoms: game.blossoms[skill],
+		seconds: game.seconds,
+		toWin: game.toWin[skill],
+		fallSeconds: game.fallSeconds[skill],
+	};
+}
 
 /** Eine Blüte der Runde: wann sie losfällt (ms nach dem Start) und wo (Szenen-Einheiten). */
 export interface Drop {
@@ -63,11 +81,18 @@ export interface Tally {
 /** Ergebnis, sobald alle Blüten unten sind; davor `undefined`. */
 export function resultOf(
 	tally: Tally,
-	rules: Rules = BALANCE.minigame,
+	rules: Rules,
 ): "won" | "lost" | undefined {
 	if (tally.caught + tally.missed < rules.blossoms) return undefined;
 	return tally.caught >= rules.toWin ? "won" : "lost";
 }
+
+/**
+ * Fällt der Rekord dieses Mochipo? Die erste Runde setzt ihn nur, gefeiert wird erst,
+ * wenn eine spätere ihn übertrifft (AB2).
+ */
+export const beatsRecord = (caught: number, best: number | undefined) =>
+	best !== undefined && caught > best;
 
 /**
  * Zählt die Runde im Spiel? Ist die Laune voll, spielt Mochipo nur zum Spaß: kein Eintrag

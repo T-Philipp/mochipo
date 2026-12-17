@@ -6,8 +6,7 @@
  * Waschen, Füttern und Spielen bis voll, einmal Streicheln, zuletzt ab der Zubettgehzeit
  * ins Bett bringen (Licht aus).
  * Wie oft er spielt und ob er streichelt, sagt das Profil.
- * Beim Ei streichelt er, bis es schlüpft. Er pflegt als Spieler, nicht als Helfer:
- * Seine Pflege prägt den Charakter.
+ * Beim Ei streichelt er, bis es schlüpft. Seine Pflege prägt den Charakter.
  */
 import { isProud } from "../../src/core/actions";
 import { isBedtime, isSleepTime } from "../../src/core/sleep";

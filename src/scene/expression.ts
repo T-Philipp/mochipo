@@ -108,11 +108,19 @@ export const MOOD_RULES: readonly {
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
 	{ mood: "proud", when: (state) => isProud(state) },
 	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
-	{ mood: "hungry", when: (state) => state.fullness <= 1 },
+	{ mood: "hungry", when: (state) => isLow(state.fullness) },
 	{ mood: "tired", when: (state, pet) => isTired(state, pet) },
 	// Schmutzig: etwas unzufrieden, ohne Folgen im Kern (AE2)
-	{ mood: "awkward", when: (state) => state.spots >= 2 },
-	{ mood: "happy", when: (state) => state.mood === 4 && state.fullness >= 3 },
+	{
+		mood: "awkward",
+		when: (state) => state.spots >= BALANCE.moods.awkwardSpots,
+	},
+	{
+		mood: "happy",
+		when: (state) =>
+			state.mood === BALANCE.maxLevel &&
+			state.fullness >= BALANCE.moods.happyFullness,
+	},
 ];
 
 /** Wählt die dringendste Stimmung für einen Zustand; passt keine, ist Mochipo zufrieden. */
@@ -170,7 +178,7 @@ export function restCalls(state: Shown, pet: Born): boolean {
 }
 
 /** Ein Bedürfnis ruft, wenn sein Füllstand fast leer ist. */
-export const isLow = (value: Level) => value <= 1;
+export const isLow = (value: Level) => value <= BALANCE.moods.lowLevel;
 
 /** Orte mit eigenem Hintergrund; jeder hat eine Fassung mit und ohne Licht. */
 export type Setting = "room" | "kitchen" | "bath" | "meadow";
@@ -563,7 +571,7 @@ export const ROUSED: Reaction = {
 export const feelsLow = (
 	state: Pick<PetState, "fullness" | "mood" | "health">,
 ): boolean =>
-	state.fullness <= 1 || state.mood === 0 || state.health !== "healthy";
+	isLow(state.fullness) || state.mood === 0 || state.health !== "healthy";
 
 /** Die Begrüßung zu Größe, Charakter und Zustand. */
 export function greetingFor(

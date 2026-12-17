@@ -3,14 +3,16 @@ import { BALANCE } from "../../core/balance";
 import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import {
+	beatsRecord,
 	canPlay,
 	counts,
 	FIRST_DROP_MS,
 	planDrops,
 	resultOf,
+	rulesFor,
 } from "./blossoms";
 
-const rules = BALANCE.minigame;
+const rules = rulesFor(0);
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "baby",
@@ -61,17 +63,55 @@ describe("Blüten fangen: Planung", () => {
 	});
 });
 
+describe("Blüten fangen: Stufe des Könnens (AB2)", () => {
+	it("bringt mit jeder Stufe mehr Blüten, die schneller fallen", () => {
+		const [easy, middle, hard] = ([0, 1, 2] as const).map((skill) =>
+			rulesFor(skill),
+		);
+		expect(easy).toEqual({
+			blossoms: BALANCE.minigame.blossoms[0],
+			seconds: BALANCE.minigame.seconds,
+			toWin: BALANCE.minigame.toWin[0],
+			fallSeconds: BALANCE.minigame.fallSeconds[0],
+		});
+		expect(middle?.blossoms).toBeGreaterThan(easy?.blossoms ?? 0);
+		expect(hard?.blossoms).toBeGreaterThan(middle?.blossoms ?? 0);
+		expect(hard?.fallSeconds).toBeLessThan(easy?.fallSeconds ?? 0);
+	});
+
+	it("plant auf jeder Stufe so viele Blüten, wie die Regeln sagen", () => {
+		for (const skill of [0, 1, 2] as const) {
+			const harder = rulesFor(skill);
+			expect(planDrops(harder, 1, seeded(5))).toHaveLength(harder.blossoms);
+		}
+	});
+});
+
+describe("Blüten fangen: Rekord (AB2)", () => {
+	it("feiert erst, wenn eine spätere Runde den Rekord übertrifft", () => {
+		expect(beatsRecord(6, undefined)).toBe(false);
+		expect(beatsRecord(6, 6)).toBe(false);
+		expect(beatsRecord(7, 6)).toBe(true);
+	});
+});
+
 describe("Blüten fangen: Ergebnis", () => {
 	it("steht erst fest, wenn alle Blüten unten sind", () => {
-		expect(resultOf({ caught: rules.toWin, missed: 0 })).toBeUndefined();
+		expect(resultOf({ caught: rules.toWin, missed: 0 }, rules)).toBeUndefined();
 		expect(
-			resultOf({ caught: rules.toWin, missed: rules.blossoms - rules.toWin }),
+			resultOf(
+				{ caught: rules.toWin, missed: rules.blossoms - rules.toWin },
+				rules,
+			),
 		).toBe("won");
 		expect(
-			resultOf({
-				caught: rules.toWin - 1,
-				missed: rules.blossoms - rules.toWin + 1,
-			}),
+			resultOf(
+				{
+					caught: rules.toWin - 1,
+					missed: rules.blossoms - rules.toWin + 1,
+				},
+				rules,
+			),
 		).toBe("lost");
 	});
 

@@ -20,7 +20,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/places.ts` | Orte als Daten: Hintergrund, Gegenstände mit Handgriff, Blase; Füllstände (`levelOf`) und ob eine Blase ruft (`callsOf`; die Schlaf-Blase zeigt die Kraft und ruft nach dem Licht) |
 | `game/SceneItem.tsx` | Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur tun dasselbe wie die Geste. Die Bühne zeichnet und bewegt den Gegenstand (`src/scene/props.ts`), der Knopf liegt unsichtbar darüber und wandert mit; ohne Bild bleibt er unsichtbar (`data-drawn`, W2 a) |
 | `game/Wish.tsx` | Wunsch beim Quengeln, wegwischen ist Schimpfen |
-| `game/BlossomField.tsx` | Minispiel „Blüten fangen“ auf der Wiese (M2.6): Runde mit Zeitplan, Zähler oben, Spielfeld für Ziehen, Tippen und Pfeiltasten; Ergebnis ins Log über die Regie. Kein eigener Screen, der Blütenbaum startet es |
+| `game/BlossomField.tsx` | Minispiel „Blüten fangen“ auf der Wiese (M2.6): Runde mit Zeitplan, Zähler oben, Spielfeld für Ziehen, Tippen und Pfeiltasten; Ergebnis ins Log über die Regie. Kein eigener Screen, der Blütenbaum startet es. Mehr und schnellere Blüten mit der Stufe des Könnens, Rekord je Mochipo (AB2); Planung rein in `blossoms.ts` |
 | `game/blossoms.ts` | reine Planung einer Runde: wann und wo die Blüten fallen (`planDrops`), Ergebnis (`resultOf`), ob eine Runde zählt (`counts`) und starten darf (`canPlay`) |
 | `game/HideField.tsx`, `game/hide.ts` | Spiel „Verstecken“ auf der Wiese (M2.15 a2): Ablauf und Bühne, Regeln rein in `hide.ts` |
 | `game/BubbleField.tsx`, `game/bubbles.ts` | Spiel „Seifenblasen“ im Bad (M2.15 a3): Ablauf und Bühne, Planung rein in `bubbles.ts` |

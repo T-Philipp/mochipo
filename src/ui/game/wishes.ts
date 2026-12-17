@@ -5,6 +5,7 @@
  * Zuwendung zählt die Handlung selbst (der Kern bleibt unverändert). Reine Daten und
  * Funktionen; Anzeige in `FriendlyWish.tsx`.
  */
+import { BALANCE } from "../../core/balance";
 import type { PlaceName } from "./places";
 
 /** Handlungen, die die Regie meldet (`Director.acted`). */
@@ -45,16 +46,12 @@ export const WISHES: readonly Wish[] = [
 	{ id: "snack", places: ["kitchen"], act: "snack" },
 ];
 
-/** Zeiten der Wünsche in ms (Platzhalter). */
+/** Zeiten der Wünsche in ms, aus `BALANCE.wishes`. */
 export const WISH_TIMES = {
-	/** Der erste Wunsch so lange nach dem Ankommen am Ort (oder sobald Mochipo bereit ist) … */
-	first: 6000,
-	/** … sichtbar so lange: ein Spiel-Wunsch … */
-	game: 10_000,
-	/** … ein Handlungs-Wunsch, der mehr Zeit braucht … */
-	act: 20_000,
-	/** … und der nächste so lange danach. */
-	again: 40_000,
+	first: BALANCE.wishes.firstSeconds * 1000,
+	game: BALANCE.wishes.gameSeconds * 1000,
+	act: BALANCE.wishes.actSeconds * 1000,
+	again: BALANCE.wishes.againSeconds * 1000,
 } as const;
 
 /** Ein Wunsch für diesen Ort, nicht derselbe wie zuletzt; `roll` von 0 bis unter 1. */

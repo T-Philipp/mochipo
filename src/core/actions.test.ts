@@ -231,15 +231,6 @@ describe("Ballspielen", () => {
 		const sick = state({ illness: { dosesLeft: 1 }, health: "sick" });
 		expect(reason(apply(sick, "toy"))).toBe("sick");
 	});
-
-	it("Ballspielen eines Helfers zählt nicht mit", () => {
-		const result = applyAction(
-			state(),
-			{ at: 0, kind: "toy", helper: true },
-			pet,
-		);
-		expect(result.ok && result.state.toyHits).toBe(0);
-	});
 });
 
 describe("Flecken und Waschen (M2.15 f, AE2)", () => {
@@ -564,15 +555,6 @@ describe("Streicheln", () => {
 		expect(tallyOf(teen, "child").strokes).toBe(1);
 		expect(tallyOf(teen, "teen").strokes).toBe(1);
 		expect(strokesIn(teen)).toBe(2);
-	});
-
-	it("Streicheln eines Helfers zählt nicht mit", () => {
-		const result = applyAction(
-			state(),
-			{ at: 0, kind: "stroke", helper: true },
-			pet,
-		);
-		expect(result.ok && strokesIn(result.state)).toBe(0);
 	});
 
 	it("zählt auch in der Stunde nach dem Bonus als Zuwendung", () => {
@@ -967,90 +949,5 @@ describe("Jede angenommene Aktion", () => {
 		};
 		const fed = applyAction(state(), action("meal"), pet, undefined, rich);
 		expect(done(fed)).toMatchObject({ fullness: 4, weight: 15 });
-	});
-});
-
-describe("Pflege durch einen Helfer", () => {
-	const helped = (from: PetState, what: CareAction) =>
-		applyAction(from, { ...what, helper: true }, pet);
-
-	it("wirkt auf die Werte wie die Pflege des Spielers", () => {
-		const fed = done(helped(state(), action("meal")));
-		const own = done(apply(state(), "meal"));
-		expect(fed).toMatchObject({
-			fullness: own.fullness,
-			weight: own.weight,
-			digestion: own.digestion,
-		});
-		expect(done(helped(state({ poops: 2 }), action("clean"))).poops).toBe(0);
-		expect(done(helped(state(), play("won"))).mood).toBe(
-			done(apply(state(), play("won"))).mood,
-		);
-	});
-
-	it("prägt den Charakter nicht: kein Spielstil, keine Zuwendung, kein stolzer Moment", () => {
-		const from = state({ minute: at(19) });
-		for (const what of [
-			action("meal"),
-			action("snack"),
-			play("won"),
-			action("stroke"),
-			action("praise"),
-		]) {
-			const result = done(helped(from, what));
-			expect(result.style, what.kind).toEqual(from.style);
-			expect(result.tallies, what.kind).toEqual(from.tallies);
-			expect(result.lastAffectionDay, what.kind).toBe(from.lastAffectionDay);
-			expect(result.proudUntil, what.kind).toBe(from.proudUntil);
-		}
-		const sick = state({ illness: { dosesLeft: 1 } });
-		expect(done(helped(sick, action("medicine"))).proudUntil).toBeNull();
-	});
-
-	it("sieht kein Quengeln", () => {
-		const whining = { since: 0, seenAt: null, seenFor: 0 };
-		const result = done(helped(state({ whining }), action("meal")));
-		expect(result.whining).toEqual(whining);
-	});
-
-	it("prägt die Erziehung nicht: Sein Loben und Schimpfen bewirkt nichts", () => {
-		const proud = state({ discipline: 50, proudUntil: at(14) + 5 });
-		const praised = done(helped(proud, action("praise")));
-		expect(praised.discipline).toBe(50);
-		expect(praised.proudUntil).toBe(proud.proudUntil);
-		// Gegenprobe: Dem Spieler bringt derselbe Moment Erziehung, und er ist verbraucht.
-		expect(done(apply(proud, "praise"))).toMatchObject({
-			discipline: 50 + BALANCE.discipline.right,
-			proudUntil: null,
-		});
-
-		const whining = { since: at(14) - 5, seenAt: null, seenFor: 0 };
-		const scolded = done(
-			helped(state({ discipline: 50, whining }), action("scold")),
-		);
-		expect(scolded.discipline).toBe(50);
-		expect(scolded.whining).toEqual(whining);
-		const groundless = done(helped(state({ discipline: 50 }), action("scold")));
-		expect(groundless.discipline).toBe(50);
-	});
-
-	it("verbraucht nicht die Stunde, nach der das Streicheln des Spielers wieder zählt", () => {
-		const from = state({ mood: 1 });
-		const stroked = done(helped(from, action("stroke")));
-		expect(stroked.mood).toBe(done(apply(from, "stroke")).mood);
-		expect(stroked.lastStrokeAt).toBe(from.lastStrokeAt);
-
-		const own = done(
-			apply({ ...stroked, minute: stroked.minute + 5 }, "stroke"),
-		);
-		expect(tallyOf(own, "child").strokes).toBe(1);
-		expect(own.style.strokes).toBe(from.style.strokes + 1);
-	});
-
-	it("wird abgelehnt wie der Spieler", () => {
-		expect(helped(state({ fullness: 4 }), action("meal"))).toEqual({
-			ok: false,
-			reason: "full",
-		});
 	});
 });
