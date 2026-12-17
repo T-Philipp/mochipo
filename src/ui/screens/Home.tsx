@@ -1,7 +1,8 @@
+import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
-import { FRESH, PUSH, REACTIONS } from "../../scene/expression";
+import { FRESH, moodFor, PUSH, REACTIONS } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";
@@ -12,6 +13,7 @@ import type { Game } from "../game/game";
 import { TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
+import { startLife } from "../game/life";
 import {
 	callsOf,
 	HOME,
@@ -23,6 +25,7 @@ import {
 	NEEDS,
 	type Need,
 	PLACES,
+	type PlaceName,
 	placeOf,
 } from "../game/places";
 import { SceneItem, useBoundProp } from "../game/SceneItem";
@@ -267,6 +270,31 @@ export function Home({
 		blossoms.round !== undefined ||
 		hide.round !== undefined ||
 		bubbles.round !== undefined;
+	// Mochipo lebt sichtbar (M2.15 d): Einfälle, wenn man es in Ruhe lässt und es ihm gut geht
+	const lifeReady = useRef(signal(false)).current;
+	const lifePlace = useRef(signal<PlaceName>(here)).current;
+	lifeReady.value =
+		!inert &&
+		state !== undefined &&
+		pet !== undefined &&
+		canPlay(state) &&
+		!playing &&
+		!state.whining &&
+		!state.asleep &&
+		["content", "happy"].includes(moodFor(state, pet));
+	lifePlace.value = here;
+	const life = useRef<ReturnType<typeof startLife> | undefined>(undefined);
+	useEffect(() => {
+		const started = startLife(game, lifeReady, lifePlace);
+		life.current = started;
+		const touch = () => started.touch();
+		window.addEventListener("pointerdown", touch);
+		return () => {
+			window.removeEventListener("pointerdown", touch);
+			started.stop();
+		};
+	}, []);
+
 	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
 	const wishes = useWishes(
 		game,
@@ -367,6 +395,8 @@ export function Home({
 	/** Den Ort wechselt nur, wer es will: Nach der Pflege bleibt man da (Philipp, 2026-12-17). */
 	function goTo(next: typeof here) {
 		place.value = next;
+		life.current?.touch();
+		game.stage.value?.moveTo(0);
 		game.stage.value?.attend();
 	}
 
