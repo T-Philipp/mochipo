@@ -213,8 +213,16 @@ describe("viewOf", () => {
 		}
 	});
 
-	it("zeigt für das Ei keine Figur", () => {
-		expect(viewOf(initialState(60, null), pet).look).toBeUndefined();
+	it("zeigt das Ei ohne Risse, solange niemand geholfen hat", () => {
+		const look = viewOf(initialState(60, null), pet).look;
+		expect(look.figure).toBe("egg");
+		expect(look.choices).toEqual({ cracks: "none" });
+	});
+
+	it("zeigt am Ei Risse, wenn es bald schlüpft", () => {
+		const egg = initialState(60, null);
+		const look = viewOf({ ...egg, livedMinutes: 9 }, pet).look;
+		expect(look.choices).toEqual({ cracks: "3" });
 	});
 
 	it("zeigt jede Form als eigene Figur", () => {

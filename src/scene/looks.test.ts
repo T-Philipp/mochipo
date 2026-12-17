@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../core/forms";
 import { FIGURES } from "./figure";
-import { lookFor, plainLook, tintColor, tintMatrix } from "./looks";
+import { cracksFor, lookFor, plainLook, tintColor, tintMatrix } from "./looks";
 
 describe("lookFor", () => {
-	it("gibt jeder Form des Kerns ihre eigene Figur, nur dem Ei keine", () => {
-		for (const form of CATALOG.forms) {
-			const look = lookFor(form.id, form.stage);
-			if (form.stage === "egg") expect(look, form.id).toBeUndefined();
-			else expect(look?.figure, form.id).toBe(form.id);
-		}
+	it("gibt jeder Form des Kerns ihre eigene Figur, auch dem Ei", () => {
+		for (const form of CATALOG.forms)
+			expect(lookFor(form.id, form.stage).figure, form.id).toBe(form.id);
+	});
+
+	it("zeigt am Ei mit dem Fortschritt mehr Risse", () => {
+		expect(cracksFor(0)).toBe("none");
+		expect(cracksFor(0.24)).toBe("none");
+		expect(cracksFor(0.25)).toBe("1");
+		expect(cracksFor(0.6)).toBe("2");
+		expect(cracksFor(0.75)).toBe("3");
+		expect(cracksFor(1)).toBe("3");
+		expect(lookFor("egg", "egg", [], 0.5).choices).toEqual({ cracks: "2" });
 	});
 
 	it("hat für jede Figur eine Form im Kern", () => {

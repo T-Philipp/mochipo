@@ -124,7 +124,7 @@ Gemeinsamer Grundsatz (entschieden am 2026-12-15): **Besondere Momente warten au
 1. Davor, vor allem auf dem iPhone: der Hinweis, die App zuerst auf den Home-Bildschirm zu legen (sonst beginnt man nach der Installation mit einem neuen Ei).
 2. Das Ei liegt auf dem Teppich und wackelt ab und zu. Antippen lässt es stärker wackeln; nach einigen Tipps oder nach der Schlüpfzeit zeigen sich Risse.
 3. Ein heller Schein, die Schale fällt ab, das Baby sitzt da, blinzelt und gibt seinen ersten Laut von sich.
-4. Namen vergeben: ein Feld mit Tastatur, daneben ein Würfel für Vorschläge, damit auch Kinder ohne Tippen weiterkommen.
+4. ~~Namen vergeben~~ – entfällt (Philipp, 2026-12-17): Mochipo heißt Mochipo, wie Tamagotchi; so prägt sich auch der Name der App ein.
 5. Danach kurz zeigen, wofür die Blasen da sind: Die Hunger-Blase hüpft, ein Tipp führt in die Küche.
 
 **Entwicklung**
@@ -141,7 +141,7 @@ Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen mit Überblen
 
 1. Der Senior wird über Tage ruhiger; am Ende schläft Mochipo friedlich ein.
 2. Es wird zu einem kleinen Licht, das langsam nach oben schwebt. Kein Grab, nichts Gruseliges.
-3. Eine Erinnerungskarte: Name, Alter, Form, ein freundlicher Satz zur gemeinsamen Zeit.
+3. Eine Erinnerungskarte: Alter, Form, ein freundlicher Satz zur gemeinsamen Zeit.
 4. „Neues Ei“ – erst nach einem Moment, nicht sofort als Knopf unter dem Abschied.
 
 Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte nennt die Ursache in freundlichen Worten.

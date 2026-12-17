@@ -32,7 +32,6 @@ export const SCREENS = {
 	status: { kind: "place", look: "popover" },
 	companions: { kind: "place", look: "overlay" },
 	settings: { kind: "place", look: "overlay" },
-	hatch: { kind: "moment", look: "full" },
 	evolve: { kind: "moment", look: "full" },
 	farewell: { kind: "moment", look: "full" },
 } as const satisfies Record<string, ScreenInfo>;

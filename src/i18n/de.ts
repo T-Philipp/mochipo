@@ -13,7 +13,6 @@ export const de = {
 	screen: {
 		home: "Zuhause",
 		status: "Status",
-		hatch: "Schlüpfen",
 		evolve: "Entwicklung",
 		farewell: "Abschied",
 		companions: "Bisherige Gefährten",
@@ -92,6 +91,7 @@ export const de = {
 		// Arbeitsnamen der Formen für die Werkbank; Namen für Spieler kommen mit der Galerie
 		form: {
 			label: "Form",
+			egg: "Ei",
 			baby: "Baby",
 			"child-lively": "Kind lebhaft",
 			"child-gentle": "Kind sanft",
@@ -167,7 +167,9 @@ export const de = {
 		timelapse: {
 			label: "Zeitraffer",
 			speed: "×{speed}",
-			screens: "Weitere Bildschirme",
+			// Vorführung ohne Folgen für den Spielstand (M2.7, Q8)
+			moments: "Moment zeigen",
+			hatch: "Schlüpfen",
 			clock: "Spielzeit:",
 		},
 	},

@@ -8,7 +8,7 @@
  */
 import { BALANCE, type Balance, DAY, HOUR } from "../../core/balance";
 import { CATALOG, stageOf } from "../../core/forms";
-import { stageMinutes } from "../../core/lifespan";
+import { stageDone } from "../../core/lifespan";
 import type { Catalog, PetState, StageId } from "../../core/types";
 
 /** Alter seit dem Ei in gelebter Zeit; die Pause zählt nicht. Das Ei dauert höchstens Minuten. */
@@ -54,10 +54,7 @@ export function stageProgress(
 ): number | null {
 	const stage = stageOf(state.stage, catalog);
 	if (stage.duration.kind !== "fixed" || stage.next === null) return null;
-	const total = stageMinutes(stage, state);
-	if (total <= 0) return 1;
-	const done = state.livedMinutes - state.stageEnteredAt + state.stageCredit;
-	return Math.min(1, Math.max(0, done / total));
+	return stageDone(stage, state);
 }
 
 export type WeightBand = "light" | "fine" | "round";

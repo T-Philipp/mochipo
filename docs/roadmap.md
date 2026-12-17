@@ -49,7 +49,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.4 | Bedürfnis-Blasen und Pflege am Ort | M2.2, M2.3 | erledigt · 2026-12-17 |
 | M2.5 | Status-Screen | M2.4 | erledigt |
 | M2.6 | Minispiel | M2.4 | erledigt · Claude Code · 2026-12-17 |
-| M2.7 | Lebenszyklus-Screens | M2.4 | in Arbeit · Claude Code · 2026-12-17 |
+| M2.7 | Lebenszyklus-Screens | M2.4 | in Arbeit · Claude Code · 2026-12-17 · (a) gebaut, wartet auf Philipps Blick |
 | M2.8 | „Während du weg warst …“ | M2.4, M1.10 | offen |
 | M2.9 | PWA: offline und installierbar | M2.1 | offen |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | offen |
@@ -373,14 +373,20 @@ Früher „Aktionsleiste“. Richtung laut `docs/design.md` (Entscheidung vom 20
 
 ### M2.7 Lebenszyklus-Screens
 
-- [ ] Installationshinweis vor dem ersten Ei (iPhone: Safari und installierte App haben getrennte Speicher)
-- [ ] Schlüpfen mit Namensvergabe
-- [ ] Entwicklungsmoment mit Name der neuen Form
+Gebaut in drei Schritten, jeder wird Philipp gezeigt (Philipp, 2026-12-17, Q1): (a) Schlüpfen, (b) Entwicklung und Reifeform, (c) Abschied und Galerie.
+
+- [ ] ~~Installationshinweis vor dem ersten Ei~~ – verschoben nach M2.9 (Philipp, 2026-12-17, Q1): Er ergibt erst Sinn, wenn die App installierbar ist
+- [x] (a) Ei aus Blender in Ebenen, aus M3.11 vorgezogen (Philipp, 2026-12-17, Q3: „gleich richtig“): Gelee-Ei mit Tupfen und Baby darin, Risse in Stufen nach dem Fortschritt (Zeit und Antippen), Schalenhälften zum Aufplatzen – `public/figuren/egg/` (Ebenen `inside`, `shell`, Auswahl `cracks` 1 bis 3), Hälften `shell-top` und `shell-bottom` im Gegenstandsbild
+- [x] (a) Schlüpfen in der Szene: Risse wachsen, heller Schein, die Schale springt auf, das Baby blinzelt und gibt seinen ersten Laut; danach hüpft die Hunger-Blase einmal. **Kein Name** (Philipp, 2026-12-17, Q4): Mochipo heißt Mochipo. Das Ei steht auf der Bühne und wird dort angetippt; das gezeichnete Ei im Dokument ist weg
+- [ ] (b) Entwicklungsmoment: Leuchten, helle Silhouette, Funken, neue Form, Freudenhüpfer, Name der Form (vorerst Platzhalter-Namen); Reifeform als kurze Fassung
+- [ ] Momente warten auf den Besuch: Die App merkt sich im Speicher, welche Form zuletzt gezeigt wurde, und spielt beim Öffnen genau einen Übergang von dort zur jetzigen Form (Q2) – Feld `shown` am Tier und Abgleich in der Regie stehen, gespielt wird bisher das Schlüpfen; Entwicklung folgt in (b)
+- [ ] Im Zeitraffer statt „Weitere Bildschirme“: „Moment zeigen“ führt Schlüpfen, Entwicklung und Abschied vor, ohne den Spielstand zu ändern (Q8) – Schlüpfen steht; Entwicklung und Abschied öffnen bis (b) und (c) noch ihre alten Screens
 - [ ] Besondere Momente warten auf den Besuch: Was in der Abwesenheit fällig wurde, wird beim Öffnen der Reihe nach gespielt
 - [ ] Schlüpfen und Entwicklung sind nahtlos ins Spiel integriert (Philipp, 2026-12-16): Sie spielen in der Szene mit Mochipo, ohne harten Wechsel auf eine eigene Seite. Der Rahmen aus M2.1 mit Überschrift und „Weiter“ ist nur Gerüst
 - [ ] Abschied: wird zum Licht, Erinnerungskarte, „Neues Ei“
-- [ ] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): Die Screens `hatch`, `evolve` und `farewell` entfallen, sobald ihr nahtloser Ersatz in der Szene steht; danach kennt `src/ui/nav.ts` nur noch Status, Gefährten und Einstellungen
-- [ ] „Bisherige Gefährten“: Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis
+- [ ] Keine eigenen Screens für Schlüpfen, Entwicklung und Abschied (Philipp, 2026-12-17): Die Screens `hatch`, `evolve` und `farewell` entfallen, sobald ihr nahtloser Ersatz in der Szene steht; danach kennt `src/ui/nav.ts` nur noch Status, Gefährten und Einstellungen – `hatch` ist weg
+- [ ] (c) „Bisherige Gefährten“: Erinnerungskarten und Galerie aller Formen; Vorschaubild je Form aus Blender, ungesehene Formen als Silhouette aus demselben Bild (CSS) mit Hinweis (Q7)
+- [ ] Unlesbarer Spielstand: weiter nur ein Hinweis, nichts Zerstörerisches bis zum Export in M2.13 (Q9)
 
 ### M2.8 „Während du weg warst …“
 
@@ -484,9 +490,9 @@ Entscheidung vom 2026-12-16: Merkmale sind wichtig, Fortschritt soll man sehen; 
 
 Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
 
-- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen; `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
-- [ ] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen
-- [ ] Wackeln, Stupsen und Risse im Browser geprüft; das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt
+- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
+- [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
+- [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt
 
 ### M3.3 Formen-Generator
 

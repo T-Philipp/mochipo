@@ -53,7 +53,7 @@ DEFAULTS = {
     "rough": 0.22,
     "pattern": "dots",  # "dots", "zigzag" oder None
     "pattern_colors": ((1.0, 0.62, 0.72), (0.55, 0.85, 0.72), (0.72, 0.66, 0.98)),
-    "cracks": 0,  # 0 bis 2
+    "cracks": 0,  # 0 bis 3; Stufe 3 ist die Bruchlinie, an der die Schale aufspringt
     "inside": False,  # das Baby schläft im Ei (nur sinnvoll mit alpha < 1)
     "inside_scale": 0.32,
 }
@@ -70,6 +70,7 @@ VARIANTS = {
     "gewaehlt": CHOSEN,
     "gewaehlt-risse-1": {**CHOSEN, "cracks": 1},
     "gewaehlt-risse-2": {**CHOSEN, "cracks": 2},
+    "gewaehlt-risse-3": {**CHOSEN, "cracks": 3},
     "baby": None,  # zum Vergleich: das Baby der Werkbank im selben Maßstab
     "tupfen": {},
     "zickzack": {"pattern": "zigzag"},
@@ -112,11 +113,25 @@ def egg_floor(egg):
     return lowest + (-egg["bottom"] - lowest) * 0.25
 
 
-def egg_mesh(egg, base):
-    """Eiform: unten runder, oben spitzer, mit kleiner Standfläche. `base`: Höhe der Unterkante."""
-    me = bpy.data.meshes.new("Egg")
+# Bruchlinie (seit M2.7): Zickzack quer über das Ei, in Radien über der Mitte. Von vorn gesehen;
+# die Hälften werden danach geteilt, die Risse der Stufe 3 folgen ihr.
+BREAK = {"z": 0.5, "amount": 0.1, "teeth": 4.5}
+
+
+def break_z(x):
+    """Höhe der Bruchlinie bei `x` (beides in Radien, von vorn gesehen)."""
+    t = (x + 1) * BREAK["teeth"]
+    tooth = 1 - abs((t % 1) * 2 - 1)  # Dreieck 0..1..0
+    return BREAK["z"] + BREAK["amount"] * (tooth * 2 - 1)
+
+
+def egg_mesh(egg, base, part=None):
+    """Eiform: unten runder, oben spitzer, mit kleiner Standfläche. `base`: Höhe der Unterkante.
+    `part`: nur die obere ("top") oder untere ("bottom") Schalenhälfte, geteilt an der Bruchlinie."""
+    me = bpy.data.meshes.new("Egg" if part is None else f"Egg-{part}")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.0)
+    fine = part is not None
+    bmesh.ops.create_uvsphere(bm, u_segments=160 if fine else 64, v_segments=120 if fine else 40, radius=1.0)
     lowest = -egg["bottom"] * (1 - egg["flat"])
     floor = egg_floor(egg)
     for v in bm.verts:
@@ -128,6 +143,16 @@ def egg_mesh(egg, base):
         else:
             z = max(z * egg["bottom"], lowest + (z * egg["bottom"] - lowest) * 0.25)
         v.co = Vector((x, y, z - floor)) * egg["radius"] + Vector((0, 0, base))
+    if part is not None:
+        # Mitte des Eis in Radien über der Unterkante, wie in `build_egg`
+        middle = base - floor * egg["radius"]
+        drop = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            above = (c.z - middle) / egg["radius"] > break_z(c.x / egg["radius"])
+            if above != (part == "top"):
+                drop.append(f)
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
     for f in bm.faces:
         f.smooth = True
     bm.to_mesh(me)
@@ -135,11 +160,13 @@ def egg_mesh(egg, base):
     return me
 
 
-def build_egg(look, egg):
+def build_egg(look, egg, part=None):
+    """Baut das Ei; `part` "top" oder "bottom": nur diese Schalenhälfte, ohne Risse."""
     sc = bpy.data.scenes["Mochi"]
     link, mat, noline = look["link"], look["mat"], look["noline"]
+    suffix = "" if part is None else f"-{part}"
 
-    shell = link(bpy.data.objects.new("Egg", egg_mesh(egg, GROUND)))
+    shell = link(bpy.data.objects.new(f"Egg{suffix}", egg_mesh(egg, GROUND, part)))
     shell.modifiers.new("Sub", "SUBSURF").levels = 1
     translucent = egg["alpha"] < 1
     shell_m = mat(
@@ -158,6 +185,8 @@ def build_egg(look, egg):
 
     def surface(x, z, out=0.0):
         hit, loc, n, _ = shell.ray_cast(Vector((x, -5, z)), Vector((0, 1, 0)))
+        if not hit and part is not None:
+            return None, None
         assert hit, f"Punkt ({x:.2f}, {z:.2f}) liegt nicht auf dem Ei"
         return loc + n * out, n
 
@@ -166,6 +195,8 @@ def build_egg(look, egg):
 
     def flat_dot(name, x, z, size, material):
         loc, n = surface(x, z, 0.004)
+        if loc is None:
+            return  # Der Tupfen läge auf der anderen Hälfte
         me = bpy.data.meshes.new(name)
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=1.0)
@@ -199,7 +230,8 @@ def build_egg(look, egg):
         # Tupfen in drei Farben, locker verstreut; am Rand kleiner, damit sie nicht abstehen
         for i, (fx, fz, size) in enumerate(
             (
-                (-0.42, 0.55, 0.075),
+                # Nicht über der Wange des Babys, sonst wirkt der Tupfen wie einseitiges Erröten
+                (-0.48, 0.84, 0.07),
                 (0.4, 0.8, 0.06),
                 (0.5, 0.35, 0.07),
                 (-0.15, 0.2, 0.085),
@@ -215,7 +247,10 @@ def build_egg(look, egg):
             # Sitzt das Baby im Ei, bleibt sein Gesicht frei
             if egg["inside"] and abs(fx) < 0.45 and fz < 0.45:
                 continue
-            flat_dot(f"Dot{i}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
+            # Auf einer Hälfte nur die Tupfen, die ganz auf ihr liegen
+            if part is not None and (abs(fz - break_z(fx)) < size * 1.6 or (fz > break_z(fx)) != (part == "top")):
+                continue
+            flat_dot(f"Dot{i}{suffix}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
     elif egg["pattern"] == "zigzag":
         # Ein Zickzack-Band um die Mitte, wie beim gezeichneten Ei der Werkbank
         steps = 14
@@ -223,17 +258,23 @@ def build_egg(look, egg):
         line_on_shell("Zigzag", [(x * r, middle + z * r) for x, z in zig], 0.032 * r * 2, dot_ms[0], noline)
 
     # Risse: dunkle Linien in der Farbe der Kontur, von oben nach unten länger. Ohne eigene
-    # Kontur, sonst werden sie so dick wie der Umriss.
-    if egg["cracks"]:
+    # Kontur, sonst werden sie so dick wie der Umriss. Namen `Crack<stufe>-<nr>`: Die Ebenen
+    # im Browser zeigen je Stufe alle Risse bis zu ihr.
+    if egg["cracks"] and part is None:
         crack_m = mat("Crack", egg["line"], rough=0.5)
         first = [(0.05, 1.32), (0.14, 1.18), (0.04, 1.06), (0.16, 0.92), (0.08, 0.8)]
-        line_on_shell("Crack1", [(x * r, middle + z * r) for x, z in first], 0.009 * r * 2, crack_m, noline)
+        line_on_shell("Crack1-0", [(x * r, middle + z * r) for x, z in first], 0.009 * r * 2, crack_m, noline)
         if egg["cracks"] >= 2:
-            more = [(0.08, 0.8), (-0.04, 0.68), (0.06, 0.56), (-0.06, 0.44)]
+            more = [(0.08, 0.8), (-0.04, 0.68), (0.06, 0.62)]
             side = [(0.14, 1.18), (0.3, 1.12), (0.38, 1.0), (0.52, 0.96)]
             left = [(0.04, 1.06), (-0.12, 1.0), (-0.22, 1.08), (-0.38, 1.0)]
-            for name, pts in (("Crack2", more), ("Crack3", side), ("Crack4", left)):
-                line_on_shell(name, [(x * r, middle + z * r) for x, z in pts], 0.007 * r * 2, crack_m, noline)
+            for i, pts in enumerate((more, side, left)):
+                line_on_shell(f"Crack2-{i}", [(x * r, middle + z * r) for x, z in pts], 0.007 * r * 2, crack_m, noline)
+        if egg["cracks"] >= 3:
+            # Die Bruchlinie quer über das Ei: hier springt die Schale auf
+            xs = [-0.86 + 1.72 * i / 72 for i in range(73)]
+            zig = [(x * r, middle + break_z(x) * r) for x in xs]
+            line_on_shell("Crack3-0", zig, 0.009 * r * 2, crack_m, noline)
 
     return shell
 

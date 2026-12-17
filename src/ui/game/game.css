@@ -162,6 +162,11 @@
 	}
 }
 
+/* Eben geschlüpft: Die Hunger-Blase hüpft einmal, als Fingerzeig (M2.7) */
+.need[data-hint] {
+	animation: need-nudge 1.4s ease-in-out 0.4s 1;
+}
+
 /* --- Gegenstände am Ort --- */
 .scene-item {
 	position: absolute;
@@ -289,67 +294,6 @@
 	width: max(48px, calc(var(--unit) * 0.13));
 }
 
-/* --- Ei, bis Mochipo schlüpft --- */
-.egg {
-	position: absolute;
-	left: 50%;
-	top: var(--ground);
-	width: calc(var(--unit) * 0.26);
-	min-width: 96px;
-	padding: 0;
-	border: 0;
-	background: none;
-	translate: -50% -100%;
-	transform-origin: 50% 100%;
-	animation: egg-idle 2.6s ease-in-out infinite;
-}
-
-.egg svg {
-	display: block;
-	width: 100%;
-}
-
-.egg.egg-wobble {
-	animation: egg-tap 0.5s ease-in-out;
-}
-
-@keyframes egg-idle {
-	0%,
-	70%,
-	100% {
-		rotate: 0deg;
-	}
-
-	78% {
-		rotate: -6deg;
-	}
-
-	86% {
-		rotate: 5deg;
-	}
-
-	93% {
-		rotate: -2deg;
-	}
-}
-
-@keyframes egg-tap {
-	0%,
-	100% {
-		rotate: 0deg;
-		scale: 1;
-	}
-
-	30% {
-		rotate: -9deg;
-		scale: 1.04 0.94;
-	}
-
-	65% {
-		rotate: 7deg;
-	}
-}
-
 /* --- Wunsch beim Quengeln: über Mochipo, zum Wegwischen --- */
 .wish {
 	position: absolute;
@@ -446,7 +390,7 @@
 		outline-offset: 2px;
 	}
 
-	.egg,
+	.need[data-hint],
 	.wish-cloud {
 		animation: none;
 	}

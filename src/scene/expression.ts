@@ -11,7 +11,8 @@
 
 import { isProud } from "../core/actions";
 import { BALANCE, type Balance, DAY } from "../core/balance";
-import { CATALOG, sleepOf } from "../core/forms";
+import { CATALOG, sleepOf, stageOf } from "../core/forms";
+import { stageDone } from "../core/lifespan";
 import { isSleepTime, isTired } from "../core/sleep";
 import { inSpan, minuteOfDay } from "../core/time";
 import { traitsOf } from "../core/traits";
@@ -218,7 +219,16 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
 	},
 };
 
-/** Reaktion auf einen besonderen Moment: Schlüpfen und jede neue Form. */
+/** Das Baby ist da (M2.7): ein heller Schein ist verflogen, es staunt und gibt seinen ersten Laut. */
+export const HATCHED: Reaction = {
+	seconds: 2.2,
+	eyes: "happy",
+	mouth: "smile",
+	effects: ["sparkles"],
+	sound: "coo",
+};
+
+/** Reaktion auf einen besonderen Moment: jede neue Form und Reifung. */
 export const GROWN: Reaction = {
 	seconds: 2.6,
 	eyes: "happy",
@@ -235,8 +245,8 @@ export function speaks(reaction: Reaction | undefined): boolean {
 
 /** Was die Szene zu einem Zustand zeigt. */
 export interface View {
-	/** Figur, Fassung des Blättchens und Färbung; `undefined`: keine Figur (Ei). */
-	readonly look: Look | undefined;
+	/** Figur, Fassung des Blättchens (beim Ei: der Risse) und Färbung. */
+	readonly look: Look;
 	readonly mood: MoodName;
 	readonly character: CharacterName;
 	readonly backdrop: BackdropName;
@@ -245,7 +255,12 @@ export interface View {
 /** Zustand des Kerns → was zu sehen ist. Der einzige Weg vom Kern in die Szene. */
 export function viewOf(state: PetState, pet: Born): View {
 	return {
-		look: lookFor(state.form, state.stage, state.growths),
+		look: lookFor(
+			state.form,
+			state.stage,
+			state.growths,
+			stageDone(stageOf(state.stage), state),
+		),
 		mood: moodFor(state, pet),
 		character: characterFor(traitsOf(state)),
 		backdrop: backdropFor(state),

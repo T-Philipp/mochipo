@@ -276,7 +276,99 @@ def render_form(name, form):
     return entwurf
 
 
+def load_ei():
+    """`entwurf_ei.py` als Bibliothek: ohne Argumente baut und rendert es nichts."""
+    saved = sys.argv
+    sys.argv = [sys.argv[0]]
+    try:
+        return runpy.run_path(os.path.join(here, "entwurf_ei.py"))
+    finally:
+        sys.argv = saved
+
+
+ei = load_ei()
+# Gewählt in M3.10: das durchscheinende Gelee-Ei mit Tupfen und Baby darin
+EGG = {**ei["DEFAULTS"], **ei["CHOSEN"], "cracks": 3}
+EGG_STAGES = 3
+
+
+def render_egg():
+    """Das Ei als Figur (M2.7, aus M3.11 vorgezogen): Baby darin, Schale mit Tupfen darüber,
+    Risse als Auswahl-Ebene in Stufen. Ohne Augen und Mund; das Format erlaubt das."""
+    target = os.path.join(out_dir, "egg")
+    os.makedirs(target, exist_ok=True)
+    look = ei["build_scene"]({**ei["BABY"], "scale": EGG["inside_scale"]})
+    look["cam"].location.z += FRAME_LIFT
+    look["tgt"].location.z += FRAME_LIFT
+    sc = bpy.data.scenes["Mochi"]
+    layer = sc.view_layers[0]
+    r = sc.render
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGBA"
+    baby = ei["figure_objects"](sc)
+    # Das Baby sitzt unten im Ei, ein wenig über der Schale (wie im Entwurf)
+    lift = ei["GROUND"] + 0.07 - (-0.6625 * EGG["inside_scale"])
+    for o in baby:
+        o.location.z += lift
+    shell = ei["build_egg"](look, EGG)
+    layer.freestyle_settings.linesets[0].linestyle.color = EGG["line"]
+    r.resolution_x = r.resolution_y = SIZE
+    r.line_thickness = 3.0 * SIZE / 768
+    layer.update()
+    figure = meshes(sc)
+
+    def cracks(stage):
+        prefixes = tuple(f"Crack{k}-" for k in range(1, stage + 1))
+        return [o for o in figure if o.name.startswith(prefixes)]
+
+    layers = [
+        ("inside", baby),
+        ("shell", [o for o in figure if o.name == "Egg" or o.name.startswith("Dot")]),
+        *[(f"crack-{k}", cracks(k)) for k in range(1, EGG_STAGES + 1)],
+    ]
+    boxes, crops = {}, []
+    for layer_id, objects in layers:
+        path = os.path.join(target, f"{layer_id}.png")
+        render(sc, path, objects)
+        left, bottom, right, top = visible_pixels(path)
+        boxes[layer_id] = [left / SIZE, bottom / SIZE, right / SIZE, top / SIZE]
+        crops.append(f"{layer_id}\t{left}\t{SIZE - top}\t{right - left}\t{top - bottom}")
+    with open(os.path.join(target, "zuschnitt.tsv"), "w", encoding="utf-8") as f:
+        f.write("\n".join(crops) + "\n")
+
+    def grid(layer_id):
+        return {"id": layer_id, "kind": "grid", "image": f"{layer_id}.webp", "box": boxes[layer_id]}
+
+    body_box = image_box(sc, [shell])
+    meta = {
+        "version": 1,
+        "id": "egg",
+        "body": body_box,
+        "line": srgb(EGG["line"]),
+        "layers": [
+            grid("inside"),
+            grid("shell"),
+            # Risse je Stufe; die Szene wählt „none“ für ein Ei ohne Risse
+            {
+                "id": "cracks",
+                "kind": "choice",
+                "options": [
+                    {"id": str(k), "image": f"crack-{k}.webp", "box": boxes[f"crack-{k}"]} for k in range(1, EGG_STAGES + 1)
+                ],
+            },
+        ],
+        "anchors": {"top": [(body_box[0] + body_box[2]) / 2, body_box[3]]},
+    }
+    with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent="\t")
+        f.write("\n")
+    return look
+
+
 entwurf = {}
+# Das Ei zuerst: Effekte und Gegenstände entstehen danach in der Szene einer Form
+if not only or "egg" in only:
+    entwurf = render_egg()
 for form_name, form_values in FORMS.items():
     if only and form_name not in only:
         continue
@@ -761,7 +853,39 @@ for name, shade, bulb in [
         height=0.98,
     )
 
-ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off"]
+# --- Schalenhälften (M2.7): Beim Schlüpfen springt die Schale an der Bruchlinie auf. In echter
+# Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen; `seat`: so
+# hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
+egg_r = EGG["radius"]
+egg_middle = ei["GROUND"] - ei["egg_floor"](EGG) * egg_r
+egg_top = egg_middle + EGG["top"] * egg_r
+egg_break = {
+    "low": egg_middle + (ei["BREAK"]["z"] - ei["BREAK"]["amount"]) * egg_r,
+    "high": egg_middle + (ei["BREAK"]["z"] + ei["BREAK"]["amount"]) * egg_r,
+}
+for part, anchor_z, height in (
+    ("bottom", ei["GROUND"], egg_break["high"] - ei["GROUND"]),
+    ("top", egg_break["low"], egg_top - egg_break["low"]),
+):
+    before = set(bpy.data.objects)
+    ei["build_egg"]({"link": link, "mat": mat, "noline": noline}, {**EGG, "cracks": 0}, part)
+    made = [o for o in bpy.data.objects if o not in before]
+    # Standpunkt der Hälfte auf die Stelle, die `item()` für Gegenstände annimmt
+    shift = tgt.location + Vector((0, 0, -height / 2 - anchor_z))
+    for o in made:
+        o.location += shift
+    items[f"shell-{part}"] = {
+        "objects": made,
+        "frame": 1.2,
+        "height": height,
+        "radius": None,
+        "line": 1.0,
+        "line_color": EGG["line"],
+        "trueSize": True,
+        "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
+    }
+
+ITEM_NAMES = ["meal", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE
@@ -772,6 +896,8 @@ for i, name in enumerate(ITEM_NAMES):
     cam.data.ortho_scale = frame
     # Kontur so dick wie bei der Figur, gemessen an der Welt
     r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE * spec["line"]
+    # Kontur in der Farbe des Gegenstands, sonst im Blau der Effekte
+    layer.freestyle_settings.linesets[0].linestyle.color = spec.get("line_color", (0.12, 0.26, 0.40))
     layer.update()
     # Zweistellig, damit die Bilder in der Shell in dieser Reihenfolge kommen
     render(sc, os.path.join(out_dir, "gegenstaende", f"{i:02d}-{name}.png"), spec["objects"])
@@ -783,6 +909,9 @@ for i, name in enumerate(ITEM_NAMES):
     sprite["box"] = [round(v, 4) for v in image_box(sc, [o for o in spec["objects"] if o.type == "MESH"])]
     if spec["radius"]:
         sprite["radius"] = round(spec["radius"] / FIGURE_ORTHO, 5)
+    if spec.get("trueSize"):
+        sprite["trueSize"] = True
+        sprite["seat"] = round(spec["seat"], 5)
     sprites.append(sprite)
 cam.data.ortho_scale = 1.2
 # Leere Felder, bis die letzte Zeile voll ist: Die Shell setzt immer vier nebeneinander

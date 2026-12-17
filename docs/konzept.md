@@ -85,7 +85,7 @@ Mochipo kann krank werden durch: Häufchen, die zu lange liegen, mehr als 8 Snac
 - **Stirbt**, wenn es danach weitere **30 wache Stunden** kritisch bleibt (entschieden am 2026-12-16, vorher 18). Die Fristen ruhen im Schlaf: Vom ersten Problem bis zum Tod vergehen 42 wache Stunden, von der letzten Mahlzeit rund drei Tage Uhrzeit. Ein voller Arbeitstag gefährdet Mochipo nicht, ein vergessenes Wochenende überlebt es kritisch. Für längere Abwesenheit gibt es den Urlaubs-Modus.
 - **Am Lebensende** stirbt es auch bei bester Pflege, als Senior und ganz friedlich.
 - **Der Weg dahin** (entschieden am 2026-12-16): Sterben kann Mochipo nur, wenn man es bewusst ignoriert. Bis dahin zeigt es über Emotionen wie „beleidigt“, was los ist; es wieder aufzupäppeln darf Spaß machen. Sofort bestraft wird nicht.
-- **Darstellung:** Mochipo schläft ein und wird zu einem kleinen Licht, das nach oben schwebt. Kein Grab, nichts Gruseliges. Danach eine Erinnerungsseite (Name, Alter, Endform, Ursache in freundlichen Worten) und ein neues Ei.
+- **Darstellung:** Mochipo schläft ein und wird zu einem kleinen Licht, das nach oben schwebt. Kein Grab, nichts Gruseliges. Danach eine Erinnerungskarte (Alter, Endform, Ursache in freundlichen Worten) und ein neues Ei.
 
 ## Lebenszyklus und Entwicklungsbaum
 
@@ -308,7 +308,7 @@ Regeln:
 - **Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene.** Die IDs der Ebenen bleiben.
 - Die Effekt-Bilder gelten für alle Figuren: `public/figuren/effekte.json` nennt das Bild und die Reihenfolge der Spalten.
 
-Welche Form des Kerns welche Figur zeigt und welche Fassung des Blättchens, steht nicht im Format, sondern in `src/scene/looks.ts`. Seit M3.12 hat jede Form ihre eigene Figur, der Ordner heißt wie die Form; die Reifeform zeigt die Blüte, Senioren die Pusteblume und blassen im Browser ab. Das Ei bekommt seine Figur in M3.11.
+Welche Form des Kerns welche Figur zeigt und welche Fassung des Blättchens, steht nicht im Format, sondern in `src/scene/looks.ts`. Seit M3.12 hat jede Form ihre eigene Figur, der Ordner heißt wie die Form; die Reifeform zeigt die Blüte, Senioren die Pusteblume und blassen im Browser ab. Das Ei hat seit M2.7 eine Figur ohne Augen und Mund (`egg`: Baby darin, Schale, Risse als Auswahl-Ebene `cracks` mit `none` für ein Ei ohne Risse).
 
 ## Look und Blender-Pipeline
 
@@ -377,7 +377,7 @@ Alles in IndexedDB. Beim ersten Start `navigator.storage.persist()`. Jeder Daten
 
 | Bereich | Inhalt | Lebensdauer |
 | --- | --- | --- |
-| `pet` | aktuelles Tier: Startwert, Schlüpfzeit, Name | bis zum Tod |
+| `pet` | aktuelles Tier: Startwert, Schlüpfzeit, Name (bleibt leer, Mochipo heißt Mochipo; das Feld bleibt für später) | bis zum Tod |
 | `log` | alle Aktionen mit Zeitstempel | bis zum Tod |
 | `snapshot` | zuletzt berechneter Zustand + Minutenindex | laufend überschrieben |
 | `companions` | Erinnerungen an verstorbene Tiere | dauerhaft |
@@ -441,9 +441,9 @@ Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die 
 2. **„Während du weg warst …“:** kurze Karte nach längerer Pause. Grundlage sind die Ereignisse des Kerns (M1.10); gezeigt wird keine Liste der Versäumnisse, sondern was Freude macht oder erklärt – Hunger zeigt Mochipo lieber selbst.
 3. **Status:** das Herz oben links klappt eine schmale Karte auf, Mochipo bleibt sichtbar und anfassbar. Sie zeigt, was sonst nirgends steht: die Stufe als Weg aus Blättchen, das Alter in Tagen, das Gewicht gemessen am Normalgewicht der Stufe (leicht, gut, rundlich) und die Erziehung in vier Abschnitten. Sattheit und Laune zeigen die Blasen (entschieden am 2026-12-17).
 4. **Minispiel:** kein eigener Bildschirm, es läuft auf der Wiese selbst (seit M2.6). Der Blütenbaum startet es, oben zählt eine Reihe aus acht Blüten mit, die Blasen treten zurück.
-5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft, Namen vergeben. Davor steht der Installationshinweis (wichtig auf dem iPhone).
-6. **Entwicklung:** Leuchten, neue Form, Name der Form.
-7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“.
+5. **Schlüpfen:** Ei wackelt, Mochipo schlüpft – in der Szene, ohne eigenen Bildschirm. Einen Namen vergibt man nicht: Mochipo heißt Mochipo (entschieden am 2026-12-17). Der Installationshinweis kommt mit der Installierbarkeit (M2.9).
+6. **Entwicklung:** Leuchten, neue Form, Name der Form – in der Szene.
+7. **Abschied:** wird zum Licht, Erinnerungskarte, „Neues Ei“ – in der Szene.
 8. **Bisherige Gefährten:** Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis.
 9. **Einstellungen:** Ton, Infos, Installationshinweis, Urlaubs-Modus, Export und Import.
 

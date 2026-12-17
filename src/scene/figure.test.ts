@@ -41,6 +41,8 @@ const eyesOf = (figure: Figure) =>
 	figure.layers.find((layer) => layer.kind === "eyes") as EyesLayer;
 const mouthOf = (figure: Figure) =>
 	figure.layers.find((layer) => layer.kind === "mouth") as MouthLayer;
+/** Figuren mit Gesicht: alle außer dem Ei (seit M2.7). */
+const FACED: readonly string[] = FIGURES.filter((name) => name !== "egg");
 
 describe("Figuren aus Blender", () => {
 	it("lassen sich alle lesen und liegen ganz im Bild", () => {
@@ -48,10 +50,11 @@ describe("Figuren aus Blender", () => {
 			const figure = parseFigure(read(name));
 			expect(figure.id).toBe(name);
 			expect(figure.skipped).toEqual([]);
+			const faced = FACED.includes(name);
 			for (const value of [
 				...figure.body,
-				...mouthOf(figure).box,
-				...eyesOf(figure).region,
+				...(faced ? mouthOf(figure).box : []),
+				...(faced ? eyesOf(figure).region : []),
 				...figure.layers.flatMap((layer) =>
 					layer.kind === "grid" ? [...layer.box] : [],
 				),
@@ -59,12 +62,30 @@ describe("Figuren aus Blender", () => {
 				expect(value).toBeGreaterThanOrEqual(0);
 				expect(value).toBeLessThanOrEqual(1);
 			}
-			expect(eyesOf(figure).centers).toHaveLength(2);
+			if (faced) expect(eyesOf(figure).centers).toHaveLength(2);
+		}
+	});
+
+	it("zeigen das Ei mit Baby, Schale und Rissen in drei Stufen, ohne Gesicht", () => {
+		const egg = parseFigure(read("egg"));
+		expect(egg.layers.map((layer) => layer.id)).toEqual([
+			"inside",
+			"shell",
+			"cracks",
+		]);
+		const cracks = egg.layers.at(-1) as ChoiceLayer;
+		expect(cracks.options.map((option) => option.id)).toEqual(["1", "2", "3"]);
+		// Risse liegen oben auf der Schale; die Bruchlinie (Stufe 3) reicht bis knapp zur Mitte
+		const shell = egg.layers[1] as GridLayer;
+		const [, bottom, , top] = shell.box;
+		for (const option of cracks.options) {
+			expect(option.box[3]).toBeLessThanOrEqual(top);
+			expect(option.box[1]).toBeGreaterThan(bottom + (top - bottom) * 0.45);
 		}
 	});
 
 	it("kennen jeden Augenzustand, den eine Stimmung braucht", () => {
-		for (const name of FIGURES) {
+		for (const name of FACED) {
 			const states = eyesOf(parseFigure(read(name))).states.map((s) => s.id);
 			for (const state of EYE_STATES) expect(states).toContain(state);
 			for (const mood of Object.values(MOODS))
@@ -73,7 +94,7 @@ describe("Figuren aus Blender", () => {
 	});
 
 	it("lassen nur offene Augen blinzeln", () => {
-		for (const name of FIGURES) {
+		for (const name of FACED) {
 			const blinking = eyesOf(parseFigure(read(name)))
 				.states.filter((state) => state.blinks)
 				.map((state) => state.id);
@@ -82,7 +103,7 @@ describe("Figuren aus Blender", () => {
 	});
 
 	it("nennen die Ankerpunkte, die Effekte brauchen", () => {
-		for (const name of FIGURES) {
+		for (const name of FACED) {
 			const figure = parseFigure(read(name));
 			const [tearX = 0, tearY = 0] = figure.anchors.tear ?? [];
 			const [eyeX = 0, eyeY = 0] = eyesOf(figure).centers[0] ?? [];
@@ -148,7 +169,10 @@ describe("Figuren aus Blender", () => {
 	it("schneiden jede Ebene zu: Der Körper liegt ganz im Bild seiner Ebene", () => {
 		for (const name of FIGURES) {
 			const figure = parseFigure(read(name));
-			const body = figure.layers.find((l) => l.id === "body") as GridLayer;
+			// Beim Ei ist die Schale der Körper
+			const body = figure.layers.find(
+				(l) => l.id === "body" || l.id === "shell",
+			) as GridLayer;
 			expect(body.box[0]).toBeLessThan(figure.body[0]);
 			expect(body.box[1]).toBeLessThan(figure.body[1]);
 			expect(body.box[2]).toBeGreaterThan(figure.body[2]);
@@ -163,7 +187,7 @@ describe("Figuren aus Blender", () => {
 			const images = imagesOf(parseFigure(read(name)));
 			expect(images.length).toBeGreaterThanOrEqual(3);
 			for (const image of images) {
-				expect(image).toMatch(/^[a-z]+(-[a-z]+)?\.[0-9a-f]{8}\.webp$/);
+				expect(image).toMatch(/^[a-z]+(-[a-z0-9]+)?\.[0-9a-f]{8}\.webp$/);
 				expect(existsSync(join(folder(name), image)), image).toBe(true);
 			}
 		}

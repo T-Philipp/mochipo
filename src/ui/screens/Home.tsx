@@ -23,7 +23,6 @@ import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { Wish } from "../game/Wish";
 import {
 	Ball,
-	Egg,
 	IconClean,
 	IconCompanions,
 	IconFood,
@@ -46,7 +45,7 @@ import { TITLES } from "./titles";
 import "../game/game.css";
 
 /** Screens, die noch keinen Einstieg im Spiel haben (M2.7); nur im Zeitraffer erreichbar. */
-const WITHOUT_ENTRY: readonly Screen[] = ["hatch", "evolve", "farewell"];
+const WITHOUT_ENTRY: readonly Screen[] = ["evolve", "farewell"];
 
 /**
  * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn, in
@@ -66,6 +65,8 @@ const HIT_PAUSE_MS = 1500;
  * jedem Treffer (Philipp, 2026-12-17, O1).
  */
 const TOY_LOG_MS = 60_000;
+/** So lange nach dem Schlüpfen gilt der Fingerzeig der Hunger-Blase. */
+const HINT_MS = 4000;
 /** Freude über einen Ball, der nichts ins Log schreibt. */
 const BALL_JOY = {
 	seconds: 1.4,
@@ -103,6 +104,8 @@ function NeedBubble(props: {
 	here: boolean;
 	/** Mochipo schläft: Die Blase ist gedämpft und führt nirgendwohin (J4). */
 	resting: boolean;
+	/** Eben geschlüpft: Die Blase hüpft einmal, als Fingerzeig (M2.7). */
+	hint?: boolean;
 	onPress: () => void;
 }) {
 	const Icon = NEED_ICONS[props.need];
@@ -115,6 +118,7 @@ function NeedBubble(props: {
 			class="need"
 			data-kind={props.need}
 			data-low={!props.resting && props.calls}
+			data-hint={props.hint || undefined}
 			aria-disabled={props.resting || undefined}
 			aria-current={props.here ? "location" : undefined}
 			style={`--fill:${props.level * 25}%`}
@@ -216,10 +220,13 @@ export function Home({
 		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
 	}, [hit]);
 
+	// Zählt, was zu sehen ist: Beim Schlüpfen steht das Ei noch kurz da, obwohl der Kern weiter ist
+	const egg = (director.look.value?.figure ?? "egg") === "egg";
+
 	// Was auf der Bühne liegt: die Gegenstände des Orts und im Zimmer die Häufchen
 	const stage = game.stage.value;
 	const onStage: PropPlacement[] = [];
-	if (state && !state.death && state.stage !== "egg") {
+	if (state && !state.death && !egg) {
 		for (const name of itemsAt(here, state, playing)) {
 			const { prop, x, y }: Item = ITEMS[name];
 			if (prop)
@@ -309,7 +316,9 @@ export function Home({
 		);
 	if (!state || !pet) return null;
 
-	const egg = state.stage === "egg";
+	const justHatched =
+		director.hatchedAt.value > 0 &&
+		performance.now() - director.hatchedAt.value < HINT_MS;
 	const alive = !state.death;
 	const awake = alive && !state.asleep && !state.vacation;
 	const located = game.stage.value?.locate();
@@ -379,21 +388,14 @@ export function Home({
 				<Timelapse game={game} onScreen={(screen) => nav.go(screen)} />
 			)}
 
-			{egg && (
+			{/* Das Ei steht auf der Bühne und wird dort angetippt; der Knopf ist für Tastatur und Vorlesehilfe */}
+			{egg && alive && (
 				<button
 					type="button"
-					class="egg"
-					aria-label={t("home.egg")}
-					onClick={(event) => {
-						session.write({ kind: "stroke" });
-						director.sync();
-						const shell = event.currentTarget;
-						shell.classList.remove("egg-wobble");
-						void shell.offsetWidth;
-						shell.classList.add("egg-wobble");
-					}}
+					class="visually-hidden"
+					onClick={() => director.stroke("belly")}
 				>
-					<Egg />
+					{t("home.egg")}
 				</button>
 			)}
 
@@ -448,6 +450,7 @@ export function Home({
 							lightStillOn={need === "sleep" && state.asleep && state.lightOn}
 							here={placeOf(need) === here}
 							resting={state.asleep && need !== "sleep"}
+							hint={justHatched && need === "hunger"}
 							onPress={() => {
 								const target = placeOf(need);
 								goTo(target === here && target !== HOME ? HOME : target);
@@ -503,7 +506,14 @@ function Timelapse(props: { game: Game; onScreen: (screen: Screen) => void }) {
 				</button>
 			))}
 			<details>
-				<summary>{t("home.timelapse.screens")}</summary>
+				<summary>{t("home.timelapse.moments")}</summary>
+				<button
+					type="button"
+					class="chip"
+					onClick={() => props.game.director.demo("hatch")}
+				>
+					{t("home.timelapse.hatch")}
+				</button>
 				{WITHOUT_ENTRY.map((screen) => (
 					<button
 						key={screen}

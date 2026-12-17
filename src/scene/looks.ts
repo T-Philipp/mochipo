@@ -23,8 +23,17 @@ export interface Look {
 
 /** Figur für eine Form, die (noch) keine eigene hat. */
 const FALLBACK_FIGURE = "adult-balanced";
-/** Stufen ohne Figur: Das Ei bekommt seine Ebenen erst in M3.11. */
-const NO_FIGURE: readonly string[] = ["egg"];
+/**
+ * Risse des Eis (seit M2.7): ab diesem Fortschritt der Stufe die nächste Fassung der
+ * Ebene `cracks` (`blender/durchstich.py`, Stufen 1 bis 3). Platzhalter.
+ */
+export const EGG_CRACKS = [0.25, 0.5, 0.75] as const;
+
+/** Fassung der Risse zum Fortschritt des Eis, 0 bis 1: `none` oder `1` bis `3`. */
+export function cracksFor(progress: number): string {
+	const stage = EGG_CRACKS.filter((from) => progress >= from).length;
+	return stage === 0 ? "none" : String(stage);
+}
 /** Senioren verblassen. */
 const FADED_STAGES: readonly string[] = ["senior"];
 const FADED = 0.6;
@@ -34,21 +43,25 @@ function sproutFor(
 	stage: string,
 	growths: readonly string[],
 ): Readonly<Record<string, string>> {
+	if (stage === "egg") return {};
 	if (FADED_STAGES.includes(stage)) return { sprout: "seed" };
 	if (growths.includes("bloom")) return { sprout: "bloom" };
 	return {};
 }
 
 /**
- * Aussehen für eine Form in einer Stufe, mit den erreichten Reifungen. `undefined`: Es
- * gibt (noch) keine Figur. Eine Form ohne eigene Figur zeigt die ausgeglichene.
+ * Aussehen für eine Form in einer Stufe, mit den erreichten Reifungen. Eine Form ohne
+ * eigene Figur zeigt die ausgeglichene. `progress`: Fortschritt der Stufe, 0 bis 1 – beim
+ * Ei bestimmt er die Risse.
  */
 export function lookFor(
 	form: string,
 	stage: string,
 	growths: readonly string[] = [],
-): Look | undefined {
-	if (NO_FIGURE.includes(stage)) return undefined;
+	progress = 0,
+): Look {
+	if (stage === "egg")
+		return { ...plainLook("egg"), choices: { cracks: cracksFor(progress) } };
 	return {
 		figure: (FIGURES as readonly string[]).includes(form)
 			? form

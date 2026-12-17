@@ -57,6 +57,18 @@ export interface Pet {
 	readonly createdAt: number;
 	/** Den Namen gibt es erst beim Schlüpfen. Der Kern benutzt ihn nicht. */
 	readonly name: string | null;
+	/**
+	 * Was der Spieler zuletzt gesehen hat (M2.7). Weicht der Zustand davon ab, spielt beim
+	 * nächsten Hinsehen der Moment dazwischen (Schlüpfen, Entwicklung). Fehlt bei Tieren
+	 * von vor M2.7: dann gilt das Jetzt als gesehen. Der Kern benutzt es nicht.
+	 */
+	readonly shown?: Shown | undefined;
+}
+
+/** Form und Reifungen, so wie sie zu sehen waren. */
+export interface Shown {
+	readonly form: FormId;
+	readonly growths: readonly GrowthId[];
 }
 
 /** Pflege-Aktionen ohne weitere Angaben. */

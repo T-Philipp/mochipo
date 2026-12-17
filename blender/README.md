@@ -82,4 +82,14 @@ Gelernt beim Entwurf:
 
 Augen und Mund hat das Ei nicht; das Format muss beides optional erlauben (offener Punkt in M2.3).
 
+**Gebaut in M2.7 (aus M3.11 vorgezogen, 2026-12-17):** `durchstich.py` rendert das Ei mit `render_egg()` nach `public/figuren/egg/`, aufgerufen mit `sh blender/durchstich.sh egg` (ohne Form: alle Formen samt Ei). `entwurf_ei.py` wird dafür als Bibliothek geladen (`load_ei()`, ohne Argumente rendert es nichts). Abweichend vom Vorschlag oben:
+
+| Ebene | Inhalt |
+| --- | --- |
+| `inside` | das Baby im Ei, ohne eigene Bewegung |
+| `shell` | Schale samt Tupfen in einem Bild (ein eigenes Muster braucht es erst, wenn es mehrere Eier gibt) |
+| `cracks` | Auswahl-Ebene mit den Fassungen `1`, `2`, `3`, jede mit allen Rissen bis zu ihr; Stufe 3 ist die Zickzack-Bruchlinie (`BREAK`, `break_z`). Ohne Risse wählt die Szene `none` |
+
+Die Hälften (`shell-top`, `shell-bottom`) sind Gegenstände im Gegenstandsbild, geteilt an der Bruchlinie (`build_egg(..., part=...)`), mit `trueSize` (die Bühne vergrößert sie nicht wie die übrigen Gegenstände, sie passen genau aufs Ei) und `seat` (Höhe über dem Boden, auf der die Hälfte am ganzen Ei sitzt). Der rosa Tupfen, der auf der Wange des Babys lag, sitzt jetzt oben links.
+
 Nicht entschieden, nur Ideen: Muster oder Farbe des Eis aus dem Startwert, als Hinweis auf das angeborene Temperament; das Baby im durchscheinenden Ei mit geschlossenen Augen (es schläft).

@@ -3,7 +3,7 @@
 # Jede Ebene wird auf den Ausschnitt zugeschnitten, der etwas zeigt; jedes Bild trägt seine
 # Prüfsumme im Namen, damit Bild und Beschreibung nach einem Update zusammenpassen.
 # Aufruf aus dem Projektordner: sh blender/durchstich.sh [form ...]
-# Mit Formen (etwa „baby“) werden nur diese neu gerendert; Effekte und Gegenstände immer.
+# Mit Formen (etwa „baby“ oder „egg“) werden nur diese neu gerendert; Effekte und Gegenstände immer.
 set -eu
 
 for tool in blender ffmpeg cwebp node; do
@@ -60,10 +60,12 @@ for form in "$work"/*/; do
 		webp -crop "$x" "$y" "$width" "$height" "${form}$layer.png" -o "$dest/$layer.webp"
 		stamp "$dest" "$layer.webp" "$dest/figur.json"
 	done <"${form}zuschnitt.tsv"
-	# Augen: je Zustand eine Zeile
-	stack vstack "${form}eyes.png" "${form}"eyes/*.png
-	webp "${form}eyes.png" -o "$dest/eyes.webp"
-	stamp "$dest" eyes.webp "$dest/figur.json"
+	# Augen: je Zustand eine Zeile (das Ei hat keine)
+	if [ -d "${form}eyes" ]; then
+		stack vstack "${form}eyes.png" "${form}"eyes/*.png
+		webp "${form}eyes.png" -o "$dest/eyes.webp"
+		stamp "$dest" eyes.webp "$dest/figur.json"
+	fi
 done
 
 # Effekt-Elemente: eine Spalte je Bild, für alle Formen

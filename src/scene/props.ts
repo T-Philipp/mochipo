@@ -29,6 +29,13 @@ export interface PropSprite {
 	readonly box: readonly [number, number, number, number];
 	/** Nur Bälle: Radius in der Welt. */
 	readonly radius?: number | undefined;
+	/**
+	 * In echter Größe zeigen, nicht vergrößert wie die übrigen Gegenstände (Schalenhälften,
+	 * die genau zum Ei passen müssen).
+	 */
+	readonly trueSize?: boolean | undefined;
+	/** Höhe über dem Boden, auf der das Teil im Ganzen sitzt (obere Schalenhälfte). */
+	readonly seat?: number | undefined;
 }
 
 export interface PropAtlas {
@@ -73,6 +80,8 @@ export function parseProps(input: unknown): PropAtlas {
 			anchor: anchor as [number, number],
 			box: box as [number, number, number, number],
 			radius: isNumber(sprite.radius) ? sprite.radius : undefined,
+			trueSize: sprite.trueSize === true ? true : undefined,
+			seat: isNumber(sprite.seat) ? sprite.seat : undefined,
 		});
 	}
 	return { image, columns, rows, sprites };

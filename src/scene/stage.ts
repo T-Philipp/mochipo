@@ -230,12 +230,24 @@ export interface Stage {
 	sceneX(clientX: number): number;
 	/** Der Gegenstand wackelt kurz (der Blütenbaum, wenn das Spiel beginnt). */
 	wiggleProp(name: string): void;
+	/** Die Figur, die gerade zu sehen ist (Ordnername), oder keine. */
+	showing(): string | undefined;
+	/**
+	 * Das Ei springt auf (M2.7): ein heller Schein, die Schale verschwindet, ihre Hälften
+	 * fliegen auseinander und bleiben kurz liegen. Danach zeigt `setLook` das Baby.
+	 */
+	burst(): void;
 	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
 	demo(): void;
 	destroy(): void;
 }
 
 const MAX_PIXEL_RATIO = 3;
+/** Schlüpfen: so lange leuchtet der Schein, so lange liegen die Schalenhälften. */
+const GLOW_SECONDS = 0.9;
+const BURST_SECONDS = 2.4;
+/** Wahl einer Auswahl-Ebene, die keine Fassung zeigt. */
+export const NONE = "none";
 /** So lange braucht Mochipo, um einmal quer über die Bühne zu hüpfen (Platzhalter, M2.6). */
 const MOVE_SECONDS = 0.8;
 /** Mund, der sich dem Herangetragenen öffnet: weiter als `round` (Platzhalter). */
@@ -286,6 +298,23 @@ function shadowCanvas(): HTMLCanvasElement {
 		const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
 		gradient.addColorStop(0, "rgb(20 60 40 / 0.5)");
 		gradient.addColorStop(1, "rgb(20 60 40 / 0)");
+		context.fillStyle = gradient;
+		context.fillRect(0, 0, 128, 128);
+	}
+	return canvas;
+}
+
+/** Weißer Schein mit warmem Rand, für das Schlüpfen. */
+function glowCanvas(): HTMLCanvasElement {
+	const canvas = document.createElement("canvas");
+	canvas.width = 128;
+	canvas.height = 128;
+	const context = canvas.getContext("2d");
+	if (context) {
+		const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+		gradient.addColorStop(0, "rgb(255 255 250 / 1)");
+		gradient.addColorStop(0.35, "rgb(255 250 235 / 0.85)");
+		gradient.addColorStop(1, "rgb(255 236 210 / 0)");
 		context.fillStyle = gradient;
 		context.fillRect(0, 0, 128, 128);
 	}
@@ -419,11 +448,16 @@ export function createStage(options: StageOptions): Stage {
 		propsImage = await loadImage(base + atlas.image);
 		propsAtlas = {
 			...atlas,
-			sprites: atlas.sprites.map((sprite) => ({
-				...sprite,
-				size: sprite.size * PROP_SCALE,
-				radius: sprite.radius && sprite.radius * PROP_SCALE,
-			})),
+			// Gegenstände in echter Größe (Schalenhälften) passen genau zur Figur
+			sprites: atlas.sprites.map((sprite) => {
+				const grow = sprite.trueSize ? 1 : PROP_SCALE;
+				return {
+					...sprite,
+					size: sprite.size * grow,
+					radius: sprite.radius && sprite.radius * grow,
+					seat: sprite.seat && sprite.seat * grow,
+				};
+			}),
 		};
 	}
 
@@ -431,6 +465,11 @@ export function createStage(options: StageOptions): Stage {
 	let lost = false;
 	const parts = new Map<string, readonly Part[]>();
 	let shadowTexture: WebGLTexture | undefined;
+	let glowTexture: WebGLTexture | undefined;
+	/** Schein beim Schlüpfen, in der Welt; `age` in Sekunden. */
+	let glow: { x: number; y: number; age: number; size: number } | undefined;
+	/** Figur, die nach dem Aufspringen nicht mehr gezeichnet wird, bis die nächste da ist. */
+	let burstFigure: string | undefined;
 	let effectsTexture: WebGLTexture | undefined;
 	let propsTexture: WebGLTexture | undefined;
 	/** Je Bild der Gegenstände ein Viereck mit seinem Ausschnitt. */
@@ -539,6 +578,7 @@ export function createStage(options: StageOptions): Stage {
 		unitQuad = painter.createMesh(FULL, QUAD_INDICES);
 		effectMesh = painter.createMesh(FULL, QUAD_INDICES);
 		shadowTexture = painter.createTexture(shadowCanvas());
+		glowTexture = painter.createTexture(glowCanvas());
 		effectsTexture = effectsImage && painter.createTexture(effectsImage);
 		buildProps();
 		for (const [name, figure] of loaded) parts.set(name, buildParts(figure));
@@ -646,6 +686,8 @@ export function createStage(options: StageOptions): Stage {
 			sprite: string;
 			/** Wo der Finger den Gegenstand gepackt hat, gemessen vom Standpunkt. */
 			grab: { x: number; y: number } | undefined;
+			/** Schalenhälften: gehören keinem Ort und räumen sich zu dieser Zeit selbst weg. */
+			until?: number;
 		}
 	>();
 	/** Knöpfe über den Gegenständen, nach Namen; dürfen vor dem Gegenstand ankommen. */
@@ -681,6 +723,7 @@ export function createStage(options: StageOptions): Stage {
 		if (shown === next) return;
 		shown = next;
 		shownName = wanted.figure;
+		burstFigure = undefined;
 		voice = voiceNow();
 		// Die Delle gehört zur alten Figur
 		releaseFinger();
@@ -1061,6 +1104,8 @@ export function createStage(options: StageOptions): Stage {
 		if (props.size === 0) return;
 		const world = worldNow();
 		for (const [name, entry] of props) {
+			if (entry.until !== undefined && time > entry.until)
+				entry.prop.leaving = true;
 			const sprite = spriteOf(entry.sprite) ?? FALLBACK_SPRITE;
 			for (const event of stepProp(entry.prop, sprite, world, seconds)) {
 				if (event.kind === "gone") props.delete(name);
@@ -1223,6 +1268,28 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
+	/** Heller Schein beim Schlüpfen: wächst und verblasst. */
+	function drawGlow() {
+		if (!glow || !glowTexture) return;
+		const t = glow.age / GLOW_SECONDS;
+		if (t >= 1) {
+			glow = undefined;
+			return;
+		}
+		const half = glow.size * (0.7 + 1.3 * Math.sqrt(t));
+		quadPositions.set([
+			figureX(glow.x - half),
+			figureY(glow.y - half),
+			figureX(glow.x + half),
+			figureY(glow.y - half),
+			figureX(glow.x - half),
+			figureY(glow.y + half),
+			figureX(glow.x + half),
+			figureY(glow.y + half),
+		]);
+		painter.draw(unitQuad, quadPositions, glowTexture, (1 - t) ** 1.5);
+	}
+
 	function drawShadow(
 		rig: Rig,
 		unit: number,
@@ -1288,9 +1355,13 @@ export function createStage(options: StageOptions): Stage {
 				case "grid":
 					drawGrid(part);
 					break;
-				case "choice":
-					drawGrid(part.options.get(choices[part.id] ?? "") ?? part.first);
+				case "choice": {
+					// „none“: keine Fassung zeigen (das Ei ohne Risse)
+					const wanted = choices[part.id];
+					if (wanted === NONE) break;
+					drawGrid(part.options.get(wanted ?? "") ?? part.first);
 					break;
+				}
 				case "rigid":
 					rigidQuad(place, part.anchor, part.box, quadPositions);
 					painter.draw(part.mesh, quadPositions, part.texture, 1, tint);
@@ -1391,6 +1462,7 @@ export function createStage(options: StageOptions): Stage {
 
 		resize();
 		stepProps(seconds);
+		if (glow) glow.age += seconds;
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
 		placeElements();
@@ -1409,9 +1481,10 @@ export function createStage(options: StageOptions): Stage {
 			const baseX = -0.5 * scaleX;
 			const baseY = 1 - 2 * GROUND - (shown?.rig.groundY ?? 0) * scaleY;
 			painter.shift(baseX + shiftOf() * scaleX, baseY);
-			if (shown && layers) draw(shown, layers);
+			if (shown && layers && shownName !== burstFigure) draw(shown, layers);
 			painter.shift(baseX, baseY);
 			drawProps(true);
+			drawGlow();
 		}
 
 		frames++;
@@ -1559,6 +1632,37 @@ export function createStage(options: StageOptions): Stage {
 		standing: () => standX * FIGURE_SCALE,
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
+		showing: () => shownName,
+		burst() {
+			const dome = worldNow().dome;
+			if (!dome || !shown) return;
+			burstFigure = shownName;
+			glow = { x: dome.x, y: dome.height / 2, age: 0, size: dome.height };
+			sound.play("blub", voice);
+			const side = Math.random() < 0.5 ? -1 : 1;
+			const strength = motion.sway;
+			// Die obere Hälfte fliegt hoch und zur Seite, die untere hüpft zur anderen
+			const parts = [
+				["shell-top", 1.1 * side, 2.6, 7 * side],
+				["shell-bottom", -0.55 * side, 1.3, -2.5 * side],
+			] as const;
+			for (const [id, vx, vh, spin] of parts) {
+				const sprite = spriteOf(id);
+				if (!sprite) continue;
+				const prop = createProp("thing", dome.x, 0.02, sprite.seat ?? 0);
+				prop.shown.value = 1;
+				prop.vx = vx * strength;
+				prop.vh = vh * strength;
+				prop.spin = spin * strength;
+				prop.resting = false;
+				props.set(`burst-${id}`, {
+					prop,
+					sprite: id,
+					grab: undefined,
+					until: time + BURST_SECONDS,
+				});
+			}
+		},
 		wiggleProp(name) {
 			const entry = props.get(name);
 			if (!entry) return;
@@ -1568,7 +1672,7 @@ export function createStage(options: StageOptions): Stage {
 		setProps(list) {
 			const wanted = new Set(list.map((placement) => placement.name));
 			for (const [name, entry] of props)
-				if (!wanted.has(name)) {
+				if (!wanted.has(name) && entry.until === undefined) {
 					entry.prop.leaving = true;
 					entry.prop.grip = undefined;
 				}

@@ -67,6 +67,28 @@ describe("Spielsitzung", () => {
 		expect(ids).toBe(1);
 	});
 
+	it("merkt sich, was zu sehen war: zuerst das Ei, dann was die Regie meldet", async () => {
+		const session = start();
+		await settled(session);
+		expect(session.pet.value?.shown).toEqual({ form: "egg", growths: [] });
+
+		// Schlüpft es, ohne dass jemand hinsieht, bleibt „gesehen“ beim Ei
+		await hatched(session);
+		await settled(session);
+		const closed = start();
+		await closed.ready;
+		expect(closed.state.value?.form).toBe("baby");
+		expect(closed.pet.value?.shown).toEqual({ form: "egg", growths: [] });
+
+		// Hat die Regie das Schlüpfen gezeigt, gilt das Baby als gesehen – auch nach dem Neuladen
+		closed.markShown({ form: "baby", growths: [] });
+		await settled(closed);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.shown).toEqual({ form: "baby", growths: [] });
+		expect(again.state.value).toEqual(closed.state.value);
+	});
+
 	it("schreibt jede Aktion ins Log und rechnet nach dem Neuladen gleich weiter", async () => {
 		const session = start();
 		await hatched(session);

@@ -26,6 +26,7 @@ import type {
 	LogEntry,
 	Pet,
 	PetState,
+	Shown,
 	Snapshot,
 } from "../../core/types";
 import type { OpenResult, Store } from "../../store/store";
@@ -88,6 +89,8 @@ export interface Session {
 	newEgg(): Promise<void>;
 	/** Speichert sofort, was noch fehlt (Seite wird verlassen). */
 	persist(): Promise<void>;
+	/** Merkt sich, was der Spieler gesehen hat (Form und Reifungen), und speichert es. */
+	markShown(shown: Shown): void;
 }
 
 interface Life {
@@ -115,6 +118,8 @@ export function createSession(options: SessionOptions): Session {
 	let reloading = false;
 	/** Zuletzt als gesehen gemerkte Form. */
 	let seenForm: FormId | undefined;
+	/** Das Tier selbst hat sich geändert (`shown`) und muss mit gespeichert werden. */
+	let petChanged = false;
 
 	function reload() {
 		if (reloading) return;
@@ -129,6 +134,8 @@ export function createSession(options: SessionOptions): Session {
 			seed: options.seed(),
 			createdAt: at,
 			name: null,
+			// Das Ei ist zu sehen, bevor es schlüpft: Schlüpft es bei geschlossener App, spielt der Moment beim Öffnen
+			shown: { form: "egg", growths: [] },
 		};
 		return {
 			pet: created,
@@ -186,11 +193,14 @@ export function createSession(options: SessionOptions): Session {
 				const current = life;
 				if (!current || reloading) return;
 				const append = current.log.slice(current.saved);
+				const withPet = petChanged;
+				petChanged = false;
 				const result = await target.saveProgress({
 					petId: current.pet.id,
 					knownEntries: current.saved,
 					append,
 					snapshot: current.snapshot,
+					...(withPet ? { pet: current.pet } : {}),
 				});
 				if (result === "stale") {
 					reload();
@@ -212,6 +222,7 @@ export function createSession(options: SessionOptions): Session {
 		lastOffset = undefined;
 		pending = [];
 		seenForm = undefined;
+		petChanged = false;
 		run(options.now());
 		const current = life;
 		if (!store || !current) return;
@@ -333,5 +344,12 @@ export function createSession(options: SessionOptions): Session {
 			await begin(egg(options.now()), null);
 		},
 		persist: () => save(true),
+		markShown(shown) {
+			if (!life) return;
+			life = { ...life, pet: { ...life.pet, shown } };
+			pet.value = life.pet;
+			petChanged = true;
+			void save(true);
+		},
 	};
 }

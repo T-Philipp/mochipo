@@ -342,9 +342,10 @@ export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
 
 /**
  * Figuren unter `public/figuren/`: je Form des Kerns eine (seit M3.12), erzeugt mit
- * `sh blender/durchstich.sh`. Der Ordner heißt wie die Form. Das Ei hat noch keine (M3.11).
+ * `sh blender/durchstich.sh`. Der Ordner heißt wie die Form; seit M2.7 auch das Ei.
  */
 export const FIGURES = [
+	"egg",
 	"baby",
 	"child-lively",
 	"child-gentle",

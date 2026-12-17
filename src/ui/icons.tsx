@@ -177,27 +177,6 @@ export const IconInspect = () => (
 	</Icon>
 );
 
-/** Ei in der Szene, solange Mochipo noch nicht geschlüpft ist. */
-export const Egg = () => (
-	<svg class="game-egg-shape" viewBox="0 0 60 76" aria-hidden="true">
-		<path
-			d="M30 3C16 3 5 26 5 46a25 25 0 0 0 50 0C55 26 44 3 30 3z"
-			fill="#fdf4e6"
-			stroke="#1f4266"
-			stroke-width="3"
-		/>
-		<path
-			d="M12 44l7-5 6 6 6-6 6 6 6-6 7 5"
-			fill="none"
-			stroke="#f7a3c0"
-			stroke-width="3"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		/>
-		<ellipse cx="21" cy="22" rx="4" ry="7" fill="#fff" opacity="0.8" />
-	</svg>
-);
-
 /** Haus: zurück ins Zimmer (M2.4). */
 export const IconHome = () => (
 	<Icon>
