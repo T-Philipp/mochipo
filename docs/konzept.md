@@ -34,7 +34,7 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 | Laune | 0–4 Stück | ja, als Blase | sinkt mit der Zeit, Spiel gewonnen +2, verloren +1 (Blüten fangen, Verstecken, Seifenblasen), Ballspielen je Treffer ein Viertel (vier Treffer +1, im Zimmer und auf der Wiese, seit 2026-12-17), Streicheln +1 höchstens einmal je Stunde, Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen: das erste kurz danach, weitere aus derselben Fütterung 20 bis 40 Minuten später; sie erscheinen nur, während jemand da ist, sonst kurz nach dem nächsten Öffnen (seit 2026-12-17). Saubermachen entfernt alle, auch im Schlaf |
 | Gewicht | in Gramm, gerechnet in Prozent vom Normalgewicht der Stufe (M2.18) | ja, im Status | Mahlzeit +2 %, Snack +10 %, Spielen und Üben −4 %, Ball −1 % je Treffer (Abnehmen nur bis zum Normalgewicht); wach Stoffwechsel zurück zum Normalgewicht, bei leerer Sattheit darunter |
-| Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
+| Erziehung | 0–100 % | ja, im Status | seit M3.15 (BD, Platzhalter): Nein beim Quengeln +10 %, Nachgeben −10 %, Quengeln übergehen −5 % (nur, solange jemand da ist), Loben im stolzen Moment +5 % (höchstens einmal je Stunde) |
 | Gesundheit | gesund / krank / kritisch | ja, über Animation | siehe Krankheit |
 
 Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuwendung** (an wie vielen Tagen gespielt, gelobt oder gestreichelt wurde) und **Charakterzüge** (siehe Lebenszyklus).
@@ -46,7 +46,7 @@ Verborgen und nur intern: **Pflegefehler** (Zähler pro Stufe und gesamt), **Zuw
 3. **Saubermachen und Baden** (seit 2026-12-17 zwei Ursachen, eine Blase): Häufchen macht man im Zimmer weg, auch im Schlaf. Beim Spielen und Naschen bekommt Mochipo manchmal Flecken (Matsch, Gras, Krümel; höchstens drei, nur wenn jemand da ist); im Bad rubbelt man sie mit dem Schwamm einzeln ab, der letzte bringt Seifenblasen und Freude. Flecken sind kein Pflegefehler und machen nicht krank, ab zwei ist Mochipo etwas unzufrieden. Die Sauberkeits-Blase zeigt beides zusammen und führt zuerst zu den Häufchen.
 4. **Medizin:** heilt Krankheit, je nach Schwere 1–2 Dosen. Auch „kritisch“ durch Krankheit heilt nur Medizin.
 5. **Licht aus/an und ins Bett bringen:** Licht aus ist ab der Zubettgehzeit erlaubt, drei Stunden vor der Schlafzeit (entschieden am 2026-12-16). Seit 2026-12-17 (M2.15 f) bringt man Mochipo damit ins Bett: Im Dunkeln schläft es binnen einer Minute ein und schläft bis zum Morgen; Licht an weckt es wieder. Müde sieht es nur in der letzten Stunde vor der Schlafzeit aus und ist dann lebendig müde (gähnt, reibt sich die Augen, nickt ein, kuschelt sich beim Kraulen in die Hand). Morgens geht das Licht von selbst an.
-6. **Schimpfen / Loben:** Schimpfen ist richtig bei grundlosem Quengeln. Loben ist richtig in einem „stolzen Moment“, den Mochipo sichtbar zeigt, etwa nach einem gewonnenen Spiel oder genommener Medizin. Loben außerhalb davon ist wirkungslos, aber ohne Abzug.
+6. **Nein sagen / Loben** (seit M3.15, BA und BD): Mochipo quengelt, wenn es etwas will, das gerade nicht gut ist – satt naschen, zur Schlafenszeit weiterspielen, nicht baden, keine Medizin. Die Quengelblase ist zackig. Das ✕ daneben ist Nein und hebt die Erziehung; ein Tipp auf die Blase ist Nachgeben: Mochipo bekommt, was es will, mit der natürlichen Folge, und wird frecher. Nach einem Nein schmollt es kurz, beruhigt sich und hält den Kopf hin – das ist ein stolzer Moment, Antippen lobt. Weitere stolze Momente: nach einem gewonnenen Spiel oder genommener Medizin. Loben außerhalb davon ist wirkungslos, aber ohne Abzug. Niedrige Erziehung hat Folgen: Mochipo quengelt öfter, lernt Kunststücke langsamer und braucht bei der Pflege manchmal einen zweiten Versuch; die Reifeform verlangt mindestens 50 % Erziehung. Alles lässt sich mit Beharrlichkeit wieder drehen.
 7. **Streicheln:** Antippen von Mochipo. Es wabbelt und reagiert, zählt zur Zuwendung. Laune +1 höchstens einmal pro Stunde.
 
 ### Pflegefehler
@@ -65,7 +65,7 @@ Ein Pflegefehler entsteht, wenn …
 
 **Ohne Besuch ruhiger** (entschieden am 2026-12-17, M2.15 c): Solange jemand da ist (die App ist sichtbar oder jemand hat in den letzten fünf Minuten etwas getan), sinken Sattheit und Laune dreimal so schnell; ist niemand da, halb so schnell. Wer drin ist, hat etwas zu tun; wer weg ist, findet kein ausgehungertes Mochipo. Häufchen, Schlaf und die Fristen der Pflegefehler bleiben davon unberührt.
 
-**Ohne Besuch passiert wenig.** Pflegefehler sind je Abwesenheit gedeckelt (Startwert: höchstens einer je Art und Tag). Grundloses Quengeln wartet bis zum nächsten Besuch und kostet in der Abwesenheit nichts. Wer es dann nicht mit Schimpfen beantwortet, verliert Erziehung; ein Pflegefehler ist das nicht.
+**Ohne Besuch passiert wenig.** Pflegefehler sind je Abwesenheit gedeckelt (Startwert: höchstens einer je Art und Tag). Quengeln kostet in der Abwesenheit nichts. Wer es übergeht, solange er da ist, verliert etwas Erziehung (seit M3.15); ein Pflegefehler ist das nicht.
 
 **Balancing-Ziel:** Wer dreimal am Tag schaut, pflegt gut. Vernachlässigung entsteht erst über Tage. Seltene Formen gibt es nur bei sehr guter Pflege.
 
@@ -173,7 +173,7 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 
 Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 
-**Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung und mindestens 50-mal gezähltes Streicheln gab (höchstens einmal je Stunde, also etwa vier Besuche am Tag). Sonst bleibt die Knospe – ohne Strafe. Die Reifeform ist ein Erfolgserlebnis für besonders eifrige Spieler (entschieden am 2026-12-16); weitere Formen für mehr Eigenart je nach Erziehung und Pflege sollen dazukommen.
+**Reifeform:** Nach 14 Tagen als Erwachsener blüht die Knospe auf, wenn es in dieser Zeit höchstens drei Pflegefehler, mindestens zehn Tage mit Zuwendung und mindestens 50-mal gezähltes Streicheln gab (höchstens einmal je Stunde, also etwa vier Besuche am Tag) und die Erziehung bei mindestens 50 % liegt (seit M3.15, BD, Platzhalter). Sonst bleibt die Knospe – ohne Strafe. Die Reifeform ist ein Erfolgserlebnis für besonders eifrige Spieler (entschieden am 2026-12-16); weitere Formen für mehr Eigenart je nach Erziehung und Pflege sollen dazukommen.
 
 Weitere Regeln:
 
