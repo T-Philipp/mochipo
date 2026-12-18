@@ -14,6 +14,9 @@ import {
 	type LifeResult,
 	STAY_MINUTES,
 	type StageVisits,
+	UPBRINGING_DAYS,
+	UPBRINGING_SOURCES,
+	type UpbringingSource,
 } from "./life";
 import type { Profile } from "./profiles";
 
@@ -58,6 +61,16 @@ const MISTAKES: readonly [CareMistakeKind, string][] = [
 	["poop", "Häufchen"],
 	["light", "Licht"],
 ];
+const SOURCES: Readonly<Record<UpbringingSource, string>> = {
+	no: "Nein",
+	praise: "Loben",
+	bedtime: "Bett",
+	trick: "Kunststück",
+	comfort: "Trost",
+	meal: "Mahlzeit",
+	"give-in": "Nachgeben",
+};
+
 const STAGES: readonly [StageId, string][] = [
 	["baby", "Baby"],
 	["child", "Kind"],
@@ -261,6 +274,47 @@ export function report(
 					return `${num(sum.weightPercent / sum.visits)} % · r ${percent(sum.round, sum.visits)} · l ${percent(sum.light, sum.visits)}`;
 				}),
 			]),
+		),
+		"",
+		"## Erziehung (M3.22)",
+		"",
+		"Median der Erziehung beim Ankommen: angeboren, an gelebten Tagen (Ende der Jugend ist Tag 11), beim letzten Besuch in der Jugend. Dahinter, wann sie zum ersten Mal voll war (Median der Leben, die es schaffen, und ihr Anteil), und woher sie kam: je Leben im Mittel, wie oft jeder Faktor zählte. Ziel (BG): Wer pflegt, erreicht 100 % frühestens gegen Ende der Jugend; frech wird man vor allem durch Nachgeben.",
+		"",
+		table(
+			[
+				"Profil",
+				"Start",
+				...UPBRINGING_DAYS.map((day) => `Tag ${day}`),
+				"Ende Jugend",
+				"voll ab Tag",
+				...UPBRINGING_SOURCES.map((source) => SOURCES[source]),
+			],
+			profiles.map((profile) => {
+				const lives = of(profile);
+				const at = (value: (life: LifeResult) => number | null | undefined) => {
+					const values = lives
+						.map(value)
+						.filter((v): v is number => typeof v === "number");
+					return values.length === 0 ? "–" : `${num(median(values))} %`;
+				};
+				const full = lives
+					.map((life) => life.upbringing.fullDay)
+					.filter((day): day is number => day !== null);
+				return [
+					profile.label,
+					at((life) => life.upbringing.start),
+					...UPBRINGING_DAYS.map((day) =>
+						at((life) => life.upbringing.byDay[day]),
+					),
+					at((life) => life.upbringing.teenEnd),
+					full.length === 0
+						? "nie"
+						: `${num(median(full), 1)} · ${percent(full.length, lives.length)}`,
+					...UPBRINGING_SOURCES.map((source) =>
+						num(mean(lives.map((life) => life.upbringing.sources[source])), 1),
+					),
+				];
+			}),
 		),
 		"",
 		"## Formen",

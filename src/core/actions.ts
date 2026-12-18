@@ -34,6 +34,7 @@ import { isEvening } from "./traits";
 import type {
 	CareAction,
 	Catalog,
+	DailyLesson,
 	Level,
 	Pet,
 	PetState,
@@ -116,6 +117,32 @@ function soil(
 	return { ...state, spots, dirtRolls: state.dirtRolls + 1 };
 }
 
+/** Will Mochipo gerade getröstet werden (M3.22, nach einem verlorenen Spiel)? */
+export const wantsComfort = (
+	state: Pick<PetState, "minute" | "comfortUntil">,
+) => state.comfortUntil !== null && state.minute < state.comfortUntil;
+
+/**
+ * Ein Faktor der Erziehung zählt (M3.22, BG): höchstens einmal je Ortstag. Springt der Tag
+ * durch eine Zeitumstellung zurück, zählt er nicht noch einmal. Die Szene zeigt dazu ein
+ * Sternchen (`lesson`).
+ */
+function learned(
+	state: PetState,
+	kind: DailyLesson,
+	pet: Who,
+	balance: Balance,
+): PetState {
+	const day = localDay(pet, state.minute, state.utcOffsetMinutes);
+	const last = state.lessonDays[kind];
+	if (last !== undefined && day <= last) return state;
+	return {
+		...trained(state, balance.discipline.daily[kind], balance),
+		lessonDays: { ...state.lessonDays, [kind]: day },
+		lesson: { kind, minute: state.minute },
+	};
+}
+
 /** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
 export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
 	state.proudUntil !== null && state.minute < state.proudUntil;
@@ -178,6 +205,7 @@ function sayNo(
 		...trained(state, balance.discipline.no, balance),
 		whining: null,
 		proudUntil: state.minute + balance.discipline.proudMinutes,
+		lesson: { kind: "no", minute: state.minute },
 	};
 	const deferred = wants === undefined ? null : DEFERRED[wants];
 	if (deferred === null) return calm;
@@ -278,11 +306,16 @@ function act(
 			refuses(state, "stay-up", pet, catalog, balance)
 		)
 			return startWhining(state, "stay-up", true);
-		return {
+		const dark: PetState = {
 			...state,
 			lightOn: false,
 			timers: { ...state.timers, lightOnAsleepMinutes: 0 },
 		};
+		// Rechtzeitig ins Bett gebracht, noch vor der Schlafzeit (M3.22). Nicht nach einem Nein
+		// (es zählt schon als Nein) und nicht nach dem Nachgeben (rechtzeitig ist das nicht)
+		return state.asleep || sleepTime || stayingUp || !mayRefuse
+			? dark
+			: learned(dark, "bedtime", pet, balance);
 	}
 	if (action.kind === "light-on")
 		return state.lightOn ? "no-change" : { ...state, lightOn: true };
@@ -294,12 +327,14 @@ function act(
 		case "meal": {
 			if (state.illness) return "sick";
 			if (state.fullness >= balance.maxLevel) return "full";
-			const fed = changedWeight(
-				state,
-				care.meal.weightPercent,
-				catalog,
-				balance,
-			);
+			// Die erste Mahlzeit des Tages, ohne vorher zu naschen, zählt für die Erziehung (M3.22, BI)
+			const day = localDay(pet, state.minute, state.utcOffsetMinutes);
+			const first = state.lastEatenDay === null || day > state.lastEatenDay;
+			const ate: PetState = {
+				...changedWeight(state, care.meal.weightPercent, catalog, balance),
+				lastEatenDay: Math.max(day, state.lastEatenDay ?? day),
+			};
+			const fed = first ? learned(ate, "meal", pet, balance) : ate;
 			return counted(
 				{
 					...fed,
@@ -352,6 +387,10 @@ function act(
 					fullness: raise(state.fullness, care.snack.fullness, balance),
 					mood: raise(state.mood, care.snack.mood, balance),
 					recentSnacks: [...recent, state.minute],
+					lastEatenDay: Math.max(
+						state.lastEatenDay ?? Number.NEGATIVE_INFINITY,
+						localDay(pet, state.minute, state.utcOffsetMinutes),
+					),
 					timers: { ...state.timers, fullnessProgress },
 				},
 				pet,
@@ -386,9 +425,9 @@ function act(
 							balance,
 						),
 						mood: raise(state.mood, effect.mood, balance),
-						proudUntil: won
-							? state.minute + discipline.proudMinutes
-							: state.proudUntil,
+						// Gewonnen: ein stolzer Moment. Verloren: Mochipo will getröstet werden (M3.22)
+						proudUntil: won ? state.minute + discipline.proudMinutes : null,
+						comfortUntil: won ? null : state.minute + discipline.comfortMinutes,
 					},
 					pet,
 					balance,
@@ -425,15 +464,26 @@ function act(
 		case "praise": {
 			const praised = cherished(state, pet);
 			if (!isProud(state)) return praised;
-			// Loben zählt höchstens einmal je Stunde (M3.15, BD); der Moment endet trotzdem
+			// Loben zählt höchstens einmal je Stunde (M3.15, BD) und dreimal am Tag (M3.22, BI);
+			// der Moment endet trotzdem
+			const day = localDay(pet, state.minute, state.utcOffsetMinutes);
+			const today =
+				state.praisesOn !== null && day <= state.praisesOn.day
+					? state.praisesOn.count
+					: 0;
 			const counts =
-				state.lastPraiseAt === null ||
-				state.minute - state.lastPraiseAt >= discipline.praiseEveryMinutes;
+				today < discipline.praisePerDay &&
+				(state.lastPraiseAt === null ||
+					state.minute - state.lastPraiseAt >= discipline.praiseEveryMinutes);
 			return counts
 				? {
 						...trained(praised, discipline.praise, balance),
 						proudUntil: null,
 						lastPraiseAt: state.minute,
+						praisesOn: {
+							day: Math.max(day, state.praisesOn?.day ?? day),
+							count: today + 1,
+						},
 					}
 				: { ...praised, proudUntil: null };
 		}
@@ -445,7 +495,15 @@ function act(
 		case "give-in":
 			return giveIn(state, pet, stage, catalog, balance);
 		case "stroke": {
-			const stroked = cherished(state, pet);
+			// Nach einem verlorenen Spiel tröstet Streicheln (M3.22, BI)
+			const stroked = wantsComfort(state)
+				? learned(
+						{ ...cherished(state, pet), comfortUntil: null },
+						"comfort",
+						pet,
+						balance,
+					)
+				: cherished(state, pet);
 			const due =
 				state.lastStrokeAt === null ||
 				state.minute - state.lastStrokeAt >= care.stroke.bonusEveryMinutes;
@@ -496,13 +554,13 @@ function act(
 			);
 		}
 		case "exercise":
-			// Eine gelungene Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1) und ist
-			// Zuwendung wie ein Streicheln (M3.13)
+			// Eine gelungene Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1), ist
+			// Zuwendung wie ein Streicheln (M3.13) und zählt für die Erziehung (M3.22)
 			if (state.illness) return "sick";
 			return counted(
 				{
 					...changedWeight(
-						cherished(state, pet),
+						learned(cherished(state, pet), "trick", pet, balance),
 						care.exercise.weightPercent,
 						catalog,
 						balance,

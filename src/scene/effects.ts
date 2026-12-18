@@ -110,6 +110,21 @@ export const EFFECTS = {
 		fade: { in: 0.1, out: 0.4 },
 		spin: 1.4,
 	},
+	/**
+	 * Einzelne Sternchen steigen neben dem Kopf auf (M3.22): Ein Faktor der Erziehung hat
+	 * gezählt. Weniger und ruhiger als die Sterne beim Loben; Platzhalter-Bild: das Funkeln.
+	 * Die Uhr der Effekte läuft durch, darum kommen während einer Reaktion zwei, drei davon.
+	 */
+	star: {
+		sprite: "sparkle",
+		anchor: { x: 0.34, y: 1.0 },
+		every: 0.6,
+		life: 1.4,
+		size: [0.12, 0.2],
+		velocity: { x: 0.02, y: 0.26 },
+		fade: { in: 0.15, out: 0.4 },
+		spin: 0.9,
+	},
 	/** Funkeln blitzt rund um den Körper auf. */
 	sparkles: {
 		sprite: "sparkle",

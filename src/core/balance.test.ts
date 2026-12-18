@@ -180,14 +180,19 @@ describe("Zusagen aus dem Konzept", () => {
 			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
 			exercise: { weightPercent: -4, mood: 1 },
 		});
-		// Seit M3.15 (BD, Platzhalter): Nein +10, Nachgeben −10, Loben +5, Übergehen −5
+		// Seit M3.22 (BG, BI, Platzhalter): Nein +4, Nachgeben −6, Loben +2 (dreimal am Tag),
+		// Übergehen −2; je
+		// einmal am Tag: rechtzeitig ins Bett, Kunststück, Trost +2, erst die Mahlzeit +1
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,
-			no: 10,
-			giveIn: -10,
-			praise: 5,
+			no: 4,
+			giveIn: -6,
+			praise: 2,
+			praisePerDay: 3,
+			comfortMinutes: 10,
+			daily: { bedtime: 2, trick: 2, comfort: 2, meal: 1 },
 		});
-		expect(BALANCE.whining.ignored).toBe(-5);
+		expect(BALANCE.whining.ignored).toBe(-2);
 	});
 
 	it("nennen die Fristen der Pflegefehler und den Deckel", () => {

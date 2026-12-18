@@ -126,6 +126,7 @@ export const de = {
 			relieved: "Erleichtert",
 			touched: "Gerührt",
 			sad: "Traurig",
+			downcast: "Geknickt",
 			tired: "Müde",
 			asleep: "Schläft",
 			whiny: "Quengelig",

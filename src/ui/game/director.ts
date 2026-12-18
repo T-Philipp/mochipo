@@ -13,7 +13,7 @@
  * `setTimeout`.
  */
 import { type ReadonlySignal, signal } from "@preact/signals";
-import { isProud } from "../../core/actions";
+import { isProud, wantsComfort } from "../../core/actions";
 import { formOf, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
 import { traitsOf } from "../../core/traits";
@@ -30,10 +30,12 @@ import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
 import {
 	AGED,
 	CLEANED_ASLEEP,
+	COMFORTED,
 	characterFor,
 	GROWN,
 	greetingFor,
 	HATCHED,
+	LESSON_STAR,
 	moodFor,
 	type Outcome,
 	outcomeOf,
@@ -304,9 +306,38 @@ export function createDirector(session: Session): Director {
 		timers.add(id);
 	}
 
+	/** Der zuletzt mit einem Sternchen gezeigte Faktor der Erziehung (M3.22), als Schlüssel. */
+	let shownLesson: string | undefined;
+
+	/**
+	 * Hat eben ein Faktor der Erziehung gezählt (M3.22), bekommt die Reaktion darauf ein
+	 * Sternchen. Beim Nein kommt es erst nach dem Schmollen, wenn Mochipo den Kopf hinhält.
+	 * Nur in der Minute, in der er zählte – ein alter Eintrag zeigt nichts mehr.
+	 */
+	function starred(reaction: Reaction): Reaction {
+		const state = session.state.value;
+		const lesson = state?.lesson;
+		if (!state || !lesson || lesson.minute < state.minute - 1) return reaction;
+		const key = `${lesson.kind}@${lesson.minute}`;
+		if (key === shownLesson) return reaction;
+		shownLesson = key;
+		if (lesson.kind === "no") {
+			later(starWhenFree, reaction.seconds * 1000);
+			return reaction;
+		}
+		return { ...reaction, effects: [...(reaction.effects ?? []), "star"] };
+	}
+
+	/** Das Sternchen nach einem Nein: wartet, bis keine Reaktion mehr läuft (etwa das Loben). */
+	function starWhenFree() {
+		const wait = busyUntil - performance.now();
+		if (wait > 0) later(starWhenFree, wait + 50);
+		else react(LESSON_STAR);
+	}
+
 	function react(reaction: Reaction) {
 		busyUntil = performance.now() + reaction.seconds * 1000;
-		stage?.react(reaction);
+		stage?.react(starred(reaction));
 	}
 
 	function show(next: Look) {
@@ -816,6 +847,15 @@ export function createDirector(session: Session): Director {
 			// Stolzer Moment: Streicheln ist Loben (Philipp, 2026-12-17, I1)
 			if (state && isProud(state) && !state.asleep) {
 				perform("praise");
+				return false;
+			}
+			// Nach einem verlorenen Spiel: Streicheln tröstet (M3.22, BI); quengelt es, nicht
+			if (state && wantsComfort(state) && !state.asleep && !state.whining) {
+				const refused = session.write({ kind: "stroke" });
+				sync();
+				if (refused !== undefined) return zone !== "head";
+				note("stroke");
+				react(COMFORTED);
 				return false;
 			}
 			// Einen Wunsch erfüllt nur ein angenommenes Streicheln, wie bei jeder Pflege

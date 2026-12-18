@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 11;
+export const RULES_VERSION = 12;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -365,19 +365,36 @@ const values = {
 		switchChance: [0, 0.2, 0.4] as PerSkill,
 	},
 
-	/** Erziehung (M3.15, BD, Platzhalter): Sie hat Folgen und lässt sich jederzeit drehen. */
+	/**
+	 * Erziehung (M3.15, BD; seit M3.22 aus vielen Faktoren, BG und BI; alles Platzhalter): Sie
+	 * hat Folgen und lässt sich jederzeit drehen. Es zählt nur, was Mochipo etwas beibringt
+	 * (Grenzen, Routinen, Ermutigung), nicht die reine Versorgung.
+	 */
 	discipline: {
 		max: 100,
 		/** Nein beim Quengeln (das ✕, oder den Handgriff noch einmal versuchen). */
-		no: 10,
-		/** Nachgeben: Mochipo bekommt, was es wollte. */
-		giveIn: -10,
+		no: 4,
+		/**
+		 * Nachgeben: Mochipo bekommt, was es wollte. Seit der Messung −6 statt −4 (BI): Sonst
+		 * wurde ein nachgiebiges Mochipo kaum noch frech.
+		 */
+		giveIn: -6,
 		/** Loben im stolzen Moment … */
-		praise: 5,
-		/** … zählt höchstens einmal in so vielen Minuten. */
+		praise: 2,
+		/** … zählt höchstens einmal in so vielen Minuten … */
 		praiseEveryMinutes: HOUR,
+		/** … und höchstens so oft am Tag (BI: sonst bliebe Loben der größte Hebel). */
+		praisePerDay: 3,
 		// So lange nach einem Nein, einem gewonnenen Spiel oder der Medizin zählt Loben.
 		proudMinutes: 10,
+		/** So lange nach einem verlorenen Spiel will Mochipo getröstet werden (BI). */
+		comfortMinutes: 10,
+		/**
+		 * Je höchstens einmal am Tag: rechtzeitig ins Bett (Licht aus in der Zubettgehzeit, vor
+		 * der Schlafzeit), ein Kunststück geübt, nach einem verlorenen Spiel getröstet, und die
+		 * erste Mahlzeit des Tages, ohne vorher zu naschen.
+		 */
+		daily: { bedtime: 2, trick: 2, comfort: 2, meal: 1 },
 	},
 
 	/**
@@ -399,8 +416,8 @@ const values = {
 		gapMinutes: HOUR,
 		/** So lange (wache Minuten, in denen jemand da ist) hat man Zeit, Nein zu sagen. */
 		patienceMinutes: 10,
-		/** Wer es so lange übergeht, verliert so viel Erziehung. */
-		ignored: -5,
+		/** Wer es so lange übergeht, verliert so viel Erziehung (seit M3.22: −2). */
+		ignored: -2,
 		/** Nachgeben beim Weiterspielen: So lange bleibt es noch wach. */
 		stayUpMinutes: HOUR,
 		/** Nach der zu kurzen Nacht: Laune beim Aufwachen, und so lange sieht es morgens müde aus. */
@@ -556,7 +573,8 @@ const values = {
 		 * volle Erziehung, jeden Tag Zuwendung, und viel gespielt und gestreichelt.
 		 */
 		starMaxCareMistakes: 0,
-		starMinDiscipline: 100,
+		// Seit M3.22 (BI): 95 statt 100 – sonst wäre der Stern nach einem schlechten Tag weg
+		starMinDiscipline: 95,
 		// Kindheit und Jugend haben zehn Tage; ein Tag Spielraum wie beim Herz.
 		starMinAffectionDays: 9,
 		// Seit M3.13: vielseitig – so viele Vorlieben mindestens so stark (Platzhalter)

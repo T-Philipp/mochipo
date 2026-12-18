@@ -3,7 +3,7 @@
  * Profil, schreibt Pflege ins Log und lässt den echten Kern rechnen (`simulate`), so wie
  * es später das Spiel tut. Ausgewertet wird über die Ereignisse des Kerns.
  */
-import { DAY } from "../../src/core/balance";
+import { BALANCE, DAY } from "../../src/core/balance";
 import {
 	firstSnapshot,
 	type SimulationEvent,
@@ -14,6 +14,7 @@ import type {
 	CareMistakeKind,
 	DeathCause,
 	FormId,
+	LessonKind,
 	LogEntry,
 	Pet,
 	PetState,
@@ -88,6 +89,36 @@ export interface LifeResult {
 	readonly asleepVisits: number;
 	/** Abgelehnte Einträge des Bots nach Grund; sollte leer sein, sonst irrt der Bot. */
 	readonly refused: Readonly<Record<string, number>>;
+	readonly upbringing: Upbringing;
+}
+
+/** Gelebte Tage, an denen die Erziehung gemessen wird (M3.22): beim ersten Besuch ab diesem Tag. */
+export const UPBRINGING_DAYS = [2, 5, 8, 11, 20] as const;
+
+/** Woher die Erziehung kam (M3.22): die Faktoren, das Loben und das Nachgeben. */
+export type UpbringingSource = LessonKind | "praise" | "give-in";
+export const UPBRINGING_SOURCES: readonly UpbringingSource[] = [
+	"no",
+	"praise",
+	"bedtime",
+	"trick",
+	"comfort",
+	"meal",
+	"give-in",
+];
+
+/** Erziehung im Lauf eines Lebens (M3.22), gemessen beim Ankommen. */
+export interface Upbringing {
+	/** Angeboren, beim Anlegen des Eis. */
+	readonly start: number;
+	/** Je Tag aus `UPBRINGING_DAYS`; fehlt, wenn Mochipo den Tag nicht erlebt. */
+	readonly byDay: Readonly<Partial<Record<number, number>>>;
+	/** Beim letzten Besuch in der Jugend, also kurz vor dem Wechsel zum Erwachsenen. */
+	readonly teenEnd: number | null;
+	/** Gelebte Tage bis zum ersten Besuch mit voller Erziehung; `null`: nie. */
+	readonly fullDay: number | null;
+	/** Wie oft jeder Faktor zählte. */
+	readonly sources: Readonly<Record<UpbringingSource, number>>;
 }
 
 /** Was die Ereignisse eines Lebens ergeben. */
@@ -166,6 +197,13 @@ export function live(
 	let snapshot: Snapshot = firstSnapshot(pet, UTC_OFFSET);
 	let state: PetState = snapshot.state;
 	const refused: Record<string, number> = {};
+	const start = state.discipline;
+	const byDay: Partial<Record<number, number>> = {};
+	let teenEnd: number | null = null;
+	let fullDay: number | null = null;
+	const sources = Object.fromEntries(
+		UPBRINGING_SOURCES.map((source) => [source, 0]),
+	) as Record<UpbringingSource, number>;
 	const stageVisits: Partial<Record<StageId, StageVisits>> = {};
 	let asleepVisits = 0;
 
@@ -182,12 +220,19 @@ export function live(
 	const write = (entry: LogEntry): boolean => {
 		log.push(entry);
 		const index = log.length - 1;
+		const before = state;
 		for (const event of step(entry.at))
 			if (event.kind === "refused" && event.entry === index) {
 				const key = `${event.action}: ${event.reason}`;
 				refused[key] = (refused[key] ?? 0) + 1;
 				return false;
 			}
+		if (state.lesson && state.lesson !== before.lesson)
+			sources[state.lesson.kind]++;
+		// Nur das Loben selbst: Das Ende einer Pause verschiebt `lastPraiseAt` auch
+		if (entry.kind === "praise" && state.lastPraiseAt !== before.lastPraiseAt)
+			sources.praise++;
+		if (entry.kind === "give-in") sources["give-in"]++;
 		return true;
 	};
 
@@ -199,6 +244,10 @@ export function live(
 		step(now);
 		if (state.death) break;
 
+		const lived = state.livedMinutes / DAY;
+		for (const day of UPBRINGING_DAYS)
+			if (byDay[day] === undefined && lived >= day)
+				byDay[day] = state.discipline;
 		write({ at: now, kind: "visit" });
 		if (visit.pause === "end") write({ at: now, kind: "vacation-end" });
 		const stage = state.stage;
@@ -228,6 +277,9 @@ export function live(
 			step(now);
 		}
 		if (visit.pause === "start") write({ at: now, kind: "vacation-start" });
+		if (state.stage === "teen") teenEnd = state.discipline;
+		if (fullDay === null && state.discipline >= BALANCE.discipline.max)
+			fullDay = state.livedMinutes / DAY;
 		if (awake) {
 			const tally = stageVisits[stage] ?? {
 				visits: 0,
@@ -264,5 +316,6 @@ export function live(
 		visits: stageVisits,
 		asleepVisits,
 		refused,
+		upbringing: { start, byDay, teenEnd, fullDay, sources },
 	};
 }

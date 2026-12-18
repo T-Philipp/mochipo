@@ -487,6 +487,21 @@ const made = (change: Partial<LifeResult>): LifeResult => ({
 	visits: {},
 	asleepVisits: 0,
 	refused: {},
+	upbringing: {
+		start: 0,
+		byDay: {},
+		teenEnd: null,
+		fullDay: null,
+		sources: {
+			no: 0,
+			praise: 0,
+			bedtime: 0,
+			trick: 0,
+			comfort: 0,
+			meal: 0,
+			"give-in": 0,
+		},
+	},
 	...change,
 });
 

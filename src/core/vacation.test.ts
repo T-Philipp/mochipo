@@ -196,9 +196,10 @@ describe("Pause beenden", () => {
 		});
 	});
 
-	it("rückt mit, was an der Uhr hängt: stolzer Moment, Streichel-Stunde, Snacks", () => {
+	it("rückt mit, was an der Uhr hängt: stolzer Moment, Trost, Streichel-Stunde, Snacks", () => {
 		const before = state({
 			proudUntil: at(14) + 5,
+			comfortUntil: at(14) + 7,
 			lastStrokeAt: at(14) - 10,
 			recentSnacks: [at(13), at(14)],
 		});
@@ -206,6 +207,7 @@ describe("Pause beenden", () => {
 		const back = done(endVacation(paused, pet));
 		expect(back).toMatchObject({
 			proudUntil: at(14) + 5 + 2 * DAY,
+			comfortUntil: at(14) + 7 + 2 * DAY,
 			lastStrokeAt: at(14) - 10 + 2 * DAY,
 			recentSnacks: [at(13) + 2 * DAY, at(14) + 2 * DAY],
 		});

@@ -56,6 +56,16 @@ describe("moodFor", () => {
 		);
 	});
 
+	it("ist nach einem verlorenen Spiel geknickt, solange Trost zählt (M3.22)", () => {
+		const minute = at(14);
+		expect(moodFor(child({ comfortUntil: minute + 5 }), pet)).toBe("downcast");
+		expect(moodFor(child({ comfortUntil: minute }), pet)).toBe("content");
+		// Der stolze Moment geht vor
+		expect(
+			moodFor(child({ comfortUntil: minute + 5, proudUntil: minute + 5 }), pet),
+		).toBe("proud");
+	});
+
 	it("zeigt den stolzen Moment, solange Loben zählt", () => {
 		const minute = at(14);
 		expect(moodFor(child({ proudUntil: minute + 5 }), pet)).toBe("proud");

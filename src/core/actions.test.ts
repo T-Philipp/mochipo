@@ -205,9 +205,12 @@ describe("Spielen", () => {
 		expect(affectionDays(done(apply(state(), play("won"))))).toBe(1);
 	});
 
-	it("lässt nach einer Niederlage einen laufenden stolzen Moment bestehen", () => {
+	it("beendet nach einer Niederlage einen laufenden stolzen Moment; Mochipo will getröstet werden (M3.22)", () => {
 		const proud = state({ proudUntil: at(14) + 4 });
-		expect(done(apply(proud, play("lost"))).proudUntil).toBe(at(14) + 4);
+		expect(done(apply(proud, play("lost")))).toMatchObject({
+			proudUntil: null,
+			comfortUntil: at(14) + BALANCE.discipline.comfortMinutes,
+		});
 	});
 
 	it("geht nicht, solange Mochipo krank ist", () => {
@@ -493,15 +496,16 @@ describe("Licht", () => {
 
 describe("Loben", () => {
 	it("erzieht im stolzen Moment, und nur einmal", () => {
+		const { praise } = BALANCE.discipline;
 		const proud = state({ proudUntil: at(14) + 5, discipline: 50 });
 		const praised = done(apply(proud, "praise"));
 		expect(praised).toMatchObject({
-			discipline: 55,
+			discipline: 50 + praise,
 			proudUntil: null,
 			lastPraiseAt: at(14),
 		});
 		expect(affectionDays(praised)).toBe(1);
-		expect(done(apply(praised, "praise")).discipline).toBe(55);
+		expect(done(apply(praised, "praise")).discipline).toBe(50 + praise);
 	});
 
 	it("zählt höchstens einmal je Stunde; der stolze Moment endet trotzdem (M3.15)", () => {
@@ -516,12 +520,16 @@ describe("Loben", () => {
 			proudUntil: null,
 		});
 		const later = { ...again, lastPraiseAt: at(14) - hour };
-		expect(done(apply(later, "praise")).discipline).toBe(55);
+		expect(done(apply(later, "praise")).discipline).toBe(
+			50 + BALANCE.discipline.praise,
+		);
 	});
 
 	it("zählt bis zur letzten Minute des stolzen Moments, danach nicht mehr", () => {
 		const last = state({ proudUntil: at(14) + 1, discipline: 0 });
-		expect(done(apply(last, "praise")).discipline).toBe(5);
+		expect(done(apply(last, "praise")).discipline).toBe(
+			BALANCE.discipline.praise,
+		);
 		const late = state({ proudUntil: at(14), discipline: 0 });
 		expect(done(apply(late, "praise")).discipline).toBe(0);
 	});
@@ -530,7 +538,9 @@ describe("Loben", () => {
 		const won = done(apply(state({ discipline: 0 }), play("won")));
 		const minutes = BALANCE.discipline.proudMinutes;
 		const at9 = { ...won, minute: won.minute + minutes - 1 };
-		expect(done(apply(at9, "praise")).discipline).toBe(5);
+		expect(done(apply(at9, "praise")).discipline).toBe(
+			BALANCE.discipline.praise,
+		);
 		const at10 = { ...won, minute: won.minute + minutes };
 		expect(done(apply(at10, "praise")).discipline).toBe(0);
 	});
@@ -570,9 +580,10 @@ describe("Schimpfen", () => {
 			discipline: 25,
 		});
 		expect(done(apply(whining, "scold"))).toMatchObject({
-			discipline: 35,
+			discipline: 25 + BALANCE.discipline.no,
 			whining: null,
 			proudUntil: at(14) + BALANCE.discipline.proudMinutes,
+			lesson: { kind: "no", minute: at(14) },
 		});
 	});
 
@@ -1055,5 +1066,141 @@ describe("Jede angenommene Aktion", () => {
 			rich,
 		);
 		expect(done(fed)).toMatchObject({ fullness: 4, weight: normal * 1.5 });
+	});
+});
+
+describe("Erziehung aus vielen Faktoren (M3.22)", () => {
+	const { daily } = BALANCE.discipline;
+	const nextDay = (from: PetState): PetState => ({
+		...from,
+		minute: from.minute + DAY,
+	});
+
+	it("rechtzeitig ins Bett: zählt in der Zubettgehzeit, einmal am Tag, mit Sternchen", () => {
+		const evening = state({ minute: at(19), discipline: 0 });
+		const dark = done(apply(evening, "light-off"));
+		expect(dark).toMatchObject({
+			discipline: daily.bedtime,
+			lesson: { kind: "bedtime", minute: at(19) },
+		});
+		const again = done(apply(done(apply(dark, "light-on")), "light-off"));
+		expect(again.discipline).toBe(daily.bedtime);
+	});
+
+	it("rechtzeitig ins Bett: nach einem Nein zählt nur das Nein, nach dem Nachgeben nichts", () => {
+		const stayUp = {
+			wants: "stay-up" as const,
+			since: at(19),
+			seenAt: at(19),
+			seenFor: 0,
+		};
+		const whining = state({ minute: at(19), discipline: 50, whining: stayUp });
+		const said = done(apply(whining, "scold"));
+		expect(said).toMatchObject({
+			discipline: 50 + BALANCE.discipline.no,
+			lightOn: false,
+			lesson: { kind: "no", minute: at(19) },
+		});
+		const spoilt = done(apply(whining, "give-in"));
+		const dark = done(apply(spoilt, "light-off"));
+		expect(dark).toMatchObject({
+			discipline: 50 + BALANCE.discipline.giveIn,
+			lesson: null,
+		});
+	});
+
+	it("rechtzeitig ins Bett: zählt nicht mehr ab der Schlafzeit", () => {
+		const late = state({ minute: at(20, 30), discipline: 0, asleep: true });
+		expect(done(apply(late, "light-off"))).toMatchObject({
+			discipline: 0,
+			lesson: null,
+		});
+	});
+
+	it("Kunststück üben: einmal am Tag, am nächsten Tag wieder", () => {
+		const first = done(apply(state({ discipline: 0 }), "exercise"));
+		expect(first).toMatchObject({
+			discipline: daily.trick,
+			lesson: { kind: "trick", minute: at(14) },
+		});
+		expect(done(apply(first, "exercise")).discipline).toBe(daily.trick);
+		expect(done(apply(nextDay(first), "exercise")).discipline).toBe(
+			2 * daily.trick,
+		);
+	});
+
+	it("Trost: Streicheln nach einem verlorenen Spiel zählt und beendet den Wunsch", () => {
+		const lost = done(apply(state({ discipline: 0 }), play("lost")));
+		expect(lost.comfortUntil).toBe(at(14) + BALANCE.discipline.comfortMinutes);
+		const comforted = done(apply(lost, "stroke"));
+		expect(comforted).toMatchObject({
+			discipline: daily.comfort,
+			comfortUntil: null,
+			lesson: { kind: "comfort", minute: at(14) },
+		});
+		// Gestreichelt ist es trotzdem: Laune und Zuwendung wie sonst
+		expect(comforted.mood).toBeGreaterThan(lost.mood);
+	});
+
+	it("Trost: nur im Zeitfenster und höchstens einmal am Tag", () => {
+		const lost = done(apply(state({ discipline: 0 }), play("lost")));
+		const minutes = BALANCE.discipline.comfortMinutes;
+		const late = { ...lost, minute: lost.minute + minutes };
+		expect(done(apply(late, "stroke")).discipline).toBe(0);
+		const comforted = done(apply(lost, "stroke"));
+		const lostAgain = done(apply(comforted, play("lost")));
+		expect(done(apply(lostAgain, "stroke")).discipline).toBe(daily.comfort);
+	});
+
+	it("Trost: ein Sieg beendet den Wunsch", () => {
+		const lost = done(apply(state(), play("lost")));
+		expect(done(apply(lost, play("won"))).comfortUntil).toBeNull();
+	});
+
+	it("erst die Mahlzeit: zählt bei der ersten Mahlzeit des Tages, ohne vorher zu naschen", () => {
+		const fed = done(apply(state({ discipline: 0, fullness: 0 }), "meal"));
+		expect(fed).toMatchObject({
+			discipline: daily.meal,
+			lesson: { kind: "meal", minute: at(14) },
+		});
+		// Die zweite Mahlzeit des Tages zählt nicht noch einmal
+		expect(done(apply(fed, "meal")).discipline).toBe(daily.meal);
+	});
+
+	it("erst die Mahlzeit: nach einem Snack zählt sie an diesem Tag nicht", () => {
+		const snacked = done(apply(state({ discipline: 0, fullness: 0 }), "snack"));
+		expect(done(apply(snacked, "meal"))).toMatchObject({
+			discipline: 0,
+			lesson: null,
+		});
+		// Am nächsten Tag wieder
+		const tomorrow = { ...nextDay(snacked), fullness: 0 as const };
+		expect(done(apply(tomorrow, "meal")).discipline).toBe(daily.meal);
+	});
+
+	it("reine Versorgung zählt nicht: Saubermachen und Streicheln", () => {
+		const base = state({ discipline: 50, poops: 1, spots: 1 });
+		expect(done(apply(base, "clean")).discipline).toBe(50);
+		expect(done(apply(base, "stroke")).discipline).toBe(50);
+	});
+});
+
+describe("Loben höchstens dreimal am Tag (M3.22, BI)", () => {
+	it("zählt am Tag nur so oft, wie die Zahl sagt, am nächsten Tag wieder", () => {
+		const { praise, praisePerDay, praiseEveryMinutes } = BALANCE.discipline;
+		let now = state({ discipline: 0, minute: at(8) });
+		for (let i = 0; i < praisePerDay + 1; i++) {
+			now = done(apply({ ...now, proudUntil: now.minute + 5 }, "praise"));
+			now = { ...now, minute: now.minute + praiseEveryMinutes };
+		}
+		expect(now.discipline).toBe(praisePerDay * praise);
+		const tomorrow = {
+			...now,
+			minute: at(8) + DAY,
+			proudUntil: at(8) + DAY + 5,
+		};
+		expect(done(apply(tomorrow, "praise")).discipline).toBe(
+			(praisePerDay + 1) * praise,
+		);
 	});
 });

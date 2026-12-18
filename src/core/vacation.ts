@@ -76,6 +76,7 @@ export function resume(
 		proudUntil: later(state.proudUntil),
 		lastWhineAt: later(state.lastWhineAt),
 		lastPraiseAt: later(state.lastPraiseAt),
+		comfortUntil: later(state.comfortUntil),
 		stayUpUntil: later(state.stayUpUntil),
 		groggyUntil: later(state.groggyUntil),
 		holdout: Object.fromEntries(

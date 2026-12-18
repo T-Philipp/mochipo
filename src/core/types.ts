@@ -297,6 +297,14 @@ export interface StyleCounters {
 }
 
 /**
+ * Was Mochipo etwas beibringt (M3.22, BG): Grenzen (Nein), Routinen (rechtzeitig ins Bett,
+ * erst die Mahlzeit), Ermutigung (Kunststück üben, Trost nach einem verlorenen Spiel).
+ */
+export type LessonKind = "no" | DailyLesson;
+/** Diese Faktoren zählen höchstens einmal am Tag. */
+export type DailyLesson = "bedtime" | "trick" | "comfort" | "meal";
+
+/**
  * Quengel-Lagen (M3.15, BD): Mochipo will etwas, das gerade nicht gut ist – naschen, obwohl
  * es satt ist; zur Schlafenszeit weiterspielen; nicht baden; keine Medizin.
  */
@@ -363,6 +371,25 @@ export interface PetState {
 	readonly lastWhineAt: number | null;
 	/** Uhr-Minute des letzten Lobs, das gezählt hat (M3.15). */
 	readonly lastPraiseAt: number | null;
+	/** Wie oft Loben an diesem Ortstag gezählt hat (M3.22, BI). */
+	readonly praisesOn: { readonly day: number; readonly count: number } | null;
+	/**
+	 * Nach einem verlorenen Spiel will Mochipo getröstet werden (M3.22, BI): bis zu dieser
+	 * Uhr-Minute hält es den Kopf hin, Streicheln tröstet. `null` = nicht.
+	 */
+	readonly comfortUntil: number | null;
+	/** Je Faktor, der höchstens einmal am Tag zählt (M3.22): der Ortstag, an dem er zuletzt zählte. */
+	readonly lessonDays: Readonly<Partial<Record<DailyLesson, number>>>;
+	/** Ortstag, an dem Mochipo zuletzt etwas gegessen hat, Mahlzeit oder Snack (M3.22). */
+	readonly lastEatenDay: number | null;
+	/**
+	 * Der zuletzt gezählte Faktor der Erziehung (M3.22): Die Szene zeigt dazu ein Sternchen.
+	 * Loben gehört nicht dazu, es hat eigene Sterne.
+	 */
+	readonly lesson: {
+		readonly kind: LessonKind;
+		readonly minute: number;
+	} | null;
 	/**
 	 * Nachgegeben beim Weiterspielen (M3.15): bis zu dieser Uhr-Minute bleibt Mochipo wach.
 	 * Bleibt bis zum Aufwachen stehen – dann folgt die zu kurze Nacht.

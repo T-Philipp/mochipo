@@ -184,7 +184,8 @@ describe("Regeln der Formen", () => {
 				stages: ["baby", "child", "teen"],
 				value: 0,
 			},
-			{ kind: "discipline-at-least", value: 100 },
+			// Seit M3.22 (BI): 95 statt 100
+			{ kind: "discipline-at-least", value: 95 },
 			{
 				kind: "affection-days-at-least",
 				stages: ["child", "teen"],

@@ -9,7 +9,7 @@
  * steht in `looks.ts`.
  */
 
-import { isProud } from "../core/actions";
+import { isProud, wantsComfort } from "../core/actions";
 import { BALANCE, type Balance, DAY } from "../core/balance";
 import { CATALOG, sleepOf, stageOf } from "../core/forms";
 import { stageDone } from "../core/lifespan";
@@ -91,6 +91,7 @@ type Shown = Pick<
 	| "fullness"
 	| "mood"
 	| "proudUntil"
+	| "comfortUntil"
 	| "groggyUntil"
 	| "vacation"
 	| "spots"
@@ -115,6 +116,8 @@ export const MOOD_RULES: readonly {
 	{ mood: "sick", when: (state) => state.health !== "healthy" },
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
 	{ mood: "proud", when: (state) => isProud(state) },
+	// Nach einem verlorenen Spiel will es getröstet werden (M3.22, BI)
+	{ mood: "downcast", when: (state) => wantsComfort(state) },
 	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
 	{ mood: "hungry", when: (state) => isLow(state.fullness) },
 	// Müde vor dem Schlafen, und morgens nach einer zu kurzen Nacht (M3.15)
@@ -627,6 +630,22 @@ export const PANTING: Reaction = {
 	clip: "pant",
 	sound: "sigh",
 };
+
+/** Getröstet nach einem verlorenen Spiel (M3.22, BI): schmiegt sich in die Hand, alles gut. */
+export const COMFORTED: Reaction = {
+	seconds: 2.0,
+	eyes: "closed",
+	mouth: "smile",
+	effects: ["hearts"],
+	clip: "wiggle",
+	sound: "coo",
+};
+
+/**
+ * Ein Faktor der Erziehung hat gezählt (M3.22): nur das Sternchen, über dem, was Mochipo
+ * gerade zeigt. So kommt es nach einem Nein erst, wenn Mochipo sich beruhigt hat.
+ */
+export const LESSON_STAR: Reaction = { seconds: 1.6, effects: ["star"] };
 
 /** Ins Bett gebracht (AE1 a): Licht aus, Mochipo gähnt zufrieden und kuschelt sich ein. */
 export const TUCKED_IN: Reaction = {

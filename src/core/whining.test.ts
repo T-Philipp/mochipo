@@ -297,7 +297,7 @@ describe("Nein", () => {
 	});
 
 	it("geht nicht über 100 Prozent", () => {
-		expect(act(quengelt("snack", { discipline: 95 }), "scold").discipline).toBe(
+		expect(act(quengelt("snack", { discipline: 99 }), "scold").discipline).toBe(
 			100,
 		);
 	});

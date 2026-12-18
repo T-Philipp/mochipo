@@ -28,6 +28,11 @@ export const MOODS = {
 	relieved: { clip: "relax", eyes: "closed", mouth: "smile", effects: [] },
 	touched: { clip: "idle", eyes: "open", mouth: "smile", effects: ["tear"] },
 	sad: { clip: "droop", eyes: "open", mouth: "frown", effects: ["tear"] },
+	/**
+	 * Geknickt nach einem verlorenen Spiel (M3.22, BI): hält den Kopf hin wie im stolzen
+	 * Moment, aber traurig – Streicheln tröstet. Feinschliff in M3.16.
+	 */
+	downcast: { clip: "offer", eyes: "open", mouth: "frown", effects: ["tear"] },
 	tired: {
 		clip: "nod",
 		eyes: "open",

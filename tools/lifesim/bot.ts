@@ -2,7 +2,8 @@
  * Was ein Bot bei einem Besuch als Nächstes tut (M1.11). Reine Funktion.
  *
  * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: im Schlaf Licht aus und
- * Saubermachen; wach Schimpfen beim Quengeln, Loben im stolzen Moment, Medizin, Saubermachen,
+ * Saubermachen; wach Schimpfen beim Quengeln, Loben im stolzen Moment, Trösten nach einem
+ * verlorenen Spiel (wenn das Profil streichelt, M3.22), Medizin, Saubermachen,
  * Waschen, Füttern und Spielen bis voll, einmal Streicheln, zuletzt ab der Zubettgehzeit
  * ins Bett bringen (Licht aus).
  * Wie oft er spielt und ob er streichelt, sagt das Profil.
@@ -12,7 +13,7 @@
  * Spielzeug, Übungen, je nach seinem Liebling öfter das, was darauf einzahlt. Ein neues
  * Spiel im Katalog spielt er also von selbst. Das Gericht wählt er zufällig.
  */
-import { isProud } from "../../src/core/actions";
+import { isProud, wantsComfort } from "../../src/core/actions";
 import { BALANCE } from "../../src/core/balance";
 import { CATALOG, PREFERENCE_IDS } from "../../src/core/forms";
 import { isBedtime, isSleepTime } from "../../src/core/sleep";
@@ -135,6 +136,8 @@ export function nextAction(
 		if (roll() < profile.discipline) return { kind: "praise" };
 		memory.proudDecided = state.proudUntil;
 	}
+	// Nach einem verlorenen Spiel tröstet, wer streichelt (M3.22)
+	if (profile.strokes && wantsComfort(state)) return { kind: "stroke" };
 	// Nach dem Nachgeben lässt Mochipo Medizin und Waschen eine Weile nicht zu (M3.15)
 	if (state.illness && !holdsOut(state, "medicine"))
 		return { kind: "medicine" };
