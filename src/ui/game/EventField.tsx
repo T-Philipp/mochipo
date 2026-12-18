@@ -9,14 +9,22 @@
  * - Traum: nach der Nacht schwebt noch eine Traumblase über Mochipo. Antippen: Sie platzt,
  *   Mochipo kichert verschlafen.
  * - Schnee: im Winter rieseln Flocken auf der Wiese; landet eine auf Mochipo, staunt es.
+ * - Marienkäfer (M3.23): fliegt herein und setzt sich auf Mochipo. Antippen kitzelt, Mochipo
+ *   kichert, der Käfer fliegt weiter.
+ * - Herbstblätter (M3.23): im Herbst trudeln Blätter auf der Wiese, wie der Schnee.
+ * - Regen (M3.23): ein kurzer Schauer auf der Wiese, nur wenn kein Spiel läuft; danach bleibt
+ *   eine Pfütze, und Mochipo hüpft hinein (eine Wasserratte mit Herzen).
+ * - Jubel (M3.23): an runden Lebenstagen feiert Mochipo nach der Begrüßung, einmal je Tag.
  *
  * Ohne Antippen geht jedes Ereignis nach einer Weile von selbst. Ein Spiel, der Schlaf
  * oder ein Ortswechsel beendet es sofort; nichts davon schreibt ins Log.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
+import { traitsOf } from "../../core/traits";
 import { t } from "../../i18n";
 import type { Reaction } from "../../scene/character";
+import { showing } from "../../scene/quirks";
 import { BIRD_CHIRP } from "../../scene/sounds";
 import type { PropPlacement, ScreenPoint } from "../../scene/stage";
 import { Ball, Blossom, IconHeart, Snack } from "../icons";
@@ -26,18 +34,30 @@ import {
 	DREAMS,
 	type Dream,
 	type EventId,
+	jubileeOn,
+	type Moment,
 	pickEvent,
 	secondComes,
-	snowsHere,
 	variantOf,
+	type Weather,
+	weatherHere,
 } from "./events";
 import type { Game } from "./game";
 import type { PlaceName } from "./places";
 import { useBoundProp } from "./SceneItem";
+import { livedDays } from "./status";
 
 const { events: TIMES } = BALANCE;
 const BIRD = "event-bird";
 const BUTTERFLY = "event-butterfly";
+const LADYBUG = "event-ladybug";
+const PUDDLE = "event-puddle";
+/** Name des Gasts auf der Bühne. */
+const GUESTS: Partial<Record<Moment, string>> = {
+	bird: BIRD,
+	butterfly: BUTTERFLY,
+	ladybug: LADYBUG,
+};
 /** So lange fliegt der Vogel herein und wieder hinaus, der Schmetterling von Punkt zu Punkt (s). */
 const BIRD_FLIGHT = 1.6;
 const BUTTERFLY_HOP = 2.2;
@@ -84,6 +104,60 @@ const SNOWED: Reaction = {
 	clip: "wiggle",
 	sound: "coo",
 };
+/** Ein Herbstblatt landet auf Mochipo: kichern. */
+const LEAFED: Reaction = {
+	seconds: 1.4,
+	eyes: "happy",
+	mouth: "smile",
+	clip: "wiggle",
+	sound: "giggle",
+};
+/** Die ersten Tropfen: Mochipo kneift die Augen zu und kichert. */
+const RAINED: Reaction = {
+	seconds: 1.4,
+	eyes: "closed",
+	mouth: "grin",
+	clip: "wiggle",
+	sound: "giggle",
+};
+/** In die Pfütze gehüpft. */
+const SPLASH: Reaction = {
+	seconds: 1.6,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["sparkles"],
+	clip: "hop",
+	sound: "blub",
+};
+/** Eine Wasserratte liebt Pfützen. */
+const SPLASH_LOVE: Reaction = {
+	seconds: 2.2,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["sparkles", "hearts"],
+	clip: "hop",
+	sound: "giggle",
+};
+/** Der Marienkäfer kitzelt. */
+const TICKLED: Reaction = {
+	seconds: 1.6,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["hearts"],
+	clip: "wiggle",
+	sound: "giggle",
+};
+/** Runder Lebenstag: Mochipo feiert. */
+const JUBILEE: Reaction = {
+	seconds: 2.6,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["sparkles", "hearts"],
+	clip: "hop",
+	sound: "giggle",
+};
+/** So lange steht die Zeile zum Lebenstag (ms). */
+const JUBILEE_MS = 4500;
 /** Steht das erste Ereignis noch aus, wird so oft nachgesehen, ob es jetzt passt (ms). */
 const ARRIVAL_RETRY_MS = 3000;
 /** Zwischen zwei Staunen über Flocken mindestens so lange (ms). */
@@ -94,7 +168,16 @@ const SNOW_PAUSE_MS = 3500;
  * Gerät): sonst käme nach jedem Öffnen wieder dasselbe.
  */
 const LAST_KEY = "mochipo-letztes-ereignis";
-const EVENT_IDS: readonly string[] = ["bird", "butterfly", "dream", "snow"];
+const EVENT_IDS: readonly string[] = [
+	"bird",
+	"butterfly",
+	"dream",
+	"snow",
+	"ladybug",
+	"leaves",
+	"rain",
+	"jubilee",
+];
 /** Der Zeitraffer hat seine eigene Uhr und darum einen eigenen Schlüssel. */
 const lastKey = (game: Game) =>
 	game.timelapse ? `${LAST_KEY}-zeitraffer` : LAST_KEY;
@@ -116,10 +199,31 @@ function rememberShown(game: Game, id: EventId) {
 	}
 }
 
+/** Jubel einmal je Tier und Lebenstag, auch nach einem Neustart der App. */
+const JUBILEE_KEY = "mochipo-jubel";
+const jubileeKey = (game: Game) =>
+	game.timelapse ? `${JUBILEE_KEY}-zeitraffer` : JUBILEE_KEY;
+
+function jubileeDone(game: Game, key: string): boolean {
+	try {
+		return localStorage.getItem(jubileeKey(game)) === key;
+	} catch {
+		return false;
+	}
+}
+
+function rememberJubilee(game: Game, key: string) {
+	try {
+		localStorage.setItem(jubileeKey(game), key);
+	} catch {
+		// Ohne Speicher eben nur bis zum nächsten Start
+	}
+}
+
 type Phase = "in" | "here" | "visit" | "out";
 
 interface Current {
-	readonly id: Exclude<EventId, "snow">;
+	readonly id: Moment;
 	readonly phase: Phase;
 	/** Farbe des Vogels oder Schmetterlings. */
 	readonly color: string;
@@ -129,6 +233,8 @@ interface Current {
 	readonly side: number;
 	/** Wo es erscheint, knapp außerhalb des Bildes (Szenen-Einheiten). */
 	readonly x: number;
+	/** Jubel: der wievielte Lebenstag. */
+	readonly day: number;
 }
 
 export interface Events {
@@ -154,9 +260,14 @@ export function useEvents(
 ): Events {
 	const [current, setCurrent] = useState<Current | undefined>(undefined);
 	const now = useRef<Current | undefined>(undefined);
-	const [flakes, setFlakes] = useState<readonly { name: string; x: number }[]>(
-		[],
-	);
+	const [flakes, setFlakes] = useState<
+		readonly { name: string; x: number; sprite: string; fall: number }[]
+	>([]);
+	/** Nach dem Regen: eine Pfütze auf der Wiese, bis sie trocknet (M3.23). */
+	const [puddle, setPuddle] = useState(false);
+	const puddleTimer = useRef<number | undefined>(undefined);
+	/** Die ersten Tropfen dieses Schauers haben Mochipo schon getroffen. */
+	const rainedOn = useRef(false);
 	const timers = useRef(new Set<number>());
 	/** Der Schnee hat seinen eigenen Takt: Ein Ereignis oder ein Antippen stoppt ihn nicht, nur das Verlassen der Wiese. */
 	const snowTimer = useRef<number | undefined>(undefined);
@@ -167,8 +278,8 @@ export function useEvents(
 	);
 	const arrivalTimer = useRef<number | undefined>(undefined);
 	const secondTimer = useRef<number | undefined>(undefined);
-	/** In diesem Besuch hat es schon geschneit. */
-	const visitSnowed = useRef(false);
+	/** In diesem Besuch gab es schon Wetter (Schnee, Blätter, Regen). */
+	const visitWeather = useRef(false);
 	const flakeCount = useRef(0);
 	const snowedAt = useRef(0);
 	const freeRef = useRef(free);
@@ -201,11 +312,17 @@ export function useEvents(
 		update(undefined);
 	}
 
-	/** Alles sofort weg, auch der Schnee (Spiel, Schlaf, Quengeln). */
+	/** Alles sofort weg, auch das Wetter samt Pfütze (Spiel, Schlaf, Quengeln). */
 	function end() {
 		endEvent();
 		window.clearTimeout(snowTimer.current);
 		setFlakes([]);
+		dry();
+	}
+
+	function dry() {
+		window.clearTimeout(puddleTimer.current);
+		setPuddle(false);
 	}
 
 	/** Darf jetzt ein Ereignis beginnen? Wach und frei, sichtbar, keine Regie, kein Wunsch. */
@@ -242,8 +359,12 @@ export function useEvents(
 				update(undefined);
 				return;
 			}
+			const name = GUESTS[on.id];
+			if (!name) {
+				update(undefined);
+				return;
+			}
 			update({ ...on, phase: "out" });
-			const name = on.id === "bird" ? BIRD : BUTTERFLY;
 			game.stage.value?.flyProp(name, offstage(-on.side), BIRD_FLIGHT);
 			later(() => update(undefined), BIRD_FLIGHT * 1000 + 100);
 		}, after);
@@ -267,7 +388,15 @@ export function useEvents(
 		later(() => flutter(step + 1), BUTTERFLY_HOP * 1000);
 	}
 
-	function start(id: Exclude<EventId, "snow">) {
+	/** Über Mochipos Blättchen: knapp über der Oberkante der Figur. */
+	function onTop(): ScreenPoint | undefined {
+		const located = game.stage.value?.locate();
+		if (!located) return undefined;
+		const body = located.body;
+		return { x: (body.left + body.right) / 2, y: located.top + 4 };
+	}
+
+	function start(id: Moment, day = 0) {
 		last.current = id;
 		rememberShown(game, id);
 		const side = Math.random() < 0.5 ? -1 : 1;
@@ -281,10 +410,16 @@ export function useEvents(
 			dream: variantOf(DREAMS, Math.random()),
 			side: id === "bird" ? 1 : side,
 			x: entryX(id === "bird" ? 1 : side),
+			day,
 		};
 		update(next);
 		if (id === "dream") {
 			leave(TIMES.staySeconds * 1000);
+			return;
+		}
+		if (id === "jubilee") {
+			game.director.react(JUBILEE);
+			leave(JUBILEE_MS);
 			return;
 		}
 		// Erst muss der Gast auf der Bühne sein, dann fliegt er los
@@ -299,6 +434,20 @@ export function useEvents(
 					return;
 				}
 				stage.flyProp(BIRD, perch, BIRD_FLIGHT);
+				later(() => {
+					const landed = now.current;
+					if (landed?.phase !== "in") return;
+					update({ ...landed, phase: "here" });
+					game.director.react(NOTICE);
+				}, BIRD_FLIGHT * 1000);
+			} else if (id === "ladybug") {
+				// Der Marienkäfer landet auf Mochipos Kopf
+				const top = onTop();
+				if (!top) {
+					update(undefined);
+					return;
+				}
+				stage.flyProp(LADYBUG, top, BIRD_FLIGHT);
 				later(() => {
 					const landed = now.current;
 					if (landed?.phase !== "in") return;
@@ -322,6 +471,10 @@ export function useEvents(
 		if (on.id === "dream") {
 			game.director.react(DREAMT);
 			update(undefined);
+		} else if (on.id === "ladybug") {
+			game.director.react(TICKLED);
+			update({ ...on, phase: "visit" });
+			leave(900);
 		} else if (on.id === "bird") {
 			// Erst der Ruf, dann winkt Mochipo: zwei Laute nie zugleich
 			game.sound.chirp(BIRD_CHIRP);
@@ -342,32 +495,80 @@ export function useEvents(
 		}
 	}
 
-	function snow() {
-		visitSnowed.current = true;
-		const until = performance.now() + TIMES.snowSeconds * 1000;
+	/** Wetter auf der Wiese (Schnee seit M2.17; Blätter und Regen seit M3.23). */
+	function weather(kind: Weather) {
+		visitWeather.current = true;
+		rainedOn.current = false;
+		const seconds = kind === "rain" ? TIMES.rainSeconds : TIMES.snowSeconds;
+		const every =
+			kind === "snow"
+				? TIMES.flakeEvery
+				: kind === "leaves"
+					? TIMES.leafEvery
+					: TIMES.dropEvery;
+		const fallSeconds =
+			kind === "snow"
+				? TIMES.flakeFall
+				: kind === "leaves"
+					? TIMES.leafFall
+					: TIMES.dropFall;
+		const until = performance.now() + seconds * 1000;
 		const fall = () => {
-			if (performance.now() > until || hereRef.current !== "meadow") return;
+			if (hereRef.current !== "meadow") return;
+			if (performance.now() > until) {
+				if (kind === "rain") puddleUp();
+				return;
+			}
 			const reach = game.stage.value?.reach() ?? 0.6;
 			flakeCount.current += 1;
-			const name = `flake-${flakeCount.current}`;
+			const name = `flake-${kind}-${flakeCount.current}`;
 			const x = (Math.random() * 2 - 1) * reach;
-			setFlakes((list) => [...list.slice(-40), { name, x }]);
-			snowTimer.current = window.setTimeout(fall, TIMES.flakeEvery * 1000);
+			const sprite =
+				kind === "snow"
+					? "snowflake"
+					: kind === "rain"
+						? "raindrop"
+						: variantOf(["leaf-orange", "leaf-red"], Math.random());
+			setFlakes((list) => [
+				...list.slice(-60),
+				{ name, x, sprite, fall: fallSeconds },
+			]);
+			snowTimer.current = window.setTimeout(fall, every * 1000);
 		};
 		window.clearTimeout(snowTimer.current);
 		fall();
 	}
 
-	// Flocken, die auf Mochipo landen, lassen es staunen; am Boden schmelzen sie
+	/** Nach dem Schauer: eine Pfütze vor Mochipo, es hüpft hinein; sie trocknet nach einer Weile. */
+	function puddleUp() {
+		setPuddle(true);
+		window.clearTimeout(puddleTimer.current);
+		puddleTimer.current = window.setTimeout(dry, TIMES.puddleSeconds * 1000);
+		later(() => {
+			if (!freeRef.current || hereRef.current !== "meadow") return;
+			const state = game.session.state.value;
+			const waterbaby = state ? showing(traitsOf(state).waterbaby) > 0 : false;
+			game.director.react(waterbaby ? SPLASH_LOVE : SPLASH);
+		}, 900);
+	}
+
+	// Was auf Mochipo landet, lässt es staunen oder kichern; am Boden ist es weg
 	useEffect(() => {
 		const listener = (name: string, caught: boolean) => {
 			if (!name.startsWith("flake-")) return;
 			setFlakes((list) => list.filter((flake) => flake.name !== name));
 			const at = performance.now();
-			if (caught && freeRef.current && at - snowedAt.current > SNOW_PAUSE_MS) {
-				snowedAt.current = at;
-				game.director.react(SNOWED);
+			if (!caught || !freeRef.current) return;
+			if (name.startsWith("flake-rain-")) {
+				// Nur die ersten Tropfen, sonst kichert es den ganzen Schauer lang
+				if (rainedOn.current) return;
+				rainedOn.current = true;
+				game.director.react(RAINED);
+				return;
 			}
+			if (at - snowedAt.current <= SNOW_PAUSE_MS) return;
+			snowedAt.current = at;
+			game.director.react(name.startsWith("flake-leaves-") ? LEAFED : SNOWED);
 		};
 		game.petalListeners.add(listener);
 		return () => {
@@ -393,6 +594,12 @@ export function useEvents(
 			return;
 		}
 		arrival.current = undefined;
+		// Runder Lebenstag (M3.23): einmal je Tier und Tag
+		const state = game.session.state.value;
+		const pet = game.session.pet.value;
+		const day = state ? livedDays(state.livedMinutes) : 0;
+		const key = `${pet?.id ?? ""}:${day}`;
+		const jubilee = jubileeOn(day) && !jubileeDone(game, key);
 		const event = pickEvent(
 			{
 				place: "room",
@@ -400,10 +607,12 @@ export function useEvents(
 				slept: pending.slept,
 				month: new Date().getMonth(),
 				last: last.current,
+				jubilee,
 			},
 			Math.random(),
 		);
-		if (event && event !== "snow") start(event);
+		if (event === "jubilee") rememberJubilee(game, key);
+		if (event) start(event, day);
 		// Selten ein zweites, später und auch an anderen Orten
 		window.clearTimeout(secondTimer.current);
 		secondTimer.current = window.setTimeout(() => {
@@ -418,7 +627,7 @@ export function useEvents(
 				},
 				Math.random(),
 			);
-			if (second && second !== "snow") start(second);
+			if (second) start(second);
 		}, TIMES.secondAfterSeconds * 1000);
 	}
 
@@ -433,7 +642,7 @@ export function useEvents(
 				greeted.seconds + TIMES.afterGreetingSeconds,
 				slept ? TIMES.dreamAfterSeconds : 0,
 			) * 1000;
-		visitSnowed.current = false;
+		visitWeather.current = false;
 		window.clearTimeout(secondTimer.current);
 		arrival.current = {
 			readyAt: performance.now() + delay,
@@ -454,10 +663,16 @@ export function useEvents(
 		);
 	}, [here, free]);
 
-	// Auf der Wiese im Winter: einmal je Besuch Schnee
+	// Auf der Wiese einmal je Besuch Wetter: im Winter Schnee, sonst manchmal Regen, im Herbst Blätter
 	useEffect(() => {
-		if (free && snowsHere(here, new Date().getMonth(), visitSnowed.current))
-			snow();
+		if (!free) return;
+		const kind = weatherHere(
+			here,
+			new Date().getMonth(),
+			visitWeather.current,
+			Math.random(),
+		);
+		if (kind) weather(kind);
 	}, [here, free]);
 
 	// Spiel, Schlaf oder Quengeln: Ereignis und Schnee enden sofort
@@ -467,14 +682,15 @@ export function useEvents(
 	useEffect(() => {
 		const on = now.current;
 		if (!on) return;
-		// Der Schmetterling darf mitkommen, Vogel und Traum gehören ins Zimmer
-		if (on.id !== "butterfly") endEvent();
+		// Schmetterling und Marienkäfer dürfen mitkommen, Vogel, Traum und Jubel gehören ins Zimmer
+		if (on.id !== "butterfly" && on.id !== "ladybug") endEvent();
 	}, [here]);
-	// Schnee gibt es nur auf der Wiese: Wer geht, nimmt keine Flocken mit
+	// Wetter gibt es nur auf der Wiese: Wer geht, nimmt keine Flocken mit, die Pfütze trocknet
 	useEffect(() => {
 		if (here !== "meadow") {
 			window.clearTimeout(snowTimer.current);
 			setFlakes([]);
+			dry();
 		}
 	}, [here]);
 	useEffect(
@@ -483,6 +699,7 @@ export function useEvents(
 			window.clearTimeout(snowTimer.current);
 			window.clearTimeout(arrivalTimer.current);
 			window.clearTimeout(secondTimer.current);
+			window.clearTimeout(puddleTimer.current);
 		},
 		[],
 	);
@@ -508,14 +725,32 @@ export function useEvents(
 			z: 0.06,
 			h: 0.5,
 		});
+	if (current?.id === "ladybug")
+		props.push({
+			name: LADYBUG,
+			sprite: "ladybug",
+			kind: "flyer",
+			x: current.x,
+			z: 0.06,
+			h: 0.6,
+		});
+	if (puddle && here === "meadow")
+		props.push({
+			name: PUDDLE,
+			sprite: "puddle",
+			kind: "fixed",
+			x: 0,
+			z: 0.12,
+			h: 0,
+		});
 	for (const flake of flakes)
 		props.push({
 			name: flake.name,
-			sprite: "snowflake",
+			sprite: flake.sprite,
 			kind: "petal",
 			x: flake.x,
 			z: 0.02,
-			fall: TIMES.flakeFall,
+			fall: flake.fall,
 			quiet: true,
 		});
 	return {
@@ -542,6 +777,12 @@ export function EventField(props: {
 	const { game, events } = props;
 	const current = events.current;
 	if (!current) return null;
+	if (current.id === "jubilee")
+		return (
+			<p class="jubilee" role="status">
+				{t("home.events.jubilee", { day: current.day })}
+			</p>
+		);
 	if (current.id === "dream") {
 		const Icon = DREAM_ICONS[current.dream];
 		return (
@@ -561,7 +802,7 @@ export function EventField(props: {
 	return (
 		<GuestButton
 			game={game}
-			name={current.id === "bird" ? BIRD : BUTTERFLY}
+			name={GUESTS[current.id] ?? BUTTERFLY}
 			label={t(`home.events.${current.id}`)}
 			disabled={current.phase !== "here"}
 			onTap={events.tap}

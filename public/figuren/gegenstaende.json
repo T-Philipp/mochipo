@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "gegenstaende.f5cc123e.webp",
+	"image": "gegenstaende.a0490457.webp",
 	"columns": 4,
 	"rows": 14,
 	"sprites": [
@@ -341,7 +341,7 @@
 			"id": "puddle",
 			"size": 0.31034,
 			"anchor": [0.5, 0.4782],
-			"box": [0.0956, 0.43, 0.9044, 0.5526]
+			"box": [0.0956, 0.4046, 0.9044, 0.578]
 		}
 	]
 }

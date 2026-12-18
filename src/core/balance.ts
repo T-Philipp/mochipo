@@ -300,6 +300,20 @@ const values = {
 		snowSeconds: 20,
 		flakeEvery: 0.35,
 		flakeFall: 6,
+		/**
+		 * Seit M3.23 (BO, Platzhalter): Herbstblätter wie der Schnee, nur seltener und
+		 * langsamer; ein Regenschauer beim Betreten der Wiese mit dieser Wahrscheinlichkeit
+		 * (nie im Winter), so lange, so dichte und so schnelle Tropfen; die Pfütze danach bleibt
+		 * so lange. Jubel an diesen Lebenstagen.
+		 */
+		leafEvery: 1.1,
+		leafFall: 7,
+		rainChance: 0.2,
+		rainSeconds: 8,
+		dropEvery: 0.07,
+		dropFall: 1.1,
+		puddleSeconds: 60,
+		jubileeDays: [10, 20, 30, 40, 50] as readonly number[],
 	},
 
 	/**

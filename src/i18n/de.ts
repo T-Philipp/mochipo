@@ -321,6 +321,8 @@ export const de = {
 			bird: "Ein Vogel sitzt auf der Lampe. Antippen!",
 			butterfly: "Ein Schmetterling flattert um Mochipo. Antippen!",
 			dream: "Mochipo träumt noch. Antippen, und der Traum platzt.",
+			ladybug: "Ein Marienkäfer sitzt auf Mochipo. Antippen!",
+			jubilee: "Tag {day}! Mochipo feiert.",
 		},
 		// Kunststücke auf der Turnmatte (M2.17): im richtigen Moment tippen
 		tricks: {

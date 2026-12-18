@@ -374,6 +374,22 @@
 	pointer-events: none;
 }
 
+/* Jubel an runden Lebenstagen (M3.23): eine kleine Zeile oben, wie der Zähler der Spiele */
+.jubilee {
+	position: absolute;
+	top: max(76px, calc(env(safe-area-inset-top) + 76px));
+	left: 50%;
+	margin: 0;
+	padding: 6px 14px;
+	border-radius: 18px;
+	background: rgb(255 255 255 / 0.85);
+	font-weight: 700;
+	white-space: nowrap;
+	translate: -50% 0;
+	z-index: 3;
+	pointer-events: none;
+}
+
 .scene-item.hide-bush {
 	cursor: pointer;
 }

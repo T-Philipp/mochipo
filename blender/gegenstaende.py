@@ -1286,10 +1286,10 @@ item(
     height=0.06,
     line=0.4,
 )
-puddle_m = soft("ItemPuddle", (0.45, 0.68, 0.95), rough=0.05, coat=1.0, emit=0.08)
+puddle_m = soft("ItemPuddle", (0.32, 0.56, 0.9), rough=0.7, coat=0.0)
 item(
     "puddle",
-    [(ball(0.28, (0, 0, 0.012), lambda co: Vector((co.x * 1.3, co.y * 0.9, co.z * 0.08))), puddle_m)],
+    [(ball(0.28, (0, 0, 0.012), lambda co: Vector((co.x * 1.3, co.y * 1.3, co.z * 0.1))), puddle_m)],
     frame=0.9,
     height=0.04,
     glints=[((-0.12, -0.05, 0.02), 0.02)],
