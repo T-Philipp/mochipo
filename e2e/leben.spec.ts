@@ -11,6 +11,7 @@ import {
 	DAY,
 	type Diary,
 	HOUR,
+	lastEvent,
 	leave,
 	look,
 	MINUTE,
@@ -80,7 +81,10 @@ test.describe(`Startwert ${SEED}`, () => {
 			const began = Date.now();
 			for (const [index, time] of VISITS.entries()) {
 				const at = MONDAY + day * DAY + time;
-				if (at > first) await leave(page, at);
+				// Hart geschlossen, ohne Wegsehen, wie Philipp es tut (BR): Dann weiß das Spiel nur
+				// durch das laufende Mitschreiben, wann zuletzt jemand hinsah. Das Wegsehen prüfen
+				// das vernachlässigte Leben und die Tests der Sitzung
+				if (at > first) await leave(page, at, true);
 				const seen = await visit(page, diary, {
 					bedtime: index === VISITS.length - 1,
 				});
@@ -125,6 +129,14 @@ test.describe(`Startwert ${SEED}`, () => {
 			diary.moments.filter((text) => evolved.test(text)).length,
 		).toBeGreaterThanOrEqual(3);
 		expect(diary.moments).toContain(de.home.moment.aged);
+		// Begrüßt wurde, obwohl nie weggesehen wurde (BR): Die Zeile zur Nacht kommt
+		// nur mit der Begrüßung, und ohne Begrüßung kommt kein Ereignis
+		const slept = pattern(de.away.slept.other, true);
+		expect(
+			diary.moments.some((text) => slept.test(text)),
+			"Begrüßung nach der Nacht",
+		).toBe(true);
+		expect(await lastEvent(page), "Ereignisse beim Ankommen").not.toBeNull();
 
 		// Erinnerungskarte: alt geworden, danach ein neues Ei
 		await expect(

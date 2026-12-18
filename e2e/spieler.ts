@@ -435,8 +435,17 @@ async function cleanPoops(page: Page, diary: Diary) {
  * sich die Zeit in `pet.seen` und speichert), dann geht die Seite, und die Uhr springt bis
  * `next`. Bis M3.23 ging die Seite sofort; das Speichern beim Verlassen ging dabei verloren,
  * und der Test sah nie eine Begrüßung und nie ein Ereignis beim Ankommen.
+ *
+ * `hard`: hart geschlossen, ohne Wegsehen (BR) – wie wer die App oder den Browser ganz
+ * beendet. Dann zählt, was das Spiel während des Besuchs schon gespeichert hat.
  */
-export async function leave(page: Page, next: number) {
+export async function leave(page: Page, next: number, hard = false) {
+	if (hard) {
+		await page.waitForTimeout(150);
+		await page.goto("about:blank");
+		await page.clock.setSystemTime(next);
+		return;
+	}
 	const now = await page.evaluate(() => {
 		Object.defineProperty(document, "visibilityState", {
 			configurable: true,
@@ -456,6 +465,10 @@ export async function leave(page: Page, next: number) {
 	await page.goto("about:blank");
 	await page.clock.setSystemTime(next);
 }
+
+/** Das zuletzt gezeigte kleine Ereignis (Vogel, Schmetterling, Traum …) auf diesem Gerät. */
+export const lastEvent = (page: Page): Promise<string | null> =>
+	page.evaluate(() => localStorage.getItem("mochipo-letztes-ereignis"));
 
 /** Wann das Spiel zuletzt gesehen wurde, laut Speicher (`pet.seen.at`); liest nur. */
 function seenAt(page: Page): Promise<number | undefined> {

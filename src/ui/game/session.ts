@@ -53,6 +53,11 @@ export type Draft = LogEntry extends infer E
 
 /** Ohne neue Einträge wird höchstens so oft gespeichert (Platzhalter). */
 export const IDLE_SAVE_MS = 60_000;
+/**
+ * So oft wird „zuletzt gesehen“ mitgeschrieben, solange der Spieler hinsieht (BR): genauer
+ * als gespeichert wird, aber nicht bei jedem Rechnen ein neues Tier.
+ */
+export const SEEN_EVERY_MS = 15_000;
 
 /** Wie die Sitzung steht. */
 export type Phase =
@@ -165,6 +170,27 @@ export function createSession(options: SessionOptions): Session {
 	let petChanged = false;
 	/** Zuletzt etwas ins Log geschrieben (Spielzeit, ms): Davon hängt der nächste Besuch ab. */
 	let lastEntry = Number.NEGATIVE_INFINITY;
+	/**
+	 * Der Spieler sah schon beim vorigen Rechnen hin (BR). Erst dann wird „zuletzt gesehen“
+	 * mitgeschrieben: Beim Öffnen und beim Zurückkommen liest die Begrüßung den alten Wert
+	 * gleich nach dem ersten Rechnen, er darf dort noch nicht „jetzt“ sein.
+	 */
+	let watching = false;
+
+	/**
+	 * „Zuletzt gesehen“ laufend mitschreiben, solange der Spieler hinsieht (BR, 2026-12-18):
+	 * Wer die App hart schließt, verliert so höchstens den Weg bis zum nächsten Speichern
+	 * (`IDLE_SAVE_MS`). Gespeichert wird mit dem nächsten fälligen Speichern. Das Signal `pet`
+	 * bleibt unberührt: Es soll nicht jede Sekunde neu zeichnen, und die Begrüßung liest es.
+	 */
+	function noteSeen() {
+		if (!life) return;
+		const at = life.pet.seen?.at;
+		if (at !== undefined && options.now() - at < SEEN_EVERY_MS) return;
+		const seen = { at: options.now(), asleep: state.value?.asleep ?? false };
+		life = { ...life, pet: { ...life.pet, seen } };
+		petChanged = true;
+	}
 
 	function reload() {
 		if (reloading) return;
@@ -356,6 +382,8 @@ export function createSession(options: SessionOptions): Session {
 		ready,
 		refresh(present) {
 			run(options.now());
+			if (present && watching) noteSeen();
+			watching = present;
 			const current = state.value;
 			const unseenWhining =
 				current?.whining && current.whining.seenAt === null && !current.asleep;
@@ -399,6 +427,7 @@ export function createSession(options: SessionOptions): Session {
 		},
 		persist: () => save(true),
 		leave() {
+			watching = false;
 			if (life) {
 				const seen = {
 					at: options.now(),

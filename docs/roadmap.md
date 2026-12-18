@@ -634,7 +634,7 @@ Plan entschieden am 2026-12-18 (BO). Leitgedanke: nicht mehr Inhalt, sondern ver
 - [x] Erwachsenenzeit 21 statt 30 Grundtage (Platzhalter, Regelversion 14); im Simulator geprüft, dass Reifeform und Geheimformen erreichbar bleiben (Leben rund 44 statt 53 Tage, alle Formen erreicht)
 - [x] Mehr Ereignisse, zuletzt (geringerer Vorrang): Regen als kurzer Schauer auf der Wiese, nur wenn kein Spiel läuft, danach eine Pfütze zum Hüpfen (die Wasserratte lieber); Herbstblätter September bis November auf der Wiese; Marienkäfer im Zimmer oder auf der Wiese; kleiner Jubel bei der Begrüßung an Lebenstag 10, 20, 30, 40, 50 – gebaut; Regen kommt beim Betreten der Wiese mit 20 % (Platzhalter), einmal je Besuch wie der Schnee
 - [x] Zu Beginn den Plan hinterfragen (BO, 2026-12-18)
-- [ ] Außer der Reihe (BR, 2026-12-18): „zuletzt gesehen“ laufend speichern, solange die App sichtbar ist; geprüft mit einem harten Schließen ohne Wegsehen
+- [x] Außer der Reihe (BR, 2026-12-18): „zuletzt gesehen“ laufend speichern, solange die App sichtbar ist; geprüft mit einem harten Schließen ohne Wegsehen – höchstens alle 15 s im Speicher vermerkt, mit dem nächsten Speichern (spätestens nach einer Minute) festgehalten; Sitzungstests mit Gegenprobe; End-to-End-Test schließt im gepflegten Leben immer hart und verlangt Begrüßung und Ereignis
 - [x] Simulator (Bots spielen das Küchenspiel über den Katalog, Verfügbarkeit je Stufe), Tests, Regelversion, Konzept
 - [x] Neue Laute vorerst aus dem Bestand; ein neuer Laut wird Philipp vorgespielt – kein neuer Laut nötig
 

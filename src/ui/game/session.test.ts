@@ -235,6 +235,48 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.seen).toEqual({ at: T0 + 3 * HOUR, asleep: false });
 	});
 
+	it("schreibt „zuletzt gesehen“ mit, solange der Spieler hinsieht, auch ohne Wegsehen (BR)", async () => {
+		const session = start();
+		await hatched(session);
+		session.leave();
+		await settled(session);
+		const left = session.pet.value?.seen?.at;
+		// Zurück nach drei Stunden: Das erste Rechnen lässt den alten Wert für die Begrüßung stehen
+		now += 3 * HOUR;
+		session.refresh(true);
+		expect(session.pet.value?.seen?.at).toBe(left);
+		// Danach wird mitgeschrieben und mit dem nächsten Speichern festgehalten
+		now += 2 * MINUTE;
+		session.refresh(true);
+		now += IDLE_SAVE_MS;
+		session.refresh(true);
+		await settled(session);
+		const watched = now;
+		// Hart geschlossen, ohne Wegsehen: Das nächste Öffnen kennt fast die echte Zeit
+		now += 5 * HOUR;
+		const again = start();
+		await again.ready;
+		const seen = again.pet.value?.seen?.at ?? 0;
+		expect(watched - seen).toBeLessThanOrEqual(IDLE_SAVE_MS);
+		expect(seen).toBeGreaterThan(left ?? 0);
+	});
+
+	it("schreibt „zuletzt gesehen“ nicht mit, solange niemand hinsieht (BR)", async () => {
+		const session = start();
+		await hatched(session);
+		session.leave();
+		await settled(session);
+		const left = session.pet.value?.seen?.at;
+		for (let i = 0; i < 5; i++) {
+			now += IDLE_SAVE_MS;
+			session.refresh(false);
+		}
+		await settled(session);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.seen?.at).toBe(left);
+	});
+
 	it("schreibt jede Aktion ins Log und rechnet nach dem Neuladen gleich weiter", async () => {
 		const session = start();
 		await hatched(session);
