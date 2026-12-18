@@ -84,7 +84,7 @@ describe("moodFor", () => {
 				}),
 				pet,
 			),
-		).toBe("whiny");
+		).toBe("begging");
 	});
 
 	it("wählt die dringendste Stimmung zuerst", () => {
@@ -102,7 +102,26 @@ describe("moodFor", () => {
 			seenAt: null,
 			seenFor: 0,
 		};
-		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("whiny");
+		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("begging");
+		// Seit M3.17: Naschen und Aufbleiben erbettelt es, Baden und Medizin verweigert es trotzig
+		expect(
+			moodFor(
+				child({ whining: { ...whining, wants: "stay-up" as const } }),
+				pet,
+			),
+		).toBe("begging");
+		expect(
+			moodFor(
+				child({ whining: { ...whining, wants: "no-bath" as const } }),
+				pet,
+			),
+		).toBe("whiny");
+		expect(
+			moodFor(
+				child({ whining: { ...whining, wants: "no-medicine" as const } }),
+				pet,
+			),
+		).toBe("whiny");
 		expect(moodFor(child({ whining, health: "sick" }), pet)).toBe("sick");
 		// Seit M3.16 eigene Stimmung, deutlicher als krank
 		expect(moodFor(child({ health: "critical" }), pet)).toBe("critical");
@@ -278,7 +297,7 @@ describe("Begrüßung (M2.8)", () => {
 			fullness: 0,
 			whining: { wants: "snack" as const, since: 1, seenAt: null, seenFor: 0 },
 		};
-		expect(moodFor(whiny as PetState, { createdAt: 0 })).toBe("whiny");
+		expect(moodFor(whiny as PetState, { createdAt: 0 })).toBe("begging");
 		expect(greetingFor("huge", "playful", whiny as PetState)).toBe(GREET_LOW);
 		expect(GREET_LOW.clip).toBeUndefined();
 		expect(GREET_LOW.effects).toBeUndefined();

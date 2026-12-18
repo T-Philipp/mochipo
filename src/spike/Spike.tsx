@@ -3,7 +3,13 @@ import { PREFERENCE_IDS } from "../core/forms";
 import { formName, t } from "../i18n";
 import { createSound, TIMBRES } from "../scene/audio";
 import { CHARACTERS, type CharacterName } from "../scene/character";
-import { LESSON_STAR, PANTING, RECOVERED } from "../scene/expression";
+import {
+	LESSON_STAR,
+	PANTING,
+	RECOVERED,
+	ROUSED,
+	SOAPED,
+} from "../scene/expression";
 import { FIGURES } from "../scene/figure";
 import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
@@ -243,6 +249,8 @@ export function Spike() {
 										["tidy", TIDY],
 										["recovered", RECOVERED],
 										["star", LESSON_STAR],
+										["roused", ROUSED],
+										["soaped", { ...SOAPED, seconds: 2 }],
 									] as const
 								).map(([name, reaction]) => (
 									<button

@@ -65,7 +65,27 @@ describe("sampleEffect", () => {
 
 	it("reicht den benannten Ankerpunkt eines Effekts an seine Teilchen weiter", () => {
 		expect(sampleEffect(EFFECTS.tear, 1)[0]?.anchorName).toBe("tear");
-		expect(sampleEffect(EFFECTS.hearts, 1)[0]?.anchorName).toBeUndefined();
+		expect(sampleEffect(EFFECTS.hearts, 1)[0]?.anchorName).toBe("crown");
+		expect(sampleEffect(EFFECTS.sparkles, 1)[0]?.anchorName).toBeUndefined();
+	});
+
+	it("wechselt mehrere benannte Ankerpunkte reihum und spiegelt den Versatz (M3.17)", () => {
+		// Tränen: abwechselnd am linken und am rechten Auge
+		const tears = [1, 3, 5, 7].map(
+			(time) => sampleEffect(EFFECTS.tear, time).at(-1)?.anchorName,
+		);
+		expect(tears).toEqual(["tear", "tear-right", "tear", "tear-right"]);
+		const sided: EffectDef = {
+			...simple,
+			anchorName: "crown",
+			offset: { x: 0.3, y: -0.1 },
+			mirror: true,
+		};
+		const [first, second] = sampleEffect(sided, 1.5);
+		expect(first?.offsetX).toBeCloseTo(0.3);
+		expect(second?.offsetX).toBeCloseTo(-0.3);
+		expect(first?.offsetY).toBeCloseTo(-0.1);
+		expect(sampleEffect(simple, 1)[0]?.offsetX).toBe(0);
 	});
 
 	it("wechselt bei gespiegelten Effekten die Seite", () => {

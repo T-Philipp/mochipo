@@ -72,6 +72,12 @@ for form in "$work"/*/; do
 		webp "${form}eyes.png" -o "$dest/eyes.webp"
 		stamp "$dest" eyes.webp "$dest/figur.json"
 	fi
+	# Glanzpunkte (M3.17): je Zustand mit Glanz eine Zeile, dieselben Ausschnitte wie die Augen
+	if [ -d "${form}glints" ]; then
+		stack vstack "${form}glints.png" "${form}"glints/*.png
+		webp "${form}glints.png" -o "$dest/glints.webp"
+		stamp "$dest" glints.webp "$dest/figur.json"
+	fi
 done
 
 # Effekt-Elemente: eine Spalte je Bild, für alle Formen

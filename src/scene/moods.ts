@@ -28,13 +28,14 @@ export const MOODS = {
 	love: { clip: "sway", eyes: "happy", mouth: "smile", effects: ["hearts"] },
 	awkward: { clip: "idle", eyes: "happy", mouth: "grin", effects: ["sweat"] },
 	relieved: { clip: "relax", eyes: "closed", mouth: "smile", effects: [] },
-	touched: { clip: "idle", eyes: "open", mouth: "smile", effects: ["tear"] },
-	sad: { clip: "droop", eyes: "open", mouth: "frown", effects: ["tear"] },
+	// Groß-feucht seit M3.17 (BT): gerührt, traurig, geknickt
+	touched: { clip: "idle", eyes: "wet", mouth: "smile", effects: ["tear"] },
+	sad: { clip: "droop", eyes: "wet", mouth: "frown", effects: ["tear"] },
 	/**
 	 * Geknickt nach einem verlorenen Spiel (M3.22, BI): hält den Kopf hin wie im stolzen
 	 * Moment, aber traurig – Streicheln tröstet. Feinschliff in M3.16.
 	 */
-	downcast: { clip: "offer", eyes: "open", mouth: "frown", effects: ["tear"] },
+	downcast: { clip: "offer", eyes: "wet", mouth: "frown", effects: ["tear"] },
 	/**
 	 * Beleidigt (M3.16, BN): Wer da ist und ein Bedürfnis übergeht, dem dreht Mochipo den
 	 * Rücken halb zu. Nie wegen Abwesenheit (R3); das entscheidet die Regie.
@@ -54,7 +55,16 @@ export const MOODS = {
 		effects: ["sleep"],
 		breathe: 0.35,
 	},
-	whiny: { clip: "huff", eyes: "open", mouth: "frown", effects: ["steam"] },
+	/**
+	 * Quengelig, trotzig (seit M3.17, BT): will nicht baden oder keine Medizin – kneift die
+	 * Augen zusammen und dampft.
+	 */
+	whiny: { clip: "huff", eyes: "squint", mouth: "frown", effects: ["steam"] },
+	/**
+	 * Bettelnd (M3.17, BT): will naschen oder aufbleiben – große, feuchte Augen statt Trotz.
+	 * So unterscheiden Kinder, was Mochipo gerade will.
+	 */
+	begging: { clip: "sway", eyes: "wet", mouth: "tiny", effects: [] },
 	/**
 	 * Stolz (M2.4, seit M3.15 c): hält den Kopf hin und strahlt – der Moment, in dem ein
 	 * Antippen lobt. Feinschliff in M3.16.

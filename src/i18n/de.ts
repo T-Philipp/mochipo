@@ -114,6 +114,8 @@ export const de = {
 			tidy: "Ball wegräumen",
 			recovered: "Wieder gesund",
 			star: "Sternchen",
+			roused: "Ein Auge auf",
+			soaped: "Seife",
 		},
 		chirp: {
 			label: "Vogelruf",
@@ -151,6 +153,7 @@ export const de = {
 			tired: "Müde",
 			asleep: "Schläft",
 			whiny: "Quengelig",
+			begging: "Bettelnd",
 			proud: "Stolz",
 			sick: "Krank",
 			hungry: "Hungrig",

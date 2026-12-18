@@ -25,7 +25,8 @@ blender -b --python-exit-code 1 -P blender/base.py -- /pfad/testrender04.png   #
 `durchstich.py` rendert alle Formen aus `formen.py` in Ebenen (seit M3.12 alle 15, vorher zwei Platzhalter). Je Form entstehen:
 
 - Ebenen mit 1.024 px: Körper samt den Merkmalen darauf, Gesicht (Bäckchen), bei Bedarf eine Brille, dazu das Blättchen in jeder Fassung seiner Stufe als Ebene `choice` (Erwachsene: Knospe, Blüte, Pusteblume)
-- die Augen je Zustand (offen, Lachen, zu, Spirale), zugeschnitten auf den Augenbereich
+- die Augen je Zustand (offen, Lachen, zu, Spirale, seit M3.17 groß-feucht `wet` und zusammengekniffen `squint`), zugeschnitten auf den Augenbereich; dazu die Glanzpunkte als eigenes Bild `glints` (eine Zeile je Zustand mit Glanz: offen, feucht). Für offen und feucht steht je Auge der Umriss in `figur.json` (`outlines`), über ihn fällt im Browser das Lid. `> <` sind zwei gerade Striche und eine Kugel an der Spitze, verschmolzen (`solid_union`): Ein gebogener Strich schnitt sich an der Spitze selbst, die Kontur zeigte das als Fleck
+- die Ankerpunkte `top`, `crown`, `tear`, `tear-right`, `brow`, `cheek-left`, `cheek-right` (seit M3.17, siehe `docs/konzept.md`, „Format der Ebenen“)
 - `figur.json`: Beschreibung im Ebenen-Format (festgelegt in M2.3, `docs/konzept.md`, „Format der Ebenen“), gelesen von `src/scene/figure.ts`
 
 Dazu einmal für alle Formen fünf Effekt-Bilder mit 256 px (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) und `effekte.json`. Der Mund wird nicht gerendert, der Browser zeichnet ihn.

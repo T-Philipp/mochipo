@@ -23,7 +23,6 @@ import type {
 	PreferenceId,
 	StageTally,
 	TraitId,
-	Traits,
 } from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */

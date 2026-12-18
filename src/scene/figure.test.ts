@@ -10,6 +10,7 @@ import {
 	FIGURES,
 	type Figure,
 	type GridLayer,
+	glintRow,
 	imagesOf,
 	type MouthLayer,
 	optionOf,
@@ -101,12 +102,29 @@ describe("Figuren aus Blender", () => {
 		}
 	});
 
-	it("lassen nur offene Augen blinzeln", () => {
+	it("lassen nur Augen mit Lid blinzeln: offen und groß-feucht, je mit Umriss im Auge", () => {
 		for (const name of FACED) {
-			const blinking = eyesOf(parseFigure(read(name)))
-				.states.filter((state) => state.blinks)
-				.map((state) => state.id);
-			expect(blinking).toEqual(["open"]);
+			const eyes = eyesOf(parseFigure(read(name)));
+			const blinking = eyes.states.filter((state) => state.blinks);
+			expect(blinking.map((state) => state.id)).toEqual(["open", "wet"]);
+			for (const state of blinking)
+				for (const [index, outline] of (state.outlines ?? []).entries()) {
+					const [left = 0, bottom = 0, right = 0, top = 0] =
+						eyes.boxes[index] ?? [];
+					expect(outline[0], name).toBeGreaterThanOrEqual(left);
+					expect(outline[1], name).toBeGreaterThanOrEqual(bottom);
+					expect(outline[2], name).toBeLessThanOrEqual(right);
+					expect(outline[3], name).toBeLessThanOrEqual(top);
+				}
+		}
+	});
+
+	it("haben die Glanzpunkte als eigenes Bild für offene und feuchte Augen (M3.17)", () => {
+		for (const name of FACED) {
+			const eyes = eyesOf(parseFigure(read(name)));
+			expect(eyes.glints?.states, name).toEqual(["open", "wet"]);
+			expect(glintRow(eyes, "wet"), name).toBe(1);
+			expect(glintRow(eyes, "happy"), name).toBe(-1);
 		}
 	});
 
@@ -121,6 +139,32 @@ describe("Figuren aus Blender", () => {
 			expect(Math.abs(tearX - eyeX), name).toBeLessThan(0.05);
 			expect(tearY, name).toBeGreaterThan(figure.body[1]);
 			expect(figure.anchors.top?.[1]).toBeCloseTo(figure.body[3]);
+
+			// Seit M3.17: rechter Augenwinkel spiegelbildlich, Stirn über dem rechten Auge,
+			// Bäckchen unter den Augen, `crown` über Körper und Blättchen
+			const [rightX = 0, rightY = 0] = figure.anchors["tear-right"] ?? [];
+			const [eye2X = 0, eye2Y = 0] = eyesOf(figure).centers[1] ?? [];
+			expect(rightY, name).toBeCloseTo(tearY, 3);
+			expect(Math.abs(rightX - eye2X), name).toBeLessThan(0.05);
+			expect(rightY, name).toBeLessThan(eye2Y);
+			const [browX = 0, browY = 0] = figure.anchors.brow ?? [];
+			expect(browY, name).toBeGreaterThan(eye2Y);
+			expect(browY, name).toBeLessThan(figure.body[3]);
+			expect(browX, name).toBeGreaterThan(eye2X);
+			const [cheekLX = 0, cheekLY = 0] = figure.anchors["cheek-left"] ?? [];
+			const [cheekRX = 0] = figure.anchors["cheek-right"] ?? [];
+			expect(cheekLX, name).toBeLessThan(eyeX);
+			expect(cheekRX, name).toBeGreaterThan(eye2X);
+			expect(cheekLY, name).toBeLessThan(eyeY);
+			const crownY = figure.anchors.crown?.[1] ?? 0;
+			const sprout = figure.layers.find((layer) => layer.kind === "choice");
+			const sproutTop = Math.max(
+				...(sprout?.kind === "choice"
+					? sprout.options.map((option) => option.box[3])
+					: [0]),
+			);
+			expect(crownY, name).toBeGreaterThan(figure.body[3]);
+			expect(crownY, name).toBeGreaterThanOrEqual(sproutTop);
 		}
 	});
 
@@ -345,9 +389,45 @@ describe("parseFigure", () => {
 		expect(parseFigure(rest).anchors).toEqual({});
 	});
 
+	it("liest Umrisse und Glanzpunkte der Augen und meldet, was nicht passt (M3.17)", () => {
+		const eyes = layersOf(sample()).find((layer) => layer.kind === "eyes") as {
+			boxes: number[][];
+		};
+		const outline = eyes.boxes[0] ?? [];
+		const figure = parseFigure(
+			withLayer("eyes", {
+				states: [
+					{ id: "open", blinks: true, outlines: [outline, eyes.boxes[1]] },
+					{ id: "happy" },
+				],
+				glints: { image: "glanz.webp", states: ["open"] },
+			}),
+		);
+		expect(eyesOf(figure).states[0]?.outlines?.[0]).toEqual(outline);
+		expect(eyesOf(figure).glints).toEqual({
+			image: "glanz.webp",
+			states: ["open"],
+		});
+		expect(imagesOf(figure)).toContain("glanz.webp");
+		for (const change of [
+			{ states: [{ id: "open", outlines: [outline] }] },
+			{ states: [{ id: "open", outlines: "kaputt" }] },
+			{ glints: { image: "glanz.webp", states: ["gibt-es-nicht"] } },
+			{ glints: { image: "glanz.webp", states: [] } },
+			{ glints: { image: "../glanz.webp", states: ["open"] } },
+			{ glints: { image: "glanz.webp", states: ["open", "open"] } },
+			{ glints: { image: "glanz.webp", states: ["happy"] } },
+			{ glints: "kaputt" },
+		])
+			expect(() => parseFigure(withLayer("eyes", change))).toThrow(/Figur/);
+	});
+
 	it("behandelt einen Augenzustand ohne Angabe als einen ohne Lider", () => {
 		const figure = parseFigure(
-			withLayer("eyes", { states: [{ id: "open" }, { id: "happy" }] }),
+			withLayer("eyes", {
+				states: [{ id: "open" }, { id: "happy" }],
+				glints: undefined,
+			}),
 		);
 		expect(eyesOf(figure).states).toEqual([
 			{ id: "open", blinks: false },
@@ -362,6 +442,7 @@ describe("eyeRow und eyeUvs", () => {
 	it("finden die Zeile eines Zustands und fallen bei unbekannten auf die erste zurück", () => {
 		expect(eyeRow(eyes, "open")).toBe(0);
 		expect(eyeRow(eyes, "spiral")).toBe(3);
+		expect(eyeRow(eyes, "squint")).toBe(5);
 		expect(eyeRow(eyes, "gibt-es-nicht")).toBe(0);
 	});
 
@@ -370,11 +451,15 @@ describe("eyeRow und eyeUvs", () => {
 		expect(left).toBeCloseTo(0);
 		expect(right).toBeCloseTo(0.5);
 		expect(top).toBeCloseTo(1);
-		expect(bottom).toBeCloseTo(0.75);
-		const second = eyeUvs(eyes, 1, 3);
+		expect(bottom).toBeCloseTo(5 / 6);
+		const second = eyeUvs(eyes, 1, 5);
 		expect(second[0]).toBeCloseTo(0.5);
 		expect(second[2]).toBeCloseTo(1);
 		expect(second[1]).toBeCloseTo(0);
-		expect(second[3]).toBeCloseTo(0.25);
+		expect(second[3]).toBeCloseTo(1 / 6);
+		// Die Glanzpunkte haben nur zwei Zeilen
+		const glint = eyeUvs(eyes, 0, 1, 2);
+		expect(glint[1]).toBeCloseTo(0);
+		expect(glint[3]).toBeCloseTo(0.5);
 	});
 });

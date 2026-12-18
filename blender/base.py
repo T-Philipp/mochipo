@@ -149,7 +149,8 @@ for sx in (-1, 1):
     ew, eh = F["eye_shape"]
     place(f"Eye{sx}", ex, ez, (0.165 * E * ew, 0.185 * E * eh, 0.07 * E), eye_m, 0.01 * S)
     for dx, dz, r in ((0.05, 0.06, 0.05), (-0.045, -0.055, 0.024)):
-        place("Glint", ex + dx * E, ez + dz * E, (r * E, r * E, r * 0.4 * E), glint_m, 0.085 * E, noline)
+        # Je Auge benannt: Die Glanzpunkte sind im Spiel eine eigene Ebene (M3.17)
+        place(f"Glint{sx}", ex + dx * E, ez + dz * E, (r * E, r * E, r * 0.4 * E), glint_m, 0.085 * E, noline)
     place(f"Blush{sx}", F["blush"][0] * S * sx, F["blush"][1] * S, (0.13 * S * F["blush_size"], 0.075 * S * F["blush_size"], 0.015 * S), blush_m, 0.005 * S, noline)
 
 cu = bpy.data.curves.new("Mouth", "CURVE")

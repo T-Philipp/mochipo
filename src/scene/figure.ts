@@ -46,6 +46,21 @@ export interface EyeStateInfo {
 	readonly id: string;
 	/** Dieser Zustand hat Lider: Er blinzelt und fällt zu, wenn die Haltung es verlangt. */
 	readonly blinks: boolean;
+	/**
+	 * Je Auge der Umriss des Auges in diesem Zustand (M3.17): Über ihn fällt das Lid. Fehlt er,
+	 * gilt der Ausschnitt des Auges.
+	 */
+	readonly outlines?: readonly Box[];
+}
+
+/**
+ * Glanzpunkte als eigenes Bild (M3.17): dieselben Ausschnitte wie die Augen, eine Zeile je
+ * genanntem Zustand mit Lid. Sie liegen über den Augen, werden weder gestaucht noch mitverzerrt.
+ */
+export interface EyeGlints {
+	readonly image: string;
+	/** Augenzustände mit Glanz, in der Reihenfolge der Zeilen. */
+	readonly states: readonly string[];
 }
 
 /** Die Augen: ein Bild mit einer Zeile je Zustand, gezeichnet je Auge um seine Mitte. */
@@ -60,6 +75,8 @@ export interface EyesLayer extends LayerBase {
 	readonly boxes: readonly Box[];
 	/** Je Auge seine Mitte: Um sie herum blinzelt es. */
 	readonly centers: readonly Point[];
+	/** Glanzpunkte als eigenes Bild; fehlen sie, sind sie Teil der Augenbilder. */
+	readonly glints?: EyeGlints;
 }
 
 /** Der Mund: wird im Browser in der Konturfarbe gezeichnet. */
@@ -161,13 +178,19 @@ function list(value: unknown, what: string): unknown[] {
 }
 
 function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
-	const states = list(entry.states, "Augenzustände").map((state) => {
-		if (!isRecord(state)) return fail("Augenzustand ist keine Beschreibung");
-		return {
-			id: text(state.id, "ID eines Augenzustands"),
-			blinks: state.blinks === true,
-		};
-	});
+	const states = list(entry.states, "Augenzustände").map(
+		(state): EyeStateInfo => {
+			if (!isRecord(state)) return fail("Augenzustand ist keine Beschreibung");
+			const name = text(state.id, "ID eines Augenzustands");
+			const blinks = state.blinks === true;
+			if (state.outlines === undefined) return { id: name, blinks };
+			const outlines = list(
+				state.outlines,
+				`Umrisse des Zustands „${name}“`,
+			).map((b) => box(b, `Umriss im Zustand „${name}“`));
+			return { id: name, blinks, outlines };
+		},
+	);
 	if (states.length === 0) fail("Augenzustände fehlen");
 	if (new Set(states.map((state) => state.id)).size !== states.length)
 		fail("Augenzustand kommt doppelt vor");
@@ -179,6 +202,9 @@ function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
 	);
 	if (boxes.length !== centers.length)
 		fail("Augen und Augenmitten passen nicht zusammen");
+	for (const state of states)
+		if (state.outlines && state.outlines.length !== boxes.length)
+			fail(`Umrisse im Zustand „${state.id}“ passen nicht zu den Augen`);
 	const slack = 1e-6;
 	for (const [left, bottom, right, top] of boxes) {
 		if (
@@ -189,7 +215,7 @@ function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
 		)
 			fail("Auge liegt außerhalb des Augenbereichs");
 	}
-	return {
+	const layer: EyesLayer = {
 		id,
 		kind: "eyes",
 		image: image(entry.image, "Bild der Augen"),
@@ -197,6 +223,28 @@ function eyes(id: string, entry: Record<string, unknown>): EyesLayer {
 		region,
 		boxes,
 		centers,
+	};
+	if (entry.glints === undefined) return layer;
+	if (!isRecord(entry.glints)) return fail("Glanzpunkte sind ungültig");
+	const glintStates = list(entry.glints.states, "Zustände der Glanzpunkte").map(
+		(state) => text(state, "Zustand der Glanzpunkte"),
+	);
+	if (glintStates.length === 0) fail("Zustände der Glanzpunkte fehlen");
+	for (const state of glintStates) {
+		const known = states.find((each) => each.id === state);
+		if (!known) fail(`Glanzpunkte für unbekannten Augenzustand „${state}“`);
+		// Die Bühne schneidet Glanz am Lid; ohne Lid würde er beim Wechsel nicht mitgestaucht
+		else if (!known.blinks)
+			fail(`Glanzpunkte nur für Augenzustände mit Lid, nicht für „${state}“`);
+	}
+	if (new Set(glintStates).size !== glintStates.length)
+		fail("Glanzpunkte nennen einen Zustand doppelt");
+	return {
+		...layer,
+		glints: {
+			image: image(entry.glints.image, "Bild der Glanzpunkte"),
+			states: glintStates,
+		},
 	};
 }
 
@@ -300,6 +348,7 @@ export function imagesOf(figure: Figure): string[] {
 		if (layer.kind === "choice")
 			for (const option of layer.options) names.add(option.image);
 		else if (layer.kind !== "mouth") names.add(layer.image);
+		if (layer.kind === "eyes" && layer.glints) names.add(layer.glints.image);
 	}
 	return [...names];
 }
@@ -324,11 +373,18 @@ export function eyeRow(eyes: EyesLayer, state: string): number {
 	);
 }
 
-/** UV-Ausschnitt eines Auges in einem Zustand (Bild: Ursprung unten links, Zeile 0 oben). */
-export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
+/**
+ * UV-Ausschnitt eines Auges in einem Zustand (Bild: Ursprung unten links, Zeile 0 oben).
+ * `rows`: Zeilen im Bild – die Augen haben eine je Zustand, die Glanzpunkte weniger.
+ */
+export function eyeUvs(
+	eyes: EyesLayer,
+	eye: number,
+	row: number,
+	rows = eyes.states.length,
+): Box {
 	const [left, bottom, right, top] = eyes.region;
 	const [l, b, r, t] = eyes.boxes[eye] ?? eyes.region;
-	const rows = eyes.states.length;
 	const width = right - left;
 	const height = top - bottom;
 	const base = 1 - (row + 1) / rows;
@@ -338,6 +394,11 @@ export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
 		(r - left) / width,
 		base + (t - bottom) / height / rows,
 	];
+}
+
+/** Zeile der Glanzpunkte zu einem Augenzustand, oder -1, wenn er keine hat. */
+export function glintRow(eyes: EyesLayer, state: string): number {
+	return eyes.glints ? eyes.glints.states.indexOf(state) : -1;
 }
 
 /**

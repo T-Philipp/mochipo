@@ -198,6 +198,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Gruppe | Ausdruck | Stand |
 | --- | --- | --- |
 | Stimmung | zufrieden, fröhlich, verliebt, verlegen, erleichtert, gerührt, traurig, hungrig, müde, schläft, quengelig, krank | Entwurf |
+| Stimmung | bettelnd beim Quengeln um Naschen und Aufbleiben (große, feuchte Augen), quengelig trotzig bei Baden und Medizin (> <) | gebaut (M3.17) |
 | Stimmung | kritisch (sehr blass, kaum Bewegung) | fehlt |
 | Stimmung | stolz (der Moment, in dem Loben zählt): hält den Kopf hin (`offer`), seit M3.15 | Entwurf |
 | Pflege | kauen, Mahlzeit verweigern | Entwurf |
@@ -211,9 +212,9 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen fehlt |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
-| Schlaf | im Schlaf angetippt: blinzeln, grummeln, weiterschlafen | gebaut (M2.8); „ein Auge auf“ wartet auf „halb zu“ (M3.17) |
+| Schlaf | im Schlaf angetippt: ein Auge halb auf, grummeln, weiterschlafen | gebaut (M2.8), „ein Auge auf“ seit M3.17 |
 | Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
 | Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; eine Decke fehlt |
 | Etwas zu tun | Freude je Charakter mit Zurückschubsen, Wünsche, von sich aus hüpfen, allein mit dem Ball spielen, dösen, Lieblingsessen genießen, Fund | gebaut (M2.15), Platzhalter |
 
-Augenzustände, die dafür noch fehlen: halb zu (bisher durch Stauchen), feucht, zusammengekniffen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.
+Augenzustände seit M3.17 (BT): offen, Lachen, zu, Spirale, groß-feucht (traurig, gerührt, geknickt, bettelnd) und zusammengekniffen (quengelig, verweigert, Anstrengung beim Turm, Seife beim Rubbeln). „Halb zu“ ist das Lid über offenen und feuchten Augen: Es deckt das Auge von oben ab, mit einem Strich in der Konturfarbe, stufenlos (müde, kritisch, Blinzeln, „ein Auge auf“). Die Glanzpunkte sind eine eigene Ebene und zittern bei feuchten Augen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.

@@ -116,6 +116,12 @@ export const MOOD_RULES: readonly {
 	// Kritisch (M3.16): sehr blass und kraftlos, deutlicher als krank
 	{ mood: "critical", when: (state) => state.health === "critical" },
 	{ mood: "sick", when: (state) => state.health !== "healthy" },
+	// Quengeln (M3.15): Naschen und Aufbleiben erbettelt es, Baden und Medizin verweigert es trotzig (M3.17)
+	{
+		mood: "begging",
+		when: (state) =>
+			state.whining?.wants === "snack" || state.whining?.wants === "stay-up",
+	},
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
 	{ mood: "proud", when: (state) => isProud(state) },
 	// Nach einem verlorenen Spiel will es getröstet werden (M3.22, BI)
@@ -275,7 +281,13 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
 		clip: "hop",
 		sound: "eheh",
 	},
-	balked: { seconds: 1.6, mouth: "frown", clip: "wiggle", sound: "grumble" },
+	balked: {
+		seconds: 1.6,
+		eyes: "squint",
+		mouth: "frown",
+		clip: "wiggle",
+		sound: "grumble",
+	},
 };
 
 /**
@@ -400,17 +412,18 @@ export const TRICK_SHOWS: Readonly<
 		},
 	],
 	// Für Erwachsene (M3.23, BO); Laute vorerst aus dem Bestand
+	// Noch nicht sicher, strengt es sich an: Augen zusammengekniffen (M3.17, BT)
 	tower: [
 		{
 			seconds: 2.2,
-			eyes: "happy",
+			eyes: "squint",
 			mouth: "smile",
 			clip: "tower-0",
 			sound: "eheh",
 		},
 		{
 			seconds: 2.2,
-			eyes: "happy",
+			eyes: "squint",
 			mouth: "grin",
 			clip: "tower-1",
 			sound: "boing",
@@ -513,6 +526,9 @@ export const WISH_GRANTED: Reaction = {
 	clip: "wiggle",
 	sound: "coo",
 };
+
+/** Seife beim Rubbeln (M3.17, BT): kneift die Augen zusammen, solange der Schwamm schäumt. */
+export const SOAPED: Reaction = { seconds: 0.8, eyes: "squint", mouth: "tiny" };
 
 /** Frisch gewaschen (AE2): der letzte Fleck ist ab – Seifenblasen und Freude. */
 export const FRESH: Reaction = {
@@ -831,13 +847,13 @@ export const GREET_LOW: Reaction = {
 export const MURMUR: Reaction = { seconds: 1.2, mouth: "tiny", sound: "hmhm" };
 
 /**
- * Antippen im Schlaf (R2 a, Philipp 2026-12-17): Mochipo blinzelt, grummelt und schläft
- * weiter. Ohne Folgen im Kern. Platzhalter: beide Augen statt eines, bis es „halb zu“
- * als eigenes Bild gibt (M3.17).
+ * Antippen im Schlaf (R2 a, Philipp 2026-12-17): Mochipo macht ein Auge halb auf (seit M3.17
+ * mit dem Lid), grummelt und schläft weiter. Ohne Folgen im Kern.
  */
 export const ROUSED: Reaction = {
 	seconds: 1.5,
 	eyes: "open",
+	lids: [0, 0.5],
 	mouth: "wavy",
 	clip: "wiggle",
 	sound: "grumble",

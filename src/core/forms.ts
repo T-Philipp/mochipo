@@ -45,10 +45,6 @@ export function catalogFrom(balance: Balance): Catalog {
 		combine: "strongest",
 		traits,
 	});
-	const together = (...traits: Affinity["traits"]): Affinity => ({
-		combine: "together",
-		traits,
-	});
 	/** Was man mit Mochipo tut, zählt voll. */
 	const full = (trait: TraitId) => ({
 		trait,

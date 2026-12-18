@@ -18,6 +18,11 @@ export interface Reaction {
 	readonly clip?: ClipName;
 	/** Laut dazu. */
 	readonly sound?: CueName;
+	/**
+	 * Je Auge (links, rechts) ein Faktor auf die Öffnung, 0..1 (M3.17): etwa „ein Auge auf“,
+	 * wenn man ein schlafendes Mochipo antippt. Wirkt nur bei Augen mit Lid.
+	 */
+	readonly lids?: readonly [number, number];
 }
 
 /**

@@ -24,9 +24,12 @@ export interface EffectDef {
 	readonly anchor: { readonly x: number; readonly y: number };
 	/**
 	 * Benannter Ankerpunkt der Figur (etwa „tear“ unter dem Auge). Kennt die Figur ihn,
-	 * gilt er statt `anchor` – so sitzt die Träne bei jeder Form am Auge.
+	 * gilt er statt `anchor` – so sitzt die Träne bei jeder Form am Auge. Mehrere Namen
+	 * wechseln sich reihum je Teilchen ab (Tränen an beiden Augen, M3.17).
 	 */
-	readonly anchorName?: string;
+	readonly anchorName?: string | readonly string[];
+	/** Versatz zum benannten Ankerpunkt, in Körpermaßen; bei `mirror` gespiegelt (M3.17). */
+	readonly offset?: { readonly x: number; readonly y: number };
 	/** Jedes zweite Teilchen entsteht gespiegelt auf der anderen Seite. */
 	readonly mirror?: boolean;
 	/** Sekunden zwischen zwei Teilchen. */
@@ -52,10 +55,12 @@ export interface EffectDef {
 }
 
 export const EFFECTS = {
-	/** Schlaf-Bläschen steigen vom Kopf auf. */
+	/** Schlaf-Bläschen steigen vom Kopf auf, neben dem Blättchen (M3.17: am Ankerpunkt `crown`). */
 	sleep: {
 		sprite: "bubble",
 		anchor: { x: 0.26, y: 0.96 },
+		anchorName: "crown",
+		offset: { x: 0.26, y: -0.12 },
 		every: 1.1,
 		life: 2.6,
 		size: [0.06, 0.17],
@@ -63,21 +68,23 @@ export const EFFECTS = {
 		sway: { amount: 0.035, speed: 2.4 },
 		fade: { in: 0.15, out: 0.3 },
 	},
-	/** Schweißtropfen rutscht an der Stirn herunter. */
+	/** Schweißtropfen rutscht an der Stirn herunter (M3.17: am Ankerpunkt `brow`). */
 	sweat: {
 		sprite: "drop",
 		anchor: { x: 0.33, y: 0.86 },
+		anchorName: "brow",
 		every: 1.7,
 		life: 1.6,
 		size: [0.13, 0.14],
 		velocity: { x: 0.02, y: -0.1 },
 		fade: { in: 0.15, out: 0.25 },
 	},
-	/** Träne wächst unter dem Auge und kullert herunter. */
+	/** Träne wächst unter dem Auge und kullert herunter, abwechselnd links und rechts (M3.17). */
 	tear: {
 		sprite: "drop",
 		anchor: { x: -0.24, y: 0.33 },
-		anchorName: "tear",
+		anchorName: ["tear", "tear-right"],
+		mirror: true,
 		every: 2.2,
 		life: 1.9,
 		size: [0.06, 0.12],
@@ -85,10 +92,11 @@ export const EFFECTS = {
 		gravity: -0.12,
 		fade: { in: 0.2, out: 0.2 },
 	},
-	/** Herzen steigen über dem Kopf auf. */
+	/** Herzen steigen über dem Kopf auf, über dem Blättchen (M3.17: `crown`). */
 	hearts: {
 		sprite: "heart",
 		anchor: { x: 0, y: 1.02 },
+		anchorName: "crown",
 		every: 0.65,
 		life: 1.8,
 		size: [0.08, 0.17],
@@ -101,6 +109,7 @@ export const EFFECTS = {
 	stars: {
 		sprite: "sparkle",
 		anchor: { x: 0, y: 1.05 },
+		anchorName: "crown",
 		every: 0.16,
 		life: 1.6,
 		size: [0.14, 0.24],
@@ -118,6 +127,8 @@ export const EFFECTS = {
 	star: {
 		sprite: "sparkle",
 		anchor: { x: 0.34, y: 1.0 },
+		anchorName: "crown",
+		offset: { x: 0.34, y: -0.1 },
 		every: 0.6,
 		life: 1.4,
 		size: [0.12, 0.2],
@@ -164,10 +175,12 @@ export const EFFECTS = {
 		fade: { in: 0.2, out: 0.3 },
 		spin: 0.8,
 	},
-	/** Dampfwölkchen puffen links und rechts aus dem Kopf. */
+	/** Dampfwölkchen puffen links und rechts aus dem Kopf, neben dem Blättchen (M3.17: `crown`). */
 	steam: {
 		sprite: "puff",
 		anchor: { x: 0.3, y: 0.97 },
+		anchorName: "crown",
+		offset: { x: 0.3, y: -0.12 },
 		mirror: true,
 		every: 0.4,
 		life: 1.1,
@@ -187,6 +200,9 @@ export interface Particle {
 	readonly anchorY: number;
 	/** Benannter Ankerpunkt der Figur, falls der Effekt einen nennt. */
 	readonly anchorName: string | undefined;
+	/** Versatz zum benannten Ankerpunkt (bei `mirror` gespiegelt). */
+	readonly offsetX: number;
+	readonly offsetY: number;
 	readonly x: number;
 	readonly y: number;
 	readonly size: number;
@@ -236,7 +252,12 @@ export function sampleEffect(effect: EffectDef, time: number): Particle[] {
 			sprite: effect.sprite,
 			anchorX: effect.anchor.x * side,
 			anchorY: effect.anchor.y,
-			anchorName: effect.anchorName,
+			anchorName:
+				typeof effect.anchorName === "string" || !effect.anchorName
+					? effect.anchorName
+					: effect.anchorName[index % effect.anchorName.length],
+			offsetX: (effect.offset?.x ?? 0) * side,
+			offsetY: effect.offset?.y ?? 0,
 			x: (startX + effect.velocity.x * age) * side + sway,
 			y:
 				startY +

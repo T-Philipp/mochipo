@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "preact/hooks";
+import { SOAPED } from "../../scene/expression";
 import type { Located, ScreenPoint, Stage } from "../../scene/stage";
 import type { Game } from "./game";
 import { ITEMS, type Item, type ItemName } from "./places";
@@ -140,6 +141,8 @@ export function SceneItem(props: SceneItemProps) {
 			if (sinceFoam > FOAM_EVERY_PX && element) {
 				sinceFoam = 0;
 				foam(at, element);
+				// Seife: Mochipo kneift die Augen zusammen (M3.17, BT)
+				game.director.react(SOAPED);
 			}
 			if (t < 1) frame.current = requestAnimationFrame(step);
 			else {
@@ -234,6 +237,7 @@ export function SceneItem(props: SceneItemProps) {
 			current.sinceFoam = 0;
 			foam(at, element);
 			stage.attend();
+			game.director.react(SOAPED);
 		}
 		const width = located.body.right - located.body.left;
 		if (current.rubbed >= width * RUB_WIDTHS) {

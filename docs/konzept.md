@@ -302,13 +302,15 @@ Je Figur ein Ordner unter `public/figuren/<id>/` mit `figur.json` und den Bilder
 		{ "id": "face", "kind": "grid", "image": "face.7097386b.webp", "box": [0.352, 0.413, 0.648, 0.460] },
 		{ "id": "mouth", "kind": "mouth", "box": [0.476, 0.419, 0.524, 0.435] },
 		{ "id": "eyes", "kind": "eyes", "image": "eyes.65c480a3.webp",
-			"states": [{ "id": "open", "blinks": true }, { "id": "happy" }, { "id": "closed" }, { "id": "spiral" }],
+			"states": [{ "id": "open", "blinks": true, "outlines": [[0.389, 0.425, 0.478, 0.528], [0.522, 0.425, 0.611, 0.528]] },
+				{ "id": "happy" }, { "id": "closed" }, { "id": "spiral" }, { "id": "wet", "blinks": true, "outlines": […] }, { "id": "squint" }],
 			"region": [0.377, 0.417, 0.623, 0.535],
 			"boxes": [[0.377, 0.417, 0.5, 0.535], [0.5, 0.417, 0.623, 0.535]],
-			"centers": [[0.433, 0.476], [0.567, 0.476]] },
+			"centers": [[0.433, 0.476], [0.567, 0.476]],
+			"glints": { "image": "glints.1b2c3d4e.webp", "states": ["open", "wet"] } },
 		{ "id": "sprout", "kind": "grid", "image": "sprout.ff357f2e.webp", "box": [0.442, 0.708, 0.560, 0.813] }
 	],
-	"anchors": { "top": [0.5, 0.730], "tear": [0.407, 0.427] }
+	"anchors": { "top": [0.5, 0.730], "crown": [0.5, 0.823], "tear": [0.407, 0.427], "tear-right": [0.593, 0.427], "brow": [0.6, 0.6], "cheek-left": [0.37, 0.43], "cheek-right": [0.63, 0.43] }
 }
 ```
 
@@ -319,7 +321,7 @@ Je Figur ein Ordner unter `public/figuren/<id>/` mit `figur.json` und den Bilder
 | `body` | Umriss des Körpers in Ruhe: Darauf beziehen sich Verformung, Größe, Schatten und Stimme |
 | `line` | Farbe der Kontur (0 bis 255); in ihr wird der Mund gezeichnet |
 | `layers` | Ebenen in Zeichenreihenfolge. Jede hat eine stabile `id` und eine Art `kind` |
-| `anchors` | benannte Punkte für Effekte, starre Ebenen und Accessoires. Bisher genutzt: `top`, `tear` |
+| `anchors` | benannte Punkte für Effekte, starre Ebenen und Accessoires: `top` (Scheitel des Körpers), `crown` (über dem höchsten Blättchen; Herzen, Sterne, Schlaf-Bläschen), `tear` und `tear-right` (Augenwinkel), `brow` (Stirn über dem rechten Auge; Schweiß), `cheek-left` und `cheek-right` (Bäckchen; für die Andenken in M3.18). Seit M3.17 |
 
 Arten von Ebenen:
 
@@ -327,7 +329,7 @@ Arten von Ebenen:
 | --- | --- | --- |
 | `grid` | `image`, `box` | Bild, das mit dem Körper verformt wird. `box` ist der Ausschnitt der Figur, den das Bild zeigt; das Gitter liegt über diesem Ausschnitt, nicht über dem ganzen Bild |
 | `rigid` | `image`, `box`, `anchor` | Bild, das Form und Größe behält (Hut). Es wandert mit seinem Ankerpunkt und neigt sich mit dem Körper |
-| `eyes` | `image`, `states`, `region`, `boxes`, `centers` | Das Bild zeigt je Zeile einen Zustand, jede Zeile den Ausschnitt `region`. Je Auge ein Teil davon und eine Mitte. Ein Zustand mit `blinks: true` hat Lider: Er blinzelt und fällt zu. Kennt die Figur einen Zustand nicht, gilt der erste |
+| `eyes` | `image`, `states`, `region`, `boxes`, `centers`, optional `glints` | Das Bild zeigt je Zeile einen Zustand, jede Zeile den Ausschnitt `region`. Je Auge ein Teil davon und eine Mitte. Ein Zustand mit `blinks: true` hat ein Lid: Er blinzelt und fällt zu; das Lid deckt das Auge von oben ab und fällt über den Umriss `outlines` (je Auge, sonst der Ausschnitt des Auges), mit einem Strich in der Konturfarbe (seit M3.17). Die übrigen Zustände werden beim Wechsel gestaucht. `glints`: die Glanzpunkte als eigenes Bild mit denselben Ausschnitten, eine Zeile je genanntem Zustand; sie verzerren nicht mit und verschwinden unter dem Lid. Kennt die Figur einen Zustand nicht, gilt der erste |
 | `mouth` | `box` | Umriss des Ruhemundes; gezeichnet wird im Browser |
 | `choice` | `options`: je Fassung `id`, `image`, `box` | Mehrere Fassungen einer Ebene, gezeigt wird genau eine, verformt wie `grid` (seit M3.12: das Blättchen, bei Erwachsenen `bud`, `bloom`, `seed`). Welche, sagt das Aussehen der Form; ohne Wahl oder bei einer unbekannten Fassung gilt die erste |
 

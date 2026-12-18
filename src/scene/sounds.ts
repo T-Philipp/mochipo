@@ -163,6 +163,7 @@ export const MOOD_CUES: Readonly<
 	tired: { cue: "yawn" },
 	asleep: { cue: "snore", repeat: true },
 	whiny: { cue: "grumble" },
+	begging: { cue: "whimper" },
 	proud: { cue: "eheh" },
 	sick: { cue: "woozy" },
 	hungry: { cue: "hmhm" },

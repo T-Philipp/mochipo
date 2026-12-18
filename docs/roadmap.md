@@ -85,7 +85,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test grün mit M3.16 |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
-| M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | in Arbeit · Claude Code · 2026-12-18 · wartet auf BS |
+| M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | offen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
@@ -642,9 +642,13 @@ Plan entschieden am 2026-12-18 (BO). Leitgedanke: nicht mehr Inhalt, sondern ver
 
 Bis 2026-12-18 M3.2 (Neuordnung).
 
-- [ ] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen (seit M0.8/M3.12 gerendert: offen, Lachen, zu, Spirale)
-- [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
-- [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
+Plan hinterfragt und entschieden am 2026-12-18 (BS → BT): alle Empfehlungen.
+
+- [x] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, zu, Spirale, neu groß-feucht (`wet`) und zusammengekniffen (`squint`, > <); „halb zu“ nach BT kein Bild, sondern ein Lid im Browser über offenen und feuchten Augen (stufenlos, mit Lidstrich, auch beim Blinzeln; je Auge eigene Öffnung, „ein Auge auf“ im Schlaf)
+- [x] Ankerpunkte im JSON: Augen (Mitten), Mund (Kasten), Kopf (`top`, neu `crown` über dem Blättchen, `brow` Stirn), Wangen (`cheek-left`, `cheek-right`), Augenwinkel (`tear`, neu `tear-right`); Herzen, Sterne, Wölkchen und Schlaf-Bläschen am `crown`, Schweiß an der Stirn, Tränen abwechselnd an beiden Augen
+- [x] Glanzlichter als eigene Ebene (`glints`): starr, verschwinden unter dem Lid, zittern bei feuchten Augen (nicht bei „Bewegung reduzieren“)
+- [x] Eingesetzt (BT): traurig, gerührt, geknickt und neu „bettelnd“ (Quengeln um Naschen und Aufbleiben) mit feuchten Augen; quengelig (Baden, Medizin), Verweigern, Anstrengung beim Turm und Seife beim Rubbeln mit > <
+- [x] Alle 23 Formen neu gerendert, Übersicht `docs/bilder/augen-m3.17.png`; von einem frischen Subagenten geprüft, Befunde behoben
 
 ### M3.18 Alle Formen ausgestalten
 

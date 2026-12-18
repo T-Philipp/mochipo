@@ -49,14 +49,23 @@ import {
 	sampleEffect,
 } from "./effects";
 import {
+	cutUvs,
 	type EyeMotion,
 	type EyeRest,
+	eyeFrame,
 	eyeOpening,
-	eyeQuad,
+	framePoint,
+	frameQuad,
+	lidOf,
+	type Outline,
+	type Place,
+	rigidFrame,
+	shimmer,
 	stepEyes,
 } from "./eyes";
 import {
 	buildMouth,
+	buildStroke,
 	MOUTHS,
 	type MouthAnchor,
 	type MouthShape,
@@ -70,6 +79,7 @@ import {
 	eyeUvs,
 	type Figure,
 	type FigureLayer,
+	glintRow,
 	imagesOf,
 	optionOf,
 	type Point,
@@ -336,6 +346,17 @@ const GRAB_RADIUS = 0.29;
 const CELLS_PER_UNIT = 34;
 /** Strichstärke des Mundes in Bildkoordinaten, passend zur Kontur aus Blender. */
 const MOUTH_THICKNESS = 0.0115;
+/** Stärke des Lidstrichs in Bildkoordinaten (M3.17): etwa wie die Kontur der Augen. */
+const LID_THICKNESS = 0.0045;
+/** So viele Abschnitte hat der Lidstrich: Er folgt dem verformten Gelee. */
+const LID_POINTS = 6;
+/** So weit zittern die Glanzpunkte feuchter Augen, in Bildkoordinaten. */
+const SHIMMER = 0.0022;
+/** Abgeschnittener Bildausschnitt eines Auges, je Bild neu gefüllt. */
+const cutBuffer = new Float32Array(8);
+const lidPoints: number[] = [];
+/** Beide Augen ganz offen: ohne „ein Auge auf“. */
+const OPEN_LIDS = [1, 1] as const;
 /** Das Mundinnere ist die abgedunkelte Kontur; die Anteile ergeben bei Testrender 04 das frühere Dunkelblau. */
 const MOUTH_INSIDE = [0.417, 0.435, 0.52] as const;
 const TONGUE = [240, 142, 164] as const;
@@ -466,10 +487,17 @@ type Part =
 			readonly kind: "eyes";
 			readonly layer: EyesLayer;
 			readonly texture: WebGLTexture;
+			/** Glanzpunkte als eigenes Bild (M3.17), sonst sind sie Teil der Augenbilder. */
+			readonly glints: WebGLTexture | undefined;
 			readonly eyes: readonly (EyeRest & {
 				readonly mesh: Mesh;
 				/** Bildausschnitt je Zustand. */
 				readonly uvs: readonly Float32Array[];
+				/** Umriss je Zustand, über den das Lid fällt (nur Zustände mit Lid). */
+				readonly outlines: readonly (Outline | undefined)[];
+				readonly glintMesh: Mesh;
+				/** Bildausschnitt der Glanzpunkte je Zeile ihres Bildes. */
+				readonly glintUvs: readonly Float32Array[];
 			})[];
 	  }
 	| { readonly kind: "mouth"; readonly anchor: MouthAnchor };
@@ -644,15 +672,23 @@ export function createStage(options: StageOptions): Stage {
 						anchor: figure.anchors[layer.anchor] ?? [0.5, 0.5],
 						box: layer.box,
 					};
-				case "eyes":
+				case "eyes": {
+					const glints = layer.glints;
 					return {
 						kind: "eyes",
 						layer,
 						texture: textureOf(layer.image),
+						glints: glints && textureOf(glints.image),
 						// Das Bild zeigt je Zeile einen Zustand; welcher Teil zu welchem Auge gehört, sagt die Figur
 						eyes: layer.centers.map(([x, y], index) => {
 							const [left, bottom, right, top] =
 								layer.boxes[index] ?? layer.region;
+							const relative = (box: Box): Outline => ({
+								left: box[0] - x,
+								bottom: box[1] - y,
+								right: box[2] - x,
+								top: box[3] - y,
+							});
 							return {
 								x,
 								y,
@@ -664,9 +700,22 @@ export function createStage(options: StageOptions): Stage {
 								uvs: layer.states.map((_, row) =>
 									quadUvs(eyeUvs(layer, index, row)),
 								),
+								// Ohne Umriss fällt das Lid über den ganzen Ausschnitt des Auges
+								outlines: layer.states.map((state) => {
+									if (!state.blinks) return undefined;
+									const box = state.outlines?.[index] ?? layer.boxes[index];
+									return box && relative(box);
+								}),
+								glintMesh: painter.createMesh(FULL, QUAD_INDICES),
+								glintUvs: (glints?.states ?? []).map((_, row) =>
+									quadUvs(
+										eyeUvs(layer, index, row, glints?.states.length ?? 1),
+									),
+								),
 							};
 						}),
 					};
+				}
 				case "mouth":
 					return { kind: "mouth", anchor: mouthAnchorFromBox(layer.box) };
 			}
@@ -777,6 +826,9 @@ export function createStage(options: StageOptions): Stage {
 	let jump = 0;
 	let spin = 0;
 	let lids = 1;
+	/** Je Auge (links, rechts) ein Faktor auf die Öffnung, etwa „ein Auge auf“ (M3.17). */
+	let winkLeft = 1;
+	let winkRight = 1;
 	let blinkIn = 2;
 	let blink = 0;
 	let eyes: EyeMotion = { shown: "open", swap: 0 };
@@ -981,6 +1033,8 @@ export function createStage(options: StageOptions): Stage {
 
 	function react(next: Reaction) {
 		reaction = { ...next, until: time + next.seconds };
+		// Ein Auge auf (M3.17): gleich setzen, sonst blitzt das zufallende Auge kurz auf
+		if (next.lids) [winkLeft, winkRight] = next.lids;
 		if (next.sound) sound.play(next.sound, voice, 0.05);
 		if (next.clip) playOnce(next.clip);
 	}
@@ -1172,6 +1226,10 @@ export function createStage(options: StageOptions): Stage {
 			if (Math.abs(spin - Math.round(spin)) < 0.002) spin = 0;
 		}
 		lids = smooth(lids, targets.eyes, 10, seconds);
+		// Schnell, damit das zufallende Auge beim Wechsel der Augenbilder nicht kurz aufgeht
+		const [wantLeft, wantRight] = reaction?.lids ?? OPEN_LIDS;
+		winkLeft = smooth(winkLeft, wantLeft, 40, seconds);
+		winkRight = smooth(winkRight, wantRight, 40, seconds);
 
 		// Delle: folgt dem Finger straff, schwingt nach dem Loslassen aus
 		let targetX = 0;
@@ -1624,6 +1682,102 @@ export function createStage(options: StageOptions): Stage {
 		painter.draw(unitQuad, quadPositions, shadowTexture, 0.55 - 0.25 * lift);
 	}
 
+	/**
+	 * Die Augen (seit M3.17 mit Lid und eigenen Glanzpunkten). Sie sitzen auf dem Gelee,
+	 * verzerren sich aber nur zum Teil mit. Zustände mit Lid werden von oben abgedeckt, die
+	 * übrigen beim Wechsel gestaucht. Verzerrt wird am aufrechten Körper, gedreht dann ganz
+	 * (Purzelbaum, M2.17).
+	 */
+	function drawEyes(
+		part: Extract<Part, { kind: "eyes" }>,
+		upright: Place,
+		rig: Rig,
+		pose: Pose,
+		line: readonly [number, number, number],
+	) {
+		const row = eyeRow(part.layer, eyes.shown);
+		const blinks = part.layer.states[row]?.blinks ?? false;
+		const glint = part.glints ? glintRow(part.layer, eyes.shown) : -1;
+		const shimmering = eyes.shown === "wet" && motion.wobble;
+		const spinAll = (positions: Float32Array | number[]) => {
+			for (let corner = 0; corner < positions.length; corner += 2)
+				spinPoint(rig, pose, positions, corner);
+		};
+		for (const [index, eye] of part.eyes.entries()) {
+			const wink = index === 0 ? winkLeft : winkRight;
+			const open = eyeOpening(eyes, blinks, lids * wink, blink > 0);
+			const frame = eyeFrame(upright, eye, gazeX, gazeY);
+			const outline = eye.outlines[row];
+			const uvs = eye.uvs[row];
+			if (!uvs) continue;
+			if (!blinks || !outline) {
+				// Ohne Lid: beim Wechsel um die Mitte gestaucht; Glanzpunkte gibt es hier nicht
+				painter.setUvs(eye.mesh, uvs);
+				frameQuad(
+					frame,
+					eye.left,
+					eye.right,
+					eye.bottom * open,
+					eye.top * open,
+					quadPositions,
+				);
+				spinAll(quadPositions);
+				painter.draw(eye.mesh, quadPositions, part.texture, 1);
+				continue;
+			}
+			// Das Lid deckt das Auge von oben ab: Ausschnitt und Bild oben gekürzt
+			const lid = lidOf(eye, outline, open, LID_THICKNESS);
+			cutUvs(uvs, eye, lid.top, cutBuffer);
+			painter.setUvs(eye.mesh, cutBuffer);
+			frameQuad(frame, eye.left, eye.right, eye.bottom, lid.top, quadPositions);
+			spinAll(quadPositions);
+			painter.draw(eye.mesh, quadPositions, part.texture, 1);
+
+			// Glanzpunkte: starr, gleich groß, enden an der Unterkante des Lidstrichs; feucht
+			// zittern sie. Der Strich liegt im verformten Rahmen, der Glanz im starren
+			const glintUvs = eye.glintUvs[glint];
+			if (part.glints && glintUvs) {
+				let dx = 0;
+				let dy = 0;
+				if (shimmering) [dx, dy] = shimmer(time, index, SHIMMER);
+				const still = rigidFrame(frame);
+				const glintTop = lid.line
+					? (frame.by * (lid.line.y - LID_THICKNESS / 2) - dy) / still.by
+					: eye.top;
+				const top = Math.max(eye.bottom, Math.min(eye.top, glintTop));
+				cutUvs(glintUvs, eye, top, cutBuffer);
+				painter.setUvs(eye.glintMesh, cutBuffer);
+				frameQuad(
+					{ ...still, x: still.x + dx, y: still.y + dy },
+					eye.left,
+					eye.right,
+					eye.bottom,
+					top,
+					quadPositions,
+				);
+				spinAll(quadPositions);
+				painter.draw(eye.glintMesh, quadPositions, part.glints, 1);
+			}
+
+			// Der Lidstrich zuletzt: Er deckt die Schnittkanten von Auge und Glanz
+			if (lid.line) {
+				const { x, y, half } = lid.line;
+				lidPoints.length = 0;
+				for (let k = 0; k <= LID_POINTS; k++)
+					framePoint(
+						frame,
+						x - half + (2 * half * k) / LID_POINTS,
+						y,
+						lidPoints,
+						k * 2,
+					);
+				spinAll(lidPoints);
+				const stroke = buildStroke(lidPoints, LID_THICKNESS);
+				painter.fill(stroke.triangles, stroke.edges, line, 1);
+			}
+		}
+	}
+
 	function draw({ figure, rig, unit }: Loaded, layers: readonly Part[]) {
 		const pose: Pose = {
 			squash: squash.value,
@@ -1720,22 +1874,9 @@ export function createStage(options: StageOptions): Stage {
 					painter.fill(geometry.outline, geometry.outlineEdges, line, 1);
 					break;
 				}
-				case "eyes": {
-					// Die Augen sitzen auf dem Gelee, verzerren sich aber nur zum Teil mit
-					const row = eyeRow(part.layer, eyes.shown);
-					const blinks = part.layer.states[row]?.blinks ?? false;
-					const open = eyeOpening(eyes, blinks, lids, blink > 0);
-					for (const eye of part.eyes) {
-						// Verzerrt wird am aufrechten Körper, gedreht dann ganz (Purzelbaum, M2.17)
-						eyeQuad(upright, eye, open, gazeX, gazeY, quadPositions);
-						for (let corner = 0; corner < 8; corner += 2)
-							spinPoint(rig, pose, quadPositions, corner);
-						const uvs = eye.uvs[row];
-						if (uvs) painter.setUvs(eye.mesh, uvs);
-						painter.draw(eye.mesh, quadPositions, part.texture, 1);
-					}
+				case "eyes":
+					drawEyes(part, upright, rig, pose, figure.line);
 					break;
-				}
 			}
 		}
 
@@ -1766,8 +1907,12 @@ export function createStage(options: StageOptions): Stage {
 					? figure.anchors[particle.anchorName]
 					: undefined;
 				place(
-					named ? named[0] : rig.groundX + particle.anchorX * rig.width,
-					named ? named[1] : rig.groundY + particle.anchorY * rig.height,
+					named
+						? named[0] + particle.offsetX * rig.width
+						: rig.groundX + particle.anchorX * rig.width,
+					named
+						? named[1] + particle.offsetY * rig.height
+						: rig.groundY + particle.anchorY * rig.height,
 					point,
 				);
 				squareQuad(

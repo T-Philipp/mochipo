@@ -3,8 +3,19 @@
  * Reine Funktionen, ohne Browser.
  */
 
-/** Augenzustände, die der Baukasten kennt. Welche Zeile im Bild zu welchem gehört, sagt `figur.json`. */
-export const EYE_STATES = ["open", "happy", "closed", "spiral"] as const;
+/**
+ * Augenzustände, die der Baukasten kennt. Welche Zeile im Bild zu welchem gehört, sagt `figur.json`.
+ * Seit M3.17 (BT): `wet` groß-feucht (traurig, gerührt, Bettelblick), `squint` zusammengekniffen
+ * (trotzig, angestrengt, Seife). „Halb zu“ ist kein Bild, sondern das Lid über `open` und `wet`.
+ */
+export const EYE_STATES = [
+	"open",
+	"happy",
+	"closed",
+	"spiral",
+	"wet",
+	"squint",
+] as const;
 export type EyeState = (typeof EYE_STATES)[number];
 
 /** Form des Mundes. Zwischen zwei Formen lässt sich stufenlos überblenden. */
@@ -176,6 +187,17 @@ function stroke(
 		);
 		edges.push(-1, -1, 1);
 	}
+}
+
+/** Eine Linie als Dreiecke samt Randwerten, etwa der Lidstrich (M3.17). */
+export function buildStroke(
+	points: readonly number[],
+	thickness: number,
+): { readonly triangles: number[]; readonly edges: number[] } {
+	const triangles: number[] = [];
+	const edges: number[] = [];
+	stroke(points, thickness / 2, triangles, edges);
+	return { triangles, edges };
 }
 
 /**
