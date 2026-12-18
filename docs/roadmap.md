@@ -59,7 +59,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
-| M2.18 | Gewicht mit Folgen | M2.17 | in Arbeit · Claude Code · 2026-12-18 |
+| M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.13 | Weitere Formen je nach Erziehung und Pflege | M2.18 | offen |
@@ -602,7 +602,7 @@ Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit d
 - [x] Folgen in den Regeln (AS4 a, b): Kuchen machen ein rundliches Mochipo eher krank (Limit sieben statt acht am Tag); das Gewicht wirkt bei der Entwicklung auf die Form (Zug „rundlich“ bei `teen-round` und `adult-gourmand`), eine rundliche Form ist nicht schlechter. (c) steht als eigene Checkbox in M4.2
 - [x] Anzeige auf der Karte passt zu den neuen Werten; die falsche Angabe in `balance.ts` („meist zwischen 40 und 160 %“) ist ersetzt
 - [x] Nach der Prüfung (AU, 2026-12-18): Ball je Treffer und eine Übung nehmen ab (AU1); Schnaufen auch nach Üben und einer Serie von Balltreffern (AU2); rundlich nach einem Kuchen schneller wieder hungrig (AU3); dazu die Befunde der Prüfung behoben (Laute im Takt der Trägheit, Schnaufen so lang wie seine Bewegung, neues Ei ohne Schrumpfen, Hunger nimmt nie langsamer ab als Sattheit, Tippfläche und Körperrahmen mit der Breite, Wunschzahlen in `balance.ts`, Gewicht unter 10 g mit Nachkommastelle). **Gebaut am 2026-12-18:** neue Aktion `exercise` im Kern, Ball −1 % je Treffer, Kuchen-Hunger 15 % (mit 50 % wurde der Nascher 61-mal je Leben krank)
-- [ ] Tests, Simulator, End-to-End-Test zum Abschluss
+- [x] Tests, Simulator, End-to-End-Test zum Abschluss (984 Tests; End-to-End-Test mit dem fertigen Stand grün, 15,4 Minuten)
 
 ### M2.16 Großes Aufräumen vor der Testwoche
 
