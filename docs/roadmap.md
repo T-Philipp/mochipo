@@ -62,7 +62,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
-| M2.19 | Erziehung spürbar und verständlich (AZ3) | M3.13 | offen |
+| M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | in Arbeit · Claude Code · 2026-12-18 |
+| M2.19 | Erziehung spürbar und verständlich (AZ3) | M3.14 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
 | M3.11 | Ei als Form ausgestalten und in Ebenen rendern | M3.9, M3.10 | offen |
@@ -502,6 +503,15 @@ Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp a
 - [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt – gebaut als Platzhalter, Philipp sieht es an (AY: Ersatzform der Jugend, Namen, Zahlen)
 - [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
 - [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
+
+### M3.14 Ersatzform „ausgeglichen“ je Stufe
+
+Neu am 2026-12-18 (Philipp, BB, aus AY). Steht nach M3.13 und vor M2.19.
+
+- [ ] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
+- [ ] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
+- [ ] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend
+- [ ] Tests, Simulator, Doku
 
 ### M2.19 Erziehung spürbar und verständlich
 
