@@ -6,9 +6,11 @@
  * Funktionen; Bilder aus Blender.
  */
 import { BALANCE } from "../../core/balance";
+import { offeredAt } from "../../core/forms";
+import type { StageId } from "../../core/types";
 
-/** Alle Fundstücke, in der Reihenfolge ihrer Plätze im Zimmer (`findSpot`). */
-export const FINDS = [
+/** Die frühen Funde, in der Reihenfolge ihrer Plätze vorn am Boden des Zimmers (`findSpot`). */
+export const EARLY_FINDS = [
 	"find-shell",
 	"find-pebble",
 	"find-feather",
@@ -16,17 +18,61 @@ export const FINDS = [
 	"find-marble",
 	"find-star",
 ] as const;
-export type Find = (typeof FINDS)[number];
 
-/** Ein neuer Fund oder keiner; `roll` und `pick` von 0 bis unter 1. */
+/**
+ * Späte Funde (M3.23, BO): nur Erwachsene finden sie, höchstens alle `lateEveryDays` Tage
+ * einen. Sie stehen auf dem Wandbrett im Zimmer (`shelfSpot`), in dieser Reihenfolge.
+ */
+export const LATE_FINDS = [
+	"find-acorn",
+	"find-button",
+	"find-key",
+	"find-seaglass",
+] as const;
+
+/** Ab dieser Stufe gibt es die späten Funde und das Wandbrett. */
+export const LATE_FROM: StageId = "adult";
+
+export const FINDS = [...EARLY_FINDS, ...LATE_FINDS] as const;
+export type Find = (typeof FINDS)[number];
+export type LateFind = (typeof LATE_FINDS)[number];
+
+export const isLate = (find: string): find is LateFind =>
+	(LATE_FINDS as readonly string[]).includes(find);
+
+/** Hängt im Zimmer das Wandbrett? Ab der Erwachsenenzeit, auch noch leer: Da kommt noch was. */
+export const shelfHere = (stage: StageId): boolean =>
+	offeredAt({ from: LATE_FROM }, stage);
+
+/** Wonach sich die späten Funde richten. */
+export interface FindTime {
+	readonly stage: StageId;
+	/** Heutiger Ortstag. */
+	readonly day: number;
+	/** Ortstag des letzten späten Funds, falls es einen gab. */
+	readonly lateFindDay?: number | undefined;
+}
+
+/**
+ * Ein neuer Fund oder keiner; `roll` und `pick` von 0 bis unter 1. Die frühen gibt es immer,
+ * die späten erst als Erwachsener und höchstens alle `lateEveryDays` Tage einen.
+ */
 export function pickFind(
 	found: readonly string[],
 	roll: number,
 	pick: number,
-	chance = BALANCE.finds.chance,
+	time?: FindTime,
+	finds: typeof BALANCE.finds = BALANCE.finds,
 ): Find | undefined {
-	if (roll >= chance) return undefined;
-	const left = FINDS.filter((find) => !found.includes(find));
+	if (roll >= finds.chance) return undefined;
+	const lateOpen =
+		time !== undefined &&
+		shelfHere(time.stage) &&
+		(time.lateFindDay === undefined ||
+			time.day - time.lateFindDay >= finds.lateEveryDays);
+	const left = FINDS.filter(
+		(find) => !found.includes(find) && (!isLate(find) || lateOpen),
+	);
 	return left[Math.min(left.length - 1, Math.floor(pick * left.length))];
 }
 
@@ -34,12 +80,33 @@ export function pickFind(
 const SPOTS = [-0.9, -0.74, -0.58, 0.58, 0.74, 0.9] as const;
 
 /**
- * Wo die Funde im Zimmer liegen, in der Reihenfolge von `FINDS` (Szenen-Einheiten von der
- * Mitte; `reach`: halbe Breite der Bühne). Vorn am Boden, damit man sie auf jedem Gerät sieht.
+ * Wo die frühen Funde im Zimmer liegen, in der Reihenfolge von `EARLY_FINDS` (Szenen-Einheiten
+ * von der Mitte; `reach`: halbe Breite der Bühne). Vorn am Boden, damit man sie auf jedem
+ * Gerät sieht.
  */
 export function findSpot(
 	find: Find,
 	reach: number,
 ): { readonly x: number; readonly z: number } {
-	return { x: (SPOTS[FINDS.indexOf(find)] ?? 0) * reach, z: 0.34 };
+	const index = (EARLY_FINDS as readonly string[]).indexOf(find);
+	return { x: (SPOTS[index] ?? 0) * reach, z: 0.34 };
+}
+
+/**
+ * Das Wandbrett im Zimmer (M3.23, Platzhalter): links oben an der Wand, Szenen-Einheiten wie
+ * `findSpot`, `h` über dem Boden. Die späten Funde stehen nebeneinander darauf.
+ */
+export const SHELF = { x: -0.49, z: -0.3, h: 0.45, width: 0.3 } as const;
+
+export function shelfSpot(
+	find: LateFind,
+	reach: number,
+): { readonly x: number; readonly z: number; readonly h: number } {
+	const index = LATE_FINDS.indexOf(find);
+	const step = SHELF.width / (LATE_FINDS.length - 1);
+	return {
+		x: SHELF.x * reach - SHELF.width / 2 + index * step,
+		z: SHELF.z,
+		h: SHELF.h + 0.03,
+	};
 }

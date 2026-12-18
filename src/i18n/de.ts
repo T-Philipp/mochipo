@@ -277,6 +277,11 @@ export const de = {
 			"find-clover": "ein Kleeblatt",
 			"find-marble": "eine Murmel",
 			"find-star": "ein Sternchen",
+			// Späte Funde, nur für Erwachsene (M3.23)
+			"find-acorn": "eine Eichel",
+			"find-button": "einen Knopf",
+			"find-key": "einen kleinen Schlüssel",
+			"find-seaglass": "ein Stück Meerglas",
 		},
 		// Seifenblasen im Bad (M2.15 a3)
 		bubbles: {
@@ -294,6 +299,22 @@ export const de = {
 			bubbles: "Mochipo möchte Seifenblasen. Antippen und los!",
 			snack: "Mochipo hätte gern einen Snack.",
 			practice: "Mochipo möchte ein Kunststück üben. Antippen und los!",
+			recipe: "Mochipo möchte kochen. Antippen und los!",
+		},
+		// Küchenspiel „Rezept“ (M3.23)
+		recipe: {
+			thinking: "Mochipo denkt an: {ingredient}",
+			watch: "Gut aufpassen: Mochipo zeigt dir das Rezept",
+			cook: "Jetzt du: die Zutaten in derselben Reihenfolge in den Topf",
+			count: "{done} von {total}",
+			label: "{done} von {total} Zutaten im Topf",
+			add: "{ingredient} in den Topf",
+			ingredients: {
+				carrot: "Möhre",
+				mushroom: "Pilz",
+				tomato: "Tomate",
+				broccoli: "Brokkoli",
+			},
 		},
 		// Kleine Ereignisse (M2.17 Schritt 2)
 		events: {

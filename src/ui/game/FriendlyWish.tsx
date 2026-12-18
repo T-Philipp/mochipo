@@ -8,7 +8,16 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { weightBand } from "../../core/weight";
 import { t } from "../../i18n";
 import { WISH_GRANTED } from "../../scene/expression";
-import { Ball, Blossom, Bubbles, Bush, IconHeart, Mat, Snack } from "../icons";
+import {
+	Ball,
+	Blossom,
+	Bubbles,
+	Bush,
+	IconHeart,
+	Mat,
+	Pot,
+	Snack,
+} from "../icons";
 import type { Game } from "./game";
 import { NoButton } from "./NoButton";
 import type { PlaceName } from "./places";
@@ -130,6 +139,7 @@ const ICONS: Readonly<Record<WishId, () => preact.JSX.Element>> = {
 	bubbles: Bubbles,
 	snack: Snack,
 	practice: Mat,
+	recipe: Pot,
 };
 
 /** Die Gedankenblase über Mochipo. */

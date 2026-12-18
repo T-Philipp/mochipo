@@ -439,3 +439,66 @@ export const BodyShape = (props: { width: number; height: number }) => (
 		/>
 	</Icon>
 );
+
+/** Kochtopf: Mochipo möchte kochen (Küchenspiel „Rezept“, M3.23). */
+export const Pot = () => (
+	<Icon>
+		<path
+			d="M4.5 10.5h15v6.2a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z"
+			fill="rgb(242 120 110)"
+		/>
+		<path d="M3.5 10.5h17M2.6 12.4h1.9M19.5 12.4h1.9" fill="none" />
+		<path
+			d="M9.4 7.6c-.6-1 .6-1.6 0-2.8M14.6 7.6c-.6-1 .6-1.6 0-2.8"
+			fill="none"
+		/>
+	</Icon>
+);
+
+/** Möhre (M3.23). */
+export const Carrot = () => (
+	<Icon>
+		<path d="M9.6 9.2l5.2.2-2.4 11.2z" fill="rgb(255 150 70)" />
+		<path
+			d="M12.2 9.2c-.4-2.4-1.8-3.8-3-4.4M12.2 9.2c.2-2.6 1.2-4.2 2.6-5"
+			fill="none"
+			stroke="rgb(70 150 80)"
+		/>
+	</Icon>
+);
+
+/** Pilz (M3.23). */
+export const Mushroom = () => (
+	<Icon>
+		<path
+			d="M10 13h4v5.4a1.4 1.4 0 0 1-1.4 1.4h-1.2a1.4 1.4 0 0 1-1.4-1.4z"
+			fill="rgb(250 244 230)"
+		/>
+		<path d="M3.6 13a8.4 7 0 0 1 16.8 0z" fill="rgb(240 92 86)" />
+		<circle cx="9" cy="9.6" r="1" fill="rgb(255 255 255)" stroke="none" />
+		<circle cx="14.6" cy="8.6" r="1.1" fill="rgb(255 255 255)" stroke="none" />
+	</Icon>
+);
+
+/** Tomate (M3.23). */
+export const Tomato = () => (
+	<Icon>
+		<circle cx="12" cy="13.8" r="6.4" fill="rgb(240 80 72)" />
+		<path
+			d="M9.2 7.8l2.8 1.4 2.8-1.4M12 9.2v-3"
+			fill="none"
+			stroke="rgb(70 150 80)"
+		/>
+	</Icon>
+);
+
+/** Brokkoli (M3.23). */
+export const Broccoli = () => (
+	<Icon>
+		<path d="M10.4 13.4h3.2l.8 6.6h-4.8z" fill="rgb(170 220 140)" />
+		<path
+			d="M6.6 13.6a2.6 2.6 0 0 1 .4-5.1 3.2 3.2 0 0 1 5-2.6 3.2 3.2 0 0 1 5 2.6 2.6 2.6 0 0 1 .4 5.1z"
+			fill="rgb(92 170 90)"
+		/>
+	</Icon>
+);

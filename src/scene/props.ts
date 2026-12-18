@@ -124,6 +124,8 @@ export const MATERIALS = {
 	 * Anweisung (`glideTo`) im Bogen an einen anderen.
 	 */
 	flyer: { bounce: 0, friction: 0, squash: 0 },
+	/** Hängt fest an seinem Platz in der Höhe (M3.23): das Wandbrett und was darauf steht. */
+	fixed: { bounce: 0, friction: 0, squash: 0 },
 } as const satisfies Record<string, Material>;
 
 export type PropKind = keyof typeof MATERIALS;
@@ -402,6 +404,11 @@ export function stepProp(
 		return events;
 	}
 
+	if (prop.kind === "fixed") {
+		prop.x = prop.homeX;
+		prop.h = prop.perch;
+		return events;
+	}
 	if (prop.kind === "bubble") return float(prop, world, seconds, events);
 	if (prop.kind === "flyer") return hover(prop, seconds, events);
 

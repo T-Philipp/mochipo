@@ -1095,6 +1095,207 @@ item(
     line=0.45,
 )
 
+# --- Mehr für die Erwachsenenzeit und die Küche (M3.23, BO, BP) -------------------------------
+# Wandbrett im Zimmer für die späten Funde: ein helles Holzbrett auf zwei Konsolen
+shelf_wood = soft("ItemShelf", (0.86, 0.68, 0.5), rough=0.55, coat=0.2)
+shelf_dark = soft("ItemShelfBracket", (0.7, 0.52, 0.38), rough=0.55, coat=0.2)
+item(
+    "shelf",
+    [
+        (box((1.0, 0.2, 0.06), (0, 0, 0.11)), shelf_wood, (("BEVEL", {"width": 0.012, "segments": 3}),)),
+        (box((0.05, 0.12, 0.08), (-0.36, 0.04, 0.04)), shelf_dark, (("BEVEL", {"width": 0.01, "segments": 2}),)),
+        (box((0.05, 0.12, 0.08), (0.36, 0.04, 0.04)), shelf_dark, (("BEVEL", {"width": 0.01, "segments": 2}),)),
+    ],
+    frame=1.1,
+    height=0.14,
+)
+
+# Späte Funde (M3.23): nur Erwachsene finden sie, sie stehen auf dem Wandbrett. Kleiner als die
+# frühen (die liegen vorn am Boden), damit vier nebeneinander aufs Brett passen
+SF = 1.8
+
+
+def sflat(radius, at, scale):
+    sx, sy, sz = scale
+    at = tuple(v * SF for v in at)
+    return ball(radius * SF, at, lambda co: Vector((co.x * sx, co.y * sy, co.z * sz)))
+
+
+acorn_m = soft("ItemFindAcorn", (0.78, 0.52, 0.3), rough=0.3, coat=0.6, emit=0.04)
+acorn_cap = soft("ItemFindAcornCap", (0.55, 0.38, 0.26), rough=0.7, coat=0.1)
+item(
+    "find-acorn",
+    [
+        (sflat(0.035, (0, 0, 0.038), (1, 1, 1.25)), acorn_m),
+        (sflat(0.04, (0, 0, 0.075), (1, 1, 0.5)), acorn_cap),
+        (sflat(0.008, (0, 0, 0.1), (1, 1, 1.8)), acorn_cap),
+    ],
+    frame=0.22 * SF,
+    height=0.11 * SF,
+    line=0.5,
+)
+button_m = soft("ItemFindButton", (0.98, 0.5, 0.6), rough=0.25, coat=0.8, emit=0.05)
+button_hole = soft("ItemFindButtonHole", (0.72, 0.3, 0.4), rough=0.4)
+item(
+    "find-button",
+    [(sflat(0.05, (0, 0, 0.05), (1, 0.3, 1)), button_m)]
+    + [(sflat(0.009, (dx, -0.014, 0.05 + dz), (1, 0.4, 1)), button_hole) for dx, dz in ((-0.014, 0.014), (0.014, 0.014), (-0.014, -0.014), (0.014, -0.014))],
+    frame=0.24 * SF,
+    height=0.1 * SF,
+    line=0.5,
+)
+key_m = soft("ItemFindKey", (1.0, 0.8, 0.36), rough=0.2, coat=0.9, emit=0.08)
+item(
+    "find-key",
+    [
+        (lambda bm: torus(0.032 * SF, 0.011 * SF, 0)(bm), key_m),
+        (box((0.085 * SF, 0.016 * SF, 0.014 * SF), (0.07 * SF, 0, 0)), key_m),
+        (box((0.016 * SF, 0.03 * SF, 0.014 * SF), (0.1 * SF, -0.018 * SF, 0)), key_m),
+        (box((0.016 * SF, 0.022 * SF, 0.014 * SF), (0.075 * SF, -0.014 * SF, 0)), key_m),
+    ],
+    frame=0.3 * SF,
+    height=0.09 * SF,
+    line=0.5,
+)
+# Der Schlüssel steht zur Kamera gedreht wie ein Bild, nicht flach am Boden
+for o in items["find-key"]["objects"]:
+    o.rotation_euler = face_camera.to_euler()
+    o.location.z += 0.045 * SF
+    o.location.x -= 0.04 * SF
+seaglass_m = soft("ItemFindSeaglass", (0.55, 0.9, 0.78), rough=0.15, coat=1.0, emit=0.12)
+item(
+    "find-seaglass",
+    [(sflat(0.05, (0, 0, 0.03), (1.15, 0.8, 0.6)), seaglass_m)],
+    frame=0.26 * SF,
+    height=0.07 * SF,
+    line=0.5,
+)
+
+# Küchenspiel „Rezept“ (M3.23): ein Kochtopf und vier Zutaten
+pot_m = soft("ItemPot", (0.95, 0.42, 0.36), rough=0.3, coat=0.7)
+pot_rim = soft("ItemPotRim", (0.98, 0.9, 0.86), rough=0.3, coat=0.6)
+pot_inside = soft("ItemPotInside", (0.5, 0.2, 0.2), rough=0.5)
+item(
+    "pot",
+    [
+        (lathe([(0, 0), (0.2, 0), (0.24, 0.03), (0.25, 0.08), (0.25, 0.26), (0.24, 0.28), (0, 0.28)]), pot_m),
+        (lathe([(0.225, 0.27), (0.265, 0.27), (0.27, 0.29), (0.265, 0.305), (0.225, 0.305)]), pot_rim),
+        (lathe([(0, 0.285), (0.225, 0.285), (0.225, 0.29), (0, 0.29)]), pot_inside),
+        (ball(0.045, (-0.28, 0, 0.23), lambda co: Vector((co.x * 1.4, co.y * 0.6, co.z * 0.5))), pot_rim),
+        (ball(0.045, (0.28, 0, 0.23), lambda co: Vector((co.x * 1.4, co.y * 0.6, co.z * 0.5))), pot_rim),
+    ],
+    frame=0.72,
+    height=0.31,
+)
+# Zutaten doppelt so groß gebaut wie gezeichnet: Kinder tippen sie an, mindestens 44 px
+ING = 2.0
+
+
+def grown(name):
+    """Vergrößert einen eben gebauten Gegenstand um ING, mit dem Boden als Bezug."""
+    for o in items[name]["objects"]:
+        o.scale = (ING, ING, ING)
+
+
+carrot_green = soft("ItemCarrotGreen", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)
+item(
+    "ing-carrot",
+    [
+        (lathe([(0, 0), (0.012, 0.0), (0.04, 0.08), (0.055, 0.15), (0.05, 0.175), (0, 0.18)]), carrot),
+        (ball(0.02, (-0.015, 0, 0.2), lambda co: Vector((co.x * 0.6, co.y * 0.4, co.z * 1.8))), carrot_green),
+        (ball(0.02, (0.015, 0, 0.2), lambda co: Vector((co.x * 0.6, co.y * 0.4, co.z * 1.8))), carrot_green),
+    ],
+    frame=0.34 * ING,
+    height=0.24 * ING,
+    line=0.6,
+)
+grown("ing-carrot")
+shroom_cap = soft("ItemShroomCap", (0.95, 0.36, 0.34), rough=0.3, coat=0.7)
+shroom_stem = soft("ItemShroomStem", (0.98, 0.95, 0.88), rough=0.5, coat=0.2)
+item(
+    "ing-mushroom",
+    [
+        (lathe([(0, 0), (0.035, 0), (0.03, 0.08), (0, 0.08)]), shroom_stem),
+        (ball(0.075, (0, 0, 0.09), lambda co: Vector((co.x, co.y, max(co.z, -0.01) * 0.8))), shroom_cap),
+    ]
+    + [(build, shroom_stem) for build in front_dots(0.075, [(0.9, 0.45), (2.3, 0.5), (4.6, 0.25)], 0.01)],
+    frame=0.3 * ING,
+    height=0.16 * ING,
+    line=0.6,
+)
+grown("ing-mushroom")
+# Die Tupfen sitzen auf der Kappe, nicht auf einer Kugel am Boden; ohne Kontur, sonst Ringe
+for o in items["ing-mushroom"]["objects"][2:]:
+    o.location.z += (0.09 - 0.075) * ING
+    noline.objects.link(o)
+    sc.collection.objects.unlink(o)
+tomato_m = soft("ItemTomato", (0.98, 0.3, 0.28), rough=0.2, coat=0.9, emit=0.04)
+item(
+    "ing-tomato",
+    [(ball(0.075, (0, 0, 0.068), lambda co: Vector((co.x, co.y, co.z * 0.9))), tomato_m)]
+    + [(ball(0.01, (0.016 * math.cos(a), 0.016 * math.sin(a), 0.132), lambda co: Vector((co.x * 1.6, co.y * 0.7, co.z * 0.6))), carrot_green) for a in (0.3, 1.55, 2.8, 4.05, 5.3)]
+    + [(ball(0.007, (0, 0, 0.145), lambda co: Vector((co.x, co.y, co.z * 1.8))), carrot_green)],
+    frame=0.26 * ING,
+    height=0.15 * ING,
+    line=0.6,
+)
+grown("ing-tomato")
+broc_m = soft("ItemBroccoli", (0.36, 0.68, 0.34), rough=0.45, coat=0.4)
+broc_stem = soft("ItemBroccoliStem", (0.62, 0.84, 0.5), rough=0.45, coat=0.4)
+item(
+    "ing-broccoli",
+    [(lathe([(0, 0), (0.03, 0), (0.025, 0.09), (0, 0.09)]), broc_stem)]
+    + [(ball(r, at), broc_m) for r, at in ((0.05, (0, 0, 0.14)), (0.042, (-0.05, 0, 0.11)), (0.042, (0.05, 0, 0.11)), (0.038, (-0.03, -0.03, 0.17)), (0.038, (0.03, -0.03, 0.17)))],
+    frame=0.3 * ING,
+    height=0.2 * ING,
+    line=0.6,
+)
+grown("ing-broccoli")
+
+# Ereignisse (M3.23): Marienkäfer, Herbstblätter, Regentropfen, Pfütze
+bug_red = soft("ItemLadybug", (0.95, 0.22, 0.2), rough=0.2, coat=0.9, emit=0.05)
+bug_black = soft("ItemLadybugDots", (0.15, 0.13, 0.16), rough=0.4, coat=0.5)
+BUG = 0.035
+item(
+    "ladybug",
+    [
+        (ball(BUG, (0, 0, BUG)), bug_red),
+        (ball(BUG * 0.45, (BUG * 0.95, 0, BUG * 0.7)), bug_black),
+    ]
+    + [(build, bug_black) for build in front_dots(BUG, [(0.8, 0.5), (2.4, 0.5), (4.4, 0.45)], BUG * 0.14)],
+    frame=0.12,
+    height=BUG * 2,
+    line=0.4,
+)
+for o in items["ladybug"]["objects"][2:]:
+    noline.objects.link(o)
+    sc.collection.objects.unlink(o)
+for name, color in (("leaf-orange", (1.0, 0.6, 0.22)), ("leaf-red", (0.9, 0.3, 0.22))):
+    item(
+        name,
+        [(petal_leaf(0.4 if name == "leaf-orange" else -0.5), soft(f"Item-{name}", color, rough=0.45, coat=0.3, emit=0.06))],
+        frame=0.2,
+        height=2 * PETAL_LIFT,
+        line=0.45,
+    )
+rain_m = clear(mat("ItemRain", (0.55, 0.78, 1.0), rough=0.05, alpha=0.85, coat=1.0, method="BLENDED"))
+item(
+    "raindrop",
+    [(ball(0.02, (0, 0, 0.02), lambda co: teardrop(co * 15) / 15), rain_m)],
+    frame=0.12,
+    height=0.06,
+    line=0.4,
+)
+puddle_m = soft("ItemPuddle", (0.45, 0.68, 0.95), rough=0.05, coat=1.0, emit=0.08)
+item(
+    "puddle",
+    [(ball(0.28, (0, 0, 0.012), lambda co: Vector((co.x * 1.3, co.y * 0.9, co.z * 0.08))), puddle_m)],
+    frame=0.9,
+    height=0.04,
+    glints=[((-0.12, -0.05, 0.02), 0.02)],
+    line=0.5,
+)
+
 # --- Schalenhälften (M2.7): Beim Schlüpfen springt die Schale an der Bruchlinie auf. In echter
 # Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen; `seat`: so
 # hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
@@ -1127,7 +1328,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake"]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

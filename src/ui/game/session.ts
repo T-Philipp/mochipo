@@ -106,8 +106,11 @@ export interface Session {
 	leave(): Promise<void>;
 	/** Merkt sich, was der Spieler gesehen hat (Form, Stufe, Reifungen, Abschied), und speichert es. */
 	markShown(shown: Shown): void;
-	/** Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. */
-	addFind(find: string): void;
+	/**
+	 * Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. `lateDay`: ein später Fund
+	 * (M3.23) an diesem Ortstag, der nächste kommt erst nach ein paar Tagen.
+	 */
+	addFind(find: string, lateDay?: number): void;
 	/** Eine Runde „Blüten fangen“ mit so vielen gefangenen Blüten; ein neuer Rekord bleibt bei diesem Mochipo. */
 	noteBlossoms(caught: number): void;
 	/**
@@ -435,10 +438,17 @@ export function createSession(options: SessionOptions): Session {
 			]);
 			return { companions, seen: unlocks.map((unlock) => unlock.form) };
 		},
-		addFind(find) {
+		addFind(find, lateDay) {
 			if (!life || life.pet.finds?.includes(find)) return;
 			const finds = [...(life.pet.finds ?? []), find];
-			life = { ...life, pet: { ...life.pet, finds } };
+			life = {
+				...life,
+				pet: {
+					...life.pet,
+					finds,
+					...(lateDay === undefined ? {} : { lateFindDay: lateDay }),
+				},
+			};
 			pet.value = life.pet;
 			petChanged = true;
 			void save(true);

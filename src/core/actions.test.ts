@@ -200,6 +200,21 @@ describe("Spielen", () => {
 		expect(played.style.plays).toBe(1);
 	});
 
+	it("ändert beim Küchenspiel das Gewicht nicht, zählt aber wie jedes Spiel (M3.23, BO)", () => {
+		const cooked = done(
+			apply(state({ weight: 12 }), { ...play("won"), activity: "recipe" }),
+		);
+		expect(cooked.weight).toBe(12);
+		expect(cooked).toMatchObject({ mood: 4, fullness: state().fullness });
+		expect(cooked.style.plays).toBe(1);
+		expect(cooked.likes.gourmet ?? 0).toBeGreaterThan(0);
+		// Andere Spiele machen weiter leichter
+		const caught = done(
+			apply(state({ weight: 12 }), { ...play("won"), activity: "blossoms" }),
+		);
+		expect(caught.weight).toBeCloseTo(11.6);
+	});
+
 	it("zählt als Zuwendung, gewonnen wie verloren", () => {
 		expect(affectionDays(done(apply(state(), play("lost"))))).toBe(1);
 		expect(affectionDays(done(apply(state(), play("won"))))).toBe(1);

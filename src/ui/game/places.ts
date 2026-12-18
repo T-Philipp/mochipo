@@ -227,10 +227,14 @@ export function callsOf(
 		: isLow(levelOf(need, state, pet));
 }
 
+/** Was beim Kochen (M3.23) in der Küche weggeräumt ist: Platz für Topf und Zutaten. */
+const CLEARED_FOR_COOKING: readonly ItemName[] = ["meal", "meal-2", "snack"];
+
 /**
  * Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. Im
- * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen. Die
- * Turnmatte liegt erst da, wenn Mochipo etwas lernen kann (M2.17).
+ * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen, und in
+ * der Küche stehen dann nur Topf und Zutaten. Die Turnmatte liegt erst da, wenn Mochipo
+ * etwas lernen kann (M2.17).
  */
 export function itemsAt(
 	place: PlaceName,
@@ -239,7 +243,9 @@ export function itemsAt(
 ): readonly ItemName[] {
 	const items: ItemName[] = PLACES[place].items.filter(
 		(name) =>
-			!(playing && name === "ball") && (name !== "mat" || matHere(state.stage)),
+			!(playing && name === "ball") &&
+			!(playing && CLEARED_FOR_COOKING.includes(name)) &&
+			(name !== "mat" || matHere(state.stage)),
 	);
 	if (state.illness) items.push("medicine");
 	return items;

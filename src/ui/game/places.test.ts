@@ -86,6 +86,9 @@ describe("Orte", () => {
 		const state = baby();
 		expect(itemsAt("meadow", state)).toContain("ball");
 		expect(itemsAt("meadow", state, true)).not.toContain("ball");
+		// Beim Kochen (M3.23) stehen in der Küche nur Topf und Zutaten
+		expect(itemsAt("kitchen", state)).toContain("meal");
+		expect(itemsAt("kitchen", state, true)).toEqual([]);
 		expect(itemsAt("meadow", state, true)).toContain("tree");
 	});
 

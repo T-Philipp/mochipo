@@ -364,6 +364,16 @@
 	touch-action: none;
 }
 
+/* Küchenspiel (M3.23): Zutaten antippen; die Gedankenblase zeigt nur, man tippt nicht drauf */
+.scene-item.ingredient {
+	cursor: pointer;
+	touch-action: none;
+}
+
+.wish.recipe-thought {
+	pointer-events: none;
+}
+
 .scene-item.hide-bush {
 	cursor: pointer;
 }

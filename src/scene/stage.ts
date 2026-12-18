@@ -1360,7 +1360,7 @@ export function createStage(options: StageOptions): Stage {
 		for (const { prop, sprite: id } of props.values()) {
 			const sprite = spriteOf(id);
 			// Wer fliegt oder irgendwo sitzt, wirft keinen Schatten auf den Boden
-			if (!sprite || prop.kind === "flyer") continue;
+			if (!sprite || prop.kind === "flyer" || prop.kind === "fixed") continue;
 			const height = Math.min(1, prop.h / 0.35);
 			const visible = prop.shown.value;
 			if (visible < 0.02) continue;

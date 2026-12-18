@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLACES, type PlaceName } from "./places";
-import { fulfills, pickWish, WISHES } from "./wishes";
+import { fulfills, gameAt, pickWish, WISHES } from "./wishes";
 
 describe("Kleine Wünsche (M2.15 b)", () => {
 	it("hat für jeden Ort mindestens einen Wunsch, jeder mit Handlung oder Spiel", () => {
@@ -47,8 +47,20 @@ describe("Wunsch „üben?“ (M2.17, AO4)", () => {
 				(roll) => pickWish("room", roll, undefined, WISHES, round)?.moves,
 			).length / rolls.length;
 		expect(share(true)).toBeGreaterThan(share(false));
-		expect(pickWish("kitchen", 0.99, undefined, WISHES, false)?.id).toBe(
-			"snack",
-		);
+		// Nicht rundlich gehört der Snack wieder dazu
+		expect(
+			rolls.some(
+				(roll) =>
+					pickWish("kitchen", roll, undefined, WISHES, false)?.id === "snack",
+			),
+		).toBe(true);
+	});
+
+	it("bietet das Küchenspiel erst ab der Jugend an (M3.23, BP), die anderen Spiele immer", () => {
+		expect(gameAt("recipe", "child")).toBe(false);
+		expect(gameAt("recipe", "teen")).toBe(true);
+		expect(gameAt("recipe", "senior")).toBe(true);
+		for (const game of ["hide", "blossoms", "bubbles", "tricks"] as const)
+			expect(gameAt(game, "baby"), game).toBe(true);
 	});
 });

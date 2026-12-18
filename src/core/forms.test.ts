@@ -7,6 +7,7 @@ import {
 	fallbackForm,
 	formOf,
 	formsOf,
+	offeredAt,
 	sleepOf,
 	stageOf,
 	successors,
@@ -381,8 +382,40 @@ describe("Erweiterung nur über Daten", () => {
 	});
 });
 
+describe("Beschäftigungen je Stufe (M3.23, BO)", () => {
+	it("gibt es ohne Angabe immer, sonst ab der genannten Stufe", () => {
+		expect(offeredAt({}, "baby")).toBe(true);
+		expect(offeredAt({ from: "teen" }, "child")).toBe(false);
+		expect(offeredAt({ from: "teen" }, "teen")).toBe(true);
+		expect(offeredAt({ from: "teen" }, "senior")).toBe(true);
+		// Eine unbekannte Stufe gilt als noch nicht so weit
+		expect(offeredAt({ from: "teen" }, "elder")).toBe(false);
+	});
+
+	it("bietet das Küchenspiel ab der Jugend, die Spiele des Babys von Anfang an (BP)", () => {
+		const of = (id: string) =>
+			CATALOG.activities.find((activity) => activity.id === id) ?? {};
+		expect(offeredAt(of("recipe"), "child")).toBe(false);
+		expect(offeredAt(of("recipe"), "teen")).toBe(true);
+		for (const id of ["blossoms", "hide", "bubbles"])
+			expect(offeredAt(of(id), "baby"), id).toBe(true);
+	});
+});
+
 describe("Prüfung des Katalogs", () => {
 	const problems = (catalog: Catalog) => checkCatalog(catalog).join("\n");
+
+	it("meldet eine Beschäftigung ab einer Stufe, die es nicht gibt", () => {
+		expect(
+			problems({
+				...CATALOG,
+				activities: [
+					...CATALOG.activities,
+					{ id: "later", kind: "play", from: "elder", feeds: { nimble: 1 } },
+				],
+			}),
+		).toContain("Beschäftigung „later“: Stufe „elder“ fehlt");
+	});
 
 	it("meldet doppelte und falsch geschriebene IDs", () => {
 		expect(problems(withForms({ id: "baby", stage: "teen" }))).toContain(

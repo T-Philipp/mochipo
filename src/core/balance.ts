@@ -260,10 +260,28 @@ const values = {
 	},
 
 	/**
+	 * Küchenspiel „Rezept“ (M3.23, BO, BP, Platzhalter): So viele Zutaten hat ein Rezept je
+	 * Stufe des Könnens (wer gewinnt, bekommt längere); Mochipo denkt an jede so lange (ms),
+	 * mit dieser Pause dazwischen.
+	 */
+	recipe: {
+		length: [2, 3, 4] as PerSkill,
+		showMs: 1200,
+		gapMs: 350,
+	},
+
+	/**
 	 * Fundstücke (M2.15 e, Platzhalter): so wahrscheinlich findet Mochipo nach einer
 	 * gewonnenen Runde etwas Neues. Bei sechs Funden ist die Sammlung nach gut 15 Siegen voll.
 	 */
-	finds: { chance: 0.4 },
+	finds: {
+		chance: 0.4,
+		/**
+		 * Späte Funde (M3.23, BO, Platzhalter): Erwachsene finden höchstens alle so vielen Tage
+		 * einen, damit sie sich über die ganze Erwachsenenzeit verteilen.
+		 */
+		lateEveryDays: 5,
+	},
 
 	/**
 	 * Kleine Ereignisse (M2.17 Schritt 2, AQ, Platzhalter), in Sekunden: das erste so lange

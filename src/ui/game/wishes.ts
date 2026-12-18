@@ -23,11 +23,21 @@ export type Act =
 	/** Eine Runde eines Spiels ist gewonnen (für die Fundstücke, M2.15 e). */
 	| "won";
 
-/** Spiele, die ein Wunsch starten kann; `tricks`: Kunststück üben auf der Turnmatte (M2.17). */
-export type MiniGame = "hide" | "blossoms" | "bubbles" | "tricks";
+/**
+ * Spiele, die ein Wunsch starten kann; `tricks`: Kunststück üben auf der Turnmatte (M2.17);
+ * `recipe`: das Küchenspiel (M3.23).
+ */
+export type MiniGame = "hide" | "blossoms" | "bubbles" | "tricks" | "recipe";
 
 export type WishId =
-	"pet" | "ball" | "hide" | "blossoms" | "bubbles" | "snack" | "practice";
+	| "pet"
+	| "ball"
+	| "hide"
+	| "blossoms"
+	| "bubbles"
+	| "snack"
+	| "practice"
+	| "recipe";
 
 export interface Wish {
 	readonly id: WishId;
@@ -51,6 +61,8 @@ export const WISHES: readonly Wish[] = [
 	{ id: "blossoms", places: ["meadow"], game: "blossoms", moves: true },
 	{ id: "bubbles", places: ["bath"], game: "bubbles", moves: true },
 	{ id: "snack", places: ["kitchen"], act: "snack", treat: true },
+	// Ab der Jugend (M3.23, BP): Die Küche bietet es nur an, wenn es das Spiel schon gibt (`gameAt`)
+	{ id: "recipe", places: ["kitchen"], game: "recipe" },
 	// Einmal am Tag, solange heute noch eine Übung zählt (M2.17, AO4); angeboten vom Zimmer
 	{ id: "practice", places: ["room"], game: "tricks", moves: true },
 ];

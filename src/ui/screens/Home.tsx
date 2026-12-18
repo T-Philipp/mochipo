@@ -21,7 +21,16 @@ import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import { EventField, useEvents } from "../game/EventField";
 import { FriendlyWish, useWishes } from "../game/FriendlyWish";
-import { FINDS, type Find, findSpot, pickFind } from "../game/finds";
+import {
+	FINDS,
+	type Find,
+	findSpot,
+	isLate,
+	pickFind,
+	SHELF,
+	shelfHere,
+	shelfSpot,
+} from "../game/finds";
 import { type Game, TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
@@ -41,11 +50,13 @@ import {
 	type PlaceName,
 	placeOf,
 } from "../game/places";
+import { RecipeField, useRecipe } from "../game/RecipeField";
 import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { livedDays, vacationDaysLeft } from "../game/status";
 import { TrickField, useTricks } from "../game/TrickField";
 import { currentTrick, learned, pickShow, practisedOn } from "../game/tricks";
 import { Wish } from "../game/Wish";
+import { gameAt } from "../game/wishes";
 import {
 	IconClean,
 	IconCompanions,
@@ -326,11 +337,14 @@ export function Home({
 	const bubbles = useBubbles(game, here === "bath" && canPlayNow);
 	// Kunststücke üben auf der Turnmatte im Zimmer (M2.17)
 	const tricks = useTricks(game, here === HOME && canPlayNow);
+	// Küchenspiel „Rezept“ ab der Jugend (M3.23, BP)
+	const recipe = useRecipe(game, here === "kitchen" && canPlayNow);
 	const playing =
 		blossoms.round !== undefined ||
 		hide.round !== undefined ||
 		bubbles.round !== undefined ||
-		tricks.round !== undefined;
+		tricks.round !== undefined ||
+		recipe.round !== undefined;
 	// Frei für Einfälle und Wünsche: kein Spiel, kein Quengeln, kein Schlaf
 	const free = canPlayNow && !playing && !state.whining && !state.asleep;
 	// Mochipo lebt sichtbar (M2.15 d): Einfälle, wenn man es in Ruhe lässt und es ihm gut geht
@@ -365,10 +379,18 @@ export function Home({
 		// Erst nach der Freude über den Sieg; eine Berührung dazwischen hebt den Fund nicht auf
 		window.clearTimeout(findTimer.current);
 		findTimer.current = window.setTimeout(() => {
-			const finds = session.pet.value?.finds ?? [];
-			const find = pickFind(finds, Math.random(), Math.random());
+			const pet = session.pet.value;
+			const state = session.state.value;
+			if (!pet || !state) return;
+			// Späte Funde nur als Erwachsener und höchstens alle paar Tage (M3.23)
+			const day = localDay(pet, state.minute, state.utcOffsetMinutes);
+			const find = pickFind(pet.finds ?? [], Math.random(), Math.random(), {
+				stage: state.stage,
+				day,
+				lateFindDay: pet.lateFindDay,
+			});
 			if (!find) return;
-			session.addFind(find);
+			session.addFind(find, isLate(find) ? day : undefined);
 			director.react(FOUND);
 			setFound({ find, at: performance.now() });
 		}, FIND_AFTER_MS);
@@ -400,9 +422,13 @@ export function Home({
 			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
 			: here === "bath"
 				? { bubbles: () => bubbles.start() }
-				: practiceOpen && !askedToday
-					? { tricks: () => tricks.start() }
-					: {},
+				: here === "kitchen"
+					? state && gameAt("recipe", state.stage)
+						? { recipe: () => recipe.start() }
+						: {}
+					: practiceOpen && !askedToday
+						? { tricks: () => tricks.start() }
+						: {},
 	);
 	// Gemerkt wird erst, wenn der Wunsch vorbei ist: Solange er steht, muss ein Tipp noch starten
 	const wishBefore = useRef<string | undefined>(undefined);
@@ -509,12 +535,29 @@ export function Home({
 			...hide.props,
 			...bubbles.props,
 			...events.props,
+			...recipe.props,
 		);
-		// Fundstücke liegen im Zimmer vorn am Boden (M2.15 e)
-		if (here === HOME)
+		// Fundstücke liegen im Zimmer vorn am Boden (M2.15 e); die späten stehen ab der
+		// Erwachsenenzeit auf dem Wandbrett (M3.23)
+		if (here === HOME) {
+			const reach = stage?.reach() ?? 0.6;
+			if (state && shelfHere(state.stage))
+				onStage.push({
+					name: "shelf",
+					sprite: "shelf",
+					kind: "fixed",
+					x: SHELF.x * reach,
+					z: SHELF.z,
+					h: SHELF.h,
+				});
 			for (const find of pet?.finds ?? []) {
 				if (!(FINDS as readonly string[]).includes(find)) continue;
-				const spot = findSpot(find as Find, stage?.reach() ?? 0.6);
+				if (isLate(find)) {
+					const spot = shelfSpot(find, reach);
+					onStage.push({ name: find, sprite: find, kind: "fixed", ...spot });
+					continue;
+				}
+				const spot = findSpot(find as Find, reach);
 				onStage.push({
 					name: find,
 					sprite: find,
@@ -523,6 +566,7 @@ export function Home({
 					z: spot.z,
 				});
 			}
+		}
 	}
 	const placements = onStage
 		.map((prop) => `${prop.name}:${prop.sprite}`)
@@ -835,6 +879,9 @@ export function Home({
 			{hide.round && <HideField game={game} hide={hide} />}
 			{bubbles.round && <BubbleField game={game} bubbles={bubbles} />}
 			{tricks.round && <TrickField game={game} tricks={tricks} />}
+			{recipe.round && (
+				<RecipeField game={game} recipe={recipe} top={wishTop} />
+			)}
 			{events.current && !playing && (
 				<EventField game={game} events={events} top={wishTop} />
 			)}

@@ -84,6 +84,11 @@ export interface Pet {
 	readonly seen?: Seen | undefined;
 	/** Fundstücke dieses Mochipo (M2.15 e), Namen der Bilder. Der Kern benutzt sie nicht. */
 	readonly finds?: readonly string[] | undefined;
+	/**
+	 * Ortstag des letzten späten Funds (M3.23, BO): Erwachsene finden höchstens alle paar Tage
+	 * einen. Der Kern benutzt ihn nicht.
+	 */
+	readonly lateFindDay?: number | undefined;
 	/** Rekord in „Blüten fangen“ (AB2): die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
 	readonly bestBlossoms?: number | undefined;
 	/** Kunststücke dieses Mochipo und wie weit sie geübt sind (M2.17). Der Kern benutzt sie nicht. */
