@@ -453,7 +453,7 @@ Steht in der Übersicht vor M2.12.
 - [x] CSP in `vercel.json`: nur eigene Quellen, nichts von fremden Servern
 - [x] `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`; dazu HSTS, COOP, CORP und `X-Frame-Options` (AL4)
 - [x] Im Browser geprüft: keine CSP-Verstöße in App und Service Worker (Chromium und WebKit, auch offline und in der Werkbank; End-to-End-Test unter der CSP)
-- [ ] Live nach dem Deploy: Header kommen an, die Challenge der Firewall geht noch durch
+- [x] Live nach dem Deploy: Header kommen an, die Challenge der Firewall geht noch durch (2026-12-18 in Philipps Chrome)
 
 ### M2.12 Produktiv-Deploy
 
