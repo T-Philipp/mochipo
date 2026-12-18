@@ -62,7 +62,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.18 | Gewicht mit Folgen | M2.17 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
-| M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
+| M3.13 | Weitere Formen je nach Erziehung und Pflege | M2.18 | offen |
+| M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
 | M3.11 | Ei als Form ausgestalten und in Ebenen rendern | M3.9, M3.10 | offen |
 | M3.3 | Formen-Generator | M3.2, M3.9 | offen |
 | M3.4 | Animationen und Ausdrücke als Daten | M2.3 | offen |
@@ -70,7 +71,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.6 | Ebenen-Packer | M3.5, M2.3 | offen |
 | M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
 | M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
-| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.12 | offen |
+| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.13 | offen |
 | M2.16 | Großes Aufräumen vor der Testwoche | P3 | offen |
 | **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.16, P3 | offen |
 | M4.1 | Geräusche | P3 | offen |
@@ -485,6 +486,14 @@ Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausga
 - [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
 - [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
 
+### M3.13 Weitere Formen je nach Erziehung und Pflege
+
+Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp am 2026-12-16: „Es sollen weitere Formen für mehr Eigenart je nach Erziehung und Pflege kommen.“ Steht vor M3.9, damit die neuen Formen dort gleich mit ausgestaltet werden. Einzelheiten zu Beginn der Aufgabe mit Bedenken und Alternativen.
+
+- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt
+- [ ] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden)
+- [ ] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung
+
 ### M3.9 Alle Formen ausgestalten
 
 Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
@@ -538,6 +547,9 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 - [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen
 - [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen
 - [ ] Gleiche Animation funktioniert für alle Formen
+- [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Vorher mit Philipp die Abgrenzung zu R3 „kein Schmollen wegen Abwesenheit“ klären
+- [ ] Der Senior wird über Tage ruhiger (Ablauf „Abschied“ in `docs/design.md`, mit M0.6 abgenommen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Mit Philipp geklärt, ob es mehr Kunststücke (in AO waren rund sechs je Leben genannt) und mehr Ereignisse (Regen, Marienkäfer, Tag-Geburtstage, Jahreszeiten) geben soll (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 
 ### M3.5 Headless-Rendering der Ebenen
 
@@ -555,6 +567,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 - [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum)
 - [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
 - [ ] Bodenschatten für Mochipo
+- [ ] Decke für den Urlaubs-Modus: in der Pause schläft Mochipo zugedeckt (Y3, 2026-12-17) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Erinnerungskarte mit sprechenden Symbolen, die ohne Text verständlich sind (Philipp, 2026-12-18, Variante c): Stufe mit Weg zur nächsten, Gewicht etwa als Mochipos eigene Silhouette, Erziehung mit einem eigenen Zeichen statt der Schleife; dabei den oben abgeschnittenen Ring der aktuellen Stufe beheben
 
 ### M3.8 Einbau und Performance
@@ -574,7 +587,7 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 Neu am 2026-12-18 (Philipp, AN, Entscheidungslog), Richtung entschieden am selben Tag (AO): neue Bilder gleich richtig in Blender, drei Schritte, jeder wird gezeigt. Steht in der Übersicht vor M3.1, damit die neuen Dinge in Phase 3 gleich ihre endgültigen Bilder bekommen. Anlass: Nach rund einer Minute ist nichts mehr zu tun, auch nach der Nacht. Philipp: „vielleicht ist es mein ‚ok die Blasen sind voll, dann kann ich ja wieder die App zu machen‘“. Einzelheiten werden zu Beginn der Aufgabe abgestimmt, mit Bedenken und Alternativen.
 
 - [x] (a) Etwas, das über Tage wächst, mit Deckel je Tag: etwa Kunststücke, die Mochipo durch tägliches Üben lernt und danach von sich aus zeigt. Belohnt wird das Wiederkommen, nicht das Durchspielen, ohne Währung. **Schritt 1 gebaut am 2026-12-18** (Turnmatte aus Blender, Üben im richtigen Moment, Purzelbaum, Pfannkuchen, Sternsprung; Bild `docs/bilder/kunststuecke-m2.17.png`); Kunststücke nach der Begrüßung gebaut in Schritt 3
-- [x] (b) Jeder Besuch bringt etwas Unvorhersehbares: kleine Ereignisse wie ein Vogel auf der Wiese, Regen, ein Fund vor der Tür, ein Traum am Morgen. **Schritt 2 gebaut am 2026-12-18** (AQ): Vogel auf der Lampe, Schmetterling, Traum am Morgen, Schnee auf der Wiese im Winter, alles aus Blender; Bild `docs/bilder/ereignisse-m2.17.png`; Vogelruf vorerst „Tschilp“, Philipp kann in der Werkbank vergleichen
+- [x] (b) Jeder Besuch bringt etwas Unvorhersehbares: kleine Ereignisse wie ein Vogel auf der Wiese, Regen, ein Fund vor der Tür, ein Traum am Morgen. **Schritt 2 gebaut am 2026-12-18** (AQ): Vogel auf der Lampe, Schmetterling, Traum am Morgen, Schnee auf der Wiese im Winter, alles aus Blender; Bild `docs/bilder/ereignisse-m2.17.png`; Vogelruf „Tschilp“, von Philipp am 2026-12-18 bestätigt
 - [x] Volle Blasen sagen nicht mehr „fertig“: Wer alles erledigt hat, sieht, dass es noch etwas zu entdecken gibt (aus Philipps Satz oben). Gebaut am 2026-12-18 nach Claudes Empfehlung zum Ansehen: Funkeln an der Matte, Wunsch „üben?“ einmal am Tag, Kunststück nach der Begrüßung (AO4, AR); Philipp entscheidet, wenn er es gesehen hat
 - [x] Tests (der Kern ist unverändert, kein Simulator nötig); End-to-End-Test zum Abschluss
 
@@ -594,6 +607,7 @@ Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit d
 
 Neu am 2026-12-18 (Philipp, AM1). Steht nach P3 und vor P2. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
 
+- [ ] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`)
 - [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
 - [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
@@ -603,6 +617,8 @@ Neu am 2026-12-18 (Philipp, AM1). Steht nach P3 und vor P2. Ab der Testwoche zä
 
 Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen lassen. Für Alpha-Tests haben wir die Bots“).
 
+- [ ] Vorher entschieden: Deploy ab P2 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Eine Woche Test in der Familie
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
@@ -618,6 +634,9 @@ Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen 
 
 - [ ] Rückmeldungen aus `docs/feedback.md` ausgewertet, Werte in `balance.ts` angepasst
 - [ ] Lebenslauf-Simulator erneut laufen lassen, `docs/balancing.md` aktualisiert
+- [ ] Sperrfrist der Pause entschieden (Y3, nach M2.15 c; die Pause lässt sich als Alltagswerkzeug nutzen, Beobachtungen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] In der Testwoche gefragt, ob jemand das echte Wecken vermisst (R2, „frühestens nach der Testwoche“) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): Stern zu häufig (Schulkind 89 %, Philipp: „nur für viel Arbeit“), „Loben schlägt Schimpfen“ (Feinschliff), Bots im Simulator spielen M2.15 nicht, „Offen aus Phase 1, ohne Zielaufgabe“
 
 ### M4.7 Push-Nachrichten: Entscheidung nach der Testwoche
 

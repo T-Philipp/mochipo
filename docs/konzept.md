@@ -466,3 +466,4 @@ Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne 
 - Besuche: zwei Mochipos treffen sich per Link oder QR
 - weitere Minispiele, Jahreszeiten, Wetter, Tag-Nacht-Wechsel nach echter Uhrzeit
 - weitere Sprachen (Texte sind von Anfang an übersetzbar)
+- Play Store prüfen (Philipp, 2026-12-17: „ob eine googlePlay Store Einbindung möglich ist“), etwa als TWA; dann muss `/.well-known/assetlinks.json` an der Challenge der Firewall vorbei
