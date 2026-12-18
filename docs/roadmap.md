@@ -59,6 +59,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 (Philipp sieht es an, AP, AR) |
+| M2.18 | Gewicht mit Folgen | M2.17 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
@@ -576,6 +577,18 @@ Neu am 2026-12-18 (Philipp, AN, Entscheidungslog), Richtung entschieden am selbe
 - [x] (b) Jeder Besuch bringt etwas Unvorhersehbares: kleine Ereignisse wie ein Vogel auf der Wiese, Regen, ein Fund vor der Tür, ein Traum am Morgen. **Schritt 2 gebaut am 2026-12-18** (AQ): Vogel auf der Lampe, Schmetterling, Traum am Morgen, Schnee auf der Wiese im Winter, alles aus Blender; Bild `docs/bilder/ereignisse-m2.17.png`; Vogelruf vorerst „Tschilp“, Philipp kann in der Werkbank vergleichen
 - [x] Volle Blasen sagen nicht mehr „fertig“: Wer alles erledigt hat, sieht, dass es noch etwas zu entdecken gibt (aus Philipps Satz oben). Gebaut am 2026-12-18 nach Claudes Empfehlung zum Ansehen: Funkeln an der Matte, Wunsch „üben?“ einmal am Tag, Kunststück nach der Begrüßung (AO4, AR); Philipp entscheidet, wenn er es gesehen hat
 - [x] Tests (der Kern ist unverändert, kein Simulator nötig); End-to-End-Test zum Abschluss
+
+### M2.18 Gewicht mit Folgen
+
+Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit den bisherigen Regeln wird jedes Mochipo „rundlich“, auch bei guter Pflege (nachgemessen mit dem Simulator); die Idee „wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo“ steht seit 2026-12-16 im Konzept, war aber nie eingeplant. Philipp: „Wenn ich ihn bewusst überfüttere und er isst und isst und isst, soll man das schon merken.“ Zahlen sind Platzhalter und werden mit dem Simulator eingestellt. Folgen freundlich, ohne Spott (Kinder spielen mit), der Weg zurück ist sichtbar.
+
+- [ ] Stoffwechsel im Kern (AS1): wach langsam bis zum Normalgewicht der Stufe, lange Hunger senkt darunter; neue Regelversion, Tests
+- [ ] Simulator misst das Gewicht je Stufe: wer nur bei Hunger füttert, bleibt „gut“, viel Kuchen und wenig Spiel ergibt „rundlich“, Vernachlässigung „leicht“; `docs/balancing.md` zeigt es
+- [ ] Aussehen stufenlos mit dem Gewicht (AS2): rundlich breiter, tiefer, schwerer im Wackeln; leicht schmaler und höher
+- [ ] Trägheit (AS3): rundlich langsamer, niedriger, seltener Einfälle, schnauft nach dem Spielen, Kunststücke mit längerem Schwungholen
+- [ ] Folgen in den Regeln (AS4 a, b): Kuchen machen ein rundliches Mochipo eher krank; das Gewicht wirkt bei der Entwicklung auf die Form, eine rundliche Form ist nicht schlechter. (c) schwerere Minispiele erst nach dem Ausprobieren
+- [ ] Anzeige auf der Karte passt zu den neuen Werten; die falsche Angabe in `balance.ts` („meist zwischen 40 und 160 %“) ist ersetzt
+- [ ] Tests, Simulator, End-to-End-Test zum Abschluss
 
 ### M2.16 Großes Aufräumen vor der Testwoche
 

@@ -218,7 +218,7 @@ F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fün
 
 Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen 30 g.
 
-Idee, von Philipp am 2026-12-16 gutgeheißen („klingt gut und spaßig“), Einzelheiten offen: Das Gewicht soll sichtbar wirken. Wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo. Bisher hat das Gewicht keine Wirkung.
+Idee, von Philipp am 2026-12-16 gutgeheißen („klingt gut und spaßig“), Einzelheiten offen: Das Gewicht soll sichtbar wirken. Wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo. Bisher hat das Gewicht keine Wirkung. **Eingeplant als M2.18 „Gewicht mit Folgen“** (entschieden am 2026-12-18, AS): Stoffwechsel bis zum Normalgewicht, Aussehen und Trägheit stufenlos mit dem Gewicht, Kuchen machen ein rundliches Mochipo eher krank, das Gewicht wirkt auf die Form.
 
 ## Emotionen und Animationen
 
