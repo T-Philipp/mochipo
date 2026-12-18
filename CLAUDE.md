@@ -50,6 +50,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 
 - **Fragen sind Fragen, keine Entscheidungen.** Erst antworten, dann Philipps Entscheidung abwarten. Nicht vorab umsetzen.
 - Nichts bauen, was nicht in Roadmap, Konzept oder Entscheidungslog steht oder ausdrücklich abgestimmt ist.
+- **Nichts Zugesagtes geht verloren.** Was Philipp gutheißt, verschiebt oder auf „später“ legt, bekommt im selben Commit eine offene Checkbox in `docs/roadmap.md` (Aufgabe für Version 1) oder einen Eintrag unter „Spätere Versionen“ in `docs/konzept.md`. Ein Satz in Konzept, Stand oder Entscheidungslog allein reicht nicht. Jeder Prüfpunkt und jeder Meilenstein-Abschluss beginnt mit dem Abgleich, ob alles Offene so nachgehalten ist (Philipp, 2026-12-18).
 - **Hinterfragen statt festnageln.** Balancing und Details sind bis Version 1 vorläufig. Zu Beginn jeder Aufgabe sagen, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und Alternativen nennen – auch gegen frühere Festlegungen. Die Reihenfolge der Aufgaben bleibt, ihr Inhalt darf sich ändern. Einzelheiten nicht auf Vorrat entscheiden lassen: Annahmen als Platzhalter setzen, änderbar halten und erst fragen, wenn der Punkt ansteht und Philipp das Ergebnis sehen kann. Nichts so bauen, dass ein späterer Umbau wehtut.
 - Klartext, Duzen, Deutsch. Keine erfundenen Fakten – bei Unsicherheit nachfragen oder als offen markieren.
 
