@@ -59,7 +59,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
-| M2.18 | Gewicht mit Folgen | M2.17 | offen |
+| M2.18 | Gewicht mit Folgen | M2.17 | in Arbeit · Claude Code · 2026-12-18 |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.13 | Weitere Formen je nach Erziehung und Pflege | M2.18 | offen |
@@ -595,10 +595,10 @@ Neu am 2026-12-18 (Philipp, AN, Entscheidungslog), Richtung entschieden am selbe
 
 Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit den bisherigen Regeln wird jedes Mochipo „rundlich“, auch bei guter Pflege (nachgemessen mit dem Simulator); die Idee „wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo“ steht seit 2026-12-16 im Konzept, war aber nie eingeplant. Philipp: „Wenn ich ihn bewusst überfüttere und er isst und isst und isst, soll man das schon merken.“ Zahlen sind Platzhalter und werden mit dem Simulator eingestellt. Folgen freundlich, ohne Spott (Kinder spielen mit), der Weg zurück ist sichtbar.
 
-- [ ] Stoffwechsel im Kern (AS1): wach langsam bis zum Normalgewicht der Stufe, lange Hunger senkt darunter; neue Regelversion, Tests
+- [ ] Stoffwechsel im Kern (AS1): wach langsam bis zum Normalgewicht der Stufe, lange Hunger senkt darunter; Gewicht in Prozent vom Normalgewicht statt in festen Gramm (AT); neue Regelversion, beim Wechsel einmalig das Normalgewicht (AT2); Tests
 - [ ] Simulator misst das Gewicht je Stufe: wer nur bei Hunger füttert, bleibt „gut“, viel Kuchen und wenig Spiel ergibt „rundlich“, Vernachlässigung „leicht“; `docs/balancing.md` zeigt es
 - [ ] Aussehen stufenlos mit dem Gewicht (AS2): rundlich breiter, tiefer, schwerer im Wackeln; leicht schmaler und höher
-- [ ] Trägheit (AS3): rundlich langsamer, niedriger, seltener Einfälle, schnauft nach dem Spielen, Kunststücke mit längerem Schwungholen
+- [ ] Trägheit (AS3, AT1): rundlich langsamer, niedriger, schnauft nach dem Spielen, Kunststücke mit längerem Schwungholen; statt seltener Einfälle öfter solche, die zurückführen (Wunsch nach Ballspielen oder einem Spiel)
 - [ ] Folgen in den Regeln (AS4 a, b): Kuchen machen ein rundliches Mochipo eher krank; das Gewicht wirkt bei der Entwicklung auf die Form, eine rundliche Form ist nicht schlechter. (c) schwerere Minispiele erst nach dem Ausprobieren
 - [ ] Anzeige auf der Karte passt zu den neuen Werten; die falsche Angabe in `balance.ts` („meist zwischen 40 und 160 %“) ist ersetzt
 - [ ] Tests, Simulator, End-to-End-Test zum Abschluss
