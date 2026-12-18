@@ -56,7 +56,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · 2026-12-17 · Philipp sieht es an |
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
 | M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
-| M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | offen |
+| M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | in Arbeit · Claude Code · 2026-12-18 (Richtung offen, AL) |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
