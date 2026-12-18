@@ -58,7 +58,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
-| M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | offen |
+| M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | in Arbeit · Claude Code · 2026-12-18 (Richtung offen, AO) |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
