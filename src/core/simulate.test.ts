@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, DAY, RULES_VERSION } from "./balance";
+import { CATALOG } from "./forms";
 import {
 	clockMinute,
 	firstSnapshot,
@@ -704,12 +705,26 @@ describe("Regelversion", () => {
 			...child({ fullness: 1 }),
 			temperament: inbornOf(pet.seed, BALANCE).temperament,
 		});
-		const result = run([], { ...snapshotOf(older), rules: 0 }, rest.minute + 5);
+		const result = run(
+			[],
+			{ ...snapshotOf(older), rules: RULES_VERSION },
+			rest.minute + 5,
+		);
 		expect(result.state).toEqual(tickTo(migrated, rest.minute + 5));
 		// Auch bei gleicher Regelversion: Felder können während der Entwicklung dazukommen.
 		expect(run([], snapshotOf(older), rest.minute + 5).state).toEqual(
 			result.state,
 		);
+	});
+
+	it("setzt das Gewicht beim Wechsel von einer Regelversion vor 9 einmalig aufs Normalgewicht (M2.18, AT2)", () => {
+		const round = child({ weight: 25 });
+		const normal = BALANCE.stages.child.normalWeight;
+		expect(migrate(round, pet, CATALOG, BALANCE, 8).weight).toBe(normal);
+		expect(migrate(round, pet, CATALOG, BALANCE, 9).weight).toBe(25);
+		const later = run([], { ...snapshotOf(round), rules: 8 }, round.minute);
+		expect(later.state.weight).toBe(normal);
+		expect(later.snapshot.rules).toBe(RULES_VERSION);
 	});
 
 	it("lässt einen vollständigen Zustand unverändert", () => {

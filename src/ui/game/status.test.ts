@@ -130,10 +130,11 @@ describe("Gewicht", () => {
 		expect(child(normal).grams).toBe(normal);
 		expect(child(normal * 0.5).band).toBe("light");
 		expect(child(normal * 2).band).toBe("round");
+		expect(child(normal + 0.4).grams).toBe(normal);
 	});
 
-	it("legt jeden Bereich auf ein Drittel der Skala, darüber bleibt der Zeiger am Ende", () => {
-		const { lightBelowPercent, roundAbovePercent } = BALANCE.weightBands;
+	it("legt jeden Bereich auf ein Drittel der Skala, außerhalb bleibt der Zeiger am Rand", () => {
+		const { lightBelowPercent, roundAbovePercent } = BALANCE.weight;
 		expect(child((normal * lightBelowPercent) / 100).scale).toBeCloseTo(1 / 3);
 		expect(child((normal * roundAbovePercent) / 100).scale).toBeCloseTo(2 / 3);
 		expect(child(0).scale).toBe(0);

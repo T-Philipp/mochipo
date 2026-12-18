@@ -22,6 +22,7 @@ describe("Charakterzüge", () => {
 			obedient: 0,
 			cheeky: 1,
 			"night-owl": 0,
+			round: 0,
 		});
 	});
 

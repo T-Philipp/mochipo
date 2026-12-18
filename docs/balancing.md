@@ -2,7 +2,7 @@
 
 Erzeugt mit `npm run lifesim` (M1.11). **Nicht von Hand ändern** – nach jeder Änderung an `src/core/balance.ts` oder an den Regeln neu erzeugen und den Unterschied ansehen.
 
-Regelversion 8 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
+Regelversion 9 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
 
 Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.
 
@@ -33,13 +33,13 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten. Zwischen zwei Handg
 | Schulkind | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
 | Berufstätig | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 90 % |
 | Dreimal am Tag | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 0 % |
-| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,2 | 100 % |
+| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 1,2 | 100 % |
 | Vergesslich | 37,0 (6,2–38,5) | 37,0 | 96 | 4 | 0 | 0 | 32,5 | 2,3 | 0 % |
 | Wochenendpause | 53,0 (53,0–53,1) | 73,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 58 % |
 | Spielkind | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 0 % |
 | Kuschler | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
 | Kuschler, dreimal | 48,5 (42,5–53,0) | 48,5 | 100 | 0 | 0 | 0 | 3,0 | 0,0 | 0 % |
-| Nascher | 46,0 (44,5–47,0) | 46,0 | 100 | 0 | 0 | 0 | 0,0 | 2,6 | 0 % |
+| Nascher | 47,0 (44,5–48,0) | 47,0 | 100 | 0 | 0 | 0 | 0,0 | 10,2 | 0 % |
 | Streng | 50,0 (44,0–53,0) | 50,0 | 100 | 0 | 0 | 0 | 2,0 | 0,0 | 0 % |
 | Lässt alles durchgehen | 32,0 (32,0–32,0) | 32,0 | 100 | 0 | 0 | 0 | 33,0 | 0,0 | 0 % |
 | Nachteule | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 46,0 | 7,2 | 0 % |
@@ -86,12 +86,12 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 |  | Erwachsen | 10925 | 6,3 | 1,8 | 0 % |  |
 |  | Senior | 1489 | 6,3 | 1,8 | 0 % |  |
 |  | alle | 15401 | 6,4 | 1,9 | 0 % | 2 % |
-| Snack-Fan | Baby | 251 | 7,2 | 2,1 | 0 % |  |
-|  | Kind | 1032 | 4,5 | 2,1 | 0 % |  |
+| Snack-Fan | Baby | 252 | 7,2 | 2,1 | 0 % |  |
+|  | Kind | 1029 | 4,6 | 2,1 | 0 % |  |
 |  | Jugend | 2805 | 4,1 | 1,9 | 0 % |  |
-|  | Erwachsen | 14667 | 4,1 | 1,9 | 0 % |  |
-|  | Senior | 2007 | 4,1 | 1,9 | 0 % |  |
-|  | alle | 20762 | 4,2 | 1,9 | 0 % | 1 % |
+|  | Erwachsen | 14670 | 4,1 | 1,8 | 0 % |  |
+|  | Senior | 2000 | 4,1 | 1,9 | 0 % |  |
+|  | alle | 20756 | 4,2 | 1,9 | 0 % | 1 % |
 | Vergesslich | Baby | 120 | 8,9 | 1,8 | 0 % |  |
 |  | Kind | 508 | 7,2 | 1,9 | 0 % |  |
 |  | Jugend | 1397 | 6,8 | 1,8 | 0 % |  |
@@ -122,12 +122,12 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 |  | Erwachsen | 9614 | 3,7 | 1,9 | 0 % |  |
 |  | Senior | 1509 | 3,7 | 1,9 | 0 % |  |
 |  | alle | 14120 | 3,7 | 1,9 | 0 % | 2 % |
-| Nascher | Baby | 255 | 5,6 | 1,5 | 0 % |  |
-|  | Kind | 1197 | 2,8 | 0,9 | 0 % |  |
-|  | Jugend | 2805 | 2,6 | 0,8 | 0 % |  |
-|  | Erwachsen | 11988 | 2,6 | 0,9 | 0 % |  |
-|  | Senior | 2006 | 2,6 | 0,9 | 0 % |  |
-|  | alle | 18251 | 2,7 | 0,9 | 0 % | 1 % |
+| Nascher | Baby | 258 | 5,8 | 1,5 | 0 % |  |
+|  | Kind | 1198 | 2,9 | 0,9 | 0 % |  |
+|  | Jugend | 2800 | 2,7 | 0,8 | 0 % |  |
+|  | Erwachsen | 12338 | 2,7 | 0,9 | 0 % |  |
+|  | Senior | 2002 | 2,7 | 0,9 | 0 % |  |
+|  | alle | 18596 | 2,8 | 0,9 | 0 % | 1 % |
 | Streng | Baby | 154 | 7,0 | 1,7 | 0 % |  |
 |  | Kind | 752 | 6,0 | 1,8 | 0 % |  |
 |  | Jugend | 2103 | 5,8 | 1,7 | 0 % |  |
@@ -147,6 +147,26 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 |  | Senior | 1617 | 4,9 | 2,3 | 1 % |  |
 |  | alle | 11145 | 5,1 | 2,3 | 1 % | 26 % |
 
+## Gewicht
+
+Gemessen beim Ankommen, bei wachen Besuchen nach dem Schlüpfen, in Prozent vom Normalgewicht der Stufe (M2.18). Je Stufe das Mittel, dahinter der Anteil der Besuche, bei denen Mochipo rundlich (r) oder leicht (l) war.
+
+| Profil | Baby | Kind | Jugend | Erwachsen | Senior |
+| --- | --- | --- | --- | --- | --- |
+| Schulkind | 98 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Berufstätig | 95 % · r 0 % · l 0 % | 101 % · r 1 % · l 0 % | 101 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Dreimal am Tag | 94 % · r 0 % · l 0 % | 99 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Snack-Fan | 121 % · r 29 % · l 0 % | 161 % · r 95 % · l 0 % | 183 % · r 100 % · l 0 % | 190 % · r 100 % · l 0 % | 189 % · r 100 % · l 0 % |
+| Vergesslich | 92 % · r 0 % · l 11 % | 90 % · r 0 % · l 28 % | 90 % · r 0 % · l 29 % | 89 % · r 0 % · l 31 % | 87 % · r 0 % · l 37 % |
+| Wochenendpause | 94 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Spielkind | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % |
+| Kuschler | 103 % · r 0 % · l 0 % | 118 % · r 6 % · l 0 % | 120 % · r 13 % · l 0 % | 121 % · r 15 % · l 0 % | 122 % · r 19 % · l 0 % |
+| Kuschler, dreimal | 98 % · r 0 % · l 0 % | 104 % · r 0 % · l 0 % | 113 % · r 3 % · l 0 % | 117 % · r 8 % · l 0 % | 117 % · r 9 % · l 0 % |
+| Nascher | 141 % · r 59 % · l 0 % | 217 % · r 100 % · l 0 % | 236 % · r 100 % · l 0 % | 236 % · r 100 % · l 0 % | 236 % · r 100 % · l 0 % |
+| Streng | 92 % · r 0 % · l 0 % | 99 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % |
+| Lässt alles durchgehen | 94 % · r 0 % · l 0 % | 99 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Nachteule | 69 % · r 0 % · l 98 % | 69 % · r 0 % · l 92 % | 59 % · r 0 % · l 99 % | 69 % · r 0 % · l 76 % | 71 % · r 0 % · l 70 % |
+
 ## Formen
 
 Jede Form des Katalogs nach dem Ei mit den Profilen, die sie erreichen, und dem Anteil ihrer Leben. Prüfpunkt P1 verlangt, dass jede Form von mindestens einem Bot erreicht wird.
@@ -156,8 +176,8 @@ Alle 15 Formen nach dem Ei werden erreicht.
 | Form | Stufe | erreicht von |
 | --- | --- | --- |
 | `baby` | baby | Schulkind 100 %, Berufstätig 100 %, Dreimal am Tag 100 %, Snack-Fan 100 %, Vergesslich 100 %, Wochenendpause 100 %, Spielkind 100 %, Kuschler 100 %, Kuschler, dreimal 100 %, Nascher 100 %, Streng 100 %, Lässt alles durchgehen 100 %, Nachteule 100 % |
-| `child-lively` | child | Schulkind 1 %, Berufstätig 2 %, Dreimal am Tag 4 %, Snack-Fan 10 %, Vergesslich 16 %, Wochenendpause 1 %, Spielkind 12 %, Kuschler, dreimal 7 %, Nascher 96 %, Streng 32 %, Lässt alles durchgehen 77 %, Nachteule 14 % |
-| `child-gentle` | child | Schulkind 99 %, Berufstätig 98 %, Dreimal am Tag 96 %, Snack-Fan 90 %, Vergesslich 84 %, Wochenendpause 99 %, Spielkind 88 %, Kuschler 100 %, Kuschler, dreimal 93 %, Nascher 4 %, Streng 68 %, Lässt alles durchgehen 23 %, Nachteule 86 % |
+| `child-lively` | child | Schulkind 1 %, Berufstätig 2 %, Dreimal am Tag 4 %, Snack-Fan 9 %, Vergesslich 16 %, Wochenendpause 1 %, Spielkind 12 %, Kuschler, dreimal 7 %, Nascher 93 %, Streng 32 %, Lässt alles durchgehen 77 %, Nachteule 14 % |
+| `child-gentle` | child | Schulkind 99 %, Berufstätig 98 %, Dreimal am Tag 96 %, Snack-Fan 91 %, Vergesslich 84 %, Wochenendpause 99 %, Spielkind 88 %, Kuschler 100 %, Kuschler, dreimal 93 %, Nascher 7 %, Streng 68 %, Lässt alles durchgehen 23 %, Nachteule 86 % |
 | `teen-wild` | teen | Berufstätig 2 %, Dreimal am Tag 1 %, Vergesslich 1 %, Wochenendpause 2 %, Spielkind 83 %, Kuschler, dreimal 1 %, Lässt alles durchgehen 78 % |
 | `teen-gentle` | teen | Schulkind 96 %, Berufstätig 68 %, Dreimal am Tag 63 %, Snack-Fan 2 %, Vergesslich 70 %, Wochenendpause 79 %, Kuschler 100 %, Kuschler, dreimal 86 %, Streng 92 %, Nachteule 90 % |
 | `teen-round` | teen | Schulkind 4 %, Berufstätig 30 %, Dreimal am Tag 36 %, Snack-Fan 98 %, Vergesslich 29 %, Wochenendpause 19 %, Spielkind 17 %, Kuschler, dreimal 13 %, Nascher 100 %, Streng 8 %, Lässt alles durchgehen 22 %, Nachteule 10 % |

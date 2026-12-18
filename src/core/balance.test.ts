@@ -25,8 +25,8 @@ describe("Balancing-Zahlen", () => {
 		for (const [path, value] of numbersIn(BALANCE))
 			expect(Number.isFinite(value), path).toBe(true);
 		expect(negative.sort()).toEqual([
-			"care.playLost.weight",
-			"care.playWon.weight",
+			"care.playLost.weightPercent",
+			"care.playWon.weightPercent",
 			"discipline.wrongScold",
 			"whining.ignored",
 		]);
@@ -159,11 +159,12 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(BALANCE.maxLevel).toBe(4);
 		expect(BALANCE.maxPoops).toBe(4);
 		expect(BALANCE.care).toEqual({
-			meal: { fullness: 1, weight: 1 },
-			snack: { fullness: 1, mood: 1, weight: 2 },
+			// Gewicht in Prozent vom Normalgewicht der Stufe (M2.18, AT)
+			meal: { fullness: 1, weightPercent: 2 },
+			snack: { fullness: 1, mood: 1, weightPercent: 10 },
 			// Minispiele belohnen deutlich mehr als der Ball (Philipp, 2026-12-17)
-			playWon: { mood: 2, weight: -1 },
-			playLost: { mood: 1, weight: -1 },
+			playWon: { mood: 2, weightPercent: -4 },
+			playLost: { mood: 1, weightPercent: -4 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
 			toy: { mood: 1, hitsPerMood: 4 },
 		});
@@ -193,6 +194,7 @@ describe("Zusagen aus dem Konzept", () => {
 			chanceFromPoop: 0.5,
 			snackLimit: 8,
 			snackWindowMinutes: 24 * HOUR,
+			snackLimitWhenRound: 7,
 			chancePerSnackOverLimit: 0.15,
 			chanceFromHungerMistake: 0.25,
 			minDoses: 1,

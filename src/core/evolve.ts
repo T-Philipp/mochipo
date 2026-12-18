@@ -33,6 +33,7 @@ import type {
 	StageId,
 	Traits,
 } from "./types";
+import { rescaled } from "./weight";
 
 /** Spielraum für Rundung: 0,9 − 0,8 ist im Rechner knapp weniger als 0,1. */
 const EPSILON = 1e-9;
@@ -81,9 +82,9 @@ export function chooseForm(
 ): FormDef {
 	const stageDef = stageOf(stage, catalog);
 	const candidates = formsOf(stageDef.id, catalog);
-	const traits = traitsOf(state, balance);
+	const traits = traitsOf(state, balance, catalog);
 	// Geheimformen muss man sich verdienen: Für sie zählt nur das Erworbene.
-	const learned = learnedTraitsOf(state, balance);
+	const learned = learnedTraitsOf(state, balance, catalog);
 
 	const secret = candidates.find((form) =>
 		form.requires?.every((condition) => holds(condition, state, learned)),
@@ -135,10 +136,8 @@ export function enterNextStage(
 			sadBlockFrom: state.timers.sadMinutes,
 			dirtyBlockFrom: state.timers.dirtyMinutes,
 		},
-		weight: Math.max(
-			balance.minWeight,
-			state.weight + to.normalWeight - from.normalWeight,
-		),
+		// Der Anteil am Normalgewicht bleibt (M2.18)
+		weight: rescaled(state, to.id, catalog, balance),
 	};
 }
 

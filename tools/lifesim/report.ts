@@ -67,7 +67,15 @@ const STAGES: readonly [StageId, string][] = [
 ];
 
 function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
-	const sum: StageVisits = { visits: 0, useful: 0, empty: 0, busyMinutes: 0 };
+	const sum: StageVisits = {
+		visits: 0,
+		useful: 0,
+		empty: 0,
+		busyMinutes: 0,
+		weightPercent: 0,
+		round: 0,
+		light: 0,
+	};
 	for (const life of lives)
 		for (const [id, tally] of Object.entries(life.visits)) {
 			if (!tally || (stage && id !== stage)) continue;
@@ -75,6 +83,9 @@ function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
 			sum.useful += tally.useful;
 			sum.empty += tally.empty;
 			sum.busyMinutes += tally.busyMinutes;
+			sum.weightPercent += tally.weightPercent;
+			sum.round += tally.round;
+			sum.light += tally.light;
 		}
 	return sum;
 }
@@ -215,6 +226,22 @@ export function report(
 					];
 				}),
 			),
+		),
+		"",
+		"## Gewicht",
+		"",
+		"Gemessen beim Ankommen, bei wachen Besuchen nach dem Schlüpfen, in Prozent vom Normalgewicht der Stufe (M2.18). Je Stufe das Mittel, dahinter der Anteil der Besuche, bei denen Mochipo rundlich (r) oder leicht (l) war.",
+		"",
+		table(
+			["Profil", ...STAGES.map(([, label]) => label)],
+			profiles.map((profile) => [
+				profile.label,
+				...STAGES.map(([stage]) => {
+					const sum = visitsOf(of(profile), stage);
+					if (sum.visits === 0) return "–";
+					return `${num(sum.weightPercent / sum.visits)} % · r ${percent(sum.round, sum.visits)} · l ${percent(sum.light, sum.visits)}`;
+				}),
+			]),
 		),
 		"",
 		"## Formen",

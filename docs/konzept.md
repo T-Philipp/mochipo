@@ -33,7 +33,7 @@ Mochipo hat sechs Werte, die mit der Zeit sinken oder steigen. Der Spieler hält
 | Sattheit | 0–4 Stück | ja, als Blase | sinkt mit der Zeit, Mahlzeit +1, Snack +1 |
 | Laune | 0–4 Stück | ja, als Blase | sinkt mit der Zeit, Spiel gewonnen +2, verloren +1 (Blüten fangen, Verstecken, Seifenblasen), Ballspielen je Treffer ein Viertel (vier Treffer +1, im Zimmer und auf der Wiese, seit 2026-12-17), Streicheln +1 höchstens einmal je Stunde, Snack +1 |
 | Häufchen | 0–4 | ja, im Bild | entstehen nach dem Essen: das erste kurz danach, weitere aus derselben Fütterung 20 bis 40 Minuten später; sie erscheinen nur, während jemand da ist, sonst kurz nach dem nächsten Öffnen (seit 2026-12-17). Saubermachen entfernt alle, auch im Schlaf |
-| Gewicht | in Gramm | ja, im Status | Mahlzeit +1, Snack +2, Spielen −1 |
+| Gewicht | in Gramm, gerechnet in Prozent vom Normalgewicht der Stufe (M2.18) | ja, im Status | Mahlzeit +2 %, Snack +10 %, Spielen −4 % (nur bis zum Normalgewicht); wach Stoffwechsel zurück zum Normalgewicht, bei leerer Sattheit darunter |
 | Erziehung | 0–100 % | ja, im Status | richtig Schimpfen/Loben +25 %, grundlos Schimpfen −10 % |
 | Gesundheit | gesund / krank / kritisch | ja, über Animation | siehe Krankheit |
 
@@ -218,7 +218,15 @@ F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fün
 
 Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen 30 g.
 
-Idee, von Philipp am 2026-12-16 gutgeheißen („klingt gut und spaßig“), Einzelheiten offen: Das Gewicht soll sichtbar wirken. Wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo. Bisher hat das Gewicht keine Wirkung. **Eingeplant als M2.18 „Gewicht mit Folgen“** (entschieden am 2026-12-18, AS): Stoffwechsel bis zum Normalgewicht, Aussehen und Trägheit stufenlos mit dem Gewicht, Kuchen machen ein rundliches Mochipo eher krank, das Gewicht wirkt auf die Form.
+**Gewicht mit Folgen (M2.18, entschieden am 2026-12-18, AS und AT; alle Zahlen Platzhalter in `balance.ts`, eingestellt mit dem Simulator).** Aus Philipps Idee vom 2026-12-16: Wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo.
+
+- **Rechnung in Prozent:** Mahlzeit, Kuchen und Spiel ändern das Gewicht um einen Anteil vom Normalgewicht der Stufe; beim Stufenwechsel bleibt der Anteil. Gezeigt wird in Gramm.
+- **Stoffwechsel:** Wach baut Mochipo ab, was über dem Normalgewicht liegt (gleichmäßig und dazu ein Anteil vom Überschuss, so pendelt es sich ein), nie darunter. Spielen hilft beim Abnehmen, aber nur bis zum Normalgewicht. Unter das Normalgewicht bringt allein der Hunger (leere Sattheit, wach), bis zur Untergrenze. Im Schlaf ruht beides.
+- **Grenzen:** leicht unter 85 %, rundlich über 130 %; Spanne 50 bis 250 %. Gemessen mit dem Simulator: Wer bei Hunger füttert, bleibt bei rund 100 %; viel Kuchen ergibt rundlich (Snack-Fan um 190 %, Nascher am oberen Rand), Vernachlässigung leicht.
+- **Folgen in den Regeln:** Ein rundliches Mochipo verträgt weniger Kuchen (sieben statt acht am Tag, bevor es krank werden kann). Der Zug „rundlich“ spricht bei der Entwicklung für die runden Formen (`teen-round`, `adult-gourmand`), neben „verfressen“; eine rundliche Form ist nicht schlechter. Den Umbau der Formwahl macht M3.13.
+- **Folgen in der Anzeige:** Rundlich ist Mochipo breiter, tiefer und schwerer im Wackeln, läuft langsamer, hüpft niedriger und schnauft nach dem Spielen; leicht ist es schmaler und höher. Es hat nicht seltener Einfälle, sondern öfter solche, die zurückführen: Es wünscht sich Ballspielen oder ein Spiel (AT1). Ohne Spott: kein „dick“ in Texten, nichts Beschämendes, der Weg zurück ist sichtbar.
+- **Spielstände von früher:** Beim Wechsel auf Regelversion 9 gilt einmalig das Normalgewicht der Stufe (AT2).
+- Später, nach dem Ausprobieren: Minispiele für ein rundliches Mochipo etwas schwerer, dafür zählen sie doppelt fürs Abnehmen (AS4 c).
 
 ## Emotionen und Animationen
 

@@ -40,7 +40,13 @@ export type CareMistakeKind = "hunger" | "mood" | "poop" | "light";
  * einzeln, damit die Regeln der Formen jeden Pol für sich nennen können.
  */
 export type TraitId =
-	"playful" | "gourmand" | "cuddly" | "obedient" | "cheeky" | "night-owl";
+	| "playful"
+	| "gourmand"
+	| "cuddly"
+	| "obedient"
+	| "cheeky"
+	| "night-owl"
+	| "round";
 
 /** Jeder Zug als Zahl von 0 bis 1. Wird aus dem Zustand berechnet (`traits.ts`). */
 export type Traits = Readonly<Record<TraitId, number>>;

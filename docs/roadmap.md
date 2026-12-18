@@ -595,12 +595,12 @@ Neu am 2026-12-18 (Philipp, AN, Entscheidungslog), Richtung entschieden am selbe
 
 Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit den bisherigen Regeln wird jedes Mochipo „rundlich“, auch bei guter Pflege (nachgemessen mit dem Simulator); die Idee „wer viel nascht und wenig spielt, bekommt ein rundliches, träges Mochipo“ steht seit 2026-12-16 im Konzept, war aber nie eingeplant. Philipp: „Wenn ich ihn bewusst überfüttere und er isst und isst und isst, soll man das schon merken.“ Zahlen sind Platzhalter und werden mit dem Simulator eingestellt. Folgen freundlich, ohne Spott (Kinder spielen mit), der Weg zurück ist sichtbar.
 
-- [ ] Stoffwechsel im Kern (AS1): wach langsam bis zum Normalgewicht der Stufe, lange Hunger senkt darunter; Gewicht in Prozent vom Normalgewicht statt in festen Gramm (AT); neue Regelversion, beim Wechsel einmalig das Normalgewicht (AT2); Tests
-- [ ] Simulator misst das Gewicht je Stufe: wer nur bei Hunger füttert, bleibt „gut“, viel Kuchen und wenig Spiel ergibt „rundlich“, Vernachlässigung „leicht“; `docs/balancing.md` zeigt es
+- [x] Stoffwechsel im Kern (AS1): wach langsam bis zum Normalgewicht der Stufe, lange Hunger senkt darunter; Gewicht in Prozent vom Normalgewicht statt in festen Gramm (AT); neue Regelversion, beim Wechsel einmalig das Normalgewicht (AT2); Tests. **Gebaut am 2026-12-18:** `src/core/weight.ts`, Regelversion 9; Spielen baut nur Übergewicht ab, leicht macht allein der Hunger
+- [x] Simulator misst das Gewicht je Stufe: wer nur bei Hunger füttert, bleibt „gut“, viel Kuchen und wenig Spiel ergibt „rundlich“, Vernachlässigung „leicht“; `docs/balancing.md` zeigt es (Abschnitt „Gewicht“)
 - [ ] Aussehen stufenlos mit dem Gewicht (AS2): rundlich breiter, tiefer, schwerer im Wackeln; leicht schmaler und höher
 - [ ] Trägheit (AS3, AT1): rundlich langsamer, niedriger, schnauft nach dem Spielen, Kunststücke mit längerem Schwungholen; statt seltener Einfälle öfter solche, die zurückführen (Wunsch nach Ballspielen oder einem Spiel)
-- [ ] Folgen in den Regeln (AS4 a, b): Kuchen machen ein rundliches Mochipo eher krank; das Gewicht wirkt bei der Entwicklung auf die Form, eine rundliche Form ist nicht schlechter. (c) schwerere Minispiele erst nach dem Ausprobieren
-- [ ] Anzeige auf der Karte passt zu den neuen Werten; die falsche Angabe in `balance.ts` („meist zwischen 40 und 160 %“) ist ersetzt
+- [x] Folgen in den Regeln (AS4 a, b): Kuchen machen ein rundliches Mochipo eher krank (Limit sieben statt acht am Tag); das Gewicht wirkt bei der Entwicklung auf die Form (Zug „rundlich“ bei `teen-round` und `adult-gourmand`), eine rundliche Form ist nicht schlechter. (c) steht als eigene Checkbox in M4.2
+- [x] Anzeige auf der Karte passt zu den neuen Werten; die falsche Angabe in `balance.ts` („meist zwischen 40 und 160 %“) ist ersetzt
 - [ ] Tests, Simulator, End-to-End-Test zum Abschluss
 
 ### M2.16 Großes Aufräumen vor der Testwoche
@@ -636,6 +636,7 @@ Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen 
 - [ ] Lebenslauf-Simulator erneut laufen lassen, `docs/balancing.md` aktualisiert
 - [ ] Sperrfrist der Pause entschieden (Y3, nach M2.15 c; die Pause lässt sich als Alltagswerkzeug nutzen, Beobachtungen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] In der Testwoche gefragt, ob jemand das echte Wecken vermisst (R2, „frühestens nach der Testwoche“) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Gewicht (AS4 c, M2.18): nach dem Ausprobieren entscheiden, ob Minispiele für ein rundliches Mochipo etwas schwerer werden und dafür doppelt fürs Abnehmen zählen
 - [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): Stern zu häufig (Schulkind 89 %, Philipp: „nur für viel Arbeit“), „Loben schlägt Schimpfen“ (Feinschliff), Bots im Simulator spielen M2.15 nicht, „Offen aus Phase 1, ohne Zielaufgabe“
 
 ### M4.7 Push-Nachrichten: Entscheidung nach der Testwoche

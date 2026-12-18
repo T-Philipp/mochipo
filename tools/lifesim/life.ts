@@ -20,6 +20,7 @@ import type {
 	Snapshot,
 	StageId,
 } from "../../src/core/types";
+import { weightBand, weightPercent } from "../../src/core/weight";
 import { newMemory, nextAction } from "./bot";
 import { dice, type Profile, visits } from "./profiles";
 
@@ -60,6 +61,11 @@ export interface StageVisits {
 	empty: number;
 	/** Summe der Minuten vom Ankommen bis zum letzten solchen Handgriff. */
 	busyMinutes: number;
+	/** Summe des Gewichts beim Ankommen, in Prozent vom Normalgewicht (M2.18). */
+	weightPercent: number;
+	/** Wache Besuche, bei denen Mochipo beim Ankommen rundlich oder leicht war. */
+	round: number;
+	light: number;
 }
 
 export interface LifeResult {
@@ -195,6 +201,7 @@ export function live(
 		if (visit.pause === "end") write({ at: now, kind: "vacation-end" });
 		const stage = state.stage;
 		const awake = !state.asleep && stage !== "egg" && !state.vacation;
+		const weighed = { percent: weightPercent(state), band: weightBand(state) };
 		if (state.asleep && stage !== "egg" && !state.vacation) asleepVisits++;
 		const memory = newMemory();
 		let useful = 0;
@@ -225,12 +232,18 @@ export function live(
 				useful: 0,
 				empty: 0,
 				busyMinutes: 0,
+				weightPercent: 0,
+				round: 0,
+				light: 0,
 			};
 			stageVisits[stage] = tally;
 			tally.visits++;
 			tally.useful += useful;
 			tally.busyMinutes += (busyUntil - arrived) / MINUTE;
 			if (useful === 0) tally.empty++;
+			tally.weightPercent += weighed.percent;
+			if (weighed.band === "round") tally.round++;
+			if (weighed.band === "light") tally.light++;
 		}
 
 		const next = schedule.next().value;

@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 8;
+export const RULES_VERSION = 9;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -181,14 +181,17 @@ const values = {
 
 	/** Wirkung der Pflege (Konzept, Tabelle „Werte“). */
 	care: {
-		meal: { fullness: 1, weight: 1 },
+		// Gewicht in Prozent vom Normalgewicht der Stufe (M2.18, AT): So wirkt ein Kuchen
+		// beim Baby wie beim Erwachsenen. Vorher feste Gramm: Ein Kuchen machte ein Baby
+		// (5 g) 40 % schwerer, einen Erwachsenen (30 g) 7 %.
+		meal: { fullness: 1, weightPercent: 2 },
 		// Entschieden am 2026-12-16: Ein Snack macht auch satt. Sein Preis sind das
 		// Gewicht und das Krankheitsrisiko. Die Höhe ist ein Startwert.
-		snack: { fullness: 1, mood: 1, weight: 2 },
+		snack: { fullness: 1, mood: 1, weightPercent: 10 },
 		// Philipp, 2026-12-17: Die echten Minispiele belohnen deutlich mehr als der Ball.
 		// Annahme für die Höhe: gewonnen +2, verloren +1 („Belohnen statt bestrafen“).
-		playWon: { mood: 2, weight: -1 },
-		playLost: { mood: 1, weight: -1 },
+		playWon: { mood: 2, weightPercent: -4 },
+		playLost: { mood: 1, weightPercent: -4 },
 		stroke: { mood: 1, bonusEveryMinutes: 1 * HOUR },
 		// Ballspielen (Philipp, 2026-12-17, AH): immer ein wenig Freude, aber nicht viel auf
 		// einmal – jeder Treffer zählt, `hitsPerMood` Treffer heben die Laune um `mood`.
@@ -196,8 +199,29 @@ const values = {
 		toy: { mood: 1, hitsPerMood: 4 },
 	},
 
-	// Annahme: Leichter wird Mochipo nicht.
-	minWeight: 1,
+	/**
+	 * Gewicht mit Stoffwechsel (M2.18, AS1, AT; alle Zahlen Platzhalter, eingestellt mit
+	 * dem Lebenslauf-Simulator). Alles in Prozent vom Normalgewicht der Stufe; gespeichert
+	 * wird in Gramm, beim Stufenwechsel bleibt der Anteil.
+	 *
+	 * Wach baut Mochipo ab, was über dem Normalgewicht liegt: gleichmäßig `burnPercentPerHour`
+	 * und dazu `burnShareOfExcessPerHour` vom Überschuss, so pendelt sich auch ein viel
+	 * gefüttertes Mochipo irgendwo ein. Nie unter das Normalgewicht. Ist es wach und die
+	 * Sattheit leer, nimmt es `hungerPercentPerHour` ab, bis `minPercent`. Im Schlaf ruht beides.
+	 *
+	 * Die Grenzen: leicht unter `lightBelowPercent`, rundlich über `roundAbovePercent`.
+	 * Ab `roundFullPercent` zählt der Zug „rundlich“ voll (Formwahl, AS4 b).
+	 */
+	weight: {
+		burnPercentPerHour: 1,
+		burnShareOfExcessPerHour: 0.02,
+		hungerPercentPerHour: 3,
+		minPercent: 50,
+		maxPercent: 250,
+		lightBelowPercent: 85,
+		roundAbovePercent: 130,
+		roundFullPercent: 180,
+	},
 
 	/**
 	 * Minispiel „Blüten fangen“ (Konzept, M2.6): so viele Blüten in so vielen Sekunden, ab
@@ -362,6 +386,11 @@ const values = {
 		 */
 		snackLimit: 8,
 		snackWindowMinutes: 24 * HOUR,
+		/**
+		 * Ein rundliches Mochipo verträgt weniger Kuchen (M2.18, AS4 a, Platzhalter): Ab dem
+		 * Gewicht „rundlich“ gilt dieses Limit statt `snackLimit`.
+		 */
+		snackLimitWhenRound: 7,
 		/** … mit dieser Wahrscheinlichkeit je weiterem Snack. */
 		chancePerSnackOverLimit: 0.15,
 		chanceFromHungerMistake: 0.25,
@@ -470,17 +499,6 @@ const values = {
 		/** Die Erziehung beginnt zwischen 0 und diesem Wert, in Schritten. */
 		maxDiscipline: 50,
 		disciplineStep: 5,
-	},
-
-	/**
-	 * Nur für die Anzeige im Status (M2.5, Annahme): Das Gewicht gilt als leicht, gut
-	 * oder rundlich, gemessen am Normalgewicht der Stufe in Prozent. Die Regeln lesen das
-	 * nicht; eine Änderung braucht keine neue Regelversion. Gemessen mit dem Simulator
-	 * (2026-12-17): Wer ohne Snacks pflegt, liegt meist zwischen 40 und 160 %.
-	 */
-	weightBands: {
-		lightBelowPercent: 60,
-		roundAbovePercent: 160,
 	},
 };
 

@@ -20,6 +20,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `simulate.ts` | vom Snapshot bis jetzt rechnen, Log-Einträge einspielen und dabei Ereignisse melden, erster Snapshot, Ergänzen älterer Zustände; `predict` rechnet ohne weitere Einträge voraus |
 | `events.ts` | Ereignisse als Unterschied zweier Zustände: Häufchen, Hunger, Krankheit, Schlaf, Pflegefehler, besondere Momente, Abschied, abgelehnte Einträge |
 | `sleep.ts` | Schlafzeit, Zubettgehzeit und Müdigkeit |
+| `weight.ts` | Gewicht in Prozent vom Normalgewicht: Stoffwechsel, Füttern und Spielen, leicht, gut, rundlich, Anteil beim Stufenwechsel (M2.18) |
 | `health.ts` | Gesundheit: krank werden (gewürfelt), kritisch, Todesursache; Zähler in Einklang bringen |
 | `traits.ts` | Charakterzüge, berechnet aus dem Spielstil |
 | `state.ts` | Startzustand (mit Startwert des Tiers: `initialState(utcOffset, seed)`), Zähler je Stufe |

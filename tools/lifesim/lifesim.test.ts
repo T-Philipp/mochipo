@@ -480,6 +480,15 @@ describe("Bericht", () => {
 	});
 
 	it("rechnet jede Spalte aus den Leben des jeweiligen Profils", () => {
+		const visited = {
+			visits: 0,
+			useful: 0,
+			empty: 0,
+			busyMinutes: 0,
+			weightPercent: 0,
+			round: 0,
+			light: 0,
+		};
 		const two = [profile("dreimal"), profile("vergesslich")];
 		const text = report(
 			two,
@@ -492,8 +501,17 @@ describe("Bericht", () => {
 					forms: ["baby", "child-gentle", "teen-wild", "adult-playful"],
 					mistakes: { hunger: 1, mood: 0, poop: 0, light: 0 },
 					visits: {
-						baby: { visits: 2, useful: 6, empty: 0, busyMinutes: 3 },
-						adult: { visits: 8, useful: 16, empty: 2, busyMinutes: 12 },
+						baby: { ...visited, visits: 2, useful: 6, busyMinutes: 3 },
+						adult: {
+							...visited,
+							visits: 8,
+							useful: 16,
+							empty: 2,
+							busyMinutes: 12,
+							weightPercent: 1200,
+							round: 4,
+							light: 1,
+						},
 					},
 					refused: { "play: asleep": 1 },
 				}),
@@ -503,7 +521,15 @@ describe("Bericht", () => {
 					calendarDays: 12,
 					mistakes: { hunger: 4, mood: 2, poop: 1, light: 0 },
 					sick: 3,
-					visits: { baby: { visits: 2, useful: 2, empty: 1, busyMinutes: 1 } },
+					visits: {
+						baby: {
+							...visited,
+							visits: 2,
+							useful: 2,
+							empty: 1,
+							busyMinutes: 1,
+						},
+					},
 					asleepVisits: 2,
 					refused: { "play: asleep": 2, "praise: dead": 1 },
 				}),

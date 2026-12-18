@@ -5,6 +5,7 @@ import { CATALOG } from "./forms";
 import { affectionDays, initialState, strokesIn, tallyOf } from "./state";
 import { tick } from "./tick";
 import type { CareAction, Catalog, PetState, SimpleCareKind } from "./types";
+import { normalWeightOf } from "./weight";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
@@ -66,9 +67,10 @@ const ALL: readonly (CareAction | SimpleCareKind)[] = [
 describe("Mahlzeit", () => {
 	it("macht satter, schwerer und bringt ein Häufchen auf den Weg", () => {
 		const fed = done(apply(state(), "meal"));
+		// Kind: Normalgewicht 10 g, eine Mahlzeit +2 % (M2.18)
+		expect(fed.weight).toBeCloseTo(10.2);
 		expect(fed).toMatchObject({
 			fullness: 3,
-			weight: 11,
 			digestion: [BALANCE.stages.child.poopAfterMinutes],
 		});
 		expect(fed.mood).toBe(2);
@@ -126,18 +128,17 @@ describe("Mahlzeit", () => {
 describe("Snack", () => {
 	it("hebt die Laune, macht satt und dick", () => {
 		const snacked = done(apply(state(), "snack"));
-		expect(snacked).toMatchObject({ mood: 3, weight: 12, fullness: 3 });
+		expect(snacked).toMatchObject({ mood: 3, fullness: 3 });
+		expect(snacked.weight).toBeCloseTo(11);
 		expect(snacked.digestion).toEqual([]);
 		expect(snacked.style).toMatchObject({ snacks: 1, careTotal: 1 });
 	});
 
 	it("wird auch bei voller Sattheit und voller Laune genommen", () => {
 		const happy = state({ fullness: 4, mood: 4 });
-		expect(done(apply(happy, "snack"))).toMatchObject({
-			fullness: 4,
-			mood: 4,
-			weight: 12,
-		});
+		const snacked = done(apply(happy, "snack"));
+		expect(snacked).toMatchObject({ fullness: 4, mood: 4 });
+		expect(snacked.weight).toBeCloseTo(11);
 	});
 
 	it("bringt kein Häufchen auf den Weg und macht nicht stolz", () => {
@@ -165,15 +166,17 @@ describe("Snack", () => {
 
 describe("Spielen", () => {
 	it("hebt nach einem Sieg die Laune deutlich, macht leichter und stolz", () => {
-		const played = done(apply(state(), play("won")));
-		expect(played).toMatchObject({ mood: 4, weight: 9 });
+		const played = done(apply(state({ weight: 12 }), play("won")));
+		expect(played).toMatchObject({ mood: 4 });
+		expect(played.weight).toBeCloseTo(11.6);
 		expect(played.proudUntil).toBe(at(14) + BALANCE.discipline.proudMinutes);
 		expect(played.style).toMatchObject({ plays: 1, careTotal: 1 });
 	});
 
 	it("hebt nach einer Niederlage die Laune ein wenig, ohne stolzen Moment", () => {
-		const played = done(apply(state(), play("lost")));
-		expect(played).toMatchObject({ mood: 3, weight: 9, proudUntil: null });
+		const played = done(apply(state({ weight: 12 }), play("lost")));
+		expect(played).toMatchObject({ mood: 3, proudUntil: null });
+		expect(played.weight).toBeCloseTo(11.6);
 		expect(played.style.plays).toBe(1);
 	});
 
@@ -193,8 +196,24 @@ describe("Spielen", () => {
 	});
 
 	it("lässt das Gewicht nicht unter die Untergrenze fallen", () => {
-		const light = state({ weight: BALANCE.minWeight });
-		expect(done(apply(light, play("won"))).weight).toBe(BALANCE.minWeight);
+		const lightest = state();
+		const least =
+			(normalWeightOf(lightest.stage) * BALANCE.weight.minPercent) / 100;
+		const light = { ...lightest, weight: least };
+		expect(done(apply(light, play("won"))).weight).toBe(least);
+	});
+
+	it("nimmt beim Spielen nur ab, was über dem Normalgewicht liegt (M2.18)", () => {
+		const fine = state();
+		const normal = normalWeightOf(fine.stage);
+		const at = (weight: number) =>
+			done(apply({ ...fine, weight }, play("lost"))).weight;
+		expect(at(normal)).toBe(normal);
+		expect(at(normal * 0.8)).toBe(normal * 0.8);
+		expect(at(normal * 1.01)).toBe(normal);
+		expect(at(normal * 1.5)).toBeCloseTo(
+			normal * (1.5 + BALANCE.care.playLost.weightPercent / 100),
+		);
 	});
 });
 
@@ -945,9 +964,17 @@ describe("Jede angenommene Aktion", () => {
 	it("richtet sich nach den Zahlen, die man hereingibt", () => {
 		const rich = {
 			...BALANCE,
-			care: { ...BALANCE.care, meal: { fullness: 2, weight: 5 } },
+			care: { ...BALANCE.care, meal: { fullness: 2, weightPercent: 50 } },
 		};
-		const fed = applyAction(state(), action("meal"), pet, undefined, rich);
-		expect(done(fed)).toMatchObject({ fullness: 4, weight: 15 });
+		const hungry = state();
+		const normal = normalWeightOf(hungry.stage);
+		const fed = applyAction(
+			{ ...hungry, weight: normal },
+			action("meal"),
+			pet,
+			undefined,
+			rich,
+		);
+		expect(done(fed)).toMatchObject({ fullness: 4, weight: normal * 1.5 });
 	});
 });

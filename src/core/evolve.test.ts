@@ -60,6 +60,7 @@ const NO_TRAITS: Traits = {
 	obedient: 0,
 	cheeky: 0,
 	"night-owl": 0,
+	round: 0,
 };
 
 describe("Der Spielstil im Test", () => {
@@ -226,6 +227,20 @@ describe("Jugend", () => {
 describe("Erwachsen", () => {
 	/** Ein Pflegefehler in der Jugend: Sonst würde volle Erziehung zur Geheimform mit dem Stern. */
 	const slip = { teen: { careMistakes: 1, affectionDays: 0, strokes: 0 } };
+
+	it("wird rundlich eher zur runden Form, auch ohne Kuchen (M2.18, AS4 b)", () => {
+		const teen = BALANCE.stages.teen.normalWeight;
+		const heavy = (percent: number) =>
+			chooseForm(
+				"adult",
+				played(
+					{ playful: 0.5, tallies: slip },
+					{ stage: "teen", weight: (teen * percent) / 100 },
+				),
+			).id;
+		expect(heavy(100)).toBe("adult-playful");
+		expect(heavy(BALANCE.weight.roundFullPercent)).toBe("adult-gourmand");
+	});
 
 	it("zeigt den Zug, der am stärksten ist", () => {
 		expect(pick("adult", { playful: 0.9 })).toBe("adult-playful");
@@ -459,13 +474,7 @@ describe("Stufenwechsel", () => {
 		});
 	});
 
-	it("lässt das Gewicht um den Unterschied der Normalgewichte wachsen", () => {
-		const child = played(
-			{},
-			{ stage: "child", form: "child-lively", weight: 13 },
-		);
-		// Normal sind 10 g als Kind und 20 g in der Jugend: drei Gramm zu viel bleiben.
-		expect(enterNextStage(child).weight).toBe(23);
+	it("lässt das Gewicht als Senior gleich, weil das Normalgewicht gleich bleibt", () => {
 		const adult = played(
 			{},
 			{ stage: "adult", form: "adult-rascal", weight: 28 },
@@ -604,8 +613,20 @@ describe("Stufenwechsel", () => {
 		});
 	});
 
-	it("lässt das Gewicht nicht unter die Untergrenze fallen und nimmt sie aus den Zahlen", () => {
-		const heavy = { ...BALANCE, minWeight: 40 };
+	it("behält beim Stufenwechsel den Anteil am Normalgewicht (M2.18)", () => {
+		const child = played(
+			{},
+			{ stage: "child", form: "child-lively", weight: 13 },
+		);
+		// Kind 10 g, Jugend 20 g: 130 % bleiben 130 %
+		expect(enterNextStage(child).weight).toBeCloseTo(26);
+	});
+
+	it("hält beim Stufenwechsel die Grenzen aus den Zahlen ein", () => {
+		const heavy = {
+			...BALANCE,
+			weight: { ...BALANCE.weight, minPercent: 200 },
+		};
 		const child = played(
 			{},
 			{ stage: "child", form: "child-lively", weight: 13 },

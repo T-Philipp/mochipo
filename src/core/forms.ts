@@ -108,7 +108,8 @@ export function catalogFrom(balance: Balance): Catalog {
 				id: "teen-round",
 				stage: "teen",
 				fallback: true,
-				affinity: strongest(full("gourmand")),
+				// Das Gewicht spricht mit (M2.18, AS4 b); den Umbau der Formwahl macht M3.13
+				affinity: strongest(full("gourmand"), full("round")),
 			},
 
 			// Geheimformen zuerst: Sie haben Vorrang, die seltenste vorn.
@@ -175,7 +176,7 @@ export function catalogFrom(balance: Balance): Catalog {
 			{
 				id: "adult-gourmand",
 				stage: "adult",
-				affinity: strongest(full("gourmand")),
+				affinity: strongest(full("gourmand"), full("round")),
 			},
 			{
 				id: "adult-cuddly",
@@ -234,6 +235,7 @@ export const TRAIT_IDS: readonly TraitId[] = [
 	"obedient",
 	"cheeky",
 	"night-owl",
+	"round",
 ];
 
 // ── Nachschlagen ─────────────────────────────────────────────────────────────

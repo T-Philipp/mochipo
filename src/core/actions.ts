@@ -39,6 +39,7 @@ import type {
 	StageDef,
 	StyleCounters,
 } from "./types";
+import { changedWeight, weightBand } from "./weight";
 import { noticeWhining, trained } from "./whining";
 
 /** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
@@ -110,11 +111,6 @@ export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
 
 const raise = (level: Level, by: number, balance: Balance): Level =>
 	Math.max(0, Math.min(balance.maxLevel, level + by)) as Level;
-
-const heavier = (state: PetState, by: number, balance: Balance): PetState => ({
-	...state,
-	weight: Math.max(balance.minWeight, state.weight + by),
-});
 
 /** Zählt eine Pflege für den Spielstil mit, samt der Frage, ob es Abend ist. */
 function counted(
@@ -191,7 +187,12 @@ function act(
 		case "meal": {
 			if (state.illness) return "sick";
 			if (state.fullness >= balance.maxLevel) return "full";
-			const fed = heavier(state, care.meal.weight, balance);
+			const fed = changedWeight(
+				state,
+				care.meal.weightPercent,
+				catalog,
+				balance,
+			);
 			return counted(
 				{
 					...fed,
@@ -208,8 +209,16 @@ function act(
 		}
 		case "snack": {
 			if (state.illness) return "sick";
-			const { snackWindowMinutes, snackLimit, chancePerSnackOverLimit } =
-				balance.sickness;
+			const {
+				snackWindowMinutes,
+				snackLimitWhenRound,
+				chancePerSnackOverLimit,
+			} = balance.sickness;
+			// Ein rundliches Mochipo verträgt weniger Kuchen (M2.18, AS4 a)
+			const snackLimit =
+				weightBand(state, catalog, balance) === "round"
+					? snackLimitWhenRound
+					: balance.sickness.snackLimit;
 			const recent = state.recentSnacks.filter(
 				(minute) => minute > state.minute - snackWindowMinutes,
 			);
@@ -217,7 +226,7 @@ function act(
 				{
 					// Naschen krümelt manchmal (AE2)
 					...soil(
-						heavier(state, care.snack.weight, balance),
+						changedWeight(state, care.snack.weightPercent, catalog, balance),
 						pet,
 						balance.dirt.perSnack,
 						balance,
@@ -252,7 +261,7 @@ function act(
 				counted(
 					{
 						...soil(
-							heavier(state, effect.weight, balance),
+							changedWeight(state, effect.weightPercent, catalog, balance),
 							pet,
 							balance.dirt.perGame,
 							balance,

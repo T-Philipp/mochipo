@@ -377,6 +377,33 @@ describe("Auslöser: zu viele Snacks", () => {
 		expect(sick).toBeLessThan(expected + 0.08);
 	});
 
+	it("verträgt rundlich weniger Kuchen (M2.18, AS4 a)", () => {
+		const { snackLimitWhenRound } = BALANCE.sickness;
+		const always = {
+			...BALANCE,
+			sickness: { ...BALANCE.sickness, chancePerSnackOverLimit: 1 },
+		};
+		const normal = BALANCE.stages.child.normalWeight;
+		const recentSnacks = Array.from(
+			{ length: snackLimitWhenRound },
+			(_, i) => at(9) + i,
+		);
+		const next = (weight: number) => {
+			const result = applyAction(
+				state({ minute: at(14), weight, recentSnacks }),
+				{ at: 0, kind: "snack" },
+				pet,
+				undefined,
+				always,
+			);
+			return result.ok ? result.state.health : "abgelehnt";
+		};
+		const roundAbove = BALANCE.weight.roundAbovePercent;
+		expect(next((normal * (roundAbove + 10)) / 100)).toBe("sick");
+		expect(next((normal * roundAbove) / 100)).toBe("healthy");
+		expect(next(normal)).toBe("healthy");
+	});
+
 	it("vergisst Snacks, die 24 Stunden oder länger her sind", () => {
 		const five = snacks(state(), SNACK_LIMIT);
 		const nextDay = { ...five, minute: five.minute + DAY };

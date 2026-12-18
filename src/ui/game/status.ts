@@ -10,6 +10,7 @@ import { BALANCE, type Balance, DAY, HOUR } from "../../core/balance";
 import { CATALOG, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
 import type { Catalog, PetState, Shown, StageId } from "../../core/types";
+import { type WeightBand, weightBand, weightPercent } from "../../core/weight";
 
 /**
  * Der Zustand, wie der Spieler ihn gesehen hat (M2.9, V2): Wartet ein Moment offline auf
@@ -86,15 +87,15 @@ export function stageProgress(
 	return stageDone(stage, state);
 }
 
-export type WeightBand = "light" | "fine" | "round";
+export type { WeightBand };
 
 export interface Weight {
-	/** Gewicht in Gramm. */
+	/** Gewicht in ganzen Gramm. */
 	readonly grams: number;
 	readonly band: WeightBand;
 	/**
-	 * Lage des Zeigers auf der Skala, von 0 bis 1: Jeder Bereich nimmt ein Drittel ein.
-	 * „Rundlich“ reicht bis zum Doppelten seiner Grenze, darüber bleibt der Zeiger am Ende.
+	 * Lage des Zeigers auf der Skala, von 0 bis 1: Jeder Bereich nimmt ein Drittel ein,
+	 * von der Untergrenze des Gewichts bis zur Obergrenze (`balance.weight`).
 	 */
 	readonly scale: number;
 }
@@ -104,22 +105,25 @@ export function weightOf(
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): Weight {
-	const normal = stageOf(state.stage, catalog).normalWeight;
-	const percent = (100 * state.weight) / normal;
-	const { lightBelowPercent: light, roundAbovePercent: round } =
-		balance.weightBands;
-	const band: WeightBand =
-		percent < light ? "light" : percent > round ? "round" : "fine";
+	const percent = weightPercent(state, catalog);
+	const {
+		minPercent,
+		maxPercent,
+		lightBelowPercent: light,
+		roundAbovePercent: round,
+	} = balance.weight;
+	const band = weightBand(state, catalog, balance);
 	const within = (value: number, from: number, to: number) =>
 		Math.min(1, Math.max(0, (value - from) / (to - from)));
 	const part =
 		band === "light"
-			? within(percent, 0, light)
+			? within(percent, minPercent, light)
 			: band === "fine"
 				? within(percent, light, round)
-				: within(percent, round, 2 * round);
+				: within(percent, round, maxPercent);
 	const offset = { light: 0, fine: 1, round: 2 }[band];
-	return { grams: state.weight, band, scale: (offset + part) / 3 };
+	// Der Kern rechnet in Bruchteilen von Gramm; gezeigt werden ganze
+	return { grams: Math.round(state.weight), band, scale: (offset + part) / 3 };
 }
 
 /** Erziehung als Abschnitte, jeder von 0 bis 1 gefüllt. Ein richtiges Loben füllt einen. */

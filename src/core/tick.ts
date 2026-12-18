@@ -4,7 +4,8 @@
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
  * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer,
- *    solange jemand da ist schneller, sonst langsamer – M2.15 c), die Verdauung läuft,
+ *    solange jemand da ist schneller, sonst langsamer – M2.15 c), wach läuft der
+ *    Stoffwechsel (`weight.ts`, M2.18), die Verdauung läuft,
  *    und fällige Häufchen erscheinen, solange jemand da ist (AE3 a). Die Fristen der
  *    Pflegefehler laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In
  *    wachen Minuten laufen auch die Fristen für Krankheit und den kritischen Zustand.
@@ -35,6 +36,7 @@ import { CHANNELS } from "./random";
 import { isBedtime, isSleepTime } from "./sleep";
 import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
 import { resume, vacationIsOver } from "./vacation";
+import { metabolized } from "./weight";
 import { whine } from "./whining";
 
 /** Eine wache Minute zählt 100 Hundertstel. */
@@ -128,6 +130,12 @@ export function tick(
 		livedMinutes: state.livedMinutes + 1,
 		fullness: fullness.level,
 		mood: mood.level,
+		// Stoffwechsel (M2.18, AS1): wach zurück zum Normalgewicht, bei Hunger darunter
+		weight: metabolized(
+			{ ...state, fullness: fullness.level },
+			catalog,
+			balance,
+		),
 		poops,
 		digestion,
 		asleep,

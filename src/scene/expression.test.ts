@@ -163,6 +163,7 @@ describe("Charakter", () => {
 			obedient: 0,
 			cheeky: 1,
 			"night-owl": 0,
+			round: 0,
 			...change,
 		});
 		expect(characterFor(traits({}))).toBe("calm");

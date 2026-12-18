@@ -40,6 +40,7 @@ import { tick } from "./tick";
 import { MS_PER_MINUTE } from "./time";
 import type { Catalog, LogEntry, Pet, PetState, Snapshot } from "./types";
 import { endVacation, startVacation } from "./vacation";
+import { normalWeightOf } from "./weight";
 import { noticeWhining } from "./whining";
 
 /** Größter Abstand zu UTC, den es auf der Erde gibt, in Minuten (−12 bis +14 Stunden). */
@@ -79,22 +80,35 @@ export function firstSnapshot(
 	};
 }
 
+/** Ab dieser Regelversion hat das Gewicht einen Stoffwechsel (M2.18). */
+const WEIGHT_WITH_METABOLISM = 9;
+
 /**
  * Ergänzt Felder, die ein älterer Zustand noch nicht kannte, mit den Werten eines
  * frischen Eis; das Temperament kommt aus dem Startwert des Tiers. Was da ist, bleibt.
+ *
+ * `rules` ist die Regelversion, mit der der Zustand berechnet wurde. Vor Version 9 sagte
+ * das Gewicht nichts über die Pflege (jedes Mochipo wurde rundlich); beim Wechsel gilt
+ * einmalig das Normalgewicht der Stufe (M2.18, AT2).
  */
 export function migrate(
 	state: PetState,
 	pet: Pick<Pet, "seed">,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
+	rules: number = RULES_VERSION,
 ): PetState {
 	// Ein älterer Zustand kann Felder vermissen, die der Typ verlangt.
 	const old = state as Partial<PetState>;
 	const fresh = initialState(old.utcOffsetMinutes ?? 0, null, catalog, balance);
+	const weight =
+		rules < WEIGHT_WITH_METABOLISM && old.stage !== undefined
+			? normalWeightOf(old.stage, catalog)
+			: (old.weight ?? fresh.weight);
 	return {
 		...fresh,
 		...state,
+		weight,
 		temperament: old.temperament ?? inbornOf(pet.seed, balance).temperament,
 		timers: { ...fresh.timers, ...old.timers },
 		style: { ...fresh.style, ...old.style },
@@ -196,7 +210,7 @@ export function simulate(
 
 	// Immer ergänzen, auch bei gleicher Regelversion: Das kostet fast nichts und fängt
 	// Felder ab, die während der Entwicklung dazukamen.
-	let state = migrate(snapshot.state, pet, catalog, balance);
+	let state = migrate(snapshot.state, pet, catalog, balance, snapshot.rules);
 	const until = clockMinute(pet, now);
 	let applied = snapshot.appliedEntries;
 	const events: SimulationEvent[] = [];

@@ -145,9 +145,9 @@ describe("Regeln der Formen", () => {
 	it("ordnen jeder Jugend- und Erwachsenenform ihre Züge zu", () => {
 		expect(leans("teen-wild")).toEqual(["playful", "cheeky"]);
 		expect(leans("teen-gentle")).toEqual(["cuddly", "obedient"]);
-		expect(leans("teen-round")).toEqual(["gourmand"]);
+		expect(leans("teen-round")).toEqual(["gourmand", "round"]);
 		expect(leans("adult-playful")).toEqual(["playful"]);
-		expect(leans("adult-gourmand")).toEqual(["gourmand"]);
+		expect(leans("adult-gourmand")).toEqual(["gourmand", "round"]);
 		expect(leans("adult-cuddly")).toEqual(["cuddly"]);
 		expect(leans("adult-dutiful")).toEqual(["obedient"]);
 		expect(leans("adult-rascal")).toEqual(["cheeky"]);

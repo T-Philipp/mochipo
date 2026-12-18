@@ -9,6 +9,8 @@
  * - verfressen: Anteil der Snacks am Futter, gemessen am Wert für „voll“
  * - brav: Erziehung in Prozent; frech: der Rest bis 100
  * - Nachteule: Anteil der Pflege am Abend
+ * - rundlich: das Gewicht über der Grenze „rundlich“ (M2.18, AS4 b, `weight.ts`); kein
+ *   Spielstil, sondern der Zustand von jetzt, ohne angeborenen Zuschlag
  *
  * Dazu kommt bei allen außer brav und frech das angeborene Temperament als kleiner
  * Zuschlag (`temperament.ts`). Brav und frech hängen allein an der Erziehung; dort
@@ -18,8 +20,10 @@
  * Schlüpfen nicht gleich „sehr verspielt“ heißt.
  */
 import { BALANCE, type Balance, DAY } from "./balance";
+import { CATALOG } from "./forms";
 import { inSpan } from "./time";
-import type { PetState, TraitId, Traits } from "./types";
+import type { Catalog, PetState, TraitId, Traits } from "./types";
+import { roundness } from "./weight";
 
 /** Auf 0 bis 1 begrenzt; was sich nicht rechnen lässt (Teiler 0), zählt als 0. */
 const unit = (value: number) =>
@@ -32,9 +36,14 @@ const unit = (value: number) =>
 export const learnedTraitsOf = (
 	state: PetState,
 	balance: Balance = BALANCE,
-): Traits => traitsOf({ ...state, temperament: {} }, balance);
+	catalog: Catalog = CATALOG,
+): Traits => traitsOf({ ...state, temperament: {} }, balance, catalog);
 
-export function traitsOf(state: PetState, balance: Balance = BALANCE): Traits {
+export function traitsOf(
+	state: PetState,
+	balance: Balance = BALANCE,
+	catalog: Catalog = CATALOG,
+): Traits {
 	const { style } = state;
 	const numbers = balance.traits;
 	const days = Math.max(numbers.minDays, state.livedMinutes / DAY);
@@ -61,6 +70,7 @@ export function traitsOf(state: PetState, balance: Balance = BALANCE): Traits {
 			"night-owl",
 			style.careEvening / (style.careTotal + numbers.priorCareActions),
 		),
+		round: roundness(state, catalog, balance),
 	};
 }
 
