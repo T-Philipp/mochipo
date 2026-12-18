@@ -43,6 +43,8 @@ import {
 const TO_MAT_MS = 900;
 /** Nach dem Kunststück oder dem Plumps: so lange bis zum nächsten Versuch (ms). */
 const BETWEEN_MS = 350;
+/** Nach dem Ende: so lange, bis ein rundliches Mochipo schnauft (ms, M2.18). */
+const PANT_AFTER_MS = 2100;
 /** Nach dem Ende: so lange steht die Zeile da, dann hüpft Mochipo zurück (ms). */
 const AFTER_MS = 2600;
 const { attempts, moment } = BALANCE.tricks;
@@ -163,6 +165,12 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		const { session, director } = game;
 		const hitCount = hits.filter(Boolean).length;
 		let line: string | undefined;
+		// Eine gelungene Übung nimmt ab wie ein Spiel, auch die zum Spaß (M2.18, AU1); danach
+		// ist ein rundliches Mochipo außer Puste (AU2)
+		if (counts(hitCount)) {
+			session.write({ kind: "exercise" });
+			director.breathless(PANT_AFTER_MS);
+		}
 		if (counts(hitCount) && !now.fun) {
 			const result = session.practise(now.trick);
 			// Zuwendung wie ein Streicheln (AO2); abgelehnt ist es dem Üben egal

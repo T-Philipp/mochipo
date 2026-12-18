@@ -717,6 +717,23 @@ describe("Regelversion", () => {
 		);
 	});
 
+	it("ergänzt auch bei einer alten Regelversion die fehlenden Felder und setzt das Gewicht (AT2)", () => {
+		const {
+			temperament: _t,
+			stageCredit: _c,
+			...rest
+		} = child({ fullness: 1, weight: 25 });
+		const older = { ...rest } as unknown as PetState;
+		const migrated = migrate(older, pet, CATALOG, BALANCE, 0);
+		expect(migrated.temperament).toEqual(
+			inbornOf(pet.seed, BALANCE).temperament,
+		);
+		expect(migrated.stageCredit).toBe(0);
+		expect(migrated.weight).toBe(BALANCE.stages.child.normalWeight);
+		const result = run([], { ...snapshotOf(older), rules: 0 }, rest.minute + 5);
+		expect(result.state).toEqual(tickTo(migrated, rest.minute + 5));
+	});
+
 	it("setzt das Gewicht beim Wechsel von einer Regelversion vor 9 einmalig aufs Normalgewicht (M2.18, AT2)", () => {
 		const round = child({ weight: 25 });
 		const normal = BALANCE.stages.child.normalWeight;

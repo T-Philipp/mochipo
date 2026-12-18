@@ -101,16 +101,20 @@ export function metabolized(
 	if (state.asleep) return state.weight;
 	const numbers = balance.weight;
 	const percent = weightPercent(state, catalog);
+	const excess = Math.max(0, percent - 100);
+	const burn =
+		excess > 0
+			? (numbers.burnPercentPerHour +
+					numbers.burnShareOfExcessPerHour * excess) /
+				HOUR
+			: 0;
 	if (state.fullness === 0) {
 		if (percent <= numbers.minPercent) return state.weight;
-		const next = percent - numbers.hungerPercentPerHour / HOUR;
-		return atPercent(state.stage, next, catalog, balance);
+		// Hungrig nie langsamer als satt: der größere der beiden Werte
+		const loss = Math.max(numbers.hungerPercentPerHour / HOUR, burn);
+		return atPercent(state.stage, percent - loss, catalog, balance);
 	}
-	if (percent <= 100) return state.weight;
-	const excess = percent - 100;
-	const burn =
-		(numbers.burnPercentPerHour + numbers.burnShareOfExcessPerHour * excess) /
-		HOUR;
+	if (excess === 0) return state.weight;
 	return atPercent(
 		state.stage,
 		Math.max(100, percent - burn),

@@ -61,11 +61,11 @@ export const WISH_TIMES = {
 	again: BALANCE.wishes.againSeconds * 1000,
 } as const;
 
-/**
- * Ein rundliches Mochipo (M2.18, AT1): Wünsche, die es in Bewegung bringen, zählen so
- * viel mehr; der nächste Wunsch kommt um diesen Anteil früher (Platzhalter).
- */
-export const ROUND_WISHES = { movesWeight: 3, againShare: 0.5 } as const;
+/** Ein rundliches Mochipo (M2.18, AT1), aus `BALANCE.wishes`. */
+export const ROUND_WISHES = {
+	movesWeight: BALANCE.wishes.roundMovesWeight,
+	againShare: BALANCE.wishes.roundAgainShare,
+} as const;
 
 /**
  * Ein Wunsch für diesen Ort, nicht derselbe wie zuletzt; `roll` von 0 bis unter 1.

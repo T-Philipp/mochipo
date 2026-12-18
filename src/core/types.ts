@@ -126,7 +126,12 @@ export type SimpleCareKind =
 	 */
 	| "toy"
 	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
-	| "wash";
+	| "wash"
+	/**
+	 * Eine gezählte Übung auf der Turnmatte (M2.18, AU1): nimmt ab wie ein Spiel, sonst
+	 * nichts. Die Zuwendung schreibt das Üben weiter als Streicheln.
+	 */
+	| "exercise";
 
 /** Was der Spieler mit Mochipo tut. `at` ist Unix-Zeit in ms. */
 export type CareAction =

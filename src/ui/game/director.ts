@@ -46,7 +46,7 @@ import {
 	TIRED_ACTS,
 	TUCKED_IN,
 } from "../../scene/expression";
-import { heftOf, pants } from "../../scene/heft";
+import { HEFT, heftOf, pants, slowness } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
 import type { Stage } from "../../scene/stage";
@@ -134,6 +134,8 @@ export interface Director {
 	 * gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke, M2.15 e).
 	 */
 	endRound(result: "won" | "lost"): void;
+	/** Nach Bewegung (etwa einer Übungsrunde): rundlich schnauft Mochipo nach `after` ms (M2.18, AU2). */
+	breathless(after: number): void;
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
 	demo(moment: DemoMoment): void;
 	stop(): void;
@@ -219,6 +221,8 @@ const TIRED_EVERY_MS = [6000, 12_000] as const;
 const LET_DOWN: Reaction = { seconds: 1.2, eyes: "closed", mouth: "frown" };
 /** So viel muss sich das Gewicht ändern, bevor die Bühne davon erfährt (−1 bis 1). */
 const HEFT_STEP = 0.005;
+/** Nach der Serie von Balltreffern so lange bis zum Schnaufen (ms): erst die Freude. */
+const BALL_PANT_DELAY_MS = 1600;
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -227,8 +231,9 @@ export function createDirector(session: Session): Director {
 	const look = signal<Look | undefined>(undefined);
 	let stage: Stage | undefined;
 	let character: CharacterName | undefined;
-	/** Zuletzt an die Bühne gemeldetes Gewicht (M2.18), −1 bis 1. */
+	/** Zuletzt an die Bühne gemeldetes Gewicht (M2.18), −1 bis 1, und von welchem Tier. */
 	let heft: number | undefined;
+	let heftPet: string | undefined;
 	let shownMood: MoodName | undefined;
 	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
 	let busyUntil = 0;
@@ -255,7 +260,33 @@ export function createDirector(session: Session): Director {
 		undefined,
 	);
 	function note(act: Act) {
-		acted.value = { act, at: performance.now() };
+		const now = performance.now();
+		acted.value = { act, at: now };
+		// Eine Serie von Balltreffern macht ein rundliches Mochipo außer Puste (M2.18, AU2)
+		if (act !== "toy") return;
+		hits = now - lastHitAt <= HEFT.hitGapSeconds * 1000 ? hits + 1 : 1;
+		lastHitAt = now;
+		if (hits >= HEFT.pantsAfterHits) {
+			hits = 0;
+			breathless(BALL_PANT_DELAY_MS);
+		}
+	}
+	/** Balltreffer hintereinander und wann der letzte war (M2.18, AU2). */
+	let hits = 0;
+	let lastHitAt = Number.NEGATIVE_INFINITY;
+
+	/**
+	 * Rundlich ist Mochipo nach dem Spielen außer Puste (M2.18, AS3, AU2): schnauft nach
+	 * `after` ms, so lange, wie seine Bewegung im Takt der Trägheit dauert.
+	 */
+	function breathless(after: number) {
+		if (heft === undefined || !pants(heft)) return;
+		const slow = slowness(heft);
+		later(() => {
+			const now = session.state.value;
+			if (now && !now.asleep && !now.death && !playing)
+				react({ ...PANTING, seconds: PANTING.seconds * slow });
+		}, after);
 	}
 	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
 	let lastJoy: number | undefined;
@@ -298,11 +329,13 @@ export function createDirector(session: Session): Director {
 			character = next;
 			stage?.setCharacter(next);
 		}
-		// Gewicht (M2.18): nur melden, was man sehen kann
+		// Gewicht (M2.18): nur melden, was man sehen kann; ein neues Tier gleich richtig
 		const nextHeft = heftOf(state);
-		if (heft === undefined || Math.abs(nextHeft - heft) > HEFT_STEP) {
+		const newPet = heftPet !== pet.id;
+		heftPet = pet.id;
+		if (newPet || heft === undefined || Math.abs(nextHeft - heft) > HEFT_STEP) {
 			heft = nextHeft;
-			stage?.setHeft(nextHeft);
+			stage?.setHeft(nextHeft, newPet);
 		}
 		if (lastForm === "egg" && state.form !== "egg") hatchedLive = true;
 		lastForm = state.form;
@@ -777,6 +810,7 @@ export function createDirector(session: Session): Director {
 		},
 		react,
 		joy,
+		breathless,
 		endRound(result) {
 			const state = session.state.value;
 			let seconds = LET_DOWN.seconds;
@@ -785,11 +819,7 @@ export function createDirector(session: Session): Director {
 			else react(LET_DOWN);
 			if (result === "won") note("won");
 			// Rundlich ist Mochipo danach außer Puste (M2.18, AS3)
-			if (heft !== undefined && pants(heft))
-				later(() => {
-					const now = session.state.value;
-					if (now && !now.asleep && !now.death && !playing) react(PANTING);
-				}, seconds * 1000);
+			breathless(seconds * 1000);
 		},
 		stop() {
 			for (const id of timers) window.clearTimeout(id);

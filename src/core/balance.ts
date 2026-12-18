@@ -187,7 +187,10 @@ const values = {
 		meal: { fullness: 1, weightPercent: 2 },
 		// Entschieden am 2026-12-16: Ein Snack macht auch satt. Sein Preis sind das
 		// Gewicht und das Krankheitsrisiko. Die Höhe ist ein Startwert.
-		snack: { fullness: 1, mood: 1, weightPercent: 10 },
+		// `roundHungerShare` (M2.18, AU3): Ein rundliches Mochipo ist nach einem Kuchen
+		// schneller wieder hungrig – so viel vom Weg bis zur nächsten Stufe Sattheit ist
+		// gleich gegangen (Platzhalter).
+		snack: { fullness: 1, mood: 1, weightPercent: 10, roundHungerShare: 0.15 },
 		// Philipp, 2026-12-17: Die echten Minispiele belohnen deutlich mehr als der Ball.
 		// Annahme für die Höhe: gewonnen +2, verloren +1 („Belohnen statt bestrafen“).
 		playWon: { mood: 2, weightPercent: -4 },
@@ -196,7 +199,10 @@ const values = {
 		// Ballspielen (Philipp, 2026-12-17, AH): immer ein wenig Freude, aber nicht viel auf
 		// einmal – jeder Treffer zählt, `hitsPerMood` Treffer heben die Laune um `mood`.
 		// Zählt als Zuwendung, nicht als Spiel für den Charakter und nicht fürs Gewicht.
-		toy: { mood: 1, hitsPerMood: 4 },
+		// Seit M2.18 (AU1) nimmt jeder Treffer etwas ab, nur bis zum Normalgewicht.
+		toy: { mood: 1, hitsPerMood: 4, weightPercent: -1 },
+		/** Eine gezählte Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1). */
+		exercise: { weightPercent: -4 },
 	},
 
 	/**
@@ -302,6 +308,12 @@ const values = {
 		gameSeconds: 10,
 		actSeconds: 20,
 		againSeconds: 40,
+		/**
+		 * Ein rundliches Mochipo (M2.18, AT1): Wünsche, die es in Bewegung bringen, zählen so
+		 * viel mehr; der nächste Wunsch kommt nach diesem Anteil von `againSeconds`.
+		 */
+		roundMovesWeight: 3,
+		roundAgainShare: 0.5,
 	},
 
 	/**

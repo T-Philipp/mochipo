@@ -159,7 +159,7 @@ export function grow(
 			!state.growths.includes(growth.id),
 	);
 	if (due.length > 0) {
-		const traits = learnedTraitsOf(state, balance);
+		const traits = learnedTraitsOf(state, balance, catalog);
 		const reached = due
 			.filter((growth) =>
 				growth.requires.every((condition) => holds(condition, state, traits)),

@@ -54,6 +54,8 @@ const OUTCOMES: Readonly<Record<CareKind, Outcome>> = {
 	praise: "praised",
 	stroke: "stroked",
 	toy: "played",
+	// Eine Übung zeigt die Matte selbst (M2.18, AU1); das hier sieht man nie
+	exercise: "played",
 	wash: "cleaned",
 	"light-off": "sleeps",
 	"light-on": "wakes",

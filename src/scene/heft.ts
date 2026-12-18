@@ -25,6 +25,10 @@ export const HEFT = {
 	heavierWobble: 0.3,
 	/** Ab so viel `heft` schnauft Mochipo nach einem Spiel. */
 	pantsFrom: 0.25,
+	/** … und nach so vielen Balltreffern hintereinander (AU2) … */
+	pantsAfterHits: 8,
+	/** … wenn zwischen zwei Treffern höchstens so viele Sekunden liegen. */
+	hitGapSeconds: 20,
 } as const;
 
 /** Gewicht → `heft` von −1 bis 1, gemessen an der Spanne des Gewichts im Kern. */

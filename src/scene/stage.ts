@@ -33,6 +33,7 @@ import {
 	girthScale,
 	type Pose,
 	REFERENCE_WIDTH,
+	REST_POSE,
 	type Rig,
 	type Ripple,
 	rigFromBox,
@@ -207,9 +208,10 @@ export interface Stage {
 	setCharacter(name: CharacterName): void;
 	/**
 	 * Gewicht (M2.18, AS2, AS3), von −1 (leicht) bis 1 (rundlich), aus `heftOf`: Gestalt,
-	 * Tempo, Sprunghöhe und Wackeln. Die Gestalt gleitet sanft zum neuen Wert.
+	 * Tempo, Sprunghöhe und Wackeln. Die Gestalt gleitet sanft zum neuen Wert; `instant`
+	 * (ein neues Tier) setzt ihn sofort.
 	 */
-	setHeft(heft: number): void;
+	setHeft(heft: number, instant?: boolean): void;
 	/** Kurze Reaktion über der aktuellen Stimmung: Ausdruck, Animation, Laut. */
 	react(reaction: Reaction): void;
 	/** Volle Bewegung oder die ruhige Fassung (`prefers-reduced-motion`). */
@@ -723,11 +725,12 @@ export function createStage(options: StageOptions): Stage {
 	let heft = 0;
 	/** Der erste Wert gilt sofort: Beim Öffnen soll sich Mochipo nicht erst aufblähen. */
 	let heftKnown = false;
+	// Die Laute der Animationen laufen im selben Takt wie der Körper, auch rundlich (M2.18)
 	const voiceNow = () =>
 		voiceFor(
 			(shown?.unit ?? 1) * scale,
 			character.voice,
-			character.tempo * print.tempo,
+			(character.tempo * print.tempo) / slowness(heftTarget),
 			print.voice,
 		);
 	let voice = voiceNow();
@@ -968,8 +971,11 @@ export function createStage(options: StageOptions): Stage {
 		if (!shown || activePointer !== undefined || event.button !== 0) return;
 		const { rig } = shown;
 		const point = toFigure(event, rig);
-		const dx = (point.x - rig.groundX) / (rig.width * 0.52);
-		const dy = (point.y - (rig.groundY + rig.height / 2)) / (rig.height * 0.55);
+		// Rundlich ist Mochipo breiter und niedriger: Die Tippfläche geht mit (M2.18)
+		const girth = girthScale(heft, 0.4);
+		const height = rig.height * girth.height;
+		const dx = (point.x - rig.groundX) / (rig.width * 0.52 * girth.width);
+		const dy = (point.y - (rig.groundY + height / 2)) / (height * 0.55);
 		if (dx * dx + dy * dy > 1) return;
 		canvas.setPointerCapture(event.pointerId);
 		activePointer = event.pointerId;
@@ -1874,14 +1880,21 @@ export function createStage(options: StageOptions): Stage {
 		locate() {
 			if (!shown) return undefined;
 			const { rig } = shown;
-			const mouthAt = mouthOf(shown);
+			// Mund und Körperrahmen mit der Gestalt nach Gewicht (M2.18)
+			const shaped = { ...REST_POSE, girth: heft };
+			const at = mouthOf(shown);
+			const mouthPoint = [0, 0];
+			deformPoint(rig, shaped, undefined, [], at.x, at.y, mouthPoint);
+			const mouthAt = { x: mouthPoint[0] ?? at.x, y: mouthPoint[1] ?? at.y };
+			const girth = girthScale(heft, 0.3);
+			const tall = girthScale(heft, 1).height;
 			const topLeft = toScreen(
-				rig.groundX - rig.width / 2,
-				rig.groundY + rig.height,
+				rig.groundX - (rig.width / 2) * girth.width,
+				rig.groundY + rig.height * tall,
 				rig,
 			);
 			const bottomRight = toScreen(
-				rig.groundX + rig.width / 2,
+				rig.groundX + (rig.width / 2) * girth.width,
 				rig.groundY,
 				rig,
 			);
@@ -1895,6 +1908,7 @@ export function createStage(options: StageOptions): Stage {
 						highest = Math.max(highest, optionOf(layer, wanted).box[3]);
 				}
 			}
+			highest = rig.groundY + (highest - rig.groundY) * tall;
 			return {
 				top: toScreen(rig.groundX, highest, rig).y,
 				mouth: toScreen(mouthAt.x, mouthAt.y, rig),
@@ -2163,10 +2177,11 @@ export function createStage(options: StageOptions): Stage {
 			voice = voiceNow();
 			idleIn = 1.5;
 		},
-		setHeft(next) {
+		setHeft(next, instant = false) {
 			heftTarget = Number.isFinite(next) ? Math.max(-1, Math.min(1, next)) : 0;
-			if (!heftKnown) heft = heftTarget;
+			if (!heftKnown || instant) heft = heftTarget;
 			heftKnown = true;
+			voice = voiceNow();
 		},
 		destroy() {
 			destroyed = true;

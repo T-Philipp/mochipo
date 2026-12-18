@@ -214,11 +214,22 @@ function act(
 				snackLimitWhenRound,
 				chancePerSnackOverLimit,
 			} = balance.sickness;
-			// Ein rundliches Mochipo verträgt weniger Kuchen (M2.18, AS4 a)
-			const snackLimit =
-				weightBand(state, catalog, balance) === "round"
-					? snackLimitWhenRound
-					: balance.sickness.snackLimit;
+			// Ein rundliches Mochipo verträgt weniger Kuchen (M2.18, AS4 a) und ist danach
+			// schneller wieder hungrig (AU3): Ein Teil des Wegs zur nächsten Stufe ist gegangen
+			const round = weightBand(state, catalog, balance) === "round";
+			const snackLimit = round
+				? snackLimitWhenRound
+				: balance.sickness.snackLimit;
+			const way =
+				stage.fullnessEveryMinutes === null
+					? 0
+					: stage.fullnessEveryMinutes * 100;
+			const fullnessProgress = round
+				? Math.min(
+						Math.max(0, way - 1),
+						state.timers.fullnessProgress + care.snack.roundHungerShare * way,
+					)
+				: state.timers.fullnessProgress;
 			const recent = state.recentSnacks.filter(
 				(minute) => minute > state.minute - snackWindowMinutes,
 			);
@@ -234,6 +245,7 @@ function act(
 					fullness: raise(state.fullness, care.snack.fullness, balance),
 					mood: raise(state.mood, care.snack.mood, balance),
 					recentSnacks: [...recent, state.minute],
+					timers: { ...state.timers, fullnessProgress },
 				},
 				pet,
 				balance,
@@ -336,7 +348,13 @@ function act(
 			// (Spielstil, Abend) zählt nur der volle Punkt, sonst ließe sich der Stil mit
 			// Bällen hochtreiben
 			const played = soil(
-				cherished(state, pet),
+				// Jeder Treffer nimmt etwas ab (M2.18, AU1)
+				changedWeight(
+					cherished(state, pet),
+					care.toy.weightPercent,
+					catalog,
+					balance,
+				),
 				pet,
 				balance.dirt.perToyHit,
 				balance,
@@ -353,6 +371,15 @@ function act(
 				balance,
 			);
 		}
+		case "exercise":
+			// Eine gezählte Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
+			if (state.illness) return "sick";
+			return changedWeight(
+				state,
+				care.exercise.weightPercent,
+				catalog,
+				balance,
+			);
 		default:
 			// Eine Aktion aus einer neueren Version: überspringen statt abstürzen.
 			return "unknown";

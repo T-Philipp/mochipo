@@ -122,6 +122,14 @@ describe("Stoffwechsel (M2.18, AS1)", () => {
 		).toBe(numbers.minPercent);
 	});
 
+	it("nimmt hungrig nie langsamer ab als satt", () => {
+		const heavy = (fullness: 0 | 3) =>
+			child({ weight: NORMAL * 2.5, fullness });
+		const lost = (fullness: 0 | 3) =>
+			heavy(fullness).weight - minutes(heavy(fullness), HOUR);
+		expect(lost(0)).toBeGreaterThanOrEqual(lost(3) - 1e-9);
+	});
+
 	it("bleibt satt beim Normalgewicht und darunter, wie es ist", () => {
 		expect(minutes(child(), 10 * HOUR)).toBe(NORMAL);
 		const light = child({ weight: NORMAL * 0.7 });

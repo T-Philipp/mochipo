@@ -146,6 +146,22 @@ describe("Snack", () => {
 		expect(snacked).toMatchObject({ digestion: [], proudUntil: null });
 	});
 
+	it("macht ein rundliches Mochipo schneller wieder hungrig (M2.18, AU3)", () => {
+		const way = BALANCE.stages.child.fullnessEveryMinutes * 100;
+		const share = BALANCE.care.snack.roundHungerShare;
+		const progress = (weight: number, from = 0) =>
+			done(
+				apply(
+					state({ weight, timers: timers({ fullnessProgress: from }) }),
+					"snack",
+				),
+			).timers.fullnessProgress;
+		expect(progress(10)).toBe(0);
+		expect(progress(20)).toBeCloseTo(share * way);
+		// Nie mehr als bis kurz vor die nächste Stufe
+		expect(progress(20, way * 0.9)).toBe(way - 1);
+	});
+
 	it("merkt sich die Snacks der letzten 24 Stunden", () => {
 		const earlier = state({
 			minute: 2000,
@@ -201,6 +217,25 @@ describe("Spielen", () => {
 			(normalWeightOf(lightest.stage) * BALANCE.weight.minPercent) / 100;
 		const light = { ...lightest, weight: least };
 		expect(done(apply(light, play("won"))).weight).toBe(least);
+	});
+
+	it("nimmt bei jedem Balltreffer und bei einer Übung etwas ab (M2.18, AU1)", () => {
+		const heavy = state({ weight: 15 });
+		const ball = done(apply(heavy, "toy"));
+		expect(ball.weight).toBeCloseTo(
+			15 + (10 * BALANCE.care.toy.weightPercent) / 100,
+		);
+		const exercised = done(apply(heavy, "exercise"));
+		expect(exercised.weight).toBeCloseTo(
+			15 + (10 * BALANCE.care.exercise.weightPercent) / 100,
+		);
+		expect(exercised).toEqual({ ...heavy, weight: exercised.weight });
+		expect(done(apply(state(), "exercise")).weight).toBe(10);
+		expect(
+			reason(
+				apply(state({ illness: { dosesLeft: 1 }, health: "sick" }), "exercise"),
+			),
+		).toBe("sick");
 	});
 
 	it("nimmt beim Spielen nur ab, was über dem Normalgewicht liegt (M2.18)", () => {

@@ -25,8 +25,10 @@ describe("Balancing-Zahlen", () => {
 		for (const [path, value] of numbersIn(BALANCE))
 			expect(Number.isFinite(value), path).toBe(true);
 		expect(negative.sort()).toEqual([
+			"care.exercise.weightPercent",
 			"care.playLost.weightPercent",
 			"care.playWon.weightPercent",
+			"care.toy.weightPercent",
 			"discipline.wrongScold",
 			"whining.ignored",
 		]);
@@ -161,12 +163,19 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(BALANCE.care).toEqual({
 			// Gewicht in Prozent vom Normalgewicht der Stufe (M2.18, AT)
 			meal: { fullness: 1, weightPercent: 2 },
-			snack: { fullness: 1, mood: 1, weightPercent: 10 },
+			snack: {
+				fullness: 1,
+				mood: 1,
+				weightPercent: 10,
+				roundHungerShare: 0.15,
+			},
 			// Minispiele belohnen deutlich mehr als der Ball (Philipp, 2026-12-17)
 			playWon: { mood: 2, weightPercent: -4 },
 			playLost: { mood: 1, weightPercent: -4 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
-			toy: { mood: 1, hitsPerMood: 4 },
+			toy: { mood: 1, hitsPerMood: 4, weightPercent: -1 },
+			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
+			exercise: { weightPercent: -4 },
 		});
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,

@@ -90,7 +90,7 @@ export function stageProgress(
 export type { WeightBand };
 
 export interface Weight {
-	/** Gewicht in ganzen Gramm. */
+	/** Gewicht in Gramm, gerundet: ganz, unter 10 g auf eine Stelle nach dem Komma. */
 	readonly grams: number;
 	readonly band: WeightBand;
 	/**
@@ -122,8 +122,13 @@ export function weightOf(
 				? within(percent, light, round)
 				: within(percent, round, maxPercent);
 	const offset = { light: 0, fine: 1, round: 2 }[band];
-	// Der Kern rechnet in Bruchteilen von Gramm; gezeigt werden ganze
-	return { grams: Math.round(state.weight), band, scale: (offset + part) / 3 };
+	// Der Kern rechnet in Bruchteilen von Gramm; gezeigt werden ganze, unter 10 g mit einer
+	// Stelle nach dem Komma (ein Baby wiegt normal 5 g)
+	const grams =
+		state.weight < 10
+			? Math.round(state.weight * 10) / 10
+			: Math.round(state.weight);
+	return { grams, band, scale: (offset + part) / 3 };
 }
 
 /** Erziehung als Abschnitte, jeder von 0 bis 1 gefüllt. Ein richtiges Loben füllt einen. */
