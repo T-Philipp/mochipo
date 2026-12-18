@@ -25,7 +25,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **M2.17:** Philipp sieht Schritt 1 an (AP, im Zeitraffer ab der Kind-Stufe die Turnmatte im Zimmer antippen). Danach Schritt 2 Ereignisse, dann Schritt 3 (AO4 zum Ansehen). M2.15 ist nach Claudes Empfehlungen abgeschlossen; Philipp optimiert danach (Platzhalter unter AC bis AJ). Den End-to-End-Test (`npm run e2e`) beim Abschluss eines Meilensteins laufen lassen
+2. **M2.17:** Philipp sieht Schritt 1 an (AP, im Zeitraffer ab der Kind-Stufe die Turnmatte im Zimmer antippen). Schritt 2 Ereignisse: Philipp entscheidet AQ1 bis AQ5. Dann Schritt 3 (AO4 zum Ansehen). M2.15 ist nach Claudes Empfehlungen abgeschlossen; Philipp optimiert danach (Platzhalter unter AC bis AJ). Den End-to-End-Test (`npm run e2e`) beim Abschluss eines Meilensteins laufen lassen
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 
 ## Hinweise für den Kern
@@ -111,6 +111,19 @@ Die Skripte dazu lagen in einem Wegwerf-Ordner und sind nicht im Repo. Wer in Ph
 ## Offene Fragen an Philipp
 
 Philipp am 2026-12-16 zu A und B: Nichts davon wird jetzt entschieden. Balancing und Details ändern sich noch oft; er entscheidet, wenn der jeweilige Punkt ansteht und er ihn sehen kann. Die Listen bleiben als Merkzettel stehen – jeder Punkt wird wieder gestellt, wenn seine Aufgabe dran ist.
+
+**AQ. Zu Beginn von M2.17 Schritt 2 „Ereignisse“ (2026-12-18) – Einzelheiten, bevor gebaut wird.** Offen, Philipp entscheidet. Grundlage AO3: je Besuch nach einer Pause ab 30 Minuten ein kleines Ereignis zum Antippen, Mochipo reagiert je nach Charakter; neue Bilder gleich richtig in Blender. **Bedenken:** (1) Mit wenigen Ereignissen wird es schnell Routine. Deshalb soll jedes Ereignis in sich etwas variieren (Farbe, Ablauf), und der Vorrat soll leicht wachsen können (ein Ereignis ist ein Eintrag mit Bildern). (2) Ein Ereignis darf die Pflege nicht blockieren und kommt nur, wenn Mochipo wach ist und es ihm nicht schlecht geht. (3) Ein Ereignis auf der Wiese sieht nur, wer dorthin geht. Deshalb kommt das erste Ereignis eines Besuchs dort, wo man ankommt, im Zimmer. Vorschläge:
+
+- **AQ1 Die ersten vier Ereignisse** (Empfehlung):
+  - **Vogel am Fenster (Zimmer):** Ein kleiner Vogel landet außen auf dem Fensterbrett, hüpft und guckt herein. Mochipo schaut ihn an. Ein Tipp: Er zwitschert, Mochipo winkt mit einem Hüpfer, der Vogel fliegt davon. Farbe des Vogels wechselt
+  - **Schmetterling (überall):** Ein Schmetterling flattert herein, Mochipo folgt ihm mit den Augen und hüpft ihm nach. Ein Tipp: Er setzt sich kurz auf Mochipos Blättchen, Herzen, dann fliegt er weiter
+  - **Traum am Morgen (Zimmer, erster Besuch nach der Nacht):** Über dem gerade erwachten Mochipo schwebt noch eine Traumblase mit einem Bild (Ball, Blüte, Stern, ein Fundstück). Ein Tipp: Sie platzt, Mochipo kichert verschlafen
+  - **Schnee am Fenster (Zimmer, nur Dezember bis Februar nach dem Datum des Geräts):** Draußen fallen Flocken. Ein Tipp aufs Fenster: Mochipo drückt sich staunend ans Fenster (soweit die Szene das hergibt: es hüpft hin und guckt hinaus), Funkeln. Passt gerade jetzt
+  - Später, wenn sie gefallen: Regen und Regenbogen, Marienkäfer auf der Wiese, Seifenblase, die von selbst hereinschwebt, Mochipos „Tag-Geburtstage“
+- **AQ2 Wie oft und wo.** Das erste Ereignis kommt im Zimmer, kurz nach der Begrüßung (Empfehlung). Während eines Besuchs nach zwei Minuten selten ein zweites, dann auch an anderen Orten (Platzhalter 25 %). Nicht zweimal hintereinander dasselbe
+- **AQ3 Was es bringt.** Nur Freude und Abwechslung, keine Wirkung im Kern, kein Sammeln (Empfehlung). Alternative: Der Vogel bringt manchmal ein Fundstück (eine Feder gibt es schon). Das verbindet beides, macht Ereignisse aber zu einer Quelle, die man „abholen“ will
+- **AQ4 Ton.** Der Vogel bekommt ein Zwitschern aus Web Audio. Claude kann es nicht hören: Philipp hört es lokal an, bevor gepusht wird, mit zwei oder drei Varianten (wie beim Klang in M0.6). Alternative: erst ohne neuen Laut, Mochipo reagiert mit seinen vorhandenen Lauten
+- **AQ5 Bilder.** In Blender: Vogel (sitzend und fliegend), Schmetterling (Flügel offen und zu), Schneeflocke; die Traumblase wie die Wunschblase, darin vorhandene Bilder. Für Vogel und Schnee braucht die Bühne Dinge, die nicht am Boden stehen (am Fenster, in der Luft); das ist eine kleine Erweiterung der Gegenstände
 
 **AP. M2.17 Schritt 1 „Kunststücke“ gebaut (2026-12-18) – Platzhalter zum Ansehen.** Ablauf in `docs/design.md` („Kunststücke üben“), Bild `docs/bilder/kunststuecke-m2.17.png`. Zum Ausprobieren: unter `/?zeitraffer` bis zur Kind-Stufe spielen, dann im Zimmer die Turnmatte hinten links antippen. Platzhalter, alle änderbar:
 
@@ -625,6 +638,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
+
+- **2026-12-18 · Claude Code (Opus, Arbeits-Mac) · M2.17 Schritt 2 begonnen** · Einzelheiten zu den Ereignissen als AQ unter „Offene Fragen“ · offen: Philipps Entscheidung zu AQ1 bis AQ5
 
 - **2026-12-18 · Claude Code (Opus, Arbeits-Mac; zwei Subagenten auf Opus) · M2.17 Schritt 1 Kunststücke gebaut** · Blender: Turnmatte `mat` (Subagent, `pad()` in `durchstich.py`, neues `gegenstaende.*.webp`). Szene: Drehung `spin` in `deform.ts` (mit `spinPoint`, die Augen verzerren sich am aufrechten Körper und drehen dann ganz), `clips.ts` (`charge`, `flop`, je drei Stufen `roll`, `pancake`, `star`), `stage.ts` (Drehung folgt drehenden Clips genau, rollt bei Unterbrechung zur nächsten ganzen Umdrehung aus), `motion.ts` (ruhig ohne Drehung), Reaktionen in `expression.ts`. Spiel: `tricks.ts` (rein, Tests), `TrickField.tsx`, `Pet.tricks` und `Companion.tricks` (optional, ohne Migration), `session.practise`, Erinnerungskarte und Galerie, Einfall in `life.ts`, `BALANCE.tricks`, Texte. Im Browser mit vorgespulter Uhr vier Übungstage gespielt: Ring, Treffer und Fehlversuch, „1 von 3“, „2 von 3“, „Purzelbaum gelernt!“, danach Pfannkuchen; keine Konsolenfehler. Ein frischer Subagent hat geprüft; behoben: Augen schrumpften bei der Drehung, Drehung sprang bei Unterbrechung, Moment passte nicht zur Animation (Schwungholen bleibt jetzt unten, Fenster bis 1,75 s, Hinweis auf den Ring), Zählung je Kunststück und Tag wie im Entscheidungslog (vorher je Tag), Kunststücke in der Galerie, Tastatur nur im Moment und nicht auf Knöpfen, Text der Erinnerungskarte. 941 Tests · offen: Philipp sieht es an (AP), Vorzeigen bei der Begrüßung, Schritt 2 und 3
 
