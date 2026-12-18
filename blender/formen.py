@@ -1,6 +1,6 @@
 """Die Formen von Mochipo (M3.12): Daten und Aufbau in Blender, ohne zu rendern.
 
-Jede Form entsteht aus `entwurf_testrender04.py` (Licht, Kamera, Kontur, Materialien) mit
+Jede Form entsteht aus `base.py` (Licht, Kamera, Kontur, Materialien) mit
 eigener Silhouette, Farbe und Merkmalen. Auf dem Kopf wächst das Blättchen aus dem Konzept
 (`docs/konzept.md`, „Leitmotiv: das Blättchen“): Keim, zwei Blätter, Knospe, Knospe je Form,
 Blüte (Reifeform), Pusteblume (Senior).
@@ -32,7 +32,7 @@ def bump(at, amount, width, tip=2):
     return {"at": at, "amount": amount, "width": width, "tip": tip}
 
 
-# Je Form: Stufe, Stellgrößen für den Körper (siehe DEFAULTS in entwurf_testrender04.py),
+# Je Form: Stufe, Stellgrößen für den Körper (siehe DEFAULTS in base.py),
 # Knospe (Farbe, Gestalt) und Merkmale. Alles Platzhalter-Vorschläge zum Ansehen.
 FORMS = {
     "baby": {
@@ -261,7 +261,7 @@ def build(name, form, sprouts, faded=False):
     """Baut eine Form in der Szene „Mochi“ samt den genannten Fassungen des Blättchens.
 
     `faded`: Farbe verblasst Richtung Grau (Senior im Entwurf; im Spiel blasst der Browser).
-    Gibt die Werte aus `entwurf_testrender04.py` zurück (Szene, Helfer, Stellgrößen).
+    Gibt die Werte aus `base.py` zurück (Szene, Helfer, Stellgrößen).
     """
     body_values = {**form["body"], "scale": STAGE_SCALE[form["stage"]]}
     if faded:
@@ -273,7 +273,7 @@ def build(name, form, sprouts, faded=False):
     saved_argv = sys.argv
     if "--" in sys.argv:
         sys.argv = sys.argv[: sys.argv.index("--")]
-    entwurf = runpy.run_path(os.path.join(here, "entwurf_testrender04.py"), init_globals={"FORM": body_values})
+    entwurf = runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": body_values})
     sys.argv = saved_argv
 
     link, mat, noline, body = entwurf["link"], entwurf["mat"], entwurf["noline"], entwurf["body"]

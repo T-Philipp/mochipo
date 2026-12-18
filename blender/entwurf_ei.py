@@ -1,6 +1,6 @@
 """Entwurf des Eis (M3.10, vorgezogen am 2026-12-16): das Ei im Look von Testrender 04.
 
-Baut die Szene mit `entwurf_testrender04.py` (Licht, Kamera, Kontur, Materialien) und setzt
+Baut die Szene mit `base.py` (Licht, Kamera, Kontur, Materialien) und setzt
 ein Ei hinein. Ohne Rig und ohne Ebenen; die Ebenen kommen in M3.11.
 
 Aufruf in Blender 5.3:
@@ -23,19 +23,9 @@ from mathutils import Vector
 
 here = os.path.dirname(os.path.abspath(__file__))
 
-# Das Baby der Werkbank, wie in `durchstich.py` (dort ohne Ausgabe nicht ladbar, darum hier abgeschrieben).
-BABY = {
-    "scale": 0.62,
-    "height": 1.0,
-    "widen": 0.08,
-    "color": (1.0, 0.62, 0.72),
-    "line": (0.42, 0.16, 0.26),
-    "eye_x": 0.31,
-    "eye_z": 0.0,
-    "eye_size": 1.25,
-    "blush": (0.58, -0.22),
-    "mouth_z": -0.2,
-}
+# Das Baby, wie es in `formen.py` steht (seit M3.1 nur noch dort)
+_formen = runpy.run_path(os.path.join(here, "formen.py"))
+BABY = {**_formen["FORMS"]["baby"]["body"], "scale": _formen["STAGE_SCALE"]["baby"]}
 
 # Boden, auf dem alles steht: Unterkante des Babys der Werkbank (Körper unten abgeflacht).
 GROUND = -0.6625 * BABY["scale"]
@@ -97,7 +87,7 @@ def build_scene(form):
     saved = sys.argv
     sys.argv = sys.argv[: sys.argv.index("--")] if "--" in sys.argv else sys.argv
     try:
-        return runpy.run_path(os.path.join(here, "entwurf_testrender04.py"), init_globals={"FORM": form})
+        return runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": form})
     finally:
         sys.argv = saved
 

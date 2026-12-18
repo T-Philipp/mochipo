@@ -1,6 +1,24 @@
 # blender – Grafik-Pipeline
 
-Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus dem Arch-Paket `blender`). `entwurf_testrender04.py` baut den festgelegten Look nach und ist Ausgangspunkt für `base.py` (M3.1). Ablauf siehe `docs/konzept.md`, Abschnitt Look und Blender-Pipeline.
+Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus dem Arch-Paket `blender`). Ablauf siehe `docs/konzept.md`, Abschnitt Look und Blender-Pipeline.
+
+## Aufbau (seit M3.1, 2026-12-18)
+
+| Datei | Inhalt |
+| --- | --- |
+| `base.py` | Grundfigur und Look von Testrender 04: Szene „Mochi“, Körper, Augen, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera, Welt, Render-Einstellungen, Freestyle-Kontur. Stellgrößen über `FORM` (siehe `DEFAULTS`); ohne `FORM` genau Testrender 04. Früher `entwurf_testrender04.py` |
+| `formen.py` | alle Formen als Daten (`FORMS`, auch das Baby) und ihr Aufbau auf `base.py` samt Merkmalen und Blättchen (`build`), ohne zu rendern |
+| `ebenen.py` | Helfer für die Ebenen: rendern, sichtbaren Ausschnitt finden, Umriss im Bild messen, Kurven; Maße (`SIZE`, `PAD`) |
+| `durchstich.py` | Einstieg: rendert die Formen und das Ei in Ebenen samt `figur.json`, dann `gegenstaende.py` |
+| `gegenstaende.py` | Effekt-Elemente und Gegenstände, einmal für alle Formen, samt `effekte.json` und `gegenstaende.json` |
+| `entwurf_formen.py`, `entwurf_ei.py` | Entwürfe zum Ansehen (ganze Bilder, keine Ebenen) |
+| `durchstich.sh` | ruft `durchstich.py` auf, wandelt nach WebP, schneidet zu, legt alles nach `public/figuren/` |
+
+Blender rendert nicht bitgleich: Schon zwei Läufe desselben Codes weichen in rund einem Viertel der Bilder leicht ab (Ränder von Tupfen, selten ein Aussetzer der Kontur). Wer die Pipeline umbaut, vergleicht deshalb mit zwei Läufen von vorher und mit den JSON-Dateien, die gleich bleiben müssen. So geprüft beim Aufteilen in M3.1.
+
+```bash
+blender -b --python-exit-code 1 -P blender/base.py -- /pfad/testrender04.png   # Testrender 04 nachbauen
+```
 
 ## Werkbank für Grafik und Ausdruck (M0.8, M0.6)
 
@@ -41,7 +59,7 @@ blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe   
 blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe adult-rascal    # nur eine
 ```
 
-Die Silhouette kommt aus neuen Stellgrößen in `entwurf_testrender04.py` (ohne Angabe ändert sich nichts, Testrender 04 bleibt gleich): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte: Sommersprossen, Tupfen, Glasur mit Streuseln, Hängeöhrchen, Brille, Pflaster, Glitzer, Sterne.
+Die Silhouette kommt aus neuen Stellgrößen in `base.py` (damals `entwurf_testrender04.py`) (ohne Angabe ändert sich nichts, Testrender 04 bleibt gleich): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte: Sommersprossen, Tupfen, Glasur mit Streuseln, Hängeöhrchen, Brille, Pflaster, Glitzer, Sterne.
 
 Übersicht: `docs/bilder/entwurf-formen-lebenslauf.png` (ein Leben von Baby bis Senior) und `docs/bilder/entwurf-formen-alle.png` (alle Formen).
 
@@ -53,7 +71,7 @@ Gelernt beim Entwurf:
 
 ## Entwurf des Eis (M3.10, vorgezogen am 2026-12-16)
 
-`entwurf_ei.py` baut das Ei im Look von Testrender 04. Licht, Kamera, Kontur und Materialien kommen aus `entwurf_testrender04.py`. Stellgrößen stehen in `DEFAULTS` (Form, Farbe, Durchsichtigkeit, Muster, Risse, Baby darin), Varianten in `VARIANTS`. Kamera und Maßstab sind dieselben wie bei den Formen, Ei und Baby stehen auf demselben Boden.
+`entwurf_ei.py` baut das Ei im Look von Testrender 04. Licht, Kamera, Kontur und Materialien kommen aus `base.py`, das Baby aus `formen.py`. Stellgrößen stehen in `DEFAULTS` (Form, Farbe, Durchsichtigkeit, Muster, Risse, Baby darin), Varianten in `VARIANTS`. Kamera und Maßstab sind dieselben wie bei den Formen, Ei und Baby stehen auf demselben Boden.
 
 ```bash
 blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabe            # alle Varianten
@@ -68,7 +86,7 @@ Gelernt beim Entwurf:
 
 - Die Schale braucht etwas Eigenleuchten (`glow`), sonst wird Cremeweiß im Schatten grau.
 - Risse gehören in die Sammlung `NoLine`. Sonst zieht die Kontur einen Umriss um jede Risslinie, und die Risse werden so dick wie der Umriss.
-- Das Baby für den Vergleich ist aus `durchstich.py` abgeschrieben (`BABY`), weil sich jenes Skript ohne Ausgabe nicht laden lässt. In M3.1 (`base.py`) sollten die Formen an einer Stelle stehen.
+- ~~Das Baby für den Vergleich war aus `durchstich.py` abgeschrieben.~~ Seit M3.1 kommt es aus `formen.py`.
 
 **Vorschlag für die Ebenen im Browser (für M3.11, hängt am Format aus M2.3):**
 

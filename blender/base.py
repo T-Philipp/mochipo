@@ -1,8 +1,11 @@
-"""Entwurf aus der Planungssitzung vom 2026-12-15: baut den Look von Testrender 04.
+"""Grundfigur und Look (M3.1): baut die Szene „Mochi“ im Look von Testrender 04.
 
-Ausgangspunkt für M3.1 (`blender/base.py`). Noch ohne Rig.
+Körper, Augen mit Glanzpunkten, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera,
+Welt, Render-Einstellungen und die Freestyle-Kontur. Entstanden in der Planungssitzung vom
+2026-12-15 als `entwurf_testrender04.py`, seit M3.1 (2026-12-18, AV) `base.py`: Jede Form
+(`formen.py`) und das Ei (`entwurf_ei.py`) bauen darauf auf.
 Geprüft am 2026-12-15 in Blender 5.3.1: reproduziert Testrender 04 (docs/bilder/testrender-04-transparent.png).
-Aufruf in Blender 5.3:  blender -b -P blender/entwurf_testrender04.py -- /pfad/ausgabe.png
+Aufruf in Blender 5.3:  blender -b -P blender/base.py -- /pfad/ausgabe.png
 Ohne Pfad wird nur die Szene „Mochi“ gebaut.
 
 Andere Skripte können die Form über die globale Variable `FORM` abwandeln (siehe `DEFAULTS`).
