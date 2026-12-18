@@ -61,8 +61,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
 | M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
+| M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | in Arbeit · Claude Code · 2026-12-18 |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
-| M3.13 | Weitere Formen je nach Erziehung und Pflege | M2.18 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
 | M3.11 | Ei als Form ausgestalten und in Ebenen rendern | M3.9, M3.10 | offen |
 | M3.3 | Formen-Generator | M3.2, M3.9 | offen |
@@ -484,19 +484,27 @@ Entschieden am 2026-12-18 (AV): aufräumen statt neu. Die Kriterien unten erfül
 - [x] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82); der Mund wird nicht gerendert, sondern im Browser gezeichnet – nachgerendert am 2026-12-18: gleich bis auf Rauschen
 - [x] Knoten werden nach Typ gesucht, nie nach Name (Blender übersetzt Namen) – `node_of_type` in `base.py`
 
+### M3.13 Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil
+
+Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp am 2026-12-16: „Es sollen weitere Formen für mehr Eigenart je nach Erziehung und Pflege kommen.“ Steht vor M3.9, damit die neuen Formen dort gleich mit ausgestaltet werden. Einzelheiten zu Beginn der Aufgabe mit Bedenken und Alternativen.
+
+**Erweitert und vor M3.2 gezogen am 2026-12-18 (AW).** Anlass: Normale Spieler nehmen fast alle denselben Weg (Kind zu 84–100 % „sanft“, Schulkind zu 89 % Stern, Snack-Fan und Kuschler zu 100 % Herz); zwei Geschwister mit normaler Pflege bekämen dieselben Formen. Vieles aus M2.15 und M2.17 (welches Spiel, Ball, Kunststücke, Essen, Ort) zählt für den Charakter nicht. Philipp: „Soll aber nachhaltig sein. Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“
+
+- [ ] Vorschlag zum Ansehen zu Beginn: welche Vorlieben gezählt werden, wie, und Zielwerte für die Verteilung; von Philipp entschieden
+- [ ] Nachhaltig: Spiele, Essen, Orte und andere Beschäftigungen stehen als Daten in einem Katalog und sagen dort, auf welche Vorlieben sie einzahlen; ein neuer Eintrag wirkt ohne Änderung an den Regeln. Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht
+- [ ] Jede Stufe eine echte Wahl für normale Spieler; Geheimformen selten (auch „Stern zu häufig“ aus der Merkliste)
+- [ ] Simulator: Bots spielen, was es im Spiel gibt (M2.15, M2.17), und Geschwister-Profile, die sich nur im Geschmack unterscheiden, enden meist in verschiedenen Formen
+- [ ] Kleine persönliche Spuren an Mochipo, unabhängig von der Form (Vorschlag, entschieden zu Beginn)
+
+- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt
+- [ ] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden)
+- [ ] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung
+
 ### M3.2 Augenzustände und Ankerpunkte
 
 - [ ] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen
 - [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
 - [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
-
-### M3.13 Weitere Formen je nach Erziehung und Pflege
-
-Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp am 2026-12-16: „Es sollen weitere Formen für mehr Eigenart je nach Erziehung und Pflege kommen.“ Steht vor M3.9, damit die neuen Formen dort gleich mit ausgestaltet werden. Einzelheiten zu Beginn der Aufgabe mit Bedenken und Alternativen.
-
-- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt
-- [ ] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden)
-- [ ] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung
 
 ### M3.9 Alle Formen ausgestalten
 
