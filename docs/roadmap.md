@@ -62,6 +62,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | in Arbeit · Claude Code · 2026-12-18 |
+| M2.19 | Erziehung spürbar und verständlich (AZ3) | M3.13 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
 | M3.11 | Ei als Form ausgestalten und in Ebenen rendern | M3.9, M3.10 | offen |
@@ -501,6 +502,15 @@ Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp a
 - [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt
 - [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
 - [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
+
+### M2.19 Erziehung spürbar und verständlich
+
+Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.13 und vor M3.2. Anlass: Erziehung wirkt nur auf die Form, ist bei pflegenden Spielern nach vier Treffern voll, und die Bedienung ist nicht zu erkennen (Loben nur im stolzen Moment durch Antippen, Tadeln durch Wegwischen des Quengel-Wunschs – „das weiß niemand, woher auch?“). Keine Knöpfe. Einzelheiten zu Beginn mit Bedenken und Alternativen; Ideen vom 2026-12-18: Nachgeben statt Schimpfen, Kopf hinhalten zum Loben.
+
+- [ ] Bedienung von Loben und Tadeln ohne Knöpfe und ohne versteckte Gesten, mit Philipp entschieden
+- [ ] Stolzer Moment sichtbar (c): Mochipo zeigt, dass es jetzt gelobt werden möchte
+- [ ] Erziehung im Verhalten spürbar (a): frech und brav sieht und merkt man, ohne Spott; Regeln im Kern, Tests, Simulator
+- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – erst prüfen, ob es nach (a) nötig ist
 
 ### M3.2 Augenzustände und Ankerpunkte
 
