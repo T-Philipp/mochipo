@@ -40,6 +40,6 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.
 
-Neuer Ort: Eintrag in `PLACES` (`game/places.ts`) mit Hintergrund aus `src/scene/layout.ts` (je eine Fassung mit und ohne Licht), Gegenständen und der Blase, die hinführt. Neuer Gegenstand: Modell in `blender/durchstich.py` (Abschnitt Gegenstände, `ITEM_NAMES`), Eintrag in `ITEMS` mit Handgriff, Pflege und `prop` (Bild, Ball oder Ding), Text unter `home.item` in `src/i18n/de.ts`.
+Neuer Ort: Eintrag in `PLACES` (`game/places.ts`) mit Hintergrund aus `src/scene/layout.ts` (je eine Fassung mit und ohne Licht), Gegenständen und der Blase, die hinführt. Neuer Gegenstand: Modell in `blender/gegenstaende.py` (`ITEM_NAMES`), Eintrag in `ITEMS` mit Handgriff, Pflege und `prop` (Bild, Ball oder Ding), Text unter `home.item` in `src/i18n/de.ts`.
 
 `/?zeitraffer`: dieselbe App mit schneller Uhr (×1, ×60, ×600) und eigener Datenbank `mochipo-zeitraffer`, damit der echte Spielstand nie Zeiten aus der Zukunft bekommt.
