@@ -993,8 +993,8 @@ export function createDirector(session: Session): Director {
 			else if (result === "won") seconds = joy().seconds;
 			else react(LET_DOWN);
 			if (result === "won") note("won");
-			// Rundlich ist Mochipo danach außer Puste (M2.18, AS3)
-			breathless(seconds * 1000);
+			// Rundlich ist Mochipo danach außer Puste (M2.18, AS3); Kochen ist keine Bewegung (M3.23)
+			if (game !== "recipe") breathless(seconds * 1000);
 		},
 		stop() {
 			for (const id of timers) window.clearTimeout(id);

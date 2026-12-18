@@ -266,6 +266,8 @@ const values = {
 	 */
 	recipe: {
 		length: [2, 3, 4] as PerSkill,
+		// Kurz Luft holen, bevor Mochipo an die erste Zutat denkt
+		leadMs: 600,
 		showMs: 1200,
 		gapMs: 350,
 	},
@@ -310,7 +312,8 @@ const values = {
 		leafFall: 7,
 		rainChance: 0.2,
 		rainSeconds: 8,
-		dropEvery: 0.07,
+		// Je Schub zwei Tropfen, damit die Seite seltener neu zeichnet
+		dropEvery: 0.14,
 		dropFall: 1.1,
 		puddleSeconds: 60,
 		jubileeDays: [10, 20, 30, 40, 50] as readonly number[],
@@ -326,6 +329,11 @@ const values = {
 	 */
 	tricks: {
 		daysToLearn: 3,
+		/**
+		 * Erwachsenen-Kunststücke (M3.23, BO, Platzhalter): alle so vielen gelebten Tage der
+		 * Erwachsenenzeit wird das nächste frei.
+		 */
+		adultEveryDays: 7,
 		/**
 		 * K2 (M3.15, BD, Platzhalter): Ein freches Mochipo (Erziehung unter `cheekyBelow`) braucht
 		 * so viele Übungstage, ein braves (ab `obedientFrom`) so viele.

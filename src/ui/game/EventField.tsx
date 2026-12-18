@@ -61,6 +61,8 @@ const GUESTS: Partial<Record<Moment, string>> = {
 /** So lange fliegt der Vogel herein und wieder hinaus, der Schmetterling von Punkt zu Punkt (s). */
 const BIRD_FLIGHT = 1.6;
 const BUTTERFLY_HOP = 2.2;
+/** So lange braucht der Marienkäfer, um Mochipo nachzukrabbeln (s). */
+const LADYBUG_CRAWL = 0.6;
 /** So lange sitzt der Schmetterling auf dem Blättchen (ms). */
 const BUTTERFLY_REST_MS = 2400;
 
@@ -278,7 +280,10 @@ export function useEvents(
 	);
 	const arrivalTimer = useRef<number | undefined>(undefined);
 	const secondTimer = useRef<number | undefined>(undefined);
-	/** In diesem Besuch gab es schon Wetter (Schnee, Blätter, Regen). */
+	/**
+	 * In diesem Besuch wurde auf der Wiese schon nach dem Wetter gesehen: einmal je Besuch,
+	 * nicht nach jedem Spiel neu (sonst regnete es viel öfter als `rainChance`).
+	 */
 	const visitWeather = useRef(false);
 	const flakeCount = useRef(0);
 	const snowedAt = useRef(0);
@@ -388,6 +393,15 @@ export function useEvents(
 		later(() => flutter(step + 1), BUTTERFLY_HOP * 1000);
 	}
 
+	/** Der Marienkäfer bleibt auf Mochipo, auch wenn es sich bewegt: krabbelt immer wieder hin. */
+	function crawl() {
+		const on = now.current;
+		if (on?.id !== "ladybug" || on.phase !== "here") return;
+		const top = onTop();
+		if (top) game.stage.value?.flyProp(LADYBUG, top, LADYBUG_CRAWL);
+		later(crawl, LADYBUG_CRAWL * 1000);
+	}
+
 	/** Über Mochipos Blättchen: knapp über der Oberkante der Figur. */
 	function onTop(): ScreenPoint | undefined {
 		const located = game.stage.value?.locate();
@@ -453,6 +467,7 @@ export function useEvents(
 					if (landed?.phase !== "in") return;
 					update({ ...landed, phase: "here" });
 					game.director.react(NOTICE);
+					crawl();
 				}, BIRD_FLIGHT * 1000);
 			} else {
 				update({ ...on, phase: "here" });
@@ -497,7 +512,6 @@ export function useEvents(
 
 	/** Wetter auf der Wiese (Schnee seit M2.17; Blätter und Regen seit M3.23). */
 	function weather(kind: Weather) {
-		visitWeather.current = true;
 		rainedOn.current = false;
 		const seconds = kind === "rain" ? TIMES.rainSeconds : TIMES.snowSeconds;
 		const every =
@@ -520,19 +534,22 @@ export function useEvents(
 				return;
 			}
 			const reach = game.stage.value?.reach() ?? 0.6;
-			flakeCount.current += 1;
-			const name = `flake-${kind}-${flakeCount.current}`;
-			const x = (Math.random() * 2 - 1) * reach;
-			const sprite =
-				kind === "snow"
-					? "snowflake"
-					: kind === "rain"
-						? "raindrop"
-						: variantOf(["leaf-orange", "leaf-red"], Math.random());
-			setFlakes((list) => [
-				...list.slice(-60),
-				{ name, x, sprite, fall: fallSeconds },
-			]);
+			// Regen kommt in Schüben zu zwei Tropfen: halb so oft neu zeichnen
+			const batch = Array.from({ length: kind === "rain" ? 2 : 1 }, () => {
+				flakeCount.current += 1;
+				return {
+					name: `flake-${kind}-${flakeCount.current}`,
+					x: (Math.random() * 2 - 1) * reach,
+					sprite:
+						kind === "snow"
+							? "snowflake"
+							: kind === "rain"
+								? "raindrop"
+								: variantOf(["leaf-orange", "leaf-red"], Math.random()),
+					fall: fallSeconds,
+				};
+			});
+			setFlakes((list) => [...list.slice(-60), ...batch]);
 			snowTimer.current = window.setTimeout(fall, every * 1000);
 		};
 		window.clearTimeout(snowTimer.current);
@@ -672,6 +689,7 @@ export function useEvents(
 			visitWeather.current,
 			Math.random(),
 		);
+		if (here === "meadow") visitWeather.current = true;
 		if (kind) weather(kind);
 	}, [here, free]);
 
@@ -682,8 +700,12 @@ export function useEvents(
 	useEffect(() => {
 		const on = now.current;
 		if (!on) return;
-		// Schmetterling und Marienkäfer dürfen mitkommen, Vogel, Traum und Jubel gehören ins Zimmer
-		if (on.id !== "butterfly" && on.id !== "ladybug") endEvent();
+		// Der Schmetterling darf überallhin mitkommen, der Marienkäfer nur zwischen Zimmer und
+		// Wiese; Vogel, Traum und Jubel gehören ins Zimmer
+		const stays =
+			on.id === "butterfly" ||
+			(on.id === "ladybug" && (here === "room" || here === "meadow"));
+		if (!stays) endEvent();
 	}, [here]);
 	// Wetter gibt es nur auf der Wiese: Wer geht, nimmt keine Flocken mit, die Pfütze trocknet
 	useEffect(() => {

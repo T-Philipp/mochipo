@@ -6,18 +6,17 @@
  * Gelernt zeigt Mochipo sie von sich aus. Die Kunststücke gehören zum jeweiligen Mochipo
  * (`Pet.tricks`), der Kern benutzt sie nicht. Reine Daten und Funktionen.
  */
-import { BALANCE } from "../../core/balance";
+import { BALANCE, DAY } from "../../core/balance";
 import { activityOf, offeredAt } from "../../core/forms";
 import type { Pet, PetState, StageId, TrickProgress } from "../../core/types";
-
-const DAY = 24 * 60;
 
 /**
  * Alle Kunststücke in der Reihenfolge, in der Mochipo sie lernt. Ab welcher Stufe, sagt der
  * Katalog der Beschäftigungen im Kern (`from`, M3.23): Purzelbaum und Pfannkuchen ab dem
  * Kind, der Sternsprung ab der Jugend, Turm, Wackeltanz und Doppelsalto erst für Erwachsene.
  * `week`: Die Erwachsenen-Kunststücke kommen gestaffelt, je Woche der Erwachsenenzeit eins
- * (BO), damit die lange Zeit immer wieder etwas Neues bringt; als Senior sind alle offen.
+ * (BO, `adultEveryDays`), damit die lange Zeit immer wieder etwas Neues bringt; als Senior
+ * sind alle offen. Gezählt wird gelebte Zeit: Ein Urlaub schaltet nichts frei.
  * Ein neues Kunststück ist ein neuer Eintrag hier und im Katalog, drei Animationen in
  * `clips.ts` (`<id>-0` bis `<id>-2`) und ein Name unter `tricks` in `de.ts`.
  */
@@ -32,12 +31,21 @@ export const TRICKS = [
 export type TrickId = (typeof TRICKS)[number]["id"];
 export const TRICK_IDS: readonly TrickId[] = TRICKS.map((trick) => trick.id);
 
-/** Was die Kunststücke vom Zustand brauchen: Stufe, und für die Staffelung die Zeit darin. */
-export type TrickTime = Pick<PetState, "stage" | "minute" | "stageEnteredAt">;
+/**
+ * Was die Kunststücke vom Zustand brauchen: Stufe, und für die Staffelung die gelebte Zeit
+ * darin (`stageEnteredAt` zählt gelebte Minuten, nicht die Uhr).
+ */
+export type TrickTime = Pick<
+	PetState,
+	"stage" | "livedMinutes" | "stageEnteredAt"
+>;
 
-/** Die wievielte Woche der Stufe (ab 0). */
-const weekOf = (state: TrickTime): number =>
-	Math.floor(Math.max(0, state.minute - state.stageEnteredAt) / (7 * DAY));
+/** Die wievielte Woche der Stufe (ab 0), in gelebter Zeit. */
+const weekOf = (state: TrickTime, balance = BALANCE): number =>
+	Math.floor(
+		Math.max(0, state.livedMinutes - state.stageEnteredAt) /
+			(balance.tricks.adultEveryDays * DAY),
+	);
 
 /** Ist dieses Kunststück jetzt dran: Stufe erreicht und, als Erwachsener, seine Woche? */
 export function trickOpen(id: TrickId, state: TrickTime): boolean {

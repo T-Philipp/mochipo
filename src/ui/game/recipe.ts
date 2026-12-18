@@ -58,10 +58,8 @@ export function showTimes(
 	recipe: readonly Ingredient[],
 	balance: Balance = BALANCE,
 ): { readonly at: readonly number[]; readonly cookAt: number } {
-	const { showMs, gapMs } = balance.recipe;
+	const { showMs, gapMs, leadMs: first } = balance.recipe;
 	const step = showMs + gapMs;
-	// Kurz Luft holen, bevor das Rezept beginnt
-	const first = 600;
 	return {
 		at: recipe.map((_, index) => first + index * step),
 		cookAt: first + recipe.length * step,

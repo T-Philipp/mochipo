@@ -224,8 +224,17 @@ export function RecipeField(props: {
 		round.showing === undefined ? undefined : round.recipe[round.showing];
 	const Thought = thinking ? ICONS[thinking] : undefined;
 	const done = Math.min(round.picked.length, round.recipe.length);
+	// Für Vorlesehilfen: eine Ansage, die die ganze Runde da ist und nur ihren Text wechselt
+	const spoken = thinking
+		? t("home.recipe.thinking", { ingredient: nameText(thinking) })
+		: round.cooking && !round.result
+			? t("home.recipe.cook")
+			: "";
 	return (
 		<>
+			<p class="visually-hidden" aria-live="polite">
+				{spoken}
+			</p>
 			<p
 				class="bubble-count"
 				role="status"
@@ -239,18 +248,12 @@ export function RecipeField(props: {
 				<span aria-hidden="true">
 					{t("home.recipe.count", { done, total: round.recipe.length })}
 				</span>
-				{round.cooking && !round.result && (
-					<span class="visually-hidden">{t("home.recipe.cook")}</span>
-				)}
 			</p>
 			{Thought && thinking && (
 				<div
 					class="wish recipe-thought"
 					style={props.top === undefined ? undefined : `top:${props.top}px`}
-					role="status"
-					aria-label={t("home.recipe.thinking", {
-						ingredient: nameText(thinking),
-					})}
+					aria-hidden="true"
 				>
 					<span class="wish-cloud" key={round.showing} aria-hidden="true">
 						<Thought />

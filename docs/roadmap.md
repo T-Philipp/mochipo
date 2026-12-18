@@ -84,7 +84,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
 | M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test grün mit M3.16 |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
-| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | in Arbeit · Claude Code · 2026-12-18 · Plan entschieden (BO) |
+| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | offen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
@@ -634,8 +634,8 @@ Plan entschieden am 2026-12-18 (BO). Leitgedanke: nicht mehr Inhalt, sondern ver
 - [x] Erwachsenenzeit 21 statt 30 Grundtage (Platzhalter, Regelversion 14); im Simulator geprüft, dass Reifeform und Geheimformen erreichbar bleiben (Leben rund 44 statt 53 Tage, alle Formen erreicht)
 - [x] Mehr Ereignisse, zuletzt (geringerer Vorrang): Regen als kurzer Schauer auf der Wiese, nur wenn kein Spiel läuft, danach eine Pfütze zum Hüpfen (die Wasserratte lieber); Herbstblätter September bis November auf der Wiese; Marienkäfer im Zimmer oder auf der Wiese; kleiner Jubel bei der Begrüßung an Lebenstag 10, 20, 30, 40, 50 – gebaut; Regen kommt beim Betreten der Wiese mit 20 % (Platzhalter), einmal je Besuch wie der Schnee
 - [x] Zu Beginn den Plan hinterfragen (BO, 2026-12-18)
-- [ ] Simulator (Bots spielen das Küchenspiel über den Katalog, Verfügbarkeit je Stufe), Tests, Regelversion, Konzept
-- [ ] Neue Laute vorerst aus dem Bestand; ein neuer Laut wird Philipp vorgespielt
+- [x] Simulator (Bots spielen das Küchenspiel über den Katalog, Verfügbarkeit je Stufe), Tests, Regelversion, Konzept
+- [x] Neue Laute vorerst aus dem Bestand; ein neuer Laut wird Philipp vorgespielt – kein neuer Laut nötig
 
 ### M3.17 Augenzustände und Ankerpunkte
 

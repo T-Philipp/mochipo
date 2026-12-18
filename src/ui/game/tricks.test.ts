@@ -19,10 +19,10 @@ import {
 } from "./tricks";
 
 const DAY = 24 * 60;
-/** Ein Zustand auf dieser Stufe, so viele Tage nach ihrem Beginn. */
+/** Ein Zustand auf dieser Stufe, so viele gelebte Tage nach ihrem Beginn. */
 const at = (stage: StageId, days = 0) => ({
 	stage,
-	minute: 100 * DAY + days * DAY,
+	livedMinutes: 100 * DAY + days * DAY,
 	stageEnteredAt: 100 * DAY,
 });
 
@@ -68,6 +68,9 @@ describe("Kunststücke (M2.17)", () => {
 		const wobble = { ...tower, ...practisedDays("wobble", [30, 31, 32]) };
 		expect(currentTrick(wobble, at("adult", 13))).toBeUndefined();
 		expect(currentTrick(wobble, at("adult", 14))).toBe("double");
+		// Ein Urlaub zählt nicht: Die Uhr läuft weiter, die gelebte Zeit nicht
+		const afterVacation = { ...at("adult", 1), minute: 130 * DAY };
+		expect(currentTrick(tower, afterVacation)).toBeUndefined();
 		// Wer erst als Senior übt, findet alle offen
 		expect(currentTrick(young, at("senior", 0))).toBe("tower");
 		expect(currentTrick(tower, at("senior", 0))).toBe("wobble");
