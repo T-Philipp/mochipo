@@ -82,7 +82,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
-| M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | in Arbeit · Claude Code · 2026-12-18 · gebaut, eine Zahl offen (BL) |
+| M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | in Arbeit · Claude Code · 2026-12-18 · fehlt nur der End-to-End-Test |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | offen |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17 | offen |
@@ -600,7 +600,7 @@ Neu am 2026-12-18 (Philipp, BG). Steht vor M3.16. Anlass: Nach M3.15 ist die Erz
 - [x] Zählt ein Faktor, zeigt Mochipo kurz ein kleines Sternchen – so merkt ein Kind, was zählt. Beim Nein erst, wenn es sich beruhigt hat und den Kopf hinhält; die großen Sterne bleiben dem Loben (BI)
 - [x] Nach der Messung: Bleibt die freche Form für Pflegende, die nachgeben, unerreichbar, Nachgeben −6 %; dominiert das Loben, zählt es seltener (etwa höchstens dreimal am Tag) (BI) – beides gebaut, reicht aber nicht (BJ in `docs/stand.md`)
 - [x] Nach BJ entschieden (BK, 2026-12-18): Naschen-Quengeln auch beim Ankommen (bei 0 % jeder zweite Besuch, bei 100 % jeder siebte, Platzhalter); Routinen je +1 %; neu messen
-- [ ] Simulator: Wer pflegt, erreicht 100 % frühestens gegen Ende der Jugend; frech wird man vor allem durch Nachgeben, nicht durch Abwesenheit; die freche und die brave Form bleiben erreichbar – Abschnitt „Erziehung (M3.22)“ in `docs/balancing.md`; nach BK erreicht bis auf Vielbesucher (Schulkind voll an Tag 7,7), offen bei Philipp (BL)
+- [x] Simulator: Wer pflegt, erreicht 100 % frühestens gegen Ende der Jugend; frech wird man vor allem durch Nachgeben, nicht durch Abwesenheit; die freche und die brave Form bleiben erreichbar – Abschnitt „Erziehung (M3.22)“ in `docs/balancing.md`; nach BK erreicht bis auf Vielbesucher (Schulkind voll an Tag 7,7); so gelassen, nachgestellt wird nach der Testwoche (BM)
 - [x] Konzept (Tabelle der Werte, Aktion 6) nachgezogen
 
 ### M3.16 Verhalten und Ausdruck
@@ -745,6 +745,7 @@ Bis 2026-12-18 M4.2 (Neuordnung).
 - [ ] Gewicht (AS4 c, M2.18): nach dem Ausprobieren entscheiden, ob Minispiele für ein rundliches Mochipo etwas schwerer werden und dafür doppelt fürs Abnehmen zählen
 - [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): ~~Stern zu häufig~~ (erledigt in M3.13: Vielseitigkeit, Schulkind 2 %), „Loben schlägt Schimpfen“ (Feinschliff, seit M3.15 neu zu bewerten), ~~Bots im Simulator spielen M2.15 nicht~~ (erledigt in M3.13: Bots wählen aus dem Katalog), „Offen aus Phase 1, ohne Zielaufgabe“
 - [ ] Platzhalter aus M3.13 und M3.14 mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der neuen Formen
+- [ ] Erziehung (M3.22, BM): Faktoren und Quengeln beim Ankommen mit den Rückmeldungen eingestellt; dabei geprüft, ob Vielbesucher zu früh volle Erziehung haben (Simulator: Schulkind an Tag 7,7, Ziel war Tag 11) und ob das Quengeln beim Ankommen nervt
 
 ### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 
