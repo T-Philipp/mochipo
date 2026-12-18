@@ -608,6 +608,7 @@ Im Browser, nicht in Blender. Animationen und Ausdrücke sind seit M0.6 und M2.x
 
 - [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen – zu Beginn abgleichen, was davon seit M2.x schon steht
 - [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen – seit M3.13 mit sechs Vorlieben: Der Charakter der Szene kennt bisher nur ruhig, verspielt, verschmust (`characterFor`); neugierig, Wasserratte, fleißig, Genießer zeigen sich noch nicht
+- [ ] Brav zeigt sich sichtbar, nicht nur als Fehlen von frech (Philipp, 2026-12-18, BH): Ein braves Mochipo zeigt von sich aus kleine gute Gewohnheiten (Beispiele: nach dem Essen mit einer Verbeugung bedanken, den Ball in die Ecke räumen, vor dem Schlafen „gute Nacht“ winken, geduldig warten statt drängeln), je höher die Erziehung, desto öfter. Brav und frech sind Charakterzüge wie die Vorlieben
 - [ ] Gleiche Animation funktioniert für alle Formen
 - [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Vorher mit Philipp die Abgrenzung zu R3 „kein Schmollen wegen Abwesenheit“ klären
 - [ ] Der Senior wird über Tage ruhiger (Ablauf „Abschied“ in `docs/design.md`, mit M0.6 abgenommen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
