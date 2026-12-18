@@ -22,6 +22,8 @@ export interface SceneItemProps {
 	readonly label: string;
 	/** Der Handgriff ist getan. */
 	readonly onUse: (name: ItemName) => void;
+	/** Hier wartet heute noch etwas: ein Funkeln über dem Gegenstand (M2.17, AO4). */
+	readonly sparkle?: boolean;
 }
 
 interface Drag {
@@ -280,6 +282,7 @@ export function SceneItem(props: SceneItemProps) {
 			class="scene-item"
 			data-item={name}
 			data-gesture={item.gesture}
+			data-sparkle={props.sparkle || undefined}
 			style={`--x:${item.x};--y:${item.y}`}
 			aria-label={props.label}
 			onPointerDown={onPointerDown}

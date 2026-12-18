@@ -7,6 +7,7 @@ import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
 import { MOODS, type MoodName } from "../scene/moods";
 import { Scene } from "../scene/Scene";
+import { BIRD_CUES, type ChirpName } from "../scene/sounds";
 import type { Stage } from "../scene/stage";
 import {
 	character,
@@ -34,6 +35,8 @@ const SPROUTS = ["bud", "bloom", "seed"] as const;
 
 /** Klang für alle Formen; wird bei der ersten Berührung freigeschaltet. */
 const sound = createSound();
+/** Vogelrufe zum Anhören (M2.17). */
+const CHIRPS = Object.keys(BIRD_CUES) as ChirpName[];
 
 /** Die Bühne ist da (oder endet): Klicks während des Ladens nachholen. */
 function onStage(created: Stage | undefined) {
@@ -265,6 +268,21 @@ export function Spike() {
 										}}
 									>
 										{t(`spike.pitch.${name}`)}
+									</button>
+								))}
+							</fieldset>
+							{/* Vogelrufe zum Anhören (M2.17, AQ4): Philipp wählt einen */}
+							<fieldset
+								class="spike-row spike-row-three"
+								aria-label={t("spike.chirp.label")}
+							>
+								{CHIRPS.map((name) => (
+									<button
+										key={name}
+										type="button"
+										onClick={() => sound.chirp(name)}
+									>
+										{t(`spike.chirp.${name}`)}
 									</button>
 								))}
 							</fieldset>

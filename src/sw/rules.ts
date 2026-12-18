@@ -7,6 +7,11 @@
  * erst gespeichert, wenn sie gebraucht werden, und fliegen raus, sobald sie niemand mehr
  * braucht. Gespeichert wird nur eine echte Antwort (Status 200, passender Inhaltstyp),
  * nie eine Challenge der Firewall.
+ *
+ * Challenge (M2.17): Die Seite kommt aus dem Speicher, eine Challenge der Firewall würde
+ * dort nie gelöst, und alles Nachladen prallte ab. Sieht der Worker eine, merkt er sie sich
+ * und holt den nächsten Seitenaufruf übers Netz; die App lädt dafür beim nächsten Wegsehen
+ * neu. Ist die Seite übers Netz wieder da, gilt wieder die gespeicherte.
  */
 
 /** Wie eine Anfrage behandelt wird. */
@@ -54,6 +59,17 @@ export function storable(
 	if (strategy === "page") return type.startsWith("text/html");
 	// Ein Teil der App ist nie eine HTML-Seite: Das wäre eine Challenge oder eine Fehlerseite
 	return strategy === "shell" && !type.startsWith("text/html");
+}
+
+/**
+ * Ist das eine Challenge der Firewall (Vercel: Status 429 oder 403, `x-vercel-mitigated:
+ * challenge`)? Gelöst wird sie nur auf einer Seite, die übers Netz kommt (M2.17).
+ */
+export function isChallenge(status: number, mitigated: string | null): boolean {
+	return (
+		(status === 429 || status === 403) &&
+		(mitigated ?? "").toLowerCase().includes("challenge")
+	);
 }
 
 /** Alle Dateinamen von Bildern, die eine Beschreibung nennt, gleich wo im JSON. */

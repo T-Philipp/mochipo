@@ -944,3 +944,69 @@
 	border-color: rgb(150 160 178);
 	background: rgb(206 212 222);
 }
+
+/* Ereignisse (M2.17): Vogel und Schmetterling sind antippbar, der Traum ist eine fliederfarbene Blase */
+.scene-item.event-guest {
+	cursor: pointer;
+}
+
+.dream-cloud {
+	background: rgb(241 233 255 / 0.95);
+}
+
+/* Hier wartet heute noch etwas (M2.17, AO4): ein Funkeln über der Turnmatte */
+.scene-item[data-sparkle]::before,
+.scene-item[data-sparkle]::after {
+	content: "";
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	background: rgb(255 226 120);
+	clip-path: polygon(
+		50% 0,
+		61% 39%,
+		100% 50%,
+		61% 61%,
+		50% 100%,
+		39% 61%,
+		0 50%,
+		39% 39%
+	);
+	pointer-events: none;
+	animation: item-sparkle 1.8s ease-in-out infinite;
+}
+
+.scene-item[data-sparkle]::before {
+	top: -14px;
+	left: 46%;
+	width: 26px;
+	height: 26px;
+}
+
+.scene-item[data-sparkle]::after {
+	top: 4px;
+	left: 72%;
+	width: 16px;
+	height: 16px;
+	animation-delay: 0.9s;
+}
+
+@keyframes item-sparkle {
+	0%,
+	100% {
+		opacity: 0;
+		transform: scale(0.4) rotate(0deg);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1) rotate(20deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scene-item[data-sparkle]::before,
+	.scene-item[data-sparkle]::after {
+		animation: none;
+		opacity: 0.9;
+	}
+}

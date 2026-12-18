@@ -28,7 +28,7 @@ import bmesh
 import bpy
 import numpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
@@ -1126,6 +1126,339 @@ for k, o in enumerate(items["mat"]["objects"]):
         noline.objects.link(o)
         sc.collection.objects.unlink(o)
 
+
+# --- Ereignisse (M2.17, AQ5): der Vogel am Fenster (sitzend und fliegend, drei Farben), der
+# Schmetterling (Flügel offen und fast zu, im Wechsel flattert er; zwei Farben) und die
+# Schneeflocke. Sitzen und Fliegen, offen und zu haben je denselben Ausschnitt und Standpunkt:
+# Wechselt die Bühne das Bild, springt nichts
+def quiet(name, indices):
+    """Teile eines Gegenstands ohne Kontur (Augen, Bäckchen, Tupfen), sonst trägt jedes einen Ring."""
+    for k in indices:
+        o = items[name]["objects"][k]
+        noline.objects.link(o)
+        sc.collection.objects.unlink(o)
+
+
+def posed(build, move):
+    """Aufbau, danach jeder Punkt durch `move` (Vector -> Vector)."""
+
+    def wrapped(bm):
+        build(bm)
+        for v in bm.verts:
+            v.co = move(v.co.copy())
+
+    return wrapped
+
+
+def smoothstep(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def tinted(name, rough=0.4, coat=0.5, emit=0.0):
+    """Material mit der Farbe aus dem Punktattribut `Col`: So geht der Bauch weich in den Rücken über."""
+    m = soft(name, (1, 1, 1), rough=rough, coat=coat, emit=emit)
+    nodes = m.node_tree.nodes
+    principled = next(n for n in nodes if n.bl_idname == "ShaderNodeBsdfPrincipled")
+    attribute = next((n for n in nodes if n.bl_idname == "ShaderNodeAttribute"), None) or nodes.new("ShaderNodeAttribute")
+    attribute.attribute_name = "Col"
+    m.node_tree.links.new(attribute.outputs["Color"], principled.inputs["Base Color"])
+    m.node_tree.links.new(attribute.outputs["Color"], principled.inputs["Emission Color"])
+    return m
+
+
+# Vogel: fast eine Kugel mit Schnäbelchen, Punktauge, Bäckchen, kleinem Flügel und Schwanzfeder.
+# Gebaut mit dem Kopf nach -x, dann um BIRD_YAW zur Kamera gedreht: Er schaut nach links
+BIRD_R = 0.12  # mit Schnabel und Schwanz etwas kleiner als der Spielball
+BIRD_SHAPE = Vector((1.08, 1.0, 0.94))
+BIRD_FEET = 0.014
+BIRD_YAW = math.radians(28)
+BIRD_HEIGHT = BIRD_FEET + 2 * BIRD_R * BIRD_SHAPE.z
+BIRD_FRAME = 0.52
+bird_center = Vector((0, 0, BIRD_FEET + BIRD_R * BIRD_SHAPE.z))
+BIRD_BELLY = Vector((-0.5, 0, -0.62)).normalized()
+BIRD_EYE = (-0.74, -0.5, 0.42)
+BIRD_CHEEK = (-0.6, -0.72, 0.1)
+bird_skin = tinted("ItemBird", rough=0.35, coat=0.6, emit=0.15)
+bird_eye = soft("ItemBirdEye", (0.04, 0.09, 0.16), rough=0.08, coat=1.0)
+bird_feet = soft("ItemBirdFeet", (1.0, 0.6, 0.38), rough=0.4, coat=0.4)
+# Rücken, Bauch, Flügel und Schwanz, Schnabel, Bäckchen
+BIRD_COLORS = {
+    "blue": ((0.28, 0.6, 0.95), (0.86, 0.94, 1.0), (0.16, 0.42, 0.82), (1.0, 0.6, 0.16), (1.0, 0.5, 0.66)),
+    "yellow": ((1.0, 0.76, 0.12), (1.0, 0.95, 0.72), (0.98, 0.56, 0.1), (1.0, 0.42, 0.14), (1.0, 0.45, 0.55)),
+    "pink": ((1.0, 0.55, 0.7), (1.0, 0.9, 0.93), (0.92, 0.36, 0.56), (1.0, 0.6, 0.16), (1.0, 0.3, 0.48)),
+}
+
+
+def bird_turn(co):
+    c, s = math.cos(BIRD_YAW), math.sin(BIRD_YAW)
+    return Vector((co.x * c - co.y * s, co.x * s + co.y * c, co.z))
+
+
+def bird_surface(direction, out=0.0):
+    """Punkt und Normale auf dem Körper in Richtung `direction` (vor dem Drehen)."""
+    d = Vector(direction).normalized()
+    n = Vector((d.x / BIRD_SHAPE.x, d.y / BIRD_SHAPE.y, d.z / BIRD_SHAPE.z)).normalized()
+    return bird_center + Vector((d.x * BIRD_SHAPE.x, d.y * BIRD_SHAPE.y, d.z * BIRD_SHAPE.z)) * BIRD_R + n * out, n
+
+
+def bird_body(back, belly):
+    def build(bm):
+        bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=BIRD_R)
+        color = bm.verts.layers.float_color.new("Col")
+        for v in bm.verts:
+            t = smoothstep(0.4, 0.48, v.co.normalized().dot(BIRD_BELLY))
+            v[color] = (*(a + (b - a) * t for a, b in zip(back, belly)), 1.0)
+            v.co = Vector((v.co.x * BIRD_SHAPE.x, v.co.y * BIRD_SHAPE.y, v.co.z * BIRD_SHAPE.z)) + bird_center
+
+    return posed(build, bird_turn)
+
+
+def bird_blob(size, place, taper=0.0, bend=0.0):
+    """Weiches Ellipsoid mit den Halbachsen `size`, zur -x-Seite um `taper` schmaler (Tropfen), die
+    Enden um `bend` nach +y gebogen; `place` legt es an den Körper."""
+    sx, sy, sz = size
+    # Die Pole der Kugel auf die flachen Seiten legen: Am Umriss zeichnet die Kontur dort sonst Zacken
+    thin = min(range(3), key=lambda i: size[i])
+
+    def shape(co):
+        co = Vector(co)
+        co[thin], co.z = co.z, co[thin]
+        k = 1 - taper * max(0.0, -co.x)
+        p = Vector((co.x * sx, co.y * sy * k + bend * co.x * co.x, co.z * sz * k))
+        return place(p)
+
+    return posed(ball(1.0, (0, 0, 0), shape), bird_turn)
+
+
+def bird_dot(direction, radius, squash, out=0.0):
+    """Flacher Punkt auf dem Körper (Auge, Bäckchen)."""
+    p, n = bird_surface(direction, out)
+    return posed(ball(radius, p, lambda co: co - n * co.dot(n) * squash), bird_turn)
+
+
+def bird_tail(tilt):
+    def place(p):
+        p = Quaternion((0, 1, 0), -tilt) @ Vector((p.x + 0.05, p.y, p.z))
+        return p + Vector((BIRD_R * BIRD_SHAPE.x * 0.78, 0, bird_center.z + 0.012))
+
+    return bird_blob((0.052, 0.042, 0.012), place, taper=0.6)
+
+
+def bird_sit_wing(p):
+    p = Quaternion((0, 1, 0), -0.3) @ Vector((-p.x, p.y, p.z))  # schmal nach hinten, Spitze etwas hoch
+    p = Quaternion((0, 0, 1), 0.22) @ p  # vorn etwas vom Körper ab, sonst taucht die Kante ein
+    return p + Vector((0.012, -BIRD_R * 0.99, bird_center.z - 0.012))
+
+
+def bird_fly_wing(side):
+    """Hochgeschlagener Flügel aus drei Federn, nach hinten gefächert, und einer Decke über ihren
+    Wurzeln; `side` -1 auf der Seite zur Kamera (setzt seitlich am Körper an wie der Flügel im
+    Sitzen), 1 dahinter (kleiner, lugt über dem Rücken hervor). Die Federn machen ihn zum Flügel,
+    eine glatte Form läse sich als Ohr."""
+    near = side < 0
+    root = Vector((-0.025, -BIRD_R * 0.88, bird_center.z + 0.04)) if near else Vector((0.065, BIRD_R * 0.5, bird_center.z + 0.07))
+    scale = 1.15 if near else 0.85
+    lean = 0.0 if near else 0.2
+
+    def place(length, sweep):
+        def move(p):
+            p = Quaternion((0, 1, 0), -math.pi / 2) @ Vector((p.x + length * 0.85, p.y, p.z))  # Wurzel unten, Spitze oben
+            p = Quaternion((0, 1, 0), sweep + lean) @ p  # nach hinten
+            p = Quaternion((1, 0, 0), -side * 0.3) @ p  # nach außen
+            return p + root
+
+        return move
+
+    feathers = [
+        bird_blob((length * scale, 0.011, 0.024 * scale), place(length * scale, sweep), taper=0.5, bend=-side * 0.006)
+        for length, sweep in ((0.068, 0.36), (0.062, 0.8), (0.052, 1.24))
+    ]
+    return [bird_blob((0.04 * scale, 0.016, 0.034 * scale), place(0.03 * scale, 0.75), taper=0.3, bend=-side * 0.01)] + feathers
+
+
+def bird(name, colors, flying):
+    back, belly, wing, beak, blush = colors
+    key = name.rsplit("-", 1)[-1]
+    wing_m = soft(f"ItemBirdWing-{key}", wing, rough=0.35, coat=0.6)
+    beak_m = soft(f"ItemBirdBeak-{key}", beak, rough=0.3, coat=0.6)
+    blush_m = soft(f"ItemBirdBlush-{key}", blush, rough=0.6, coat=0.0, emit=0.15)
+    beak_at, _ = bird_surface((-1, 0, 0.12))
+    eye_at, eye_n = bird_surface(BIRD_EYE)
+    parts = [
+        (bird_body(back, belly), bird_skin),
+        (bird_dot(BIRD_EYE, 0.019, 0.5), bird_eye),
+        (bird_dot(BIRD_CHEEK, 0.021, 0.85, out=0.001), blush_m),
+        (bird_blob((0.026, 0.02, 0.017), lambda q: q + beak_at + Vector((0.007, 0, 0)), taper=0.75), beak_m),
+    ]
+    if flying:
+        parts += [(bird_tail(0.25), wing_m)] + [(b, wing_m) for side in (1, -1) for b in bird_fly_wing(side)]
+    else:
+        parts += [
+            (bird_tail(0.55), wing_m),
+            (bird_blob((0.075, 0.018, 0.048), bird_sit_wing, taper=0.5, bend=0.006), wing_m),
+        ] + [(bird_blob((0.024, 0.012, 0.009), lambda q, y=y: q + Vector((-0.03, y, 0.009))), bird_feet) for y in (-0.04, 0.04)]
+    shine = eye_at + eye_n * 0.011
+    item(
+        name,
+        parts,
+        frame=BIRD_FRAME,
+        height=BIRD_HEIGHT,
+        glints=[
+            (bird_turn(shine + Vector((0.005, 0, 0.006))), 0.0055),
+            (bird_turn(shine + Vector((-0.005, 0, -0.005))), 0.0028),
+        ],
+        line=0.7,
+    )
+    quiet(name, [1, 2])
+
+
+for pose in ("sit", "fly"):
+    for color, values in BIRD_COLORS.items():
+        bird(f"bird-{pose}-{color}", values, pose == "fly")
+
+# Schmetterling von vorn, etwas von oben: Flügel flach zur Kamera, zu heißt fast zusammengeklappt
+# (beide Flügel um BF_FOLD von der Kamera weg). Etwa halb so groß wie der Vogel
+BF_LIFT = 0.09
+BF_TILT = math.radians(-12)
+BF_FOLD = math.radians(62)
+BF_FRAME = 0.26
+bf_body = soft("ItemButterflyBody", (0.36, 0.26, 0.42), rough=0.3, coat=0.6)
+# Vorderflügel, Hinterflügel, Tupfen
+BUTTERFLY_COLORS = {
+    "a": ((1.0, 0.86, 0.18), (1.0, 0.74, 0.2), (1.0, 0.42, 0.1), 0.0),
+    "b": ((0.72, 0.55, 0.98), (0.62, 0.45, 0.92), (1.0, 1.0, 1.0), 0.3),
+}
+
+
+def bf_view(co):
+    """Aus der Bildebene (x rechts, y oben, z zur Kamera) in die Welt, etwas von oben gesehen."""
+    v = face_camera @ (Quaternion((1, 0, 0), BF_TILT) @ co)
+    v.z += BF_LIFT
+    return v
+
+
+def bf_wing(side, size, angle, root, taper, fold, spots):
+    """Ein Flügel samt Tupfen (u, v auf dem Flügel, -1..1; Radius); `side` -1 links, 1 rechts."""
+    sx, sy, sz = size
+
+    def to_view(p):
+        p = Quaternion((0, 0, 1), angle) @ Vector((p.x + sx * 0.85, p.y, p.z))
+        p = Vector((side * (p.x + root[0]), p.y + root[1], p.z - 0.004))
+        return bf_view(Quaternion((0, 1, 0), side * fold) @ p)
+
+    def on_wing(u, v, out=0.0):
+        k = 1 - taper * max(0.0, -u)
+        return Vector((u * sx, v * sy * k, sz * k * math.sqrt(max(0.0, 1 - u * u - v * v)) + out))
+
+    def wing_shape(co):
+        k = 1 - taper * max(0.0, -co.x)
+        return to_view(Vector((co.x * sx, co.y * sy * k, co.z * sz * k)))
+
+    wing = ball(1.0, (0, 0, 0), wing_shape)
+    dots = [ball(r, (0, 0, 0), lambda co, u=u, v=v, r=r: to_view(on_wing(u, v, -r * 0.15) + Vector((co.x, co.y, co.z * 0.35)))) for u, v, r in spots]
+    return wing, dots
+
+
+def butterfly(name, colors, fold):
+    fore, hind, dot, dot_glow = colors
+    key = name.rsplit("-", 1)[-1]
+    fore_m = soft(f"ItemButterflyFore-{key}", fore, rough=0.35, coat=0.6, emit=0.08)
+    hind_m = soft(f"ItemButterflyHind-{key}", hind, rough=0.35, coat=0.6, emit=0.08)
+    dot_m = soft(f"ItemButterflyDot-{key}", dot, rough=0.4, coat=0.4, emit=dot_glow)
+    parts, spotted = [], []
+    for side in (-1, 1):
+        for size, angle, root, taper, m, spots in (
+            ((0.036, 0.029, 0.005), -0.6, (0.004, -0.01), 0.45, hind_m, [(0.3, 0.0, 0.008)]),
+            ((0.05, 0.036, 0.0055), 0.5, (0.004, 0.008), 0.5, fore_m, [(0.38, 0.12, 0.011), (-0.2, -0.25, 0.0065)]),
+        ):
+            wing, dots = bf_wing(side, size, angle, root, taper, fold, spots)
+            parts.append((wing, m))
+            for d in dots:
+                spotted.append(len(parts))
+                parts.append((d, dot_m))
+    parts += [
+        (ball(1.0, (0, 0, 0), lambda co: bf_view(Vector((co.x * 0.011, co.y * 0.034 - 0.01, co.z * 0.011 + 0.002)))), bf_body),
+        (ball(0.015, (0, 0, 0), lambda co: bf_view(co + Vector((0, 0.03, 0.003)))), bf_body),
+    ]
+    item(
+        name,
+        parts,
+        frame=BF_FRAME,
+        height=2 * BF_LIFT,
+        glints=[(bf_view(Vector((side * 0.0062, 0.033, 0.0165))), 0.0032) for side in (-1, 1)],
+        line=0.5,
+    )
+    quiet(name, spotted)
+    # Fühler: dünne Bögen mit Knöpfchen, ohne Kontur
+    for side in (-1, 1):
+        points = [bf_view(Vector((side * x, y, 0.004))) for x, y in ((0.005, 0.042), (0.01, 0.06), (0.02, 0.072))]
+        feeler = thick_curve(f"Item-{name}-feeler{side}", points, 0.0016, bf_body, link)
+        knob = new_mesh(f"Item-{name}-knob{side}", ball(0.0045, points[-1]), bf_body)
+        for o in (feeler, knob):
+            o.location = tgt.location.copy()
+            o.location.z -= BF_LIFT
+            noline.objects.link(o)
+            sc.collection.objects.unlink(o)
+            items[name]["objects"].append(o)
+
+
+for variant, values in BUTTERFLY_COLORS.items():
+    butterfly(f"butterfly-open-{variant}", values, 0.0)
+    butterfly(f"butterfly-closed-{variant}", values, BF_FOLD)
+
+# Schneeflocke: sechs pummelige Strahlen mit runden Enden, als Metaball verschmolzen (ein Umriss
+# ohne Nähte), dann flach gedrückt und zur Kamera gedreht
+SNOW_LIFT = 0.05
+
+
+SNOW_META = 10  # Metaballs zehnfach groß bauen: Blender lässt keine feinere Auflösung als 5 mm zu
+
+
+def snowflake(bm):
+    mb = bpy.data.metaballs.new("ItemSnowMeta")
+    mb.resolution = mb.render_resolution = 0.008
+
+    def add(kind, at, radius, angle=0.0, half=0.0):
+        e = mb.elements.new(type=kind)
+        e.co = Vector(at) * SNOW_META
+        e.radius = radius * SNOW_META
+        if kind == "CAPSULE":
+            e.size_x = half * SNOW_META
+            e.rotation = Quaternion((0, 0, 1), angle)
+
+    add("BALL", (0, 0, 0), 0.022)
+    for k in range(6):
+        a = math.pi / 2 + k * math.pi / 3
+        d = Vector((math.cos(a), math.sin(a), 0))
+        add("CAPSULE", d * 0.022, 0.0105, a, 0.014)
+        add("BALL", d * 0.042, 0.0145)
+        # Zweiglein als V, schräg nach außen
+        for s in (-1, 1):
+            twig = a + s * math.radians(55)
+            add("CAPSULE", d * 0.03 + Vector((math.cos(twig), math.sin(twig), 0)) * 0.007, 0.0078, twig, 0.004)
+    o = link(bpy.data.objects.new("ItemSnowMeta", mb))
+    layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(layer.depsgraph))
+    bpy.data.objects.remove(o)
+    bpy.data.metaballs.remove(mb)
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    for v in bm.verts:
+        v.co = face_camera @ (Vector((v.co.x, v.co.y, v.co.z * 0.65)) / SNOW_META)
+        v.co.z += SNOW_LIFT
+
+
+snow_shine = face_camera @ Vector((-0.009, 0.01, 0.008))
+item(
+    "snowflake",
+    [(snowflake, soft("ItemSnow", (0.84, 0.92, 1.0), rough=0.12, coat=1.0, emit=0.22), (("SUBSURF", {"levels": 1, "render_levels": 2}),))],
+    frame=0.13,
+    height=2 * SNOW_LIFT,
+    glints=[((snow_shine.x, snow_shine.y, snow_shine.z + SNOW_LIFT), 0.0035)],
+    line=0.45,
+)
+
 # --- Schalenhälften (M2.7): Beim Schlüpfen springt die Schale an der Bruchlinie auf. In echter
 # Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen; `seat`: so
 # hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
@@ -1158,7 +1491,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat"]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

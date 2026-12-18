@@ -27,3 +27,12 @@ describe("Kleine Wünsche (M2.15 b)", () => {
 		expect(fulfills(pet, "toy")).toBe(false);
 	});
 });
+
+describe("Wunsch „üben?“ (M2.17, AO4)", () => {
+	it("kommt nur im Zimmer und startet das Üben auf der Matte", () => {
+		const practice = WISHES.find((wish) => wish.id === "practice");
+		expect(practice?.places).toEqual(["room"]);
+		expect(practice?.game).toBe("tricks");
+		expect(pickWish("kitchen", 0.99, undefined)?.id).not.toBe("practice");
+	});
+});

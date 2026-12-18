@@ -8,6 +8,8 @@
  *   Version, wartet dieses bis zu seinem eigenen Wegsehen.
  * - Nach einem Wechsel der Figur sagt die App, welche Figur sie braucht; der Worker wirft
  *   die anderen aus dem Speicher (T3).
+ * - Meldet der Worker eine Challenge der Firewall, lädt die Seite beim nächsten Wegsehen
+ *   neu; den Seitenaufruf holt der Worker dann übers Netz, und der Browser löst sie (M2.17).
  */
 
 let registration: ServiceWorkerRegistration | undefined;
@@ -53,6 +55,14 @@ export function registerWorker(): void {
 	if (!supported()) return;
 	// Beim allerersten Besuch übernimmt der Worker die Seite, ohne dass sich etwas ändert
 	let hadController = Boolean(navigator.serviceWorker.controller);
+	// Die Firewall stellt eine Challenge (M2.17): beim nächsten Wegsehen übers Netz neu laden,
+	// dann löst der Browser sie, und Bilder kommen wieder an
+	navigator.serviceWorker.addEventListener("message", (event) => {
+		const data = event.data as { kind?: string } | undefined;
+		if (data?.kind !== "challenge") return;
+		if (document.visibilityState === "hidden") reload();
+		else reloadPending = true;
+	});
 	navigator.serviceWorker.addEventListener("controllerchange", () => {
 		if (!hadController) {
 			hadController = true;

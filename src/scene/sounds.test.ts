@@ -3,6 +3,9 @@ import { CHARACTERS, fingerprint } from "./character";
 import { CLIPS } from "./clips";
 import {
 	BASE_PITCH,
+	BIRD_CHIRP,
+	BIRD_CUES,
+	BIRD_VOICE,
 	CLIP_CUES,
 	CUES,
 	type CueName,
@@ -173,5 +176,27 @@ describe("Zuordnungen", () => {
 			const end = Math.max(...CUES[name].map((note) => note.at + note.length));
 			expect(end, name).toBeLessThanOrEqual(1.3);
 		}
+	});
+});
+
+describe("Vogelrufe (M2.17)", () => {
+	it("bleiben weich und unter 1,2 kHz wie alle Laute", () => {
+		for (const [name, cue] of Object.entries(BIRD_CUES)) {
+			for (const event of resolveCue(cue, BIRD_VOICE, 0, () => 1)) {
+				expect(event.kind, name).toBe("chirp");
+				for (const hertz of [event.fromHz, event.toHz]) {
+					expect(hertz, name).toBeGreaterThan(110);
+					expect(hertz, name).toBeLessThan(1200);
+				}
+				expect(event.gain, name).toBeLessThanOrEqual(1);
+			}
+		}
+		expect(Object.keys(BIRD_CUES)).toContain(BIRD_CHIRP);
+	});
+
+	it("bewegen den Mund nicht: Ein Vogelruf ist kein gesprochener Laut", () => {
+		const events = resolveCue(BIRD_CUES.tschilp, BIRD_VOICE, 0, () => 0.5);
+		expect(phraseOf(events)).toBeUndefined();
+		expect(mouthLevel(events, 0.05)).toBe(0);
 	});
 });

@@ -26,9 +26,10 @@ export type Vowel = "a" | "e" | "i" | "o" | "u";
  * - „blub“: Wassertropfen
  * - „boing“: federnder Gelee-Ton
  * - „breath“: Atemgeräusch
+ * - „chirp“: Vogelruf, ein reiner Ton mit schnellem Gleiten (M2.17)
  */
 export interface Note {
-	readonly kind: "voice" | "blub" | "boing" | "breath";
+	readonly kind: "voice" | "blub" | "boing" | "breath" | "chirp";
 	/** Beginn in Sekunden ab Start des Lauts. */
 	readonly at: number;
 	readonly length: number;
@@ -99,6 +100,49 @@ export const CUES = {
 } as const satisfies Record<string, readonly Note[]>;
 
 export type CueName = keyof typeof CUES;
+
+const chirp = (
+	at: number,
+	length: number,
+	from: number,
+	to: number,
+	gain = 0.5,
+): Note => ({
+	kind: "chirp",
+	at,
+	length,
+	from,
+	to,
+	gain,
+});
+
+/**
+ * Stimme des Vogels (M2.17): fest, nicht die eines Mochipos. Bewusst unter 1,2 kHz wie alle
+ * Laute (Philipp: „zu piepsig und grell“ bei der ersten Klang-Fassung).
+ */
+export const BIRD_VOICE: Voice = { pitch: 720, tempo: 1, vibrato: 0 };
+
+/**
+ * Vogelrufe zum Anhören (M2.17, AQ4): Philipp wählt einen, die anderen fallen weg.
+ * - `tschilp`: zwei kurze, steigende Rufe
+ * - `triller`: fünf schnelle Töne im Wechsel
+ * - `piu`: zwei weiche, fallende Rufe
+ */
+export const BIRD_CUES = {
+	tschilp: [chirp(0, 0.09, 0, 7), chirp(0.14, 0.11, 2, 8)],
+	triller: [
+		chirp(0, 0.05, 4, 7, 0.4),
+		chirp(0.07, 0.05, 2, 5, 0.4),
+		chirp(0.14, 0.05, 4, 7, 0.4),
+		chirp(0.21, 0.05, 2, 5, 0.4),
+		chirp(0.28, 0.09, 5, 8, 0.45),
+	],
+	piu: [chirp(0, 0.16, 8, 1, 0.45), chirp(0.26, 0.2, 7, -1, 0.45)],
+} as const satisfies Record<string, readonly Note[]>;
+
+export type ChirpName = keyof typeof BIRD_CUES;
+/** Der Ruf, den der Vogel im Spiel verwendet, bis Philipp gewählt hat. */
+export const BIRD_CHIRP: ChirpName = "tschilp";
 
 /** Laut je Stimmung. `repeat`: erklingt bei jedem Durchlauf der Haltung erneut. */
 export const MOOD_CUES: Readonly<

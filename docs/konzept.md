@@ -61,6 +61,8 @@ Ein Pflegefehler entsteht, wenn …
 
 **Etwas, das wächst** (M2.17, 2026-12-18): Mochipo lernt über Tage Kunststücke (Purzelbaum, Pfannkuchen, Sternsprung; ab der Kind-Stufe). Auf der Turnmatte im Zimmer übt man mit ihm: Wer im richtigen Moment tippt, hilft ihm. Je Tag zählt eine Übung, nach drei Übungstagen sitzt es. Ein verpasster Tag kostet nichts, Gelerntes bleibt. Gelernte Kunststücke zeigt Mochipo von sich aus, und sie stehen auf der Erinnerungskarte. Belohnt wird das Wiederkommen, nicht das Durchspielen; keine Währung. Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht.
 
+**Neues bei jedem Besuch** (M2.17, 2026-12-18): Nach einer Pause bringt jeder Besuch ein kleines Ereignis, das man antippen kann: ein Vogel auf der Lampe, ein Schmetterling, der sich auf Mochipos Blättchen setzt, ein Traum am Morgen, im Winter Schnee auf der Wiese. Nur Freude und Abwechslung, nichts zu sammeln, keine Wirkung auf Mochipo.
+
 **Ohne Besuch ruhiger** (entschieden am 2026-12-17, M2.15 c): Solange jemand da ist (die App ist sichtbar oder jemand hat in den letzten fünf Minuten etwas getan), sinken Sattheit und Laune dreimal so schnell; ist niemand da, halb so schnell. Wer drin ist, hat etwas zu tun; wer weg ist, findet kein ausgehungertes Mochipo. Häufchen, Schlaf und die Fristen der Pflegefehler bleiben davon unberührt.
 
 **Ohne Besuch passiert wenig.** Pflegefehler sind je Abwesenheit gedeckelt (Startwert: höchstens einer je Art und Tag). Grundloses Quengeln wartet bis zum nächsten Besuch und kostet in der Abwesenheit nichts. Wer es dann nicht mit Schimpfen beantwortet, verliert Erziehung; ein Pflegefehler ist das nicht.
@@ -339,7 +341,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 ## Architektur
 
-Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14): alles nur `'self'`, ohne `'unsafe-inline'`, `data:` und `blob:`. Sie steht mit den übrigen Sicherheits-Headern in `vercel.json`; `vite preview` liefert dieselben Header aus, damit der End-to-End-Test unter ihr läuft, und sie fließen in die Version des Service Workers ein. Braucht die App später etwas Neues (etwa `blob:` für Bilder), wächst die Richtlinie dort mit.
+Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14): alles nur `'self'`, ohne `'unsafe-inline'`, `data:` und `blob:`. Sie steht mit den übrigen Sicherheits-Headern in `vercel.json`; `vite preview` liefert dieselben Header aus, damit der End-to-End-Test unter ihr läuft, und sie fließen in die Version des Service Workers ein. Braucht die App später etwas Neues (etwa `blob:` für Bilder), wächst die Richtlinie dort mit. Die Bot Protection der Vercel-Firewall darf nur Seitenaufrufe prüfen: Die Seite kommt aus dem Speicher des Service Workers, eine Challenge auf Bilder würde dort nie gelöst. Dafür gibt es eine Ausnahme für die statischen Dateien in der Firewall (M2.17), und der Service Worker holt nach einer Challenge den nächsten Seitenaufruf übers Netz, damit der Browser sie löst.
 
 ```
 Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand──▶ Szene (WebGL)

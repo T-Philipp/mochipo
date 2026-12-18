@@ -232,8 +232,27 @@ const values = {
 	finds: { chance: 0.4 },
 
 	/**
+	 * Kleine Ereignisse (M2.17 Schritt 2, AQ, Platzhalter), in Sekunden: das erste so lange
+	 * nach dem Ende der Begrüßung, ein zweites frühestens so lange danach und nur mit dieser
+	 * Wahrscheinlichkeit. Ohne Antippen geht ein Ereignis nach `staySeconds` von selbst; es
+	 * schneit `snowSeconds` lang, alle `flakeEvery` Sekunden eine Flocke, die `flakeFall`
+	 * Sekunden bis zum Boden braucht.
+	 */
+	events: {
+		afterGreetingSeconds: 1.5,
+		// Der Traum erst nach der kleinen Zeile der Begrüßung („hat 8 Stunden geschlafen“, 5 s)
+		dreamAfterSeconds: 5.5,
+		secondAfterSeconds: 120,
+		secondChance: 0.25,
+		staySeconds: 25,
+		snowSeconds: 20,
+		flakeEvery: 0.35,
+		flakeFall: 6,
+	},
+
+	/**
 	 * Kunststücke (M2.17, AO1, Platzhalter): An so vielen Tagen muss Mochipo geübt haben, bis
-	 * ein Kunststück sitzt; je Tag zählt eine Übung. Eine Übung hat so viele Versuche, ab so
+	 * ein Kunststück sitzt; je Kunststück zählt eine Übung am Tag. Eine Übung hat so viele Versuche, ab so
 	 * vielen Treffern zählt sie. Der richtige Moment: so viele Sekunden nach Beginn des
 	 * Schwungholens, so lange leuchtet der Ring (die Animation `charge` sinkt bis 1,0 s ein
 	 * und bleibt bis 2,2 s unten, auch bei schnellem Charakter-Tempo bis zum Ende des Moments).
@@ -245,6 +264,8 @@ const values = {
 		hitsToCount: 2,
 		moment: [0.9, 1.75] as const,
 		showChance: 0.35,
+		// So oft zeigt Mochipo nach der Begrüßung ein gelerntes Kunststück
+		greetChance: 0.5,
 	},
 
 	/**

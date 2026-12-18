@@ -119,6 +119,11 @@ export const MATERIALS = {
 	petal: { bounce: 0, friction: 20, squash: 0 },
 	/** Seifenblase (M2.15 a3): steigt schaukelnd auf, berührt nichts. */
 	bubble: { bounce: 0, friction: 0, squash: 0 },
+	/**
+	 * Vogel, Schmetterling (M2.17): schwebt ohne Schwerkraft an seinem Platz und fliegt auf
+	 * Anweisung (`glideTo`) im Bogen an einen anderen.
+	 */
+	flyer: { bounce: 0, friction: 0, squash: 0 },
 } as const satisfies Record<string, Material>;
 
 export type PropKind = keyof typeof MATERIALS;
@@ -145,6 +150,10 @@ export const PHYSICS = {
 	/** Seifenblasen: wie weit und wie oft sie zur Seite schaukeln. */
 	bubbleSway: 0.06,
 	bubbleSwayHz: 0.7,
+	/** Fliegende (M2.17): Bogen nach oben unterwegs, Flattern unterwegs, Wippen am Platz (Welt). */
+	flyerArc: 0.08,
+	flyerFlutter: 0.012,
+	flyerBob: 0.004,
 } as const;
 
 /** Mochipo für Zusammenstöße: obere Hälfte einer Ellipse auf dem Boden. */
@@ -192,6 +201,24 @@ export interface Prop {
 	sink: number;
 	/** Seifenblasen: In dieser Höhe sind sie oben entwischt. */
 	top: number;
+	/**
+	 * Lag beim Loslassen in Mochipo (vor ihm abgelegt): fällt einfach auf den Boden davor und
+	 * stößt erst wieder an, wenn er draußen ist. Sonst würde er herausgeschleudert (M2.17).
+	 */
+	passing: boolean;
+	/** Fliegende (M2.17): Höhe des Platzes, an dem sie schweben. */
+	perch: number;
+	/** Fliegende: unterwegs von einem Platz zum anderen. */
+	glide:
+		| {
+				readonly fromX: number;
+				readonly fromH: number;
+				readonly toX: number;
+				readonly toH: number;
+				readonly seconds: number;
+				t: number;
+		  }
+		| undefined;
 }
 
 export type PropEvent =
@@ -235,6 +262,44 @@ export function createProp(kind: PropKind, x: number, z: number, h = 0): Prop {
 		age: 0,
 		sink: PHYSICS.petalFall,
 		top: Number.POSITIVE_INFINITY,
+		perch: h,
+		glide: undefined,
+		passing: false,
+	};
+}
+
+/** Steckt ein Ball gerade in Mochipo (der Kuppel samt seinem Radius)? */
+export function insideDome(prop: Prop, radius: number, dome: Dome): boolean {
+	const nx = (prop.x - dome.x) / (dome.halfWidth + radius);
+	const ny = Math.max(0, prop.h + radius) / (dome.height + radius);
+	return Math.hypot(nx, ny) < 1;
+}
+
+/**
+ * Vor Mochipo abgelegt? Der Ball steckt in der Kuppel, aber mit der Mitte in ihrer unteren
+ * Hälfte: Er liegt dann vor Mochipo am Boden. Wer ihn auf den Kopf fallen lässt, soll ihn
+ * dagegen abprallen sehen.
+ */
+export const putDownBefore = (
+	prop: Prop,
+	radius: number,
+	dome: Dome,
+): boolean =>
+	insideDome(prop, radius, dome) && prop.h + radius < dome.height / 2;
+
+/** Ein Fliegender macht sich auf den Weg zu (`x`, `h`) und braucht dafür `seconds`. */
+export function glideTo(
+	prop: Prop,
+	target: { x: number; h: number },
+	seconds: number,
+): void {
+	prop.glide = {
+		fromX: prop.x,
+		fromH: prop.h,
+		toX: target.x,
+		toH: target.h,
+		seconds: Math.max(0.1, seconds),
+		t: 0,
 	};
 }
 
@@ -338,6 +403,7 @@ export function stepProp(
 	}
 
 	if (prop.kind === "bubble") return float(prop, world, seconds, events);
+	if (prop.kind === "flyer") return hover(prop, seconds, events);
 
 	if (prop.resting) {
 		prop.angle *= Math.exp(-8 * seconds);
@@ -376,10 +442,19 @@ export function stepProp(
 		prop.spin = -prop.spin;
 	}
 
-	// Bälle stoßen an Mochipo
+	// Bälle stoßen an Mochipo; ein vor ihm abgelegter rollt erst einmal hinaus
 	if (prop.kind === "ball" && world.dome && sprite.radius) {
-		const hit = bounceOffDome(prop, sprite.radius, world.dome, material.bounce);
-		if (hit) events.push(hit);
+		if (prop.passing)
+			prop.passing = insideDome(prop, sprite.radius, world.dome);
+		else {
+			const hit = bounceOffDome(
+				prop,
+				sprite.radius,
+				world.dome,
+				material.bounce,
+			);
+			if (hit) events.push(hit);
+		}
 	}
 
 	// Boden
@@ -407,6 +482,42 @@ export function stepProp(
 		}
 	}
 	prop.angle += prop.spin * seconds;
+	return events;
+}
+
+/**
+ * Ein Fliegender: unterwegs im Bogen, leicht flatternd, in die Flugrichtung geneigt; am
+ * Platz wippt er sacht. Angekommen meldet er `arrived`.
+ */
+function hover(prop: Prop, seconds: number, events: PropEvent[]): PropEvent[] {
+	prop.age += seconds;
+	const glide = prop.glide;
+	if (glide) {
+		glide.t += seconds;
+		const p = Math.min(1, glide.t / glide.seconds);
+		const eased = 0.5 - 0.5 * Math.cos(Math.PI * p);
+		const arc = Math.sin(Math.PI * p) * PHYSICS.flyerArc;
+		prop.x = glide.fromX + (glide.toX - glide.fromX) * eased;
+		prop.h =
+			glide.fromH +
+			(glide.toH - glide.fromH) * eased +
+			arc +
+			Math.sin(prop.age * 9) * PHYSICS.flyerFlutter * Math.sin(Math.PI * p);
+		const lean = Math.max(-0.3, Math.min(0.3, (glide.fromX - glide.toX) * 0.6));
+		prop.angle +=
+			(lean * Math.sin(Math.PI * p) - prop.angle) *
+			(1 - Math.exp(-8 * seconds));
+		if (p >= 1) {
+			prop.glide = undefined;
+			prop.homeX = glide.toX;
+			prop.perch = glide.toH;
+			events.push({ kind: "arrived" });
+		}
+		return events;
+	}
+	prop.angle *= Math.exp(-6 * seconds);
+	prop.x = prop.homeX;
+	prop.h = prop.perch + Math.sin(prop.age * 2.4) * PHYSICS.flyerBob;
 	return events;
 }
 

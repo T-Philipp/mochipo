@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	isChallenge,
 	referencedImages,
 	staleImages,
 	storable,
@@ -97,5 +98,15 @@ describe("Aufräumen", () => {
 			"/figuren/baby/body.1.webp",
 			"/figuren/baby/figur.json",
 		]);
+	});
+});
+
+describe("Challenge der Firewall (M2.17)", () => {
+	it("erkennt sie am Status und am Kopf von Vercel", () => {
+		expect(isChallenge(429, "challenge")).toBe(true);
+		expect(isChallenge(403, "Challenge")).toBe(true);
+		expect(isChallenge(429, null)).toBe(false);
+		expect(isChallenge(200, "challenge")).toBe(false);
+		expect(isChallenge(403, "deny")).toBe(false);
 	});
 });

@@ -13,6 +13,7 @@
  */
 import {
 	folderOf,
+	isChallenge,
 	referencedImages,
 	type Strategy,
 	staleImages,
@@ -27,6 +28,11 @@ declare const __VERSION__: string;
 declare const __ENTRY__: string;
 
 const SHELL_CACHE = `mochipo-app-${__VERSION__}`;
+/** Merkt sich über einen Neustart des Workers hinweg, dass die Firewall eine Challenge stellt. */
+const STATE_CACHE = "mochipo-zustand";
+const CHALLENGE_KEY = "/__challenge";
+/** Eine Challenge meldet der Worker den Fenstern höchstens so oft (eine Stunde). */
+const NOTICE_EVERY_MS = 60 * 60_000;
 const IMAGE_CACHE = "mochipo-bilder";
 const SHELL = new Set(__SHELL__);
 const PAGE = "/";
@@ -43,6 +49,7 @@ self.addEventListener("install", (event) => {
 			const cache = await caches.open(SHELL_CACHE);
 			for (const path of SHELL) {
 				const response = await fetch(path, { cache: "no-cache" });
+				await noteChallenge(response);
 				const strategy = path === PAGE ? "page" : "shell";
 				if (!fits(response, strategy))
 					throw new Error(`${path}: ${response.status}`);
@@ -115,11 +122,61 @@ self.addEventListener("fetch", (event) => {
 	event.respondWith(answer(request, url.pathname, strategy));
 });
 
+/**
+ * Eine Challenge gesehen: merken und den offenen Fenstern Bescheid sagen. Gemeldet wird jede,
+ * aber höchstens einmal je `NOTICE_EVERY_MS`: Kommt nur bei Bildern eine Challenge, während
+ * die Seite durchkommt, lädt die App sonst bei jedem Wegsehen vergeblich neu.
+ */
+async function noteChallenge(response: Response): Promise<void> {
+	if (!isChallenge(response.status, response.headers.get("x-vercel-mitigated")))
+		return;
+	const state = await caches.open(STATE_CACHE);
+	const before = Number(await (await state.match(CHALLENGE_KEY))?.text());
+	const now = Date.now();
+	if (Number.isFinite(before) && before > 0 && now - before < NOTICE_EVERY_MS)
+		return;
+	await state.put(CHALLENGE_KEY, new Response(String(now)));
+	for (const client of await self.clients.matchAll({
+		includeUncontrolled: true,
+	}))
+		client.postMessage({ kind: "challenge" });
+}
+
+/**
+ * Steht eine Challenge an, kommt die Seite übers Netz: Dann zeigt der Browser sie und löst
+ * sie. Ist die Seite übers Netz wieder echt, ist die Challenge vorbei. Jede andere Antwort
+ * (Störung, Sperre) und offline: die gespeicherte Seite.
+ */
+async function pageAfterChallenge(
+	request: Request,
+): Promise<Response | undefined> {
+	const state = await caches.open(STATE_CACHE);
+	if (!(await state.match(CHALLENGE_KEY))) return undefined;
+	try {
+		const response = await fetch(request);
+		if (fits(response, "page")) {
+			await state.delete(CHALLENGE_KEY);
+			return response;
+		}
+		if (
+			isChallenge(response.status, response.headers.get("x-vercel-mitigated"))
+		)
+			return response;
+		return undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 async function answer(
 	request: Request,
 	path: string,
 	strategy: Strategy,
 ): Promise<Response> {
+	if (strategy === "page") {
+		const fresh = await pageAfterChallenge(request);
+		if (fresh) return fresh;
+	}
 	if (strategy === "page" || strategy === "shell") {
 		const cached = await caches.match(strategy === "page" ? PAGE : path, {
 			cacheName: SHELL_CACHE,
@@ -132,6 +189,7 @@ async function answer(
 		if (cached) return cached;
 		const response = await fetch(request);
 		if (fits(response, strategy)) await cache.put(path, response.clone());
+		else await noteChallenge(response);
 		return response;
 	}
 	// Beschreibung: frisch übers Netz, damit neue Bilder ankommen; offline oder abgefangen die gespeicherte
@@ -142,6 +200,7 @@ async function answer(
 			await prune(cache, path, response.clone());
 			return response;
 		}
+		await noteChallenge(response);
 		return (await cache.match(path)) ?? response;
 	} catch (error) {
 		const cached = await cache.match(path);

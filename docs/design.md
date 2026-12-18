@@ -14,6 +14,8 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
 | Liste der Animationen | beschrieben, siehe unten | – |
 | Kunststücke (M2.17) | Schritt 1 gebaut am 2026-12-18: Turnmatte, Üben im richtigen Moment, drei Kunststücke | `src/ui/game/tricks.ts`, `TrickField.tsx`, `src/scene/clips.ts` |
+| Kleine Ereignisse (M2.17) | Schritt 2 gebaut am 2026-12-18: Vogel, Schmetterling, Traum, Schnee | `src/ui/game/events.ts`, `EventField.tsx`, `src/scene/props.ts` |
+| Kein „fertig“ (M2.17, AO4) | Schritt 3 gebaut am 2026-12-18 zum Ansehen: Funkeln an der Matte, Wunsch „üben?“, Kunststück nach der Begrüßung | `src/ui/screens/Home.tsx`, `src/ui/game/wishes.ts` |
 
 ## Klang
 
@@ -158,6 +160,24 @@ Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte 
 5. Gelernte Kunststücke zeigt Mochipo manchmal von sich aus, wenn man es in Ruhe lässt, und sie stehen auf der Erinnerungskarte („Es konnte Purzelbaum und Pfannkuchen.“).
 
 Erste drei Kunststücke, passend zum Gelee-Körper: Purzelbaum (dreht sich einmal um sich selbst, neuer Kanal `spin` der Verformung), Pfannkuchen (ganz platt, dann ploppt es hoch), Sternsprung (hoch hinaus, aufgeplustert, mit Funkeln; ab der Jugend).
+
+**Kleine Ereignisse (M2.17 Schritt 2, gebaut am 2026-12-18)**
+
+Je Besuch nach einer Pause (ab 30 Minuten, wenn Mochipo begrüßt) kommt im Zimmer kurz nach der Begrüßung ein kleines Ereignis; wer gleich weiterläuft, bekommt es, sobald er wieder im Zimmer ist. Selten (25 %) kommt nach zwei Minuten ein zweites, dann auch an anderen Orten. Nie zweimal hintereinander dasselbe, auch nicht über einen Neustart der App. Ohne Antippen geht jedes nach 25 s von selbst. Alles aus Blender, Bild `docs/bilder/ereignisse-m2.17.png`.
+
+- **Vogel (Zimmer):** fliegt von rechts herein und setzt sich auf den Lampenschirm (blau, gelb oder rosa), Mochipo guckt. Antippen: Er zwitschert, Mochipo winkt mit einem Hüpfer, der Vogel fliegt nach links davon.
+- **Schmetterling (überall):** flattert um Mochipos Kopf (zitronengelb oder flieder). Antippen: Er setzt sich auf Mochipos Blättchen, Herzen, dann fliegt er weiter. Er darf mit an einen anderen Ort.
+- **Traum (Zimmer, nach der Nacht):** Nach der Zeile zum Schlaf schwebt eine fliederfarbene Traumblase mit einem Bild (Ball, Blüte, Cupcake, Herz) über Mochipo. Antippen: Sie platzt, Mochipo kichert verschlafen.
+- **Schnee (Wiese, Dezember bis Februar):** Beim ersten Gang auf die Wiese je Besuch rieseln 20 s lang Flocken; landet eine auf Mochipo, staunt es mit Funkeln.
+
+Technisch: Vogel und Schmetterling sind eine neue Art von Gegenständen der Bühne (`flyer` in `src/scene/props.ts`), die ohne Schwerkraft schweben und im Bogen fliegen (`stage.flyProp`), mit eigenem Bild im Flug und Flügelschlag. Flocken sind Blüten mit anderem Bild.
+
+**Kein „fertig“ bei vollen Blasen (M2.17 Schritt 3, AO4, gebaut am 2026-12-18 zum Ansehen)**
+
+- Solange heute für das Kunststück, das gerade dran ist, noch eine Übung zählt, funkeln zwei kleine gelbe Sterne über der Turnmatte. Nach der Übung hören sie auf.
+- Einmal am Tag fragt Mochipo von sich aus mit einem Wunsch „üben?“ (Gedankenblase mit der Matte); antippen startet die Übung.
+- Nach der Begrüßung zeigt Mochipo jedes zweite Mal ein gelerntes Kunststück (`greetChance`), bevor das Ereignis kommt.
+- Keine fünfte Blase. Philipp entscheidet, wenn er es gesehen hat.
 
 ## Layout auf dem Desktop und im Querformat (Vorschlag)
 

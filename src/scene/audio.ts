@@ -5,6 +5,9 @@
  * Vokalfärbung über Filter, leichte Verstimmung bei jedem Laut. Kein Hall.
  */
 import {
+	BIRD_CUES,
+	BIRD_VOICE,
+	type ChirpName,
 	CUES,
 	type CueName,
 	mouthLevel,
@@ -20,6 +23,8 @@ export interface Sound {
 	/** Muss aus einer Berührung heraus aufgerufen werden: Vorher lässt der Browser keinen Ton zu. */
 	unlock(): void;
 	play(cue: CueName, voice: Voice, delay?: number): void;
+	/** Ein Vogelruf mit der Stimme des Vogels (M2.17). */
+	chirp(name: ChirpName, delay?: number): void;
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
@@ -370,6 +375,41 @@ function playBlub(
 	drop.stop(end + 0.02);
 }
 
+/**
+ * Vogelruf (M2.17): ein weicher Sinuston, der schnell gleitet, mit kurzem Einsatz und einem
+ * feinen Flattern der Lautstärke, damit er nicht wie ein Pfeifton klingt.
+ */
+function playChirp(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
+	const end = event.start + event.length;
+	const tone = context.createOscillator();
+	tone.type = "sine";
+	tone.frequency.setValueAtTime(event.fromHz, event.start);
+	tone.frequency.exponentialRampToValueAtTime(event.toHz, end);
+	// Erst flattern, dann die Hüllkurve: So geht der Ton am Ende sicher auf null, ohne Knacksen
+	const trem = context.createGain();
+	trem.gain.value = 1;
+	const flutter = context.createOscillator();
+	flutter.frequency.value = 38;
+	const depth = context.createGain();
+	depth.gain.value = 0.25;
+	flutter.connect(depth).connect(trem.gain);
+	const amp = context.createGain();
+	amp.gain.setValueAtTime(0, event.start);
+	amp.gain.linearRampToValueAtTime(event.gain * 0.5, event.start + 0.008);
+	amp.gain.setValueAtTime(event.gain * 0.5, end - event.length * 0.35);
+	amp.gain.exponentialRampToValueAtTime(0.0008, end);
+	amp.gain.linearRampToValueAtTime(0, end + 0.01);
+	tone.connect(trem).connect(amp).connect(out);
+	tone.start(event.start);
+	flutter.start(event.start);
+	tone.stop(end + 0.03);
+	flutter.stop(end + 0.03);
+}
+
 /** Federnder Gelee-Ton: gleitet hoch und wabbelt aus. */
 function playBoing(
 	context: BaseAudioContext,
@@ -455,6 +495,7 @@ export function renderEvents(
 		if (event.kind === "voice") VOICES[timbre](context, out, event);
 		else if (event.kind === "blub") playBlub(context, out, event);
 		else if (event.kind === "boing") playBoing(context, out, event);
+		else if (event.kind === "chirp") playChirp(context, out, event);
 		else playBreath(context, out, event);
 	}
 }
@@ -512,6 +553,17 @@ export function createSound(): Sound {
 			}
 			renderEvents(context, bus, events, timbre);
 			pending.push(...events);
+		},
+		chirp(name, delay = 0) {
+			if (!context || !bus || silent() || context.state !== "running") return;
+			const now = context.currentTime;
+			const events = resolveCue(
+				BIRD_CUES[name],
+				BIRD_VOICE,
+				now + 0.02 + delay,
+				Math.random,
+			);
+			renderEvents(context, bus, events, timbre);
 		},
 		level() {
 			if (!context || silent()) return 0;

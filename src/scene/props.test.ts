@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
 	createProp,
+	glideTo,
+	insideDome,
 	launch,
 	nudge,
 	PHYSICS,
@@ -246,5 +248,61 @@ describe("Blüten", () => {
 		expect(events.filter((event) => event.kind === "missed")).toHaveLength(1);
 		expect(events.some((event) => event.kind === "caught")).toBe(false);
 		expect(events.some((event) => event.kind === "gone")).toBe(true);
+	});
+});
+
+describe("Fliegende (M2.17: Vogel, Schmetterling)", () => {
+	it("schweben ohne Schwerkraft an ihrem Platz und wippen nur sacht", () => {
+		const bird = createProp("flyer", 0.3, -0.02, 0.5);
+		run(bird, bowl, open, 3);
+		expect(bird.h).toBeGreaterThan(0.49);
+		expect(bird.h).toBeLessThan(0.51);
+		expect(bird.x).toBeCloseTo(0.3);
+	});
+
+	it("fliegen im Bogen ans Ziel, melden die Ankunft und bleiben dort", () => {
+		const bird = createProp("flyer", 1.2, -0.02, 0.7);
+		glideTo(bird, { x: 0.4, h: 0.3 }, 1.5);
+		const events = run(bird, bowl, open, 0.75);
+		// Unterwegs über der geraden Linie: im Bogen
+		expect(bird.h).toBeGreaterThan(0.5);
+		events.push(...run(bird, bowl, open, 1));
+		expect(events.filter((event) => event.kind === "arrived")).toHaveLength(1);
+		expect(bird.x).toBeCloseTo(0.4);
+		expect(bird.h).toBeCloseTo(0.3, 2);
+		run(bird, bowl, open, 2);
+		expect(bird.x).toBeCloseTo(0.4);
+		expect(bird.h).toBeCloseTo(0.3, 2);
+	});
+});
+
+describe("Ball vor Mochipo abgelegt (M2.17)", () => {
+	it("fällt vor ihm auf den Boden, statt herausgeschleudert zu werden", () => {
+		const dome = withMochipo.dome;
+		if (!dome) throw new Error("Kuppel fehlt");
+		// Mitten in Mochipo losgelassen, knapp über dem Boden
+		const toy = createProp("ball", 0.02, 0.2, 0.05);
+		toy.passing = insideDome(toy, ball.radius, dome);
+		expect(toy.passing).toBe(true);
+		run(toy, ball, withMochipo, 2);
+		expect(toy.h).toBeCloseTo(0);
+		expect(Math.abs(toy.x - 0.02)).toBeLessThan(0.02);
+	});
+
+	it("stößt ohne diese Ausnahme an, wie bisher", () => {
+		const toy = createProp("ball", 0.02, 0.2, 0.05);
+		run(toy, ball, withMochipo, 0.1);
+		// Aus der Kuppel geschoben
+		expect(Math.abs(toy.x) + toy.h).toBeGreaterThan(0.15);
+	});
+
+	it("stößt wieder an, sobald er draußen ist", () => {
+		const dome = withMochipo.dome;
+		if (!dome) throw new Error("Kuppel fehlt");
+		// Draußen und in Bewegung (ein ruhender Ball rechnet gar nicht)
+		const toy = createProp("ball", 0.6, 0.2, 0.2);
+		toy.passing = true;
+		run(toy, ball, withMochipo, 0.05);
+		expect(toy.passing).toBe(false);
 	});
 });

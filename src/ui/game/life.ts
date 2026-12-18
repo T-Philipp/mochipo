@@ -138,11 +138,18 @@ export function startLife(
 		}
 		if (choice === "ball" && ball) {
 			const at = stage.propAt(ball);
-			if (at) {
-				// Hin zum Ball, dann ein Stups weg von der Mitte
-				const x = stage.sceneX(at.x);
-				const side = x >= 0 ? 1 : -1;
-				stage.moveTo(x - side * 0.18);
+			const top = stage.propTop(ball);
+			const body = stage.locate()?.body;
+			if (at && top && body) {
+				// Hin zum Ball, bis es ihn berührt, dann ein Stups weg von der Mitte. Der Abstand
+				// richtet sich nach Mochipos Breite: Ein Baby ist schmaler als ein Erwachsener (M2.17)
+				const side = stage.sceneX(at.x) >= 0 ? 1 : -1;
+				const touching =
+					(body.right - body.left) / 2 + Math.max(0, at.y - top.y);
+				// Gestellt wird der Standpunkt; die Körpermitte liegt nicht immer genau darauf
+				const offset =
+					stage.sceneX((body.left + body.right) / 2) - stage.standing();
+				stage.moveTo(stage.sceneX(at.x - side * touching) - offset);
 				later(() => {
 					if (!ready.value) return;
 					nudged = Date.now();

@@ -87,6 +87,12 @@ export const de = {
 			mid: "Mittel",
 			high: "Höher",
 		},
+		chirp: {
+			label: "Vogelruf",
+			tschilp: "Tschilp",
+			triller: "Triller",
+			piu: "Piu",
+		},
 		scene: {
 			label: "Szene",
 			room: "Zimmer",
@@ -235,6 +241,13 @@ export const de = {
 			blossoms: "Mochipo möchte Blüten fangen. Antippen und los!",
 			bubbles: "Mochipo möchte Seifenblasen. Antippen und los!",
 			snack: "Mochipo hätte gern einen Snack.",
+			practice: "Mochipo möchte ein Kunststück üben. Antippen und los!",
+		},
+		// Kleine Ereignisse (M2.17 Schritt 2)
+		events: {
+			bird: "Ein Vogel sitzt auf der Lampe. Antippen!",
+			butterfly: "Ein Schmetterling flattert um Mochipo. Antippen!",
+			dream: "Mochipo träumt noch. Antippen, und der Traum platzt.",
 		},
 		// Kunststücke auf der Turnmatte (M2.17): im richtigen Moment tippen
 		tricks: {

@@ -97,6 +97,17 @@ export const Bush = () => (
 	</Icon>
 );
 
+/** Turnmatte aus drei Polstern: Mochipo möchte ein Kunststück üben (M2.17, AO4). */
+export const Mat = () => (
+	<Icon>
+		<path
+			d="M3 15.2l1.4-4.4h5l-1 4.4zM8.4 15.2l1-4.4h5.2l1 4.4zM15.6 15.2l-1-4.4h5l1.4 4.4z"
+			fill="rgb(176 216 246)"
+		/>
+		<path d="M5.4 12.4h3M10.6 12.4h3M15.8 12.4h3" stroke="rgb(255 255 255)" />
+	</Icon>
+);
+
 /** Drei Seifenblasen: Mochipos Wunsch im Bad (M2.15 a3). */
 export const Bubbles = () => (
 	<Icon>

@@ -1,5 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { BALANCE } from "../../core/balance";
+import { localDay } from "../../core/time";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, t } from "../../i18n";
 import {
@@ -9,12 +11,14 @@ import {
 	moodFor,
 	PUSH,
 	REACTIONS,
+	TRICK_SHOWS,
 } from "../../scene/expression";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
+import { EventField, useEvents } from "../game/EventField";
 import { FriendlyWish, useWishes } from "../game/FriendlyWish";
 import { FINDS, type Find, findSpot, pickFind } from "../game/finds";
 import { type Game, TIMELAPSE_SPEEDS } from "../game/game";
@@ -39,6 +43,7 @@ import {
 import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { livedDays, vacationDaysLeft } from "../game/status";
 import { TrickField, useTricks } from "../game/TrickField";
+import { currentTrick, learned, pickShow, practisedOn } from "../game/tricks";
 import { Wish } from "../game/Wish";
 import {
 	IconClean,
@@ -147,6 +152,29 @@ function NeedBubble(props: {
 			)}
 		</button>
 	);
+}
+
+/** An welchem Tag Mochipo zuletzt von sich aus „üben?“ gefragt hat (nur auf diesem Gerät, M2.17). */
+const PRACTICE_KEY = "mochipo-wunsch-ueben";
+/** Der Zeitraffer hat seine eigene Uhr und darum einen eigenen Schlüssel. */
+const practiceKey = (game: Game) =>
+	game.timelapse ? `${PRACTICE_KEY}-zeitraffer` : PRACTICE_KEY;
+
+function practiceAskedOn(game: Game): number | undefined {
+	try {
+		const value = Number(localStorage.getItem(practiceKey(game)));
+		return Number.isFinite(value) && value > 0 ? value : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function rememberPracticeAsked(game: Game, day: number) {
+	try {
+		localStorage.setItem(practiceKey(game), String(day));
+	} catch {
+		// Ohne Speicher fragt Mochipo eben öfter
+	}
 }
 
 function itemLabel(name: ItemName, state: PetState): string {
@@ -335,16 +363,70 @@ export function Home({
 	}, [acted]);
 
 	// Mochipos Wünsche (M2.15 b); auf der Wiese starten sie Verstecken oder Blüten fangen
+	// Kleine Ereignisse (M2.17 Schritt 2): Vogel, Schmetterling, Traum, Schnee; ein Wunsch geht vor
+	const wishShown = useRef(false);
+	const events = useEvents(game, here, free, () => wishShown.current);
+	// Während ein Gast da ist, bleibt Mochipo bei ihm, statt eigene Einfälle zu haben
+	if (events.current) lifeReady.value = false;
+	// Kunststücke (M2.17, AO4): Heute zählt noch eine Übung? Dann funkelt die Matte, und Mochipo
+	// fragt einmal am Tag von sich aus „üben?“
+	const today =
+		state && pet ? localDay(pet, state.minute, state.utcOffsetMinutes) : -1;
+	const trickToday =
+		state && pet ? currentTrick(pet.tricks, state.stage) : undefined;
+	const practiceOpen =
+		here === HOME &&
+		canPlayNow &&
+		!state.whining &&
+		trickToday !== undefined &&
+		!practisedOn(pet?.tricks, trickToday, today);
+	const askedToday = practiceAskedOn(game) === today;
 	const wishes = useWishes(
 		game,
 		here,
-		free,
+		free && events.current === undefined && !events.waiting,
 		here === "meadow"
 			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
 			: here === "bath"
 				? { bubbles: () => bubbles.start() }
-				: {},
+				: practiceOpen && !askedToday
+					? { tricks: () => tricks.start() }
+					: {},
 	);
+	// Gemerkt wird erst, wenn der Wunsch vorbei ist: Solange er steht, muss ein Tipp noch starten
+	const wishBefore = useRef<string | undefined>(undefined);
+	useEffect(() => {
+		if (wishBefore.current === "practice" && wishes.wish?.id !== "practice")
+			rememberPracticeAsked(game, today);
+		wishBefore.current = wishes.wish?.id;
+	}, [wishes.wish?.id]);
+
+	// Nach der Begrüßung zeigt Mochipo manchmal ein gelerntes Kunststück (M2.17, AO1)
+	const greetedAt = director.greeted.value?.at;
+	useEffect(() => {
+		const greeted = director.greeted.value;
+		if (!greeted) return;
+		const timer = window.setTimeout(
+			() => {
+				const known = learned(session.pet.value?.tricks);
+				const show = pickShow(known, Math.random());
+				// Nur wach, zufrieden und in der Mitte; nach der Nacht kommt stattdessen der Traum
+				if (
+					!show ||
+					greeted.line !== undefined ||
+					Math.random() >= BALANCE.tricks.greetChance ||
+					!lifeReady.value ||
+					!director.idle() ||
+					Math.abs(game.stage.value?.standing() ?? 1) > 0.05
+				)
+					return;
+				director.react(TRICK_SHOWS[show][2]);
+			},
+			(greeted.seconds + 0.4) * 1000,
+		);
+		return () => window.clearTimeout(timer);
+	}, [greetedAt]);
+	wishShown.current = wishes.wish !== undefined;
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
 	const hit = game.propHit.value;
@@ -410,7 +492,12 @@ export function Home({
 					z: spot.row,
 				});
 			});
-		onStage.push(...blossoms.petals, ...hide.props, ...bubbles.props);
+		onStage.push(
+			...blossoms.petals,
+			...hide.props,
+			...bubbles.props,
+			...events.props,
+		);
 		// Fundstücke liegen im Zimmer vorn am Boden (M2.15 e)
 		if (here === HOME)
 			for (const find of pet?.finds ?? []) {
@@ -702,6 +789,7 @@ export function Home({
 					game={game}
 					label={itemLabel(name, state)}
 					onUse={use}
+					sparkle={name === "mat" && practiceOpen && !playing}
 				/>
 			))}
 
@@ -709,6 +797,9 @@ export function Home({
 			{hide.round && <HideField game={game} hide={hide} />}
 			{bubbles.round && <BubbleField game={game} bubbles={bubbles} />}
 			{tricks.round && <TrickField game={game} tricks={tricks} />}
+			{events.current && !playing && (
+				<EventField game={game} events={events} top={wishTop} />
+			)}
 			{wishes.wish && !playing && (
 				<FriendlyWish
 					wish={wishes.wish}

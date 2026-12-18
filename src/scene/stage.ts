@@ -93,6 +93,7 @@ import {
 } from "./motion";
 import {
 	createProp,
+	glideTo,
 	launch,
 	nudge,
 	type Prop,
@@ -100,6 +101,7 @@ import {
 	type PropKind,
 	type PropSprite,
 	parseProps,
+	putDownBefore,
 	spriteUvs,
 	stepProp,
 	type World,
@@ -154,6 +156,14 @@ export interface PropPlacement {
 	readonly fall?: number;
 	/** Steigt vom Boden auf und braucht so viele Sekunden bis über den oberen Rand (Seifenblasen). */
 	readonly rise?: number;
+	/** Fliegende (M2.17): Höhe über dem Boden beim Erscheinen, in Szenen-Einheiten. */
+	readonly h?: number;
+	/** Fliegende: Bild, solange sie unterwegs sind (der Vogel im Flug). */
+	readonly flying?: string;
+	/** Fliegende: zweites Bild im Wechsel (Flügelschlag), schnell unterwegs, langsam am Platz. */
+	readonly flap?: string;
+	/** Trifft Mochipo ohne Laut und ohne Stauchen (Schneeflocken, M2.17). */
+	readonly quiet?: boolean;
 }
 
 /** Ein Punkt in Pixeln des Fensters (wie `clientX`, `clientY`). */
@@ -226,6 +236,10 @@ export interface Stage {
 	consumeProp(name: string, at: ScreenPoint): void;
 	/** Mitte des Gegenstands auf dem Bildschirm. */
 	propAt(name: string): ScreenPoint | undefined;
+	/** Oberkante des Gegenstands auf dem Bildschirm, Mitte (etwa der Lampenschirm, M2.17). */
+	propTop(name: string): ScreenPoint | undefined;
+	/** Ein Fliegender fliegt so, dass er nach `seconds` mit den Füßen auf `target` steht (M2.17). */
+	flyProp(name: string, target: ScreenPoint, seconds: number): void;
 	/**
 	 * Licht aus: Gegenstände dunkeln mit dem Raum ab (Philipp, 2026-12-17, J14). Mochipo
 	 * bleibt hell, damit das Gelee nicht trüb wirkt.
@@ -761,6 +775,10 @@ export function createStage(options: StageOptions): Stage {
 			grab: { x: number; y: number } | undefined;
 			/** Schalenhälften: gehören keinem Ort und räumen sich zu dieser Zeit selbst weg. */
 			until?: number;
+			/** Fliegende: Bild unterwegs und Flügelschlag (M2.17). */
+			flying?: string | undefined;
+			flap?: string | undefined;
+			quiet?: boolean | undefined;
 		}
 	>();
 	/** Knöpfe über den Gegenständen, nach Namen; dürfen vor dem Gegenstand ankommen. */
@@ -1189,7 +1207,12 @@ export function createStage(options: StageOptions): Stage {
 		for (const { prop, sprite: id } of props.values()) {
 			const sprite = spriteOf(id);
 			if (!sprite || prop.consumed || prop.leaving) continue;
-			const speed = prop.grip ? 1 : Math.hypot(prop.vx, prop.vh);
+			// Fliegende (M2.17) zählen, solange sie unterwegs sind: Mochipo folgt ihnen mit den Augen
+			const speed = prop.grip
+				? 1
+				: prop.glide
+					? 0.8
+					: Math.hypot(prop.vx, prop.vh);
 			if (speed <= fastest) continue;
 			fastest = speed;
 			const center = centerOf(prop, sprite);
@@ -1212,7 +1235,7 @@ export function createStage(options: StageOptions): Stage {
 			for (const event of stepProp(entry.prop, sprite, world, seconds)) {
 				if (event.kind === "gone") props.delete(name);
 				if (event.kind === "caught" || event.kind === "missed") {
-					if (event.kind === "caught") {
+					if (event.kind === "caught" && !entry.quiet) {
 						squash.velocity -= 1.6 * motion.sway;
 						sound.play("blub", voice);
 					}
@@ -1265,7 +1288,8 @@ export function createStage(options: StageOptions): Stage {
 		if (!shadowTexture) return;
 		for (const { prop, sprite: id } of props.values()) {
 			const sprite = spriteOf(id);
-			if (!sprite) continue;
+			// Wer fliegt oder irgendwo sitzt, wirft keinen Schatten auf den Boden
+			if (!sprite || prop.kind === "flyer") continue;
 			const height = Math.min(1, prop.h / 0.35);
 			const visible = prop.shown.value;
 			if (visible < 0.02) continue;
@@ -1327,6 +1351,23 @@ export function createStage(options: StageOptions): Stage {
 		painter.draw(mesh, quadPositions, texture, 1, propTint);
 	}
 
+	/** Welches Bild ein Gegenstand gerade zeigt: Fliegende im Flug und mit Flügelschlag (M2.17). */
+	function shownSprite(entry: {
+		prop: Prop;
+		sprite: string;
+		flying?: string | undefined;
+		flap?: string | undefined;
+	}): string {
+		const { prop } = entry;
+		if (prop.kind !== "flyer") return entry.sprite;
+		const moving = prop.glide !== undefined;
+		const base = moving && entry.flying ? entry.flying : entry.sprite;
+		if (!entry.flap) return base;
+		// Bei „Bewegung reduzieren“ schlagen die Flügel ruhig
+		const beats = motion.wobble ? (moving ? 11 : 1.2) : moving ? 2 : 0.5;
+		return Math.floor(prop.age * beats * 2) % 2 === 1 ? entry.flap : base;
+	}
+
 	/** Gegenstände vor oder hinter Mochipo, je nachdem, wo sie liegen. */
 	function drawProps(front: boolean) {
 		const texture = propsTexture;
@@ -1336,7 +1377,9 @@ export function createStage(options: StageOptions): Stage {
 		const order = [...props.values()]
 			.filter(({ prop }) => (prop.z >= 0 || prop.grip !== undefined) === front)
 			.sort((a, b) => a.prop.z - b.prop.z);
-		for (const { prop, sprite: id } of order) {
+		for (const entry of order) {
+			const { prop } = entry;
+			const id = shownSprite(entry);
 			const sprite = spriteOf(id);
 			const mesh = propMeshes.get(id);
 			if (!sprite || !mesh || prop.shown.value < 0.02) continue;
@@ -1939,10 +1982,15 @@ export function createStage(options: StageOptions): Stage {
 				const z = placement.z / FIGURE_SCALE;
 				const entry = props.get(placement.name);
 				if (entry && !entry.prop.leaving) {
-					entry.prop.homeX = x;
-					entry.prop.homeZ = z;
+					// Fliegende bestimmen ihren Platz selbst (`flyProp`)
+					if (entry.prop.kind !== "flyer") {
+						entry.prop.homeX = x;
+						entry.prop.homeZ = z;
+					}
 					// Anderes Bild am selben Platz: die Lampe an und aus
 					entry.sprite = placement.sprite;
+					entry.flying = placement.flying;
+					entry.flap = placement.flap;
 					continue;
 				}
 				props.delete(placement.name);
@@ -1950,7 +1998,16 @@ export function createStage(options: StageOptions): Stage {
 				const sky =
 					(cssHeight * GROUND) / figureSize(cssWidth, cssHeight) + 0.15;
 				// Blüten fallen vom Himmel
-				const prop = createProp(placement.kind, x, z, placement.fall ? sky : 0);
+				const prop = createProp(
+					placement.kind,
+					x,
+					z,
+					placement.h !== undefined
+						? placement.h / FIGURE_SCALE
+						: placement.fall
+							? sky
+							: 0,
+				);
 				if (placement.fall) prop.sink = sky / placement.fall;
 				// Seifenblasen: vom Boden bis über den oberen Rand
 				if (placement.rise) {
@@ -1962,6 +2019,9 @@ export function createStage(options: StageOptions): Stage {
 					prop,
 					sprite: placement.sprite,
 					grab: undefined,
+					flying: placement.flying,
+					flap: placement.flap,
+					quiet: placement.quiet,
 				});
 			}
 		},
@@ -1977,6 +2037,12 @@ export function createStage(options: StageOptions): Stage {
 				prop.grip = undefined;
 				prop.resting = false;
 				entry.grab = undefined;
+				// Vor Mochipo abgelegt: fällt davor auf den Boden, statt herausgeschleudert zu werden
+				const sprite = spriteOf(entry.sprite);
+				const dome = worldNow().dome;
+				prop.passing = Boolean(
+					sprite?.radius && dome && putDownBefore(prop, sprite.radius, dome),
+				);
 				return;
 			}
 			const world = worldOf(at);
@@ -2028,6 +2094,31 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setSpots(count) {
 			spotCount = Math.max(0, Math.min(SPOTS.length, count));
+		},
+		propTop(name) {
+			const entry = props.get(name);
+			const sprite = entry ? spriteOf(entry.sprite) : undefined;
+			if (!entry || !sprite) return undefined;
+			const { prop } = entry;
+			const [left, , right, top] = sprite.box;
+			const x = prop.x + ((left + right) / 2 - sprite.anchor[0]) * sprite.size;
+			const y = prop.h - prop.z + (top - sprite.anchor[1]) * sprite.size;
+			return screenOfWorld(x, y, canvas.getBoundingClientRect());
+		},
+		flyProp(name, target, seconds) {
+			// Eben erst gesetzt: Der Gast steht vielleicht erst im nächsten Bild auf der Bühne
+			let tries = 0;
+			const go = () => {
+				const entry = props.get(name);
+				if (!entry) {
+					if (++tries < 30) requestAnimationFrame(go);
+					return;
+				}
+				if (entry.prop.kind !== "flyer") return;
+				const world = worldOf(target);
+				glideTo(entry.prop, { x: world.x, h: world.y + entry.prop.z }, seconds);
+			};
+			go();
 		},
 		propAt(name) {
 			const entry = props.get(name);
