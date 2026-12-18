@@ -610,6 +610,13 @@ export interface ActivityDef {
 	readonly generic?: boolean;
 	/** Worauf sie einzahlt, mit Gewicht. Leer: zählt nicht als Vorliebe (etwa Essen). */
 	readonly feeds: Readonly<Partial<Record<PreferenceId, number>>>;
+	/**
+	 * Erst ab dieser Stufe zu haben (M3.23, BO): Neues verteilt sich über das Leben. Ohne
+	 * Angabe ab dem Schlüpfen. Die Oberfläche und die Bots im Simulator richten sich danach.
+	 */
+	readonly from?: StageId;
+	/** Ändert das Gewicht nicht, anders als ihre Art sonst (das Küchenspiel, M3.23, BO). */
+	readonly keepsWeight?: boolean;
 }
 
 /** Der Entwicklungsbaum als Daten. */

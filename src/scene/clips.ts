@@ -498,6 +498,154 @@ export const CLIPS = {
 			{ at: 2.0, ease: "sine", values: { squash: 1 } },
 		],
 	},
+	// ── Kunststücke für Erwachsene (M3.23, BO) ───────────────────────────────────
+	/** Turm, wackelig: reckt sich in die Höhe, schwankt und sackt in sich zusammen. */
+	"tower-0": {
+		duration: 2.2,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0.4, ease: "out", values: { squash: 1.24 } },
+			{ at: 0.65, ease: "sine", values: { lean: 0.07 } },
+			{ at: 0.9, ease: "sine", values: { lean: -0.08 } },
+			{ at: 1.15, ease: "sine", values: { lean: 0.09, squash: 1.18 } },
+			{
+				at: 1.45,
+				ease: "in",
+				values: { squash: 0.84, lean: 0.03, melt: 0.35 },
+			},
+			{ at: 2.2, ease: "sine", values: { squash: 1, lean: 0, melt: 0 } },
+		],
+	},
+	/** Turm, fast: hoch hinaus, schwankt oben ein wenig und kommt etwas schief herunter. */
+	"tower-1": {
+		duration: 2.2,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0.45, ease: "out", values: { squash: 1.4 } },
+			{ at: 0.75, ease: "sine", values: { lean: 0.04 } },
+			{ at: 1.05, ease: "sine", values: { lean: -0.04 } },
+			{ at: 1.3, ease: "sine", values: { lean: 0.02, squash: 1.38 } },
+			{ at: 1.6, ease: "in", values: { squash: 0.86, lean: 0.03 } },
+			{ at: 2.2, ease: "sine", values: { squash: 1, lean: 0 } },
+		],
+	},
+	/** Turm, sitzt: ganz lang und kerzengerade, hält still und federt sauber zurück. */
+	"tower-2": {
+		duration: 2.4,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0.5, ease: "out", values: { squash: 1.55 } },
+			{ at: 0.8, ease: "sine", values: { squash: 1.5 } },
+			{ at: 1.3, ease: "sine", values: { squash: 1.53 } },
+			{ at: 1.6, ease: "in", values: { squash: 0.84 } },
+			{ at: 1.8, ease: "out", values: { squash: 1.08 } },
+			{ at: 2.4, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Wackeltanz, wackelig: zwei Schwünge, dann kommt es aus dem Takt und zerfließt kurz. */
+	"wobble-0": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0.3, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
+			{ at: 0.6, ease: "sine", values: { squash: 0.94, lean: -0.07 } },
+			{ at: 0.95, ease: "sine", values: { squash: 1.02, lean: 0.12 } },
+			{
+				at: 1.25,
+				ease: "out",
+				values: { squash: 0.86, melt: 0.35, lean: 0.04 },
+			},
+			{ at: 2.0, ease: "sine", values: { squash: 1, lean: 0, melt: 0 } },
+		],
+	},
+	/** Wackeltanz, fast: vier Schwünge im Takt, der letzte etwas zu weit. */
+	"wobble-1": {
+		duration: 2.2,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0.3, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
+			{ at: 0.6, ease: "sine", values: { squash: 0.94, lean: -0.07 } },
+			{ at: 0.9, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
+			{ at: 1.2, ease: "sine", values: { squash: 0.94, lean: -0.1 } },
+			{ at: 1.5, ease: "sine", values: { squash: 1.02, lean: 0.03 } },
+			{ at: 2.2, ease: "sine", values: { squash: 1, lean: 0 } },
+		],
+	},
+	/** Wackeltanz, sitzt: sechs Schwünge im Takt mit kleinen Hüpfern, zum Schluss ein Plopp. */
+	"wobble-2": {
+		duration: 2.6,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0, jump: 0 } },
+			{
+				at: 0.3,
+				ease: "sine",
+				values: { squash: 1.08, lean: 0.08, jump: 0.08 },
+			},
+			{ at: 0.6, ease: "sine", values: { squash: 0.92, lean: -0.08, jump: 0 } },
+			{
+				at: 0.9,
+				ease: "sine",
+				values: { squash: 1.08, lean: 0.08, jump: 0.08 },
+			},
+			{ at: 1.2, ease: "sine", values: { squash: 0.92, lean: -0.08, jump: 0 } },
+			{
+				at: 1.5,
+				ease: "sine",
+				values: { squash: 1.08, lean: 0.08, jump: 0.08 },
+			},
+			{ at: 1.8, ease: "sine", values: { squash: 0.92, lean: -0.08, jump: 0 } },
+			{ at: 2.0, ease: "out", values: { squash: 1.2, lean: 0, jump: 0.18 } },
+			{ at: 2.2, ease: "in", values: { squash: 0.88, jump: 0 } },
+			{ at: 2.6, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Doppelsalto, wackelig: schafft nur eine Drehung und plumpst breit auf. */
+	"double-0": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, melt: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.16, jump: 0.34 } },
+			{ at: 0.5, ease: "out", values: { squash: 1, jump: 0.5, spin: 0.6 } },
+			{ at: 0.86, ease: "in", values: { jump: 0, spin: 1, squash: 0.9 } },
+			{ at: 1.0, ease: "out", values: { squash: 0.8, melt: 0.4, lean: 0.06 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1, melt: 0, lean: 0 } },
+		],
+	},
+	/** Doppelsalto, fast: zweimal herum, landet hart und wabbelt nach. */
+	"double-1": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, lean: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.2, jump: 0.45 } },
+			{ at: 0.55, ease: "out", values: { squash: 0.96, jump: 0.7, spin: 1.1 } },
+			{ at: 0.95, ease: "in", values: { squash: 1.1, jump: 0, spin: 2 } },
+			{ at: 1.05, ease: "out", values: { squash: 0.72, lean: -0.07 } },
+			{ at: 1.35, ease: "sine", values: { squash: 1.08, lean: 0.04 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1, lean: 0 } },
+		],
+	},
+	/** Doppelsalto, sitzt: ganz hoch, zweimal sauber herum, federnd gelandet. */
+	"double-2": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.24, jump: 0.55 } },
+			{ at: 0.58, ease: "out", values: { squash: 0.94, jump: 0.95, spin: 1 } },
+			{ at: 1.0, ease: "in", values: { squash: 1.1, jump: 0, spin: 2 } },
+			{ at: 1.08, ease: "out", values: { squash: 0.8 } },
+			{ at: 1.3, ease: "sine", values: { squash: 1.06 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1 } },
+		],
+	},
 } as const satisfies Record<string, Clip>;
 
 export type ClipName = keyof typeof CLIPS;

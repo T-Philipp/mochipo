@@ -388,11 +388,11 @@ describe("Robustheit", () => {
 		expect(later.fullness).toBe(0);
 	});
 
-	it("hält über vier Wochen alle Werte im Rahmen", () => {
-		// Gut versorgt (die Werte werden jede Minute aufgefüllt): 28 Nächte, nichts verrutscht.
+	it("hält über drei Wochen alle Werte im Rahmen", () => {
+		// Gut versorgt (die Werte werden jede Minute aufgefüllt): 20 Nächte, nichts verrutscht.
 		let current = state({ stage: "adult", form: "adult-balanced" });
 		let nights = 0;
-		for (let i = 0; i < 28 * DAY; i++) {
+		for (let i = 0; i < 20 * DAY; i++) {
 			const ticked = tick(current, pet);
 			// Gut versorgt, und abends macht jemand das Licht aus.
 			const next = {
@@ -404,14 +404,14 @@ describe("Robustheit", () => {
 			if (next.asleep && !current.asleep) nights++;
 			current = next;
 		}
-		expect(nights).toBe(28);
+		expect(nights).toBe(20);
 		expect(current).toMatchObject({
 			stage: "adult",
 			health: "healthy",
 			death: null,
 		});
 		expect(Number.isInteger(current.timers.fullnessProgress)).toBe(true);
-		expect(current.livedMinutes).toBe(28 * DAY);
+		expect(current.livedMinutes).toBe(20 * DAY);
 	});
 });
 

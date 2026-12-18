@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { StageId } from "../../core/types";
 import { CLIPS, sampleClip } from "../../scene/clips";
 import { TRICK_SHOWS } from "../../scene/expression";
 import {
@@ -17,6 +18,14 @@ import {
 	type TrickId,
 } from "./tricks";
 
+const DAY = 24 * 60;
+/** Ein Zustand auf dieser Stufe, so viele Tage nach ihrem Beginn. */
+const at = (stage: StageId, days = 0) => ({
+	stage,
+	minute: 100 * DAY + days * DAY,
+	stageEnteredAt: 100 * DAY,
+});
+
 /** Übt an den genannten Tagen, je Tag einmal. */
 function practisedDays(id: TrickId, days: readonly number[]) {
 	let tricks: Record<string, { days: number; lastDay: number }> | undefined;
@@ -30,17 +39,38 @@ describe("Kunststücke (M2.17)", () => {
 		expect(matHere("baby")).toBe(false);
 		expect(matHere("child")).toBe(true);
 		expect(matHere("senior")).toBe(true);
-		expect(currentTrick(undefined, "baby")).toBeUndefined();
+		expect(currentTrick(undefined, at("baby"))).toBeUndefined();
 	});
 
 	it("übt die Kunststücke der Reihe nach, schwierigere erst später", () => {
-		expect(currentTrick(undefined, "child")).toBe("roll");
+		expect(currentTrick(undefined, at("child"))).toBe("roll");
 		const roll = practisedDays("roll", [1, 2, 3]);
-		expect(currentTrick(roll, "child")).toBe("pancake");
+		expect(currentTrick(roll, at("child"))).toBe("pancake");
 		const both = { ...roll, ...practisedDays("pancake", [4, 5, 6]) };
 		// Als Kind ist danach nichts mehr dran, als Jugend der Sternsprung
-		expect(currentTrick(both, "child")).toBeUndefined();
-		expect(currentTrick(both, "teen")).toBe("star");
+		expect(currentTrick(both, at("child"))).toBeUndefined();
+		expect(currentTrick(both, at("teen"))).toBe("star");
+	});
+
+	it("bringt als Erwachsener je Woche ein neues Kunststück, als Senior sind alle offen (M3.23, BO)", () => {
+		const young = {
+			...practisedDays("roll", [1, 2, 3]),
+			...practisedDays("pancake", [4, 5, 6]),
+			...practisedDays("star", [7, 8, 9]),
+		};
+		// In der Jugend ist nach dem Stern nichts mehr dran
+		expect(currentTrick(young, at("teen", 6))).toBeUndefined();
+		expect(currentTrick(young, at("adult", 0))).toBe("tower");
+		const tower = { ...young, ...practisedDays("tower", [20, 21, 22]) };
+		// Turm gelernt, der Wackeltanz wartet auf die zweite Woche
+		expect(currentTrick(tower, at("adult", 6))).toBeUndefined();
+		expect(currentTrick(tower, at("adult", 7))).toBe("wobble");
+		const wobble = { ...tower, ...practisedDays("wobble", [30, 31, 32]) };
+		expect(currentTrick(wobble, at("adult", 13))).toBeUndefined();
+		expect(currentTrick(wobble, at("adult", 14))).toBe("double");
+		// Wer erst als Senior übt, findet alle offen
+		expect(currentTrick(young, at("senior", 0))).toBe("tower");
+		expect(currentTrick(tower, at("senior", 0))).toBe("wobble");
 	});
 
 	it("zählt eine Übung je Kunststück und Tag, ein verpasster Tag kostet nichts", () => {

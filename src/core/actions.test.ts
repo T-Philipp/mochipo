@@ -837,12 +837,12 @@ describe("Dem Ei beim Schlüpfen helfen", () => {
 				stage.id === "adult" ? { ...stage, help: { stroke: 60 } } : stage,
 			),
 		};
-		// Erwachsen seit 30 Tagen minus einer Stunde: Eine Stunde Hilfe fehlt noch.
+		// Erwachsen seit 21 Tagen minus einer Stunde: Eine Stunde Hilfe fehlt noch.
 		const adult = state({
 			stage: "adult",
 			form: "adult-cuddly",
 			stageEnteredAt: 0,
-			livedMinutes: 30 * DAY - 60,
+			livedMinutes: 21 * DAY - 60,
 		});
 		expect(tick(adult, pet, catalog).stage).toBe("adult");
 		const helped = applyAction(adult, action("stroke"), pet, catalog);

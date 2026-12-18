@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 13;
+export const RULES_VERSION = 14;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -96,10 +96,11 @@ const values = {
 			normalWeight: 20,
 		},
 		adult: {
-			// D = 30 − min(1,5 · F, 14) + min(Z, 7) Tage, ergibt 16 bis 37
+			// D = 21 − min(1,5 · F, 14) + min(Z, 7) Tage, ergibt 7 bis 28. Seit M3.23 (BO) 21 statt
+			// 30 Grundtage, Platzhalter: lieber mehr Leben als eine lange gleiche Zeit; endgültig in M5.1
 			duration: {
 				kind: "by-care",
-				baseDays: 30,
+				baseDays: 21,
 				daysPerMistake: 1.5,
 				maxPenaltyDays: 14,
 				affectionDaysPerBonusDay: 5,
@@ -585,9 +586,10 @@ const values = {
 		starMinDiscipline: 95,
 		// Kindheit und Jugend haben zehn Tage; ein Tag Spielraum wie beim Herz.
 		starMinAffectionDays: 9,
-		// Seit M3.13: vielseitig – so viele Vorlieben mindestens so stark (Platzhalter)
+		// Seit M3.13: vielseitig – so viele Vorlieben mindestens so stark (Platzhalter). Seit M3.23
+		// 0,4 statt 0,45: Mit dem Küchenspiel verteilt sich das Spielen auf sechs Vorlieben (BP)
 		starVariedCount: 4,
-		starMinActivity: 0.45,
+		starMinActivity: 0.4,
 	},
 
 	/**

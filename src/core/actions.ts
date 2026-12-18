@@ -23,7 +23,7 @@
  */
 import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
-import { CATALOG, hasNeeds, stageOf } from "./forms";
+import { activityOf, CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { chose, liked } from "./likes";
 import { CHANNELS, rand } from "./random";
@@ -415,11 +415,15 @@ function act(
 			if (state.illness) return "sick";
 			const won = action.result === "won";
 			const effect = won ? care.playWon : care.playLost;
+			// Das Küchenspiel ändert das Gewicht nicht (M3.23, BO)
+			const still = activityOf("play", action.activity, catalog)?.keepsWeight;
 			return cherished(
 				counted(
 					{
 						...soil(
-							changedWeight(state, effect.weightPercent, catalog, balance),
+							still
+								? state
+								: changedWeight(state, effect.weightPercent, catalog, balance),
 							pet,
 							balance.dirt.perGame,
 							balance,

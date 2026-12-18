@@ -732,12 +732,12 @@ describe("Ein Leben im Minutentakt", () => {
 			["child", 10 + 1 * DAY],
 			["teen", 10 + 4 * DAY],
 			["adult", 10 + 11 * DAY],
-			// Keine Fehler, keine Zuwendung: 30 Tage erwachsen.
-			["senior", 10 + 41 * DAY],
+			// Keine Fehler, keine Zuwendung: 21 Tage erwachsen (seit M3.23, BO).
+			["senior", 10 + 32 * DAY],
 		]);
 		expect(current.death).toEqual({
 			cause: "old-age",
-			minute: 10 + 46 * DAY,
+			minute: 10 + 37 * DAY,
 		});
 		expect(current.weight).toBe(30);
 	});

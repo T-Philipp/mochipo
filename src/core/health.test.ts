@@ -706,12 +706,12 @@ describe("Lebensende", () => {
 			stage: "adult",
 			form: "adult-cuddly",
 			stageEnteredAt: 0,
-			livedMinutes: 30 * DAY - 1,
+			livedMinutes: 21 * DAY - 1,
 		});
 		const gone = tick(adult, pet, catalog);
 		expect(gone.death?.cause).toBe("old-age");
 		expect(
-			tick({ ...adult, livedMinutes: 30 * DAY - 2 }, pet, catalog).death,
+			tick({ ...adult, livedMinutes: 21 * DAY - 2 }, pet, catalog).death,
 		).toBeNull();
 	});
 });
@@ -727,25 +727,25 @@ describe("Dauer einer Stufe", () => {
 		expect(stageMinutes(BALANCE.stages.teen, tallies(0, 0))).toBe(7 * DAY);
 	});
 
-	it("beträgt für Erwachsene 30 Tage ohne Fehler und ohne Zuwendung", () => {
-		expect(stageMinutes(adult, tallies(0, 0))).toBe(30 * DAY);
-		expect(stageMinutes(adult, { tallies: {} })).toBe(30 * DAY);
+	it("beträgt für Erwachsene 21 Tage ohne Fehler und ohne Zuwendung (seit M3.23, BO)", () => {
+		expect(stageMinutes(adult, tallies(0, 0))).toBe(21 * DAY);
+		expect(stageMinutes(adult, { tallies: {} })).toBe(21 * DAY);
 	});
 
 	it("verkürzt sich um anderthalb Tage je Pflegefehler, höchstens um 14", () => {
-		expect(stageMinutes(adult, tallies(1, 0))).toBe(28.5 * DAY);
-		expect(stageMinutes(adult, tallies(4, 0))).toBe(24 * DAY);
-		expect(stageMinutes(adult, tallies(9, 0))).toBe(16.5 * DAY);
-		expect(stageMinutes(adult, tallies(10, 0))).toBe(16 * DAY);
-		expect(stageMinutes(adult, tallies(50, 0))).toBe(16 * DAY);
+		expect(stageMinutes(adult, tallies(1, 0))).toBe(19.5 * DAY);
+		expect(stageMinutes(adult, tallies(4, 0))).toBe(15 * DAY);
+		expect(stageMinutes(adult, tallies(9, 0))).toBe(7.5 * DAY);
+		expect(stageMinutes(adult, tallies(10, 0))).toBe(7 * DAY);
+		expect(stageMinutes(adult, tallies(50, 0))).toBe(7 * DAY);
 	});
 
 	it("verlängert sich um einen Tag je fünf Tage mit Zuwendung, höchstens um sieben", () => {
-		expect(stageMinutes(adult, tallies(0, 4))).toBe(30 * DAY);
-		expect(stageMinutes(adult, tallies(0, 5))).toBe(31 * DAY);
-		expect(stageMinutes(adult, tallies(0, 34))).toBe(36 * DAY);
-		expect(stageMinutes(adult, tallies(0, 35))).toBe(37 * DAY);
-		expect(stageMinutes(adult, tallies(0, 90))).toBe(37 * DAY);
+		expect(stageMinutes(adult, tallies(0, 4))).toBe(21 * DAY);
+		expect(stageMinutes(adult, tallies(0, 5))).toBe(22 * DAY);
+		expect(stageMinutes(adult, tallies(0, 34))).toBe(27 * DAY);
+		expect(stageMinutes(adult, tallies(0, 35))).toBe(28 * DAY);
+		expect(stageMinutes(adult, tallies(0, 90))).toBe(28 * DAY);
 	});
 
 	it("rechnet mit den Zahlen der Stufe, nicht mit festen", () => {
@@ -774,8 +774,8 @@ describe("Dauer einer Stufe", () => {
 				adult: { careMistakes: 0, affectionDays: 4, strokes: 0 },
 			},
 		};
-		// 30 − 1,5 · 2 + floor(12 / 5) = 29 Tage
-		expect(stageMinutes(adult, life)).toBe(29 * DAY);
+		// 21 − 1,5 · 2 + floor(12 / 5) = 20 Tage
+		expect(stageMinutes(adult, life)).toBe(20 * DAY);
 	});
 
 	it("gilt als vorbei, sobald so viele Minuten in der Stufe gelebt sind", () => {

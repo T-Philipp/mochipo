@@ -59,7 +59,7 @@ Ein Pflegefehler entsteht, wenn …
 
 **Etwas zu tun** (M2.15, 2026-12-17): Wer drin ist, soll immer etwas zu tun haben und Abwechslung bekommen, ohne dass daraus ein Rollenspiel wird. Mochipo teilt kleine Wünsche in einer Gedankenblase mit (gekrault werden, den Ball zugeworfen bekommen, einen Snack, Verstecken, Blüten fangen, Seifenblasen); erfüllt freut es sich. Drei kleine Spiele, je an einem Ort: Blüten fangen und Verstecken auf der Wiese, Seifenblasen im Bad; jedes zählt für die Laune, solange sie nicht voll ist, und wird mit dem Können etwas schwerer. Freude zeigt Mochipo jedes Mal etwas anders, manchmal schubst es den Ball zurück. Lässt man es in Ruhe, tut es von sich aus etwas (zur Seite hüpfen, allein mit dem Ball spielen, dösen). In der Küche wechselt das Essen, jedes Mochipo hat ein Lieblingsessen. Nach einer gewonnenen Runde findet es manchmal ein Fundstück, das im Zimmer liegen bleibt.
 
-**Etwas, das wächst** (M2.17, 2026-12-18): Mochipo lernt über Tage Kunststücke (Purzelbaum, Pfannkuchen, Sternsprung; ab der Kind-Stufe). Auf der Turnmatte im Zimmer übt man mit ihm: Wer im richtigen Moment tippt, hilft ihm. Je Tag zählt eine Übung, nach drei Übungstagen sitzt es. Ein verpasster Tag kostet nichts, Gelerntes bleibt. Gelernte Kunststücke zeigt Mochipo von sich aus, und sie stehen auf der Erinnerungskarte. Belohnt wird das Wiederkommen, nicht das Durchspielen; keine Währung. Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht.
+**Etwas, das wächst** (M2.17, 2026-12-18): Mochipo lernt über Tage Kunststücke (Purzelbaum und Pfannkuchen ab der Kind-Stufe, Sternsprung ab der Jugend; seit M3.23 für Erwachsene Turm, Wackeltanz und Doppelsalto, gestaffelt je Woche der Erwachsenenzeit eins, damit die lange Zeit immer wieder Neues bringt, BO; als Senior sind alle offen). Auf der Turnmatte im Zimmer übt man mit ihm: Wer im richtigen Moment tippt, hilft ihm. Je Tag zählt eine Übung, nach drei Übungstagen sitzt es. Ein verpasster Tag kostet nichts, Gelerntes bleibt. Gelernte Kunststücke zeigt Mochipo von sich aus, und sie stehen auf der Erinnerungskarte. Belohnt wird das Wiederkommen, nicht das Durchspielen; keine Währung. Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht.
 
 **Neues bei jedem Besuch** (M2.17, 2026-12-18): Nach einer Pause bringt jeder Besuch ein kleines Ereignis, das man antippen kann: ein Vogel auf der Lampe, ein Schmetterling, der sich auf Mochipos Blättchen setzt, ein Traum am Morgen, im Winter Schnee auf der Wiese. Nur Freude und Abwechslung, nichts zu sammeln, keine Wirkung auf Mochipo.
 
@@ -130,7 +130,7 @@ Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 
 | Wasserratte | Seifenblasen |
 | fleißig | Kunststücke üben, Reis |
 | verschmust | Streicheln (zählt schwach: es gehört zu jedem Besuch), Suppe |
-| Genießer | Kuchen |
+| Genießer | das Küchenspiel „Rezept“ (ab der Jugend, seit M3.23), Kuchen (seit M3.23 nur halb, BP) |
 | brav oder frech | hohe oder niedrige Erziehung |
 | Nachteule | Pflege überwiegend am Abend |
 | rundlich | das Gewicht (M2.18) |
@@ -169,7 +169,7 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 | --- | --- | --- |
 | `secret-moon` | überwiegend am Abend gepflegt | etwas mit Mond und Sternen |
 | `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an fast jedem Tag, sehr verschmust und viel gezähltes Streicheln | etwas mit Herzen |
-| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung mindestens 95 % (seit M3.22, BI; vorher 100 %), Zuwendung an fast jedem Tag, vielseitig (seit M3.13: mindestens vier Vorlieben ab 0,45) | etwas mit einem Stern |
+| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung mindestens 95 % (seit M3.22, BI; vorher 100 %), Zuwendung an fast jedem Tag, vielseitig (seit M3.13: mindestens vier Vorlieben ab 0,45; seit M3.23 ab 0,4, weil sich das Spielen mit dem Küchenspiel auf sechs Vorlieben verteilt) | etwas mit einem Stern |
 
 Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 
@@ -205,10 +205,10 @@ Die Simulation ist deterministisch: Aus Startwert, Pflege-Log und aktueller Uhrz
 | Baby | 1 Tag | 1 |
 | Kind | 3 Tage | 2 |
 | Jugend | 7 Tage | 3 |
-| Erwachsen | 16–37 Tage, je nach Pflege; nach 14 Tagen kann die Reifeform aufblühen | 6 und 3 Geheimformen |
+| Erwachsen | 7–28 Tage, je nach Pflege (seit M3.23, BO, Platzhalter bis M5.1; vorher 16–37); nach 14 Tagen kann die Reifeform aufblühen | 6 und 3 Geheimformen |
 | Senior | ca. 5 Tage | Variante der jeweiligen Erwachsenenform |
 
-Gesamt: etwa 4,5 Wochen bei schlechter Pflege bis etwa 7,5 Wochen bei sehr guter.
+Gesamt: etwa 3,3 Wochen bei schlechter Pflege bis etwa 6,3 Wochen bei sehr guter (seit M3.23, BO: lieber mehr Leben, mehr Formen in der Galerie, als eine lange gleiche Erwachsenenzeit).
 
 ### Startwerte
 
@@ -223,10 +223,10 @@ Das ist der Grundtakt. Seit M2.15 (c) sinken Sattheit und Laune dreimal so schne
 ### Dauer der Erwachsenenphase
 
 ```
-D_erwachsen = 30 − min(1,5 · F, 14) + min(Z, 7)   [Tage]
+D_erwachsen = 21 − min(1,5 · F, 14) + min(Z, 7)   [Tage]
 ```
 
-F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fünf Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln), höchstens sieben. Ergebnis: 16–37 Tage. Weil Pflegefehler je Abwesenheit gedeckelt sind, muss der Simulator die Formel neu einstellen.
+F = Zahl der Pflegefehler im ganzen Leben, Z = Zuwendungs-Bonus: ein Tag je fünf Tage mit mindestens einer Zuwendung (Spielen, Loben, Streicheln), höchstens sieben. Ergebnis: 7–28 Tage (seit M3.23, BO; vorher 30 Grundtage, 16–37). Die Reifeform erlaubt höchstens drei Fehler; wer so wenige hat, ist mindestens 16,5 Tage erwachsen und erlebt das Aufblühen nach 14. Weil Pflegefehler je Abwesenheit gedeckelt sind, muss der Simulator die Formel neu einstellen.
 
 Normalgewicht je Stufe (Startwerte): Baby 5 g, Kind 10 g, Jugend 20 g, Erwachsen 30 g.
 

@@ -789,7 +789,8 @@ describe("Regelversion", () => {
 			nimble: 20,
 			curious: 20,
 			cuddly: 30 * BALANCE.likes.stroke,
-			gourmet: 6,
+			// Mit dem Gewicht, das der Katalog dem Kuchen heute gibt (seit M3.23 halb)
+			gourmet: 6 * BALANCE.likes.some,
 		});
 		expect(migrated.likesAt).toBe(old.livedMinutes);
 		const most = BALANCE.temperament.maxTrait;

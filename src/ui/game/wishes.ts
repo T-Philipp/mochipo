@@ -6,6 +6,8 @@
  * Funktionen; Anzeige in `FriendlyWish.tsx`.
  */
 import { BALANCE } from "../../core/balance";
+import { activityOf, offeredAt } from "../../core/forms";
+import type { StageId } from "../../core/types";
 import type { PlaceName } from "./places";
 
 /** Handlungen, die die Regie meldet (`Director.acted`). */
@@ -94,6 +96,14 @@ export function pickWish(
 	}
 	return fresh.at(-1);
 }
+
+/**
+ * Gibt es dieses Spiel auf dieser Stufe schon (M3.23, BO)? Steht im Katalog der
+ * Beschäftigungen des Kerns (`from`), etwa das Küchenspiel ab der Jugend. Die Kunststücke
+ * regelt `tricks.ts`.
+ */
+export const gameAt = (game: MiniGame, stage: StageId): boolean =>
+	game === "tricks" || offeredAt(activityOf("play", game) ?? {}, stage);
 
 /** Erfüllt diese Handlung den Wunsch? */
 export const fulfills = (wish: Wish, act: Act): boolean => wish.act === act;

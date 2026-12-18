@@ -7,24 +7,47 @@
  * (`Pet.tricks`), der Kern benutzt sie nicht. Reine Daten und Funktionen.
  */
 import { BALANCE } from "../../core/balance";
-import type { Pet, StageId, TrickProgress } from "../../core/types";
+import { activityOf, offeredAt } from "../../core/forms";
+import type { Pet, PetState, StageId, TrickProgress } from "../../core/types";
 
-/** Ab der Kind-Stufe; ein Baby lernt noch nichts. */
-const FROM_CHILD: readonly StageId[] = ["child", "teen", "adult", "senior"];
-const FROM_TEEN: readonly StageId[] = ["teen", "adult", "senior"];
+const DAY = 24 * 60;
 
 /**
- * Alle Kunststücke in der Reihenfolge, in der Mochipo sie lernt, und ab welcher Stufe.
- * Ein neues Kunststück ist ein neuer Eintrag hier, drei Animationen in `clips.ts`
- * (`<id>-0` bis `<id>-2`) und ein Name unter `tricks` in `de.ts`.
+ * Alle Kunststücke in der Reihenfolge, in der Mochipo sie lernt. Ab welcher Stufe, sagt der
+ * Katalog der Beschäftigungen im Kern (`from`, M3.23): Purzelbaum und Pfannkuchen ab dem
+ * Kind, der Sternsprung ab der Jugend, Turm, Wackeltanz und Doppelsalto erst für Erwachsene.
+ * `week`: Die Erwachsenen-Kunststücke kommen gestaffelt, je Woche der Erwachsenenzeit eins
+ * (BO), damit die lange Zeit immer wieder etwas Neues bringt; als Senior sind alle offen.
+ * Ein neues Kunststück ist ein neuer Eintrag hier und im Katalog, drei Animationen in
+ * `clips.ts` (`<id>-0` bis `<id>-2`) und ein Name unter `tricks` in `de.ts`.
  */
 export const TRICKS = [
-	{ id: "roll", stages: FROM_CHILD },
-	{ id: "pancake", stages: FROM_CHILD },
-	{ id: "star", stages: FROM_TEEN },
-] as const;
+	{ id: "roll" },
+	{ id: "pancake" },
+	{ id: "star" },
+	{ id: "tower", week: 0 },
+	{ id: "wobble", week: 1 },
+	{ id: "double", week: 2 },
+] as const satisfies readonly { id: string; week?: number }[];
 export type TrickId = (typeof TRICKS)[number]["id"];
 export const TRICK_IDS: readonly TrickId[] = TRICKS.map((trick) => trick.id);
+
+/** Was die Kunststücke vom Zustand brauchen: Stufe, und für die Staffelung die Zeit darin. */
+export type TrickTime = Pick<PetState, "stage" | "minute" | "stageEnteredAt">;
+
+/** Die wievielte Woche der Stufe (ab 0). */
+const weekOf = (state: TrickTime): number =>
+	Math.floor(Math.max(0, state.minute - state.stageEnteredAt) / (7 * DAY));
+
+/** Ist dieses Kunststück jetzt dran: Stufe erreicht und, als Erwachsener, seine Woche? */
+export function trickOpen(id: TrickId, state: TrickTime): boolean {
+	const trick = TRICKS.find((candidate) => candidate.id === id);
+	const activity = activityOf("exercise", id);
+	if (!trick || activity?.id !== id || !offeredAt(activity, state.stage))
+		return false;
+	const week = "week" in trick ? trick.week : undefined;
+	return week === undefined || state.stage !== "adult" || weekOf(state) >= week;
+}
 
 /** Ein bekanntes Kunststück? Ältere oder fremde Namen im Speicher fallen so heraus. */
 export const isTrick = (id: string): id is TrickId =>
@@ -68,7 +91,9 @@ export const learned = (tricks: Tricks): readonly TrickId[] =>
 
 /** Gibt es auf dieser Stufe überhaupt etwas zu üben oder zu zeigen? Sonst bleibt die Matte weg. */
 export const matHere = (stage: StageId): boolean =>
-	TRICKS.some((trick) => (trick.stages as readonly StageId[]).includes(stage));
+	TRICKS.some((trick) =>
+		offeredAt(activityOf("exercise", trick.id) ?? {}, stage),
+	);
 
 /**
  * Das Kunststück, das gerade geübt wird: das erste noch nicht gelernte, das auf dieser
@@ -76,13 +101,9 @@ export const matHere = (stage: StageId): boolean =>
  */
 export function currentTrick(
 	tricks: Tricks,
-	stage: StageId,
+	state: TrickTime,
 ): TrickId | undefined {
-	return TRICKS.find(
-		(trick) =>
-			(trick.stages as readonly StageId[]).includes(stage) &&
-			!isLearned(tricks, trick.id),
-	)?.id;
+	return TRICK_IDS.find((id) => trickOpen(id, state) && !isLearned(tricks, id));
 }
 
 /**

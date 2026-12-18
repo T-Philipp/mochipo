@@ -11,11 +11,12 @@
  *
  * Seit M3.13 (AX5) wählt er, womit er spielt, aus dem Katalog der Beschäftigungen: Spiele,
  * Spielzeug, Übungen, je nach seinem Liebling öfter das, was darauf einzahlt. Ein neues
- * Spiel im Katalog spielt er also von selbst. Das Gericht wählt er zufällig.
+ * Spiel im Katalog spielt er also von selbst, ab der Stufe, ab der es das Spiel gibt. Das
+ * Gericht wählt er zufällig.
  */
 import { isProud, wantsComfort } from "../../src/core/actions";
 import { BALANCE } from "../../src/core/balance";
-import { CATALOG, PREFERENCE_IDS } from "../../src/core/forms";
+import { CATALOG, offeredAt, PREFERENCE_IDS } from "../../src/core/forms";
 import { isBedtime, isSleepTime } from "../../src/core/sleep";
 import type {
 	ActivityDef,
@@ -32,8 +33,6 @@ const FAVOURITE = 4;
 /** Ein Liebling „verschmust“ spielt höchstens so oft je Besuch, „Genießer“ nascht so oft. */
 const CUDDLY_PLAYS = 2;
 const GOURMET_SNACKS = 0.4;
-/** Übungen gibt es ab der Stufe Kind (wie die Kunststücke im Spiel). */
-const EXERCISE_FROM_CHILD = true;
 
 /** Was ein Bot freiwillig tun kann: Spiele, Spielzeug, Übungen aus dem Katalog. */
 const JOYS: readonly ActivityDef[] = CATALOG.activities.filter(
@@ -164,12 +163,9 @@ export function nextAction(
 			: profile.maxPlays;
 	if (state.mood < FULL && memory.plays < maxPlays) {
 		memory.plays++;
-		const offered = JOYS.filter(
-			(activity) =>
-				activity.kind !== "exercise" ||
-				!EXERCISE_FROM_CHILD ||
-				(state.stage !== "baby" && state.stage !== "egg"),
-		);
+		// Was es auf dieser Stufe schon gibt (M3.23, BO): Übungen ab dem Kind, das Küchenspiel
+		// ab der Jugend
+		const offered = JOYS.filter((activity) => offeredAt(activity, state.stage));
 		// Erst die Vorliebe, dann eine Beschäftigung dazu: Mehr Einträge im Katalog für eine
 		// Vorliebe heißen nicht, dass sie öfter gewählt wird
 		const fed = PREFERENCE_IDS.filter((id) =>

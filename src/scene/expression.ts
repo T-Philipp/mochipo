@@ -322,7 +322,10 @@ export const MISSED: Reaction = {
  * Mochipo nur, wenn der Moment verpasst ist (`MISSED`).
  */
 export const TRICK_SHOWS: Readonly<
-	Record<"roll" | "pancake" | "star", readonly [Reaction, Reaction, Reaction]>
+	Record<
+		"roll" | "pancake" | "star" | "tower" | "wobble" | "double",
+		readonly [Reaction, Reaction, Reaction]
+	>
 > = {
 	roll: [
 		{
@@ -393,6 +396,79 @@ export const TRICK_SHOWS: Readonly<
 			mouth: "grin",
 			effects: ["sparkles"],
 			clip: "star-2",
+			sound: "giggle",
+		},
+	],
+	// Für Erwachsene (M3.23, BO); Laute vorerst aus dem Bestand
+	tower: [
+		{
+			seconds: 2.2,
+			eyes: "happy",
+			mouth: "smile",
+			clip: "tower-0",
+			sound: "eheh",
+		},
+		{
+			seconds: 2.2,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "tower-1",
+			sound: "boing",
+		},
+		{
+			seconds: 2.4,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "tower-2",
+			sound: "giggle",
+		},
+	],
+	wobble: [
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "smile",
+			clip: "wobble-0",
+			sound: "eheh",
+		},
+		{
+			seconds: 2.2,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "wobble-1",
+			sound: "boing",
+		},
+		{
+			seconds: 2.6,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "wobble-2",
+			sound: "giggle",
+		},
+	],
+	double: [
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "smile",
+			clip: "double-0",
+			sound: "eheh",
+		},
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "double-1",
+			sound: "boing",
+		},
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "double-2",
 			sound: "giggle",
 		},
 	],

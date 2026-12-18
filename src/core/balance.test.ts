@@ -115,13 +115,13 @@ describe("Zusagen aus dem Konzept", () => {
 		);
 	});
 
-	it("ergeben eine Erwachsenenzeit von 16 bis 37 Tagen", () => {
+	it("ergeben eine Erwachsenenzeit von 7 bis 28 Tagen (seit M3.23, BO)", () => {
 		const { duration } = stages.adult;
-		expect(duration.baseDays - duration.maxPenaltyDays).toBe(16);
-		expect(duration.baseDays + duration.maxBonusDays).toBe(37);
+		expect(duration.baseDays - duration.maxPenaltyDays).toBe(7);
+		expect(duration.baseDays + duration.maxBonusDays).toBe(28);
 	});
 
-	it("ergeben ein Leben von etwa 4,5 bis 7,5 Wochen", () => {
+	it("ergeben ein Leben von etwa 3,3 bis 6,3 Wochen", () => {
 		const fixed =
 			stages.egg.duration.minutes +
 			stages.baby.duration.minutes +
@@ -132,17 +132,23 @@ describe("Zusagen aus dem Konzept", () => {
 		const weeks = (adultDays: number) => (fixed + adultDays * DAY) / (7 * DAY);
 		const shortest = weeks(duration.baseDays - duration.maxPenaltyDays);
 		const longest = weeks(duration.baseDays + duration.maxBonusDays);
-		expect(shortest).toBeGreaterThan(4.4);
-		expect(shortest).toBeLessThan(4.7);
-		expect(longest).toBeGreaterThan(7.4);
-		expect(longest).toBeLessThan(7.7);
+		expect(shortest).toBeGreaterThan(3.2);
+		expect(shortest).toBeLessThan(3.4);
+		expect(longest).toBeGreaterThan(6.2);
+		expect(longest).toBeLessThan(6.4);
 	});
 
-	it("lassen die Reifeform aufblühen, bevor die kürzeste Erwachsenenzeit endet", () => {
+	it("lassen die Reifeform aufblühen, bevor die Erwachsenenzeit endet – für jeden, der sie noch bekommen kann", () => {
+		// Seit M3.23 (BO) ist die kürzeste Erwachsenenzeit kürzer als die Wartezeit; die Reifeform
+		// erlaubt aber höchstens so viele Fehler, und wer so wenige hat, lebt lange genug
 		const { duration } = stages.adult;
-		expect(BALANCE.bloom.afterMinutes).toBeLessThan(
-			(duration.baseDays - duration.maxPenaltyDays) * DAY,
-		);
+		const fewest =
+			duration.baseDays -
+			Math.min(
+				duration.daysPerMistake * BALANCE.bloom.maxCareMistakes,
+				duration.maxPenaltyDays,
+			);
+		expect(BALANCE.bloom.afterMinutes).toBeLessThan(fewest * DAY);
 	});
 
 	it("lassen die Großen später schlafen gehen als die Kleinen", () => {

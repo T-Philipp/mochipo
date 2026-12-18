@@ -369,6 +369,9 @@ export const de = {
 		roll: "Purzelbaum",
 		pancake: "Pfannkuchen",
 		star: "Sternsprung",
+		tower: "Turm",
+		wobble: "Wackeltanz",
+		double: "Doppelsalto",
 	},
 	// Bisherige Gefährten (M2.7 c). Platzhalter
 	companions: {

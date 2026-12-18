@@ -384,8 +384,7 @@ export function Home({
 	// fragt einmal am Tag von sich aus „üben?“
 	const today =
 		state && pet ? localDay(pet, state.minute, state.utcOffsetMinutes) : -1;
-	const trickToday =
-		state && pet ? currentTrick(pet.tricks, state.stage) : undefined;
+	const trickToday = state && pet ? currentTrick(pet.tricks, state) : undefined;
 	const practiceOpen =
 		here === HOME &&
 		canPlayNow &&

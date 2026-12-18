@@ -277,23 +277,72 @@ export function catalogFrom(balance: Balance): Catalog {
 				feeds: { nimble: likes.some, curious: likes.some },
 			},
 			{ id: "blossoms", kind: "play", feeds: { nimble: likes.full } },
+			// Ab dem Schlüpfen: Das Kind wählt seine Form nach dem Baby-Tag, dafür braucht es dort
+			// für jede Vorliebe etwas (BP, 2026-12-18; Verstecken und Seifenblasen ab dem Kind
+			// ließen `child-splashy` nie entstehen)
 			{ id: "hide", kind: "play", feeds: { curious: likes.full } },
 			{ id: "bubbles", kind: "play", feeds: { waterbaby: likes.full } },
+			// Küchenspiel „Rezept“ (M3.23, BO, BP): ab der Jugend, damit es die Erwachsenenform
+			// mitbestimmt, der zweite Weg zum „Genießer“ neben dem Kuchen; macht nicht satt und
+			// ändert das Gewicht nicht, sonst wäre es ein zweites Füttern
+			{
+				id: "recipe",
+				kind: "play",
+				from: "teen",
+				keepsWeight: true,
+				feeds: { gourmet: likes.full },
+			},
 			{ id: "toy", kind: "toy", generic: true, feeds: { nimble: likes.full } },
 			{
 				id: "ball",
 				kind: "toy",
 				feeds: { nimble: likes.full },
 			},
+			// Kunststücke ab den Stufen wie in `src/ui/game/tricks.ts` (ein Test hält beides gleich)
 			{
 				id: "exercise",
 				kind: "exercise",
 				generic: true,
+				from: "child",
 				feeds: { diligent: likes.full },
 			},
-			{ id: "roll", kind: "exercise", feeds: { diligent: likes.full } },
-			{ id: "pancake", kind: "exercise", feeds: { diligent: likes.full } },
-			{ id: "star", kind: "exercise", feeds: { diligent: likes.full } },
+			{
+				id: "roll",
+				kind: "exercise",
+				from: "child",
+				feeds: { diligent: likes.full },
+			},
+			{
+				id: "pancake",
+				kind: "exercise",
+				from: "child",
+				feeds: { diligent: likes.full },
+			},
+			{
+				id: "star",
+				kind: "exercise",
+				from: "teen",
+				feeds: { diligent: likes.full },
+			},
+			// Für Erwachsene, je Woche eins (M3.23, BO); die Staffelung steht in `tricks.ts`
+			{
+				id: "tower",
+				kind: "exercise",
+				from: "adult",
+				feeds: { diligent: likes.full },
+			},
+			{
+				id: "wobble",
+				kind: "exercise",
+				from: "adult",
+				feeds: { diligent: likes.full },
+			},
+			{
+				id: "double",
+				kind: "exercise",
+				from: "adult",
+				feeds: { diligent: likes.full },
+			},
 			{
 				// Streicheln gehört zu jedem Besuch; „verschmust“ ist, wer es mehr tut als anderes
 				id: "stroke",
@@ -302,10 +351,11 @@ export function catalogFrom(balance: Balance): Catalog {
 				feeds: { cuddly: likes.stroke },
 			},
 			{
+				// Seit M3.23 (BO) halb: Der Hauptweg zum „Genießer“ ist das Küchenspiel
 				id: "snack",
 				kind: "snack",
 				generic: true,
-				feeds: { gourmet: likes.full },
+				feeds: { gourmet: likes.some },
 			},
 			{
 				// Flecken kommen vom Spielen; Waschen ist Pflicht wie Essen und zählt nicht
@@ -376,6 +426,33 @@ class CatalogError extends Error {}
 
 const findStage = (id: StageId, catalog: Catalog) =>
 	catalog.stages.find((stage) => stage.id === id);
+
+/** Die Stufen in der Reihenfolge des Lebens, ab der Start-Stufe. */
+function stageOrder(catalog: Catalog): readonly StageId[] {
+	const order: StageId[] = [];
+	let current: StageId | null = catalog.start;
+	while (current !== null && !order.includes(current)) {
+		order.push(current);
+		current = findStage(current, catalog)?.next ?? null;
+	}
+	return order;
+}
+
+/**
+ * Gibt es diese Beschäftigung auf dieser Stufe schon (M3.23, BO)? Ohne `from` immer; eine
+ * unbekannte Stufe gilt als noch nicht so weit.
+ */
+export function offeredAt(
+	activity: { readonly from?: StageId | undefined },
+	stage: StageId,
+	catalog: Catalog = CATALOG,
+): boolean {
+	if (activity.from === undefined) return true;
+	const order = stageOrder(catalog);
+	const at = order.indexOf(stage);
+	const from = order.indexOf(activity.from);
+	return at >= 0 && from >= 0 && at >= from;
+}
 
 /** Die Stufe zu einer ID. Kennt der Katalog sie nicht, kommt die Ersatz-Stufe. */
 export function stageOf(id: StageId, catalog: Catalog = CATALOG): StageDef {
@@ -665,6 +742,8 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 			if (!(weight > 0))
 				problems.push(`${name}: Gewicht muss größer als 0 sein`);
 		}
+		if (activity.from !== undefined && !knownStage(activity.from))
+			problems.push(`${name}: Stufe „${activity.from}“ fehlt`);
 	}
 	const kinds = new Set(catalog.activities.map((activity) => activity.kind));
 	for (const kind of kinds) {

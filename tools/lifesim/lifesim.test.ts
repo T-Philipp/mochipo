@@ -384,9 +384,9 @@ describe("ein Leben", () => {
 		const awake = Object.values(life.visits);
 		const total = awake.reduce((sum, v) => sum + (v?.visits ?? 0), 0);
 		expect(life.visits.egg).toBeUndefined();
-		// Rund 51 Tage mit drei Besuchen; fast immer ist Mochipo wach
-		expect(total + life.asleepVisits).toBeGreaterThan(140);
-		expect(total + life.asleepVisits).toBeLessThan(160);
+		// Rund 43 Tage mit drei Besuchen (seit M3.23, BO); fast immer ist Mochipo wach
+		expect(total + life.asleepVisits).toBeGreaterThan(115);
+		expect(total + life.asleepVisits).toBeLessThan(140);
 		expect(life.asleepVisits).toBeLessThan(10);
 		// Die Nachteule kommt oft, wenn Mochipo schon schläft (über 100 Leben rund ein Viertel
 		// ihrer Besuche; ein einzelnes Leben schwankt, seit M2.15 f etwa 16)

@@ -217,7 +217,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		const state = game.session.state.value;
 		const pet = game.session.pet.value;
 		if (!stage || !state || !pet || current.current || !canPlay(state)) return;
-		const trick = currentTrick(pet.tricks, state.stage);
+		const trick = currentTrick(pet.tricks, state);
 		if (!trick) {
 			// Alles gelernt: Mochipo zeigt eins zum Spaß
 			// Erst wenn das vorige zu Ende ist, sonst bräche es mitten in der Drehung ab
