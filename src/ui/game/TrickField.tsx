@@ -168,7 +168,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		// Eine gelungene Übung nimmt ab wie ein Spiel, auch die zum Spaß (M2.18, AU1); danach
 		// ist ein rundliches Mochipo außer Puste (AU2)
 		if (counts(hitCount)) {
-			session.write({ kind: "exercise" });
+			session.write({ kind: "exercise", activity: now.trick });
 			director.breathless(PANT_AFTER_MS);
 		}
 		if (counts(hitCount) && !now.fun) {

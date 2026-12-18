@@ -170,7 +170,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		const caught = round.marks.filter((mark) => mark === "caught").length;
 		const record = beatsRecord(caught, round.best);
 		game.session.noteBlossoms(caught);
-		game.director.endRound(result);
+		game.director.endRound(result, "blossoms");
 		// Gefeiert wird mit der Zeile; Mochipo reagiert wie sonst auf Sieg oder Niederlage
 		if (record) setRound((current) => current && { ...current, record: true });
 		later(

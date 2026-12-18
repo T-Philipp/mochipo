@@ -65,6 +65,14 @@ export const ITEMS = {
 		y: 0.04,
 		prop: { sprite: "meal", kind: "thing" },
 	},
+	// Das zweite Gericht zur Wahl, links von Mochipo (M3.13, AX3)
+	"meal-2": {
+		gesture: "feed",
+		care: "meal",
+		x: -0.32,
+		y: 0.04,
+		prop: { sprite: "meal-soup", kind: "thing" },
+	},
 	snack: {
 		gesture: "feed",
 		care: "snack",
@@ -157,7 +165,7 @@ export const PLACES = {
 	kitchen: {
 		setting: "kitchen",
 		need: "hunger",
-		items: ["meal", "snack"],
+		items: ["meal", "meal-2", "snack"],
 		poops: false,
 	},
 	meadow: {

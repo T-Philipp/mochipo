@@ -118,6 +118,7 @@ export interface Director {
 	perform(
 		care: CareKind,
 		result?: "won" | "lost",
+		activity?: string,
 	): { readonly outcome: Outcome; readonly seconds: number };
 	/** Antippen von Mochipo. Im stolzen Moment ist das Loben. */
 	stroke(zone: TouchZone): boolean;
@@ -133,7 +134,7 @@ export interface Director {
 	 * Laune nicht voll ist (O6), sonst Freude oder kurze Enttäuschung. Ein Sieg wird zuletzt
 	 * gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke, M2.15 e).
 	 */
-	endRound(result: "won" | "lost"): void;
+	endRound(result: "won" | "lost", game: string): void;
 	/** Nach Bewegung (etwa einer Übungsrunde): rundlich schnauft Mochipo nach `after` ms (M2.18, AU2). */
 	breathless(after: number): void;
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
@@ -621,11 +622,16 @@ export function createDirector(session: Session): Director {
 		}, GREET_DELAY_MS);
 	}
 
-	function perform(care: CareKind, result?: "won" | "lost") {
+	function perform(care: CareKind, result?: "won" | "lost", activity?: string) {
+		// Was genau (M3.13, AX1): Spiel, Gericht, Spielzeug – eine ID aus dem Katalog
+		const named = activity === undefined ? {} : { activity };
 		const refused =
 			care === "play"
-				? session.write({ kind: care, result: result ?? "won" })
-				: session.write({ kind: care } as { kind: Exclude<CareKind, "play"> });
+				? session.write({ kind: care, result: result ?? "won", ...named })
+				: session.write({
+						kind: care as Exclude<CareKind, "play">,
+						...named,
+					});
 		const outcome = outcomeOf(care, refused !== undefined, result);
 		if (refused === undefined && isAct(care)) note(care);
 		const now = session.state.value;
@@ -811,10 +817,11 @@ export function createDirector(session: Session): Director {
 		react,
 		joy,
 		breathless,
-		endRound(result) {
+		endRound(result, game) {
 			const state = session.state.value;
 			let seconds = LET_DOWN.seconds;
-			if (state && counts(state)) seconds = perform("play", result).seconds;
+			if (state && counts(state))
+				seconds = perform("play", result, game).seconds;
 			else if (result === "won") seconds = joy().seconds;
 			else react(LET_DOWN);
 			if (result === "won") note("won");

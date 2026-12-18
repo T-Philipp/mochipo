@@ -158,7 +158,7 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 	useEffect(() => {
 		if (!result || settled.current) return;
 		settled.current = true;
-		game.director.endRound(result);
+		game.director.endRound(result, "bubbles");
 		skill.current = nextSkill(skill.current, result);
 		later(() => setRound(undefined), AFTER_MS);
 	}, [result]);

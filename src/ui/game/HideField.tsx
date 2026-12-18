@@ -164,7 +164,7 @@ export function useHide(game: Game, active: boolean): Hide {
 		setRound((current) =>
 			current ? { ...current, phase: "done", seek, result } : current,
 		);
-		game.director.endRound(result);
+		game.director.endRound(result, "hide");
 		skill.current = nextSkill(skill.current, result);
 		later(() => {
 			setRound(undefined);

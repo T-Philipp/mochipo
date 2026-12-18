@@ -491,16 +491,16 @@ Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp a
 **Erweitert und vor M3.2 gezogen am 2026-12-18 (AW).** Anlass: Normale Spieler nehmen fast alle denselben Weg (Kind zu 84–100 % „sanft“, Schulkind zu 89 % Stern, Snack-Fan und Kuschler zu 100 % Herz); zwei Geschwister mit normaler Pflege bekämen dieselben Formen. Vieles aus M2.15 und M2.17 (welches Spiel, Ball, Kunststücke, Essen, Ort) zählt für den Charakter nicht. Philipp: „Soll aber nachhaltig sein. Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“
 
 - [x] Vorschlag zum Ansehen zu Beginn: welche Vorlieben gezählt werden, wie, und Zielwerte für die Verteilung; von Philipp entschieden (AX, 2026-12-18: alles wie vorgeschlagen)
-- [ ] Nachhaltig: Spiele, Essen, Orte und andere Beschäftigungen stehen als Daten in einem Katalog und sagen dort, auf welche Vorlieben sie einzahlen; ein neuer Eintrag wirkt ohne Änderung an den Regeln. Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht
+- [x] Nachhaltig: Spiele, Essen, Orte und andere Beschäftigungen stehen als Daten in einem Katalog und sagen dort, auf welche Vorlieben sie einzahlen; ein neuer Eintrag wirkt ohne Änderung an den Regeln. Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht. **2026-12-18:** `activities` in `src/core/forms.ts`, Wächter `src/ui/game/activities.test.ts` (Spiele, Kunststücke, Spielzeug je Ort, Gerichte)
 - [x] Jede Stufe eine echte Wahl für normale Spieler; Geheimformen selten (auch „Stern zu häufig“ aus der Merkliste). **2026-12-18:** Kind drei, Jugend fünf, Erwachsen neun Formen plus drei geheime; sticht keine Vorliebe heraus, entscheidet die Erziehung; Stern verlangt Vielseitigkeit, Herz viel gezähltes Streicheln; sechs Platzhalter-Figuren aus Blender (`docs/bilder/formen-m3.13.png`)
 - [x] Simulator: Bots spielen, was es im Spiel gibt (M2.15, M2.17), und Geschwister-Profile, die sich nur im Geschmack unterscheiden, enden meist in verschiedenen Formen. **2026-12-18:** Bots wählen aus dem Katalog (erst Vorliebe, dann Beschäftigung), Alltagsprofile würfeln je Leben einen Liebling; Geschwister verschieden in 87–95 %, Geheimformen bei Alltagsprofilen höchstens 5 %, häufigste Form höchstens 56 % (außer Snack-Fan)
-- [ ] In der Küche zwei Gerichte zur Wahl; das gewählte zählt (AX3)
+- [x] In der Küche zwei Gerichte zur Wahl; das gewählte zählt (AX3). **2026-12-18:** zweiter Teller links (`meal-2`), Gerichte wechseln reihum, gezählt in `dishes`
 - [x] Alte Spielstände: bisherige Zähler übernommen (AX8), Regelversion 10
-- [ ] Kleine persönliche Spuren an Mochipo, unabhängig von der Form: ein Andenken je Stufe aus der stärksten Vorliebe (AX6); Regeln hier, Bilder in Phase 3 (M3.9)
+- [x] Kleine persönliche Spuren an Mochipo, unabhängig von der Form: ein Andenken je Stufe aus der stärksten Vorliebe (AX6); Regeln hier (`keepsakes`), Bilder in Phase 3 (Checkbox in M3.9)
 
 - [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt
-- [ ] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden)
-- [ ] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung
+- [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
+- [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
 
 ### M3.2 Augenzustände und Ankerpunkte
 
@@ -517,6 +517,8 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
 - [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
 - [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
+- [ ] Die Formen aus M3.13 (`child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
+- [ ] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18)
 - [ ] Von Philipp abgenommen
 
 ### M3.10 Ei: Entwurf in Blender (vorgezogen)

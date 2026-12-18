@@ -207,6 +207,7 @@ export const de = {
 		status: "Wie geht es Mochipo?",
 		item: {
 			meal: "Mahlzeit: zum Mund ziehen oder antippen",
+			"meal-2": "Andere Mahlzeit: zum Mund ziehen oder antippen",
 			snack: "Snack: zum Mund ziehen oder antippen",
 			medicine: "Medizin: zum Mund ziehen oder antippen",
 			sponge: "Schwamm: über Mochipo rubbeln oder antippen",

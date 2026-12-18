@@ -25,7 +25,7 @@ import { type Game, TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
 import { startLife } from "../game/life";
-import { favoriteOf, mealOf } from "../game/meals";
+import { dishesOf, favoriteOf, mealOf } from "../game/meals";
 import {
 	callsOf,
 	HOME,
@@ -178,6 +178,14 @@ function rememberPracticeAsked(game: Game, day: number) {
 	} catch {
 		// Ohne Speicher fragt Mochipo eben öfter
 	}
+}
+
+/** Das Gericht auf diesem Teller (M3.13, AX3); `undefined`, wenn es kein Teller ist. */
+function dishOn(name: ItemName, eaten: number): string | undefined {
+	const [right, left] = dishesOf(eaten);
+	if (name === "meal") return right;
+	if (name === "meal-2") return left;
+	return undefined;
 }
 
 function itemLabel(name: ItemName, state: PetState): string {
@@ -469,10 +477,11 @@ export function Home({
 	if (state && !state.death && !egg) {
 		for (const name of itemsAt(here, state, playing)) {
 			const { prop, x, y }: Item = ITEMS[name];
-			// Die Mahlzeit wechselt: Reis, Suppe, Obst (M2.15 f)
+			// Zwei Gerichte zur Wahl, sie wechseln: Reis, Suppe, Obst (M2.15 f, M3.13 AX3)
+			const dish = dishOn(name, state.style.meals);
 			const sprite =
-				name === "meal"
-					? mealOf(state.style.meals)
+				dish !== undefined
+					? dish
 					: !state.lightOn && prop?.dark
 						? prop.dark
 						: prop?.sprite;
@@ -588,7 +597,8 @@ export function Home({
 		if (care === "toy") {
 			// Ball im Zimmer und auf der Wiese: Jeder Treffer bringt ein wenig Laune (AH), und
 			// Mochipo freut sich jedes Mal etwas anders
-			if (session.write({ kind: "toy" }) === undefined) {
+			// Welcher Ball, zählt für die Vorlieben (M3.13)
+			if (session.write({ kind: "toy", activity: name }) === undefined) {
 				director.note("toy");
 				director.sync();
 				cheer(name);
@@ -601,9 +611,11 @@ export function Home({
 			return;
 		}
 		if (care === "meal") {
-			// Lieblingsessen: Nach dem Kauen genießt Mochipo mit Herzen (M2.15 f)
-			const dish = mealOf(current.style.meals);
-			const { outcome, seconds } = director.perform("meal");
+			// Das gewählte Gericht zählt (M3.13, AX3). Lieblingsessen: Nach dem Kauen genießt
+			// Mochipo mit Herzen (M2.15 f)
+			const dish =
+				dishOn(name, current.style.meals) ?? mealOf(current.style.meals);
+			const { outcome, seconds } = director.perform("meal", undefined, dish);
 			if (outcome === "ate" && pet && dish === favoriteOf(pet.seed))
 				window.setTimeout(() => director.react(FAVORITE), seconds * 900);
 			return;

@@ -13,6 +13,15 @@ export type Meal = (typeof MEALS)[number];
 export const mealOf = (eaten: number): Meal =>
 	MEALS[((eaten % MEALS.length) + MEALS.length) % MEALS.length] ?? "meal";
 
+/**
+ * Zwei Gerichte zur Wahl (M3.13, AX3): rechts das, was bereitsteht, links das nächste. Was
+ * gewählt wird, zählt im Kern (`dishes`); später daraus eigene Lieblingsgerichte.
+ */
+export const dishesOf = (eaten: number): readonly [Meal, Meal] => [
+	mealOf(eaten),
+	mealOf(eaten + 1),
+];
+
 /** Das Lieblingsessen eines Mochipo, aus seinem Startwert. */
 export const favoriteOf = (seed: number): Meal =>
 	MEALS[Math.abs(seed) % MEALS.length] ?? "meal";
