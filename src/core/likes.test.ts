@@ -65,8 +65,25 @@ describe("Vorlieben (M3.13)", () => {
 		expect(state.likes.nimble).toBe(1);
 	});
 
+	it("verblassen auch beim Lesen: Altes zählt gegen die Dämpfung weniger (Prüfung M3.13)", () => {
+		const old = child({
+			likes: { curious: 6 },
+			likesAt: 0,
+			livedMinutes: 3 * halfLifeMinutes,
+		});
+		const shares = shareOf(old);
+		expect(shares.curious).toBeCloseTo(6 / 8 / (6 / 8 + prior));
+		// Eine Freude jetzt verschiebt nur so viel, wie sie wiegt
+		const stroked = liked(old, { kind: "stroke" });
+		expect(shareOf(stroked).curious).toBeCloseTo(6 / 8 / (6 / 8 + 0.5 + prior));
+	});
+
 	it("lesen den Anteil mit der Dämpfung", () => {
-		const shares = shareOf({ likes: { nimble: 6, cuddly: 2 } });
+		const shares = shareOf({
+			likes: { nimble: 6, cuddly: 2 },
+			likesAt: 0,
+			livedMinutes: 0,
+		});
 		expect(shares.nimble).toBeCloseTo(6 / (8 + prior));
 		expect(shares.cuddly).toBeCloseTo(2 / (8 + prior));
 		expect(shares.waterbaby).toBe(0);
@@ -94,7 +111,7 @@ describe("Vorlieben (M3.13)", () => {
 			cuddly: 5,
 			gourmet: 5,
 		};
-		const shares = shareOf({ likes: even });
+		const shares = shareOf({ likes: even, likesAt: 0, livedMinutes: 0 });
 		expect(shares.nimble / shareForFull).toBeLessThan(keepsakeMin);
 		expect(keepsakeOf(child({ likes: even }))).toBeUndefined();
 	});

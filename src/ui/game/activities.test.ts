@@ -56,6 +56,15 @@ describe("Katalog der Beschäftigungen (M3.13)", () => {
 		}
 	});
 
+	it("kennt jeden Gegenstand, der eine Freude ist (Spielzeug, Naschzeug), unter seinem Namen", () => {
+		const joys = new Set<CareKind>(["toy", "snack"]);
+		for (const [name, item] of Object.entries(ITEMS)) {
+			const care = item.care;
+			if (care === undefined || care === "light" || !joys.has(care)) continue;
+			expect(listed(care, name), name).toBe(true);
+		}
+	});
+
 	it("kennt jedes Gericht; Essen ist Pflicht und zählt nicht als Vorliebe", () => {
 		for (const dish of MEALS) {
 			expect(listed("meal", dish), dish).toBe(true);

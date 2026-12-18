@@ -173,9 +173,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		}
 		if (counts(hitCount) && !now.fun) {
 			const result = session.practise(now.trick);
-			// Zuwendung wie ein Streicheln (AO2); abgelehnt ist es dem Üben egal
-			if (session.write({ kind: "stroke" }) === undefined)
-				director.note("stroke");
+			// Die Zuwendung (AO2) steckt seit M3.13 in der Übung selbst (`exercise` oben)
 			director.sync();
 			const name = t(`trick.${now.trick}`);
 			if (result === "learned") {

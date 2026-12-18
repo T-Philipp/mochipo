@@ -406,27 +406,35 @@ function joyOf(
 	after: PetState,
 	action: CareAction,
 	catalog: Catalog,
+	balance: Balance,
 ): PetState {
 	const was = before.style;
 	const now = after.style;
+	const like = () => liked(after, action, catalog, balance);
 	switch (action.kind) {
 		case "meal":
-			return chose(after, action.activity, catalog);
-		case "play":
-			return now.plays > was.plays ? liked(after, action, catalog) : after;
-		case "snack":
-			return now.snacks > was.snacks ? liked(after, action, catalog) : after;
-		case "stroke":
-			return now.strokes > was.strokes ? liked(after, action, catalog) : after;
-		case "toy":
-			return now.careTotal > was.careTotal
-				? liked(after, action, catalog)
+			// Das gewählte Gericht zählt; zahlt es laut Katalog auf eine Vorliebe ein, auch die
+			return now.meals > was.meals
+				? chose(
+						liked(after, action, catalog, balance),
+						action.activity,
+						catalog,
+					)
 				: after;
+		case "play":
+			return now.plays > was.plays ? like() : after;
+		case "snack":
+			return now.snacks > was.snacks ? like() : after;
+		case "stroke":
+			return now.strokes > was.strokes ? like() : after;
+		case "toy":
+			return now.careTotal > was.careTotal ? like() : after;
 		case "exercise":
 		case "wash":
-			return liked(after, action, catalog);
+			return like();
 		default:
-			return after;
+			// Neue Arten: zählen über den Katalog, sobald sie dort stehen
+			return like();
 	}
 }
 
@@ -462,7 +470,10 @@ export function applyAction(
 		balance,
 	);
 	if (typeof result === "string") return { ok: false, reason: result };
-	const settled = settle(joyOf(state, result, action, catalog), balance);
+	const settled = settle(
+		joyOf(state, result, action, catalog, balance),
+		balance,
+	);
 	return {
 		ok: true,
 		state:

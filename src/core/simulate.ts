@@ -33,7 +33,7 @@
 import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, HOUR, RULES_VERSION } from "./balance";
 import { eventsBetween, type SimulationEvent } from "./events";
-import { CATALOG, TRAIT_IDS } from "./forms";
+import { activityOf, CATALOG, TRAIT_IDS } from "./forms";
 import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
@@ -92,28 +92,34 @@ const LIKES = 10;
  */
 function likesFromStyle(
 	state: PetState,
+	catalog: Catalog,
+	balance: Balance,
 ): Pick<PetState, "likes" | "likesAt" | "temperament"> {
 	const { plays, strokes, snacks } = state.style;
+	// Wie die allgemeinen Beschäftigungen heute einzahlen (Streicheln etwa nur halb)
+	const likes: Record<string, number> = {};
+	for (const [kind, count] of [
+		["play", plays],
+		["stroke", strokes],
+		["snack", snacks],
+	] as const)
+		for (const [id, weight] of Object.entries(
+			activityOf(kind, undefined, catalog)?.feeds ?? {},
+		))
+			likes[id] = (likes[id] ?? 0) + count * (weight ?? 0);
+	// Das Angeborene: alte Namen auf die neuen, höchstens so stark wie heute gewürfelt
 	const old = state.temperament as Readonly<Record<string, number | undefined>>;
+	const most = balance.temperament.maxTrait;
 	const temperament: Record<string, number> = {};
-	for (const [id, value] of Object.entries(old))
-		if (value !== undefined && (TRAIT_IDS as readonly string[]).includes(id))
-			temperament[id] = value;
-	if (old.playful !== undefined) {
-		temperament.nimble = old.playful;
-		temperament.curious = old.playful;
-	}
-	if (old.gourmand !== undefined) temperament.gourmet = old.gourmand;
-	return {
-		likes: {
-			nimble: plays / 2,
-			curious: plays / 2,
-			cuddly: strokes,
-			gourmet: snacks,
-		},
-		likesAt: state.livedMinutes,
-		temperament,
+	const keep = (id: string, value: number | undefined) => {
+		if (value !== undefined) temperament[id] = Math.min(most, value);
 	};
+	for (const [id, value] of Object.entries(old))
+		if ((TRAIT_IDS as readonly string[]).includes(id)) keep(id, value);
+	keep("nimble", old.playful);
+	keep("curious", old.playful);
+	keep("gourmet", old.gourmand);
+	return { likes, likesAt: state.livedMinutes, temperament };
 }
 
 /**
@@ -154,7 +160,7 @@ export function migrate(
 		),
 	};
 	return rules < LIKES
-		? { ...completed, ...likesFromStyle(completed) }
+		? { ...completed, ...likesFromStyle(completed, catalog, balance) }
 		: completed;
 }
 

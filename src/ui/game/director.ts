@@ -60,7 +60,7 @@ import {
 } from "./greeting";
 import type { Session } from "./session";
 import { learned, type TrickId } from "./tricks";
-import type { Act } from "./wishes";
+import type { Act, MiniGame } from "./wishes";
 
 const ACTS: readonly string[] = [
 	"stroke",
@@ -134,7 +134,7 @@ export interface Director {
 	 * Laune nicht voll ist (O6), sonst Freude oder kurze Enttäuschung. Ein Sieg wird zuletzt
 	 * gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke, M2.15 e).
 	 */
-	endRound(result: "won" | "lost", game: string): void;
+	endRound(result: "won" | "lost", game: Exclude<MiniGame, "tricks">): void;
 	/** Nach Bewegung (etwa einer Übungsrunde): rundlich schnauft Mochipo nach `after` ms (M2.18, AU2). */
 	breathless(after: number): void;
 	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */

@@ -929,10 +929,14 @@ describe("Reifeform", () => {
 		};
 		const born = { temperament: { cuddly: 0.15 } };
 		// Erworben 0,7 – mit dem Angeborenen 0,85, aber das zählt hier nicht.
-		const cuddled = (value: number) => ({
-			...adult(good, born),
-			likes: played({ cuddly: value }).likes,
-		});
+		const cuddled = (value: number) => {
+			const grown = adult(good, born);
+			return {
+				...grown,
+				likes: played({ cuddly: value }).likes,
+				likesAt: grown.livedMinutes,
+			};
+		};
 		const almost = cuddled(0.7);
 		expect(traitsOf(almost).cuddly).toBeGreaterThan(0.8);
 		expect(grow(almost, catalog).growths).toEqual([]);

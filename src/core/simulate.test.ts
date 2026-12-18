@@ -744,6 +744,32 @@ describe("Regelversion", () => {
 		expect(later.snapshot.rules).toBe(RULES_VERSION);
 	});
 
+	it("übernimmt beim Wechsel auf Regelversion 10 die alten Zähler als Vorlieben (M3.13, AX8)", () => {
+		const old = {
+			...child(),
+			style: { ...child().style, plays: 40, strokes: 30, snacks: 6 },
+			temperament: { playful: 0.27, gourmand: 0.05, cuddly: 0.2 },
+			likes: {},
+		} as unknown as PetState;
+		const migrated = migrate(old, pet, CATALOG, BALANCE, 9);
+		expect(migrated.likes).toEqual({
+			nimble: 20,
+			curious: 20,
+			cuddly: 15,
+			gourmet: 6,
+		});
+		expect(migrated.likesAt).toBe(old.livedMinutes);
+		const most = BALANCE.temperament.maxTrait;
+		expect(migrated.temperament).toEqual({
+			nimble: most,
+			curious: most,
+			gourmet: 0.05,
+			cuddly: most,
+		});
+		// Ab Version 10 bleibt alles, wie es ist
+		expect(migrate(migrated, pet, CATALOG, BALANCE, 10)).toEqual(migrated);
+	});
+
 	it("lässt einen vollständigen Zustand unverändert", () => {
 		expect(migrate(child(), pet)).toEqual(child());
 	});

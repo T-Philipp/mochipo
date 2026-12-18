@@ -69,15 +69,19 @@ export function chose(
 }
 
 /**
- * Anteil jeder Vorliebe an allem, von 0 bis 1. Die Dämpfung `prior` zählt mit, als hätte
+ * Anteil jeder Vorliebe an allem, von 0 bis 1, verblasst bis jetzt (gelebte Minuten). Die
+ * Dämpfung `prior` zählt mit, als hätte
  * es schon so viele Freuden gegeben, die auf nichts einzahlen: Wer erst wenig getan hat,
  * hat noch keine deutliche Vorliebe.
  */
 export function shareOf(
-	state: Pick<PetState, "likes">,
+	state: Pick<PetState, "likes" | "likesAt" | "livedMinutes">,
 	balance: Balance = BALANCE,
 ): Readonly<Record<PreferenceId, number>> {
-	const values = PREFERENCE_IDS.map((id) => Math.max(0, state.likes[id] ?? 0));
+	// Erst verblassen bis jetzt: Sonst stünde Altes gegen die Dämpfung zu stark da, bis zur
+	// nächsten Freude, und eine einzige Freude könnte alles sprunghaft verschieben
+	const likes = fadedLikes(state, state.livedMinutes, balance);
+	const values = PREFERENCE_IDS.map((id) => Math.max(0, likes[id] ?? 0));
 	const total =
 		values.reduce((sum, value) => sum + value, 0) + balance.likes.prior;
 	return Object.fromEntries(
