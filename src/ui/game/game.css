@@ -797,6 +797,24 @@
 	animation: moment-name 3.5s ease-in-out forwards;
 }
 
+/* Mit dem Grund darunter (BZ): zweizeilig, länger zu sehen (wie `REASON_MS` in `Home.tsx`) */
+.moment-reason {
+	width: max-content;
+	max-width: min(86vw, 21rem);
+	border-radius: 20px;
+	text-align: center;
+	white-space: normal;
+	animation-duration: 6.5s;
+}
+
+.moment-why {
+	display: block;
+	margin-top: 2px;
+	font-size: 0.8rem;
+	font-weight: 400;
+	line-height: 1.25;
+}
+
 @keyframes moment-name {
 	0% {
 		opacity: 0;
@@ -913,6 +931,11 @@
 	margin: 0;
 	font-size: 0.85rem;
 	line-height: 1.2;
+}
+
+.gallery-form .gallery-why {
+	font-size: 0.72rem;
+	opacity: 0.75;
 }
 
 /* Ungesehen: nur der Umriss, aus demselben Bild */

@@ -179,32 +179,74 @@ export const de = {
 			seed: "Pusteblume",
 		},
 	},
-	// Namen der Formen (M2.7 b). Platzhalter: die Arbeitsnamen, bis Philipp sie im Spiel sieht (Q5)
+	/*
+	 * Namen der Formen (M2.7 b, seit 2026-12-18 BZ: Spitznamen, die den Grund verraten).
+	 * Für die Übersetzung: Das sind Wortspiele für Kinder. Nicht wörtlich übersetzen, sondern
+	 * in der Zielsprache einen eigenen, kurzen, lustigen Spitznamen mit derselben Idee finden.
+	 * Die Idee steht je Name im Kommentar dahinter; der Grund steht in `formReason`.
+	 */
 	form: {
 		egg: "Ei",
 		baby: "Baby",
-		"child-balanced": "Kind ausgeglichen",
-		"child-lively": "Kind lebhaft",
-		"child-gentle": "Kind sanft",
-		"child-splashy": "Kind planschig",
-		"teen-balanced": "Jugend ausgeglichen",
-		"teen-wild": "Jugend wild",
-		"teen-gentle": "Jugend sanft",
-		"teen-round": "Jugend rund",
-		"teen-explorer": "Jugend neugierig",
-		"teen-splashy": "Jugend planschig",
-		"adult-playful": "Verspielt",
-		"adult-explorer": "Neugierig",
-		"adult-swimmer": "Wasserratte",
-		"adult-acrobat": "Fleißig",
-		"adult-gourmand": "Verfressen",
-		"adult-cuddly": "Verschmust",
-		"adult-dutiful": "Brav",
-		"adult-rascal": "Frech",
-		"adult-balanced": "Ausgeglichen",
-		"secret-star": "Stern",
-		"secret-heart": "Herz",
-		"secret-moon": "Mond",
+		"child-balanced": "Wundertüte", // von allem ein bisschen, eine Überraschung
+		"child-lively": "Wirbelwind", // flink und neugierig, mit einem Haarwirbel
+		"child-gentle": "Schmusebacke", // verschmust, mit runden Bäckchen
+		"child-splashy": "Pfützenhüpfer", // liebt Wasser und hüpft hinein
+		"teen-balanced": "Tausendsassa", // kann von allem etwas
+		"teen-wild": "Strubbelkopf", // wild, mit zerzauster Strähne
+		"teen-gentle": "Kuschelzwiebel", // verschmust, hat die Form einer Zwiebel
+		"teen-round": "Schleckermaul", // nascht und kocht gern
+		"teen-explorer": "Spürnase", // neugierig, findet alles
+		"teen-splashy": "Wasserfloh", // klein, flink im Wasser
+		"adult-playful": "Tobekatze", // tobt gern, hat Katzenöhrchen
+		"adult-explorer": "Weltentdecker", // neugierig, will alles erkunden
+		"adult-swimmer": "Flossenflitzer", // schwimmt schnell mit Flossen
+		"adult-acrobat": "Turnass", // übt fleißig Kunststücke, ein Ass im Turnen
+		"adult-gourmand": "Feinschmecker", // isst und kocht mit Genuss
+		"adult-cuddly": "Knuddelhase", // verschmust, mit Schlappohren wie ein Hase
+		"adult-dutiful": "Musterschüler", // brav und gut erzogen, trägt eine Brille
+		"adult-rascal": "Frechdachs", // ein bisschen frech
+		"adult-balanced": "Alleskönner", // kann alles ein bisschen
+		"secret-star": "Superstern", // seltene Form für perfekte Pflege
+		"secret-heart": "Herzschatz", // seltene Form für ganz viel Liebe
+		"secret-moon": "Nachteule", // seltene Form für Abendbesuche
+	},
+	/*
+	 * Warum Mochipo diese Form bekommen hat (BZ): klein unter dem Namen, bei der Entwicklung und
+	 * in der Galerie. Ein Kind soll verstehen, was es beim nächsten Mal anders machen kann. Sprich
+	 * den Spieler mit „du“ an (in Sprachen mit Höflichkeitsform die vertraute Form), Mochipo mit „es“.
+	 * Freundlich, nie tadelnd. Was gemeint ist: toben = Ball und „Blüten fangen“, Verstecken,
+	 * Seifenblasen im Bad, Kunststücke auf der Turnmatte, Streicheln, Kochen und Naschen.
+	 */
+	formReason: {
+		"child-balanced": "Ihr habt von allem ein bisschen gemacht.",
+		"child-lively": "Weil ihr viel getobt und Verstecken gespielt habt.",
+		"child-gentle":
+			"Weil es viel gestreichelt wurde, gern nascht oder schön brav ist.",
+		"child-splashy": "Weil es gern Seifenblasen fängt oder Kunststücke übt.",
+		"teen-balanced": "Ihr habt von allem ein bisschen gemacht.",
+		"teen-wild": "Weil ihr viel getobt habt – und es manchmal frech ist.",
+		"teen-gentle": "Weil es viel gestreichelt wurde und brav ist.",
+		"teen-round": "Weil es gern nascht und mit dir kocht.",
+		"teen-explorer":
+			"Weil ihr viel Verstecken gespielt oder Kunststücke geübt habt.",
+		"teen-splashy": "Weil ihr so oft im Bad Seifenblasen gefangen habt.",
+		"adult-playful": "Weil ihr am liebsten getobt und Ball gespielt habt.",
+		"adult-explorer": "Weil ihr am liebsten Verstecken gespielt habt.",
+		"adult-swimmer": "Weil ihr am liebsten im Bad Seifenblasen gefangen habt.",
+		"adult-acrobat": "Weil ihr am liebsten Kunststücke geübt habt.",
+		"adult-gourmand":
+			"Weil ihr am liebsten zusammen gekocht und genascht habt.",
+		"adult-cuddly": "Weil es am meisten gestreichelt wurde.",
+		"adult-dutiful": "Weil es so gut erzogen ist.",
+		"adult-rascal":
+			"Weil du oft nachgegeben hast – jetzt ist es ein bisschen frech.",
+		"adult-balanced": "Ihr habt von allem ein bisschen gemacht.",
+		"secret-star":
+			"Kaum Pflegefehler, gut erzogen, viel Zuwendung und von allem etwas – ganz selten!",
+		"secret-heart":
+			"Weil es als Jugendliches ganz besonders viel gestreichelt wurde.",
+		"secret-moon": "Weil du dich oft abends um es gekümmert hast.",
 	},
 	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
 	home: {

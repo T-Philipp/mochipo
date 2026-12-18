@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CATALOG } from "../core/forms";
 import { de } from "./de";
-import { fmt, formName, type Key, locales, t } from "./index";
+import { fmt, formName, formReason, type Key, locales, t } from "./index";
 import { createTranslator, detectLocale } from "./translate";
 import type { Dictionary } from "./types";
 
@@ -127,5 +127,21 @@ describe("formName", () => {
 
 	it("zeigt eine unbekannte Form mit ihrer ID", () => {
 		expect(formName("gibt-es-nicht")).toBe("gibt-es-nicht");
+	});
+});
+
+describe("formReason (BZ)", () => {
+	it("nennt für jede Form, zu der man sich entwickelt, einen Grund", () => {
+		const grown = CATALOG.forms.filter(
+			(form) => form.stage !== "egg" && form.stage !== "baby",
+		);
+		expect(grown.length).toBeGreaterThan(15);
+		for (const form of grown) expect(formReason(form.id), form.id).toBeTruthy();
+	});
+
+	it("hat keinen Grund für Ei, Baby und Unbekanntes", () => {
+		expect(formReason("egg")).toBeUndefined();
+		expect(formReason("baby")).toBeUndefined();
+		expect(formReason("gibt-es-nicht")).toBeUndefined();
 	});
 });

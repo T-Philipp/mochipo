@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Companion, FormId } from "../../core/types";
-import { fmt, formName, t } from "../../i18n";
+import { fmt, formName, formReason, t } from "../../i18n";
 import { GALLERY_FORMS, hintFor, previews } from "../game/gallery";
 import type { Game } from "../game/game";
 import { livedDays } from "../game/status";
@@ -96,6 +96,10 @@ export function Companions({ nav, game }: ScreenProps & { game: Game }) {
 												? t(`companions.secret.${hint.form as SecretForm}`)
 												: t(`status.stage.${hint.stage as GalleryStage}`)}
 									</p>
+									{/* Warum es diese Form gibt (BZ): nur bei gesehenen, sonst verriete es den Weg */}
+									{seen && formReason(form) && (
+										<p class="gallery-why">{formReason(form)}</p>
+									)}
 								</li>
 							);
 						})}

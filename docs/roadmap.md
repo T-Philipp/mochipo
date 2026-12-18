@@ -86,7 +86,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
-| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | in Arbeit · Claude Code · 2026-12-18 · von Philipp abgenommen, offen: Namen (BY) |
+| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, Namen nach BZ (Philipp sieht den Grund im Spiel an) |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
@@ -666,7 +666,7 @@ Plan hinterfragt und entschieden am 2026-12-18 (BU → BV): Leitfarbe und Leitme
 - [x] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft – Fühler, Flossen, Stirnband und Glasur beim Ziehen in der Werkbank (Playwright)
 - [x] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
 - [x] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18) – Anhängsel aus Blender (`keep-*`), `setKeepsakes` in der Bühne, Werkbank-Zeile „Andenken“, Bild `docs/bilder/andenken-m3.18.png`
-- [ ] Namen der Formen (AY2) mit Philipp, wenn er die neuen Formen sieht (BV)
+- [x] Namen der Formen (AY2) mit Philipp, wenn er die neuen Formen sieht (BV) – entschieden als BZ: Spitznamen mit dem Grund klein darunter (Entwicklung und Galerie); KI-Übersetzung vorbereitet (`docs/i18n.md`)
 - [x] Außer der Reihe (BX, 2026-12-18): Favicon und App-Icons neu aus `blender/icon.py` – Mochipo groß, weißer Saum, auf hellem und dunklem Grund lesbar; Apple und „maskable“ auf dem Hintergrund der Szene
 - [x] Von Philipp abgenommen (2026-12-18: „sehr gut, gefällt mir“)
 

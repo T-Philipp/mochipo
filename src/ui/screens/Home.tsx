@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { localDay } from "../../core/time";
 import type { Level, PetState } from "../../core/types";
-import { fmt, formName, t } from "../../i18n";
+import { fmt, formName, formReason, t } from "../../i18n";
 import {
 	FAVORITE,
 	FOUND,
@@ -96,6 +96,8 @@ const FIND_AFTER_MS = 3000;
 const SELF_NUDGE_MS = 4000;
 /** So lange steht der Name der neuen Form über Mochipo (Platzhalter). */
 const NAME_MS = 3500;
+/** So lange, wenn der Grund darunter steht (BZ, Platzhalter, wie in `game.css`): Zeit zum Lesen. */
+const REASON_MS = 6500;
 /** So lange steht die kleine Zeile der Begrüßung über Mochipo (Platzhalter, wie in `game.css`). */
 const LINE_MS = 5000;
 /** So lange gilt die Rückfrage „Wirklich neu?“ im Zeitraffer (ms). */
@@ -718,7 +720,9 @@ export function Home({
 	const located = game.stage.value?.locate();
 	const wishTop = located ? located.body.top - 40 : undefined;
 	const news = director.announced.value;
-	const showName = news && performance.now() - news.at < NAME_MS;
+	const reason = news?.kind === "evolved" ? formReason(news.form) : undefined;
+	const showName =
+		news && performance.now() - news.at < (reason ? REASON_MS : NAME_MS);
 	// Nach der Begrüßung (M2.8): die kleine Zeile, dann hüpft die Blase dessen, was Mochipo braucht
 	const greeted = director.greeted.value;
 	const sinceGreeting = greeted ? performance.now() - greeted.at : Infinity;
@@ -823,13 +827,15 @@ export function Home({
 			{showName && (
 				<p
 					key={news.at}
-					class="moment-name"
+					class={reason ? "moment-name moment-reason" : "moment-name"}
 					role="status"
 					style={located ? `top:${located.top - 24}px` : undefined}
 				>
 					{news.kind === "evolved"
 						? t("home.moment.evolved", { form: formName(news.form) })
 						: t(`home.moment.${news.kind}`)}
+					{/* Warum diese Form (BZ): klein darunter, damit man es beim nächsten Mal anders versuchen kann */}
+					{reason && <span class="moment-why">{reason}</span>}
 				</p>
 			)}
 

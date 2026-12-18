@@ -49,6 +49,16 @@ export function formName(id: string): string {
 	return id in de.form ? t(`form.${id as keyof typeof de.form}`) : id;
 }
 
+/**
+ * Warum Mochipo diese Form bekommen hat (BZ), klein unter dem Namen; `undefined` für Formen
+ * ohne Grund (Ei, Baby) und unbekannte.
+ */
+export function formReason(id: string): string | undefined {
+	return id in de.formReason
+		? t(`formReason.${id as keyof typeof de.formReason}`)
+		: undefined;
+}
+
 /** Zahlen, Daten und Zeitspannen immer über Intl in der aktuellen Sprache formatieren. */
 export const fmt = {
 	number: (value: number, options?: Intl.NumberFormatOptions) =>

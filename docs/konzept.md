@@ -492,5 +492,5 @@ Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne 
 - Besuche: zwei Mochipos treffen sich per Link oder QR
 - weitere Minispiele, Jahreszeiten, Wetter, Tag-Nacht-Wechsel nach echter Uhrzeit (Schnee seit M2.17; Regen und Herbstblätter kommen mit M3.23, BO)
 - Ein Kunststück je Vorliebe, etwa eine Fontäne für die Wasserratte, sodass jedes Leben andere Kunststücke zeigt (BO, 2026-12-18)
-- weitere Sprachen (Texte sind von Anfang an übersetzbar)
+- weitere Sprachen per KI-Übersetzung, mindestens Englisch, Französisch und Spanisch (Philipp, 2026-12-18, BZ); vorbereitet nach `docs/i18n.md`, „Übersetzen mit KI“. Dazu gehört dann eine Sprachwahl in den Einstellungen (bisher nur aus dem Browser) und ein Blick, ob längere Texte überall Platz haben
 - Play Store prüfen (Philipp, 2026-12-17: „ob eine googlePlay Store Einbindung möglich ist“), etwa als TWA; dann muss `/.well-known/assetlinks.json` an der Challenge der Firewall vorbei
