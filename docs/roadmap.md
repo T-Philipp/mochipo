@@ -58,6 +58,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
+| M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
@@ -565,6 +566,15 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 - [ ] Alle Formen im Spiel
 - [ ] Läuft flüssig auf Android und iPhone
 - [ ] Von Philipp abgenommen
+
+### M2.17 Etwas, das wächst, und Neues bei jedem Besuch
+
+Neu am 2026-12-18 (Philipp, AN, Entscheidungslog). Steht in der Übersicht vor M3.1, damit die neuen Dinge in Phase 3 gleich ihre endgültigen Bilder bekommen. Anlass: Nach rund einer Minute ist nichts mehr zu tun, auch nach der Nacht. Philipp: „vielleicht ist es mein ‚ok die Blasen sind voll, dann kann ich ja wieder die App zu machen‘“. Einzelheiten werden zu Beginn der Aufgabe abgestimmt, mit Bedenken und Alternativen.
+
+- [ ] (a) Etwas, das über Tage wächst, mit Deckel je Tag: etwa Kunststücke, die Mochipo durch tägliches Üben lernt und danach von sich aus zeigt. Belohnt wird das Wiederkommen, nicht das Durchspielen, ohne Währung
+- [ ] (b) Jeder Besuch bringt etwas Unvorhersehbares: kleine Ereignisse wie ein Vogel auf der Wiese, Regen, ein Fund vor der Tür, ein Traum am Morgen
+- [ ] Volle Blasen sagen nicht mehr „fertig“: Wer alles erledigt hat, sieht, dass es noch etwas zu entdecken gibt (aus Philipps Satz oben; wie, wird abgestimmt)
+- [ ] Tests, Lebenslauf-Simulator, falls der Kern sich ändert
 
 ### M2.16 Großes Aufräumen vor der Testwoche
 
