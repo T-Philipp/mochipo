@@ -129,20 +129,26 @@ Gemeinsamer Grundsatz (entschieden am 2026-12-15): **Besondere Momente warten au
 **Schlüpfen**
 
 1. ~~Davor, vor allem auf dem iPhone: der Hinweis, die App zuerst auf den Home-Bildschirm zu legen~~ – entfällt (Philipp, 2026-12-17, M2.9): Die Installation ist freiwillig und steht nur in den Einstellungen, als Bildfolge fast ohne Text.
-2. Das Ei liegt auf dem Teppich und wackelt ab und zu. Antippen lässt es stärker wackeln; nach einigen Tipps oder nach der Schlüpfzeit zeigen sich Risse.
-3. Ein heller Schein, die Schale fällt ab, das Baby sitzt da, blinzelt und gibt seinen ersten Laut von sich.
+2. Das Ei liegt auf dem Teppich. **Seit M3.19 (CA, CB):** Es atmet nicht, es kippelt ab und zu auf seiner Standfläche, mit jedem Riss öfter und kräftiger. Das Baby darin schläft (Augen zu). Antippen lässt das Ei weg von der Hand kippeln, es klopft leise, und das Baby schaut kurz heraus. Nach einigen Tipps oder nach der Schlüpfzeit zeigen sich Risse; jeder neue kommt mit einem Ruck, zwei, drei Splittern, die am Ei herabrieseln, und einem Knacken. Ab dem zweiten Riss ist das Baby wach und drückt ab und zu gegen die Schale (gestreckt, `> <`), das Ei kippelt dabei. Einen Hinweis-Finger gibt es nicht (Philipp: „Da kommt man auch ohne Hilfe von selbst drauf“). Übersicht: `docs/bilder/ei-m3.19.png`.
+3. **Seit M3.19 groß (CC3, rund acht bis zehn Sekunden):** Der Raum dimmt. Das Ei rüttelt immer heftiger, Splitter rieseln, Licht dringt durch die Risse (es pulsiert langsam, es flackert nicht), ein Klangteppich steigt. Einen Moment ist es still, das Ei leuchtet hell. Dann springt die Schale mit großem Schein und goldenen Funken auf, die Hälften fliegen auseinander, ein voller Akkord, das Licht im Raum kommt zurück. Das Baby hält die Augen noch zu, blinzelt, schaut nach links und rechts, freut sich mit seinem ersten Laut und Herzchen, dazu eine kleine Willkommensmelodie. Will das Baby gleich schlafen (abends), bleibt das Licht bis zum Ende der Freude an.
 4. ~~Namen vergeben~~ – entfällt (Philipp, 2026-12-17): Mochipo heißt Mochipo, wie Tamagotchi; so prägt sich auch der Name der App ein.
 5. Danach kurz zeigen, wofür die Blasen da sind: Die Hunger-Blase hüpft, ein Tipp führt in die Küche.
 
 **Entwicklung**
 
-1. Mochipo hält inne und beginnt von innen zu leuchten; die Szene wird etwas dunkler.
-2. Die Figur wird zur hellen Silhouette und wabbelt immer schneller.
-3. Ein Funkenregen, die Silhouette nimmt die neue Form an, das Licht fällt ab.
-4. Die neue Form zeigt sich mit einem Freudenhüpfer; ihr Name erscheint, in der Galerie wird die Silhouette aufgedeckt.
-5. Ein eigener, kurzer Klang (Fanfare) – der einzige Moment, für den eine Aufnahme statt erzeugtem Klang in Frage kommt.
+Seit M3.19 groß (CC, rund 12 bis 15 Sekunden samt Freude), ein besonderer Moment, auf den man viele Tage hingearbeitet hat. Er läuft von selbst ab, ohne Knopf zum Überspringen.
 
-Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen mit Überblendung; der Formwechsel in der Werkbank zeigt, dass der Tausch selbst funktioniert.
+0. **Vorboten (CC1):** In den letzten sechs Stunden vor einer neuen Form schimmert das Blättchen im Takt, ab und zu funkelt es, oder Mochipo zappelt. Wer es sieht, weiß: Bald passiert etwas. Nicht vor der Reifeform (sie ist an Bedingungen geknüpft) und nicht vor dem Altwerden.
+1. **Ankündigung (3 s):** Der Raum dimmt, eine leise Musik setzt ein. Mochipo hält inne, leuchtet von innen und schaut hinauf, goldene Lichtpünktchen ziehen nacheinander zu ihm heran.
+2. **Aufbau (5 s):** Mochipo wird zur hellen Silhouette und wabbelt immer schneller, die Pünktchen kreisen immer enger und schneller um es herum (auch hinter ihm vorbei), die Musik steigt von C über F nach G und wird dichter.
+3. **Höhepunkt:** großer Schein, die Pünktchen stieben als Funkenregen auseinander, ein voller Akkord mit Glöckchen. Die Figur wechselt, das Licht im Raum kommt zurück.
+4. **Enthüllung:** Die Farbe kehrt zurück, die neue Form macht einen Freudenhüpfer mit Herzchen, ihr Name erscheint größer als andere Hinweise (Grund klein darunter), eine kurze Jubelmelodie. In der Galerie wird die Silhouette aufgedeckt.
+
+Die Reifeform (Erblühen) läuft genauso, mit rosa Pünktchen und Blüten statt Funken. Das Altwerden bleibt kurz und ruhig: kurz hell, eine leise, fallende Melodie, kein Jubel (CC5). Bei „Bewegung reduzieren“ kreisen halb so viele Pünktchen langsam, das Wabbeln ist schwächer, Blitze gibt es nie öfter als einmal.
+
+**Musik (CC4):** erzeugt mit Web Audio im Klangbild „Rein“, eigene schlichte Tonfolgen in C-Dur (`src/scene/music.ts`). Drei Fassungen derselben Töne zum Anhören: Glocken (Glockenspiel über einem warmen Klangteppich), Spieluhr, Harfe. In der Werkbank unter „Klang“ (der erste Knopf je Fassung spielt einen ganzen Moment) und im Zeitraffer mit `?zeitraffer&klang=spieluhr` (oder `glocken`, `harfe`) unter „Moment zeigen“. Philipp wählt eine; bis dahin gilt „Glocken“.
+
+Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen; der Ablauf steht als Daten in `src/scene/moments.ts`, die Bühne zeichnet ihn, die Regie dimmt den Raum.
 
 **Abschied**
 
@@ -213,7 +219,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
 | Schlaf | im Schlaf angetippt: ein Auge halb auf, grummeln, weiterschlafen | gebaut (M2.8), „ein Auge auf“ seit M3.17 |
-| Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
+| Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7); Ei und große Momente seit M3.19 |
 | Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; eine Decke fehlt |
 | Etwas zu tun | Freude je Charakter mit Zurückschubsen, Wünsche, von sich aus hüpfen, allein mit dem Ball spielen, dösen, Lieblingsessen genießen, Fund | gebaut (M2.15), Platzhalter |
 

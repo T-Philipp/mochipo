@@ -9,9 +9,10 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 | `base.py` | Grundfigur und Look von Testrender 04: Szene „Mochi“, Körper, Augen, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera, Welt, Render-Einstellungen, Freestyle-Kontur. Stellgrößen über `FORM` (siehe `DEFAULTS`); ohne `FORM` genau Testrender 04. Früher `entwurf_testrender04.py` |
 | `formen.py` | alle Formen als Daten (`FORMS`, auch das Baby) und ihr Aufbau auf `base.py` samt Merkmalen und Blättchen (`build`), ohne zu rendern |
 | `ebenen.py` | Helfer für die Ebenen: rendern, sichtbaren Ausschnitt finden, Umriss im Bild messen, Kurven; Maße (`SIZE`, `PAD`) |
+| `ei.py` | Bauplan des Eis (Eiform, Tupfen, Risse, Bruchlinie, Schalenhälften) als Bibliothek; bis M3.19 `entwurf_ei.py` mit Varianten zum Vergleich |
 | `durchstich.py` | Einstieg: rendert die Formen und das Ei in Ebenen samt `figur.json`, dann `gegenstaende.py` |
 | `gegenstaende.py` | Effekt-Elemente und Gegenstände, einmal für alle Formen, samt `effekte.json` und `gegenstaende.json` |
-| `entwurf_formen.py`, `entwurf_ei.py` | Entwürfe zum Ansehen (ganze Bilder, keine Ebenen) |
+| `entwurf_formen.py` | Entwürfe der Formen zum Ansehen (ganze Bilder, keine Ebenen) |
 | `durchstich.sh` | ruft `durchstich.py` auf, wandelt nach WebP, schneidet zu, legt alles nach `public/figuren/` |
 | `icon.py`, `icon.sh` | Favicon und App-Icons (BX, 2026-12-18): Grundfigur mit deckendem Gelee und weißem Saum, `icon.sh` legt alle Größen nach `public/icons/` (rund 10 s) |
 
@@ -77,45 +78,31 @@ Gelernt beim Entwurf:
 - Die Reifeform braucht eine große Blüte, sonst fällt der Höhepunkt kaum auf.
 - Ausbuchtungen an den Seiten wirken wie breite Backen, nicht wie Ohren. Ohren brauchen eigene Objekte.
 
-## Entwurf des Eis (M3.10, vorgezogen am 2026-12-16)
+## Das Ei (M3.10 Entwurf, M2.7 Einbau, M3.19 ausgestaltet)
 
-`entwurf_ei.py` baut das Ei im Look von Testrender 04. Licht, Kamera, Kontur und Materialien kommen aus `base.py`, das Baby aus `formen.py`. Stellgrößen stehen in `DEFAULTS` (Form, Farbe, Durchsichtigkeit, Muster, Risse, Baby darin), Varianten in `VARIANTS`. Kamera und Maßstab sind dieselben wie bei den Formen, Ei und Baby stehen auf demselben Boden.
+`ei.py` baut das Ei im Look von Testrender 04: Licht, Kamera, Kontur und Materialien aus `base.py`, das Baby aus `formen.py`. Stellgrößen in `DEFAULTS`, gewählt ist `CHOSEN` (Philipp, 2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen. Kamera und Maßstab sind dieselben wie bei den Formen. Die Datei rendert nichts selbst; bis M3.19 hieß sie `entwurf_ei.py` und renderte Varianten zum Vergleich (Tupfen, Zickzack-Band, Gelee ohne Tupfen). Die Varianten sind mit der Entscheidung entfallen (CD, 2026-12-18).
+
+`durchstich.py` rendert das Ei mit `render_egg()` nach `public/figuren/egg/`:
 
 ```bash
-blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabe            # alle Varianten
-blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabe gelee      # nur eine
+sh blender/durchstich.sh egg    # nur das Ei, dazu Effekte und Gegenstände (rund 1,5 Minuten)
 ```
 
-**Gewählt (Philipp, 2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen** – `CHOSEN` im Skript, Varianten `gewaehlt`, `gewaehlt-risse-1`, `gewaehlt-risse-2`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`. Sitzt das Baby im Ei, bleiben die Tupfen aus seinem Gesicht weg.
+| Ebene | Inhalt |
+| --- | --- |
+| `inside` | das Baby in drei Fassungen (M3.19, CA1): `asleep` mit Augen zu, `awake` mit offenen Augen, `push` gestreckt und angehoben mit `> <`, wie es gegen die Schale drückt (`PUSH`). Die Augen zu und `> <` kommen aus `closed_eye` und `squint_eye`, dieselben wie bei den Formen |
+| `shell` | Schale samt Tupfen in einem Bild |
+| `cracks` | Fassungen `1`, `2`, `3`, jede mit allen Rissen bis zu ihr; Stufe 3 ist die Zickzack-Bruchlinie (`BREAK`, `break_z`). Ohne Risse wählt die Szene `none` |
+| `light` | Licht in allen Rissen (M3.19, CC3): dicker, warmweiß leuchtend, ohne Kontur (`CRACK_LIGHT`); die Szene blendet es kurz vor dem Schlüpfen ein |
 
-Übersicht aller Entwürfe in `docs/bilder/entwurf-ei-varianten.png`, von links: Baby zum Vergleich, Tupfen, Zickzack-Band, Riss Stufe 1, Riss Stufe 2, durchscheinendes Gelee-Ei mit Baby, Gelee-Ei mit Tupfen.
+Ankerpunkte: `top` und `crack` (Mitte der ersten Risse; dort springen die Splitter ab). Die Hälften (`shell-top`, `shell-bottom`) und die Splitter (`shard-a`, `shard-b`, M3.19) sind Gegenstände in `gegenstaende.py`; die Hälften mit `trueSize` und `seat`, damit sie genau aufs Ei passen.
+
+**Übersicht aller Zustände:** `docs/bilder/ei-m3.19.png`, von links: schläft, schaut beim ersten Riss, drückt beim zweiten, Licht in den Rissen. `render_egg()` rendert dafür ganze Bilder nach `egg-uebersicht/` samt Ausschnitt (`zuschnitt.txt`), `durchstich.sh` schneidet sie zu und setzt sie mit `ffmpeg` nebeneinander auf den Grund der Entwürfe. Die Übersicht entsteht also bei jedem Rendern des Eis neu.
 
 Gelernt beim Entwurf:
 
 - Die Schale braucht etwas Eigenleuchten (`glow`), sonst wird Cremeweiß im Schatten grau.
 - Risse gehören in die Sammlung `NoLine`. Sonst zieht die Kontur einen Umriss um jede Risslinie, und die Risse werden so dick wie der Umriss.
-- ~~Das Baby für den Vergleich war aus `durchstich.py` abgeschrieben.~~ Seit M3.1 kommt es aus `formen.py`.
+- Sitzt das Baby im Ei, bleiben die Tupfen aus seinem Gesicht weg; ein Tupfen auf der Wange wirkte wie einseitiges Erröten.
 
-**Vorschlag für die Ebenen im Browser (hängt am Format aus M2.3; gebaut in M2.7, Feinschliff in M3.19):**
-
-| Ebene | Inhalt | im Browser |
-| --- | --- | --- |
-| Schale | Eiform mit Glanz und Kontur, wie der Körper einer Form | verformt wie der Körper: Wackeln, Delle beim Stupsen, Nachwabbeln |
-| Muster | Tupfen oder Band, eigene Ebene über der Schale | mitverformt; austauschbar, ohne die Schale neu zu rendern |
-| Risse | Zustände wie die Augen: keine, Stufe 1, Stufe 2 (weitere möglich), zugeschnitten auf die obere Hälfte | mitverformt; die Stufe folgt der Hilfe beim Schlüpfen |
-| Inhalt | nur beim durchscheinenden Ei: das Baby als eigene Ebene hinter der Schale | bewegt sich für sich: atmet, blinzelt, drückt gegen die Schale |
-| Hälften | für das Aufplatzen: oberer und unterer Teil der Schale entlang der Bruchlinie | fallen beim Schlüpfen auseinander |
-
-Augen und Mund hat das Ei nicht; das Format muss beides optional erlauben (offener Punkt in M2.3).
-
-**Gebaut in M2.7 (aus M3.11 vorgezogen, 2026-12-17):** `durchstich.py` rendert das Ei mit `render_egg()` nach `public/figuren/egg/`, aufgerufen mit `sh blender/durchstich.sh egg` (ohne Form: alle Formen samt Ei). `entwurf_ei.py` wird dafür als Bibliothek geladen (`load_ei()`, ohne Argumente rendert es nichts). Abweichend vom Vorschlag oben:
-
-| Ebene | Inhalt |
-| --- | --- |
-| `inside` | das Baby im Ei, ohne eigene Bewegung |
-| `shell` | Schale samt Tupfen in einem Bild (ein eigenes Muster braucht es erst, wenn es mehrere Eier gibt) |
-| `cracks` | Auswahl-Ebene mit den Fassungen `1`, `2`, `3`, jede mit allen Rissen bis zu ihr; Stufe 3 ist die Zickzack-Bruchlinie (`BREAK`, `break_z`). Ohne Risse wählt die Szene `none` |
-
-Die Hälften (`shell-top`, `shell-bottom`) sind Gegenstände im Gegenstandsbild, geteilt an der Bruchlinie (`build_egg(..., part=...)`), mit `trueSize` (die Bühne vergrößert sie nicht wie die übrigen Gegenstände, sie passen genau aufs Ei) und `seat` (Höhe über dem Boden, auf der die Hälfte am ganzen Ei sitzt). Der rosa Tupfen, der auf der Wange des Babys lag, sitzt jetzt oben links.
-
-Nicht entschieden, nur Ideen: Muster oder Farbe des Eis aus dem Startwert, als Hinweis auf das angeborene Temperament; das Baby im durchscheinenden Ei mit geschlossenen Augen (es schläft).
+Wie sich das Ei im Browser bewegt (Kippeln, Splitter, Schlüpfen), steht in `src/scene/egg.ts` und `docs/design.md`.

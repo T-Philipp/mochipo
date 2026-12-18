@@ -84,6 +84,42 @@ def solid_union(name, curves):
     return target
 
 
+def on_surface(look, points, thickness):
+    """Punkte (x, z) auf die Vorderseite des Körpers, um eine halbe Strichdicke nach außen."""
+    world = []
+    for x, z in points:
+        loc, n = look["surf"](x, z)
+        world.append(loc + n * (thickness * 0.6))
+    return world
+
+
+def closed_eye(look, sx):
+    """Auge „zu“: Bogen nach unten (`Closed<sx>`). Auch das Baby im Ei schläft so (M3.19)."""
+    F, S, E = look["F"], look["S"], look["E"]
+    eye_z, arc, cx = F["eye_z"] * S, 0.125 * E, F["eye_x"] * S * sx
+    steps = [i / 6 * 2 - 1 for i in range(7)]
+    closed = [(cx + t * arc, eye_z + (0.02 - 0.07 * (1 - t * t)) * E) for t in steps]
+    return thick_curve(f"Closed{sx}", on_surface(look, closed, 0.04 * E), 0.04 * E, look["eye_m"], look["link"])
+
+
+def squint_eye(look, sx):
+    """Auge zusammengekniffen (> <, `Squint<sx>`): die Spitze zeigt zur Nase. Zwei gerade Striche,
+    zu einem Körper verschmolzen – ein gebogener Strich schneidet sich an der Spitze selbst, die
+    Kontur zeigt das. Auch das Baby, das im Ei gegen die Schale drückt (M3.19)."""
+    F, S, E = look["F"], look["S"], look["E"]
+    eye_z, cx = F["eye_z"] * S, F["eye_x"] * S * sx
+    w, h, t = 0.1 * E, 0.085 * E, 0.044 * E
+    tip = (cx - sx * 0.85 * w, eye_z)
+    legs = []
+    for side in (1, -1):
+        end = (cx + sx * w, eye_z + side * h)
+        middle = ((end[0] + tip[0]) / 2, (end[1] + tip[1]) / 2)
+        legs.append(thick_curve(f"Leg{sx}{side}", on_surface(look, [end, middle, tip], t), t, look["eye_m"], look["link"]))
+    # Eine Kugel an der Spitze rundet sie ab, wo sich die flachen Enden der Striche kreuzen
+    knuckle = look["place"](f"Knuckle{sx}", tip[0], tip[1], (t, t, t), look["eye_m"], t * 0.6)
+    return solid_union(f"Squint{sx}", [*legs, knuckle])
+
+
 def render_form(name, form):
     target = os.path.join(out_dir, name)
     os.makedirs(os.path.join(target, "eyes"), exist_ok=True)
@@ -98,18 +134,11 @@ def render_form(name, form):
     r = sc.render
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGBA"
-    surf, link, mat, body = entwurf["surf"], entwurf["link"], entwurf["mat"], entwurf["body"]
+    link, mat = entwurf["link"], entwurf["mat"]
     eye_m, F, S, E = entwurf["eye_m"], entwurf["F"], entwurf["S"], entwurf["E"]
     place, noline, glint_m, mat = entwurf["place"], entwurf["noline"], entwurf["glint_m"], entwurf["mat"]
     # Feuchter Rand unten im Auge: hell und durchscheinend, ohne Kontur
     wet_m = mat("WetRim", (0.55, 0.8, 1.0), rough=0.05, emit=0.5, alpha=0.5, method="BLENDED")
-
-    def on_surface(points, thickness):
-        world = []
-        for x, z in points:
-            loc, n = surf(x, z)
-            world.append(loc + n * (thickness * 0.6))
-        return world
 
     # Weitere Augenzustände: Lachen (Bogen nach oben), zu (Bogen nach unten), Spirale
     eye_z, arc = F["eye_z"] * S, 0.125 * E
@@ -117,15 +146,14 @@ def render_form(name, form):
         cx = F["eye_x"] * S * sx
         steps = [i / 6 * 2 - 1 for i in range(7)]
         happy = [(cx + t * arc, eye_z + (-0.05 + 0.1 * (1 - t * t)) * E) for t in steps]
-        closed = [(cx + t * arc, eye_z + (0.02 - 0.07 * (1 - t * t)) * E) for t in steps]
         spiral = []
         for i in range(25):
             angle = i * math.radians(30)
             radius = (0.015 + 0.105 * i / 24) * E
             spiral.append((cx + sx * radius * math.cos(angle), eye_z + radius * math.sin(angle)))
-        thick_curve(f"Happy{sx}", on_surface(happy, 0.044 * E), 0.044 * E, eye_m, link)
-        thick_curve(f"Closed{sx}", on_surface(closed, 0.04 * E), 0.04 * E, eye_m, link)
-        thick_curve(f"Spiral{sx}", on_surface(spiral, 0.03 * E), 0.03 * E, eye_m, link)
+        thick_curve(f"Happy{sx}", on_surface(entwurf, happy, 0.044 * E), 0.044 * E, eye_m, link)
+        closed_eye(entwurf, sx)
+        thick_curve(f"Spiral{sx}", on_surface(entwurf, spiral, 0.03 * E), 0.03 * E, eye_m, link)
 
         # Groß-feucht (M3.17, BT): etwas größer, mehr Glanzpunkte, feuchter Rand unten
         ew, eh = F["eye_shape"]
@@ -137,20 +165,10 @@ def render_form(name, form):
         for i in range(9):
             a = math.radians(222 + i * 96 / 8)
             rim.append((cx + 0.84 * rx * wide * math.cos(a), eye_z + 0.84 * rz * wide * math.sin(a)))
-        thick_curve(f"WetRim{sx}", on_surface(rim, 0.09 * E), 0.01 * E, wet_m, lambda o: link(o, noline))
+        thick_curve(f"WetRim{sx}", on_surface(entwurf, rim, 0.09 * E), 0.01 * E, wet_m, lambda o: link(o, noline))
 
-        # Zusammengekniffen (> <): die Spitze zeigt zur Nase. Zwei gerade Striche, zu einem Körper
-        # verschmolzen – ein gebogener Strich schneidet sich an der Spitze selbst, die Kontur zeigt das
-        w, h, t = 0.1 * E, 0.085 * E, 0.044 * E
-        tip = (cx - sx * 0.85 * w, eye_z)
-        legs = []
-        for side in (1, -1):
-            end = (cx + sx * w, eye_z + side * h)
-            middle = ((end[0] + tip[0]) / 2, (end[1] + tip[1]) / 2)
-            legs.append(thick_curve(f"Leg{sx}{side}", on_surface([end, middle, tip], t), t, eye_m, link))
-        # Eine Kugel an der Spitze rundet sie ab, wo sich die flachen Enden der Striche kreuzen
-        knuckle = place(f"Knuckle{sx}", tip[0], tip[1], (t, t, t), eye_m, t * 0.6)
-        solid_union(f"Squint{sx}", [*legs, knuckle])
+        # Zusammengekniffen (> <)
+        squint_eye(entwurf, sx)
 
     layer.update()
     figure = meshes(sc)
@@ -302,11 +320,11 @@ def render_form(name, form):
 
 
 def load_ei():
-    """`entwurf_ei.py` als Bibliothek: ohne Argumente baut und rendert es nichts."""
+    """`ei.py` als Bibliothek (bis M3.19 `entwurf_ei.py`)."""
     saved = sys.argv
     sys.argv = [sys.argv[0]]
     try:
-        return runpy.run_path(os.path.join(here, "entwurf_ei.py"))
+        return runpy.run_path(os.path.join(here, "ei.py"))
     finally:
         sys.argv = saved
 
@@ -317,9 +335,19 @@ EGG = {**ei["DEFAULTS"], **ei["CHOSEN"], "cracks": 3}
 EGG_STAGES = 3
 
 
+# Das Baby im Ei (M3.19, CA1): schläft, schaut beim Antippen kurz heraus, drückt ab dem zweiten Riss
+# gegen die Schale. Je Fassung eine Auswahl der Ebene `inside`; die Szene wählt
+INSIDE = ("asleep", "awake", "push")
+# Drücken: so gestreckt und angehoben (in Metern) sitzt das Baby oben an der Schale
+PUSH = {"scale": (0.9, 0.9, 1.16), "lift": 0.035}
+# Licht in den Rissen kurz vor dem Schlüpfen (CC3): so viel dicker als der Riss, warmes Weiß
+CRACK_LIGHT = {"thicker": 2.4, "color": (1.0, 0.93, 0.68), "emit": 4.0}
+
+
 def render_egg():
-    """Das Ei als Figur (M2.7, aus M3.11 vorgezogen): Baby darin, Schale mit Tupfen darüber,
-    Risse als Auswahl-Ebene in Stufen. Ohne Augen und Mund; das Format erlaubt das."""
+    """Das Ei als Figur (M2.7, ausgestaltet in M3.19): das Baby darin in drei Fassungen, die Schale
+    mit Tupfen darüber, Risse als Auswahl-Ebene in Stufen und das Licht in den Rissen. Ohne Augen und
+    Mund; das Format erlaubt das. Dazu ganze Bilder für die Übersicht `docs/bilder/ei-m3.19.png`."""
     target = os.path.join(out_dir, "egg")
     os.makedirs(target, exist_ok=True)
     look = ei["build_scene"]({**ei["BABY"], "scale": EGG["inside_scale"]})
@@ -330,6 +358,11 @@ def render_egg():
     r = sc.render
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode = "RGBA"
+    # Augen zu und zusammengekniffen entstehen am Körper, solange er noch an seinem Platz sitzt
+    for sx in (-1, 1):
+        closed_eye(look, sx)
+        squint_eye(look, sx)
+    layer.update()
     baby = ei["figure_objects"](sc)
     # Das Baby sitzt unten im Ei, ein wenig über der Schale (wie im Entwurf)
     lift = ei["GROUND"] + 0.07 - (-0.6625 * EGG["inside_scale"])
@@ -342,27 +375,80 @@ def render_egg():
     layer.update()
     figure = meshes(sc)
 
+    def named(*prefixes):
+        return [o for o in baby if o.name.startswith(prefixes)]
+
+    # Was jede Fassung zeigt: der Körper samt Bäckchen, Mund und Bläschen, dazu ihre Augen
+    plain = [o for o in baby if not o.name.startswith(("Eye", "Glint", "Closed", "Squint", "Leg", "Knuckle", "Cut"))]
+    faces = {
+        "asleep": named("Closed"),
+        "awake": named("Eye", "Glint"),
+        # Die übrigen Teile der verschmolzenen Striche heißen `Cut…` und werden nie gerendert
+        "push": named("Squint"),
+    }
+
     def cracks(stage):
         prefixes = tuple(f"Crack{k}-" for k in range(1, stage + 1))
         return [o for o in figure if o.name.startswith(prefixes)]
 
-    layers = [
-        ("inside", baby),
-        ("shell", [o for o in figure if o.name == "Egg" or o.name.startswith("Dot")]),
-        *[(f"crack-{k}", cracks(k)) for k in range(1, EGG_STAGES + 1)],
-    ]
+    shell_objects = [o for o in figure if o.name == "Egg" or o.name.startswith("Dot")]
     boxes, crops = {}, []
-    for layer_id, objects in layers:
+
+    def shoot(layer_id, objects):
         path = os.path.join(target, f"{layer_id}.png")
         render(sc, path, objects)
         left, bottom, right, top = visible_pixels(path)
         boxes[layer_id] = [left / SIZE, bottom / SIZE, right / SIZE, top / SIZE]
         crops.append(f"{layer_id}\t{left}\t{SIZE - top}\t{right - left}\t{top - bottom}")
+
+    for state in ("asleep", "awake"):
+        shoot(f"inside-{state}", plain + faces[state])
+    shoot("shell", shell_objects)
+    for k in range(1, EGG_STAGES + 1):
+        shoot(f"crack-{k}", cracks(k))
+
+    # Übersicht (CA5): ganze Bilder, wie sie im Spiel nacheinander zu sehen sind
+    views = os.path.join(out_dir, "egg-uebersicht")
+    os.makedirs(views, exist_ok=True)
+    # Ausschnitt für durchstich.sh: das Ei mit etwas Rand, in Pixeln von oben links (x, y, Breite, Höhe)
+    seen = image_box(sc, [shell], 0.03)
+    left, right = math.floor(seen[0] * SIZE), math.ceil(seen[2] * SIZE)
+    bottom, top = math.floor(seen[1] * SIZE), math.ceil(seen[3] * SIZE)
+    with open(os.path.join(views, "zuschnitt.txt"), "w", encoding="utf-8") as f:
+        f.write(f"{left} {SIZE - top} {right - left} {top - bottom}\n")
+    render(sc, os.path.join(views, "1-schlaeft.png"), plain + faces["asleep"] + shell_objects)
+    render(sc, os.path.join(views, "2-schaut.png"), plain + faces["awake"] + shell_objects + cracks(1))
+
+    # Drücken: das Baby gestreckt und angehoben, gemessen an seiner Unterkante
+    pivot = bpy.data.objects.new("PushPivot", None)
+    sc.collection.objects.link(pivot)
+    pivot.location = (0, 0, ei["GROUND"] + 0.07)
+    layer.update()
+    for o in baby:
+        world = o.matrix_world.copy()
+        o.parent = pivot
+        o.matrix_parent_inverse = pivot.matrix_world.inverted()
+        o.matrix_world = world
+    pivot.scale = PUSH["scale"]
+    pivot.location.z += PUSH["lift"]
+    layer.update()
+    shoot("inside-push", plain + faces["push"])
+    render(sc, os.path.join(views, "3-drueckt.png"), plain + faces["push"] + shell_objects + cracks(2))
+
+    # Licht in den Rissen: alle Risse dicker, warm und leuchtend, ohne Kontur
+    light_m = look["mat"]("CrackLight", CRACK_LIGHT["color"], rough=0.3, emit=CRACK_LIGHT["emit"])
+    for o in cracks(EGG_STAGES):
+        o.data.bevel_depth *= CRACK_LIGHT["thicker"]
+        o.data.materials[0] = light_m
+    layer.update()
+    shoot("crack-light", cracks(EGG_STAGES))
+    render(sc, os.path.join(views, "4-leuchtet.png"), plain + faces["push"] + shell_objects + cracks(EGG_STAGES))
+
     with open(os.path.join(target, "zuschnitt.tsv"), "w", encoding="utf-8") as f:
         f.write("\n".join(crops) + "\n")
 
-    def grid(layer_id):
-        return {"id": layer_id, "kind": "grid", "image": f"{layer_id}.webp", "box": boxes[layer_id]}
+    def option(option_id, layer_id):
+        return {"id": option_id, "image": f"{layer_id}.webp", "box": boxes[layer_id]}
 
     body_box = image_box(sc, [shell])
     meta = {
@@ -371,18 +457,23 @@ def render_egg():
         "body": body_box,
         "line": srgb(EGG["line"]),
         "layers": [
-            grid("inside"),
-            grid("shell"),
+            # Das Baby: schläft, schaut, drückt (M3.19); die erste Fassung ist die gewöhnliche
+            {"id": "inside", "kind": "choice", "options": [option(state, f"inside-{state}") for state in INSIDE]},
+            {"id": "shell", "kind": "grid", "image": "shell.webp", "box": boxes["shell"]},
             # Risse je Stufe; die Szene wählt „none“ für ein Ei ohne Risse
             {
                 "id": "cracks",
                 "kind": "choice",
-                "options": [
-                    {"id": str(k), "image": f"crack-{k}.webp", "box": boxes[f"crack-{k}"]} for k in range(1, EGG_STAGES + 1)
-                ],
+                "options": [option(str(k), f"crack-{k}") for k in range(1, EGG_STAGES + 1)],
             },
+            # Licht in allen Rissen (M3.19, CC3): die Szene blendet es kurz vor dem Schlüpfen ein
+            {"id": "light", "kind": "choice", "options": [option("on", "crack-light")]},
         ],
-        "anchors": {"top": [(body_box[0] + body_box[2]) / 2, body_box[3]]},
+        "anchors": {
+            "top": [(body_box[0] + body_box[2]) / 2, body_box[3]],
+            # Wo die Risse beginnen: dort springen die Splitter ab (M3.19, CA3)
+            "crack": [(boxes["crack-1"][0] + boxes["crack-1"][2]) / 2, (boxes["crack-1"][1] + boxes["crack-1"][3]) / 2],
+        },
     }
     with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent="\t")

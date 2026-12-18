@@ -32,6 +32,8 @@ export interface SceneProps {
 	readonly look: Look | undefined;
 	/** Name der Szene für Vorlesehilfen. */
 	readonly label: string;
+	/** Ein großer Moment dimmt den Raum (M3.19, CC2); Mochipo bleibt hell. */
+	readonly dimmed?: boolean | undefined;
 	/** Ohne Angabe bleibt die Szene stumm. */
 	readonly sound?: Sound | undefined;
 	/** Die Bühne, sobald die erste Figur geladen ist; `undefined`, wenn sie endet. */
@@ -140,6 +142,7 @@ export function Scene(props: SceneProps) {
 					alt=""
 				/>
 			))}
+			<div class="scene-dim" data-on={props.dimmed ?? false} />
 			<canvas
 				ref={canvas}
 				class="scene-canvas"

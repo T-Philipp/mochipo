@@ -543,10 +543,10 @@ export const FRESH: Reaction = {
 
 /** Das Baby ist da (M2.7): ein heller Schein ist verflogen, es staunt und gibt seinen ersten Laut. */
 export const HATCHED: Reaction = {
-	seconds: 2.2,
+	seconds: 2.4,
 	eyes: "happy",
 	mouth: "smile",
-	effects: ["sparkles"],
+	effects: ["sparkles", "hearts"],
 	sound: "coo",
 };
 

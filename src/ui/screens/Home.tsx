@@ -827,7 +827,13 @@ export function Home({
 			{showName && (
 				<p
 					key={news.at}
-					class={reason ? "moment-name moment-reason" : "moment-name"}
+					class={[
+						"moment-name",
+						reason && "moment-reason",
+						news.kind !== "aged" && "moment-evolved",
+					]
+						.filter(Boolean)
+						.join(" ")}
 					role="status"
 					style={located ? `top:${located.top - 24}px` : undefined}
 				>

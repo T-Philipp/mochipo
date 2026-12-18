@@ -797,6 +797,13 @@
 	animation: moment-name 3.5s ease-in-out forwards;
 }
 
+/* Eine neue Form (M3.19, CC2): Der Name ist größer, ein besonderer Moment */
+.moment-evolved {
+	padding: 8px 22px;
+	font-size: 1.35rem;
+	border-width: 3px;
+}
+
 /* Mit dem Grund darunter (BZ): zweizeilig, länger zu sehen (wie `REASON_MS` in `Home.tsx`) */
 .moment-reason {
 	width: max-content;
@@ -813,6 +820,10 @@
 	font-size: 0.8rem;
 	font-weight: 400;
 	line-height: 1.25;
+}
+
+.moment-evolved .moment-why {
+	font-size: 0.85rem;
 }
 
 @keyframes moment-name {

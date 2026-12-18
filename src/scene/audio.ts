@@ -5,6 +5,16 @@
  * Vokalfärbung über Filter, leichte Verstimmung bei jedem Laut. Kein Hall.
  */
 import {
+	frequencyOf,
+	type Instrument,
+	instrumentOf,
+	MUSIC_VARIANT,
+	type MusicNote,
+	type MusicVariant,
+	type PieceName,
+	piece,
+} from "./music";
+import {
 	BIRD_CUES,
 	BIRD_VOICE,
 	type ChirpName,
@@ -25,6 +35,13 @@ export interface Sound {
 	play(cue: CueName, voice: Voice, delay?: number): void;
 	/** Ein Vogelruf mit der Stimme des Vogels (M2.17). */
 	chirp(name: ChirpName, delay?: number): void;
+	/**
+	 * Musik eines großen Moments (M3.19, CC4) in der gewählten Fassung. `seconds`: Länge des
+	 * Aufbaus („rise“). Redet nicht in Laute hinein und wird von ihnen nicht verdrängt.
+	 */
+	music(name: PieceName, seconds?: number, delay?: number): void;
+	/** Fassung der Musik, zum Anhören in der Werkbank und im Zeitraffer (`?klang=…`). */
+	setMusic(variant: MusicVariant): void;
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
@@ -448,12 +465,8 @@ function playBoing(
 
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
 
-/** Atemgeräusch: gefiltertes Rauschen, das langsam an- und abschwillt. */
-function playBreath(
-	context: BaseAudioContext,
-	out: AudioNode,
-	event: SoundEvent,
-) {
+/** Eine Sekunde Rauschen je Kontext, einmal erzeugt. */
+function noiseOf(context: BaseAudioContext): AudioBuffer {
 	let buffer = noiseBuffers.get(context);
 	if (!buffer) {
 		buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
@@ -465,8 +478,17 @@ function playBreath(
 		}
 		noiseBuffers.set(context, buffer);
 	}
+	return buffer;
+}
+
+/** Atemgeräusch: gefiltertes Rauschen, das langsam an- und abschwillt. */
+function playBreath(
+	context: BaseAudioContext,
+	out: AudioNode,
+	event: SoundEvent,
+) {
 	const noise = context.createBufferSource();
-	noise.buffer = buffer;
+	noise.buffer = noiseOf(context);
 	noise.loop = true;
 	const filter = context.createBiquadFilter();
 	filter.type = "bandpass";
@@ -482,6 +504,201 @@ function playBreath(
 	noise.connect(filter).connect(amp).connect(out);
 	noise.start(event.start);
 	noise.stop(event.start + event.length + 0.02);
+}
+
+/** Ein Ton der Musik mit Beginn in der Uhr des Kontexts. */
+interface Played {
+	readonly start: number;
+	readonly length: number;
+	readonly hz: number;
+	readonly gain: number;
+}
+
+/** Lautstärke, die sofort ansetzt und abklingt: angeschlagene Instrumente. */
+function struck(
+	context: BaseAudioContext,
+	tone: Played,
+	peak: number,
+	decay: number,
+): GainNode {
+	const amp = context.createGain();
+	const end = tone.start + tone.length;
+	amp.gain.setValueAtTime(0, tone.start);
+	amp.gain.linearRampToValueAtTime(peak, tone.start + 0.004);
+	amp.gain.setTargetAtTime(0, tone.start + 0.004, decay);
+	amp.gain.setValueAtTime(0, end + 0.05);
+	return amp;
+}
+
+function sine(
+	context: BaseAudioContext,
+	hz: number,
+	type: OscillatorType = "sine",
+): OscillatorNode {
+	const oscillator = context.createOscillator();
+	oscillator.type = type;
+	oscillator.frequency.value = hz;
+	return oscillator;
+}
+
+/** Schwingungen starten und rechtzeitig nach dem Ende anhalten. */
+function run(nodes: readonly OscillatorNode[], tone: Played) {
+	for (const node of nodes) {
+		node.start(tone.start);
+		node.stop(tone.start + tone.length + 0.1);
+	}
+}
+
+/** Glockenspiel: Grundton mit zwei unharmonischen Teiltönen, klingt lang aus. */
+function playBell(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const partials = [
+		[1, 1],
+		[2.76, 0.28],
+		[5.4, 0.08],
+	] as const;
+	const nodes = partials.map(([ratio, level]) => {
+		const oscillator = sine(context, tone.hz * ratio);
+		// Höhere Teiltöne verklingen schneller: Das macht den Glockenklang weich
+		oscillator
+			.connect(
+				struck(
+					context,
+					tone,
+					tone.gain * level * 0.5,
+					tone.length / (2.5 * ratio),
+				),
+			)
+			.connect(out);
+		return oscillator;
+	});
+	run(nodes, tone);
+}
+
+/** Spieluhr: gezupfte Metallzunge, zwei leicht verstimmte Töne, kurz und zart. */
+function playMusicbox(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const first = sine(context, tone.hz);
+	const second = sine(context, tone.hz * 1.003);
+	const octave = sine(context, tone.hz * 2);
+	const decay = Math.min(0.5, tone.length / 3);
+	first.connect(struck(context, tone, tone.gain * 0.32, decay)).connect(out);
+	second
+		.connect(struck(context, tone, tone.gain * 0.22, decay * 1.4))
+		.connect(out);
+	octave
+		.connect(struck(context, tone, tone.gain * 0.1, decay / 3))
+		.connect(out);
+	run([first, second, octave], tone);
+}
+
+/** Harfe: weiche Dreieckswelle, deren Höhen schneller abklingen als der Grundton. */
+function playHarp(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const string = sine(context, tone.hz, "triangle");
+	const body = sine(context, tone.hz);
+	const soften = context.createBiquadFilter();
+	soften.type = "lowpass";
+	soften.frequency.setValueAtTime(Math.min(4000, tone.hz * 6), tone.start);
+	soften.frequency.setTargetAtTime(tone.hz * 1.5, tone.start, 0.15);
+	string
+		.connect(soften)
+		.connect(struck(context, tone, tone.gain * 0.32, tone.length / 2.5))
+		.connect(out);
+	body
+		.connect(struck(context, tone, tone.gain * 0.25, tone.length / 2))
+		.connect(out);
+	run([string, body], tone);
+}
+
+/**
+ * Klangteppich: drei leicht verstimmte Schwingungen hinter einem Filter, der sich langsam
+ * öffnet. Schwillt weich an und aus, ohne Anschlag.
+ */
+function playPad(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const end = tone.start + tone.length;
+	const nodes = [-7, 7].map((cents) => {
+		const oscillator = sine(context, tone.hz, "sawtooth");
+		oscillator.detune.value = cents;
+		return oscillator;
+	});
+	nodes.push(sine(context, tone.hz, "triangle"));
+	const filter = context.createBiquadFilter();
+	filter.type = "lowpass";
+	filter.Q.value = 0.4;
+	filter.frequency.setValueAtTime(380, tone.start);
+	filter.frequency.linearRampToValueAtTime(1300, end);
+	const attack = Math.min(1.2, tone.length * 0.4);
+	const release = Math.min(0.7, tone.length * 0.3);
+	const amp = context.createGain();
+	amp.gain.setValueAtTime(0, tone.start);
+	amp.gain.linearRampToValueAtTime(tone.gain * 0.12, tone.start + attack);
+	amp.gain.setValueAtTime(tone.gain * 0.12, end - release);
+	amp.gain.linearRampToValueAtTime(0, end);
+	for (const node of nodes) node.connect(filter);
+	filter.connect(amp).connect(out);
+	run(nodes, tone);
+}
+
+/** Knacken: ein kurzes, helles Rauschen und ein kleiner, tiefer Rumpler. */
+function playCrack(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const noise = context.createBufferSource();
+	noise.buffer = noiseOf(context);
+	const band = context.createBiquadFilter();
+	band.type = "bandpass";
+	band.frequency.value = 1700;
+	band.Q.value = 1.2;
+	noise
+		.connect(band)
+		.connect(struck(context, tone, tone.gain * 0.9, 0.018))
+		.connect(out);
+	noise.start(tone.start);
+	noise.stop(tone.start + tone.length + 0.05);
+	const thump = sine(context, 140);
+	thump.frequency.setValueAtTime(140, tone.start);
+	thump.frequency.exponentialRampToValueAtTime(70, tone.start + 0.08);
+	thump.connect(struck(context, tone, tone.gain * 0.5, 0.03)).connect(out);
+	run([thump], tone);
+}
+
+/** Klopfen auf die Schale: ein kurzer, hohler Ton. */
+function playKnock(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const knock = sine(context, tone.hz);
+	knock.frequency.setValueAtTime(tone.hz, tone.start);
+	knock.frequency.exponentialRampToValueAtTime(
+		tone.hz * 0.7,
+		tone.start + tone.length,
+	);
+	knock.connect(struck(context, tone, tone.gain * 0.6, 0.025)).connect(out);
+	run([knock], tone);
+}
+
+const INSTRUMENTS: Readonly<
+	Record<
+		Instrument,
+		(context: BaseAudioContext, out: AudioNode, tone: Played) => void
+	>
+> = {
+	bell: playBell,
+	musicbox: playMusicbox,
+	harp: playHarp,
+	pad: playPad,
+	crack: playCrack,
+	knock: playKnock,
+};
+
+/** Schließt die Töne eines Stücks an `out` an; `start` in der Uhr des Kontexts. */
+export function renderMusic(
+	context: BaseAudioContext,
+	out: AudioNode,
+	notes: readonly MusicNote[],
+	variant: MusicVariant,
+	start: number,
+): void {
+	for (const note of notes)
+		INSTRUMENTS[instrumentOf(note, variant)](context, out, {
+			start: start + note.at,
+			length: note.length,
+			hz: frequencyOf(note.note),
+			gain: note.gain,
+		});
 }
 
 /** Schließt die Töne eines Lauts an `out` an. Zeiten gelten in der Uhr des Kontexts. */
@@ -510,6 +727,7 @@ export function createSound(): Sound {
 	let muted = false;
 	let volume = 1;
 	let timbre: Timbre = "pure";
+	let variant: MusicVariant = MUSIC_VARIANT;
 	/** Lauter als 0,8 ist der Klang nie (so klang er in der Werkbank). */
 	const gainNow = () => (muted ? 0 : MAX_GAIN * volume);
 	const silent = () => muted || volume <= 0;
@@ -564,6 +782,19 @@ export function createSound(): Sound {
 				Math.random,
 			);
 			renderEvents(context, bus, events, timbre);
+		},
+		music(name, seconds, delay = 0) {
+			if (!context || !bus || silent() || context.state !== "running") return;
+			renderMusic(
+				context,
+				bus,
+				piece(name, seconds),
+				variant,
+				context.currentTime + 0.02 + delay,
+			);
+		},
+		setMusic(next) {
+			variant = next;
 		},
 		level() {
 			if (!context || silent()) return 0;

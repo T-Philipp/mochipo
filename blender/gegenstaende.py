@@ -1328,6 +1328,21 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
+# --- Splitter (M3.19, CA3): Zeigt sich ein neuer Riss, rieseln zwei, drei davon herab. Gewölbte
+# Scherben in der Farbe der Schale, eine mit Tupfen, mit der Kontur des Eis
+shard_m = clear(mat("ItemShard", EGG["color"], rough=EGG["rough"], emit=EGG["glow"], alpha=0.85, coat=1.0, method="BLENDED"))
+shard_dot = soft("ItemShardDot", EGG["pattern_colors"][0], rough=0.35, coat=0.5)
+shard_flat = (("SOLIDIFY", {"thickness": 0.012, "offset": 0}), ("BEVEL", {"width": 0.004, "segments": 2}))
+for shard_name, corners, dot in (
+    ("shard-a", ((-0.05, 0.0), (0.045, -0.012), (0.03, 0.04), (-0.01, 0.055)), (0.005, 0.02)),
+    ("shard-b", ((-0.04, 0.0), (0.04, 0.008), (-0.005, 0.045)), None),
+):
+    shard_parts = [(outline([(x, 0.03 + z) for x, z in corners]), shard_m, shard_flat)]
+    if dot:
+        shard_parts.append((ball(0.012, (dot[0], -0.008, 0.03 + dot[1]), lambda co: Vector((co.x, co.y * 0.3, co.z))), shard_dot))
+    item(shard_name, shard_parts, frame=0.16, height=0.06, line=0.45)
+    items[shard_name]["line_color"] = EGG["line"]
+
 # --- Andenken (M3.18, BV): kleine Anhängsel an Mochipo, je Vorliebe eins, wie Haarspangen. Sie
 # kleben an Wangen und Kopf und bleiben durch alle Stufen (Platzhalter-Ideen aus BU3; Muschel statt
 # Tröpfchen nach der Prüfung)
@@ -1406,7 +1421,7 @@ item(
 )
 KEEPSAKES = ["keep-nimble", "keep-curious", "keep-waterbaby", "keep-diligent", "keep-cuddly", "keep-gourmet"]
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", *KEEPSAKES]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", "shard-a", "shard-b", *KEEPSAKES]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

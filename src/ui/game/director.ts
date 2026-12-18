@@ -15,7 +15,7 @@
 import { type ReadonlySignal, signal } from "@preact/signals";
 import { isProud, wantsComfort } from "../../core/actions";
 import { formOf, stageOf } from "../../core/forms";
-import { stageDone } from "../../core/lifespan";
+import { stageDone, stageMinutesLeft } from "../../core/lifespan";
 import { traitsOf } from "../../core/traits";
 import type {
 	CareKind,
@@ -27,6 +27,7 @@ import type {
 } from "../../core/types";
 import { DEFERRED } from "../../core/whining";
 import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
+import { HATCHED_STEPS } from "../../scene/egg";
 import {
 	AGED,
 	CLEANED_ASLEEP,
@@ -52,6 +53,7 @@ import {
 } from "../../scene/expression";
 import { HEFT, heftOf, pants, slowness } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
+import type { ChangeStyle } from "../../scene/moments";
 import type { MoodName } from "../../scene/moods";
 import {
 	BOW,
@@ -93,6 +95,13 @@ export interface Director {
 	readonly hatchedAt: ReadonlySignal<number>;
 	/** Zuletzt gespielte Entwicklung, für den Namen der Form (`at`: `performance.now()`). */
 	readonly announced: ReadonlySignal<Announcement | undefined>;
+	/** Ein großer Moment dimmt den Raum (M3.19, CC2): Schlüpfen und Entwicklung bis zum Höhepunkt. */
+	readonly dimmed: ReadonlySignal<boolean>;
+	/**
+	 * Ein Schlüpfen oder eine Entwicklung läuft (M3.19): Bis die Freude vorbei ist, bleibt das
+	 * Licht an, auch wenn das Baby gleich schlafen will.
+	 */
+	readonly staged: ReadonlySignal<boolean>;
 	/** Nach dem Abschied: was die Erinnerungskarte zeigt (M2.7 c). */
 	readonly memory: ReadonlySignal<Memory | undefined>;
 	/** Zuletzt gespielte Begrüßung (M2.8), für die kleine Zeile und den Fingerzeig danach. */
@@ -223,10 +232,32 @@ function lookOfShown(shown: Shown, state: PetState): Look {
 	return lookFor(shown.form, stage, shown.growths, 1);
 }
 
-/** So lange steht das Ei mit allen Rissen da, bevor es aufspringt (beim Öffnen). */
-const BEFORE_BURST_MS = 700;
-/** Nach dem Aufspringen: dann blinzelt das Baby und gibt seinen ersten Laut. */
-const AFTER_BURST_MS = 350;
+/**
+ * Vorboten (M3.19, CC1): So viele Minuten vor einer Entwicklung schimmert das Blättchen und
+ * Mochipo ist zappelig. Platzhalter.
+ */
+const FOREWARN_MINUTES = 6 * 60;
+/** Stufen, nach denen eine neue Form kommt; das Ei schlüpft, der Senior altert nicht weiter. */
+const EVOLVING: readonly string[] = ["baby", "child", "teen"];
+
+/**
+ * Steht eine Entwicklung bald an (CC1)? Auch, wenn ihre Zeit schon um ist und sie nur noch
+ * wartet, bis Mochipo aufwacht (der Kern wechselt die Stufe nur wach).
+ */
+export function evolvesSoon(
+	state: PetState,
+	minutes = FOREWARN_MINUTES,
+): boolean {
+	if (state.death || !EVOLVING.includes(state.stage)) return false;
+	return stageMinutesLeft(stageOf(state.stage), state) <= minutes;
+}
+
+/** Art des Ablaufs je Wechsel (CC5): neue Form, Reifeform mit Blüten, Altwerden ruhig. */
+const STYLES: Readonly<Record<Change, ChangeStyle>> = {
+	evolved: "evolve",
+	matured: "bloom",
+	aged: "age",
+};
 /** So lange nach dem Erscheinen der Figur beginnt die Begrüßung (Platzhalter). */
 const GREET_DELAY_MS = 500;
 /** So viele Ereignisse merkt sich die Regie für die kleine Zeile. */
@@ -287,11 +318,34 @@ export function createDirector(session: Session): Director {
 	let busyUntil = 0;
 	/** Ein Moment läuft (Schlüpfen): Bis er vorbei ist, bleibt die Figur, wie sie ist. */
 	let playing = false;
-	/** Form beim letzten Abgleich: War es eben noch ein Ei, schlüpft es vor den Augen des Spielers. */
-	let lastForm: string | undefined;
-	let hatchedLive = false;
 	const hatchedAt = signal(0);
 	const announced = signal<Announcement | undefined>(undefined);
+	const dimmed = signal(false);
+	const staged = signal(false);
+	/**
+	 * Laufende Nummer des großen Moments: Ein Zeitgeber setzt `dimmed` und `staged` nur für
+	 * seinen eigenen Moment zurück, nie für einen neueren.
+	 */
+	let momentRun = 0;
+	/** Ein großer Moment beginnt: Licht bleibt an, der Raum dimmt (`dim`). */
+	function beginMoment(dim: boolean): number {
+		momentRun++;
+		staged.value = true;
+		dimmed.value = dim;
+		return momentRun;
+	}
+	/** Höhepunkt des Moments `run`: Das Licht im Raum kommt zurück. */
+	function brighten(run: number) {
+		if (run === momentRun) dimmed.value = false;
+	}
+	/** Ende des Moments `run`: Das Licht folgt wieder dem Kern. */
+	function endMoment(run: number) {
+		if (run !== momentRun) return;
+		staged.value = false;
+		dimmed.value = false;
+	}
+	/** Zuletzt an die Bühne gemeldete Vorboten (CC1). */
+	let anticipation = false;
 	const memory = signal<Memory | undefined>(undefined);
 	const greeted = signal<Greeted | undefined>(undefined);
 	/** Schlafen, Aufwachen und Ende einer Pause der letzten Zeit, für die kleine Zeile; nur vom Tier `awayOf`. */
@@ -412,6 +466,12 @@ export function createDirector(session: Session): Director {
 		}
 		const events = session.takeEvents().filter(isAwayEvent);
 		if (events.length > 0) away = [...away, ...events].slice(-AWAY_MAX);
+		// Vorboten einer Entwicklung (CC1): nur melden, wenn es sich ändert
+		const soon = evolvesSoon(state);
+		if (soon !== anticipation) {
+			anticipation = soon;
+			stage?.setAnticipation(soon);
+		}
 		const traits = traitsOf(state);
 		const next = characterFor(traits);
 		if (character !== next) {
@@ -442,8 +502,6 @@ export function createDirector(session: Session): Director {
 			heft = nextHeft;
 			stage?.setHeft(nextHeft, newPet);
 		}
-		if (lastForm === "egg" && state.form !== "egg") hatchedLive = true;
-		lastForm = state.form;
 		if (playing) return;
 		if (state.death) {
 			dueGreeting = undefined;
@@ -479,9 +537,7 @@ export function createDirector(session: Session): Director {
 		retryAt = 0;
 		const seenNow = () => session.markShown(now);
 		if (moment === "hatch") {
-			const live = hatchedLive;
-			hatchedLive = false;
-			void hatch(stage, lookOf(state), live, seenNow);
+			void hatch(stage, lookOf(state), seenNow);
 		} else void change(stage, from, lookOf(state), moment, state.form, seenNow);
 	}
 
@@ -561,13 +617,20 @@ export function createDirector(session: Session): Director {
 		}
 		look.value = from;
 		on.setLook(from);
+		// Groß (CC2): Der Raum dimmt bis zum Höhepunkt; das Altwerden bleibt ruhig (CC5)
+		// Das Altwerden bleibt ruhig: kein Dimmen, das Licht bleibt, wie es ist (CC5)
+		const style = STYLES[kind];
+		const run = style === "age" ? undefined : beginMoment(true);
+		// Der Raum hellt auf dem Höhepunkt auf, den die Bühne bestimmt (nicht die Wanduhr)
 		await on.transform(() => {
+			if (run !== undefined) brighten(run);
 			look.value = to;
 			on.setLook(to);
 			onSwap?.();
-		}, kind !== "evolved");
+		}, style);
 		const demo = onSwap === undefined;
 		const reaction = kind === "aged" ? AGED : GROWN;
+		if (run !== undefined) later(() => endMoment(run), reaction.seconds * 1000);
 		// Eine Vorführung hält die Figur, bis die Freude vorbei ist; dann zeigt sie, was ist
 		playing = demo && stage === on;
 		if (playing)
@@ -586,13 +649,12 @@ export function createDirector(session: Session): Director {
 		react(reaction);
 	}
 
-	/** Schlüpfen (M2.7): Das Ei springt auf, das Baby blinzelt und gibt seinen ersten Laut. */
-	async function hatch(
-		on: Stage,
-		baby: Look,
-		live: boolean,
-		onBurst?: () => void,
-	) {
+	/**
+	 * Schlüpfen (M2.7, seit M3.19 groß, CC3): Das Ei rüttelt, leuchtet und springt auf; das Baby
+	 * blinzelt, schaut sich um und gibt seinen ersten Laut. Immer der ganze Ablauf, ob es vor den
+	 * Augen des Spielers schlüpft oder beim Öffnen.
+	 */
+	async function hatch(on: Stage, baby: Look, onBurst?: () => void) {
 		playing = true;
 		try {
 			await on.prepare(["egg", baby.figure]);
@@ -608,41 +670,45 @@ export function createDirector(session: Session): Director {
 			playing = false;
 			return;
 		}
-		// Schlüpft es vor den Augen des Spielers, springt es gleich auf; sonst erst ein Blick aufs Ei
-		const now = live && on.showing() === "egg";
 		const egg = lookFor("egg", "egg", [], 1);
 		look.value = egg;
 		on.setLook(egg);
-		later(
-			() => {
-				if (stage !== on) {
-					playing = false;
-					return;
-				}
-				on.burst();
-				look.value = baby;
-				on.setLook(baby);
-				onBurst?.();
-				later(() => {
-					// Eine Vorführung hält die Figur, bis die Freude vorbei ist; dann zeigt sie, was ist
-					const demo = onBurst === undefined;
-					playing = demo;
-					if (demo)
-						later(() => {
-							playing = false;
-							sync();
-						}, HATCHED.seconds * 1000);
-					hatchedAt.value = performance.now();
-					const current = session.state.value;
-					const pet = session.pet.value;
-					if (!current || !pet) return;
-					shownMood = moodFor(current, pet);
-					on.setMood(shownMood, true);
-					react(HATCHED);
-				}, AFTER_BURST_MS);
-			},
-			now ? 0 : BEFORE_BURST_MS,
-		);
+		// Groß (CC3): Das Ei rüttelt, leuchtet, ist still und springt auf; der Raum dimmt bis dahin
+		const run = beginMoment(true);
+		await on.hatch(() => {
+			brighten(run);
+			look.value = baby;
+			on.setLook(baby);
+			onBurst?.();
+		});
+		if (stage !== on) {
+			playing = false;
+			endMoment(run);
+			return;
+		}
+		// Erst die Freude, dann die Stimmung des Kerns (auch wenn es gleich schlafen will)
+		shownMood = "content";
+		on.setMood("content", true);
+		// Das Baby hält die Augen noch zu, blinzelt, schaut sich um – dann freut es sich
+		const { eyesClosed, glance, joy } = HATCHED_STEPS;
+		on.react({ seconds: eyesClosed, eyes: "closed", mouth: "tiny" });
+		later(() => on.glance(-1, glance), eyesClosed * 1000);
+		later(() => on.glance(1, glance), (eyesClosed + glance) * 1000);
+		later(() => {
+			if (stage !== on) {
+				playing = false;
+				endMoment(run);
+				return;
+			}
+			// Die Freude spielt zu Ende, dann zeigt die Bühne, was ist; danach der Fingerzeig
+			react(HATCHED);
+			later(() => {
+				playing = false;
+				endMoment(run);
+				hatchedAt.value = performance.now();
+				sync();
+			}, HATCHED.seconds * 1000);
+		}, joy * 1000);
 	}
 
 	/**
@@ -835,6 +901,8 @@ export function createDirector(session: Session): Director {
 		look,
 		hatchedAt,
 		announced,
+		dimmed,
+		staged,
 		memory,
 		greeted,
 		acted,
@@ -887,6 +955,7 @@ export function createDirector(session: Session): Director {
 			if (quirks) next.setQuirks(quirks);
 			next.setKeepsakes(keepsakes);
 			if (heft !== undefined) next.setHeft(heft);
+			next.setAnticipation(anticipation);
 			sync();
 		},
 		sync: () => sync(),
@@ -901,7 +970,7 @@ export function createDirector(session: Session): Director {
 					state && state.stage !== "egg" && !state.death
 						? lookOf(state)
 						: lookFor("baby", "baby");
-				void hatch(stage, target, false);
+				void hatch(stage, target);
 				return;
 			}
 			if (moment === "farewell") {
@@ -1011,6 +1080,8 @@ export function createDirector(session: Session): Director {
 		stop() {
 			for (const id of timers) window.clearTimeout(id);
 			timers.clear();
+			// Ohne seine Zeitgeber endet auch ein laufender großer Moment
+			endMoment(momentRun);
 		},
 	};
 }

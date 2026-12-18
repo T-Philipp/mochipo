@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { Inside } from "./egg";
 import { EYE_STATES } from "./face";
 import {
 	type ChoiceLayer,
@@ -81,8 +82,16 @@ describe("Figuren aus Blender", () => {
 			"inside",
 			"shell",
 			"cracks",
+			"light",
 		]);
-		const cracks = egg.layers.at(-1) as ChoiceLayer;
+		// Das Baby schläft, schaut und drückt (M3.19); die Bühne wählt die Namen aus `egg.ts`
+		const inside = egg.layers[0] as ChoiceLayer;
+		expect(inside.options.map((option) => option.id)).toEqual([
+			"asleep",
+			"awake",
+			"push",
+		] satisfies Inside[]);
+		const cracks = egg.layers[2] as ChoiceLayer;
 		expect(cracks.options.map((option) => option.id)).toEqual(["1", "2", "3"]);
 		// Risse liegen oben auf der Schale; die Bruchlinie (Stufe 3) reicht bis knapp zur Mitte
 		const shell = egg.layers[1] as GridLayer;
@@ -91,6 +100,12 @@ describe("Figuren aus Blender", () => {
 			expect(option.box[3]).toBeLessThanOrEqual(top);
 			expect(option.box[1]).toBeGreaterThan(bottom + (top - bottom) * 0.45);
 		}
+		// Das Licht liegt in allen Rissen, die Splitter springen an ihnen ab (M3.19)
+		const light = egg.layers[3] as ChoiceLayer;
+		expect(light.options.map((option) => option.id)).toEqual(["on"]);
+		const crack = egg.anchors.crack;
+		expect(crack).toBeDefined();
+		expect(crack?.[1]).toBeGreaterThan(bottom + (top - bottom) * 0.5);
 	});
 
 	it("kennen jeden Augenzustand, den eine Stimmung braucht", () => {

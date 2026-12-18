@@ -28,6 +28,11 @@ export interface Pose {
 	 * sondern die Gestalt; `heft.ts` rechnet sie aus dem Kern.
 	 */
 	readonly girth: number;
+	/**
+	 * Kippeln (M3.19, CA2): Die Figur rollt auf ihrer runden Unterseite zur Seite, in Bogenmaß;
+	 * positiv kippt die Spitze nach rechts. Fürs Ei; ohne Angabe 0. Augen und Merkmale kippen mit.
+	 */
+	readonly rock?: number;
 }
 
 /** Wie stark das Gewicht die Gestalt ändert, bei `girth` 1 und −1 (Platzhalter). */
@@ -94,6 +99,7 @@ export const REST_POSE: Pose = {
 	jump: 0,
 	spin: 0,
 	girth: 0,
+	rock: 0,
 };
 
 /** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
@@ -183,7 +189,8 @@ export function deformPoint(
 
 /**
  * Dreht einen schon verformten Punkt um die Mitte des Körpers, wie er gerade steht
- * (gestaucht, zerflossen, in der Luft), um `pose.spin` Umdrehungen. `deformPoint` tut das
+ * (gestaucht, zerflossen, in der Luft), um `pose.spin` Umdrehungen; vorher kippelt er um
+ * `pose.rock` (M3.19). `deformPoint` tut das
  * selbst; für die Augen, die sich nur zum Teil mitverformen, aber ganz mitdrehen, einzeln.
  */
 export function spinPoint(
@@ -192,6 +199,7 @@ export function spinPoint(
 	out: Float32Array | number[],
 	offset = 0,
 ): void {
+	rockPoint(rig, pose.rock ?? 0, out, offset);
 	if (pose.spin === 0) return;
 	const meltHeight = 1 - 0.38 * pose.melt;
 	const puffScale = 1 + 0.1 * pose.puff;
@@ -207,6 +215,28 @@ export function spinPoint(
 	const dy = (out[offset + 1] ?? 0) - centerY;
 	out[offset] = rig.groundX + dx * cos - dy * sin;
 	out[offset + 1] = centerY + dx * sin + dy * cos;
+}
+
+/**
+ * Kippeln (M3.19): rollt einen Punkt auf der runden Unterseite um `angle` (Bogenmaß, positiv
+ * nach rechts). Gedreht wird um den Mittelpunkt der Rundung, eine halbe Körperbreite über dem
+ * Boden; er wandert dabei so weit zur Seite, wie die Unterseite abrollt.
+ */
+export function rockPoint(
+	rig: Rig,
+	angle: number,
+	out: Float32Array | number[],
+	offset = 0,
+): void {
+	if (angle === 0) return;
+	const radius = rig.width / 2;
+	const centerY = rig.groundY + radius;
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	const dx = (out[offset] ?? 0) - rig.groundX;
+	const dy = (out[offset + 1] ?? 0) - centerY;
+	out[offset] = rig.groundX + radius * angle + dx * cos + dy * sin;
+	out[offset + 1] = centerY - dx * sin + dy * cos;
 }
 
 /** Gedämpfte Feder für eine Größe: läuft dem Ziel nach und schwingt aus (Nachwabbeln). */

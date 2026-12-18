@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE } from "./balance";
 import { CATALOG, stageOf } from "./forms";
-import { stageDone } from "./lifespan";
+import { stageDone, stageIsOver, stageMinutesLeft } from "./lifespan";
 import { initialState } from "./state";
 
 describe("stageDone", () => {
@@ -24,5 +24,34 @@ describe("stageDone", () => {
 	it("bleibt zwischen 0 und 1", () => {
 		expect(stageDone(egg, { ...fresh, livedMinutes: minutes * 3 })).toBe(1);
 		expect(stageDone(egg, { ...fresh, stageEnteredAt: 5 })).toBe(0);
+	});
+});
+
+describe("stageMinutesLeft (M3.19)", () => {
+	const baby = {
+		...initialState(60, null),
+		stage: "baby" as const,
+		stageEnteredAt: 100,
+		stageCredit: 0,
+	};
+	const stage = stageOf("baby", CATALOG);
+	const day = BALANCE.stages.baby.duration;
+
+	it("zählt die gelebten Minuten bis zum Ende der Stufe, Hilfe eingerechnet", () => {
+		if (day.kind !== "fixed") throw new Error("Das Baby hat eine feste Dauer");
+		expect(stageMinutesLeft(stage, { ...baby, livedMinutes: 100 })).toBe(
+			day.minutes,
+		);
+		expect(
+			stageMinutesLeft(stage, { ...baby, livedMinutes: 160, stageCredit: 40 }),
+		).toBe(day.minutes - 100);
+	});
+
+	it("wird null oder kleiner, wenn die Stufe um ist – wie stageIsOver", () => {
+		if (day.kind !== "fixed") throw new Error("Das Baby hat eine feste Dauer");
+		const over = { ...baby, livedMinutes: 100 + day.minutes + 30 };
+		expect(stageMinutesLeft(stage, over)).toBe(-30);
+		expect(stageIsOver(stage, over)).toBe(true);
+		expect(stageIsOver(stage, { ...baby, livedMinutes: 101 })).toBe(false);
 	});
 });

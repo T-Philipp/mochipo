@@ -1,18 +1,20 @@
-"""Entwurf des Eis (M3.10, vorgezogen am 2026-12-16): das Ei im Look von Testrender 04.
+"""Das Ei (M3.10 Entwurf, M2.7 Einbau, M3.19 ausgestaltet): Bauplan im Look von Testrender 04.
 
-Baut die Szene mit `base.py` (Licht, Kamera, Kontur, Materialien) und setzt
-ein Ei hinein. Ohne Rig und ohne Ebenen; die Ebenen rendert seit M2.7 `durchstich.py` (`render_egg`).
+Baut auf der Szene aus `base.py` (Licht, Kamera, Kontur, Materialien) die Eiform mit Tupfen,
+Rissen und Bruchlinie (`build_egg`). Eine Bibliothek ohne eigenen Aufruf: `durchstich.py` lädt
+sie (`load_ei()`), rendert daraus die Ebenen nach `public/figuren/egg/` (`render_egg`) und
+`gegenstaende.py` die Schalenhälften und Splitter.
 
-Aufruf in Blender 5.3:
-    blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabeordner [variante …]
-Ohne Variante entstehen alle aus `VARIANTS`, je eine PNG-Datei mit 768 px.
+Bis M3.19 hieß die Datei `entwurf_ei.py` und renderte Varianten zum Vergleich; der Entwurf ist
+seit 2026-12-16 entschieden (`CHOSEN`), die Varianten sind entfallen (CD, 2026-12-18).
 
-Andere Skripte können das Ei über die globale Variable `EGG` abwandeln (siehe `DEFAULTS`).
-Kamera und Maßstab sind dieselben wie bei Testrender 04: Ei und Baby lassen sich direkt
-nebeneinanderlegen.
+Übersicht aller Zustände des fertigen Eis: `docs/bilder/ei-m3.19.png`. Sie entsteht mit dem Ei:
+`sh blender/durchstich.sh egg` rendert dafür ganze Bilder (`uebersicht` in `render_egg`) und setzt
+sie nebeneinander.
+
+Kamera und Maßstab sind dieselben wie bei den Formen: Ei und Baby stehen auf demselben Boden.
 """
 
-import math
 import os
 import runpy
 import sys
@@ -41,7 +43,7 @@ DEFAULTS = {
     "line": (0.42, 0.16, 0.26),  # Kontur: wie das Baby
     "alpha": 1.0,  # unter 1: durchscheinend
     "rough": 0.22,
-    "pattern": "dots",  # "dots", "zigzag" oder None
+    "pattern": "dots",  # "dots" oder None
     "pattern_colors": ((1.0, 0.62, 0.72), (0.55, 0.85, 0.72), (0.72, 0.66, 0.98)),
     "cracks": 0,  # 0 bis 3; Stufe 3 ist die Bruchlinie, an der die Schale aufspringt
     "inside": False,  # das Baby schläft im Ei (nur sinnvoll mit alpha < 1)
@@ -55,32 +57,6 @@ CHOSEN = {
     "rough": 0.12,
     "inside": True,
 }
-
-VARIANTS = {
-    "gewaehlt": CHOSEN,
-    "gewaehlt-risse-1": {**CHOSEN, "cracks": 1},
-    "gewaehlt-risse-2": {**CHOSEN, "cracks": 2},
-    "gewaehlt-risse-3": {**CHOSEN, "cracks": 3},
-    "baby": None,  # zum Vergleich: das Baby der Werkbank im selben Maßstab
-    "tupfen": {},
-    "zickzack": {"pattern": "zigzag"},
-    "risse-1": {"cracks": 1},
-    "risse-2": {"cracks": 2},
-    "gelee": {
-        "pattern": None,
-        "color": (1.0, 0.78, 0.84),
-        "alpha": 0.5,
-        "rough": 0.1,
-        "inside": True,
-    },
-    "gelee-tupfen": {
-        "color": (1.0, 0.86, 0.88),
-        "alpha": 0.62,
-        "rough": 0.12,
-        "inside": True,
-    },
-}
-
 
 def build_scene(form):
     """Baut die Szene mit dem Look-Skript, ohne dass es rendert. Liefert seine Helfer."""
@@ -241,11 +217,6 @@ def build_egg(look, egg, part=None):
             if part is not None and (abs(fz - break_z(fx)) < size * 1.6 or (fz > break_z(fx)) != (part == "top")):
                 continue
             flat_dot(f"Dot{i}{suffix}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
-    elif egg["pattern"] == "zigzag":
-        # Ein Zickzack-Band um die Mitte, wie beim gezeichneten Ei der Werkbank
-        steps = 14
-        zig = [(-0.97 + 1.94 * i / steps, (0.12 if i % 2 else -0.04)) for i in range(steps + 1)]
-        line_on_shell("Zigzag", [(x * r, middle + z * r) for x, z in zig], 0.032 * r * 2, dot_ms[0], noline)
 
     # Risse: dunkle Linien in der Farbe der Kontur, von oben nach unten länger. Ohne eigene
     # Kontur, sonst werden sie so dick wie der Umriss. Namen `Crack<stufe>-<nr>`: Die Ebenen
@@ -267,43 +238,3 @@ def build_egg(look, egg, part=None):
             line_on_shell("Crack3-0", zig, 0.009 * r * 2, crack_m, noline)
 
     return shell
-
-
-def render_variant(out_dir, name, change):
-    if change is None:
-        build_scene(BABY)
-    else:
-        egg = {**DEFAULTS, **globals().get("EGG", {}), **change}
-        inner = {**BABY, "scale": egg["inside_scale"]}
-        look = build_scene(inner)
-        sc = bpy.data.scenes["Mochi"]
-        baby = figure_objects(sc)
-        if egg["inside"]:
-            # Das Baby sitzt unten im Ei, ein wenig über der Schale
-            lift = GROUND + 0.07 - (-0.6625 * egg["inside_scale"])
-            for o in baby:
-                o.location.z += lift
-        else:
-            for o in baby:
-                bpy.data.objects.remove(o, do_unlink=True)
-        build_egg(look, egg)
-        sc.render.line_thickness = 3.0
-        fs = sc.view_layers[0].freestyle_settings
-        fs.linesets[0].linestyle.color = egg["line"]
-    sc = bpy.data.scenes["Mochi"]
-    sc.render.filepath = os.path.join(out_dir, f"{name}.png")
-    sc.render.image_settings.file_format = "PNG"
-    sc.render.image_settings.color_mode = "RGBA"
-    bpy.ops.render.render(write_still=True, scene=sc.name)
-
-
-argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-if argv:
-    out = os.path.abspath(argv[0])
-    os.makedirs(out, exist_ok=True)
-    wanted = argv[1:] or list(VARIANTS)
-    unknown = [n for n in wanted if n not in VARIANTS]
-    if unknown:
-        raise SystemExit(f"Unbekannte Variante: {', '.join(unknown)}")
-    for name in wanted:
-        render_variant(out, name, VARIANTS[name])

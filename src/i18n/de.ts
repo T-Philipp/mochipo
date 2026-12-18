@@ -128,6 +128,17 @@ export const de = {
 			triller: "Triller",
 			piu: "Piu",
 		},
+		// Musik der großen Momente (M3.19): erster Knopf spielt den ganzen Moment
+		music: {
+			glocken: "Glocken ▶",
+			spieluhr: "Spieluhr ▶",
+			harfe: "Harfe ▶",
+			rise: "Aufbau",
+			climax: "Höhepunkt",
+			fanfare: "Jubel",
+			welcome: "Willkommen",
+			calm: "Altwerden",
+		},
 		scene: {
 			label: "Szene",
 			room: "Zimmer",

@@ -44,6 +44,24 @@ export function stageDone(
 	return Math.min(1, Math.max(0, done / total));
 }
 
+/**
+ * Wie viele gelebte Minuten der aktuellen Stufe noch bleiben (M3.19: Vorboten einer
+ * Entwicklung). Hilfe des Spielers zählt als gelebte Zeit. Null oder weniger: Die Zeit ist um,
+ * der Wechsel kommt im nächsten wachen Takt.
+ */
+export function stageMinutesLeft(
+	stage: Pick<StageDef, "duration">,
+	state: Pick<
+		PetState,
+		"tallies" | "livedMinutes" | "stageEnteredAt" | "stageCredit"
+	>,
+): number {
+	return (
+		stageMinutes(stage, state) -
+		(state.livedMinutes - state.stageEnteredAt + state.stageCredit)
+	);
+}
+
 /** Ist die Zeit in der aktuellen Stufe um? Hilfe des Spielers zählt als gelebte Zeit. */
 export const stageIsOver = (
 	stage: Pick<StageDef, "duration">,
@@ -51,6 +69,4 @@ export const stageIsOver = (
 		PetState,
 		"tallies" | "livedMinutes" | "stageEnteredAt" | "stageCredit"
 	>,
-): boolean =>
-	state.livedMinutes - state.stageEnteredAt + state.stageCredit >=
-	stageMinutes(stage, state);
+): boolean => stageMinutesLeft(stage, state) <= 0;

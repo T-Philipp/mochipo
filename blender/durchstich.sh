@@ -80,6 +80,25 @@ for form in "$work"/*/; do
 	fi
 done
 
+# Übersicht des Eis (M3.19, CA5): die ganzen Bilder aus `render_egg`, zugeschnitten, nebeneinander
+# auf dem Grund der Entwürfe – schläft, schaut beim ersten Riss, drückt, Licht in den Rissen
+if [ -d "$work/egg-uebersicht" ]; then
+	read -r x y width height <"$work/egg-uebersicht/zuschnitt.txt"
+	inputs=""
+	crops=""
+	labels=""
+	count=0
+	for image in "$work"/egg-uebersicht/*.png; do
+		inputs="$inputs -i $image"
+		crops="$crops[$count:v]crop=$width:$height:$x:$y[c$count];"
+		labels="$labels[c$count]"
+		count=$((count + 1))
+	done
+	# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+	ffmpeg -loglevel error -y $inputs -f lavfi -i "color=c=0xF6EEE4:s=$((width * count))x$height" \
+		-filter_complex "$crops${labels}hstack=$count[row];[$count:v][row]overlay" -frames:v 1 "$repo/docs/bilder/ei-m3.19.png"
+fi
+
 # Effekt-Elemente: eine Spalte je Bild, für alle Formen
 rm -f "$out"/effekte.*
 stack hstack "$work/effekte.png" "$work"/effekte/*.png

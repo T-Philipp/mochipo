@@ -252,6 +252,29 @@ describe("Drehung (M2.17, Purzelbaum)", () => {
 		expect(upright[1]).toBeCloseTo(direct[1] ?? 0);
 	});
 
+	it("kippelt auf der Unterseite (M3.19): die Spitze zur Seite, der Boden bleibt am Boden", () => {
+		const rocking = { ...REST_POSE, rock: 0.2 };
+		const top = [0, 0];
+		deformPoint(rig, rocking, undefined, [], 0.5, 0.7, top);
+		expect(top[0]).toBeGreaterThan(0.55);
+		// Der tiefste Punkt der Rundung hebt kaum ab
+		const bottom = [0, 0];
+		deformPoint(rig, rocking, undefined, [], 0.5, 0.1, bottom);
+		expect(Math.abs((bottom[1] ?? 0) - 0.1)).toBeLessThan(0.01);
+		// Nach links genauso weit
+		const mirrored = [0, 0];
+		deformPoint(
+			rig,
+			{ ...REST_POSE, rock: -0.2 },
+			undefined,
+			[],
+			0.5,
+			0.7,
+			mirrored,
+		);
+		expect((top[0] ?? 0) - 0.5).toBeCloseTo(0.5 - (mirrored[0] ?? 0));
+	});
+
 	it("rollt im Uhrzeigersinn: nach einer Vierteldrehung zeigt die Kuppe nach rechts", () => {
 		const [x, y] = at(0.25, 0.5, 0.7);
 		expect(x).toBeCloseTo(0.8);

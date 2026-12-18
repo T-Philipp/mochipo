@@ -329,8 +329,9 @@ export async function visit(
 	diary.visits++;
 	await page.goto("/");
 	await ready(page);
-	// Begrüßung, Schlüpfen, Entwicklung oder Abschied spielen beim Öffnen
-	await pass(page, diary, 8000);
+	// Begrüßung, Schlüpfen, Entwicklung oder Abschied spielen beim Öffnen; eine Entwicklung
+	// dauert seit M3.19 samt Freude rund 12 Sekunden (CC2)
+	await pass(page, diary, 14_000);
 	let seen = await look(page);
 	if (options.idle) {
 		// Der Abschied spielt erst, wenn seine Bilder geladen sind (echte Zeit)

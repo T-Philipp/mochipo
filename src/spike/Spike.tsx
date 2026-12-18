@@ -15,6 +15,11 @@ import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
 import { MOODS, type MoodName } from "../scene/moods";
 import {
+	MUSIC_VARIANTS,
+	type MusicVariant,
+	type PieceName,
+} from "../scene/music";
+import {
 	BOW,
 	GOOD_NIGHT,
 	NO_TRAITS,
@@ -64,6 +69,23 @@ const SPROUTS = ["bud", "bloom", "seed"] as const;
 const sound = createSound();
 /** Vogelrufe zum Anhören (M2.17). */
 const CHIRPS = Object.keys(BIRD_CUES) as ChirpName[];
+/** Musik der großen Momente zum Anhören (M3.19, CC4): je Fassung jedes Stück. */
+const MUSIC = Object.keys(MUSIC_VARIANTS) as MusicVariant[];
+const PIECES = [
+	"rise",
+	"climax",
+	"fanfare",
+	"welcome",
+	"calm",
+] as const satisfies readonly PieceName[];
+/** Ein Moment am Stück: Aufbau, Höhepunkt, Jubel – wie bei einer Entwicklung. */
+function playMoment(variant: MusicVariant) {
+	sound.hush();
+	sound.setMusic(variant);
+	sound.music("rise", 8);
+	sound.music("climax", undefined, 8);
+	sound.music("fanfare", undefined, 9);
+}
 
 /** Eigenheiten zum Ansehen: eine Vorliebe voll, keine, oder ein alter Senior (M3.16). */
 const quirksFor = (name: string) =>
@@ -409,6 +431,31 @@ export function Spike() {
 									</button>
 								))}
 							</fieldset>
+							{/* Musik der großen Momente (M3.19, CC4): Philipp wählt eine Fassung */}
+							{MUSIC.map((variant) => (
+								<fieldset
+									key={variant}
+									class="spike-row spike-row-three"
+									aria-label={t(`spike.music.${variant}`)}
+								>
+									<button type="button" onClick={() => playMoment(variant)}>
+										{t(`spike.music.${variant}`)}
+									</button>
+									{PIECES.map((name) => (
+										<button
+											key={name}
+											type="button"
+											onClick={() => {
+												sound.hush();
+												sound.setMusic(variant);
+												sound.music(name, name === "rise" ? 5 : undefined);
+											}}
+										>
+											{t(`spike.music.${name}`)}
+										</button>
+									))}
+								</fieldset>
+							))}
 						</>
 					)}
 					<div class="spike-row spike-row-three spike-tabs" role="tablist">

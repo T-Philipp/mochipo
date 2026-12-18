@@ -49,6 +49,20 @@ import {
 	sampleEffect,
 } from "./effects";
 import {
+	crackStage,
+	EGG,
+	EGG_FIGURE,
+	HATCH,
+	HATCH_BURST,
+	HATCHED_STEPS,
+	hatchFrame,
+	type Inside,
+	insideOf,
+	rockDelay,
+	rockKick,
+	tapKick,
+} from "./egg";
+import {
 	cutUvs,
 	type EyeMotion,
 	type EyeRest,
@@ -96,6 +110,15 @@ import {
 import { HEFT, roundOf, slowness } from "./heft";
 import { FIGURE_PER_HEIGHT, FIGURE_SCALE, GROUND, PROP_SCALE } from "./layout";
 import { type Look, tintColor, tintMatrix } from "./looks";
+import {
+	CHANGES,
+	type ChangeStyle,
+	changeEnds,
+	changeFrame,
+	moteAt,
+	SCATTER_SECONDS,
+	swapAt,
+} from "./moments";
 import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
 import {
 	calm,
@@ -294,20 +317,28 @@ export interface Stage {
 	sceneX(clientX: number): number;
 	/** Der Gegenstand wackelt kurz (der Blütenbaum, wenn das Spiel beginnt). */
 	wiggleProp(name: string): void;
-	/** Die Figur, die gerade zu sehen ist (Ordnername), oder keine. */
-	showing(): string | undefined;
 	/**
-	 * Das Ei springt auf (M2.7): ein heller Schein, die Schale verschwindet, ihre Hälften
-	 * fliegen auseinander und bleiben kurz liegen. Danach zeigt `setLook` das Baby.
+	 * Das Ei schlüpft (M2.7, seit M3.19 groß, CC3): Es rüttelt immer heftiger, Licht dringt durch
+	 * die Risse, einen Moment ist es still, dann springt die Schale mit hellem Schein und Funken
+	 * auf, ihre Hälften fliegen auseinander. Dort ruft die Bühne `swap` (die Regie zeigt das Baby)
+	 * und erfüllt sich. Zeigt die Bühne gerade kein Ei, gleich.
 	 */
-	burst(): void;
+	hatch(swap: () => void): Promise<void>;
 	/**
-	 * Entwicklung (M2.7): Mochipo leuchtet auf, wird zur hellen Silhouette und wabbelt
-	 * immer schneller; auf dem hellsten Punkt ruft die Bühne `swap` (dort wechselt die
-	 * Figur), dann Schein und Funken, und es wird wieder farbig. `short`: die kurze Fassung
-	 * ohne Silhouette und Wabbeln (Reifung, Altwerden). Erfüllt sich am Ende.
+	 * Entwicklung (M2.7, seit M3.19 groß, CC2): Ankündigung mit Lichtpünktchen, die heranziehen,
+	 * dann wird Mochipo zur hellen Silhouette, wabbelt immer schneller, die Pünktchen kreisen;
+	 * auf dem Höhepunkt ruft die Bühne `swap` (dort wechselt die Figur), Schein und Funkenregen,
+	 * und es wird wieder farbig. „bloom“ mit Blüten statt Funken, „age“ kurz und ruhig. Dazu die
+	 * Musik. Erfüllt sich, wenn die Farbe zurück ist. Den Raum dimmt die Regie.
 	 */
-	transform(swap: () => void, short: boolean): Promise<void>;
+	transform(swap: () => void, style: ChangeStyle): Promise<void>;
+	/**
+	 * Vorboten einer Entwicklung (M3.19, CC1): Das Blättchen schimmert, ab und zu funkelt es,
+	 * und Mochipo ist zappelig.
+	 */
+	setAnticipation(on: boolean): void;
+	/** Mochipo schaut so lange zur Seite (−1 links, 1 rechts), etwa nach dem Schlüpfen. */
+	glance(side: number, seconds: number): void;
 	/**
 	 * Abschied (M2.7 c): Mochipo wird hell und steigt als kleines Licht auf; danach ist keine
 	 * Figur mehr zu sehen. `animated: false` nimmt sie ohne Ablauf weg (Abschied schon gesehen).
@@ -326,14 +357,13 @@ const GLOW_SECONDS = 0.9;
 const BURST_SECONDS = 2.4;
 /** Abschied: so lange hellt Mochipo auf, so lange schwebt das Licht. Platzhalter. */
 const AWAY = { rise: 1.6, float: 2.6 } as const;
-/**
- * Entwicklung: so lange hellt Mochipo auf (`rise`), so hell wird es (`peak`, 1 = weiß), so
- * lange kehrt die Farbe zurück (`fall`). Platzhalter.
- */
-const CHANGE = {
-	full: { rise: 1.6, peak: 1, fall: 0.8 },
-	short: { rise: 0.45, peak: 0.55, fall: 0.55 },
-} as const;
+/** Lichtpünktchen und Funken schimmern golden (CC2); bei der Reifeform rosa (CC5). */
+const GOLD = [1, 0, 0, 0, 0.9, 0, 0, 0, 0.62];
+const PINK = [1, 0, 0, 0, 0.74, 0, 0, 0, 0.86];
+/** Funken beim Aufspringen der Schale: kleiner als die Pünktchen einer Entwicklung. */
+const SPARK_SIZE = 0.6;
+/** So hell schimmert das Blättchen bei den Vorboten einer Entwicklung, im Takt (CC1). */
+const SHIMMER_BRIGHT = 0.24;
 /** Wahl einer Auswahl-Ebene, die keine Fassung zeigt. */
 export const NONE = "none";
 /** So lange braucht Mochipo, um einmal quer über die Bühne zu hüpfen (Platzhalter, M2.6). */
@@ -410,8 +440,9 @@ const KEEPSAKE_SLOTS = [
 const KEEPSAKE_SIZE = 0.26;
 
 /** Stumm: für eine Bühne ohne Klang. */
-const SILENT: Pick<Sound, "play" | "level" | "hush"> = {
+const SILENT: Pick<Sound, "play" | "level" | "hush" | "music"> = {
 	play() {},
+	music() {},
 	level: () => 0,
 	hush() {},
 };
@@ -606,17 +637,42 @@ export function createStage(options: StageOptions): Stage {
 	let glow: { x: number; y: number; age: number; size: number } | undefined;
 	/** Figur, die nach dem Aufspringen nicht mehr gezeichnet wird, bis die nächste da ist. */
 	let burstFigure: string | undefined;
-	/** Laufende Entwicklung; `bright` hellt Mochipo auf (0 bis 1). */
+	/**
+	 * Laufende Entwicklung; `bright` hellt Mochipo auf (0 bis 1). Sie bleibt, bis die Pünktchen
+	 * verglüht sind; `resolved`: das Versprechen ist schon erfüllt.
+	 */
 	let change:
 		| {
 				age: number;
-				short: boolean;
+				style: ChangeStyle;
 				swapped: boolean;
+				resolved: boolean;
 				swap: () => void;
 				done: () => void;
 		  }
 		| undefined;
 	let bright = 0;
+	/** Mochipo schaut in der Ankündigung zu den Pünktchen hinauf, 0..1. */
+	let gazeLift = 0;
+	/** Funken beim Aufspringen der Schale, Sekunden seit dem Aufspringen. */
+	let sparks: number | undefined;
+	// --- Das Ei (M3.19): Kippeln, das Baby darin, Rissstufe, Licht in den Rissen, Schlüpfen ---
+	const rock: Spring = { value: 0, velocity: 0 };
+	let rockIn = 3;
+	let pushIn = 2;
+	let peekUntil = 0;
+	let pushUntil = 0;
+	/** Rissstufe des gezeigten Eis; `undefined`, solange kein Ei zu sehen war. */
+	let eggCracks: number | undefined;
+	let eggInside: Inside = "asleep";
+	let eggLight = 0;
+	let hatching:
+		| { age: number; swap: () => void; done: () => void; shards: number }
+		| undefined;
+	let shardCount = 0;
+	/** Vorboten einer Entwicklung (CC1). */
+	let anticipating = false;
+	let anticipateIn = 4;
 	/** Laufender Abschied und das aufsteigende Licht (in der Welt, `age` in Sekunden). */
 	let away: { age: number; done: () => void } | undefined;
 	let light: { x: number; y: number; age: number; size: number } | undefined;
@@ -911,6 +967,20 @@ export function createStage(options: StageOptions): Stage {
 		}
 		const next = loaded.get(wanted.figure);
 		if (!next) return;
+		// Ein neuer Riss im Ei, während es zu sehen ist (M3.19, CA3): Ruck, Splitter, Knacken
+		const cracks =
+			wanted.figure === EGG_FIGURE
+				? crackStage(wanted.choices.cracks)
+				: undefined;
+		if (
+			cracks !== undefined &&
+			eggCracks !== undefined &&
+			cracks > eggCracks &&
+			shownName === EGG_FIGURE &&
+			!hatching
+		)
+			crackNow();
+		eggCracks = cracks;
 		lookHue = wanted.hue;
 		lookSaturation = wanted.saturation;
 		tint = tintMatrix(lookHue, lookSaturation * (1 - pale));
@@ -1103,13 +1173,24 @@ export function createStage(options: StageOptions): Stage {
 					age: 0,
 					strength: 0.022 * shown.unit,
 				});
-			squash.velocity -= 1.6 * motion.sway;
-			sound.play("blub", voice);
 			const { rig } = shown;
 			const zone = touchZone(
 				(finger.x - rig.groundX) / (rig.width / 2),
 				(finger.y - rig.groundY) / rig.height,
 			);
+			// Das Ei (M3.19, CA1, CA2): kippelt weg von der Hand, das Baby schaut kurz heraus
+			if (shownName === EGG_FIGURE) {
+				if (!hatching) {
+					rock.velocity += tapKick(finger.x - rig.groundX) * motion.sway;
+					peekUntil = time + EGG.peekSeconds;
+					sound.music("knock");
+				}
+				options.onPet?.(zone);
+				finger = undefined;
+				return;
+			}
+			squash.velocity -= 1.6 * motion.sway;
+			sound.play("blub", voice);
 			// An der Seite weicht Mochipo vom Finger weg
 			if (zone === "side")
 				lean.velocity -= Math.sign(finger.x - rig.groundX) * 2.2 * motion.sway;
@@ -1127,6 +1208,8 @@ export function createStage(options: StageOptions): Stage {
 	// --- Rechnen ---
 	function update(seconds: number, rig: Rig, unit: number) {
 		time += seconds;
+		// Das Ei atmet nicht und hat keine Einfälle: Es kippelt (M3.19, CA2)
+		const egg = shownName === EGG_FIGURE;
 		// Das Gewicht gleitet in rund einer Sekunde zum neuen Wert, wie ein Atemzug
 		heft = smooth(heft, heftTarget, 3, seconds);
 		const tempo =
@@ -1159,7 +1242,8 @@ export function createStage(options: StageOptions): Stage {
 			!reaction &&
 			!watchedScreen &&
 			!change &&
-			!hiddenFigure
+			!hiddenFigure &&
+			!egg
 		) {
 			// Schaut jemand zu und beschäftigt sich, kommen Einfälle doppelt so oft
 			idleIn -= time < attentiveUntil ? seconds * 2 : seconds;
@@ -1175,6 +1259,31 @@ export function createStage(options: StageOptions): Stage {
 					lookUntil = time + 1.4;
 					lookSide = Math.random() < 0.5 ? -1 : 1;
 				} else playOnce(act);
+			}
+		}
+
+		// Vorboten einer Entwicklung (CC1): ab und zu funkelt es oder Mochipo zappelt, nur wach
+		if (
+			anticipating &&
+			!egg &&
+			mood !== MOODS.asleep &&
+			!finger &&
+			!once &&
+			!reaction &&
+			!change &&
+			!hiddenFigure
+		) {
+			anticipateIn -= seconds;
+			if (anticipateIn <= 0) {
+				anticipateIn = 5 + Math.random() * 4;
+				const wiggle = !motion.instead.wiggle && Math.random() < 0.5;
+				if (wiggle) playOnce("wiggle");
+				else if (!motion.skips.includes("sparkles"))
+					react({ seconds: 1.3, effects: ["sparkles"] });
+				else {
+					lookUntil = time + 1.4;
+					lookSide = Math.random() < 0.5 ? -1 : 1;
+				}
 			}
 		}
 
@@ -1198,6 +1307,18 @@ export function createStage(options: StageOptions): Stage {
 			else targets = overlayClip(targets, clip, once.time);
 		}
 		targets = calm(targets, motion);
+		if (egg) {
+			once = undefined;
+			targets = {
+				...targets,
+				squash: 1,
+				lean: 0,
+				melt: 0,
+				puff: 0,
+				jump: 0,
+				spin: 0,
+			};
+		}
 
 		const leanIn =
 			character.leansIntoTouch && finger
@@ -1251,6 +1372,12 @@ export function createStage(options: StageOptions): Stage {
 		const [wantLeft, wantRight] = reaction?.lids ?? OPEN_LIDS;
 		winkLeft = smooth(winkLeft, wantLeft, 40, seconds);
 		winkRight = smooth(winkRight, wantRight, 40, seconds);
+		if (egg) stepEgg(seconds);
+		else {
+			rock.value = 0;
+			rock.velocity = 0;
+			eggLight = 0;
+		}
 
 		// Delle: folgt dem Finger straff, schwingt nach dem Loslassen aus
 		let targetX = 0;
@@ -1325,11 +1452,12 @@ export function createStage(options: StageOptions): Stage {
 			const skipped = motion.skips.includes(name);
 			const on =
 				!skipped &&
+				!egg &&
 				(mood.effects.includes(name) ||
 					(reaction?.effects?.includes(name) ?? false));
 			// Merkmale der Vorlieben laufen leise mit, nur wach (M3.16)
 			const quiet =
-				skipped || mood === MOODS.asleep
+				skipped || egg || mood === MOODS.asleep
 					? 0
 					: QUIET_EFFECTS * (quirks.effects[name] ?? 0);
 			effectLevels.set(
@@ -1346,6 +1474,8 @@ export function createStage(options: StageOptions): Stage {
 			lookX = (target.x - rig.groundX) * 0.06;
 			lookY = (target.y - (rig.groundY + rig.height / 2)) * 0.06;
 		} else if (time < lookUntil) lookX = lookSide * 0.012 * unit;
+		// In der Ankündigung einer Entwicklung schaut Mochipo zu den Pünktchen hinauf (CC2)
+		if (gazeLift > 0) lookY = gazeLift * 0.01 * unit;
 		gazeX = smooth(gazeX, clamp(lookX, 0.012 * unit), 8, seconds);
 		gazeY = smooth(gazeY, clamp(lookY, 0.01 * unit), 8, seconds);
 	}
@@ -1605,40 +1735,241 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
-	/** Schein an Mochipos Stelle: wächst und verblasst (Schlüpfen, Entwicklung). */
-	function flash() {
+	/** Schein an Mochipos Stelle: wächst und verblasst (Schlüpfen, Entwicklung). `size`: Faktor. */
+	function flash(size = 1) {
 		const dome = worldNow().dome;
 		if (dome)
-			glow = { x: dome.x, y: dome.height / 2, age: 0, size: dome.height };
+			glow = {
+				x: dome.x,
+				y: dome.height / 2,
+				age: 0,
+				size: dome.height * size,
+			};
 	}
 
-	/** Ein Schritt der Entwicklung: aufhellen und wabbeln, tauschen, wieder Farbe. */
+	/** Ein Schritt der Entwicklung (CC2): Ankündigung, Aufbau, Tausch, Farbe kehrt zurück. */
 	function stepChange(seconds: number) {
 		if (!change) return;
 		change.age += seconds;
-		const { rise, peak, fall } = change.short ? CHANGE.short : CHANGE.full;
-		if (!change.swapped) {
-			const t = Math.min(1, change.age / rise);
-			bright = peak * t * t * (3 - 2 * t);
-			// Wabbelt immer schneller und kräftiger
-			if (!change.short)
-				squash.velocity +=
-					Math.sin(change.age * (9 + 30 * t)) * 34 * t * seconds * motion.sway;
-			if (change.age < rise) return;
+		const timing = CHANGES[change.style];
+		const frame = changeFrame(timing, change.age);
+		bright = frame.bright;
+		gazeLift = frame.gazeUp;
+		// Wabbelt immer schneller und kräftiger
+		if (frame.wobble > 0)
+			squash.velocity +=
+				Math.sin(change.age * (9 + 30 * frame.wobble)) *
+				34 *
+				frame.wobble *
+				seconds *
+				motion.sway;
+		if (!change.swapped && change.age >= swapAt(timing)) {
 			change.swapped = true;
 			change.swap();
-			flash();
-			react({ seconds: 1.4, effects: ["sparkles"] });
-			sound.play("blub", voice);
+			if (change.style === "age") flash();
+			else {
+				flash(1.8);
+				sound.music("climax");
+				// Die Jubelmelodie, wenn die neue Form zu sehen ist
+				sound.music("fanfare", undefined, timing.fall * 0.7);
+				if (change.style === "evolve")
+					react({ seconds: 1.6, effects: ["sparkles"] });
+			}
+		}
+		if (
+			change.swapped &&
+			!change.resolved &&
+			change.age >= changeEnds(timing)
+		) {
+			change.resolved = true;
+			bright = 0;
+			gazeLift = 0;
+			change.done();
+		}
+		// Die Pünktchen stieben noch, wenn die Farbe schon zurück ist
+		const until =
+			timing.motes > 0
+				? Math.max(changeEnds(timing), swapAt(timing) + SCATTER_SECONDS)
+				: changeEnds(timing);
+		if (change.resolved && change.age >= until) change = undefined;
+	}
+
+	/** Ein Schritt des Eis (M3.19): kippelt von selbst und beim Antippen, das Baby, das Schlüpfen. */
+	function stepEgg(seconds: number) {
+		const stage = eggCracks ?? 0;
+		if (hatching) {
+			hatching.age += seconds;
+			const frame = hatchFrame(hatching.age, motion.sway);
+			rock.value = frame.rock;
+			rock.velocity = 0;
+			eggLight = frame.light;
+			bright = frame.bright;
+			eggInside = frame.inside;
+			const nextShards = HATCH.shardsAt[hatching.shards];
+			if (nextShards !== undefined && hatching.age >= nextShards) {
+				hatching.shards++;
+				shardsFly(2);
+				sound.music("crack");
+			}
+			if (hatching.age >= HATCH_BURST) burstNow();
 			return;
 		}
-		const t = Math.min(1, (change.age - rise) / fall);
-		bright = peak * (1 - t);
-		if (t < 1) return;
-		const { done } = change;
-		change = undefined;
+		eggLight = smooth(eggLight, 0, 4, seconds);
+		rockIn -= seconds;
+		if (rockIn <= 0) {
+			rockIn = rockDelay(stage, Math.random());
+			rock.velocity += rockKick(stage, Math.random()) * motion.sway;
+		}
+		// Wach drückt das Baby ab und zu gegen die Schale, das Ei kippelt dabei (CA1)
+		if (stage >= EGG.awakeFrom) {
+			pushIn -= seconds;
+			if (pushIn <= 0) {
+				pushIn = rockDelay(stage, Math.random()) * 1.3;
+				pushUntil = time + EGG.pushSeconds;
+				rock.velocity += rockKick(stage, Math.random()) * 0.6 * motion.sway;
+			}
+		}
+		stepSpring(
+			rock,
+			0,
+			EGG.stiffness,
+			dampingFor(motion, EGG.stiffness, EGG.damping),
+			seconds,
+		);
+		rock.value = clamp(rock.value, EGG.maxRock);
+		eggInside = insideOf(stage, time, peekUntil, pushUntil);
+	}
+
+	/** Ein neuer Riss (CA3): Ruck, das Baby drückt, Splitter rieseln, es knackt. */
+	function crackNow() {
+		rock.velocity +=
+			(Math.random() < 0.5 ? -1 : 1) * EGG.crackKick * motion.sway;
+		pushUntil = time + EGG.pushSeconds;
+		shardsFly(EGG.shards);
+		sound.music("crack");
+	}
+
+	/** Splitter springen an den Rissen ab, fallen und bleiben kurz liegen. */
+	function shardsFly(count: number) {
+		if (!shown) return;
+		const at = shown.figure.anchors.crack ?? shown.figure.anchors.top;
+		if (!at) return;
+		const x = (at[0] - 0.5) * scale + standX;
+		const h = (at[1] - groundOfShown()) * scale;
+		const strength = 0.5 + 0.5 * motion.sway;
+		for (let i = 0; i < count; i++) {
+			const id = i % 2 === 0 ? "shard-a" : "shard-b";
+			if (!spriteOf(id)) continue;
+			const side = Math.random() < 0.5 ? -1 : 1;
+			const prop = createProp("thing", x, 0.03, h);
+			prop.shown.value = 1;
+			// Sie rieseln am Ei herab und landen nah davor, nicht quer über die Bühne
+			prop.vx = side * (0.08 + Math.random() * 0.18) * strength;
+			prop.vh = (0.3 + Math.random() * 0.4) * strength;
+			prop.spin = side * (4 + Math.random() * 5) * strength;
+			prop.resting = false;
+			props.set(`burst-shard-${shardCount++}`, {
+				prop,
+				sprite: id,
+				grab: undefined,
+				until: time + EGG.shardSeconds,
+			});
+		}
+	}
+
+	/**
+	 * Die Schale springt auf (CC3): heller Schein, Funken, die Hälften fliegen auseinander; die
+	 * Regie zeigt das Baby (`swap`).
+	 */
+	function burstNow() {
+		const run = hatching;
+		if (!run) return;
+		hatching = undefined;
 		bright = 0;
-		done();
+		eggLight = 0;
+		rock.value = 0;
+		rock.velocity = 0;
+		const dome = worldNow().dome;
+		if (dome && shown) {
+			burstFigure = shownName;
+			flash(1.8);
+			sparks = 0;
+			const side = Math.random() < 0.5 ? -1 : 1;
+			const strength = motion.sway;
+			// Die obere Hälfte fliegt hoch und zur Seite, die untere hüpft zur anderen
+			const halves = [
+				["shell-top", 1.1 * side, 2.6, 7 * side],
+				["shell-bottom", -0.55 * side, 1.3, -2.5 * side],
+			] as const;
+			for (const [id, vx, vh, spin] of halves) {
+				const sprite = spriteOf(id);
+				if (!sprite) continue;
+				const prop = createProp("thing", dome.x, 0.02, sprite.seat ?? 0);
+				prop.shown.value = 1;
+				prop.vx = vx * strength;
+				prop.vh = vh * strength;
+				prop.spin = spin * strength;
+				prop.resting = false;
+				props.set(`burst-${id}`, {
+					prop,
+					sprite: id,
+					grab: undefined,
+					until: time + BURST_SECONDS,
+				});
+			}
+		}
+		sound.music("climax");
+		// Die Willkommensmelodie, wenn das Baby sich freut (die Regie, `HATCHED_STEPS`)
+		sound.music("welcome", undefined, HATCHED_STEPS.joy);
+		run.swap();
+		run.done();
+	}
+
+	/**
+	 * Lichtpünktchen einer Entwicklung (CC2) oder die Funken beim Aufspringen der Schale. Bei
+	 * der Reifeform rosa, und am Höhepunkt stieben Blüten statt Funken (CC5). Erst die hinter
+	 * Mochipo (`front` falsch), nach der Figur die davor.
+	 */
+	function drawMotes(front: boolean) {
+		if (!glowTexture) return;
+		let style: ChangeStyle | undefined;
+		let age = 0;
+		if (change && CHANGES[change.style].motes > 0) {
+			style = change.style;
+			age = change.age;
+		} else if (sparks !== undefined) {
+			style = "evolve";
+			age = swapAt(CHANGES.evolve) + sparks;
+		}
+		if (!style) return;
+		const dome = worldNow().dome;
+		if (!dome) return;
+		const timing = CHANGES[style];
+		const count = motion.wobble ? timing.motes : Math.ceil(timing.motes / 2);
+		const petal = style === "bloom" ? propMeshes.get("petal") : undefined;
+		const scattering = age >= swapAt(timing);
+		for (let i = 0; i < count; i++) {
+			const mote = moteAt(timing, i, count, age, !motion.wobble);
+			if (!mote || mote.behind === front) continue;
+			const x = figureX(dome.x + mote.x * dome.halfWidth);
+			const y = figureY(dome.height * 0.5 + mote.y * dome.height);
+			const small = change ? 1 : SPARK_SIZE;
+			const half = (mote.size * small * dome.halfWidth * 2) / scale;
+			if (petal && propsTexture && scattering) {
+				squareQuad(x, y, half * 1.4, age * 3 + i);
+				painter.draw(petal, quadPositions, propsTexture, mote.alpha);
+				continue;
+			}
+			// Der Schein ist weich: Das Viereck ist größer als das, was leuchtet
+			squareQuad(x, y, half * 1.6, 0);
+			painter.draw(
+				unitQuad,
+				quadPositions,
+				glowTexture,
+				mote.alpha,
+				style === "bloom" ? PINK : GOLD,
+			);
+		}
 	}
 
 	/** Ein Schritt des Abschieds: aufhellen, dann statt der Figur ein Licht, das aufsteigt. */
@@ -1826,6 +2157,14 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
+	/** Was das Ei selbst wählt (M3.19): das Baby und das Licht in den Rissen. */
+	function eggChoice(id: string): string | undefined {
+		if (shownName !== EGG_FIGURE) return undefined;
+		if (id === "inside") return eggInside;
+		if (id === "light") return eggLight > 0.01 ? "on" : NONE;
+		return undefined;
+	}
+
 	function draw({ figure, rig, unit }: Loaded, layers: readonly Part[]) {
 		const pose: Pose = {
 			squash: squash.value,
@@ -1835,6 +2174,7 @@ export function createStage(options: StageOptions): Stage {
 			jump,
 			spin,
 			girth: heft,
+			rock: rock.value,
 		};
 		const grab: Grab | undefined = grabOrigin
 			? {
@@ -1865,10 +2205,10 @@ export function createStage(options: StageOptions): Stage {
 		);
 
 		const line = tintColor(tint, figure.line);
-		const drawGrid = (part: GridPart) => {
+		const drawGrid = (part: GridPart, alpha = 1) => {
 			for (let i = 0; i < part.rest.length; i += 2)
 				place(part.rest[i] ?? 0, part.rest[i + 1] ?? 0, part.positions, i);
-			painter.draw(part.mesh, part.positions, part.texture, 1, tint);
+			painter.draw(part.mesh, part.positions, part.texture, alpha, tint);
 			// Rosigere Bäckchen beim Genießer (M3.16): die Ebene ein zweites Mal, durchscheinend
 			if (part.id === "face" && quirks.blush > 0.01)
 				painter.draw(
@@ -1886,9 +2226,23 @@ export function createStage(options: StageOptions): Stage {
 					break;
 				case "choice": {
 					// „none“: keine Fassung zeigen (das Ei ohne Risse)
-					const wanted = choices[part.id];
+					const wanted = eggChoice(part.id) ?? choices[part.id];
 					if (wanted === NONE) break;
-					drawGrid(part.options.get(wanted ?? "") ?? part.first);
+					const option = part.options.get(wanted ?? "") ?? part.first;
+					// Vorboten (CC1): Das Blättchen schimmert im Takt
+					if (part.id === "sprout" && anticipating) {
+						painter.brighten(
+							Math.max(
+								bright,
+								SHIMMER_BRIGHT * (0.5 + 0.5 * Math.sin(time * 2.4)),
+							),
+						);
+						drawGrid(option);
+						painter.brighten(bright);
+						break;
+					}
+					// Licht in den Rissen (CC3): blendet ein
+					drawGrid(option, part.id === "light" ? Math.min(1, eggLight) : 1);
 					break;
 				}
 				case "rigid":
@@ -2016,6 +2370,10 @@ export function createStage(options: StageOptions): Stage {
 		stepChange(seconds);
 		stepAway(seconds);
 		if (glow) glow.age += seconds;
+		if (sparks !== undefined) {
+			sparks += seconds;
+			if (sparks > SCATTER_SECONDS) sparks = undefined;
+		}
 		if (shown) update(seconds, shown.rig, shown.unit);
 		const layers = shownName === undefined ? undefined : parts.get(shownName);
 		placeElements();
@@ -2028,6 +2386,7 @@ export function createStage(options: StageOptions): Stage {
 			painter.begin(scaleX, scaleY, baseX, baseY);
 			drawPropShadows();
 			drawProps(false);
+			drawMotes(false);
 			painter.shift(baseX + shiftOf() * scaleX, baseY);
 			painter.brighten(bright);
 			if (shown && layers && shownName !== burstFigure && !hiddenFigure)
@@ -2036,6 +2395,7 @@ export function createStage(options: StageOptions): Stage {
 			painter.shift(baseX, baseY);
 			drawProps(true);
 			drawGlow();
+			drawMotes(true);
 			drawLight();
 		}
 
@@ -2208,16 +2568,45 @@ export function createStage(options: StageOptions): Stage {
 		},
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
-		showing: () => shownName,
-		transform(swap, short) {
-			// Läuft noch eine, endet sie sofort
+		transform(swap, style) {
+			// Läuft noch eine, endet sie sofort, samt ihrer schon geplanten Musik
 			if (change) {
 				if (!change.swapped) change.swap();
 				change.done();
+				sound.hush();
 			}
 			return new Promise<void>((resolve) => {
-				change = { age: 0, short, swapped: false, swap, done: resolve };
+				change = {
+					age: 0,
+					style,
+					swapped: false,
+					resolved: false,
+					swap,
+					done: resolve,
+				};
+				const timing = CHANGES[style];
+				if (style === "age") sound.music("calm");
+				else sound.music("rise", swapAt(timing));
 			});
+		},
+		hatch(swap) {
+			if (hatching) burstNow();
+			return new Promise<void>((resolve) => {
+				if (shownName !== EGG_FIGURE || !shown) {
+					swap();
+					resolve();
+					return;
+				}
+				hatching = { age: 0, swap, done: resolve, shards: 0 };
+				sound.music("rise", HATCH.rattle);
+			});
+		},
+		setAnticipation(on) {
+			anticipating = on;
+		},
+		glance(side, seconds) {
+			lookUntil = time + seconds;
+			lookSide = side < 0 ? -1 : 1;
 		},
 		fadeAway(animated) {
 			if (!animated || !shown) {
@@ -2235,36 +2624,6 @@ export function createStage(options: StageOptions): Stage {
 			light = undefined;
 			bright = 0;
 			burstFigure = undefined;
-		},
-		burst() {
-			const dome = worldNow().dome;
-			if (!dome || !shown) return;
-			burstFigure = shownName;
-			flash();
-			sound.play("blub", voice);
-			const side = Math.random() < 0.5 ? -1 : 1;
-			const strength = motion.sway;
-			// Die obere Hälfte fliegt hoch und zur Seite, die untere hüpft zur anderen
-			const halves = [
-				["shell-top", 1.1 * side, 2.6, 7 * side],
-				["shell-bottom", -0.55 * side, 1.3, -2.5 * side],
-			] as const;
-			for (const [id, vx, vh, spin] of halves) {
-				const sprite = spriteOf(id);
-				if (!sprite) continue;
-				const prop = createProp("thing", dome.x, 0.02, sprite.seat ?? 0);
-				prop.shown.value = 1;
-				prop.vx = vx * strength;
-				prop.vh = vh * strength;
-				prop.spin = spin * strength;
-				prop.resting = false;
-				props.set(`burst-${id}`, {
-					prop,
-					sprite: id,
-					grab: undefined,
-					until: time + BURST_SECONDS,
-				});
-			}
 		},
 		wiggleProp(name) {
 			const entry = props.get(name);
@@ -2459,8 +2818,12 @@ export function createStage(options: StageOptions): Stage {
 		},
 		destroy() {
 			destroyed = true;
+			// Schon geplante Musik eines Moments verstummt mit der Bühne
+			sound.hush();
 			change?.done();
 			change = undefined;
+			hatching?.done();
+			hatching = undefined;
 			away?.done();
 			away = undefined;
 			cancelAnimationFrame(handle);

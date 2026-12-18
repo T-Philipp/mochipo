@@ -104,6 +104,21 @@
 	}
 }
 
+/* Großer Moment (M3.19, CC2): Der Raum dimmt, Mochipo und die Lichtpünktchen leuchten davor */
+.scene-dim {
+	position: absolute;
+	inset: 0;
+	background: rgb(24 20 48 / 0.58);
+	opacity: 0;
+	transition: opacity 1.4s ease;
+	pointer-events: none;
+}
+
+.scene-dim[data-on="true"] {
+	opacity: 1;
+	transition-duration: 2.2s;
+}
+
 .scene-canvas {
 	position: absolute;
 	inset: 0;

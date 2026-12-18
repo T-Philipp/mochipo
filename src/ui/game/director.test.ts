@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { initialState } from "../../core/state";
 import type { Shown } from "../../core/types";
-import { momentOf } from "./director";
+import { evolvesSoon, momentOf } from "./director";
 
 const seen = (
 	form: string,
@@ -51,5 +52,32 @@ describe("momentOf", () => {
 		expect(
 			momentOf(seen("baby", undefined), seen("child-gentle", "child")),
 		).toBe("evolved");
+	});
+});
+
+describe("evolvesSoon (M3.19, CC1)", () => {
+	const baby = {
+		...initialState(60, null),
+		stage: "baby" as const,
+		form: "baby" as const,
+		stageEnteredAt: 0,
+		stageCredit: 0,
+	};
+
+	it("kündigt eine Entwicklung in den letzten Stunden davor an", () => {
+		// Das Baby lebt einen Tag
+		expect(evolvesSoon({ ...baby, livedMinutes: 60 })).toBe(false);
+		expect(evolvesSoon({ ...baby, livedMinutes: 24 * 60 - 120 })).toBe(true);
+		// Ist die Zeit um, wartet die Entwicklung, bis Mochipo wach ist: weiter ankündigen
+		expect(evolvesSoon({ ...baby, livedMinutes: 24 * 60 + 90 })).toBe(true);
+	});
+
+	it("nicht im Ei und nicht im Alter", () => {
+		expect(
+			evolvesSoon({ ...baby, stage: "egg", form: "egg", livedMinutes: 9 }),
+		).toBe(false);
+		expect(
+			evolvesSoon({ ...baby, stage: "senior", livedMinutes: 24 * 60 - 60 }),
+		).toBe(false);
 	});
 });

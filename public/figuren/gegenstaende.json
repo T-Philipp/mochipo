@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "gegenstaende.6478fa6d.webp",
+	"image": "gegenstaende.17f5d5ca.webp",
 	"columns": 4,
 	"rows": 16,
 	"sprites": [
@@ -342,6 +342,18 @@
 			"size": 0.31034,
 			"anchor": [0.5, 0.4782],
 			"box": [0.0956, 0.4046, 0.9044, 0.578]
+		},
+		{
+			"id": "shard-a",
+			"size": 0.05517,
+			"anchor": [0.5, 0.3163],
+			"box": [0.1979, 0.4271, 0.7743, 0.8312]
+		},
+		{
+			"id": "shard-b",
+			"size": 0.05517,
+			"anchor": [0.5, 0.3163],
+			"box": [0.2586, 0.4999, 0.7408, 0.7678]
 		},
 		{
 			"id": "keep-nimble",

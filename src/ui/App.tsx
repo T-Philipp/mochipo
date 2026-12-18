@@ -115,9 +115,14 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 	return (
 		<main class="shell" data-screen={id} ref={shell}>
 			<Scene
-				backdrop={backdropFor(state ?? { lightOn: true }, setting)}
+				backdrop={backdropFor(
+					// Während eines großen Moments bleibt das Licht an (M3.19)
+					!state || director.staged.value ? { lightOn: true } : state,
+					setting,
+				)}
 				look={director.look.value}
 				label={t("scene.label")}
+				dimmed={director.dimmed.value}
 				sound={game.sound}
 				onStage={(stage) => {
 					game.stage.value = stage;
