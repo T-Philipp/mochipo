@@ -62,7 +62,7 @@ export const de = {
 			ios: "Auf den Home-Bildschirm: in Safari auf Teilen tippen, dann auf „Zum Home-Bildschirm“",
 		},
 	},
-	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt mit der Werkbank, spätestens vor M2.12.
+	// Werkbank für Grafik und Ausdruck (M0.8, M0.6), nur unter /?durchstich sichtbar. Entfällt mit der Werkbank in M2.16.
 	spike: {
 		hint: "Tippe Mochipo an oder zieh daran. Jeder Charakter reagiert und klingt anders.",
 		sound: "Ton",

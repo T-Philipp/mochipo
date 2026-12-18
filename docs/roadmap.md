@@ -57,7 +57,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
 | M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
-| M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | in Arbeit · Claude Code · 2026-12-18 (Richtung offen, AM) |
+| M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7 | offen |
@@ -69,7 +69,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
 | M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.12 | offen |
-| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.15, P3 | offen |
+| M2.16 | Großes Aufräumen vor der Testwoche | P3 | offen |
+| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.16, P3 | offen |
 | M4.1 | Geräusche | P3 | offen |
 | M4.2 | Balancing aus der Testwoche | P2 | offen |
 | M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
@@ -457,10 +458,12 @@ Steht in der Übersicht vor M2.12.
 
 ### M2.12 Produktiv-Deploy
 
-- [ ] `mochipo.tavra.de` zeigt die spielbare Version
-- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike` (Entscheidung vom 2026-12-16 zu M2.3; ihr Spiel samt den Texten `game` und `bench` ist schon am 2026-12-17 entfallen). Was das Spiel davon braucht (Entwickler-Schalter; M2.11 braucht den Zeitraffer nicht mehr, AK1), ist bis dahin umgezogen (der Zeitraffer läuft seit M2.4 im Spiel unter `/?zeitraffer`)
-- [ ] Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt
-- [ ] Getestet auf Android (Chrome) und iPhone (Safari), als installierte App. Das ist die erste Prüfung auf einem iPhone überhaupt (aus M0.8 verschoben); dafür muss ein Gerät geliehen werden
+Richtung entschieden am 2026-12-18 (AM, Entscheidungslog).
+
+- [x] `mochipo.tavra.de` zeigt die spielbare Version: Jeder Push auf `main` geht live, seit M2.14 mit Sicherheits-Headern
+- [x] ~~Die Werkbank ist entfernt~~ Die Werkbank bleibt für Phase 3 und entfällt in M2.16 „Großes Aufräumen vor der Testwoche“ (AM1)
+- [x] ~~Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt~~ Später entschieden, auch nach Version 1 wird weiter gebastelt (AM2)
+- [x] Getestet auf Android als installierte App: läuft seit Wochen auf Philipps Handy, die Leistung passt (AM3). ~~iPhone~~ wandert nach M3.8 und P3, die ohnehin „flüssig auf dem iPhone“ verlangen; dafür muss ein Gerät geliehen werden
 
 ---
 
@@ -562,6 +565,15 @@ Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
 - [ ] Alle Formen im Spiel
 - [ ] Läuft flüssig auf Android und iPhone
 - [ ] Von Philipp abgenommen
+
+### M2.16 Großes Aufräumen vor der Testwoche
+
+Neu am 2026-12-18 (Philipp, AM1). Steht nach P3 und vor P2. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
+
+- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
+- [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg
+- [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
+- [ ] Wo es sich lohnt, ein Refactoring, ohne Spielverhalten und Spielstände zu ändern
 
 ### Prüfpunkt P2
 
