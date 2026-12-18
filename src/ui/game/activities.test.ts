@@ -65,10 +65,10 @@ describe("Katalog der Beschäftigungen (M3.13)", () => {
 		}
 	});
 
-	it("kennt jedes Gericht; Essen ist Pflicht und zählt nicht als Vorliebe", () => {
+	it("kennt jedes Gericht, und jedes prägt die Form ein wenig (AZ1)", () => {
 		for (const dish of MEALS) {
 			expect(listed("meal", dish), dish).toBe(true);
-			expect(feeds("meal", dish), dish).toBe(false);
+			expect(feeds("meal", dish), dish).toBe(true);
 		}
 	});
 });

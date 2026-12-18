@@ -263,8 +263,8 @@ export function catalogFrom(balance: Balance): Catalog {
 
 		// Beschäftigungen (M3.13, AX1): Was die Oberfläche anbietet, steht hier mit den
 		// Vorlieben, auf die es einzahlt. Neues ist ein neuer Eintrag; ein Test prüft, dass
-		// nichts fehlt (`src/ui/game/activities.test.ts`). Essen zahlt auf nichts ein, es ist
-		// Pflicht; gezählt wird, welches Gericht man wählt (AX3).
+		// nichts fehlt (`src/ui/game/activities.test.ts`). Waschen ist Pflicht und zählt nicht
+		// (AZ2); bei Gerichten zählt die Wahl schwach (AZ1).
 		activities: [
 			{
 				id: "play",
@@ -295,7 +295,7 @@ export function catalogFrom(balance: Balance): Catalog {
 				id: "stroke",
 				kind: "stroke",
 				generic: true,
-				feeds: { cuddly: likes.some },
+				feeds: { cuddly: likes.stroke },
 			},
 			{
 				id: "snack",
@@ -310,9 +310,16 @@ export function catalogFrom(balance: Balance): Catalog {
 				generic: true,
 				feeds: {},
 			},
-			{ id: "meal", kind: "meal", generic: true, feeds: {} },
-			{ id: "meal-soup", kind: "meal", feeds: {} },
-			{ id: "meal-fruit", kind: "meal", feeds: {} },
+			// Gerichte prägen die Form (Philipp, 2026-12-18, AZ1), schwach, weil gegessen werden
+			// muss. Zuordnung als Platzhalter: Reis gibt Kraft fürs Üben, Suppe wärmt, Obst macht flink
+			{
+				id: "meal",
+				kind: "meal",
+				generic: true,
+				feeds: { diligent: likes.little },
+			},
+			{ id: "meal-soup", kind: "meal", feeds: { cuddly: likes.little } },
+			{ id: "meal-fruit", kind: "meal", feeds: { nimble: likes.little } },
 		],
 	};
 }

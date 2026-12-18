@@ -755,7 +755,7 @@ describe("Regelversion", () => {
 		expect(migrated.likes).toEqual({
 			nimble: 20,
 			curious: 20,
-			cuddly: 15,
+			cuddly: 30 * BALANCE.likes.stroke,
 			gourmet: 6,
 		});
 		expect(migrated.likesAt).toBe(old.livedMinutes);

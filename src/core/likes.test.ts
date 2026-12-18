@@ -51,7 +51,13 @@ describe("Vorlieben (M3.13)", () => {
 		const unknown = liked(child(), { kind: "play", activity: "erfunden" });
 		expect(unknown.likes).toEqual({ nimble: 0.5, curious: 0.5 });
 		expect(liked(child(), { kind: "play" }).likes).toEqual(unknown.likes);
-		expect(liked(child(), { kind: "meal" })).toEqual(child());
+		expect(liked(child(), { kind: "wash" })).toEqual(child());
+		// Gerichte zählen schwach (AZ1)
+		expect(
+			liked(child(), { kind: "meal", activity: "meal-soup" }).likes,
+		).toEqual({
+			cuddly: BALANCE.likes.little,
+		});
 	});
 
 	it("lassen jüngere Freuden mehr zählen", () => {
@@ -75,7 +81,9 @@ describe("Vorlieben (M3.13)", () => {
 		expect(shares.curious).toBeCloseTo(6 / 8 / (6 / 8 + prior));
 		// Eine Freude jetzt verschiebt nur so viel, wie sie wiegt
 		const stroked = liked(old, { kind: "stroke" });
-		expect(shareOf(stroked).curious).toBeCloseTo(6 / 8 / (6 / 8 + 0.5 + prior));
+		expect(shareOf(stroked).curious).toBeCloseTo(
+			6 / 8 / (6 / 8 + BALANCE.likes.stroke + prior),
+		);
 	});
 
 	it("lesen den Anteil mit der Dämpfung", () => {
@@ -135,10 +143,12 @@ describe("Was als Freude zählt (M3.13)", () => {
 		expect(played.likes).toEqual({ waterbaby: 1 });
 	});
 
-	it("Streicheln höchstens einmal je Stunde, und nur halb", () => {
+	it("Streicheln höchstens einmal je Stunde, und nur schwach", () => {
 		const once = done(child(), { kind: "stroke" });
-		expect(once.likes).toEqual({ cuddly: 0.5 });
-		expect(done(once, { kind: "stroke" }).likes).toEqual({ cuddly: 0.5 });
+		expect(once.likes).toEqual({ cuddly: BALANCE.likes.stroke });
+		expect(done(once, { kind: "stroke" }).likes).toEqual({
+			cuddly: BALANCE.likes.stroke,
+		});
 	});
 
 	it("beim Ball erst der volle Punkt Laune", () => {
@@ -152,9 +162,9 @@ describe("Was als Freude zählt (M3.13)", () => {
 		});
 	});
 
-	it("Pflicht nicht: Essen bucht nur das Gericht, Waschen nichts", () => {
+	it("Essen bucht das Gericht schwach (AZ1), Waschen ist Pflicht und bucht nichts (AZ2)", () => {
 		const fed = done(child(), { kind: "meal", activity: "meal-fruit" });
-		expect(fed.likes).toEqual({});
+		expect(fed.likes).toEqual({ nimble: BALANCE.likes.little });
 		expect(fed.dishes).toEqual({ "meal-fruit": 1 });
 		const washed = done(child({ spots: 1 }), { kind: "wash" });
 		expect(washed.likes).toEqual({});

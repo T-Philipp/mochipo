@@ -119,17 +119,17 @@ Am Ende steigt das Licht wie ein Samen auf. Zusammen sind das 15 Figuren plus Ei
 
 Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, steht als Startwerte in `src/core/balance.ts`, `src/core/likes.ts` und `src/core/traits.ts`.
 
-**Vorlieben statt Mengen (M3.13, entschieden am 2026-12-18, AW, AX).** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben. Pflicht (Essen, Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe; beim Essen zählt, welches Gericht man wählt. Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern.
+**Vorlieben statt Mengen (M3.13, entschieden am 2026-12-18, AW, AX).** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben. Pflicht (Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe (AZ2). Beim Essen zählt, welches Gericht man wählt, schwach (AZ1: Reis → fleißig, Suppe → verschmust, Obst → flink, Platzhalter). Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern.
 
 **Angeborenes Temperament** (entschieden am 2026-12-16): Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Vorliebe und für die Nachteule einen Zuschlag (seit M3.13 höchstens 0,15), dazu eine eigene Erziehung zu Beginn. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
 
 | Zug | wächst durch |
 | --- | --- |
-| flink | Blüten fangen, Ballspielen |
+| flink | Blüten fangen, Ballspielen, Obst |
 | neugierig | Verstecken |
 | Wasserratte | Seifenblasen |
-| fleißig | Kunststücke üben |
-| verschmust | Streicheln (zählt halb: es gehört zu jedem Besuch) |
+| fleißig | Kunststücke üben, Reis |
+| verschmust | Streicheln (zählt schwach: es gehört zu jedem Besuch), Suppe |
 | Genießer | Kuchen |
 | brav oder frech | hohe oder niedrige Erziehung |
 | Nachteule | Pflege überwiegend am Abend |
@@ -167,7 +167,7 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 | --- | --- | --- |
 | `secret-moon` | überwiegend am Abend gepflegt | etwas mit Mond und Sternen |
 | `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an fast jedem Tag, sehr verschmust und viel gezähltes Streicheln | etwas mit Herzen |
-| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung 100 %, Zuwendung an fast jedem Tag, vielseitig (seit M3.13: mindestens vier Vorlieben deutlich) | etwas mit einem Stern |
+| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung 100 %, Zuwendung an fast jedem Tag, vielseitig (seit M3.13: mindestens vier Vorlieben ab 0,45) | etwas mit einem Stern |
 
 Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 

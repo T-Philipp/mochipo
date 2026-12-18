@@ -471,6 +471,13 @@ const values = {
 		/** Gewichte im Katalog: voll und etwas. */
 		full: 1,
 		some: 0.5,
+		/**
+		 * Für Streicheln: Es gehört zu jedem Besuch; „verschmust“ ist, wer es deutlich mehr tut
+		 * als anderes (Simulator: mit 0,5 lag es bei jedem gleichauf mit dem Liebling).
+		 */
+		stroke: 0.3,
+		/** Für Gerichte (AZ1): Gegessen werden muss, darum zählt die Wahl nur schwach. */
+		little: 0.1,
 		/** Andenken (AX6): so stark muss die stärkste Vorliebe beim Stufenwechsel sein. */
 		keepsakeMin: 0.5,
 	},
@@ -519,7 +526,7 @@ const values = {
 		starMinAffectionDays: 9,
 		// Seit M3.13: vielseitig – so viele Vorlieben mindestens so stark (Platzhalter)
 		starVariedCount: 4,
-		starMinActivity: 0.4,
+		starMinActivity: 0.45,
 	},
 
 	/**

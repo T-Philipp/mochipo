@@ -216,26 +216,26 @@ Alle 21 Formen nach dem Ei werden erreicht.
 | Form | Stufe | erreicht von |
 | --- | --- | --- |
 | `baby` | baby | Schulkind 100 %, Berufstätig 100 %, Dreimal am Tag 100 %, Snack-Fan 100 %, Vergesslich 100 %, Wochenendpause 100 %, Spielkind 100 %, Kuschler 100 %, Kuschler, dreimal 100 %, Nascher 100 %, Streng 100 %, Lässt alles durchgehen 100 %, Nachteule 100 %, Geschwister: flink 100 %, Geschwister: neugierig 100 %, Geschwister: Wasserratte 100 %, Geschwister: fleißig 100 % |
-| `child-lively` | child | Schulkind 49 %, Berufstätig 48 %, Dreimal am Tag 51 %, Snack-Fan 3 %, Vergesslich 44 %, Wochenendpause 52 %, Spielkind 97 %, Kuschler 22 %, Kuschler, dreimal 43 %, Streng 48 %, Lässt alles durchgehen 100 %, Nachteule 55 %, Geschwister: flink 86 %, Geschwister: neugierig 79 %, Geschwister: Wasserratte 8 %, Geschwister: fleißig 54 % |
-| `child-gentle` | child | Schulkind 31 %, Berufstätig 28 %, Dreimal am Tag 29 %, Snack-Fan 96 %, Vergesslich 33 %, Wochenendpause 21 %, Kuschler 78 %, Kuschler, dreimal 57 %, Nascher 100 %, Streng 25 %, Nachteule 21 %, Geschwister: flink 10 %, Geschwister: neugierig 18 %, Geschwister: Wasserratte 12 %, Geschwister: fleißig 26 % |
-| `child-splashy` | child | Schulkind 20 %, Berufstätig 24 %, Dreimal am Tag 20 %, Snack-Fan 1 %, Vergesslich 23 %, Wochenendpause 27 %, Spielkind 3 %, Streng 27 %, Nachteule 24 %, Geschwister: flink 4 %, Geschwister: neugierig 3 %, Geschwister: Wasserratte 80 %, Geschwister: fleißig 20 % |
-| `teen-wild` | teen | Schulkind 17 %, Berufstätig 18 %, Dreimal am Tag 11 %, Vergesslich 9 %, Wochenendpause 15 %, Spielkind 96 %, Streng 13 %, Lässt alles durchgehen 60 %, Nachteule 14 %, Geschwister: flink 81 %, Geschwister: fleißig 2 % |
-| `teen-gentle` | teen | Schulkind 10 %, Berufstätig 5 %, Dreimal am Tag 7 %, Vergesslich 6 %, Wochenendpause 4 %, Kuschler 98 %, Kuschler, dreimal 90 %, Streng 8 %, Nachteule 10 %, Geschwister: flink 2 %, Geschwister: neugierig 5 %, Geschwister: Wasserratte 4 %, Geschwister: fleißig 10 % |
-| `teen-round` | teen | Schulkind 43 %, Berufstätig 41 %, Dreimal am Tag 36 %, Snack-Fan 100 %, Vergesslich 45 %, Wochenendpause 44 %, Spielkind 4 %, Kuschler 2 %, Kuschler, dreimal 10 %, Nascher 100 %, Streng 57 %, Lässt alles durchgehen 40 %, Nachteule 54 %, Geschwister: flink 17 %, Geschwister: neugierig 27 %, Geschwister: Wasserratte 27 %, Geschwister: fleißig 44 % |
-| `teen-explorer` | teen | Schulkind 18 %, Berufstätig 21 %, Dreimal am Tag 32 %, Vergesslich 21 %, Wochenendpause 24 %, Streng 16 %, Nachteule 15 %, Geschwister: neugierig 68 %, Geschwister: fleißig 44 % |
-| `teen-splashy` | teen | Schulkind 12 %, Berufstätig 15 %, Dreimal am Tag 14 %, Vergesslich 19 %, Wochenendpause 13 %, Streng 6 %, Nachteule 7 %, Geschwister: Wasserratte 69 % |
-| `secret-star` | adult | Schulkind 5 %, Berufstätig 1 %, Dreimal am Tag 2 %, Wochenendpause 3 %, Spielkind 1 %, Geschwister: flink 2 %, Geschwister: neugierig 1 % |
-| `secret-heart` | adult | Kuschler 100 % |
+| `child-lively` | child | Schulkind 51 %, Berufstätig 50 %, Dreimal am Tag 54 %, Snack-Fan 3 %, Vergesslich 46 %, Wochenendpause 52 %, Spielkind 97 %, Kuschler 34 %, Kuschler, dreimal 56 %, Streng 52 %, Lässt alles durchgehen 100 %, Nachteule 55 %, Geschwister: flink 90 %, Geschwister: neugierig 78 %, Geschwister: Wasserratte 9 %, Geschwister: fleißig 58 % |
+| `child-gentle` | child | Schulkind 30 %, Berufstätig 27 %, Dreimal am Tag 27 %, Snack-Fan 97 %, Vergesslich 32 %, Wochenendpause 21 %, Kuschler 66 %, Kuschler, dreimal 44 %, Nascher 100 %, Streng 26 %, Nachteule 21 %, Geschwister: flink 6 %, Geschwister: neugierig 19 %, Geschwister: Wasserratte 13 %, Geschwister: fleißig 22 % |
+| `child-splashy` | child | Schulkind 19 %, Berufstätig 23 %, Dreimal am Tag 19 %, Vergesslich 22 %, Wochenendpause 27 %, Spielkind 3 %, Streng 22 %, Nachteule 24 %, Geschwister: flink 4 %, Geschwister: neugierig 3 %, Geschwister: Wasserratte 78 %, Geschwister: fleißig 20 % |
+| `teen-wild` | teen | Schulkind 23 %, Berufstätig 18 %, Dreimal am Tag 13 %, Vergesslich 10 %, Wochenendpause 16 %, Spielkind 98 %, Kuschler, dreimal 1 %, Streng 14 %, Lässt alles durchgehen 54 %, Nachteule 20 %, Geschwister: flink 94 %, Geschwister: Wasserratte 1 %, Geschwister: fleißig 2 % |
+| `teen-gentle` | teen | Schulkind 1 %, Berufstätig 2 %, Dreimal am Tag 5 %, Vergesslich 6 %, Wochenendpause 3 %, Kuschler 83 %, Kuschler, dreimal 55 %, Streng 3 %, Nachteule 7 %, Geschwister: neugierig 1 % |
+| `teen-round` | teen | Schulkind 35 %, Berufstätig 43 %, Dreimal am Tag 35 %, Snack-Fan 100 %, Vergesslich 44 %, Wochenendpause 45 %, Spielkind 2 %, Kuschler 17 %, Kuschler, dreimal 44 %, Nascher 100 %, Streng 63 %, Lässt alles durchgehen 46 %, Nachteule 50 %, Geschwister: flink 5 %, Geschwister: neugierig 18 %, Geschwister: Wasserratte 17 %, Geschwister: fleißig 21 % |
+| `teen-explorer` | teen | Schulkind 25 %, Berufstätig 21 %, Dreimal am Tag 33 %, Vergesslich 22 %, Wochenendpause 24 %, Streng 16 %, Nachteule 16 %, Geschwister: flink 1 %, Geschwister: neugierig 81 %, Geschwister: fleißig 77 % |
+| `teen-splashy` | teen | Schulkind 16 %, Berufstätig 16 %, Dreimal am Tag 14 %, Vergesslich 18 %, Wochenendpause 12 %, Streng 4 %, Nachteule 7 %, Geschwister: Wasserratte 82 % |
+| `secret-star` | adult | Schulkind 2 %, Geschwister: flink 1 % |
+| `secret-heart` | adult | Kuschler 84 % |
 | `secret-moon` | adult | Nachteule 21 % |
-| `adult-playful` | adult | Schulkind 8 %, Berufstätig 19 %, Dreimal am Tag 10 %, Vergesslich 9 %, Wochenendpause 14 %, Spielkind 98 %, Streng 18 %, Nachteule 18 %, Geschwister: flink 66 % |
-| `adult-gourmand` | adult | Schulkind 9 %, Berufstätig 15 %, Dreimal am Tag 21 %, Snack-Fan 100 %, Vergesslich 18 %, Wochenendpause 16 %, Kuschler, dreimal 1 %, Nascher 100 %, Nachteule 11 % |
-| `adult-explorer` | adult | Schulkind 10 %, Berufstätig 13 %, Dreimal am Tag 13 %, Vergesslich 17 %, Wochenendpause 15 %, Streng 23 %, Nachteule 10 %, Geschwister: neugierig 64 % |
-| `adult-swimmer` | adult | Schulkind 11 %, Berufstätig 16 %, Dreimal am Tag 15 %, Vergesslich 26 %, Wochenendpause 16 %, Streng 18 %, Nachteule 11 %, Geschwister: Wasserratte 60 % |
-| `adult-acrobat` | adult | Schulkind 8 %, Berufstätig 18 %, Dreimal am Tag 18 %, Vergesslich 17 %, Wochenendpause 18 %, Streng 10 %, Nachteule 11 %, Geschwister: fleißig 70 % |
-| `adult-cuddly` | adult | Schulkind 15 %, Berufstätig 2 %, Dreimal am Tag 3 %, Wochenendpause 1 %, Kuschler, dreimal 93 %, Nachteule 3 %, Geschwister: flink 2 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 12 %, Geschwister: fleißig 3 % |
-| `adult-dutiful` | adult | Schulkind 34 %, Berufstätig 16 %, Dreimal am Tag 18 %, Vergesslich 12 %, Wochenendpause 17 %, Spielkind 1 %, Kuschler, dreimal 2 %, Streng 31 %, Nachteule 15 %, Geschwister: flink 30 %, Geschwister: neugierig 29 %, Geschwister: Wasserratte 28 %, Geschwister: fleißig 27 % |
-| `adult-rascal` | adult | Lässt alles durchgehen 49 % |
-| `adult-balanced` | adult | Kuschler, dreimal 4 %, Lässt alles durchgehen 51 % |
+| `adult-playful` | adult | Schulkind 23 %, Berufstätig 20 %, Dreimal am Tag 13 %, Vergesslich 9 %, Wochenendpause 18 %, Spielkind 100 %, Streng 22 %, Lässt alles durchgehen 3 %, Nachteule 22 %, Geschwister: flink 96 % |
+| `adult-gourmand` | adult | Schulkind 13 %, Berufstätig 16 %, Dreimal am Tag 21 %, Snack-Fan 100 %, Vergesslich 17 %, Wochenendpause 16 %, Kuschler 1 %, Kuschler, dreimal 10 %, Nascher 100 %, Nachteule 11 % |
+| `adult-explorer` | adult | Schulkind 13 %, Berufstätig 13 %, Dreimal am Tag 16 %, Vergesslich 17 %, Wochenendpause 16 %, Streng 11 %, Nachteule 11 %, Geschwister: neugierig 92 % |
+| `adult-swimmer` | adult | Schulkind 15 %, Berufstätig 19 %, Dreimal am Tag 17 %, Vergesslich 27 %, Wochenendpause 17 %, Streng 10 %, Nachteule 12 %, Geschwister: Wasserratte 89 % |
+| `adult-acrobat` | adult | Schulkind 17 %, Berufstätig 19 %, Dreimal am Tag 22 %, Vergesslich 19 %, Wochenendpause 20 %, Streng 14 %, Lässt alles durchgehen 3 %, Nachteule 15 %, Geschwister: fleißig 99 % |
+| `adult-cuddly` | adult | Kuschler 6 %, Kuschler, dreimal 71 %, Lässt alles durchgehen 2 % |
+| `adult-dutiful` | adult | Schulkind 17 %, Berufstätig 13 %, Dreimal am Tag 11 %, Vergesslich 10 %, Wochenendpause 13 %, Kuschler 8 %, Kuschler, dreimal 2 %, Streng 43 %, Nachteule 8 %, Geschwister: flink 3 %, Geschwister: neugierig 8 %, Geschwister: Wasserratte 11 %, Geschwister: fleißig 1 % |
+| `adult-rascal` | adult | Kuschler, dreimal 5 %, Lässt alles durchgehen 45 % |
+| `adult-balanced` | adult | Kuschler 1 %, Kuschler, dreimal 12 %, Lässt alles durchgehen 47 % |
 
 ## Eigenart (M3.13, Zielwerte AX5)
 
@@ -243,27 +243,27 @@ Geschwister haben denselben Alltag wie das Schulkind und je einen anderen Liebli
 
 | Geschwister | verschieden |
 | --- | --- |
-| Geschwister: flink – Geschwister: neugierig | 95 % |
-| Geschwister: flink – Geschwister: Wasserratte | 87 % |
-| Geschwister: flink – Geschwister: fleißig | 91 % |
-| Geschwister: neugierig – Geschwister: Wasserratte | 93 % |
-| Geschwister: neugierig – Geschwister: fleißig | 91 % |
-| Geschwister: Wasserratte – Geschwister: fleißig | 89 % |
+| Geschwister: flink – Geschwister: neugierig | 100 % |
+| Geschwister: flink – Geschwister: Wasserratte | 100 % |
+| Geschwister: flink – Geschwister: fleißig | 100 % |
+| Geschwister: neugierig – Geschwister: Wasserratte | 100 % |
+| Geschwister: neugierig – Geschwister: fleißig | 100 % |
+| Geschwister: Wasserratte – Geschwister: fleißig | 99 % |
 
 Je Alltags- und Geschwisterprofil: die häufigste Form jeder Stufe (Ziel: höchstens 60 %) und der Anteil der Geheimformen (Ziel: unter 10 %).
 
 | Profil | Kind | Jugend | Erwachsen | Geheimformen |
 | --- | --- | --- | --- | --- |
-| Schulkind | `child-lively` 49 % | `teen-round` 43 % | `adult-dutiful` 34 % | 5 % |
-| Berufstätig | `child-lively` 48 % | `teen-round` 41 % | `adult-playful` 19 % | 1 % |
-| Dreimal am Tag | `child-lively` 51 % | `teen-round` 36 % | `adult-gourmand` 21 % | 2 % |
-| Snack-Fan | `child-gentle` 96 % | `teen-round` 100 % | `adult-gourmand` 100 % | 0 % |
-| Vergesslich | `child-lively` 44 % | `teen-round` 45 % | `adult-swimmer` 26 % | 0 % |
-| Wochenendpause | `child-lively` 52 % | `teen-round` 44 % | `adult-acrobat` 18 % | 3 % |
-| Geschwister: flink | `child-lively` 86 % | `teen-wild` 81 % | `adult-playful` 66 % | 2 % |
-| Geschwister: neugierig | `child-lively` 79 % | `teen-explorer` 68 % | `adult-explorer` 64 % | 1 % |
-| Geschwister: Wasserratte | `child-splashy` 80 % | `teen-splashy` 69 % | `adult-swimmer` 60 % | 0 % |
-| Geschwister: fleißig | `child-lively` 54 % | `teen-round` 44 % | `adult-acrobat` 70 % | 0 % |
+| Schulkind | `child-lively` 51 % | `teen-round` 35 % | `adult-playful` 23 % | 2 % |
+| Berufstätig | `child-lively` 50 % | `teen-round` 43 % | `adult-playful` 20 % | 0 % |
+| Dreimal am Tag | `child-lively` 54 % | `teen-round` 35 % | `adult-acrobat` 22 % | 0 % |
+| Snack-Fan | `child-gentle` 97 % | `teen-round` 100 % | `adult-gourmand` 100 % | 0 % |
+| Vergesslich | `child-lively` 46 % | `teen-round` 44 % | `adult-swimmer` 27 % | 0 % |
+| Wochenendpause | `child-lively` 52 % | `teen-round` 45 % | `adult-acrobat` 20 % | 0 % |
+| Geschwister: flink | `child-lively` 90 % | `teen-wild` 94 % | `adult-playful` 96 % | 1 % |
+| Geschwister: neugierig | `child-lively` 78 % | `teen-explorer` 81 % | `adult-explorer` 92 % | 0 % |
+| Geschwister: Wasserratte | `child-splashy` 78 % | `teen-splashy` 82 % | `adult-swimmer` 89 % | 0 % |
+| Geschwister: fleißig | `child-lively` 58 % | `teen-explorer` 77 % | `adult-acrobat` 99 % | 0 % |
 
 ## Prüfung der Bots
 
