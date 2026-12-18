@@ -83,9 +83,10 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
 | M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test nach M3.16 |
-| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | offen |
+| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | in Arbeit · Claude Code · 2026-12-18 |
+| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | offen |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
-| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17 | offen |
+| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | offen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
@@ -612,12 +613,23 @@ Bis 2026-12-18 M3.4 „Animationen und Ausdrücke als Daten“ (Neuordnung).
 Im Browser, nicht in Blender. Animationen und Ausdrücke sind seit M0.6 und M2.x Daten (`src/scene/clips.ts`, `expression.ts`); offen ist, was das Verhalten zeigt.
 
 - [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen – zu Beginn abgleichen, was davon seit M2.x schon steht
-- [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen – seit M3.13 mit sechs Vorlieben: Der Charakter der Szene kennt bisher nur ruhig, verspielt, verschmust (`characterFor`); neugierig, Wasserratte, fleißig, Genießer zeigen sich noch nicht
-- [ ] Brav zeigt sich sichtbar, nicht nur als Fehlen von frech (Philipp, 2026-12-18, BH): Ein braves Mochipo zeigt von sich aus kleine gute Gewohnheiten (Beispiele: nach dem Essen mit einer Verbeugung bedanken, den Ball in die Ecke räumen, vor dem Schlafen „gute Nacht“ winken, geduldig warten statt drängeln), je höher die Erziehung, desto öfter. Brav und frech sind Charakterzüge wie die Vorlieben
+- [ ] Abgleich (BN, 2026-12-18): seit M2.x stehen 15 Stimmungen, rund 30 Reaktionen, drei Bewegungs-Charaktere, Schlüpfen, Entwicklung, Altwerden und Abschied. Neu: Stimmung „kritisch“ (sehr blass, kaum Bewegung, Schweißtropfen). „Happen wandert durchs Gelee“ und Schaumbad gehen nach M3.20
+- [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen – seit M3.13 mit sechs Vorlieben: Der Charakter der Szene kennt bisher nur ruhig, verspielt, verschmust (`characterFor`); neugierig, Wasserratte, fleißig, Genießer zeigen sich noch nicht. Entschieden (BN): keine starren Charaktere; jede Vorliebe bringt eigene Einfälle und kleine optische Merkmale (etwa Wasserratte glänzt nasser, Genießer rosigere Bäckchen, neugierig wacherer Blick), je stärker, desto deutlicher; Züge mischen sich
+- [ ] Brav zeigt sich sichtbar, nicht nur als Fehlen von frech (Philipp, 2026-12-18, BH): Ein braves Mochipo zeigt von sich aus kleine gute Gewohnheiten (Beispiele: nach dem Essen mit einer Verbeugung bedanken, den Ball in die Ecke räumen, vor dem Schlafen „gute Nacht“ winken, geduldig warten statt drängeln), je höher die Erziehung, desto öfter. Brav und frech sind Charakterzüge wie die Vorlieben. Entschieden (BN): Verbeugung nach dem Essen, „gute Nacht“-Wiegen mit dem Blättchen beim Licht aus, Ball nach dem Spielen zur Seite stupsen; ab 50 % Erziehung, mit steigender öfter
 - [ ] Gleiche Animation funktioniert für alle Formen
-- [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Vorher mit Philipp die Abgrenzung zu R3 „kein Schmollen wegen Abwesenheit“ klären
+- [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Entschieden (BN): beleidigt nur, wenn jemand da ist und ein Bedürfnis übergeht, nie wegen Abwesenheit; ein eigener Moment der Erholung nach krank oder kritisch
 - [ ] Der Senior wird über Tage ruhiger (Ablauf „Abschied“ in `docs/design.md`, mit M0.6 abgenommen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-- [ ] Mit Philipp geklärt, ob es mehr Kunststücke (in AO waren rund sechs je Leben genannt) und mehr Ereignisse (Regen, Marienkäfer, Tag-Geburtstage, Jahreszeiten) geben soll (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [x] Mit Philipp geklärt, ob es mehr Kunststücke (in AO waren rund sechs je Leben genannt) und mehr Ereignisse (Regen, Marienkäfer, Tag-Geburtstage, Jahreszeiten) geben soll (nachgetragen am 2026-12-18, Abgleich mit der Doku) – ja, als eigene Aufgabe M3.23 (BN)
+
+### M3.23 Mehr für die Erwachsenenzeit und die Küche
+
+Neu am 2026-12-18 (Philipp, BN). Steht nach M3.16 und vor M3.17. Anlass: Die Erwachsenenzeit ist die längste (rund 60 bis 70 % der Besuche), bietet aber nichts Neues mehr – die drei Kunststücke sitzen spätestens in der Jugend, die sechs Fundstücke sind nach einigen Tagen gefunden. „Genießer“ wird man nur durch Kuchen, was BD widerspricht, und die Küche hat als einziger Ort kein Spiel.
+
+- [ ] Zwei, drei weitere Kunststücke, die erst Erwachsene lernen
+- [ ] Fundstücke, die erst ab einer späteren Stufe auftauchen
+- [ ] Ein kleines Küchenspiel (Vorschlag: Mochipo fängt Zutaten, die in einen Topf fallen, und darf am Ende kosten), zahlt auf „Genießer“ ein; Kuchen zählt weiter, aber nicht mehr als einziger Weg
+- [ ] Mehr Ereignisse, mit geringerem Vorrang: Regen auf der Wiese, Marienkäfer, Herbstblätter, kleiner Jubel an runden Lebenstagen
+- [ ] Zu Beginn den Plan hinterfragen; Simulator (Bots spielen das Küchenspiel über den Katalog), Tests, Konzept
 
 ### M3.17 Augenzustände und Ankerpunkte
 
@@ -657,12 +669,13 @@ Baut auf dem Entwurf aus M3.10 auf, nach M3.18.
 Bis 2026-12-18 M3.7 (Neuordnung).
 
 - [ ] Hintergründe der vier Orte (Zimmer, Küche, Bad, Wiese, je mit und ohne Licht, seit M2.4 als Zeichnungen in `src/scene/backdrops/`) im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
-- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum)
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum, seit BN auch für das Schaumbad)
 - [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
 - [ ] Bodenschatten für Mochipo
 - [ ] Decke für den Urlaubs-Modus: in der Pause schläft Mochipo zugedeckt (Y3, 2026-12-17) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Erinnerungskarte mit sprechenden Symbolen, die ohne Text verständlich sind (Philipp, 2026-12-18, Variante c): Stufe mit Weg zur nächsten, Gewicht etwa als Mochipos eigene Silhouette, Erziehung mit einem eigenen Zeichen statt der Schleife; dabei den oben abgeschnittenen Ring der aktuellen Stufe beheben
 - [ ] Eigenes Bild für die Sterne beim Loben; M3.15 nutzt vorerst das Funkeln (Beobachtung aus M3.15, 2026-12-18)
+- [ ] Aus M3.16 (BN): „Happen wandert durchs Gelee“ bei der Mahlzeit und das Schaumbad beim Waschen
 
 ### M3.21 Einbau und Performance
 
