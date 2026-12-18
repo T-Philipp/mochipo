@@ -109,6 +109,8 @@ function resumeClock(real: number): GameClock {
 
 function rememberClock(clock: GameClock, real: number) {
 	try {
+		// Beginnt ein anderer Tab gerade neu, schreibt dieser Tab seine alte Uhr nicht zurück
+		if (localStorage.getItem(TIMELAPSE_RESTART_KEY) !== null) return;
 		localStorage.setItem(
 			TIMELAPSE_CLOCK_KEY,
 			JSON.stringify({ real, game: gameTime(clock, real) }),
