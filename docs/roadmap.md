@@ -60,7 +60,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
 | M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
-| M3.1 | Grundfigur als Skript | P0 | offen |
+| M3.1 | Grundfigur als Skript | P0 | in Arbeit · Claude Code · 2026-12-18 |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.13 | Weitere Formen je nach Erziehung und Pflege | M2.18 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
@@ -475,6 +475,10 @@ Richtung entschieden am 2026-12-18 (AM, Entscheidungslog).
 Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Seit der Entscheidung vom 2026-12-15 liefert Blender je Form nur Standbild-Ebenen; verformt und animiert wird im Browser.
 
 ### M3.1 Grundfigur als Skript
+
+Entschieden am 2026-12-18 (AV): aufräumen statt neu. Die Kriterien unten erfüllt die Vorarbeit (`durchstich.py`, `entwurf_testrender04.py`, `formen.py`); geprüft wird beim Aufteilen.
+
+- [ ] `durchstich.py` aufgeteilt: `base.py` (Look: Szene, Materialien, Licht, Kamera, Kontur, Rendern), Formen-Ebenen und Gegenstände je in eigener Datei; das Baby steht nur noch in `formen.py`; alle Bilder pixelgleich wie vorher
 
 - [ ] `blender/base.py` baut Körper, Augen, Bäckchen, Material, Licht, Kamera, Freestyle-Kontur und rendert die Ebenen (Körper, Gesicht, Augen)
 - [ ] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82); der Mund wird nicht gerendert, sondern im Browser gezeichnet
