@@ -599,6 +599,7 @@ Neu am 2026-12-18 (Philipp, BG). Steht vor M3.16. Anlass: Nach M3.15 ist die Erz
 - [x] Einzelheiten (BI, 2026-12-18): „erst Mahlzeit, dann Snack“ zählt bei der ersten Mahlzeit des Tages, wenn es vorher keinen Snack gab; nach einem verlorenen Spiel hält Mochipo zehn Minuten den Kopf hin, Streicheln tröstet; der Stern verlangt 95 % statt 100 %
 - [x] Zählt ein Faktor, zeigt Mochipo kurz ein kleines Sternchen – so merkt ein Kind, was zählt. Beim Nein erst, wenn es sich beruhigt hat und den Kopf hinhält; die großen Sterne bleiben dem Loben (BI)
 - [x] Nach der Messung: Bleibt die freche Form für Pflegende, die nachgeben, unerreichbar, Nachgeben −6 %; dominiert das Loben, zählt es seltener (etwa höchstens dreimal am Tag) (BI) – beides gebaut, reicht aber nicht (BJ in `docs/stand.md`)
+- [ ] Nach BJ entschieden (BK, 2026-12-18): Naschen-Quengeln auch beim Ankommen (bei 0 % jeder zweite Besuch, bei 100 % jeder siebte, Platzhalter); Routinen je +1 %; neu messen
 - [ ] Simulator: Wer pflegt, erreicht 100 % frühestens gegen Ende der Jugend; frech wird man vor allem durch Nachgeben, nicht durch Abwesenheit; die freche und die brave Form bleiben erreichbar – Abschnitt „Erziehung (M3.22)“ in `docs/balancing.md`; noch nicht erreicht, offen bei Philipp (BJ)
 - [x] Konzept (Tabelle der Werte, Aktion 6) nachgezogen
 
