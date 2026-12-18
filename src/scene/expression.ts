@@ -583,6 +583,18 @@ export const SLEEPY_PET: Reaction = {
 	sound: "hum",
 };
 
+/**
+ * Außer Puste nach einem Spiel, wenn Mochipo rundlich ist (M2.18, AS3, `pants` in
+ * `heft.ts`): schnauft gemütlich und lächelt dabei. Freundlich, ohne Spott.
+ */
+export const PANTING: Reaction = {
+	seconds: 1.9,
+	eyes: "closed",
+	mouth: "smile",
+	clip: "pant",
+	sound: "sigh",
+};
+
 /** Ins Bett gebracht (AE1 a): Licht aus, Mochipo gähnt zufrieden und kuschelt sich ein. */
 export const TUCKED_IN: Reaction = {
 	seconds: 2.0,

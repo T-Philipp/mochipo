@@ -2,6 +2,7 @@ import { useEffect } from "preact/hooks";
 import { formName, t } from "../i18n";
 import { createSound, TIMBRES } from "../scene/audio";
 import { CHARACTERS, type CharacterName } from "../scene/character";
+import { PANTING } from "../scene/expression";
 import { FIGURES } from "../scene/figure";
 import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
@@ -12,6 +13,7 @@ import type { Stage } from "../scene/stage";
 import {
 	character,
 	failed,
+	heft,
 	live,
 	look,
 	mood,
@@ -30,6 +32,14 @@ import "./spike.css";
 const MOOD_NAMES = Object.keys(MOODS) as MoodName[];
 const CHARACTER_NAMES = Object.keys(CHARACTERS) as CharacterName[];
 const PITCH_NAMES = Object.keys(PITCHES) as (keyof typeof PITCHES)[];
+/** Gewicht zum Ansehen (M2.18): Stufen von `setHeft`. */
+const HEFTS = [
+	["light", -1],
+	["lighter", -0.5],
+	["normal", 0],
+	["rounder", 0.5],
+	["round", 1],
+] as const;
 /** Fassungen des Blättchens der Erwachsenen (`sprout` in den Figuren). */
 const SPROUTS = ["bud", "bloom", "seed"] as const;
 
@@ -43,6 +53,7 @@ function onStage(created: Stage | undefined) {
 	live.stage = created;
 	if (!created) return;
 	created.setCharacter(character.value);
+	created.setHeft(heft.value);
 	if (mood.value) created.setMood(mood.value);
 	else created.shuffle();
 }
@@ -165,6 +176,28 @@ export function Spike() {
 										{t(`spike.character.${name}`)}
 									</button>
 								))}
+							</fieldset>
+							<fieldset class="spike-row" aria-label={t("spike.heft.label")}>
+								{HEFTS.map(([name, value]) => (
+									<button
+										key={name}
+										type="button"
+										aria-pressed={heft.value === value}
+										onClick={() => {
+											heft.value = value;
+											live.stage?.setHeft(value);
+										}}
+									>
+										{t(`spike.heft.${name}`)}
+									</button>
+								))}
+								<button
+									type="button"
+									class="spike-action"
+									onClick={() => live.stage?.react(PANTING)}
+								>
+									{t("spike.heft.pant")}
+								</button>
 							</fieldset>
 						</>
 					)}

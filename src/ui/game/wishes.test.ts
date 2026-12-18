@@ -35,4 +35,20 @@ describe("Wunsch „üben?“ (M2.17, AO4)", () => {
 		expect(practice?.game).toBe("tricks");
 		expect(pickWish("kitchen", 0.99, undefined)?.id).not.toBe("practice");
 	});
+
+	it("wünscht sich rundlich nichts zum Naschen, aber öfter Bewegung (M2.18, AT1)", () => {
+		const rolls = Array.from({ length: 200 }, (_, i) => i / 200);
+		const kitchen = rolls.map((roll) =>
+			pickWish("kitchen", roll, undefined, WISHES, true),
+		);
+		expect(kitchen.every((wish) => wish && !wish.treat)).toBe(true);
+		const share = (round: boolean) =>
+			rolls.filter(
+				(roll) => pickWish("room", roll, undefined, WISHES, round)?.moves,
+			).length / rolls.length;
+		expect(share(true)).toBeGreaterThan(share(false));
+		expect(pickWish("kitchen", 0.99, undefined, WISHES, false)?.id).toBe(
+			"snack",
+		);
+	});
 });

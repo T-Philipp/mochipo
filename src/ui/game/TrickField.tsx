@@ -23,6 +23,7 @@ import {
 	TRICK_LEARNED,
 	TRICK_SHOWS,
 } from "../../scene/expression";
+import { heftOf, slowness } from "../../scene/heft";
 import { canPlay } from "./blossoms";
 import type { Game } from "./game";
 import { ITEMS } from "./places";
@@ -56,6 +57,8 @@ export interface TrickRound {
 	readonly hits: readonly boolean[];
 	/** Heute schon gezählt: Diese Übung ist nur zum Spaß. */
 	readonly fun: boolean;
+	/** So viel länger holt Mochipo Schwung (M2.18): 1 bei Normalgewicht. */
+	readonly slow: number;
 	/** Der richtige Moment ist da: Der Ring leuchtet. */
 	readonly ripe: boolean;
 	/** Zeile am Ende. */
@@ -77,6 +80,8 @@ export function useTricks(game: Game, active: boolean): Tricks {
 	const [round, setRound] = useState<TrickRound | undefined>(undefined);
 	const current = useRef<TrickRound | undefined>(undefined);
 	const chargedAt = useRef(0);
+	/** Wie viel länger Mochipo gerade Schwung holt (M2.18): 1 bei Normalgewicht. */
+	const slow = useRef(1);
 	const timers = useRef(new Set<number>());
 	const missTimer = useRef<number | undefined>(undefined);
 
@@ -110,14 +115,24 @@ export function useTricks(game: Game, active: boolean): Tricks {
 	function attempt() {
 		const now = current.current;
 		if (!now) return;
-		update({ ...now, phase: "charge", ripe: false });
+		// Rundlich holt Mochipo länger Schwung (M2.18, AS3); die Bühne spielt im selben
+		// Maß langsamer, der richtige Moment kommt entsprechend später
+		const state = game.session.state.value;
+		slow.current = state ? slowness(heftOf(state)) : 1;
+		update({ ...now, phase: "charge", ripe: false, slow: slow.current });
 		chargedAt.current = performance.now();
-		game.director.react(CHARGE);
-		later(() => {
-			const on = current.current;
-			if (on?.phase === "charge") update({ ...on, ripe: true });
-		}, moment[0] * 1000);
-		missTimer.current = later(() => resolve(false), moment[1] * 1000 + 50);
+		game.director.react({ ...CHARGE, seconds: CHARGE.seconds * slow.current });
+		later(
+			() => {
+				const on = current.current;
+				if (on?.phase === "charge") update({ ...on, ripe: true });
+			},
+			moment[0] * 1000 * slow.current,
+		);
+		missTimer.current = later(
+			() => resolve(false),
+			moment[1] * 1000 * slow.current + 50,
+		);
 	}
 
 	/** Getroffen oder nicht: Kunststück oder Plumps, dann der nächste Versuch oder das Ende. */
@@ -213,6 +228,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 			phase: "move",
 			hits: [],
 			fun: practisedOn(pet.tricks, trick, day),
+			slow: 1,
 			ripe: false,
 			line: undefined,
 		});
@@ -223,7 +239,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		const now = current.current;
 		if (now?.phase !== "charge") return;
 		const seconds = (performance.now() - chargedAt.current) / 1000;
-		resolve(inTime(seconds));
+		resolve(inTime(seconds / slow.current));
 	}
 
 	// Ort verlassen, einschlafen, krank: Abbruch ohne Eintrag
@@ -261,7 +277,7 @@ export function TrickField(props: { game: Game; tricks: Tricks }) {
 		<div
 			class="trick-ring"
 			data-ripe={round.ripe || undefined}
-			style={`--x:${(body.left + body.right) / 2}px;--y:${(body.top + body.bottom) / 2}px;--size:${Math.max(body.right - body.left, body.bottom - body.top)}px;--shrink:${moment[0]}s`}
+			style={`--x:${(body.left + body.right) / 2}px;--y:${(body.top + body.bottom) / 2}px;--size:${Math.max(body.right - body.left, body.bottom - body.top)}px;--shrink:${moment[0] * round.slow}s`}
 		/>
 	);
 	return (

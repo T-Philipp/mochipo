@@ -87,6 +87,15 @@ export const de = {
 			mid: "Mittel",
 			high: "Höher",
 		},
+		heft: {
+			label: "Gewicht",
+			light: "Leicht",
+			lighter: "Etwas leicht",
+			normal: "Normal",
+			rounder: "Etwas rundlich",
+			round: "Rundlich",
+			pant: "Schnaufen",
+		},
 		chirp: {
 			label: "Vogelruf",
 			tschilp: "Tschilp",

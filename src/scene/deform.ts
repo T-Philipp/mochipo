@@ -22,6 +22,42 @@ export interface Pose {
 	 * rechts rollend (M2.17, Purzelbaum). Augen, Mund und Merkmale drehen mit.
 	 */
 	readonly spin: number;
+	/**
+	 * Gewicht (M2.18, AS2), von −1 bis 1: rundlich breiter, vor allem unten, und mit
+	 * niedrigerer Kuppe; leicht schmaler und höher. 0 bei Normalgewicht. Keine Animation,
+	 * sondern die Gestalt; `heft.ts` rechnet sie aus dem Kern.
+	 */
+	readonly girth: number;
+}
+
+/** Wie stark das Gewicht die Gestalt ändert, bei `girth` 1 und −1 (Platzhalter). */
+export const GIRTH = {
+	/** Rundlich: so viel breiter (in der Mitte und unten), so viel niedriger. */
+	roundWidth: 0.26,
+	roundHeight: 0.1,
+	/** Leicht: so viel schmaler, so viel höher. */
+	lightWidth: 0.12,
+	lightHeight: 0.06,
+} as const;
+
+/** Breite der Gestalt in dieser Höhe (0 Boden, 1 Kuppe) und ihre Höhe, als Faktoren. */
+export function girthScale(
+	girth: number,
+	h: number,
+): { width: number; height: number } {
+	if (girth >= 0) {
+		// Der Bauch: unten und in der Mitte breiter, oben weniger
+		const belly = 0.75 + 0.25 * Math.sin(Math.PI * Math.min(1, h * 1.3));
+		return {
+			width: 1 + GIRTH.roundWidth * girth * belly * (1 - 0.35 * h),
+			height: 1 - GIRTH.roundHeight * girth,
+		};
+	}
+	const light = -girth;
+	return {
+		width: 1 - GIRTH.lightWidth * light,
+		height: 1 + GIRTH.lightHeight * light,
+	};
 }
 
 /** Lage des Körpers im Bild der Ebenen. */
@@ -57,6 +93,7 @@ export const REST_POSE: Pose = {
 	puff: 0,
 	jump: 0,
 	spin: 0,
+	girth: 0,
 };
 
 /** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
@@ -104,14 +141,15 @@ export function deformPoint(
 	const meltWidth = 1 + 0.42 * pose.melt * (1 - h) ** 1.2;
 	const meltHeight = 1 - 0.38 * pose.melt;
 	const puffScale = 1 + 0.1 * pose.puff;
+	const girth = girthScale(pose.girth, h);
 
 	let px =
 		rig.groundX +
-		relX * squashWidth * meltWidth * puffScale +
+		relX * squashWidth * meltWidth * puffScale * girth.width +
 		pose.lean * rig.width * h ** 1.6;
 	let py =
 		rig.groundY +
-		relY * pose.squash * meltHeight * puffScale +
+		relY * pose.squash * meltHeight * puffScale * girth.height +
 		pose.jump * rig.height;
 
 	if (grab) {
@@ -157,10 +195,11 @@ export function spinPoint(
 	if (pose.spin === 0) return;
 	const meltHeight = 1 - 0.38 * pose.melt;
 	const puffScale = 1 + 0.1 * pose.puff;
+	const girthHeight = girthScale(pose.girth, 0.5).height;
 	const centerY =
 		rig.groundY +
 		pose.jump * rig.height +
-		0.5 * rig.height * pose.squash * meltHeight * puffScale;
+		0.5 * rig.height * pose.squash * meltHeight * puffScale * girthHeight;
 	const angle = -2 * Math.PI * pose.spin;
 	const cos = Math.cos(angle);
 	const sin = Math.sin(angle);

@@ -35,18 +35,22 @@ export interface Wish {
 	readonly act?: Act;
 	/** … oder ein Tipp startet dieses Spiel. */
 	readonly game?: MiniGame;
+	/** Bringt Mochipo in Bewegung: Ein rundliches Mochipo wünscht sich das öfter (M2.18, AT1). */
+	readonly moves?: boolean;
+	/** Naschen: Ein rundliches Mochipo wünscht sich das nicht (M2.18, AT1). */
+	readonly treat?: boolean;
 }
 
 /** Alle Wünsche; ein neuer Wunsch ist ein neuer Eintrag (Platzhalter). */
 export const WISHES: readonly Wish[] = [
 	{ id: "pet", places: ["room", "kitchen", "bath", "meadow"], act: "stroke" },
-	{ id: "ball", places: ["room", "meadow"], act: "toy" },
-	{ id: "hide", places: ["meadow"], game: "hide" },
-	{ id: "blossoms", places: ["meadow"], game: "blossoms" },
-	{ id: "bubbles", places: ["bath"], game: "bubbles" },
-	{ id: "snack", places: ["kitchen"], act: "snack" },
+	{ id: "ball", places: ["room", "meadow"], act: "toy", moves: true },
+	{ id: "hide", places: ["meadow"], game: "hide", moves: true },
+	{ id: "blossoms", places: ["meadow"], game: "blossoms", moves: true },
+	{ id: "bubbles", places: ["bath"], game: "bubbles", moves: true },
+	{ id: "snack", places: ["kitchen"], act: "snack", treat: true },
 	// Einmal am Tag, solange heute noch eine Übung zählt (M2.17, AO4); angeboten vom Zimmer
-	{ id: "practice", places: ["room"], game: "tricks" },
+	{ id: "practice", places: ["room"], game: "tricks", moves: true },
 ];
 
 /** Zeiten der Wünsche in ms, aus `BALANCE.wishes`. */
@@ -57,17 +61,38 @@ export const WISH_TIMES = {
 	again: BALANCE.wishes.againSeconds * 1000,
 } as const;
 
-/** Ein Wunsch für diesen Ort, nicht derselbe wie zuletzt; `roll` von 0 bis unter 1. */
+/**
+ * Ein rundliches Mochipo (M2.18, AT1): Wünsche, die es in Bewegung bringen, zählen so
+ * viel mehr; der nächste Wunsch kommt um diesen Anteil früher (Platzhalter).
+ */
+export const ROUND_WISHES = { movesWeight: 3, againShare: 0.5 } as const;
+
+/**
+ * Ein Wunsch für diesen Ort, nicht derselbe wie zuletzt; `roll` von 0 bis unter 1.
+ * `round`: Mochipo ist rundlich – es wünscht sich öfter Bewegung und nichts zum Naschen
+ * (M2.18, AT1). So wird der Weg zurück sichtbar und macht Spaß.
+ */
 export function pickWish(
 	place: PlaceName,
 	roll: number,
 	previous?: WishId,
 	wishes: readonly Wish[] = WISHES,
+	round = false,
 ): Wish | undefined {
-	const here = wishes.filter((wish) => wish.places.includes(place));
+	const here = wishes.filter(
+		(wish) => wish.places.includes(place) && !(round && wish.treat),
+	);
 	const fresh =
 		here.length > 1 ? here.filter((wish) => wish.id !== previous) : here;
-	return fresh[Math.min(fresh.length - 1, Math.floor(roll * fresh.length))];
+	const weightOf = (wish: Wish) =>
+		round && wish.moves ? ROUND_WISHES.movesWeight : 1;
+	const total = fresh.reduce((sum, wish) => sum + weightOf(wish), 0);
+	let left = roll * total;
+	for (const wish of fresh) {
+		left -= weightOf(wish);
+		if (left < 0) return wish;
+	}
+	return fresh.at(-1);
 }
 
 /** Erfüllt diese Handlung den Wunsch? */

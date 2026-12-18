@@ -5,6 +5,7 @@
  * Mochipo freut sich mit Herzen. Regeln in `wishes.ts`.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
+import { weightBand } from "../../core/weight";
 import { t } from "../../i18n";
 import { WISH_GRANTED } from "../../scene/expression";
 import { Ball, Blossom, Bubbles, Bush, IconHeart, Mat, Snack } from "../icons";
@@ -15,6 +16,7 @@ import {
 	fulfills,
 	type MiniGame,
 	pickWish,
+	ROUND_WISHES,
 	WISH_TIMES,
 	WISHES,
 	type Wish,
@@ -54,9 +56,19 @@ export function useWishes(
 			const offered = WISHES.filter(
 				(candidate) => !candidate.game || startable.current[candidate.game],
 			);
-			const next = pickWish(place, Math.random(), previous.current, offered);
+			// Rundlich wünscht sich Mochipo öfter Bewegung, und früher (M2.18, AT1)
+			const state = game.session.state.value;
+			const round = state ? weightBand(state) === "round" : false;
+			const again = WISH_TIMES.again * (round ? ROUND_WISHES.againShare : 1);
+			const next = pickWish(
+				place,
+				Math.random(),
+				previous.current,
+				offered,
+				round,
+			);
 			if (!next) {
-				timer = window.setTimeout(show, WISH_TIMES.again);
+				timer = window.setTimeout(show, again);
 				return;
 			}
 			previous.current = next.id;
@@ -64,7 +76,7 @@ export function useWishes(
 			timer = window.setTimeout(
 				() => {
 					setWish(undefined);
-					timer = window.setTimeout(show, WISH_TIMES.again);
+					timer = window.setTimeout(show, again);
 				},
 				next.game ? WISH_TIMES.game : WISH_TIMES.act,
 			);

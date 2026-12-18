@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
 	deformPoint,
+	GIRTH,
+	girthScale,
 	REST_POSE,
 	rigFromBox,
 	rigidQuad,
@@ -254,5 +256,38 @@ describe("Drehung (M2.17, Purzelbaum)", () => {
 		const [x, y] = at(0.25, 0.5, 0.7);
 		expect(x).toBeCloseTo(0.8);
 		expect(y).toBeCloseTo(0.4);
+	});
+});
+
+describe("Gestalt nach Gewicht (M2.18, AS2)", () => {
+	const at = (girth: number, x: number, y: number) =>
+		deform(x, y, { ...REST_POSE, girth });
+
+	it("lässt Mochipo bei Normalgewicht, wie es ist", () => {
+		expect(at(0, 0.7, 0.5)).toEqual(deform(0.7, 0.5));
+	});
+
+	it("macht rundlich breiter und niedriger, leicht schmaler und höher", () => {
+		const side = (girth: number) => at(girth, 0.8, 0.45).x - rig.groundX;
+		const top = (girth: number) => at(girth, 0.5, 0.8).y;
+		expect(side(1)).toBeGreaterThan(side(0));
+		expect(top(1)).toBeLessThan(top(0));
+		expect(side(-1)).toBeLessThan(side(0));
+		expect(top(-1)).toBeGreaterThan(top(0));
+	});
+
+	it("macht rundlich unten breiter als oben", () => {
+		const widen = (y: number) => {
+			const shown = at(1, 0.8, y).x - rig.groundX;
+			const rest = deform(0.8, y).x - rig.groundX;
+			return shown / rest;
+		};
+		expect(widen(0.35)).toBeGreaterThan(widen(0.75));
+		expect(girthScale(1, 0.2).width).toBeGreaterThan(1 + GIRTH.roundWidth / 2);
+	});
+
+	it("lässt den Boden, wo er ist", () => {
+		expect(at(1, 0.5, rig.groundY).y).toBeCloseTo(rig.groundY);
+		expect(at(-1, 0.5, rig.groundY).y).toBeCloseTo(rig.groundY);
 	});
 });

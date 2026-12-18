@@ -30,6 +30,7 @@ import {
 import {
 	deformPoint,
 	type Grab,
+	girthScale,
 	type Pose,
 	REFERENCE_WIDTH,
 	type Rig,
@@ -81,6 +82,7 @@ import {
 	QUAD_INDICES,
 	type Tint,
 } from "./gl";
+import { HEFT, roundOf, slowness } from "./heft";
 import { FIGURE_PER_HEIGHT, FIGURE_SCALE, GROUND, PROP_SCALE } from "./layout";
 import { type Look, tintColor, tintMatrix } from "./looks";
 import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
@@ -203,6 +205,11 @@ export interface Stage {
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
 	setCharacter(name: CharacterName): void;
+	/**
+	 * Gewicht (M2.18, AS2, AS3), von −1 (leicht) bis 1 (rundlich), aus `heftOf`: Gestalt,
+	 * Tempo, Sprunghöhe und Wackeln. Die Gestalt gleitet sanft zum neuen Wert.
+	 */
+	setHeft(heft: number): void;
 	/** Kurze Reaktion über der aktuellen Stimmung: Ausdruck, Animation, Laut. */
 	react(reaction: Reaction): void;
 	/** Volle Bewegung oder die ruhige Fassung (`prefers-reduced-motion`). */
@@ -711,6 +718,11 @@ export function createStage(options: StageOptions): Stage {
 	let character: Character = CHARACTERS.calm;
 	let print = fingerprint(character.seed);
 	let motion: Motion = MOTIONS.full;
+	/** Gewicht: Ziel aus `setHeft` und der gezeigte Wert, der ihm sanft folgt. */
+	let heftTarget = 0;
+	let heft = 0;
+	/** Der erste Wert gilt sofort: Beim Öffnen soll sich Mochipo nicht erst aufblähen. */
+	let heftKnown = false;
 	const voiceNow = () =>
 		voiceFor(
 			(shown?.unit ?? 1) * scale,
@@ -1016,7 +1028,9 @@ export function createStage(options: StageOptions): Stage {
 	// --- Rechnen ---
 	function update(seconds: number, rig: Rig, unit: number) {
 		time += seconds;
-		const tempo = character.tempo * print.tempo;
+		// Das Gewicht gleitet in rund einer Sekunde zum neuen Wert, wie ein Atemzug
+		heft = smooth(heft, heftTarget, 3, seconds);
+		const tempo = (character.tempo * print.tempo) / slowness(heft);
 		clipTime += seconds * tempo;
 		if (reaction && time >= reaction.until) reaction = undefined;
 
@@ -1047,7 +1061,8 @@ export function createStage(options: StageOptions): Stage {
 		const toGo = standTarget - standX;
 		if (Math.abs(toGo) > 0.002) {
 			const world = worldNow();
-			const speed = (world.right - world.left) / MOVE_SECONDS;
+			const speed =
+				(world.right - world.left) / (MOVE_SECONDS * slowness(heft));
 			standX += Math.sign(toGo) * Math.min(Math.abs(toGo), speed * seconds);
 			if (once?.clip !== "hop") playOnce("hop");
 			attentiveUntil = time + ATTENTION_SECONDS;
@@ -1080,11 +1095,13 @@ export function createStage(options: StageOptions): Stage {
 				dampingFor(motion, stiffness, damping),
 				seconds,
 			);
+		// Rundlich schwingt das Wackeln langsamer und länger nach (M2.18, AS2)
+		const heavy = 1 - HEFT.heavierWobble * roundOf(heft);
 		spring(
 			squash,
 			1 + (targets.squash - 1) * character.bounce,
-			520 / character.softness,
-			17 / character.softness,
+			(520 * heavy) / character.softness,
+			(17 * heavy) / character.softness,
 		);
 		spring(
 			lean,
@@ -1094,7 +1111,8 @@ export function createStage(options: StageOptions): Stage {
 		);
 		melt = smooth(melt, targets.melt, 6, seconds);
 		puff = smooth(puff, targets.puff, 10, seconds);
-		jump = smooth(jump, targets.jump * character.bounce, 70, seconds);
+		const hops = character.bounce * (1 - HEFT.lowerJump * roundOf(heft));
+		jump = smooth(jump, targets.jump * hops, 70, seconds);
 		// Die Drehung folgt einer drehenden Animation genau, sonst schliefe ein Purzelbaum ab.
 		// Wird sie unterbrochen, rollt Mochipo zur nächsten ganzen Umdrehung aus, statt zu springen
 		const turning =
@@ -1561,6 +1579,7 @@ export function createStage(options: StageOptions): Stage {
 			puff,
 			jump,
 			spin,
+			girth: heft,
 		};
 		const grab: Grab | undefined = grabOrigin
 			? {
@@ -1584,7 +1603,9 @@ export function createStage(options: StageOptions): Stage {
 		drawShadow(
 			rig,
 			unit,
-			(1 / Math.sqrt(Math.max(0.2, pose.squash))) * (1 + 0.42 * melt),
+			(1 / Math.sqrt(Math.max(0.2, pose.squash))) *
+				(1 + 0.42 * melt) *
+				girthScale(heft, 0).width,
 			Math.min(1, Math.max(0, jump) / 0.42),
 		);
 
@@ -2141,6 +2162,11 @@ export function createStage(options: StageOptions): Stage {
 			print = fingerprint(character.seed);
 			voice = voiceNow();
 			idleIn = 1.5;
+		},
+		setHeft(next) {
+			heftTarget = Number.isFinite(next) ? Math.max(-1, Math.min(1, next)) : 0;
+			if (!heftKnown) heft = heftTarget;
+			heftKnown = true;
 		},
 		destroy() {
 			destroyed = true;

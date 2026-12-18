@@ -10,6 +10,8 @@ import type { Stage, Stats } from "../scene/stage";
 /** Gewählte Stimmung; `undefined` nach dem Würfeln. */
 export const mood = signal<MoodName | undefined>("content");
 export const character = signal<CharacterName>("calm");
+/** Gewicht zum Ansehen (M2.18), −1 bis 1 wie `setHeft`. */
+export const heft = signal(0);
 /** Figur und Färbung auf der Bühne; `undefined` zeigt keine (Ei). */
 export const look = signal<Look | undefined>(plainLook("adult-balanced"));
 export const stats = signal<Stats | undefined>(undefined);

@@ -36,6 +36,7 @@ import {
 	moodFor,
 	type Outcome,
 	outcomeOf,
+	PANTING,
 	pickJoy,
 	REACTIONS,
 	RETURN_CHANCE,
@@ -45,6 +46,7 @@ import {
 	TIRED_ACTS,
 	TUCKED_IN,
 } from "../../scene/expression";
+import { heftOf, pants } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
 import type { Stage } from "../../scene/stage";
@@ -215,6 +217,8 @@ const RETRY_MS = 30_000;
 const TIRED_EVERY_MS = [6000, 12_000] as const;
 /** Eine Runde verloren, die nichts ins Log schreibt: kurz enttäuscht. */
 const LET_DOWN: Reaction = { seconds: 1.2, eyes: "closed", mouth: "frown" };
+/** So viel muss sich das Gewicht ändern, bevor die Bühne davon erfährt (−1 bis 1). */
+const HEFT_STEP = 0.005;
 
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
@@ -223,6 +227,8 @@ export function createDirector(session: Session): Director {
 	const look = signal<Look | undefined>(undefined);
 	let stage: Stage | undefined;
 	let character: CharacterName | undefined;
+	/** Zuletzt an die Bühne gemeldetes Gewicht (M2.18), −1 bis 1. */
+	let heft: number | undefined;
 	let shownMood: MoodName | undefined;
 	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
 	let busyUntil = 0;
@@ -291,6 +297,12 @@ export function createDirector(session: Session): Director {
 		if (character !== next) {
 			character = next;
 			stage?.setCharacter(next);
+		}
+		// Gewicht (M2.18): nur melden, was man sehen kann
+		const nextHeft = heftOf(state);
+		if (heft === undefined || Math.abs(nextHeft - heft) > HEFT_STEP) {
+			heft = nextHeft;
+			stage?.setHeft(nextHeft);
 		}
 		if (lastForm === "egg" && state.form !== "egg") hatchedLive = true;
 		lastForm = state.form;
@@ -664,6 +676,7 @@ export function createDirector(session: Session): Director {
 			if (!next) return;
 			shownMood = undefined;
 			if (character) next.setCharacter(character);
+			if (heft !== undefined) next.setHeft(heft);
 			sync();
 		},
 		sync: () => sync(),
@@ -766,10 +779,17 @@ export function createDirector(session: Session): Director {
 		joy,
 		endRound(result) {
 			const state = session.state.value;
-			if (state && counts(state)) perform("play", result);
-			else if (result === "won") joy();
+			let seconds = LET_DOWN.seconds;
+			if (state && counts(state)) seconds = perform("play", result).seconds;
+			else if (result === "won") seconds = joy().seconds;
 			else react(LET_DOWN);
 			if (result === "won") note("won");
+			// Rundlich ist Mochipo danach außer Puste (M2.18, AS3)
+			if (heft !== undefined && pants(heft))
+				later(() => {
+					const now = session.state.value;
+					if (now && !now.asleep && !now.death && !playing) react(PANTING);
+				}, seconds * 1000);
 		},
 		stop() {
 			for (const id of timers) window.clearTimeout(id);

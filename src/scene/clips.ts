@@ -235,6 +235,23 @@ export const CLIPS = {
 			},
 		],
 	},
+	/**
+	 * Schnaufen nach dem Spielen (M2.18, AS3): drei tiefe Atemzüge, die ruhiger werden. Ein
+	 * rundliches Mochipo ist außer Puste, gemütlich und zufrieden.
+	 */
+	pant: {
+		duration: 1.8,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 1, puff: 0 } },
+			{ at: 0.25, ease: "sine", values: { squash: 1.05, puff: 0.35 } },
+			{ at: 0.55, ease: "sine", values: { squash: 0.95, puff: 0 } },
+			{ at: 0.85, ease: "sine", values: { squash: 1.04, puff: 0.25 } },
+			{ at: 1.2, ease: "sine", values: { squash: 0.97, puff: 0 } },
+			{ at: 1.5, ease: "sine", values: { squash: 1.02, puff: 0.12 } },
+			{ at: 1.8, ease: "sine", values: { squash: 1, puff: 0 } },
+		],
+	},
 	/** Plustert sich auf und vibriert. */
 	huff: {
 		duration: 0.56,

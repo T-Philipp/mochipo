@@ -16,6 +16,7 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Kunststücke (M2.17) | Schritt 1 gebaut am 2026-12-18: Turnmatte, Üben im richtigen Moment, drei Kunststücke | `src/ui/game/tricks.ts`, `TrickField.tsx`, `src/scene/clips.ts` |
 | Kleine Ereignisse (M2.17) | Schritt 2 gebaut am 2026-12-18: Vogel, Schmetterling, Traum, Schnee | `src/ui/game/events.ts`, `EventField.tsx`, `src/scene/props.ts` |
 | Kein „fertig“ (M2.17, AO4) | Schritt 3 gebaut am 2026-12-18 zum Ansehen: Funkeln an der Matte, Wunsch „üben?“, Kunststück nach der Begrüßung | `src/ui/screens/Home.tsx`, `src/ui/game/wishes.ts` |
+| Gewicht (M2.18) | Gebaut am 2026-12-18 zum Ansehen: stufenlose Gestalt (rundlich breiter, vor allem unten, Kuppe tiefer; leicht schmaler und höher), rundlich langsamer, niedrigere Hüpfer, schwereres Wackeln, längeres Schwungholen, Schnaufen nach dem Spielen, Wünsche nach Bewegung statt Kuchen. Bild `docs/bilder/gewicht-m2.18.png`; in der Werkbank unter „Ausdruck“ → „Gewicht“ | `src/scene/heft.ts`, `src/scene/deform.ts` (`girth`), `src/scene/stage.ts` (`setHeft`), `src/ui/game/wishes.ts` |
 
 ## Klang
 
