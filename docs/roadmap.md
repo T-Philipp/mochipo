@@ -82,8 +82,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
-| M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test nach M3.16 |
-| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | in Arbeit · Claude Code · 2026-12-18 |
+| M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test grün mit M3.16 |
+| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | offen |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | offen |
@@ -608,7 +608,7 @@ Neu am 2026-12-18 (Philipp, BG). Steht vor M3.16. Anlass: Nach M3.15 ist die Erz
 
 Bis 2026-12-18 M3.4 „Animationen und Ausdrücke als Daten“ (Neuordnung).
 
-- [ ] End-to-End-Test (`npm run e2e`) nach M3.16 laufen lassen; er deckt auch M3.22 ab (Philipp, 2026-12-18: nicht nach M3.22). Seit M3.22 quengelt ein sattes Mochipo beim Öffnen öfter (BK) – darüber könnte der Test stolpern
+- [x] End-to-End-Test (`npm run e2e`) nach M3.16 laufen lassen – grün, zwei von zwei Leben, 15,8 Minuten (2026-12-18); er deckt auch M3.22 ab (Philipp, 2026-12-18: nicht nach M3.22). Seit M3.22 quengelt ein sattes Mochipo beim Öffnen öfter (BK) – darüber könnte der Test stolpern
 
 Im Browser, nicht in Blender. Animationen und Ausdrücke sind seit M0.6 und M2.x Daten (`src/scene/clips.ts`, `expression.ts`); offen ist, was das Verhalten zeigt.
 
