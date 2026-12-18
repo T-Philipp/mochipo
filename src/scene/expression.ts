@@ -276,22 +276,28 @@ export const MISSED: Reaction = {
 	sound: "eheh",
 };
 
-/** Wie ein Kunststück aussieht, je Stufe; der Laut sagt, wie zufrieden Mochipo ist. */
+/**
+ * Wie ein Kunststück aussieht, je Stufe. Getroffen ist getroffen: Mochipo freut sich auf
+ * jeder Stufe, wie wackelig es war, zeigt nur die Bewegung (`clips.ts`) und der Laut.
+ * Spiralaugen oder ein Wellenmund nach einem Treffer sähen aus, als hätte man etwas falsch
+ * gemacht (Philipp, 2026-12-18: „Kinder könnten das falsch verstehen“). Verwirrt schaut
+ * Mochipo nur, wenn der Moment verpasst ist (`MISSED`).
+ */
 export const TRICK_SHOWS: Readonly<
 	Record<"roll" | "pancake" | "star", readonly [Reaction, Reaction, Reaction]>
 > = {
 	roll: [
 		{
 			seconds: 1.9,
-			eyes: "spiral",
-			mouth: "wavy",
+			eyes: "happy",
+			mouth: "smile",
 			clip: "roll-0",
 			sound: "eheh",
 		},
 		{
 			seconds: 1.9,
-			eyes: "open",
-			mouth: "round",
+			eyes: "happy",
+			mouth: "grin",
 			clip: "roll-1",
 			sound: "boing",
 		},
@@ -299,6 +305,7 @@ export const TRICK_SHOWS: Readonly<
 			seconds: 1.7,
 			eyes: "happy",
 			mouth: "grin",
+			effects: ["sparkles"],
 			clip: "roll-2",
 			sound: "giggle",
 		},
@@ -306,15 +313,15 @@ export const TRICK_SHOWS: Readonly<
 	pancake: [
 		{
 			seconds: 2.2,
-			eyes: "closed",
-			mouth: "wavy",
+			eyes: "happy",
+			mouth: "smile",
 			clip: "pancake-0",
-			sound: "blub",
+			sound: "eheh",
 		},
 		{
 			seconds: 2.0,
-			eyes: "closed",
-			mouth: "flat",
+			eyes: "happy",
+			mouth: "grin",
 			clip: "pancake-1",
 			sound: "boing",
 		},
@@ -322,23 +329,23 @@ export const TRICK_SHOWS: Readonly<
 			seconds: 2.0,
 			eyes: "happy",
 			mouth: "grin",
+			effects: ["sparkles"],
 			clip: "pancake-2",
-			sound: "boing",
+			sound: "giggle",
 		},
 	],
 	star: [
 		{
 			seconds: 1.6,
-			eyes: "open",
-			mouth: "round",
+			eyes: "happy",
+			mouth: "smile",
 			clip: "star-0",
 			sound: "eheh",
 		},
 		{
 			seconds: 1.8,
 			eyes: "happy",
-			mouth: "round",
-			effects: ["sparkles"],
+			mouth: "grin",
 			clip: "star-1",
 			sound: "boing",
 		},

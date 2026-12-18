@@ -86,6 +86,9 @@ const SELF_NUDGE_MS = 4000;
 const NAME_MS = 3500;
 /** So lange steht die kleine Zeile der Begrüßung über Mochipo (Platzhalter, wie in `game.css`). */
 const LINE_MS = 5000;
+/** So lange gilt die Rückfrage „Wirklich neu?“ im Zeitraffer (ms). */
+const RESTART_SURE_MS = 4000;
+
 /** Momente zum Vorführen im Zeitraffer (Q8). */
 const DEMOS: readonly DemoMoment[] = [
 	"hatch",
@@ -864,10 +867,27 @@ export function Home({
 /**
  * Zeitraffer, nur unter `/?zeitraffer`: Spieluhr, Geschwindigkeit und die Momente zum
  * Vorführen (Q8). Die Spieluhr läuft dem echten Tag voraus; ohne sie weiß man nicht, warum
- * Mochipo am Vormittag schläft (Frage N, 2026-12-17). Sie zeigt sich mit jedem Takt neu.
+ * Mochipo am Vormittag schläft (Frage N, 2026-12-17). Sie hat ihren eigenen Takt: Der
+ * Bildschirm zeichnet sich sonst nur neu, wenn sich im Spiel etwas ändert, und die Uhr
+ * stand dazwischen (Philipp, 2026-12-18). „Neu beginnen“ fragt einmal nach (Frage N, b).
  */
 function Timelapse(props: { game: Game }) {
 	const timelapse = props.game.timelapse;
+	const [, setTick] = useState(0);
+	const [sure, setSure] = useState(false);
+	useEffect(() => {
+		const timer = window.setInterval(
+			() => setTick((tick) => tick + 1),
+			props.game.refreshMs,
+		);
+		return () => window.clearInterval(timer);
+	}, [props.game.refreshMs]);
+	// Die Rückfrage verfällt, wenn nicht gleich bestätigt wird
+	useEffect(() => {
+		if (!sure) return;
+		const timer = window.setTimeout(() => setSure(false), RESTART_SURE_MS);
+		return () => window.clearTimeout(timer);
+	}, [sure]);
 	if (!timelapse) return null;
 	const time = fmt.date(timelapse.now(), {
 		weekday: "short",
@@ -893,6 +913,14 @@ function Timelapse(props: { game: Game }) {
 					{t("home.timelapse.speed", { speed })}
 				</button>
 			))}
+			<button
+				type="button"
+				class="chip"
+				aria-pressed={sure}
+				onClick={() => (sure ? timelapse.restart() : setSure(true))}
+			>
+				{t(sure ? "home.timelapse.restartSure" : "home.timelapse.restart")}
+			</button>
 			<details>
 				<summary>{t("home.timelapse.moments")}</summary>
 				{DEMOS.map((moment) => (

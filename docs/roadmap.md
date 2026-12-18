@@ -54,11 +54,11 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.9 | PWA: offline und installierbar | M2.1 | erledigt · 2026-12-17 · live auf Android getestet |
 | M2.10 | Einstellungen und Töne (Platzhalter) | M2.4 | erledigt · 2026-12-17 |
 | M2.13 | ~~Export und Import~~ Neu anfangen bei unlesbarem Spielstand | M2.2, M2.10 | erledigt · 2026-12-17 · Philipp sieht es an |
-| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen, Feinschliff mit Philipp |
+| M2.15 | Etwas zu tun | M2.6, M2.7, M1.11 | erledigt · 2026-12-17 · nach Claudes Empfehlungen abgeschlossen; Feinschliff laufend beim Spielen (Philipp, 2026-12-18) |
 | M2.11 | End-to-End-Test ~~im Zeitraffer~~ mit vorgespulter Uhr | M2.4–M2.10, M2.13, M2.15 | erledigt · 2026-12-17 |
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
-| M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 (Philipp sieht es an, AP, AR) |
+| M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
 | M2.18 | Gewicht mit Folgen | M2.17 | offen |
 | M3.1 | Grundfigur als Skript | P0 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
@@ -588,7 +588,7 @@ Neu am 2026-12-18 (Philipp, AN, Entscheidungslog), Richtung entschieden am selbe
 
 - [x] (a) Etwas, das über Tage wächst, mit Deckel je Tag: etwa Kunststücke, die Mochipo durch tägliches Üben lernt und danach von sich aus zeigt. Belohnt wird das Wiederkommen, nicht das Durchspielen, ohne Währung. **Schritt 1 gebaut am 2026-12-18** (Turnmatte aus Blender, Üben im richtigen Moment, Purzelbaum, Pfannkuchen, Sternsprung; Bild `docs/bilder/kunststuecke-m2.17.png`); Kunststücke nach der Begrüßung gebaut in Schritt 3
 - [x] (b) Jeder Besuch bringt etwas Unvorhersehbares: kleine Ereignisse wie ein Vogel auf der Wiese, Regen, ein Fund vor der Tür, ein Traum am Morgen. **Schritt 2 gebaut am 2026-12-18** (AQ): Vogel auf der Lampe, Schmetterling, Traum am Morgen, Schnee auf der Wiese im Winter, alles aus Blender; Bild `docs/bilder/ereignisse-m2.17.png`; Vogelruf „Tschilp“, von Philipp am 2026-12-18 bestätigt
-- [x] Volle Blasen sagen nicht mehr „fertig“: Wer alles erledigt hat, sieht, dass es noch etwas zu entdecken gibt (aus Philipps Satz oben). Gebaut am 2026-12-18 nach Claudes Empfehlung zum Ansehen: Funkeln an der Matte, Wunsch „üben?“ einmal am Tag, Kunststück nach der Begrüßung (AO4, AR); Philipp entscheidet, wenn er es gesehen hat
+- [x] Volle Blasen sagen nicht mehr „fertig“: Wer alles erledigt hat, sieht, dass es noch etwas zu entdecken gibt (aus Philipps Satz oben). Gebaut am 2026-12-18 nach Claudes Empfehlung zum Ansehen: Funkeln an der Matte, Wunsch „üben?“ einmal am Tag, Kunststück nach der Begrüßung (AO4, AR); von Philipp am 2026-12-18 angesehen: bleibt so
 - [x] Tests (der Kern ist unverändert, kein Simulator nötig); End-to-End-Test zum Abschluss
 
 ### M2.18 Gewicht mit Folgen
@@ -607,7 +607,7 @@ Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit d
 
 Neu am 2026-12-18 (Philipp, AM1). Steht nach P3 und vor P2. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
 
-- [ ] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`)
+- [x] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`). **Erledigt am 2026-12-18:** alles passt; AO4 bleibt so; nach einem getroffenen Kunststück schaut Mochipo nicht mehr verwirrt; „Neu beginnen“ im Zeitraffer gebaut, die Spielzeit dort läuft sichtbar mit; Feinschliff von M2.15 geht in den laufenden Feinschliff über
 - [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
 - [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)

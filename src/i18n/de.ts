@@ -307,6 +307,9 @@ export const de = {
 			age: "Altwerden",
 			farewell: "Abschied",
 			clock: "Spielzeit:",
+			// Löscht Spielstand und Uhr des Zeitraffers, neues Ei (Frage N, Variante b)
+			restart: "Neu beginnen",
+			restartSure: "Wirklich neu?",
 		},
 	},
 	// Namen der Kunststücke (M2.17), in der Reihenfolge von `TRICKS`

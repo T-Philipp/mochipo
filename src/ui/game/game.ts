@@ -3,6 +3,7 @@
  * der Zeitraffer. Entsteht einmal in `main.tsx` und wird an App und Hauptbildschirm gereicht.
  */
 import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
+import { deleteDB } from "idb";
 import { createSound, type Sound } from "../../scene/audio";
 import type { Stage } from "../../scene/stage";
 import { DB_NAME } from "../../store/schema";
@@ -22,6 +23,12 @@ export interface Timelapse {
 	setSpeed(speed: number): void;
 	/** Spielzeit jetzt (ms). Sie läuft dem echten Tag voraus und steht sonst nirgends. */
 	now(): number;
+	/**
+	 * Beginnt den Zeitraffer neu (Frage N, Philipp 2026-12-18: Variante b): Spielstand und
+	 * Uhr des Zeitraffers werden beim Neuladen gelöscht, es gibt ein neues Ei. Das echte
+	 * Spiel bleibt unberührt.
+	 */
+	restart(): void;
 }
 
 export interface Game {
@@ -54,6 +61,30 @@ export interface Game {
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
 const TIMELAPSE_CLOCK_KEY = "mochipo-zeitraffer-uhr";
+/** Steht dieser Schlüssel, beginnt der Zeitraffer beim Laden neu (`Timelapse.restart`). */
+const TIMELAPSE_RESTART_KEY = "mochipo-zeitraffer-neu";
+
+/**
+ * Soll der Zeitraffer neu beginnen? Dann vergisst er gleich alles, was er sich im Gerät
+ * merkt (Uhr, letztes Ereignis, Tag des Wunschs „üben?“: alle Schlüssel mit
+ * „zeitraffer“). Die Datenbank löscht erst `open`, bevor sie geöffnet wird; bis dahin
+ * bleibt die Marke stehen, damit ein Abbruch beim nächsten Laden nachgeholt wird.
+ */
+function restartPending(): boolean {
+	try {
+		if (localStorage.getItem(TIMELAPSE_RESTART_KEY) === null) return false;
+		for (const key of Object.keys(localStorage))
+			if (
+				key.startsWith("mochipo") &&
+				key.includes("zeitraffer") &&
+				key !== TIMELAPSE_RESTART_KEY
+			)
+				localStorage.removeItem(key);
+		return true;
+	} catch {
+		return false;
+	}
+}
 
 /**
  * Uhr des Zeitraffers beim Öffnen: dort, wo sie zuletzt stand, plus die echte Zeit
@@ -91,6 +122,7 @@ function rememberClock(clock: GameClock, real: number) {
 const offsetAt = (at: number) => -new Date(at).getTimezoneOffset();
 
 export function createGame(options: { readonly timelapse: boolean }): Game {
+	const restart = options.timelapse && restartPending();
 	const clock = signal<GameClock>(
 		options.timelapse ? resumeClock(Date.now()) : startClock(Date.now()),
 	);
@@ -102,11 +134,17 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 			}
 		: () => Date.now();
 	const session = createSession({
-		open: () =>
-			openStore({
+		open: async () => {
+			if (restart) {
+				// Ein anderes Fenster mit dem Zeitraffer gibt die Datenbank frei und lädt neu
+				await deleteDB(TIMELAPSE_DB);
+				localStorage.removeItem(TIMELAPSE_RESTART_KEY);
+			}
+			return openStore({
 				name: options.timelapse ? TIMELAPSE_DB : DB_NAME,
 				onLost: () => location.reload(),
-			}),
+			});
+		},
 		now,
 		offsetAt,
 		seed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
@@ -145,6 +183,14 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 						speed.value = next;
 					},
 					now: () => gameTime(clock.value, Date.now()),
+					restart() {
+						try {
+							localStorage.setItem(TIMELAPSE_RESTART_KEY, "1");
+						} catch {
+							return;
+						}
+						location.reload();
+					},
 				}
 			: undefined,
 	};

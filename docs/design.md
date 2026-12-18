@@ -155,7 +155,7 @@ Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte 
 
 1. Ab der Kind-Stufe liegt im Zimmer hinten links eine Turnmatte (Faltmatte aus drei himmelblauen Polstern, aus Blender, `mat`). Ein Tipp darauf startet die Übung; Mochipo hüpft hin.
 2. Drei Versuche. Jedes Mal holt Mochipo Schwung und sinkt langsam tief ein (`charge`). Ein Ring um Mochipo zieht sich zusammen und leuchtet gelb, wenn der richtige Moment da ist (0,9 bis 1,6 s, `BALANCE.tricks.moment`). Tippen irgendwo oder die Leertaste hilft.
-3. Getroffen: Das Kunststück gelingt so gut, wie Mochipo es schon kann – am ersten Tag wackelig, am zweiten fast, am dritten sitzt es. Verpasst: Mochipo plumpst kichernd zur Seite (`flop`). Oben zählen drei Punkte mit (grün getroffen, grau verpasst).
+3. Getroffen: Das Kunststück gelingt so gut, wie Mochipo es schon kann – am ersten Tag wackelig, am zweiten fast, am dritten sitzt es. Mochipo freut sich auf jeder Stufe; wie wackelig es war, zeigen nur Bewegung und Laut (Philipp, 2026-12-18: Spiralaugen nach einem Treffer sähen aus wie ein Fehler). Verpasst: Mochipo plumpst kichernd zur Seite (`flop`). Oben zählen drei Punkte mit (grün getroffen, grau verpasst).
 4. Ab zwei Treffern zählt die Übung für heute: eine Zeile „Purzelbaum: 1 von 3 Tagen geübt“, nach dem dritten Tag „Purzelbaum gelernt!“ mit Herzen. Sonst „Fast geschafft! Gleich noch mal?“. Danach geht Üben weiter, nur zum Spaß.
 5. Gelernte Kunststücke zeigt Mochipo manchmal von sich aus, wenn man es in Ruhe lässt, und sie stehen auf der Erinnerungskarte („Es konnte Purzelbaum und Pfannkuchen.“).
 
