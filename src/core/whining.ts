@@ -13,6 +13,10 @@
  * Mochipo quengelt, hängt an der Erziehung: Ein freches quengelt öfter (K1). Nach jedem
  * Quengeln ist eine Weile Ruhe, damit der Spaß nicht verloren geht.
  *
+ * Seit M3.22 (BK) will ein sattes Mochipo auch beim Ankommen des Spielers manchmal naschen
+ * (`arrive`): So erlebt jeder das Quengeln regelmäßig, und die Erziehung hängt vor allem
+ * daran, wie er damit umgeht.
+ *
  * Quengeln kostet in der Abwesenheit nichts: Die Frist zum Nein läuft erst, wenn der Spieler
  * es gesehen hat, und nur in wachen Minuten, in denen er da ist. Fällt die Lage weg (Hunger,
  * Fleck weg, gesund) oder schläft Mochipo ein, endet das Quengeln ohne Folgen.
@@ -184,6 +188,29 @@ export function refuses(
 		rand(pet.seed, state.minute, `${CHANNELS.refusal}-${wants}`) <
 		refuseChance(state, balance)
 	);
+}
+
+/**
+ * Jemand kommt (ein Besuch nach einer Weile ohne jemanden, M3.22, BK): Ist Mochipo satt, will
+ * es manchmal naschen – ein freches öfter. Der Spieler sieht es sofort.
+ *
+ * @param state der Zustand vor dem Besuch; `presentUntil` sagt, ob eben noch jemand da war
+ */
+export function arrive(
+	state: PetState,
+	pet: Pick<Pet, "seed">,
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+): PetState {
+	const { snackFromFullness, onArrivalAtNone, onArrivalAtFull } =
+		balance.whining;
+	if (state.minute <= state.presentUntil) return state;
+	const sated = state.illness === null && state.fullness >= snackFromFullness;
+	if (!sated || !mayWhine(state, catalog, balance)) return state;
+	const chance = byDiscipline(state, onArrivalAtNone, onArrivalAtFull, balance);
+	if (rand(pet.seed, state.minute, CHANNELS.whiningOnArrival) >= chance)
+		return state;
+	return startWhining(state, "snack", true);
 }
 
 /** Lässt Mochipo diesen Handgriff nach dem Nachgeben gerade nicht zu? */

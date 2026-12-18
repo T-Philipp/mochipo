@@ -182,7 +182,7 @@ describe("Zusagen aus dem Konzept", () => {
 		});
 		// Seit M3.22 (BG, BI, Platzhalter): Nein +4, Nachgeben −6, Loben +2 (dreimal am Tag),
 		// Übergehen −2; je
-		// einmal am Tag: rechtzeitig ins Bett, Kunststück, Trost +2, erst die Mahlzeit +1
+		// einmal am Tag: rechtzeitig ins Bett, Kunststück, Trost, erst die Mahlzeit je +1 (BK)
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,
 			no: 4,
@@ -190,7 +190,7 @@ describe("Zusagen aus dem Konzept", () => {
 			praise: 2,
 			praisePerDay: 3,
 			comfortMinutes: 10,
-			daily: { bedtime: 2, trick: 2, comfort: 2, meal: 1 },
+			daily: { bedtime: 1, trick: 1, comfort: 1, meal: 1 },
 		});
 		expect(BALANCE.whining.ignored).toBe(-2);
 	});

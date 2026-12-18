@@ -2,7 +2,7 @@
 
 Erzeugt mit `npm run lifesim` (M1.11). **Nicht von Hand ändern** – nach jeder Änderung an `src/core/balance.ts` oder an den Regeln neu erzeugen und den Unterschied ansehen.
 
-Regelversion 12 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
+Regelversion 13 · 100 Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.
 
 Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.
 
@@ -35,18 +35,18 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten. Zwischen zwei Handg
 | Profil | Lebensdauer in Tagen (Median, Spanne) | Kalendertage (Median) | Tod: Alter | Tod: Hunger | Tod: Krankheit | Tod: lebt noch | Pflegefehler (Median) | krank (Mittel) | Reifeform |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Schulkind | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
-| Berufstätig | 53,0 (50,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 99 % |
+| Berufstätig | 53,0 (50,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,1 | 96 % |
 | Dreimal am Tag | 52,3 (51,5–53,0) | 52,3 | 100 | 0 | 0 | 0 | 0,5 | 0,0 | 0 % |
-| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 3,1 | 100 % |
-| Vergesslich | 37,0 (27,2–42,5) | 37,0 | 99 | 1 | 0 | 0 | 31,0 | 2,4 | 0 % |
-| Wochenendpause | 53,0 (53,0–53,1) | 73,0 | 100 | 0 | 0 | 0 | 0,0 | 0,1 | 64 % |
+| Snack-Fan | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 3,0 | 100 % |
+| Vergesslich | 37,0 (17,0–38,5) | 37,0 | 98 | 2 | 0 | 0 | 31,0 | 2,2 | 0 % |
+| Wochenendpause | 53,0 (53,0–53,1) | 73,0 | 100 | 0 | 0 | 0 | 0,0 | 0,1 | 65 % |
 | Spielkind | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 0 % |
 | Kuschler | 53,0 (53,0–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
-| Kuschler, dreimal | 48,5 (42,5–51,5) | 48,5 | 100 | 0 | 0 | 0 | 3,0 | 0,0 | 0 % |
-| Nascher | 49,0 (47,5–51,0) | 49,0 | 100 | 0 | 0 | 0 | 0,0 | 26,0 | 0 % |
-| Streng | 50,0 (45,5–53,0) | 50,0 | 100 | 0 | 0 | 0 | 2,0 | 0,0 | 0 % |
-| Lässt alles durchgehen | 32,0 (32,0–32,0) | 32,0 | 100 | 0 | 0 | 0 | 32,0 | 0,0 | 0 % |
-| Nachteule | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 46,0 | 7,4 | 0 % |
+| Kuschler, dreimal | 48,5 (42,5–53,0) | 48,5 | 100 | 0 | 0 | 0 | 3,0 | 0,0 | 0 % |
+| Nascher | 50,0 (48,0–52,0) | 50,0 | 100 | 0 | 0 | 0 | 0,0 | 26,5 | 0 % |
+| Streng | 50,0 (43,5–53,0) | 50,0 | 100 | 0 | 0 | 0 | 2,0 | 0,0 | 0 % |
+| Lässt alles durchgehen | 32,0 (32,0–32,0) | 32,0 | 100 | 0 | 0 | 0 | 33,0 | 0,0 | 0 % |
+| Nachteule | 38,0 (38,0–38,0) | 38,0 | 100 | 0 | 0 | 0 | 46,0 | 7,5 | 0 % |
 | Geschwister: flink | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
 | Geschwister: neugierig | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
 | Geschwister: Wasserratte | 53,0 (51,5–53,0) | 53,0 | 100 | 0 | 0 | 0 | 0,0 | 0,0 | 100 % |
@@ -60,15 +60,15 @@ Jeder Besuch verschiebt sich zufällig um bis zu 20 Minuten. Zwischen zwei Handg
 | Berufstätig | 0,0 | 0,0 | 0,0 | 0,0 |
 | Dreimal am Tag | 0,0 | 0,0 | 0,0 | 0,5 |
 | Snack-Fan | 0,0 | 0,0 | 0,0 | 0,2 |
-| Vergesslich | 10,4 | 8,2 | 0,0 | 12,2 |
+| Vergesslich | 10,1 | 8,0 | 0,0 | 12,4 |
 | Wochenendpause | 0,0 | 0,0 | 0,0 | 0,0 |
 | Spielkind | 0,0 | 0,0 | 0,0 | 0,0 |
 | Kuschler | 0,0 | 0,0 | 0,0 | 0,0 |
 | Kuschler, dreimal | 0,0 | 3,0 | 0,0 | 0,4 |
 | Nascher | 0,0 | 0,0 | 0,0 | 0,0 |
-| Streng | 0,0 | 1,7 | 0,0 | 0,5 |
-| Lässt alles durchgehen | 0,0 | 32,0 | 0,0 | 0,5 |
-| Nachteule | 29,3 | 5,8 | 0,0 | 10,7 |
+| Streng | 0,0 | 1,8 | 0,0 | 0,5 |
+| Lässt alles durchgehen | 0,0 | 32,2 | 0,0 | 0,5 |
+| Nachteule | 29,7 | 5,4 | 0,0 | 10,7 |
 | Geschwister: flink | 0,0 | 0,0 | 0,0 | 0,0 |
 | Geschwister: neugierig | 0,0 | 0,0 | 0,0 | 0,0 |
 | Geschwister: Wasserratte | 0,0 | 0,0 | 0,0 | 0,0 |
@@ -81,107 +81,107 @@ Gezählt werden wache Besuche nach dem Schlüpfen. Ein Handgriff ist angenommene
 | Profil | Stufe | Besuche | Handgriffe je Besuch | beschäftigt, Minuten | leer | schlafend angetroffen |
 | --- | --- | --- | --- | --- | --- | --- |
 | Schulkind | Baby | 282 | 7,7 | 2,1 | 0 % |  |
-|  | Kind | 1171 | 4,5 | 2,2 | 0 % |  |
-|  | Jugend | 2931 | 4,2 | 2,2 | 0 % |  |
-|  | Erwachsen | 18168 | 3,9 | 2,1 | 0 % |  |
-|  | Senior | 2491 | 3,9 | 2,1 | 0 % |  |
-|  | alle | 25043 | 4,0 | 2,1 | 0 % | 5 % |
+|  | Kind | 1182 | 4,7 | 2,1 | 0 % |  |
+|  | Jugend | 2931 | 4,4 | 2,2 | 0 % |  |
+|  | Erwachsen | 18171 | 4,0 | 2,1 | 0 % |  |
+|  | Senior | 2510 | 4,0 | 2,1 | 0 % |  |
+|  | alle | 25076 | 4,1 | 2,1 | 0 % | 5 % |
 | Berufstätig | Baby | 203 | 9,3 | 2,0 | 0 % |  |
-|  | Kind | 742 | 5,7 | 2,1 | 0 % |  |
-|  | Jugend | 1860 | 5,3 | 2,2 | 0 % |  |
-|  | Erwachsen | 13551 | 4,8 | 2,0 | 0 % |  |
-|  | Senior | 1811 | 4,9 | 2,0 | 0 % |  |
-|  | alle | 18167 | 4,9 | 2,0 | 0 % | 14 % |
+|  | Kind | 743 | 5,8 | 2,1 | 0 % |  |
+|  | Jugend | 1862 | 5,5 | 2,2 | 0 % |  |
+|  | Erwachsen | 13502 | 4,8 | 2,0 | 0 % |  |
+|  | Senior | 1784 | 4,9 | 2,0 | 0 % |  |
+|  | alle | 18094 | 5,0 | 2,0 | 0 % | 14 % |
 | Dreimal am Tag | Baby | 149 | 8,7 | 2,0 | 0 % |  |
-|  | Kind | 736 | 5,8 | 2,0 | 0 % |  |
-|  | Jugend | 2113 | 5,3 | 1,9 | 0 % |  |
-|  | Erwachsen | 10863 | 5,2 | 1,9 | 0 % |  |
-|  | Senior | 1508 | 5,1 | 1,9 | 0 % |  |
-|  | alle | 15369 | 5,2 | 1,9 | 0 % | 2 % |
-| Snack-Fan | Baby | 247 | 7,5 | 2,3 | 0 % |  |
-|  | Kind | 1041 | 4,5 | 2,2 | 0 % |  |
-|  | Jugend | 2809 | 4,0 | 2,0 | 0 % |  |
-|  | Erwachsen | 14698 | 3,9 | 2,0 | 0 % |  |
-|  | Senior | 2007 | 3,8 | 2,0 | 0 % |  |
-|  | alle | 20802 | 3,9 | 2,1 | 0 % | 1 % |
-| Vergesslich | Baby | 101 | 8,2 | 1,7 | 0 % |  |
-|  | Kind | 506 | 6,4 | 2,0 | 0 % |  |
-|  | Jugend | 1354 | 6,0 | 1,8 | 0 % |  |
-|  | Erwachsen | 4411 | 5,7 | 1,8 | 0 % |  |
-|  | Senior | 1029 | 5,8 | 1,8 | 0 % |  |
-|  | alle | 7401 | 5,9 | 1,8 | 0 % | 3 % |
-| Wochenendpause | Baby | 206 | 9,1 | 2,0 | 0 % |  |
-|  | Kind | 754 | 5,6 | 2,1 | 0 % |  |
-|  | Jugend | 1749 | 5,5 | 2,2 | 0 % |  |
-|  | Erwachsen | 13730 | 4,7 | 1,9 | 0 % |  |
-|  | Senior | 1847 | 4,7 | 1,9 | 0 % |  |
-|  | alle | 18286 | 4,9 | 1,9 | 0 % | 17 % |
+|  | Kind | 744 | 5,9 | 2,0 | 0 % |  |
+|  | Jugend | 2109 | 5,4 | 1,9 | 0 % |  |
+|  | Erwachsen | 10869 | 5,2 | 1,9 | 0 % |  |
+|  | Senior | 1502 | 5,2 | 1,9 | 0 % |  |
+|  | alle | 15373 | 5,3 | 1,9 | 0 % | 2 % |
+| Snack-Fan | Baby | 246 | 7,5 | 2,3 | 0 % |  |
+|  | Kind | 1040 | 4,6 | 2,1 | 0 % |  |
+|  | Jugend | 2812 | 4,1 | 2,0 | 0 % |  |
+|  | Erwachsen | 14701 | 3,9 | 2,0 | 0 % |  |
+|  | Senior | 1987 | 3,9 | 2,0 | 0 % |  |
+|  | alle | 20786 | 4,0 | 2,0 | 0 % | 1 % |
+| Vergesslich | Baby | 101 | 8,2 | 1,8 | 0 % |  |
+|  | Kind | 504 | 6,5 | 2,0 | 0 % |  |
+|  | Jugend | 1377 | 6,0 | 1,8 | 0 % |  |
+|  | Erwachsen | 4243 | 5,8 | 1,8 | 0 % |  |
+|  | Senior | 1023 | 5,8 | 1,8 | 0 % |  |
+|  | alle | 7248 | 5,9 | 1,8 | 0 % | 3 % |
+| Wochenendpause | Baby | 206 | 9,2 | 2,0 | 0 % |  |
+|  | Kind | 756 | 5,6 | 2,1 | 0 % |  |
+|  | Jugend | 1753 | 5,6 | 2,2 | 0 % |  |
+|  | Erwachsen | 13723 | 4,8 | 1,9 | 0 % |  |
+|  | Senior | 1886 | 4,7 | 1,9 | 0 % |  |
+|  | alle | 18324 | 4,9 | 1,9 | 0 % | 17 % |
 | Spielkind | Baby | 454 | 7,3 | 2,2 | 0 % |  |
-|  | Kind | 1505 | 4,1 | 2,2 | 0 % |  |
-|  | Jugend | 4280 | 3,7 | 2,1 | 0 % |  |
-|  | Erwachsen | 23242 | 3,6 | 2,1 | 0 % |  |
-|  | Senior | 3157 | 3,6 | 2,0 | 0 % |  |
-|  | alle | 32638 | 3,7 | 2,1 | 0 % | 2 % |
+|  | Kind | 1503 | 4,3 | 2,2 | 0 % |  |
+|  | Jugend | 4286 | 3,9 | 2,2 | 0 % |  |
+|  | Erwachsen | 23247 | 3,8 | 2,1 | 0 % |  |
+|  | Senior | 3153 | 3,8 | 2,2 | 0 % |  |
+|  | alle | 32643 | 3,8 | 2,1 | 0 % | 2 % |
 | Kuschler | Baby | 251 | 5,3 | 2,0 | 0 % |  |
-|  | Kind | 1204 | 3,3 | 1,9 | 0 % |  |
-|  | Jugend | 2793 | 3,1 | 1,9 | 0 % |  |
-|  | Erwachsen | 14802 | 3,1 | 1,9 | 0 % |  |
-|  | Senior | 1996 | 3,1 | 1,9 | 0 % |  |
-|  | alle | 21046 | 3,1 | 1,9 | 0 % | 0 % |
+|  | Kind | 1207 | 3,4 | 2,0 | 0 % |  |
+|  | Jugend | 2789 | 3,3 | 2,0 | 0 % |  |
+|  | Erwachsen | 14808 | 3,2 | 1,9 | 0 % |  |
+|  | Senior | 1994 | 3,2 | 1,9 | 0 % |  |
+|  | alle | 21049 | 3,2 | 1,9 | 0 % | 0 % |
 | Kuschler, dreimal | Baby | 152 | 5,1 | 2,0 | 0 % |  |
-|  | Kind | 748 | 4,0 | 1,8 | 0 % |  |
-|  | Jugend | 2093 | 3,8 | 1,9 | 0 % |  |
-|  | Erwachsen | 9613 | 3,7 | 1,9 | 0 % |  |
-|  | Senior | 1502 | 3,6 | 1,9 | 0 % |  |
-|  | alle | 14108 | 3,7 | 1,9 | 0 % | 2 % |
+|  | Kind | 750 | 4,1 | 1,8 | 0 % |  |
+|  | Jugend | 2097 | 3,9 | 1,9 | 0 % |  |
+|  | Erwachsen | 9628 | 3,7 | 1,9 | 0 % |  |
+|  | Senior | 1506 | 3,7 | 1,9 | 0 % |  |
+|  | alle | 14133 | 3,8 | 1,9 | 0 % | 2 % |
 | Nascher | Baby | 261 | 6,5 | 1,6 | 0 % |  |
-|  | Kind | 1186 | 3,6 | 1,2 | 0 % |  |
-|  | Jugend | 2802 | 3,2 | 1,2 | 0 % |  |
-|  | Erwachsen | 13318 | 3,1 | 1,2 | 0 % |  |
-|  | Senior | 2010 | 3,1 | 1,1 | 0 % |  |
-|  | alle | 19577 | 3,2 | 1,2 | 0 % | 1 % |
+|  | Kind | 1186 | 3,7 | 1,2 | 0 % |  |
+|  | Jugend | 2800 | 3,3 | 1,2 | 0 % |  |
+|  | Erwachsen | 13644 | 3,2 | 1,2 | 0 % |  |
+|  | Senior | 2008 | 3,1 | 1,1 | 0 % |  |
+|  | alle | 19899 | 3,3 | 1,2 | 0 % | 1 % |
 | Streng | Baby | 153 | 7,1 | 1,7 | 0 % |  |
-|  | Kind | 754 | 5,3 | 1,8 | 0 % |  |
-|  | Jugend | 2097 | 5,0 | 1,8 | 0 % |  |
-|  | Erwachsen | 10133 | 4,9 | 1,8 | 0 % |  |
-|  | Senior | 1505 | 5,0 | 1,8 | 0 % |  |
-|  | alle | 14642 | 5,0 | 1,8 | 0 % | 2 % |
+|  | Kind | 758 | 5,4 | 1,8 | 0 % |  |
+|  | Jugend | 2105 | 5,1 | 1,8 | 0 % |  |
+|  | Erwachsen | 10075 | 5,0 | 1,8 | 0 % |  |
+|  | Senior | 1504 | 5,0 | 1,8 | 0 % |  |
+|  | alle | 14595 | 5,0 | 1,8 | 0 % | 2 % |
 | Lässt alles durchgehen | Baby | 144 | 5,0 | 2,1 | 0 % |  |
-|  | Kind | 763 | 3,9 | 1,9 | 0 % |  |
-|  | Jugend | 2095 | 3,7 | 1,7 | 0 % |  |
-|  | Erwachsen | 4804 | 3,6 | 1,7 | 0 % |  |
-|  | Senior | 1505 | 3,6 | 1,7 | 0 % |  |
-|  | alle | 9311 | 3,7 | 1,7 | 0 % | 3 % |
+|  | Kind | 748 | 4,0 | 2,0 | 0 % |  |
+|  | Jugend | 2092 | 3,8 | 1,8 | 0 % |  |
+|  | Erwachsen | 4818 | 3,6 | 1,8 | 0 % |  |
+|  | Senior | 1494 | 3,6 | 1,8 | 0 % |  |
+|  | alle | 9296 | 3,7 | 1,8 | 0 % | 3 % |
 | Nachteule | Baby | 60 | 9,4 | 2,7 | 0 % |  |
-|  | Kind | 587 | 5,0 | 2,4 | 1 % |  |
-|  | Jugend | 1742 | 4,8 | 2,3 | 2 % |  |
-|  | Erwachsen | 7120 | 4,1 | 2,2 | 3 % |  |
-|  | Senior | 1631 | 4,2 | 2,2 | 4 % |  |
-|  | alle | 11140 | 4,3 | 2,2 | 3 % | 27 % |
+|  | Kind | 589 | 5,3 | 2,5 | 1 % |  |
+|  | Jugend | 1743 | 5,0 | 2,3 | 2 % |  |
+|  | Erwachsen | 7112 | 4,3 | 2,2 | 3 % |  |
+|  | Senior | 1619 | 4,3 | 2,2 | 3 % |  |
+|  | alle | 11123 | 4,5 | 2,2 | 3 % | 27 % |
 | Geschwister: flink | Baby | 282 | 7,7 | 2,2 | 0 % |  |
-|  | Kind | 1173 | 4,5 | 2,1 | 0 % |  |
-|  | Jugend | 2951 | 4,3 | 2,2 | 0 % |  |
-|  | Erwachsen | 18136 | 3,9 | 2,0 | 0 % |  |
-|  | Senior | 2507 | 3,9 | 2,1 | 0 % |  |
-|  | alle | 25049 | 4,0 | 2,1 | 0 % | 5 % |
+|  | Kind | 1158 | 4,7 | 2,0 | 0 % |  |
+|  | Jugend | 2949 | 4,4 | 2,2 | 0 % |  |
+|  | Erwachsen | 18131 | 4,0 | 2,0 | 0 % |  |
+|  | Senior | 2494 | 4,0 | 2,0 | 0 % |  |
+|  | alle | 25014 | 4,1 | 2,1 | 0 % | 5 % |
 | Geschwister: neugierig | Baby | 283 | 7,8 | 2,1 | 0 % |  |
-|  | Kind | 1156 | 4,9 | 2,2 | 0 % |  |
-|  | Jugend | 2938 | 4,5 | 2,2 | 0 % |  |
-|  | Erwachsen | 18148 | 4,2 | 2,1 | 0 % |  |
-|  | Senior | 2498 | 4,2 | 2,1 | 0 % |  |
-|  | alle | 25023 | 4,3 | 2,1 | 0 % | 5 % |
+|  | Kind | 1154 | 5,0 | 2,1 | 0 % |  |
+|  | Jugend | 2933 | 4,7 | 2,2 | 0 % |  |
+|  | Erwachsen | 18144 | 4,3 | 2,1 | 0 % |  |
+|  | Senior | 2489 | 4,3 | 2,1 | 0 % |  |
+|  | alle | 25003 | 4,4 | 2,1 | 0 % | 5 % |
 | Geschwister: Wasserratte | Baby | 294 | 7,9 | 2,0 | 0 % |  |
-|  | Kind | 1166 | 4,8 | 2,2 | 0 % |  |
-|  | Jugend | 2936 | 4,6 | 2,2 | 0 % |  |
-|  | Erwachsen | 18145 | 4,2 | 2,1 | 0 % |  |
-|  | Senior | 2488 | 4,2 | 2,1 | 0 % |  |
-|  | alle | 25029 | 4,3 | 2,1 | 0 % | 5 % |
+|  | Kind | 1164 | 4,9 | 2,1 | 0 % |  |
+|  | Jugend | 2945 | 4,7 | 2,2 | 0 % |  |
+|  | Erwachsen | 18165 | 4,3 | 2,1 | 0 % |  |
+|  | Senior | 2499 | 4,3 | 2,1 | 0 % |  |
+|  | alle | 25067 | 4,4 | 2,1 | 0 % | 5 % |
 | Geschwister: fleißig | Baby | 286 | 7,6 | 2,1 | 0 % |  |
-|  | Kind | 1169 | 4,0 | 2,1 | 0 % |  |
-|  | Jugend | 2939 | 3,8 | 2,2 | 0 % |  |
-|  | Erwachsen | 18199 | 3,5 | 2,0 | 0 % |  |
-|  | Senior | 2488 | 3,5 | 2,0 | 0 % |  |
-|  | alle | 25081 | 3,6 | 2,1 | 0 % | 5 % |
+|  | Kind | 1167 | 4,2 | 2,1 | 0 % |  |
+|  | Jugend | 2948 | 3,9 | 2,2 | 0 % |  |
+|  | Erwachsen | 18188 | 3,6 | 2,0 | 0 % |  |
+|  | Senior | 2502 | 3,5 | 2,0 | 0 % |  |
+|  | alle | 25091 | 3,7 | 2,1 | 0 % | 5 % |
 
 ## Gewicht
 
@@ -189,23 +189,23 @@ Gemessen beim Ankommen, bei wachen Besuchen nach dem Schlüpfen, in Prozent vom 
 
 | Profil | Baby | Kind | Jugend | Erwachsen | Senior |
 | --- | --- | --- | --- | --- | --- |
-| Schulkind | 99 % · r 1 % · l 0 % | 106 % · r 6 % · l 0 % | 108 % · r 10 % · l 0 % | 109 % · r 12 % · l 0 % | 108 % · r 12 % · l 0 % |
-| Berufstätig | 96 % · r 0 % · l 0 % | 104 % · r 3 % · l 0 % | 106 % · r 7 % · l 0 % | 107 % · r 10 % · l 0 % | 108 % · r 11 % · l 0 % |
-| Dreimal am Tag | 96 % · r 0 % · l 0 % | 103 % · r 4 % · l 0 % | 108 % · r 11 % · l 0 % | 110 % · r 15 % · l 0 % | 111 % · r 16 % · l 0 % |
-| Snack-Fan | 122 % · r 30 % · l 0 % | 165 % · r 94 % · l 0 % | 195 % · r 100 % · l 0 % | 205 % · r 100 % · l 0 % | 205 % · r 100 % · l 0 % |
-| Vergesslich | 96 % · r 0 % · l 8 % | 90 % · r 3 % · l 33 % | 91 % · r 2 % · l 31 % | 95 % · r 4 % · l 24 % | 95 % · r 5 % · l 26 % |
-| Wochenendpause | 96 % · r 0 % · l 0 % | 104 % · r 5 % · l 0 % | 106 % · r 9 % · l 0 % | 108 % · r 12 % · l 0 % | 107 % · r 10 % · l 0 % |
-| Spielkind | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % |
-| Kuschler | 103 % · r 1 % · l 0 % | 118 % · r 11 % · l 0 % | 122 % · r 18 % · l 0 % | 122 % · r 18 % · l 0 % | 121 % · r 14 % · l 0 % |
-| Kuschler, dreimal | 98 % · r 0 % · l 0 % | 104 % · r 0 % · l 0 % | 113 % · r 3 % · l 0 % | 118 % · r 10 % · l 0 % | 117 % · r 7 % · l 0 % |
-| Nascher | 141 % · r 60 % · l 0 % | 225 % · r 100 % · l 0 % | 236 % · r 100 % · l 0 % | 236 % · r 100 % · l 0 % | 237 % · r 100 % · l 0 % |
+| Schulkind | 99 % · r 1 % · l 0 % | 106 % · r 6 % · l 0 % | 109 % · r 10 % · l 0 % | 109 % · r 12 % · l 0 % | 110 % · r 12 % · l 0 % |
+| Berufstätig | 96 % · r 0 % · l 0 % | 104 % · r 4 % · l 0 % | 106 % · r 8 % · l 0 % | 109 % · r 12 % · l 0 % | 108 % · r 12 % · l 0 % |
+| Dreimal am Tag | 96 % · r 0 % · l 0 % | 103 % · r 5 % · l 0 % | 109 % · r 12 % · l 0 % | 110 % · r 15 % · l 0 % | 111 % · r 16 % · l 0 % |
+| Snack-Fan | 122 % · r 30 % · l 0 % | 166 % · r 95 % · l 0 % | 196 % · r 100 % · l 0 % | 205 % · r 100 % · l 0 % | 207 % · r 100 % · l 0 % |
+| Vergesslich | 96 % · r 0 % · l 8 % | 89 % · r 2 % · l 33 % | 93 % · r 4 % · l 29 % | 94 % · r 4 % · l 27 % | 97 % · r 5 % · l 21 % |
+| Wochenendpause | 96 % · r 0 % · l 0 % | 105 % · r 5 % · l 0 % | 106 % · r 8 % · l 0 % | 108 % · r 11 % · l 0 % | 108 % · r 11 % · l 0 % |
+| Spielkind | 100 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % | 101 % · r 0 % · l 0 % |
+| Kuschler | 103 % · r 1 % · l 0 % | 119 % · r 12 % · l 0 % | 124 % · r 28 % · l 0 % | 124 % · r 25 % · l 0 % | 124 % · r 25 % · l 0 % |
+| Kuschler, dreimal | 98 % · r 0 % · l 0 % | 104 % · r 0 % · l 0 % | 114 % · r 5 % · l 0 % | 119 % · r 11 % · l 0 % | 118 % · r 9 % · l 0 % |
+| Nascher | 141 % · r 60 % · l 0 % | 225 % · r 100 % · l 0 % | 237 % · r 100 % · l 0 % | 237 % · r 100 % · l 0 % | 237 % · r 100 % · l 0 % |
 | Streng | 92 % · r 0 % · l 0 % | 99 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % |
-| Lässt alles durchgehen | 94 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
-| Nachteule | 70 % · r 0 % · l 93 % | 71 % · r 0 % · l 86 % | 65 % · r 0 % · l 89 % | 73 % · r 0 % · l 68 % | 74 % · r 0 % · l 63 % |
-| Geschwister: flink | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % |
-| Geschwister: neugierig | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
-| Geschwister: Wasserratte | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
-| Geschwister: fleißig | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % |
+| Lässt alles durchgehen | 94 % · r 0 % · l 0 % | 100 % · r 0 % · l 0 % | 106 % · r 0 % · l 0 % | 108 % · r 0 % · l 0 % | 108 % · r 0 % · l 0 % |
+| Nachteule | 70 % · r 0 % · l 93 % | 72 % · r 0 % · l 85 % | 67 % · r 0 % · l 87 % | 74 % · r 0 % · l 68 % | 74 % · r 0 % · l 64 % |
+| Geschwister: flink | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % |
+| Geschwister: neugierig | 98 % · r 0 % · l 0 % | 104 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % |
+| Geschwister: Wasserratte | 98 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % |
+| Geschwister: fleißig | 98 % · r 0 % · l 0 % | 104 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % | 102 % · r 0 % · l 0 % | 103 % · r 0 % · l 0 % |
 
 ## Erziehung (M3.22)
 
@@ -213,23 +213,23 @@ Median der Erziehung beim Ankommen: angeboren, an gelebten Tagen (Ende der Jugen
 
 | Profil | Start | Tag 2 | Tag 5 | Tag 8 | Tag 11 | Tag 20 | Ende Jugend | voll ab Tag | Nein | Loben | Bett | Kunststück | Trost | Mahlzeit | Nachgeben |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schulkind | 30 % | 48 % | 74 % | 100 % | 100 % | 100 % | 100 % | 7,5 · 100 % | 14,7 | 84,4 | 52,9 | 32,4 | 31,7 | 45,3 | 3,3 |
-| Berufstätig | 30 % | 45 % | 66 % | 85 % | 100 % | 100 % | 100 % | 10,3 · 100 % | 5,7 | 73,2 | 48,7 | 31,4 | 29,1 | 45,3 | 1,4 |
-| Dreimal am Tag | 30 % | 40 % | 65 % | 88 % | 100 % | 100 % | 100 % | 9,2 · 100 % | 3,4 | 63,6 | 48,9 | 29,4 | 27,1 | 43,8 | 0,7 |
-| Snack-Fan | 30 % | 38 % | 58 % | 76 % | 95 % | 100 % | 95 % | 11,5 · 100 % | 9,5 | 45,5 | 50,1 | 20,8 | 17,3 | 21,0 | 2,4 |
-| Vergesslich | 30 % | 37 % | 47 % | 62 % | 76 % | 100 % | 76 % | 15,8 · 100 % | 1,8 | 24,2 | 23,1 | 16,3 | 16,0 | 28,2 | 1,8 |
-| Wochenendpause | 30 % | 47 % | 69 % | 87 % | 100 % | 100 % | 100 % | 9,5 · 100 % | 4,4 | 72,7 | 58,0 | 30,8 | 29,2 | 45,8 | 1,0 |
-| Spielkind | 30 % | 52 % | 77 % | 100 % | 100 % | 100 % | 100 % | 7,2 · 100 % | 23,0 | 112,9 | 53,0 | 31,3 | 0,0 | 53,3 | 5,8 |
-| Kuschler | 30 % | 37 % | 49 % | 60 % | 70 % | 100 % | 70 % | 19,2 · 100 % | 9,0 | 7,1 | 52,3 | 0,0 | 0,0 | 47,9 | 2,5 |
-| Kuschler, dreimal | 30 % | 32 % | 40 % | 50 % | 61 % | 90 % | 61 % | 23,5 · 100 % | 3,0 | 2,3 | 44,1 | 0,0 | 0,0 | 43,7 | 0,6 |
-| Nascher | 30 % | 38 % | 54 % | 68 % | 78 % | 100 % | 78 % | 16,5 · 100 % | 10,1 | 26,0 | 48,6 | 0,0 | 0,0 | 5,0 | 2,3 |
-| Streng | 30 % | 39 % | 64 % | 83 % | 100 % | 100 % | 100 % | 10,1 · 100 % | 3,5 | 67,3 | 46,6 | 27,5 | 0,0 | 50,3 | 0,0 |
-| Lässt alles durchgehen | 30 % | 29 % | 34 % | 37 % | 41 % | 64 % | 41 % | 26,0 · 47 % | 0,0 | 0,0 | 28,3 | 0,0 | 0,0 | 31,2 | 3,0 |
-| Nachteule | 30 % | 36 % | 53 % | 69 % | 85 % | 100 % | 85 % | 13,1 · 100 % | 5,7 | 40,9 | 0,0 | 19,1 | 17,6 | 32,8 | 1,5 |
-| Geschwister: flink | 30 % | 48 % | 74 % | 100 % | 100 % | 100 % | 100 % | 7,3 · 100 % | 14,9 | 84,2 | 52,8 | 26,5 | 31,3 | 48,0 | 3,7 |
-| Geschwister: neugierig | 30 % | 48 % | 74 % | 100 % | 100 % | 100 % | 100 % | 6,6 · 100 % | 14,0 | 102,5 | 52,9 | 26,1 | 37,5 | 48,0 | 3,9 |
-| Geschwister: Wasserratte | 30 % | 51 % | 78 % | 100 % | 100 % | 100 % | 100 % | 6,5 · 100 % | 14,3 | 103,2 | 52,8 | 25,7 | 37,8 | 48,0 | 3,9 |
-| Geschwister: fleißig | 30 % | 47 % | 72 % | 99 % | 100 % | 100 % | 100 % | 8,0 · 100 % | 14,3 | 60,5 | 52,8 | 50,7 | 23,2 | 47,8 | 3,7 |
+| Schulkind | 30 % | 46 % | 71 % | 99 % | 100 % | 100 % | 100 % | 7,7 · 100 % | 35,0 | 93,2 | 52,8 | 31,9 | 31,7 | 44,9 | 8,9 |
+| Berufstätig | 30 % | 41 % | 57 % | 73 % | 88 % | 100 % | 88 % | 12,6 · 100 % | 10,9 | 74,9 | 48,9 | 30,7 | 29,2 | 45,5 | 2,7 |
+| Dreimal am Tag | 30 % | 39 % | 59 % | 78 % | 95 % | 100 % | 95 % | 11,5 · 100 % | 8,0 | 65,7 | 48,8 | 29,7 | 26,4 | 42,8 | 1,9 |
+| Snack-Fan | 30 % | 39 % | 54 % | 72 % | 89 % | 100 % | 89 % | 13,0 · 100 % | 18,8 | 50,6 | 50,1 | 20,2 | 17,8 | 20,6 | 4,8 |
+| Vergesslich | 30 % | 35 % | 43 % | 51 % | 61 % | 94 % | 61 % | 21,8 · 94 % | 3,9 | 23,7 | 22,4 | 16,1 | 15,4 | 26,4 | 3,5 |
+| Wochenendpause | 30 % | 44 % | 62 % | 77 % | 92 % | 100 % | 92 % | 12,3 · 100 % | 10,4 | 75,2 | 58,1 | 30,0 | 29,5 | 45,1 | 2,5 |
+| Spielkind | 30 % | 50 % | 77 % | 100 % | 100 % | 100 % | 100 % | 7,0 · 100 % | 53,5 | 121,3 | 53,0 | 30,1 | 0,0 | 52,0 | 13,5 |
+| Kuschler | 30 % | 37 % | 51 % | 64 % | 76 % | 100 % | 76 % | 17,5 · 100 % | 21,9 | 17,3 | 52,6 | 0,0 | 0,0 | 46,4 | 6,0 |
+| Kuschler, dreimal | 30 % | 32 % | 40 % | 49 % | 57 % | 81 % | 56 % | 27,0 · 100 % | 8,1 | 6,4 | 44,3 | 0,0 | 0,0 | 42,5 | 1,9 |
+| Nascher | 30 % | 38 % | 53 % | 66 % | 78 % | 100 % | 78 % | 17,1 · 100 % | 19,3 | 33,4 | 49,7 | 0,0 | 0,0 | 4,6 | 5,1 |
+| Streng | 30 % | 38 % | 62 % | 80 % | 100 % | 100 % | 99 % | 11,0 · 100 % | 8,7 | 69,5 | 46,4 | 27,9 | 0,0 | 50,1 | 0,0 |
+| Lässt alles durchgehen | 30 % | 28 % | 26 % | 24 % | 23 % | 15 % | 23 % | nie | 0,0 | 0,0 | 28,1 | 0,0 | 0,0 | 22,9 | 11,3 |
+| Nachteule | 30 % | 37 % | 55 % | 68 % | 83 % | 100 % | 83 % | 13,6 · 100 % | 15,1 | 46,5 | 0,0 | 18,9 | 18,2 | 33,2 | 3,8 |
+| Geschwister: flink | 30 % | 46 % | 71 % | 97 % | 100 % | 100 % | 100 % | 8,4 · 100 % | 34,5 | 91,1 | 52,8 | 26,2 | 31,7 | 46,8 | 8,6 |
+| Geschwister: neugierig | 30 % | 45 % | 72 % | 100 % | 100 % | 100 % | 100 % | 7,5 · 100 % | 34,5 | 109,2 | 52,9 | 25,6 | 37,4 | 47,0 | 8,3 |
+| Geschwister: Wasserratte | 30 % | 49 % | 75 % | 100 % | 100 % | 100 % | 100 % | 7,4 · 100 % | 34,2 | 109,5 | 52,8 | 25,2 | 37,6 | 47,2 | 9,0 |
+| Geschwister: fleißig | 30 % | 43 % | 65 % | 92 % | 100 % | 100 % | 100 % | 9,0 · 100 % | 34,8 | 71,3 | 52,9 | 50,8 | 22,7 | 47,3 | 8,3 |
 
 ## Formen
 
@@ -240,28 +240,28 @@ Alle 23 Formen nach dem Ei werden erreicht.
 | Form | Stufe | erreicht von |
 | --- | --- | --- |
 | `baby` | baby | Schulkind 100 %, Berufstätig 100 %, Dreimal am Tag 100 %, Snack-Fan 100 %, Vergesslich 100 %, Wochenendpause 100 %, Spielkind 100 %, Kuschler 100 %, Kuschler, dreimal 100 %, Nascher 100 %, Streng 100 %, Lässt alles durchgehen 100 %, Nachteule 100 %, Geschwister: flink 100 %, Geschwister: neugierig 100 %, Geschwister: Wasserratte 100 %, Geschwister: fleißig 100 % |
-| `child-balanced` | child | Schulkind 12 %, Berufstätig 11 %, Dreimal am Tag 7 %, Snack-Fan 2 %, Vergesslich 18 %, Wochenendpause 10 %, Kuschler 26 %, Kuschler, dreimal 26 %, Streng 9 %, Lässt alles durchgehen 23 %, Nachteule 18 %, Geschwister: flink 3 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 7 %, Geschwister: fleißig 8 % |
-| `child-lively` | child | Schulkind 55 %, Berufstätig 54 %, Dreimal am Tag 60 %, Snack-Fan 1 %, Vergesslich 49 %, Wochenendpause 50 %, Spielkind 97 %, Kuschler 20 %, Kuschler, dreimal 37 %, Streng 67 %, Lässt alles durchgehen 77 %, Nachteule 56 %, Geschwister: flink 92 %, Geschwister: neugierig 84 %, Geschwister: Wasserratte 11 %, Geschwister: fleißig 60 % |
+| `child-balanced` | child | Schulkind 12 %, Berufstätig 11 %, Dreimal am Tag 7 %, Snack-Fan 2 %, Vergesslich 18 %, Wochenendpause 9 %, Kuschler 24 %, Kuschler, dreimal 26 %, Streng 9 %, Lässt alles durchgehen 23 %, Nachteule 18 %, Geschwister: flink 3 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 7 %, Geschwister: fleißig 8 % |
+| `child-lively` | child | Schulkind 55 %, Berufstätig 54 %, Dreimal am Tag 60 %, Snack-Fan 1 %, Vergesslich 49 %, Wochenendpause 51 %, Spielkind 97 %, Kuschler 22 %, Kuschler, dreimal 37 %, Streng 67 %, Lässt alles durchgehen 77 %, Nachteule 56 %, Geschwister: flink 92 %, Geschwister: neugierig 84 %, Geschwister: Wasserratte 11 %, Geschwister: fleißig 60 % |
 | `child-gentle` | child | Schulkind 14 %, Berufstätig 16 %, Dreimal am Tag 17 %, Snack-Fan 97 %, Vergesslich 17 %, Wochenendpause 15 %, Kuschler 54 %, Kuschler, dreimal 37 %, Nascher 100 %, Nachteule 8 %, Geschwister: flink 2 %, Geschwister: neugierig 5 %, Geschwister: Wasserratte 7 %, Geschwister: fleißig 9 % |
 | `child-splashy` | child | Schulkind 19 %, Berufstätig 19 %, Dreimal am Tag 16 %, Vergesslich 16 %, Wochenendpause 25 %, Spielkind 3 %, Streng 24 %, Nachteule 18 %, Geschwister: flink 3 %, Geschwister: neugierig 5 %, Geschwister: Wasserratte 75 %, Geschwister: fleißig 23 % |
-| `teen-balanced` | teen | Schulkind 14 %, Berufstätig 8 %, Dreimal am Tag 9 %, Vergesslich 9 %, Wochenendpause 9 %, Kuschler 5 %, Kuschler, dreimal 13 %, Streng 16 %, Lässt alles durchgehen 27 %, Nachteule 12 %, Geschwister: flink 1 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 6 %, Geschwister: fleißig 11 % |
-| `teen-wild` | teen | Schulkind 23 %, Berufstätig 23 %, Dreimal am Tag 17 %, Vergesslich 14 %, Wochenendpause 20 %, Spielkind 100 %, Kuschler, dreimal 2 %, Streng 37 %, Lässt alles durchgehen 68 %, Nachteule 28 %, Geschwister: flink 95 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 2 %, Geschwister: fleißig 3 % |
-| `teen-gentle` | teen | Schulkind 1 %, Kuschler 87 %, Kuschler, dreimal 76 %, Lässt alles durchgehen 4 % |
-| `teen-round` | teen | Schulkind 13 %, Berufstätig 18 %, Dreimal am Tag 20 %, Snack-Fan 100 %, Vergesslich 19 %, Wochenendpause 15 %, Kuschler 8 %, Kuschler, dreimal 9 %, Nascher 100 %, Nachteule 13 %, Geschwister: flink 1 %, Geschwister: Wasserratte 1 %, Geschwister: fleißig 1 % |
-| `teen-explorer` | teen | Schulkind 30 %, Berufstätig 30 %, Dreimal am Tag 37 %, Vergesslich 37 %, Wochenendpause 37 %, Streng 33 %, Lässt alles durchgehen 1 %, Nachteule 33 %, Geschwister: flink 3 %, Geschwister: neugierig 87 %, Geschwister: fleißig 85 % |
-| `teen-splashy` | teen | Schulkind 19 %, Berufstätig 21 %, Dreimal am Tag 17 %, Vergesslich 21 %, Wochenendpause 19 %, Streng 14 %, Nachteule 14 %, Geschwister: neugierig 1 %, Geschwister: Wasserratte 91 % |
-| `secret-star` | adult | Geschwister: neugierig 1 % |
-| `secret-heart` | adult | Kuschler 83 % |
-| `secret-moon` | adult | Nachteule 24 % |
-| `adult-playful` | adult | Schulkind 25 %, Berufstätig 24 %, Dreimal am Tag 15 %, Vergesslich 15 %, Wochenendpause 22 %, Spielkind 100 %, Streng 23 %, Lässt alles durchgehen 18 %, Nachteule 13 %, Geschwister: flink 98 % |
-| `adult-gourmand` | adult | Schulkind 14 %, Berufstätig 16 %, Dreimal am Tag 21 %, Snack-Fan 100 %, Vergesslich 20 %, Wochenendpause 17 %, Kuschler, dreimal 9 %, Nascher 100 %, Nachteule 11 % |
-| `adult-explorer` | adult | Schulkind 16 %, Berufstätig 14 %, Dreimal am Tag 14 %, Vergesslich 16 %, Wochenendpause 20 %, Streng 14 %, Nachteule 9 %, Geschwister: neugierig 94 % |
-| `adult-swimmer` | adult | Schulkind 18 %, Berufstätig 19 %, Dreimal am Tag 18 %, Vergesslich 24 %, Wochenendpause 19 %, Streng 16 %, Nachteule 12 %, Geschwister: Wasserratte 94 % |
-| `adult-acrobat` | adult | Schulkind 16 %, Berufstätig 22 %, Dreimal am Tag 25 %, Vergesslich 19 %, Wochenendpause 19 %, Streng 21 %, Lässt alles durchgehen 15 %, Nachteule 19 %, Geschwister: fleißig 98 % |
-| `adult-cuddly` | adult | Schulkind 1 %, Kuschler 15 %, Kuschler, dreimal 84 %, Lässt alles durchgehen 19 %, Nachteule 3 % |
-| `adult-dutiful` | adult | Schulkind 10 %, Berufstätig 5 %, Dreimal am Tag 7 %, Vergesslich 4 %, Wochenendpause 3 %, Kuschler, dreimal 1 %, Streng 26 %, Lässt alles durchgehen 2 %, Nachteule 5 %, Geschwister: flink 2 %, Geschwister: neugierig 5 %, Geschwister: Wasserratte 6 %, Geschwister: fleißig 2 % |
-| `adult-rascal` | adult | Lässt alles durchgehen 14 % |
-| `adult-balanced` | adult | Vergesslich 2 %, Kuschler 2 %, Kuschler, dreimal 6 %, Lässt alles durchgehen 32 %, Nachteule 4 % |
+| `teen-balanced` | teen | Schulkind 15 %, Berufstätig 5 %, Dreimal am Tag 8 %, Vergesslich 8 %, Wochenendpause 10 %, Kuschler 8 %, Kuschler, dreimal 16 %, Streng 13 %, Lässt alles durchgehen 18 %, Nachteule 9 %, Geschwister: flink 2 %, Geschwister: neugierig 6 %, Geschwister: Wasserratte 9 %, Geschwister: fleißig 9 % |
+| `teen-wild` | teen | Schulkind 28 %, Berufstätig 22 %, Dreimal am Tag 16 %, Vergesslich 13 %, Wochenendpause 20 %, Spielkind 98 %, Kuschler, dreimal 2 %, Streng 37 %, Lässt alles durchgehen 79 %, Nachteule 25 %, Geschwister: flink 97 %, Geschwister: neugierig 4 %, Geschwister: fleißig 2 % |
+| `teen-gentle` | teen | Wochenendpause 1 %, Kuschler 86 %, Kuschler, dreimal 72 %, Lässt alles durchgehen 2 %, Geschwister: neugierig 1 %, Geschwister: Wasserratte 1 % |
+| `teen-round` | teen | Schulkind 13 %, Berufstätig 19 %, Dreimal am Tag 20 %, Snack-Fan 100 %, Vergesslich 20 %, Wochenendpause 14 %, Kuschler 6 %, Kuschler, dreimal 10 %, Nascher 100 %, Nachteule 16 %, Geschwister: flink 1 %, Geschwister: Wasserratte 1 %, Geschwister: fleißig 1 % |
+| `teen-explorer` | teen | Schulkind 26 %, Berufstätig 35 %, Dreimal am Tag 40 %, Vergesslich 39 %, Wochenendpause 36 %, Spielkind 1 %, Streng 36 %, Lässt alles durchgehen 1 %, Nachteule 34 %, Geschwister: neugierig 88 %, Geschwister: Wasserratte 2 %, Geschwister: fleißig 86 % |
+| `teen-splashy` | teen | Schulkind 18 %, Berufstätig 19 %, Dreimal am Tag 16 %, Vergesslich 20 %, Wochenendpause 19 %, Spielkind 1 %, Streng 14 %, Nachteule 16 %, Geschwister: neugierig 1 %, Geschwister: Wasserratte 87 %, Geschwister: fleißig 2 % |
+| `secret-star` | adult | Schulkind 1 %, Geschwister: neugierig 1 % |
+| `secret-heart` | adult | Kuschler 89 % |
+| `secret-moon` | adult | Nachteule 23 % |
+| `adult-playful` | adult | Schulkind 19 %, Berufstätig 23 %, Dreimal am Tag 16 %, Vergesslich 12 %, Wochenendpause 21 %, Spielkind 100 %, Streng 27 %, Lässt alles durchgehen 22 %, Nachteule 16 %, Geschwister: flink 99 %, Geschwister: Wasserratte 2 % |
+| `adult-gourmand` | adult | Schulkind 15 %, Berufstätig 16 %, Dreimal am Tag 21 %, Snack-Fan 100 %, Vergesslich 19 %, Wochenendpause 17 %, Kuschler 2 %, Kuschler, dreimal 3 %, Nascher 100 %, Nachteule 9 %, Geschwister: flink 1 % |
+| `adult-explorer` | adult | Schulkind 16 %, Berufstätig 16 %, Dreimal am Tag 14 %, Vergesslich 18 %, Wochenendpause 17 %, Streng 11 %, Nachteule 14 %, Geschwister: neugierig 96 % |
+| `adult-swimmer` | adult | Schulkind 18 %, Berufstätig 18 %, Dreimal am Tag 17 %, Vergesslich 23 %, Wochenendpause 19 %, Streng 15 %, Nachteule 11 %, Geschwister: Wasserratte 93 % |
+| `adult-acrobat` | adult | Schulkind 16 %, Berufstätig 20 %, Dreimal am Tag 27 %, Vergesslich 20 %, Wochenendpause 19 %, Streng 30 %, Lässt alles durchgehen 13 %, Nachteule 17 %, Geschwister: fleißig 99 % |
+| `adult-cuddly` | adult | Schulkind 2 %, Kuschler 5 %, Kuschler, dreimal 89 %, Lässt alles durchgehen 17 % |
+| `adult-dutiful` | adult | Schulkind 13 %, Berufstätig 7 %, Dreimal am Tag 4 %, Vergesslich 4 %, Wochenendpause 5 %, Kuschler 2 %, Streng 16 %, Nachteule 6 %, Geschwister: neugierig 3 %, Geschwister: Wasserratte 5 %, Geschwister: fleißig 1 % |
+| `adult-rascal` | adult | Lässt alles durchgehen 28 % |
+| `adult-balanced` | adult | Dreimal am Tag 1 %, Vergesslich 4 %, Wochenendpause 2 %, Kuschler 2 %, Kuschler, dreimal 8 %, Streng 1 %, Lässt alles durchgehen 20 %, Nachteule 4 % |
 
 ## Eigenart (M3.13, Zielwerte AX5)
 
@@ -270,7 +270,7 @@ Geschwister haben denselben Alltag wie das Schulkind und je einen anderen Liebli
 | Geschwister | verschieden |
 | --- | --- |
 | Geschwister: flink – Geschwister: neugierig | 100 % |
-| Geschwister: flink – Geschwister: Wasserratte | 100 % |
+| Geschwister: flink – Geschwister: Wasserratte | 98 % |
 | Geschwister: flink – Geschwister: fleißig | 100 % |
 | Geschwister: neugierig – Geschwister: Wasserratte | 100 % |
 | Geschwister: neugierig – Geschwister: fleißig | 100 % |
@@ -280,17 +280,17 @@ Je Alltags- und Geschwisterprofil: die häufigste Form jeder Stufe (Ziel: höchs
 
 | Profil | Kind | Jugend | Erwachsen | Geheimformen |
 | --- | --- | --- | --- | --- |
-| Schulkind | `child-lively` 55 % | `teen-explorer` 30 % | `adult-playful` 25 % | 0 % |
-| Berufstätig | `child-lively` 54 % | `teen-explorer` 30 % | `adult-playful` 24 % | 0 % |
-| Dreimal am Tag | `child-lively` 60 % | `teen-explorer` 37 % | `adult-acrobat` 25 % | 0 % |
+| Schulkind | `child-lively` 55 % | `teen-wild` 28 % | `adult-playful` 19 % | 1 % |
+| Berufstätig | `child-lively` 54 % | `teen-explorer` 35 % | `adult-playful` 23 % | 0 % |
+| Dreimal am Tag | `child-lively` 60 % | `teen-explorer` 40 % | `adult-acrobat` 27 % | 0 % |
 | Snack-Fan | `child-gentle` 97 % | `teen-round` 100 % | `adult-gourmand` 100 % | 0 % |
-| Vergesslich | `child-lively` 49 % | `teen-explorer` 37 % | `adult-swimmer` 24 % | 0 % |
-| Wochenendpause | `child-lively` 50 % | `teen-explorer` 37 % | `adult-playful` 22 % | 0 % |
-| Geschwister: flink | `child-lively` 92 % | `teen-wild` 95 % | `adult-playful` 98 % | 0 % |
-| Geschwister: neugierig | `child-lively` 84 % | `teen-explorer` 87 % | `adult-explorer` 94 % | 1 % |
-| Geschwister: Wasserratte | `child-splashy` 75 % | `teen-splashy` 91 % | `adult-swimmer` 94 % | 0 % |
-| Geschwister: fleißig | `child-lively` 60 % | `teen-explorer` 85 % | `adult-acrobat` 98 % | 0 % |
+| Vergesslich | `child-lively` 49 % | `teen-explorer` 39 % | `adult-swimmer` 23 % | 0 % |
+| Wochenendpause | `child-lively` 51 % | `teen-explorer` 36 % | `adult-playful` 21 % | 0 % |
+| Geschwister: flink | `child-lively` 92 % | `teen-wild` 97 % | `adult-playful` 99 % | 0 % |
+| Geschwister: neugierig | `child-lively` 84 % | `teen-explorer` 88 % | `adult-explorer` 96 % | 1 % |
+| Geschwister: Wasserratte | `child-splashy` 75 % | `teen-splashy` 87 % | `adult-swimmer` 93 % | 0 % |
+| Geschwister: fleißig | `child-lively` 60 % | `teen-explorer` 86 % | `adult-acrobat` 99 % | 0 % |
 
 ## Prüfung der Bots
 
-Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `give-in: asleep` 1×, `meal: dead` 1×, `meal: sick` 1151×, `play: dead` 3×, `praise: asleep` 43×, `scold: asleep` 3×, `snack: dead` 1×, `snack: sick` 886×, `stroke: asleep` 5×, `stroke: dead` 4×, `toy: asleep` 6×, `toy: dead` 2×, `wash: asleep` 4×, `wash: dead` 1×.
+Abgelehnte Handgriffe aller Bots zusammen (meist beginnt zwischen zwei Handgriffen die Schlafenszeit): `give-in: asleep` 1×, `meal: dead` 1×, `meal: sick` 884×, `praise: asleep` 48×, `praise: dead` 3×, `scold: asleep` 2×, `snack: sick` 485×, `stroke: asleep` 5×, `stroke: dead` 3×, `toy: asleep` 7×, `toy: dead` 2×, `wash: asleep` 5×.

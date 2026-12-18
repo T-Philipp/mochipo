@@ -7,6 +7,7 @@ import { initialState } from "./state";
 import { tick } from "./tick";
 import type { PetState, SimpleCareKind, WhineWish } from "./types";
 import {
+	arrive,
 	noticeWhining,
 	refuseChance,
 	snackEveryMinutes,
@@ -177,6 +178,53 @@ describe("Naschen wollen, obwohl es satt ist", () => {
 		const answered = act(first, "scold", calm);
 		expect(advance(answered, gapMinutes - 1, calm).whining).toBeNull();
 		expect(advance(answered, gapMinutes, calm).whining).not.toBeNull();
+	});
+});
+
+describe("Naschen beim Ankommen (M3.22, BK)", () => {
+	const away = (change: Partial<PetState> = {}) =>
+		state({ presentUntil: at(7) - 1, ...change });
+	const sure: Balance = {
+		...BALANCE,
+		whining: { ...BALANCE.whining, onArrivalAtNone: 1, onArrivalAtFull: 1 },
+	};
+
+	it("kommt jemand nach einer Weile, will ein sattes Mochipo naschen – gleich gesehen", () => {
+		expect(arrive(away(), pet, undefined, sure).whining).toEqual({
+			wants: "snack",
+			since: at(7),
+			seenAt: at(7),
+			seenFor: 0,
+		});
+	});
+
+	it("nicht, solange eben noch jemand da war, hungrig, krank, im Schlaf oder kurz nach dem letzten", () => {
+		const none = (from: PetState) => arrive(from, pet, undefined, sure).whining;
+		expect(none(state())).toBeNull();
+		expect(none(away({ fullness: 2 }))).toBeNull();
+		expect(
+			none(away({ illness: { dosesLeft: 1 }, health: "sick" })),
+		).toBeNull();
+		expect(none(away({ asleep: true }))).toBeNull();
+		expect(none(away({ lastWhineAt: at(7) - 10 }))).toBeNull();
+		expect(none(away({ stage: "egg", form: "egg" }))).toBeNull();
+		expect(none(away({ vacation: { since: 0 } }))).toBeNull();
+		const running = {
+			wants: "no-bath" as const,
+			since: at(7),
+			seenAt: at(7),
+			seenFor: 0,
+		};
+		expect(none(away({ whining: running }))).toEqual(running);
+	});
+
+	it("ein freches Mochipo öfter: bei 0 % etwa jeder zweite Besuch, bei 100 % etwa jeder siebte", () => {
+		const share = (discipline: number) =>
+			PETS.filter((who) => arrive(away({ discipline }), who).whining !== null)
+				.length / PETS.length;
+		const { onArrivalAtNone, onArrivalAtFull } = BALANCE.whining;
+		expect(Math.abs(share(0) - onArrivalAtNone)).toBeLessThan(0.07);
+		expect(Math.abs(share(100) - onArrivalAtFull)).toBeLessThan(0.04);
 	});
 });
 

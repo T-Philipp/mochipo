@@ -514,6 +514,31 @@ describe("Einträge der Oberfläche", () => {
 		});
 	});
 
+	it("Ein Besuch nach einer Weile: Ein sattes Mochipo will manchmal naschen (M3.22, BK)", () => {
+		const sure = {
+			...BALANCE,
+			whining: { ...BALANCE.whining, onArrivalAtNone: 1, onArrivalAtFull: 1 },
+		};
+		const at = (from: PetState) =>
+			ok(
+				simulate(
+					pet,
+					[{ at: ms(from.minute), kind: "visit" }],
+					snapshotOf(from),
+					ms(from.minute),
+					CATALOG,
+					sure,
+				),
+			).state.whining;
+		const away = child({ fullness: 4, presentUntil: 0 });
+		expect(at(away)).toMatchObject({
+			wants: "snack",
+			seenAt: away.minute,
+		});
+		// Wer eben noch da war, kommt nicht an
+		expect(at({ ...away, presentUntil: away.minute + 1 })).toBeNull();
+	});
+
 	it("Pause an und aus über das Log", () => {
 		const from = child();
 		const m = from.minute;

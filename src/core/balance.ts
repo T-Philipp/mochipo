@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 12;
+export const RULES_VERSION = 13;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -394,7 +394,8 @@ const values = {
 		 * der Schlafzeit), ein Kunststück geübt, nach einem verlorenen Spiel getröstet, und die
 		 * erste Mahlzeit des Tages, ohne vorher zu naschen.
 		 */
-		daily: { bedtime: 2, trick: 2, comfort: 2, meal: 1 },
+		// Seit BK je +1: Mit +2 waren Fleißige an Tag 7 voll statt gegen Ende der Jugend
+		daily: { bedtime: 1, trick: 1, comfort: 1, meal: 1 },
 	},
 
 	/**
@@ -407,6 +408,13 @@ const values = {
 		/** Naschen: im Schnitt einmal in so vielen wachen Minuten, bei 0 % und bei 100 % Erziehung. */
 		everyMinutesAtNone: 6 * HOUR,
 		everyMinutesAtFull: 20 * HOUR,
+		/**
+		 * Naschen beim Ankommen (M3.22, BK): Ist Mochipo satt, will es so oft naschen, wenn
+		 * jemand nach einer Weile wiederkommt – bei 0 % und bei 100 % Erziehung. So erlebt jeder
+		 * das Quengeln regelmäßig; vorher sah ein Spieler es nur rund dreimal je Leben.
+		 */
+		onArrivalAtNone: 0.5,
+		onArrivalAtFull: 0.14,
 		/** Naschen will es erst ab dieser Sattheit; darunter ist Hunger ein echter Grund. */
 		snackFromFullness: 3 as Level,
 		/** Waschen, Medizin oder Licht aus: so oft verweigert es, bei 0 % und bei 100 % Erziehung. */

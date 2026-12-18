@@ -41,7 +41,7 @@ import { MS_PER_MINUTE } from "./time";
 import type { Catalog, LogEntry, Pet, PetState, Snapshot } from "./types";
 import { endVacation, startVacation } from "./vacation";
 import { normalWeightOf } from "./weight";
-import { noticeWhining } from "./whining";
+import { arrive, noticeWhining } from "./whining";
 
 /** Größter Abstand zu UTC, den es auf der Erde gibt, in Minuten (−12 bis +14 Stunden). */
 const OFFSET_RANGE = { min: -12 * HOUR, max: 14 * HOUR } as const;
@@ -225,7 +225,12 @@ function enter(
 						: state,
 			};
 		case "visit":
-			return { ok: true, state: noticeWhining(state) };
+			// Ein laufendes Quengeln sieht der Spieler jetzt; sonst will es beim Ankommen
+			// manchmal naschen (M3.22, BK)
+			return {
+				ok: true,
+				state: arrive(noticeWhining(state), pet, catalog, balance),
+			};
 		case "vacation-start":
 			return startVacation(state);
 		case "vacation-end":

@@ -233,6 +233,7 @@ describe("Kanäle", () => {
 			poopSpacing: "poop-spacing",
 			dirt: "dirt",
 			whining: "whining",
+			whiningOnArrival: "whining-arrival",
 			temperament: "temperament",
 			refusal: "refusal",
 		});

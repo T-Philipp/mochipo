@@ -19,6 +19,8 @@ export const CHANNELS = {
 	sicknessFromHunger: "sickness-hunger",
 	sicknessSeverity: "sickness-severity",
 	whining: "whining",
+	/** Will Mochipo beim Ankommen des Spielers naschen? (M3.22, BK) */
+	whiningOnArrival: "whining-arrival",
 	/** Abstand eines weiteren Häufchens aus derselben Fütterung (M2.15 f, AE3). */
 	poopSpacing: "poop-spacing",
 	/** Wird Mochipo beim Spielen oder Naschen schmutzig? (M2.15 f, AE2) */
