@@ -256,6 +256,123 @@ export const FOUND: Reaction = {
 	sound: "giggle",
 };
 
+/**
+ * Kunststücke (M2.17, AO1): Schwung holen, dann das Kunststück in drei Stufen – wackelig,
+ * fast, sitzt. Die Bewegung steht in `clips.ts` (`charge`, `<id>-0` bis `<id>-2`).
+ */
+export const CHARGE: Reaction = {
+	seconds: 2.3,
+	eyes: "open",
+	mouth: "tiny",
+	clip: "charge",
+};
+
+/** Den Moment verpasst: plumpst zur Seite, kichert und rappelt sich auf. */
+export const MISSED: Reaction = {
+	seconds: 1.4,
+	eyes: "spiral",
+	mouth: "wavy",
+	clip: "flop",
+	sound: "eheh",
+};
+
+/** Wie ein Kunststück aussieht, je Stufe; der Laut sagt, wie zufrieden Mochipo ist. */
+export const TRICK_SHOWS: Readonly<
+	Record<"roll" | "pancake" | "star", readonly [Reaction, Reaction, Reaction]>
+> = {
+	roll: [
+		{
+			seconds: 1.9,
+			eyes: "spiral",
+			mouth: "wavy",
+			clip: "roll-0",
+			sound: "eheh",
+		},
+		{
+			seconds: 1.9,
+			eyes: "open",
+			mouth: "round",
+			clip: "roll-1",
+			sound: "boing",
+		},
+		{
+			seconds: 1.7,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "roll-2",
+			sound: "giggle",
+		},
+	],
+	pancake: [
+		{
+			seconds: 2.2,
+			eyes: "closed",
+			mouth: "wavy",
+			clip: "pancake-0",
+			sound: "blub",
+		},
+		{
+			seconds: 2.0,
+			eyes: "closed",
+			mouth: "flat",
+			clip: "pancake-1",
+			sound: "boing",
+		},
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "grin",
+			clip: "pancake-2",
+			sound: "boing",
+		},
+	],
+	star: [
+		{
+			seconds: 1.6,
+			eyes: "open",
+			mouth: "round",
+			clip: "star-0",
+			sound: "eheh",
+		},
+		{
+			seconds: 1.8,
+			eyes: "happy",
+			mouth: "round",
+			effects: ["sparkles"],
+			clip: "star-1",
+			sound: "boing",
+		},
+		{
+			seconds: 2.0,
+			eyes: "happy",
+			mouth: "grin",
+			effects: ["sparkles"],
+			clip: "star-2",
+			sound: "giggle",
+		},
+	],
+};
+
+/** Die Übung zählt für heute: stolz, ein kleiner Hüpfer. */
+export const PRACTISED: Reaction = {
+	seconds: 1.8,
+	eyes: "happy",
+	mouth: "smile",
+	effects: ["sparkles"],
+	clip: "wiggle",
+	sound: "coo",
+};
+
+/** Ein Kunststück sitzt: große Freude mit Herzen. */
+export const TRICK_LEARNED: Reaction = {
+	seconds: 2.6,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["sparkles", "hearts"],
+	clip: "hop",
+	sound: "giggle",
+};
+
 /** Lieblingsessen (M2.15 f): genießt mit geschlossenen Augen, Herzen. */
 export const FAVORITE: Reaction = {
 	seconds: 2.0,

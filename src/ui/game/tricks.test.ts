@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { CLIPS, sampleClip } from "../../scene/clips";
+import { TRICK_SHOWS } from "../../scene/expression";
+import {
+	counts,
+	currentTrick,
+	inTime,
+	isLearned,
+	learned,
+	levelOf,
+	matHere,
+	pickShow,
+	practise,
+	practisedOn,
+	TRICK_IDS,
+	type TrickId,
+} from "./tricks";
+
+/** Übt an den genannten Tagen, je Tag einmal. */
+function practisedDays(id: TrickId, days: readonly number[]) {
+	let tricks: Record<string, { days: number; lastDay: number }> | undefined;
+	for (const day of days) tricks = practise(tricks, id, day) ?? tricks;
+	return tricks;
+}
+
+describe("Kunststücke (M2.17)", () => {
+	it("lernt ein Baby noch nichts, ab der Kind-Stufe gibt es die Matte", () => {
+		expect(matHere("egg")).toBe(false);
+		expect(matHere("baby")).toBe(false);
+		expect(matHere("child")).toBe(true);
+		expect(matHere("senior")).toBe(true);
+		expect(currentTrick(undefined, "baby")).toBeUndefined();
+	});
+
+	it("übt die Kunststücke der Reihe nach, schwierigere erst später", () => {
+		expect(currentTrick(undefined, "child")).toBe("roll");
+		const roll = practisedDays("roll", [1, 2, 3]);
+		expect(currentTrick(roll, "child")).toBe("pancake");
+		const both = { ...roll, ...practisedDays("pancake", [4, 5, 6]) };
+		// Als Kind ist danach nichts mehr dran, als Jugend der Sternsprung
+		expect(currentTrick(both, "child")).toBeUndefined();
+		expect(currentTrick(both, "teen")).toBe("star");
+	});
+
+	it("zählt eine Übung je Kunststück und Tag, ein verpasster Tag kostet nichts", () => {
+		let tricks = practise(undefined, "roll", 10);
+		expect(tricks?.roll).toEqual({ days: 1, lastDay: 10 });
+		expect(practisedOn(tricks, "roll", 10)).toBe(true);
+		// Am selben Tag zählt dieses Kunststück nicht noch einmal, ein anderes schon (AO1)
+		expect(practise(tricks, "roll", 10)).toBeUndefined();
+		expect(practisedOn(tricks, "pancake", 10)).toBe(false);
+		expect(practise(tricks, "pancake", 10)?.pancake?.days).toBe(1);
+		// Eine Woche Pause: Es geht dort weiter, wo es war
+		tricks = practise(tricks, "roll", 17);
+		expect(tricks?.roll).toEqual({ days: 2, lastDay: 17 });
+		expect(isLearned(tricks, "roll")).toBe(false);
+		tricks = practise(tricks, "roll", 18);
+		expect(isLearned(tricks, "roll")).toBe(true);
+		expect(learned(tricks)).toEqual(["roll"]);
+		// Gelernt bleibt gelernt; weiteres Üben zählt nicht mehr dafür
+		expect(practise(tricks, "roll", 19)).toBeUndefined();
+	});
+
+	it("gelingt am ersten Tag wackelig, dann fast, dann sitzt es", () => {
+		expect(levelOf(undefined, "roll")).toBe(0);
+		expect(levelOf(practisedDays("roll", [1]), "roll")).toBe(1);
+		expect(levelOf(practisedDays("roll", [1, 2]), "roll")).toBe(2);
+		expect(levelOf(practisedDays("roll", [1, 2, 3]), "roll")).toBe(2);
+		// Mit mehr Übungstagen verteilen sich die Stufen
+		const tricks = { roll: { days: 2, lastDay: 2 } };
+		expect(levelOf(tricks, "roll", 6)).toBe(1);
+	});
+
+	it("zählt ab zwei Treffern und erkennt den richtigen Moment", () => {
+		expect(counts(1)).toBe(false);
+		expect(counts(2)).toBe(true);
+		expect(inTime(0.5)).toBe(false);
+		expect(inTime(0.9)).toBe(true);
+		expect(inTime(1.75)).toBe(true);
+		expect(inTime(1.8)).toBe(false);
+	});
+
+	it("wählt ein gelerntes Kunststück zum Vorzeigen", () => {
+		expect(pickShow([], 0.5)).toBeUndefined();
+		expect(pickShow(["roll", "star"], 0)).toBe("roll");
+		expect(pickShow(["roll", "star"], 0.99)).toBe("star");
+	});
+
+	it("hat für jedes Kunststück drei Stufen, die ohne Ruck enden", () => {
+		for (const id of TRICK_IDS) {
+			const shows = TRICK_SHOWS[id];
+			expect(shows).toHaveLength(3);
+			for (const show of shows) {
+				expect(show.clip).toBeDefined();
+				const clip = CLIPS[show.clip ?? "idle"];
+				expect(clip.loop).toBe(false);
+				// Die Reaktion dauert so lange wie die Bewegung
+				expect(show.seconds).toBeGreaterThanOrEqual(clip.duration - 0.01);
+				// Am Ende steht Mochipo aufrecht: ganze Umdrehungen, kein Sprung zurück
+				const end = sampleClip(clip, clip.duration);
+				expect(Math.abs(end.spin - Math.round(end.spin))).toBeLessThan(1e-9);
+				expect(end.jump).toBeCloseTo(0);
+			}
+		}
+	});
+});

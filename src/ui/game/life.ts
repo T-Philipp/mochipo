@@ -2,13 +2,16 @@
  * Mochipo lebt sichtbar (M2.15 d, aus M3.4 vorgezogen): Lässt man es eine Weile in Ruhe
  * und geht es ihm gut, tut es von sich aus etwas – hüpft zur Seite und später zurück,
  * spielt allein mit dem Ball, döst nach längerer Ruhe kurz ein. Jede Berührung oder
- * Handlung setzt die Ruhe zurück. Unterhält beim Zusehen; der Kern merkt davon nichts.
+ * Handlung setzt die Ruhe zurück. Unterhält beim Zusehen; der Kern merkt davon nichts. Seit
+ * M2.17 zeigt es manchmal ein gelerntes Kunststück.
  */
 import { effect, type ReadonlySignal } from "@preact/signals";
 import { BALANCE } from "../../core/balance";
 import type { Reaction } from "../../scene/character";
+import { TRICK_SHOWS } from "../../scene/expression";
 import type { Game } from "./game";
 import { ITEMS, PLACES, type PlaceName } from "./places";
+import { learned, pickShow } from "./tricks";
 
 export type LifeAct = "wander" | "ball" | "doze";
 
@@ -114,6 +117,20 @@ export function startLife(
 		const now = performance.now();
 		const ball = ballOf(place.value);
 		const choice = pickLifeAct(Math.random(), now - lastTouch, Boolean(ball));
+		// Ein gelerntes Kunststück vorzeigen (M2.17), nur in der Mitte: Unterwegs hüpft es schon
+		const show = pickShow(
+			learned(game.session.pet.value?.tricks),
+			Math.random(),
+		);
+		if (
+			show &&
+			choice !== "doze" &&
+			Math.abs(stage.standing()) < 0.05 &&
+			Math.random() < BALANCE.tricks.showChance
+		) {
+			game.director.react(TRICK_SHOWS[show][2]);
+			return;
+		}
 		if (choice === "doze") {
 			home();
 			game.director.react(DOZE);

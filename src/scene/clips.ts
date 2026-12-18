@@ -5,9 +5,10 @@
  * weil sie nur die Haltung beschreibt und nicht das Bild.
  */
 
-export type Channel = "squash" | "lean" | "melt" | "puff" | "jump" | "eyes";
+export type Channel =
+	"squash" | "lean" | "melt" | "puff" | "jump" | "spin" | "eyes";
 
-/** Zielwerte aller Größen. `eyes` ist die Öffnung der Augen, 0..1. */
+/** Zielwerte aller Größen. `eyes` ist die Öffnung der Augen, 0..1; `spin` in Umdrehungen. */
 export type Targets = Readonly<Record<Channel, number>>;
 
 export type Ease = "linear" | "sine" | "out" | "in";
@@ -32,6 +33,7 @@ export const REST_TARGETS: Targets = {
 	melt: 0,
 	puff: 0,
 	jump: 0,
+	spin: 0,
 	eyes: 1,
 };
 
@@ -256,6 +258,164 @@ export const CLIPS = {
 			{ at: 0, values: { melt: 0.3, squash: 0.97 } },
 			{ at: 2.5, ease: "sine", values: { squash: 1.04 } },
 			{ at: 5, ease: "sine", values: { melt: 0.3, squash: 0.97 } },
+		],
+	},
+	// ── Kunststücke (M2.17): je drei Stufen – wackelig, fast, sitzt ─────────────
+	/** Schwung holen fürs Kunststück: sinkt tief ein, zittert vor Spannung und bleibt unten, bis man tippt. */
+	charge: {
+		duration: 2.3,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 1, lean: 0 } },
+			{ at: 1.0, ease: "sine", values: { squash: 0.74, lean: 0 } },
+			{ at: 1.08, values: { lean: 0.012 } },
+			{ at: 1.16, values: { lean: -0.012 } },
+			{ at: 1.24, values: { lean: 0.012 } },
+			{ at: 1.32, values: { lean: -0.012 } },
+			{ at: 1.5, ease: "sine", values: { squash: 0.77, lean: 0 } },
+			{ at: 1.9, ease: "sine", values: { squash: 0.74 } },
+			{ at: 2.2, ease: "sine", values: { squash: 0.76 } },
+			{ at: 2.3, values: { squash: 0.76 } },
+		],
+	},
+	/** Moment verpasst: der Schwung verpufft, Mochipo plumpst zur Seite und rappelt sich auf. */
+	flop: {
+		duration: 1.4,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0.18, ease: "out", values: { squash: 1.08, jump: 0.08 } },
+			{ at: 0.36, ease: "in", values: { squash: 0.86, jump: 0, lean: 0.09 } },
+			{ at: 0.5, ease: "out", values: { melt: 0.35, squash: 0.9 } },
+			{ at: 1.0, ease: "sine", values: { lean: 0.04, melt: 0.2 } },
+			{ at: 1.4, ease: "sine", values: { lean: 0, melt: 0, squash: 1 } },
+		],
+	},
+	/** Purzelbaum, wackelig: kommt nur halb herum und kippt zurück. */
+	"roll-0": {
+		duration: 1.9,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, melt: 0 } },
+			{ at: 0.14, ease: "out", values: { squash: 1.14, jump: 0.18 } },
+			{ at: 0.5, ease: "out", values: { squash: 1, jump: 0.24, spin: 0.3 } },
+			{ at: 0.78, ease: "in", values: { jump: 0, spin: 0.22, squash: 0.92 } },
+			{ at: 1.0, ease: "out", values: { spin: 0.04, melt: 0.3, squash: 0.86 } },
+			{ at: 1.4, ease: "sine", values: { spin: 0, lean: -0.05, melt: 0.15 } },
+			{ at: 1.9, ease: "sine", values: { lean: 0, melt: 0, squash: 1 } },
+		],
+	},
+	/** Purzelbaum, fast: ganz herum, landet schief und fängt sich. */
+	"roll-1": {
+		duration: 1.9,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, lean: 0 } },
+			{ at: 0.14, ease: "out", values: { squash: 1.15, jump: 0.26 } },
+			{
+				at: 0.48,
+				ease: "out",
+				values: { squash: 0.96, jump: 0.38, spin: 0.5 },
+			},
+			{ at: 0.8, ease: "in", values: { squash: 1.08, jump: 0, spin: 0.9 } },
+			{ at: 0.9, ease: "out", values: { squash: 0.8, lean: 0.08 } },
+			{ at: 1.2, ease: "sine", values: { spin: 1, lean: -0.05, squash: 1.02 } },
+			{ at: 1.5, ease: "sine", values: { lean: 0.03 } },
+			{ at: 1.9, ease: "sine", values: { lean: 0, squash: 1 } },
+		],
+	},
+	/** Purzelbaum, sitzt: hoch, einmal ganz herum, sauber gelandet. */
+	"roll-2": {
+		duration: 1.7,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0 } },
+			{ at: 0.14, ease: "out", values: { squash: 1.18, jump: 0.3 } },
+			{ at: 0.48, ease: "out", values: { squash: 0.94, jump: 0.5, spin: 0.5 } },
+			{ at: 0.82, ease: "in", values: { squash: 1.1, jump: 0, spin: 1 } },
+			{ at: 0.9, ease: "out", values: { squash: 0.8 } },
+			{ at: 1.1, ease: "sine", values: { squash: 1.06 } },
+			{ at: 1.7, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Pfannkuchen, wackelig: wird etwas platt, bleibt kleben und quillt langsam zurück. */
+	"pancake-0": {
+		duration: 2.2,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, melt: 0 } },
+			{ at: 0.3, ease: "out", values: { squash: 0.6, melt: 0.55 } },
+			{ at: 1.2, ease: "sine", values: { squash: 0.64, melt: 0.5 } },
+			{ at: 2.2, ease: "sine", values: { squash: 1, melt: 0 } },
+		],
+	},
+	/** Pfannkuchen, fast: richtig platt, ploppt zurück, aber nur halb so hoch. */
+	"pancake-1": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, melt: 0, jump: 0 } },
+			{ at: 0.26, ease: "out", values: { squash: 0.48, melt: 0.85 } },
+			{ at: 0.8, ease: "sine", values: { squash: 0.46, melt: 0.85 } },
+			{ at: 0.96, ease: "out", values: { squash: 1.2, melt: 0, jump: 0.12 } },
+			{ at: 1.2, ease: "in", values: { squash: 0.9, jump: 0 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Pfannkuchen, sitzt: platt wie ein Pfannkuchen, dann ploppt es hoch und wabbelt. */
+	"pancake-2": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, melt: 0, jump: 0 } },
+			{ at: 0.22, ease: "out", values: { squash: 0.4, melt: 1 } },
+			{ at: 0.8, ease: "sine", values: { squash: 0.38, melt: 1 } },
+			{ at: 0.92, ease: "out", values: { squash: 1.3, melt: 0, jump: 0.28 } },
+			{ at: 1.2, ease: "in", values: { squash: 1.06, jump: 0 } },
+			{ at: 1.28, ease: "out", values: { squash: 0.82 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Sternsprung, wackelig: kommt kaum hoch und landet schief. */
+	"star-0": {
+		duration: 1.6,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0, lean: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.12, jump: 0.2, puff: 0.3 } },
+			{ at: 0.44, ease: "in", values: { jump: 0, lean: 0.07, puff: 0 } },
+			{ at: 0.54, ease: "out", values: { squash: 0.84 } },
+			{ at: 1.0, ease: "sine", values: { lean: -0.03, squash: 1.02 } },
+			{ at: 1.6, ease: "sine", values: { lean: 0, squash: 1 } },
+		],
+	},
+	/** Sternsprung, fast: schön hoch, plustert sich, landet etwas hart. */
+	"star-1": {
+		duration: 1.8,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.2, jump: 0.4, puff: 0.6 } },
+			{ at: 0.5, ease: "out", values: { squash: 1.1, jump: 0.55, puff: 0.8 } },
+			{ at: 0.82, ease: "in", values: { squash: 1.12, jump: 0, puff: 0 } },
+			{ at: 0.9, ease: "out", values: { squash: 0.74, lean: 0.04 } },
+			{ at: 1.3, ease: "sine", values: { squash: 1.04, lean: 0 } },
+			{ at: 1.8, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Sternsprung, sitzt: ganz hoch hinaus, aufgeplustert wie ein Stern, federnd gelandet. */
+	"star-2": {
+		duration: 2.0,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0 } },
+			{ at: 0.16, ease: "out", values: { squash: 1.26, jump: 0.5, puff: 0.8 } },
+			{ at: 0.56, ease: "out", values: { squash: 1.12, jump: 0.85, puff: 1 } },
+			{ at: 0.76, ease: "sine", values: { jump: 0.8 } },
+			{ at: 1.08, ease: "in", values: { squash: 1.12, jump: 0, puff: 0 } },
+			{ at: 1.16, ease: "out", values: { squash: 0.8 } },
+			{ at: 1.36, ease: "sine", values: { squash: 1.08 } },
+			{ at: 2.0, ease: "sine", values: { squash: 1 } },
 		],
 	},
 } as const satisfies Record<string, Clip>;

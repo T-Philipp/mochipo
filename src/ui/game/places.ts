@@ -16,6 +16,7 @@ import {
 	type Setting,
 } from "../../scene/expression";
 import type { PropKind } from "../../scene/props";
+import { matHere } from "./tricks";
 
 /** Bedürfnisse in der Reihenfolge der Blasen. */
 export const NEEDS = ["hunger", "mood", "clean", "sleep"] as const;
@@ -113,6 +114,17 @@ export const ITEMS = {
 		y: -0.14,
 		prop: { sprite: "tree", kind: "thing" },
 	},
+	/**
+	 * Im Zimmer ab der Kind-Stufe: Antippen startet das Üben eines Kunststücks (M2.17). Liegt
+	 * hinten links flach am Boden; zum Üben hüpft Mochipo hin.
+	 */
+	mat: {
+		gesture: "press",
+		care: undefined,
+		x: -0.3,
+		y: -0.1,
+		prop: { sprite: "mat", kind: "thing" },
+	},
 	/** Seit 2026-12-17 ein Gegenstand der Bühne: steht knapp hinter Mochipo und dem Ball. */
 	lamp: {
 		gesture: "press",
@@ -136,7 +148,12 @@ export interface Place {
 }
 
 export const PLACES = {
-	room: { setting: "room", need: "sleep", items: ["lamp", "toy"], poops: true },
+	room: {
+		setting: "room",
+		need: "sleep",
+		items: ["lamp", "toy", "mat"],
+		poops: true,
+	},
 	kitchen: {
 		setting: "kitchen",
 		need: "hunger",
@@ -204,7 +221,8 @@ export function callsOf(
 
 /**
  * Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. Im
- * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen.
+ * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen. Die
+ * Turnmatte liegt erst da, wenn Mochipo etwas lernen kann (M2.17).
  */
 export function itemsAt(
 	place: PlaceName,
@@ -212,7 +230,8 @@ export function itemsAt(
 	playing = false,
 ): readonly ItemName[] {
 	const items: ItemName[] = PLACES[place].items.filter(
-		(name) => !(playing && name === "ball"),
+		(name) =>
+			!(playing && name === "ball") && (name !== "mat" || matHere(state.stage)),
 	);
 	if (state.illness) items.push("medicine");
 	return items;

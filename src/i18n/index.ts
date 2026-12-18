@@ -60,4 +60,7 @@ export const fmt = {
 		unit: Intl.RelativeTimeFormatUnit,
 		options?: Intl.RelativeTimeFormatOptions,
 	) => new Intl.RelativeTimeFormat(locale.value, options).format(value, unit),
+	/** Aufzählung wie „Purzelbaum, Pfannkuchen und Sternsprung“. */
+	list: (values: readonly string[]) =>
+		new Intl.ListFormat(locale.value, { type: "conjunction" }).format(values),
 };

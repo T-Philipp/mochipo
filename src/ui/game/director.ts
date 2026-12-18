@@ -57,6 +57,7 @@ import {
 	planGreeting,
 } from "./greeting";
 import type { Session } from "./session";
+import { learned, type TrickId } from "./tricks";
 import type { Act } from "./wishes";
 
 const ACTS: readonly string[] = [
@@ -150,6 +151,8 @@ export interface Memory {
 	readonly fresh: boolean;
 	/** Vorführung: Der Knopf beendet sie, statt ein Ei zu legen. */
 	readonly demo: boolean;
+	/** Gelernte Kunststücke (M2.17). */
+	readonly tricks: readonly TrickId[];
 }
 
 export interface Greeted {
@@ -346,6 +349,7 @@ export function createDirector(session: Session): Director {
 			cause: death.cause,
 			fresh,
 			demo: false,
+			tricks: learned(pet.tricks),
 		});
 		if (pet.shown?.gone) {
 			void stage.fadeAway(false);
@@ -693,6 +697,7 @@ export function createDirector(session: Session): Director {
 						cause: "old-age",
 						fresh: true,
 						demo: true,
+						tricks: learned(session.pet.value?.tricks),
 					};
 				});
 				return;

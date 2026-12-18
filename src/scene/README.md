@@ -11,7 +11,7 @@ Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokumen
 | `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens (Blüte, Pusteblume), Verblassen im Alter (rein) |
 | `expression.ts` | Zustand des Kerns → was zu sehen ist (`viewOf`, `MOOD_RULES`, Hintergrund zu Ort und Licht, Füllstände für Sauberkeit und Kraft), Reaktionen auf Aktionen, Begrüßungen und Freuden (rein) |
 | `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe |
-| `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein) |
+| `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein); seit M2.17 auch Drehung um die Körpermitte (`spin`, in Umdrehungen) |
 | `props.ts` | Gegenstände (M2.4): Format von `gegenstaende.json`, Schwerkraft, Würfe, Aufprall, Rollen, Mochipo als Kuppel für Bälle, Essen und Nachschub, trudelnde Blüten (M2.6) und aufsteigende Seifenblasen (M2.15) (rein). Gezeichnet und mit ihren Knöpfen verbunden in `stage.ts` (`setProps`, `bindProp`, `holdProp`, `launchProp`, `nudgeProp`, `consumeProp`, `propAt`); bei Licht aus dunkeln sie ab (`setDark`), Mochipo nicht. Seit M2.7: `trueSize` (ohne Vergrößerung, die Schalenhälften) und `seat`; `burst()` lässt das Ei aufspringen (Schein, Hälften fliegen, räumen sich selbst weg), `transform()` spielt die Entwicklung (Aufhellen über `brighten` in `gl.ts`, Tausch auf dem hellsten Punkt) |
 | `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Haltungen, Mund, Augen, Effekte, Stimmungen, Charaktere (rein) |
 | `motion.ts` | volle oder ruhige Bewegung (rein) |

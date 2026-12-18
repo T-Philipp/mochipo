@@ -232,6 +232,22 @@ const values = {
 	finds: { chance: 0.4 },
 
 	/**
+	 * Kunststücke (M2.17, AO1, Platzhalter): An so vielen Tagen muss Mochipo geübt haben, bis
+	 * ein Kunststück sitzt; je Tag zählt eine Übung. Eine Übung hat so viele Versuche, ab so
+	 * vielen Treffern zählt sie. Der richtige Moment: so viele Sekunden nach Beginn des
+	 * Schwungholens, so lange leuchtet der Ring (die Animation `charge` sinkt bis 1,0 s ein
+	 * und bleibt bis 2,2 s unten, auch bei schnellem Charakter-Tempo bis zum Ende des Moments).
+	 * `showChance`: So oft wählt Mochipo als Einfall ein gelerntes Kunststück.
+	 */
+	tricks: {
+		daysToLearn: 3,
+		attempts: 3,
+		hitsToCount: 2,
+		moment: [0.9, 1.75] as const,
+		showChance: 0.35,
+	},
+
+	/**
 	 * Mochipos kleine Wünsche (M2.15 b, Platzhalter), in Sekunden: der erste so lange nach
 	 * dem Ankommen am Ort (oder sobald Mochipo bereit ist), sichtbar so lange als Spiel-Wunsch
 	 * oder als Handlungs-Wunsch (braucht mehr Zeit), der nächste so lange danach.

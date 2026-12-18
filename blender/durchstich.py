@@ -1076,6 +1076,56 @@ for name, shade, bulb in [
         height=0.98,
     )
 
+# --- Turnmatte im Zimmer: Mochipo übt daneben Kunststücke. Flach auf dem Boden, drei weiche
+# Polster nebeneinander wie bei einer Faltmatte; die Fugen dazwischen sind die Querrillen. Auf
+# jedem Polster ein hellerer Spiegel, sein Rand wirkt wie eine Naht
+MAT_WIDTH, MAT_DEPTH, MAT_HEIGHT = 0.8, 0.46, 0.05
+MAT_PADS, MAT_GAP = 3, 0.008
+# Etwas zur Kamera gekippt: Im flachen Blickwinkel der Figur sähe man die Liegefläche sonst kaum
+MAT_TILT = math.radians(7)
+
+
+def pad(width, depth, height, x, z=0.0, round_corner=0.35, round_side=0.4):
+    """Weiches Polster (Superellipsoid): Unterseite auf Höhe `z`, Ecken und Kanten gerundet."""
+
+    def curve(t, e):
+        return math.copysign(abs(t) ** e, t)
+
+    def build(bm):
+        bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1.0)
+        for v in bm.verts:
+            d = v.co.normalized()
+            up = math.asin(max(-1.0, min(1.0, d.z)))
+            around = math.atan2(d.y, d.x)
+            ring = curve(math.cos(up), round_side)
+            v.co = Vector((
+                x + width / 2 * ring * curve(math.cos(around), round_corner),
+                depth / 2 * ring * curve(math.sin(around), round_corner),
+                z + height / 2 * (1 + curve(math.sin(up), round_side)),
+            ))
+
+    return build
+
+
+mat_blue = soft("ItemMat", (0.09, 0.28, 0.66), rough=0.6, coat=0.45)
+mat_panel = soft("ItemMatPanel", (0.16, 0.4, 0.8), rough=0.7, coat=0.1)
+pad_width = (MAT_WIDTH - (MAT_PADS - 1) * MAT_GAP) / MAT_PADS
+pad_x = [(k - (MAT_PADS - 1) / 2) * (pad_width + MAT_GAP) for k in range(MAT_PADS)]
+item(
+    "mat",
+    [(pad(pad_width, MAT_DEPTH, MAT_HEIGHT, x), mat_blue) for x in pad_x]
+    + [(pad(pad_width - 0.05, MAT_DEPTH - 0.06, 0.008, x, MAT_HEIGHT - 0.007, round_side=0.3), mat_panel) for x in pad_x],
+    frame=0.92,
+    height=MAT_HEIGHT,
+    line=0.75,
+)
+for k, o in enumerate(items["mat"]["objects"]):
+    o.rotation_euler.x = MAT_TILT
+    # Die Spiegel ohne Kontur, sonst trägt jedes Polster einen zweiten Umriss
+    if k >= MAT_PADS:
+        noline.objects.link(o)
+        sc.collection.objects.unlink(o)
+
 # --- Schalenhälften (M2.7): Beim Schlüpfen springt die Schale an der Bruchlinie auf. In echter
 # Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen; `seat`: so
 # hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
@@ -1108,7 +1158,7 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star"]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

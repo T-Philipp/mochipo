@@ -28,6 +28,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/life.ts` | Mochipo lebt sichtbar (M2.15 d): hüpft herum, spielt allein mit dem Ball, döst |
 | `game/meals.ts` | Füttern mit Abwechslung und Lieblingsessen (M2.15 f) |
 | `game/finds.ts` | Fundstücke nach gewonnenen Runden (M2.15 e), liegen danach im Zimmer |
+| `game/TrickField.tsx`, `game/tricks.ts` | Kunststücke (M2.17): Üben auf der Turnmatte im Zimmer – Schwung holen, Ring, Tipp im richtigen Moment, drei Versuche; Regeln rein in `tricks.ts` (welches dran ist, eine Übung je Tag, Stufe wackelig/fast/sitzt). Gelernte zeigt Mochipo in `life.ts` von sich aus |
 | `game/clock.ts` | Spieluhr mit Zeitraffer |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
 | `offline.ts` | Seite der App zum Service Worker (M2.9, Worker in `src/sw/`): anmelden (nur im Build), neue Version beim Wegsehen aktivieren und still neu laden, beim Zurückkommen ab und zu nach einer neuen fragen, gebrauchte Figur melden (`keepFigures`) |

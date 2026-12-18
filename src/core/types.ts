@@ -73,6 +73,16 @@ export interface Pet {
 	readonly finds?: readonly string[] | undefined;
 	/** Rekord in „Blüten fangen“ (AB2): die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
 	readonly bestBlossoms?: number | undefined;
+	/** Kunststücke dieses Mochipo und wie weit sie geübt sind (M2.17). Der Kern benutzt sie nicht. */
+	readonly tricks?: Readonly<Record<string, TrickProgress>> | undefined;
+}
+
+/** Wie weit ein Kunststück geübt ist (M2.17). */
+export interface TrickProgress {
+	/** An so vielen Tagen geübt. */
+	readonly days: number;
+	/** Der zuletzt gezählte Tag (`localDay`). */
+	readonly lastDay: number;
 }
 
 /** Wann der Spieler zuletzt hingesehen hat, und ob Mochipo da schlief. */
@@ -180,6 +190,8 @@ export interface Companion {
 	readonly cause: DeathCause;
 	/** Unix-Zeit in ms. */
 	readonly diedAt: number;
+	/** Gelernte Kunststücke (M2.17); fehlt bei Gefährten von vorher. */
+	readonly tricks?: readonly string[] | undefined;
 }
 
 // ── Zustand ──────────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ import {
 	rigFromBox,
 	rigidQuad,
 	type Spring,
+	spinPoint,
 	stepSpring,
 } from "./deform";
 
@@ -211,5 +212,47 @@ describe("rigidQuad", () => {
 		});
 		expect(out.every(Number.isFinite)).toBe(true);
 		expect(size(out).width).toBeCloseTo(0.2);
+	});
+});
+
+describe("Drehung (M2.17, Purzelbaum)", () => {
+	const rig = { groundX: 0.5, groundY: 0.1, width: 0.6, height: 0.6 };
+	const at = (spin: number, x: number, y: number) => {
+		const out = [0, 0];
+		deformPoint(rig, { ...REST_POSE, spin }, undefined, [], x, y, out);
+		return out;
+	};
+
+	it("ändert ohne Drehung nichts, eine ganze Umdrehung landet wieder am Anfang", () => {
+		const [x, y] = at(0, 0.5, 0.7);
+		expect(x).toBeCloseTo(0.5);
+		expect(y).toBeCloseTo(0.7);
+		const [fx, fy] = at(1, 0.5, 0.7);
+		expect(fx).toBeCloseTo(0.5);
+		expect(fy).toBeCloseTo(0.7);
+	});
+
+	it("dreht um die Mitte des Körpers: nach einer halben Umdrehung steht die Kuppe unten", () => {
+		// Mitte bei y = 0.1 + 0.3 = 0.4; die Kuppe (0.7) wandert nach 0.1
+		const [x, y] = at(0.5, 0.5, 0.7);
+		expect(x).toBeCloseTo(0.5);
+		expect(y).toBeCloseTo(0.1);
+	});
+
+	it("dreht einen aufrecht verformten Punkt genauso wie die Verformung selbst (Augen)", () => {
+		const pose = { ...REST_POSE, spin: 0.3, squash: 0.8, jump: 0.2 };
+		const direct = [0, 0];
+		deformPoint(rig, pose, undefined, [], 0.6, 0.5, direct);
+		const upright = [0, 0];
+		deformPoint(rig, { ...pose, spin: 0 }, undefined, [], 0.6, 0.5, upright);
+		spinPoint(rig, pose, upright);
+		expect(upright[0]).toBeCloseTo(direct[0] ?? 0);
+		expect(upright[1]).toBeCloseTo(direct[1] ?? 0);
+	});
+
+	it("rollt im Uhrzeigersinn: nach einer Vierteldrehung zeigt die Kuppe nach rechts", () => {
+		const [x, y] = at(0.25, 0.5, 0.7);
+		expect(x).toBeCloseTo(0.8);
+		expect(y).toBeCloseTo(0.4);
 	});
 });

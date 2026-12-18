@@ -17,6 +17,11 @@ export interface Pose {
 	readonly puff: number;
 	/** Höhe über dem Boden, in Körperhöhen. */
 	readonly jump: number;
+	/**
+	 * Drehung um die Mitte des Körpers, in Umdrehungen: positiv im Uhrzeigersinn, also nach
+	 * rechts rollend (M2.17, Purzelbaum). Augen, Mund und Merkmale drehen mit.
+	 */
+	readonly spin: number;
 }
 
 /** Lage des Körpers im Bild der Ebenen. */
@@ -51,6 +56,7 @@ export const REST_POSE: Pose = {
 	melt: 0,
 	puff: 0,
 	jump: 0,
+	spin: 0,
 };
 
 /** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
@@ -134,6 +140,34 @@ export function deformPoint(
 
 	out[offset] = px;
 	out[offset + 1] = py;
+	spinPoint(rig, pose, out, offset);
+}
+
+/**
+ * Dreht einen schon verformten Punkt um die Mitte des Körpers, wie er gerade steht
+ * (gestaucht, zerflossen, in der Luft), um `pose.spin` Umdrehungen. `deformPoint` tut das
+ * selbst; für die Augen, die sich nur zum Teil mitverformen, aber ganz mitdrehen, einzeln.
+ */
+export function spinPoint(
+	rig: Rig,
+	pose: Pose,
+	out: Float32Array | number[],
+	offset = 0,
+): void {
+	if (pose.spin === 0) return;
+	const meltHeight = 1 - 0.38 * pose.melt;
+	const puffScale = 1 + 0.1 * pose.puff;
+	const centerY =
+		rig.groundY +
+		pose.jump * rig.height +
+		0.5 * rig.height * pose.squash * meltHeight * puffScale;
+	const angle = -2 * Math.PI * pose.spin;
+	const cos = Math.cos(angle);
+	const sin = Math.sin(angle);
+	const dx = (out[offset] ?? 0) - rig.groundX;
+	const dy = (out[offset + 1] ?? 0) - centerY;
+	out[offset] = rig.groundX + dx * cos - dy * sin;
+	out[offset + 1] = centerY + dx * sin + dy * cos;
 }
 
 /** Gedämpfte Feder für eine Größe: läuft dem Ziel nach und schwingt aus (Nachwabbeln). */

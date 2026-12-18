@@ -4,6 +4,7 @@ import { fmt, formName, t } from "../../i18n";
 import { GALLERY_FORMS, hintFor, previews } from "../game/gallery";
 import type { Game } from "../game/game";
 import { livedDays } from "../game/status";
+import { isTrick } from "../game/tricks";
 import type { ScreenProps } from "../nav";
 import { ScreenFrame } from "./ScreenFrame";
 
@@ -68,6 +69,7 @@ export function Companions({ nav, game }: ScreenProps & { game: Game }) {
 												year: "numeric",
 											})}
 										</p>
+										<TrickLine tricks={companion.tricks} />
 									</div>
 								</li>
 							))}
@@ -110,4 +112,17 @@ type GalleryStage = "baby" | "child" | "teen" | "adult";
 function Preview(props: { src: string | undefined }) {
 	if (!props.src) return <span class="gallery-image" aria-hidden="true" />;
 	return <img class="gallery-image" src={props.src} alt="" />;
+}
+
+/** Gelernte Kunststücke eines früheren Mochipo (M2.17); unbekannte Namen fallen heraus. */
+function TrickLine(props: { tricks: readonly string[] | undefined }) {
+	const known = (props.tricks ?? []).filter(isTrick);
+	if (known.length === 0) return null;
+	return (
+		<p>
+			{t("home.farewell.tricks", {
+				list: fmt.list(known.map((trick) => t(`trick.${trick}`))),
+			})}
+		</p>
+	);
 }

@@ -136,6 +136,23 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.finds).toEqual(["find-shell", "find-star"]);
 	});
 
+	it("zählt eine Übung je Tag am Ort und merkt sich gelernte Kunststücke (M2.17)", async () => {
+		const session = start();
+		await settled(session);
+		expect(session.practise("roll")).toBe("counted");
+		expect(session.practise("roll")).toBeUndefined();
+		now += DAY_MS;
+		session.refresh(true);
+		expect(session.practise("roll")).toBe("counted");
+		now += DAY_MS;
+		session.refresh(true);
+		expect(session.practise("roll")).toBe("learned");
+		await settled(session);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.tricks?.roll?.days).toBe(3);
+	});
+
 	it("merkt sich den Rekord in „Blüten fangen“ beim Mochipo, nur wenn er steigt (AB2)", async () => {
 		const session = start();
 		await settled(session);

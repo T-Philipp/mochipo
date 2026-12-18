@@ -20,7 +20,7 @@ import {
 	type SimulationEvent,
 	simulate,
 } from "../../core/simulate";
-import { MS_PER_MINUTE } from "../../core/time";
+import { localDay, MS_PER_MINUTE } from "../../core/time";
 import type {
 	Companion,
 	FormId,
@@ -36,6 +36,7 @@ import {
 	type Settings,
 	type Store,
 } from "../../store/store";
+import { isLearned, learned, practise, type TrickId } from "./tricks";
 
 /** Ein Eintrag ohne Zeitpunkt; den setzt die Sitzung. */
 export type Draft = LogEntry extends infer E
@@ -103,6 +104,11 @@ export interface Session {
 	addFind(find: string): void;
 	/** Eine Runde „Blüten fangen“ mit so vielen gefangenen Blüten; ein neuer Rekord bleibt bei diesem Mochipo. */
 	noteBlossoms(caught: number): void;
+	/**
+	 * Eine gelungene Übung (M2.17): zählt höchstens einmal am Tag (am Ort des Tiers). Sagt,
+	 * ob sie gezählt hat und ob das Kunststück damit sitzt.
+	 */
+	practise(trick: TrickId): "counted" | "learned" | undefined;
 	/**
 	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei
 	 * (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
@@ -372,6 +378,7 @@ export function createSession(options: SessionOptions): Session {
 					livedMinutes: shown.livedMinutes,
 					cause: shown.death.cause,
 					diedAt: current.pet.createdAt + shown.death.minute * MS_PER_MINUTE,
+					tricks: learned(current.pet.tricks),
 				};
 				const saved = life?.saved ?? current.saved;
 				if ((await store.endGame(companion, saved)) === "stale") {
@@ -436,6 +443,18 @@ export function createSession(options: SessionOptions): Session {
 			pet.value = life.pet;
 			petChanged = true;
 			void save(true);
+		},
+		practise(trick) {
+			const now = state.value;
+			if (!life || !now) return undefined;
+			const day = localDay(life.pet, now.minute, now.utcOffsetMinutes);
+			const tricks = practise(life.pet.tricks, trick, day);
+			if (!tricks) return undefined;
+			life = { ...life, pet: { ...life.pet, tricks } };
+			pet.value = life.pet;
+			petChanged = true;
+			void save(true);
+			return isLearned(tricks, trick) ? "learned" : "counted";
 		},
 		markShown(shown) {
 			if (!life) return;

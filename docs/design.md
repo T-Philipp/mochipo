@@ -13,6 +13,7 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Hintergründe | drei Szenen als Entwurf, für gut befunden; seit M2.4 vier Orte, je mit und ohne Licht | `src/scene/backdrops/` |
 | UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
 | Liste der Animationen | beschrieben, siehe unten | – |
+| Kunststücke (M2.17) | Schritt 1 gebaut am 2026-12-18: Turnmatte, Üben im richtigen Moment, drei Kunststücke | `src/ui/game/tricks.ts`, `TrickField.tsx`, `src/scene/clips.ts` |
 
 ## Klang
 
@@ -147,6 +148,16 @@ Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen mit Überblen
 4. „Neues Ei“ – erst nach einem Moment, nicht sofort als Knopf unter dem Abschied.
 
 Stirbt Mochipo vorzeitig (Hunger, Krankheit), läuft derselbe Ablauf; die Karte nennt die Ursache in freundlichen Worten.
+
+**Kunststücke üben (M2.17, gebaut am 2026-12-18)**
+
+1. Ab der Kind-Stufe liegt im Zimmer hinten links eine Turnmatte (Faltmatte aus drei himmelblauen Polstern, aus Blender, `mat`). Ein Tipp darauf startet die Übung; Mochipo hüpft hin.
+2. Drei Versuche. Jedes Mal holt Mochipo Schwung und sinkt langsam tief ein (`charge`). Ein Ring um Mochipo zieht sich zusammen und leuchtet gelb, wenn der richtige Moment da ist (0,9 bis 1,6 s, `BALANCE.tricks.moment`). Tippen irgendwo oder die Leertaste hilft.
+3. Getroffen: Das Kunststück gelingt so gut, wie Mochipo es schon kann – am ersten Tag wackelig, am zweiten fast, am dritten sitzt es. Verpasst: Mochipo plumpst kichernd zur Seite (`flop`). Oben zählen drei Punkte mit (grün getroffen, grau verpasst).
+4. Ab zwei Treffern zählt die Übung für heute: eine Zeile „Purzelbaum: 1 von 3 Tagen geübt“, nach dem dritten Tag „Purzelbaum gelernt!“ mit Herzen. Sonst „Fast geschafft! Gleich noch mal?“. Danach geht Üben weiter, nur zum Spaß.
+5. Gelernte Kunststücke zeigt Mochipo manchmal von sich aus, wenn man es in Ruhe lässt, und sie stehen auf der Erinnerungskarte („Es konnte Purzelbaum und Pfannkuchen.“).
+
+Erste drei Kunststücke, passend zum Gelee-Körper: Purzelbaum (dreht sich einmal um sich selbst, neuer Kanal `spin` der Verformung), Pfannkuchen (ganz platt, dann ploppt es hoch), Sternsprung (hoch hinaus, aufgeplustert, mit Funkeln; ab der Jugend).
 
 ## Layout auf dem Desktop und im Querformat (Vorschlag)
 

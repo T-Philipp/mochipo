@@ -20,7 +20,13 @@ import {
 	type TouchZone,
 	touchZone,
 } from "./character";
-import { CLIPS, type ClipName, overlayClip, sampleClip } from "./clips";
+import {
+	CLIPS,
+	type Clip,
+	type ClipName,
+	overlayClip,
+	sampleClip,
+} from "./clips";
 import {
 	deformPoint,
 	type Grab,
@@ -31,6 +37,7 @@ import {
 	rigFromBox,
 	rigidQuad,
 	type Spring,
+	spinPoint,
 	stepSpring,
 } from "./deform";
 import {
@@ -723,6 +730,7 @@ export function createStage(options: StageOptions): Stage {
 	let melt = 0;
 	let puff = 0;
 	let jump = 0;
+	let spin = 0;
 	let lids = 1;
 	let blinkIn = 2;
 	let blink = 0;
@@ -1069,6 +1077,18 @@ export function createStage(options: StageOptions): Stage {
 		melt = smooth(melt, targets.melt, 6, seconds);
 		puff = smooth(puff, targets.puff, 10, seconds);
 		jump = smooth(jump, targets.jump * character.bounce, 70, seconds);
+		// Die Drehung folgt einer drehenden Animation genau, sonst schliefe ein Purzelbaum ab.
+		// Wird sie unterbrochen, rollt Mochipo zur nächsten ganzen Umdrehung aus, statt zu springen
+		const turning =
+			once !== undefined &&
+			(CLIPS[once.clip] as Clip).keys.some(
+				(key) => key.values.spin !== undefined,
+			);
+		if (turning) spin = targets.spin + Math.round(spin - targets.spin);
+		else {
+			spin = smooth(spin, Math.round(spin), 8, seconds);
+			if (Math.abs(spin - Math.round(spin)) < 0.002) spin = 0;
+		}
 		lids = smooth(lids, targets.eyes, 10, seconds);
 
 		// Delle: folgt dem Finger straff, schwingt nach dem Loslassen aus
@@ -1497,6 +1517,7 @@ export function createStage(options: StageOptions): Stage {
 			melt,
 			puff,
 			jump,
+			spin,
 		};
 		const grab: Grab | undefined = grabOrigin
 			? {
@@ -1513,6 +1534,9 @@ export function createStage(options: StageOptions): Stage {
 			out: Float32Array | number[],
 			offset = 0,
 		) => deformPoint(rig, pose, grab, ripples, x, y, out, offset);
+		const uprightPose: Pose = { ...pose, spin: 0 };
+		const upright = (x: number, y: number, out: Float32Array | number[]) =>
+			deformPoint(rig, uprightPose, grab, ripples, x, y, out);
 
 		drawShadow(
 			rig,
@@ -1576,7 +1600,10 @@ export function createStage(options: StageOptions): Stage {
 					const blinks = part.layer.states[row]?.blinks ?? false;
 					const open = eyeOpening(eyes, blinks, lids, blink > 0);
 					for (const eye of part.eyes) {
-						eyeQuad(place, eye, open, gazeX, gazeY, quadPositions);
+						// Verzerrt wird am aufrechten Körper, gedreht dann ganz (Purzelbaum, M2.17)
+						eyeQuad(upright, eye, open, gazeX, gazeY, quadPositions);
+						for (let corner = 0; corner < 8; corner += 2)
+							spinPoint(rig, pose, quadPositions, corner);
 						const uvs = eye.uvs[row];
 						if (uvs) painter.setUvs(eye.mesh, uvs);
 						painter.draw(eye.mesh, quadPositions, part.texture, 1);

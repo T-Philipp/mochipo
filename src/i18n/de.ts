@@ -192,6 +192,7 @@ export const de = {
 			ball: "Ball: zu Mochipo werfen oder antippen",
 			toy: "Ball: zu Mochipo werfen oder antippen",
 			tree: "Blütenbaum: antippen, und die Blüten fallen",
+			mat: "Turnmatte: antippen und mit Mochipo ein Kunststück üben",
 			lampOn: "Licht ausmachen",
 			lampOff: "Licht anmachen",
 		},
@@ -235,6 +236,20 @@ export const de = {
 			bubbles: "Mochipo möchte Seifenblasen. Antippen und los!",
 			snack: "Mochipo hätte gern einen Snack.",
 		},
+		// Kunststücke auf der Turnmatte (M2.17): im richtigen Moment tippen
+		tricks: {
+			field:
+				"Kunststück üben: tippen, wenn Mochipo ganz tief eingesunken ist, auch mit der Leertaste",
+			count: "Versuche dieser Übung",
+			progress: {
+				one: "{trick}: {count} von {total} Tagen geübt",
+				other: "{trick}: {count} von {total} Tagen geübt",
+			},
+			learned: "{trick} gelernt!",
+			again: "Heute schon geübt. Morgen geht es weiter!",
+			almost: "Fast geschafft! Gleich noch mal?",
+			fun: "Nur zum Spaß",
+		},
 		// Verstecken auf der Wiese (M2.15 a2): Mochipos Wunsch und die drei Büsche
 		hide: {
 			count: "Verstecke dieser Runde",
@@ -263,6 +278,7 @@ export const de = {
 			sickness: "Eine Krankheit war zu schwer für es.",
 			oldAge: "Es ist alt geworden und friedlich eingeschlafen.",
 			thanks: "Danke, dass du dich um es gekümmert hast.",
+			tricks: "Kunststücke: {list}.",
 			newEgg: "Neues Ei",
 			back: "Zurück",
 		},
@@ -279,6 +295,12 @@ export const de = {
 			farewell: "Abschied",
 			clock: "Spielzeit:",
 		},
+	},
+	// Namen der Kunststücke (M2.17), in der Reihenfolge von `TRICKS`
+	trick: {
+		roll: "Purzelbaum",
+		pancake: "Pfannkuchen",
+		star: "Sternsprung",
 	},
 	// Bisherige Gefährten (M2.7 c). Platzhalter
 	companions: {

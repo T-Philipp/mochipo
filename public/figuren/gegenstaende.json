@@ -1,8 +1,8 @@
 {
 	"version": 1,
-	"image": "gegenstaende.18bb3037.webp",
+	"image": "gegenstaende.bdc50191.webp",
 	"columns": 4,
-	"rows": 7,
+	"rows": 8,
 	"sprites": [
 		{
 			"id": "meal",
@@ -180,6 +180,12 @@
 			"size": 0.20621,
 			"anchor": [0.5, 0.2739],
 			"box": [0.2797, 0.2275, 0.7203, 0.6469]
+		},
+		{
+			"id": "mat",
+			"size": 0.31724,
+			"anchor": [0.5, 0.4734],
+			"box": [0.0652, 0.4043, 0.9348, 0.594]
 		}
 	]
 }

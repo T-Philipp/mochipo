@@ -838,3 +838,109 @@
 		opacity: 0;
 	}
 }
+
+/* Kunststücke üben (M2.17): oben die Versuche und eine Zeile, um Mochipo der Ring */
+.trick-head {
+	position: fixed;
+	top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+	left: 50%;
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.trick-head .trick-count {
+	position: static;
+	translate: none;
+}
+
+.trick-line {
+	margin: 0;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.9);
+	font-weight: 600;
+	text-align: center;
+	max-width: min(86vw, 360px);
+	animation: trick-line-in 0.35s ease-out both;
+}
+
+@keyframes trick-line-in {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+.trick-field {
+	position: fixed;
+	inset: 0;
+	z-index: 4;
+	/* Die Spalte lässt Finger zur Szene durch (app.css); das Feld fängt sie selbst */
+	pointer-events: auto;
+	touch-action: none;
+	user-select: none;
+	cursor: pointer;
+}
+
+/* Der Ring zieht sich bis zum richtigen Moment um Mochipo zusammen und leuchtet dann */
+.trick-ring {
+	position: fixed;
+	left: var(--x);
+	top: var(--y);
+	z-index: 5;
+	width: calc(var(--size) * 1.15);
+	height: calc(var(--size) * 1.15);
+	border: 4px solid rgb(255 255 255 / 0.95);
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 2.5px var(--ink),
+		inset 0 0 0 2.5px var(--ink);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	animation: trick-ring-in var(--shrink) cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+
+@keyframes trick-ring-in {
+	from {
+		opacity: 0.2;
+		transform: translate(-50%, -50%) scale(1.9);
+	}
+}
+
+.trick-ring[data-ripe] {
+	border-color: rgb(255 214 102);
+	background: radial-gradient(
+		circle,
+		rgb(255 236 170 / 0) 55%,
+		rgb(255 214 102 / 0.45) 100%
+	);
+	animation: trick-ring-ripe 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes trick-ring-ripe {
+	from {
+		transform: translate(-50%, -50%) scale(1);
+	}
+	to {
+		transform: translate(-50%, -50%) scale(1.05);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.trick-ring,
+	.trick-ring[data-ripe],
+	.trick-line {
+		animation: none;
+	}
+}
+
+/* Verpasst ist deutlich anders als noch offen */
+.trick-count li[data-found="false"] {
+	border-color: rgb(150 160 178);
+	background: rgb(206 212 222);
+}

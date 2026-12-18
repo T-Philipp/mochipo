@@ -38,6 +38,7 @@ import {
 } from "../game/places";
 import { SceneItem, useBoundProp } from "../game/SceneItem";
 import { livedDays, vacationDaysLeft } from "../game/status";
+import { TrickField, useTricks } from "../game/TrickField";
 import { Wish } from "../game/Wish";
 import {
 	IconClean,
@@ -204,6 +205,13 @@ function MemoryCard(props: { memory: Memory; onNewEgg: () => void }) {
 				})}{" "}
 				{t(`home.farewell.${cause}`)}
 			</p>
+			{memory.tricks.length > 0 && (
+				<p>
+					{t("home.farewell.tricks", {
+						list: fmt.list(memory.tricks.map((trick) => t(`trick.${trick}`))),
+					})}
+				</p>
+			)}
 			<p>{t("home.farewell.thanks")}</p>
 			{ready && (
 				<button type="button" class="pill" onClick={props.onNewEgg}>
@@ -276,10 +284,13 @@ export function Home({
 	const hide = useHide(game, onMeadow);
 	// Seifenblasen im Bad (M2.15 a3)
 	const bubbles = useBubbles(game, here === "bath" && canPlayNow);
+	// Kunststücke üben auf der Turnmatte im Zimmer (M2.17)
+	const tricks = useTricks(game, here === HOME && canPlayNow);
 	const playing =
 		blossoms.round !== undefined ||
 		hide.round !== undefined ||
-		bubbles.round !== undefined;
+		bubbles.round !== undefined ||
+		tricks.round !== undefined;
 	// Frei für Einfälle und Wünsche: kein Spiel, kein Quengeln, kein Schlaf
 	const free = canPlayNow && !playing && !state.whining && !state.asleep;
 	// Mochipo lebt sichtbar (M2.15 d): Einfälle, wenn man es in Ruhe lässt und es ihm gut geht
@@ -478,6 +489,10 @@ export function Home({
 		if (name === "tree") {
 			// Krank, im Schlaf oder als Ei schüttelt sich der Baum nicht (O7)
 			if (!hide.round) blossoms.start();
+			return;
+		}
+		if (name === "mat") {
+			tricks.start();
 			return;
 		}
 		if (care === "toy") {
@@ -693,6 +708,7 @@ export function Home({
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
 			{hide.round && <HideField game={game} hide={hide} />}
 			{bubbles.round && <BubbleField game={game} bubbles={bubbles} />}
+			{tricks.round && <TrickField game={game} tricks={tricks} />}
 			{wishes.wish && !playing && (
 				<FriendlyWish
 					wish={wishes.wish}

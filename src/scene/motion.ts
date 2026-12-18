@@ -54,6 +54,8 @@ export function calm(targets: Targets, motion: Motion): Targets {
 		squash: 1 + (targets.squash - 1) * motion.sway,
 		lean: targets.lean * motion.sway,
 		jump: targets.jump * motion.jump,
+		// Ruhig: kein Purzelbaum, Mochipo bleibt aufrecht
+		spin: targets.spin * motion.jump,
 	};
 }
 
