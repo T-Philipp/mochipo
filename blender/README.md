@@ -13,6 +13,7 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 | `gegenstaende.py` | Effekt-Elemente und Gegenstände, einmal für alle Formen, samt `effekte.json` und `gegenstaende.json` |
 | `entwurf_formen.py`, `entwurf_ei.py` | Entwürfe zum Ansehen (ganze Bilder, keine Ebenen) |
 | `durchstich.sh` | ruft `durchstich.py` auf, wandelt nach WebP, schneidet zu, legt alles nach `public/figuren/` |
+| `icon.py`, `icon.sh` | Favicon und App-Icons (BX, 2026-12-18): Grundfigur mit deckendem Gelee und weißem Saum, `icon.sh` legt alle Größen nach `public/icons/` (rund 10 s) |
 
 Blender rendert nicht bitgleich: Schon zwei Läufe desselben Codes sind in keinem Bild bitgleich, rund ein Viertel weicht merklich ab (Ränder von Tupfen, selten ein Aussetzer der Kontur). Wer die Pipeline umbaut, vergleicht deshalb mit zwei Läufen von vorher und mit den JSON-Dateien, die gleich bleiben müssen. So geprüft beim Aufteilen in M3.1.
 

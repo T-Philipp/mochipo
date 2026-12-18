@@ -667,6 +667,7 @@ Plan hinterfragt und entschieden am 2026-12-18 (BU → BV): Leitfarbe und Leitme
 - [x] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
 - [x] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18) – Anhängsel aus Blender (`keep-*`), `setKeepsakes` in der Bühne, Werkbank-Zeile „Andenken“, Bild `docs/bilder/andenken-m3.18.png`
 - [ ] Namen der Formen (AY2) mit Philipp, wenn er die neuen Formen sieht (BV)
+- [x] Außer der Reihe (BX, 2026-12-18): Favicon und App-Icons neu aus `blender/icon.py` – Mochipo groß, weißer Saum, auf hellem und dunklem Grund lesbar; Apple und „maskable“ auf dem Hintergrund der Szene
 - [ ] Von Philipp abgenommen
 
 ### M3.19 Ei als Form ausgestalten
