@@ -347,9 +347,11 @@ export function eyeUvs(eyes: EyesLayer, eye: number, row: number): Box {
 export const FIGURES = [
 	"egg",
 	"baby",
+	"child-balanced",
 	"child-lively",
 	"child-gentle",
 	"child-splashy",
+	"teen-balanced",
 	"teen-wild",
 	"teen-gentle",
 	"teen-round",

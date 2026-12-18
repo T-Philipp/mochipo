@@ -153,9 +153,11 @@ export const de = {
 	form: {
 		egg: "Ei",
 		baby: "Baby",
+		"child-balanced": "Kind ausgeglichen",
 		"child-lively": "Kind lebhaft",
 		"child-gentle": "Kind sanft",
 		"child-splashy": "Kind planschig",
+		"teen-balanced": "Jugend ausgeglichen",
 		"teen-wild": "Jugend wild",
 		"teen-gentle": "Jugend sanft",
 		"teen-round": "Jugend rund",

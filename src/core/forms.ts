@@ -68,7 +68,8 @@ export function catalogFrom(balance: Balance): Catalog {
 			{ id: "egg", next: "baby", keepsForm: false, ...stages.egg },
 			{ id: "baby", next: "child", keepsForm: false, ...stages.baby },
 			// Kind: Es zählt allein, welche Seite überwiegt.
-			{ id: "child", next: "teen", keepsForm: false, ...stages.child },
+			// Seit M3.14 (BB) wählt auch das Kind mit Schwelle: Sticht nichts heraus, ist es ausgeglichen
+			{ id: "child", next: "teen", keepsForm: false, choice, ...stages.child },
 			{ id: "teen", next: "adult", keepsForm: false, choice, ...stages.teen },
 			{
 				id: "adult",
@@ -87,10 +88,11 @@ export function catalogFrom(balance: Balance): Catalog {
 
 			// Formen seit M3.13 (AX4): jede Stufe eine echte Wahl. Neue Formen sind Platzhalter;
 			// wie sie aussehen, entsteht in M3.9.
+			// Ersatz je Stufe: „ausgeglichen“, wenn nichts heraussticht (BB, M3.14)
+			{ id: "child-balanced", stage: "child", fallback: true },
 			{
 				id: "child-lively",
 				stage: "child",
-				fallback: true,
 				affinity: strongest(full("nimble"), full("curious"), mild("cheeky")),
 			},
 			{
@@ -104,6 +106,7 @@ export function catalogFrom(balance: Balance): Catalog {
 				affinity: strongest(full("waterbaby"), full("diligent")),
 			},
 
+			{ id: "teen-balanced", stage: "teen", fallback: true },
 			{
 				id: "teen-wild",
 				stage: "teen",
@@ -117,7 +120,6 @@ export function catalogFrom(balance: Balance): Catalog {
 			{
 				id: "teen-round",
 				stage: "teen",
-				fallback: true,
 				// Das Gewicht spricht mit (M2.18, AS4 b)
 				affinity: strongest(full("gourmet"), full("round")),
 			},

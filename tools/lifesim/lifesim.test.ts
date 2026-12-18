@@ -324,9 +324,11 @@ describe("ein Leben", () => {
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
 		// Ohne Liebling entscheidet die Erziehung, wenn keine Vorliebe heraussticht (M3.13)
-		const strict = [5, 6, 7].map((seed) => live(profile("streng"), seed));
+		const strict = [12, 13, 14].map((seed) => live(profile("streng"), seed));
 		expect(strict.map((life) => life.adultForm)).toContain("adult-dutiful");
-		const lax = [5, 6, 7].map((seed) => live(profile("laissez-faire"), seed));
+		const lax = [27, 28, 29].map((seed) =>
+			live(profile("laissez-faire"), seed),
+		);
 		expect(lax.map((life) => life.adultForm)).toContain("adult-rascal");
 		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
 		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));

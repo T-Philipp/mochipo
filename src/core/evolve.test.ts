@@ -245,12 +245,12 @@ describe("Jugend", () => {
 		expect(pick("teen", { gourmet: 1 })).toBe("teen-round");
 	});
 
-	it("wird rund, wenn kein Zug heraussticht", () => {
-		expect(pick("teen", { nimble: 0.3, cuddly: 0.3, gourmet: 0.2 })).toBe(
-			"teen-round",
+	it("wird ausgeglichen, wenn kein Zug heraussticht (BB, M3.14)", () => {
+		expect(pick("teen", { nimble: 0.2, cuddly: 0.2, gourmet: 0.1 })).toBe(
+			"teen-balanced",
 		);
 		// Zwei gleich starke Seiten: kein Vorsprung.
-		expect(pick("teen", { nimble: 0.8, cuddly: 0.8 })).toBe("teen-round");
+		expect(pick("teen", { nimble: 0.8, cuddly: 0.8 })).toBe("teen-balanced");
 	});
 });
 
@@ -276,10 +276,11 @@ describe("Erwachsen", () => {
 		expect(pick("adult", { nimble: 0.9 })).toBe("adult-playful");
 		expect(pick("adult", { gourmet: 1 })).toBe("adult-gourmand");
 		expect(pick("adult", { cuddly: 0.7 })).toBe("adult-cuddly");
-		expect(pick("adult", { discipline: 100, nimble: 0.3, tallies: slip })).toBe(
+		// Sticht keine Vorliebe heraus, entscheidet die Erziehung
+		expect(pick("adult", { discipline: 100, nimble: 0.2, tallies: slip })).toBe(
 			"adult-dutiful",
 		);
-		expect(pick("adult", { discipline: 0, cuddly: 0.3 })).toBe("adult-rascal");
+		expect(pick("adult", { discipline: 0, cuddly: 0.2 })).toBe("adult-rascal");
 	});
 
 	it("bleibt ausgeglichen, wenn kein Zug heraussticht", () => {
@@ -288,10 +289,8 @@ describe("Erwachsen", () => {
 		// Stark, aber gleichauf: kein Vorsprung.
 		expect(pick("adult", { nimble: 0.9, cuddly: 0.9 })).toBe("adult-balanced");
 		// Knapp unter und knapp über dem nötigen Vorsprung.
-		expect(pick("adult", { nimble: 0.9, cuddly: 0.825 })).toBe(
-			"adult-balanced",
-		);
-		expect(pick("adult", { nimble: 0.9, cuddly: 0.775 })).toBe("adult-playful");
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.86 })).toBe("adult-balanced");
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.84 })).toBe("adult-playful");
 	});
 
 	it("zählt brav und frech schwächer als das, was man mit Mochipo tut", () => {
@@ -387,10 +386,10 @@ describe("Geheimformen", () => {
 			{ temperament: { cuddly: 0.25, "night-owl": 0.29 } },
 		);
 		expect(chooseForm("adult", gifted).id).toBe("adult-cuddly");
-		// Für die gewöhnliche Form zählt es dagegen mit: 0,3 erworben wären zu wenig.
-		const tempered = played({ cuddly: 0.3 }, { temperament: { cuddly: 0.25 } });
+		// Für die gewöhnliche Form zählt es dagegen mit: 0,2 erworben wären zu wenig.
+		const tempered = played({ cuddly: 0.2 }, { temperament: { cuddly: 0.25 } });
 		expect(chooseForm("adult", tempered).id).toBe("adult-cuddly");
-		expect(chooseForm("adult", played({ cuddly: 0.3 })).id).toBe(
+		expect(chooseForm("adult", played({ cuddly: 0.2 })).id).toBe(
 			"adult-balanced",
 		);
 		// Abends gepflegt 0,5 plus Nachteule von Geburt: kein Mond.
@@ -464,6 +463,8 @@ describe("Jede Form ist erreichbar", () => {
 				waterbaby: 0.5,
 				tallies: perfect,
 			}),
+			// Nichts Besonderes: auf jeder Stufe ausgeglichen (BB, M3.14)
+			life({}, {}, {}, {}),
 			// Neu in M3.13: neugierig, Wasserratte, fleißig
 			life({}, { curious: 1 }, { curious: 1 }, { curious: 1 }),
 			life({}, { waterbaby: 1 }, { waterbaby: 1 }, { waterbaby: 1 }),
@@ -480,10 +481,11 @@ describe("Jede Form ist erreichbar", () => {
 			["egg", "baby", "child-gentle", "teen-round", "adult-gourmand"],
 			["egg", "baby", "child-gentle", "teen-gentle", "adult-dutiful"],
 			["egg", "baby", "child-lively", "teen-wild", "adult-rascal"],
-			["egg", "baby", "child-gentle", "teen-round", "adult-balanced"],
+			["egg", "baby", "child-gentle", "teen-balanced", "adult-balanced"],
 			["egg", "baby", "child-lively", "teen-wild", "secret-moon"],
 			["egg", "baby", "child-gentle", "teen-gentle", "secret-heart"],
 			["egg", "baby", "child-gentle", "teen-gentle", "secret-star"],
+			["egg", "baby", "child-balanced", "teen-balanced", "adult-balanced"],
 			["egg", "baby", "child-lively", "teen-explorer", "adult-explorer"],
 			["egg", "baby", "child-splashy", "teen-splashy", "adult-swimmer"],
 			["egg", "baby", "child-splashy", "teen-explorer", "adult-acrobat"],
@@ -1007,7 +1009,7 @@ describe("Wahl im Einzelnen", () => {
 		// Mit strengerem Maß für eine Vorliebe reicht derselbe Stil nicht mehr.
 		const strict = {
 			...BALANCE,
-			likes: { ...BALANCE.likes, shareForFull: 0.9 },
+			likes: { ...BALANCE.likes, shareForFull: 1.2 },
 		};
 		const gamer = played({ nimble: 0.9 });
 		expect(chooseForm("adult", gamer).id).toBe("adult-playful");
@@ -1043,7 +1045,7 @@ describe("Erweiterung nur über Daten", () => {
 		expect(checkCatalog(catalog)).toEqual([]);
 		const owl = played({ evening: 0.9 });
 		expect(chooseForm("teen", owl, catalog).id).toBe("teen-dreamy");
-		expect(chooseForm("teen", owl).id).toBe("teen-round");
+		expect(chooseForm("teen", owl).id).toBe("teen-balanced");
 	});
 
 	it("geht durch eine weitere Stufe mit eigener Form und eigener Reifung", () => {

@@ -62,7 +62,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
-| M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | in Arbeit · Claude Code · 2026-12-18 |
+| M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M2.19 | Erziehung spürbar und verständlich (AZ3) | M3.14 | offen |
 | M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
 | M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
@@ -508,10 +508,10 @@ Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp a
 
 Neu am 2026-12-18 (Philipp, BB, aus AY). Steht nach M3.13 und vor M2.19.
 
-- [ ] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
-- [ ] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
-- [ ] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend
-- [ ] Tests, Simulator, Doku
+- [x] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
+- [x] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
+- [x] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend (Stärke 0,3 statt 0,4, Vorsprung 0,05 statt 0,1; ausgeglichen bei Alltagsprofilen 11–20 %)
+- [x] Tests, Simulator, Doku (End-to-End-Test läuft mit M2.19)
 
 ### M2.19 Erziehung spürbar und verständlich
 
@@ -538,7 +538,7 @@ Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und
 - [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
 - [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
 - [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
-- [ ] Die Formen aus M3.13 (`child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
+- [ ] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
 - [ ] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18)
 - [ ] Von Philipp abgenommen
 

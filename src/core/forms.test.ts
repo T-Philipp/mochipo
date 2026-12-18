@@ -37,6 +37,8 @@ describe("Katalog der Formen", () => {
 			[
 				"egg",
 				"baby",
+				"child-balanced",
+				"teen-balanced",
 				"child-lively",
 				"child-gentle",
 				"child-splashy",
@@ -98,8 +100,9 @@ describe("Katalog der Formen", () => {
 	it("nennt je Stufe den Ersatz, der gewinnt, wenn nichts heraussticht", () => {
 		expect(fallbackForm("egg").id).toBe("egg");
 		expect(fallbackForm("baby").id).toBe("baby");
-		expect(fallbackForm("child").id).toBe("child-lively");
-		expect(fallbackForm("teen").id).toBe("teen-round");
+		// Seit M3.14 (BB): je Stufe „ausgeglichen“
+		expect(fallbackForm("child").id).toBe("child-balanced");
+		expect(fallbackForm("teen").id).toBe("teen-balanced");
 		expect(fallbackForm("adult").id).toBe("adult-balanced");
 	});
 
@@ -219,9 +222,9 @@ describe("Regeln der Formen", () => {
 		]);
 	});
 
-	it("wählen nur in Jugend und Erwachsenenalter mit Schwellen", () => {
+	it("wählen ab dem Kind mit Schwellen (seit M3.14)", () => {
 		const { minScore, minLead } = BALANCE.formChoice;
-		expect(stageOf("child").choice).toBeUndefined();
+		expect(stageOf("child").choice).toEqual({ minScore, minLead });
 		expect(stageOf("teen").choice).toEqual({ minScore, minLead });
 		expect(stageOf("adult").choice).toEqual({ minScore, minLead });
 	});
@@ -248,6 +251,7 @@ describe("Graph der Übergänge", () => {
 	it("führt von jeder Form zu jeder Form der nächsten Stufe", () => {
 		expect(ids(successors("egg", "egg"))).toEqual(["baby"]);
 		expect(ids(successors("baby", "baby"))).toEqual([
+			"child-balanced",
 			"child-lively",
 			"child-gentle",
 			"child-splashy",
@@ -305,8 +309,8 @@ describe("Unbekannte IDs", () => {
 	});
 
 	it("fallen bei der Form auf den Ersatz der Stufe zurück", () => {
-		expect(formOf("teen-sparkly", "teen").id).toBe("teen-round");
-		expect(formOf("child-sparkly", "child").id).toBe("child-lively");
+		expect(formOf("teen-sparkly", "teen").id).toBe("teen-balanced");
+		expect(formOf("child-sparkly", "child").id).toBe("child-balanced");
 	});
 
 	it("fallen beim Senior auf den Ersatz der Erwachsenen zurück", () => {

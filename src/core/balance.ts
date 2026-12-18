@@ -494,8 +494,8 @@ const values = {
 		 */
 		upbringingMin: 0.75,
 		/** Jugend und Erwachsen: Darunter sticht kein Zug heraus. */
-		minScore: 0.4,
-		minLead: 0.1,
+		minScore: 0.3,
+		minLead: 0.05,
 	},
 
 	/** Geheimformen (Annahme, das Konzept nennt die Bedingungen nur in Worten). */

@@ -139,16 +139,18 @@ Die Züge zeigen sich auch im Verhalten (siehe „Charakter“; verspielt wirkt,
 
 ### Formen
 
-Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen. Seit M3.13 ist jede Stufe eine echte Wahl; die neuen Formen sind Platzhalter, ihr Aussehen entsteht in M3.9.
+Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen. Seit M3.13 ist jede Stufe eine echte Wahl; die neuen Formen sind Platzhalter, ihr Aussehen entsteht in M3.9. Sticht nichts heraus, ist Mochipo auf jeder Stufe „ausgeglichen“ (BB, M3.14); beim Erwachsenen entscheidet vorher noch die Erziehung. Eine Vorliebe sticht heraus ab 0,3 Stärke und 0,05 Vorsprung (Platzhalter).
 
 | Stufe | Form | entsteht, wenn … |
 | --- | --- | --- |
-| Kind | `child-lively` | flink, neugierig oder frech am stärksten ist; sonst (Ersatz) |
+| Kind | `child-balanced` | nichts heraussticht (Ersatz, BB) |
+| Kind | `child-lively` | flink, neugierig oder frech am stärksten ist |
 | Kind | `child-gentle` | verschmust, Genießer oder brav am stärksten ist |
 | Kind | `child-splashy` | Wasserratte oder fleißig am stärksten ist |
+| Jugend | `teen-balanced` | nichts heraussticht (Ersatz, BB) |
 | Jugend | `teen-wild` | flink oder frech am stärksten ist |
 | Jugend | `teen-gentle` | verschmust oder brav am stärksten ist |
-| Jugend | `teen-round` | Genießer oder rundlich am stärksten ist oder kein Zug heraussticht |
+| Jugend | `teen-round` | Genießer oder rundlich am stärksten ist |
 | Jugend | `teen-explorer` | neugierig oder fleißig am stärksten ist |
 | Jugend | `teen-splashy` | Wasserratte am stärksten ist |
 | Erwachsen | `adult-playful` | flink am stärksten ist |

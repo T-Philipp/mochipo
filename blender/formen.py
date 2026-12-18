@@ -49,6 +49,21 @@ FORMS = {
             "mouth_z": -0.2,
         },
     },
+    # Kind: ausgeglichen (M3.14, Platzhalter) – die klassische Kuppel in Kindgröße, Pfirsich
+    "child-balanced": {
+        "stage": "child",
+        "body": {
+            "height": 0.95,
+            "widen": 0.1,
+            "color": (1.0, 0.74, 0.6),
+            "line": (0.45, 0.22, 0.12),
+            "eye_x": 0.31,
+            "eye_z": 0.04,
+            "eye_size": 1.18,
+            "blush": (0.58, -0.15),
+            "mouth_z": -0.14,
+        },
+    },
     # Kind: lebhaft – etwas höher, Sommersprossen, Blätter keck nach oben
     "child-lively": {
         "stage": "child",
@@ -99,6 +114,15 @@ FORMS = {
             "mouth_z": -0.14,
         },
         "features": ["dots"],
+    },
+    # Jugend: ausgeglichen (M3.14, Platzhalter) – die klassische Kuppel, sanftes Mint
+    "teen-balanced": {
+        "stage": "teen",
+        "body": {
+            "color": (0.55, 0.88, 0.76),
+            "line": (0.1, 0.34, 0.26),
+        },
+        "bud": {"color": (1.0, 0.85, 0.6)},
     },
     # Jugend: wild – drei Zacken wie eine Strähne
     "teen-wild": {
