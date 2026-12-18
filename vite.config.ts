@@ -5,6 +5,30 @@ import preact from "@preact/preset-vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
+/**
+ * Header, die Vercel für alle Pfade setzt (`vercel.json`, M2.14): Content-Security-Policy und
+ * die übrigen Sicherheits-Header. Eine Quelle für beides: `vite preview` liefert sie ebenso
+ * aus, damit der End-to-End-Test unter derselben Richtlinie läuft wie die Seite live (AL1).
+ */
+function vercelHeaders(): Record<string, string> {
+	const config = JSON.parse(
+		readFileSync(resolve(import.meta.dirname, "vercel.json"), "utf8"),
+	) as { routes?: { src?: string; headers?: Record<string, string> }[] };
+	const headers: Record<string, string> = {};
+	for (const route of config.routes ?? []) {
+		if (!route.headers) continue;
+		// Nachgebildet wird nur die Route für alle Pfade; eine andere hätte lokal und live verschiedene Header
+		if (route.src !== "/(.*)")
+			throw new Error(
+				`vercel.json: Header für ${route.src} bildet vite.config.ts nicht nach`,
+			);
+		Object.assign(headers, route.headers);
+	}
+	if (!headers["Content-Security-Policy"])
+		throw new Error("vercel.json: Content-Security-Policy fehlt");
+	return headers;
+}
+
 /** Dateien aus `public/`, die zur App gehören und offline da sein müssen (M2.9). */
 const PUBLIC_SHELL = [
 	"/manifest.webmanifest",
@@ -17,8 +41,8 @@ const PUBLIC_SHELL = [
  * Service Worker (M2.9): baut `src/sw/worker.ts` als `/sw.js` und setzt die Liste der
  * App-Dateien ein – die Seite, der Einstieg mit allen Bausteinen, die er sofort lädt,
  * dazu Manifest und Icons. Was erst bei Bedarf lädt (die Werkbank), bleibt draußen. Die
- * Version ist eine Prüfsumme über die Liste: Ändert sich eine Datei, ändert sich ihr
- * Name, und damit `sw.js`.
+ * Version ist eine Prüfsumme über die Liste, die Dateien und die Header aus `vercel.json`:
+ * Ändert sich eines davon, ändert sich `sw.js`.
  */
 function serviceWorker(): Plugin {
 	return {
@@ -55,6 +79,9 @@ function serviceWorker(): Plugin {
 			// Version aus dem Inhalt aller App-Dateien: Auch eine geänderte Seite, ein neues Icon
 			// oder ein neues Manifest ergibt ein neues `sw.js` und kommt damit an
 			const hash = createHash("sha256");
+			// Auch die Header: Gespeicherte Antworten behalten sie, ohne neue Version hielte eine
+			// installierte App die Seite mit den alten Headern fest (M2.14, AL5)
+			hash.update(JSON.stringify(vercelHeaders()));
 			for (const path of shell) {
 				const name = path === "/" ? "index.html" : path.slice(1);
 				const file = bundle[name];
@@ -84,6 +111,12 @@ export default defineConfig({
 	plugins: [preact(), serviceWorker()],
 	build: {
 		target: "es2024",
+		// Nie als `data:` einbetten: Die Content-Security-Policy erlaubt nur eigene Dateien (M2.14)
+		assetsInlineLimit: 0,
+	},
+	// Nur der gebaute Stand bekommt die Header; der Dev-Server braucht Inline-Stile und WebSocket
+	preview: {
+		headers: vercelHeaders(),
 	},
 	test: {
 		include: ["src/**/*.test.ts", "src/**/*.test.tsx", "tools/**/*.test.ts"],

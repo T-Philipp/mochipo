@@ -337,7 +337,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 ## Architektur
 
-Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14).
+Statische Web-App ohne Backend. Vercel liefert nur Dateien aus. Das Repository ist öffentlich (Open Source); die Bot-Sperre der Seite heißt „kein SEO, kein Bot-Traffic“. Eine Content-Security-Policy erzwingt, dass nichts von fremden Servern geladen wird (M2.14): alles nur `'self'`, ohne `'unsafe-inline'`, `data:` und `blob:`. Sie steht mit den übrigen Sicherheits-Headern in `vercel.json`; `vite preview` liefert dieselben Header aus, damit der End-to-End-Test unter ihr läuft, und sie fließen in die Version des Service Workers ein. Braucht die App später etwas Neues (etwa `blob:` für Bilder), wächst die Richtlinie dort mit.
 
 ```
 Oberfläche (Preact) ──Aktionen──▶ Spielkern simulate() ──Zustand──▶ Szene (WebGL)

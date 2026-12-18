@@ -83,6 +83,20 @@ export async function prepare(page: Page, start: Date): Promise<Diary> {
 		if (message.type() === "error")
 			diary.errors.push(`Konsole: ${message.text()}`);
 	});
+	// Verstöße gegen die Content-Security-Policy ausdrücklich zählen (M2.14, AL6); `vite preview`
+	// liefert dieselben Header wie Vercel
+	await page.exposeFunction("reportCspViolation", (text: string) =>
+		diary.errors.push(`CSP: ${text}`),
+	);
+	await page.addInitScript(() => {
+		document.addEventListener("securitypolicyviolation", (event) => {
+			(
+				window as unknown as { reportCspViolation(text: string): void }
+			).reportCspViolation(
+				`${event.effectiveDirective} ${event.blockedURI} ${event.sourceFile}:${event.lineNumber}`,
+			);
+		});
+	});
 	await page.addInitScript((seed) => {
 		// Jedes neue Ei bekommt denselben Startwert (`createGame` holt ihn über `crypto`)
 		const original = crypto.getRandomValues.bind(crypto);
