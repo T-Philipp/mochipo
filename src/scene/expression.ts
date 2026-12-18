@@ -693,7 +693,7 @@ export const MURMUR: Reaction = { seconds: 1.2, mouth: "tiny", sound: "hmhm" };
 /**
  * Antippen im Schlaf (R2 a, Philipp 2026-12-17): Mochipo blinzelt, grummelt und schläft
  * weiter. Ohne Folgen im Kern. Platzhalter: beide Augen statt eines, bis es „halb zu“
- * als eigenes Bild gibt (M3.2).
+ * als eigenes Bild gibt (M3.17).
  */
 export const ROUSED: Reaction = {
 	seconds: 1.5,

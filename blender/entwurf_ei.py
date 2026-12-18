@@ -1,7 +1,7 @@
 """Entwurf des Eis (M3.10, vorgezogen am 2026-12-16): das Ei im Look von Testrender 04.
 
 Baut die Szene mit `base.py` (Licht, Kamera, Kontur, Materialien) und setzt
-ein Ei hinein. Ohne Rig und ohne Ebenen; die Ebenen kommen in M3.11.
+ein Ei hinein. Ohne Rig und ohne Ebenen; die Ebenen rendert seit M2.7 `durchstich.py` (`render_egg`).
 
 Aufruf in Blender 5.3:
     blender -b --python-exit-code 1 -P blender/entwurf_ei.py -- /pfad/ausgabeordner [variante …]

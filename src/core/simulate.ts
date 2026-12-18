@@ -305,7 +305,7 @@ export function simulate(
 /**
  * Vorausschau (M1.10): Was geschieht bis `from + horizon` (ms), wenn niemand etwas tut?
  * Rechnet erst bis `from` wie `simulate`, dann ohne weitere Einträge weiter; Einträge
- * nach `from` bleiben unbeachtet. Grundlage für spätere Push-Nachrichten (M4.7).
+ * nach `from` bleiben unbeachtet. Grundlage für spätere Push-Nachrichten (M5.2).
  *
  * Liefert den Zustand am Ende und nur die Ereignisse nach `from`. Der Snapshot des
  * Aufrufers bleibt unberührt: Eine Vorausschau ist nie die Wahrheit.

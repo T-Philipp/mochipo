@@ -181,7 +181,7 @@ Weitere Regeln:
 - Besondere Momente warten auf den Besuch (entschieden am 2026-12-15): Schlüpfen, Entwicklung, Reifeform und Abschied rechnet der Kern zum richtigen Zeitpunkt aus; gespielt werden sie beim nächsten Öffnen der App. Die Abläufe stehen in `docs/design.md`.
 - Die Galerie zeigt ungesehene Formen als Silhouette mit einem kleinen Hinweis; die Reifeform zählt dort als eigene Entdeckung.
 - Der Baum ist ein Graph aus Daten (`forms.ts`): Eine weitere Form oder Stufe ist ein neuer Eintrag. Später möglich: Erbe über Generationen.
-- Alle Schwellen sind Startwerte; der Lebenslauf-Simulator justiert sie in Phase 1. Das Aussehen der Figuren entsteht in `formen.md` (M3.9).
+- Alle Schwellen sind Startwerte; der Lebenslauf-Simulator justiert sie in Phase 1. Das Aussehen der Figuren entsteht in `blender/formen.py` (M3.18).
 
 ## Zeit-Simulation und Balancing
 
@@ -285,7 +285,7 @@ Messwerte und Grenzen des Wegs stehen in `docs/stand.md`. Vorgerenderte Vollbild
 
 ### Format der Ebenen (Version 1, festgelegt in M2.3)
 
-Je Figur ein Ordner unter `public/figuren/<id>/` mit `figur.json` und den Bildern. Gelesen und geprüft von `src/scene/figure.ts`; die Grafik-Pipeline (M3.6) liefert genau dieses Format. Alle Koordinaten sind Bildkoordinaten der Figur: 0 bis 1, Ursprung unten links. Ein Umriss ist `[links, unten, rechts, oben]`.
+Je Figur ein Ordner unter `public/figuren/<id>/` mit `figur.json` und den Bildern. Gelesen und geprüft von `src/scene/figure.ts`; die Grafik-Pipeline (`blender/durchstich.sh`) liefert genau dieses Format. Alle Koordinaten sind Bildkoordinaten der Figur: 0 bis 1, Ursprung unten links. Ein Umriss ist `[links, unten, rechts, oben]`.
 
 ```json
 {
@@ -357,7 +357,7 @@ Alle Grafiken entstehen per Python-Skript in Blender 5.3 und lassen sich jederze
 
 **Pipeline (Ziel für Phase 3):** `blender/base.py` (Grundfigur, Augenzustände, Material, Licht, Kamera) → `blender/forms.py` (Formen als Parameter) → `blender/render.py` (Ebenen, headless) → `tools/pack.ts` (zuschneiden, WebP, JSON nach `public/figuren/`). Bis dahin erledigt das `sh blender/durchstich.sh` mit `blender/durchstich.py` und den Formen aus `blender/formen.py` (siehe `blender/README.md`). Animationen entstehen nicht in Blender, sondern als Daten im Browser. Läuft lokal auf Philipps Rechnern (CachyOS, Arbeits-Mac).
 
-**Hintergründe:** vier Orte, Zimmer, Küche, Bad und Wiese, je mit und ohne Licht (seit M2.4; bis M3.7 Zeichnungen in `src/scene/backdrops/`). Bodenschatten wird mitgerendert.
+**Hintergründe:** vier Orte, Zimmer, Küche, Bad und Wiese, je mit und ohne Licht (seit M2.4; bis M3.20 Zeichnungen in `src/scene/backdrops/`). Bodenschatten wird mitgerendert.
 
 ## Architektur
 
@@ -480,7 +480,7 @@ Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne 
 
 ## Spätere Versionen
 
-- Push-Nachrichten: Entscheidung nach der Testwoche (M4.7). Ohne Server geht es nicht. Vorgesehen ist ein kleiner Dienst mit anonymem Fahrplan: Das Gerät schickt nur seine Push-Adresse und die Zeitpunkte aus `predict()`, der Dienst sendet zur rechten Zeit, der Text entsteht im Service Worker. Kein Sync, keine Konten, kein Spielstand auf dem Server
+- Push-Nachrichten: Entscheidung nach der Testwoche (M5.2). Ohne Server geht es nicht. Vorgesehen ist ein kleiner Dienst mit anonymem Fahrplan: Das Gerät schickt nur seine Push-Adresse und die Zeitpunkte aus `predict()`, der Dienst sendet zur rechten Zeit, der Text entsteht im Service Worker. Kein Sync, keine Konten, kein Spielstand auf dem Server
 - Umzugs-Code per QR für den Gerätewechsel
 - Erbe über Generationen als Bedingung für weitere Formen
 - Besuche: zwei Mochipos treffen sich per Link oder QR

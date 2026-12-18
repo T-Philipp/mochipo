@@ -88,7 +88,7 @@ Gelernt beim Entwurf:
 - Risse gehören in die Sammlung `NoLine`. Sonst zieht die Kontur einen Umriss um jede Risslinie, und die Risse werden so dick wie der Umriss.
 - ~~Das Baby für den Vergleich war aus `durchstich.py` abgeschrieben.~~ Seit M3.1 kommt es aus `formen.py`.
 
-**Vorschlag für die Ebenen im Browser (für M3.11, hängt am Format aus M2.3):**
+**Vorschlag für die Ebenen im Browser (hängt am Format aus M2.3; gebaut in M2.7, Feinschliff in M3.19):**
 
 | Ebene | Inhalt | im Browser |
 | --- | --- | --- |

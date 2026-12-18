@@ -87,7 +87,7 @@ export function catalogFrom(balance: Balance): Catalog {
 			{ id: "baby", stage: "baby", fallback: true },
 
 			// Formen seit M3.13 (AX4): jede Stufe eine echte Wahl. Neue Formen sind Platzhalter;
-			// wie sie aussehen, entsteht in M3.9.
+			// wie sie aussehen, entsteht in M3.18.
 			// Ersatz je Stufe: „ausgeglichen“, wenn nichts heraussticht (BB, M3.14)
 			{ id: "child-balanced", stage: "child", fallback: true },
 			{

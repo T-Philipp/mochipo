@@ -1,10 +1,28 @@
 # Roadmap Mochipo Version 1
 
-Fünf Phasen, jede endet mit einem Prüfpunkt, den Philipp abnimmt. Der Spielkern kommt vor der Grafik: Erst wenn ein ganzes Leben im Zeitraffer stimmt, lohnt sich die Arbeit an über hundert Animationen. Feste Termine gibt es bewusst nicht.
+Sechs Phasen (0 bis 5), jede endet mit einem Prüfpunkt, den Philipp abnimmt; Phase 2 hat keinen eigenen mehr, ihre Testwoche ist seit der Neuordnung P4. Der Spielkern kommt vor der Grafik: Erst wenn ein ganzes Leben im Zeitraffer stimmt, lohnt sich die Arbeit an über hundert Animationen. Feste Termine gibt es bewusst nicht.
 
 Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann. Die Phasen werden der Reihe nach abgearbeitet, auch wenn Phase 3 fachlich nur an Phase 0 hängt.
 
-**Seit 2026-12-17 kommt Phase 3 vor der Testwoche:** Der Prüfpunkt P2 steht nach P3. Die Familie testet nur ein fertiges Spiel; Alpha-Tests übernehmen die Bots des Lebenslauf-Simulators (Philipp, Entscheidungslog).
+**Seit 2026-12-17 kommt Phase 3 vor der Testwoche:** Die Familie testet nur ein fertiges Spiel; Alpha-Tests übernehmen die Bots des Lebenslauf-Simulators (Philipp, Entscheidungslog).
+
+**Neuordnung am 2026-12-18 (Philipp):** Die offenen Aufgaben tragen die Nummer der Phase, in der sie jetzt stehen, fortlaufend in der Reihenfolge der Abarbeitung. Erledigte Aufgaben behalten ihre Nummer, damit Sitzungsprotokoll und Entscheidungslog stimmen. Alte Nummern in älteren Einträgen:
+
+| bis 2026-12-18 | jetzt |
+| --- | --- |
+| M2.19 Erziehung | M3.15 |
+| M3.4 Animationen und Ausdrücke | M3.16 Verhalten und Ausdruck |
+| M3.2 Augenzustände | M3.17 |
+| M3.9 Alle Formen, M3.3 Formen-Generator | M3.18 |
+| M3.11 Ei ausgestalten | M3.19 |
+| M3.7 Hintergründe, Requisiten | M3.20 |
+| M3.8 Einbau, M4.3 Galerie | M3.21 |
+| M3.5 Headless-Rendering, M3.6 Ebenen-Packer | entfallen (erledigt durch die Pipeline) |
+| M4.1 Geräusche | M4.1 (jetzt vor der Testwoche) |
+| M4.4 Barrierearmut | M4.2 |
+| M2.16 Großes Aufräumen | M4.3 |
+| P2 Testwoche | P4 |
+| M4.2 Balancing, M4.7 Push, M4.5 Abschlusstest, M4.6 Release | M5.1, M5.2, M5.3, M5.4 |
 
 ## Status-Regeln
 
@@ -12,7 +30,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 - **Strikte Reihenfolge:** Aufgaben werden genau in der Reihenfolge der Übersicht abgearbeitet. Eine Aufgabe startet erst, wenn **alle** Aufgaben und Prüfpunkte davor erledigt sind – nicht nur die unter „Abhängig von“. Die Spalte „Abhängig von“ zeigt nur die fachlichen Abhängigkeiten.
 - Zu Beginn den Status auf `in Arbeit` setzen (siehe `CLAUDE.md`). Es arbeitet immer nur eine Sitzung gleichzeitig.
 - Akzeptanzkriterien als `- [x]` abhaken. Erst wenn alle abgehakt sind, ist die Aufgabe `erledigt`.
-- Neue Aufgaben werden mit der nächsten freien Nummer in der passenden Phase ergänzt – nie umnummerieren.
+- Neue Aufgaben werden mit der nächsten freien Nummer in der Phase ergänzt, in der sie abgearbeitet werden. Erledigte Aufgaben werden nie umnummeriert; offene nur nach Absprache mit Philipp (wie bei der Neuordnung am 2026-12-18), dann mit Tabelle „alt → neu“.
 
 ## Übersicht
 
@@ -63,26 +81,22 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
-| M2.19 | Erziehung spürbar und verständlich (AZ3) | M3.14 | offen |
-| M3.2 | Augenzustände und Ankerpunkte | M3.1 | offen |
-| M3.9 | Alle Formen ausgestalten | M0.6, M0.7, M3.13 | offen |
-| M3.11 | Ei als Form ausgestalten und in Ebenen rendern | M3.9, M3.10 | offen |
-| M3.3 | Formen-Generator | M3.2, M3.9 | offen |
-| M3.4 | Animationen und Ausdrücke als Daten | M2.3 | offen |
-| M3.5 | Headless-Rendering der Ebenen | M3.3 | offen |
-| M3.6 | Ebenen-Packer | M3.5, M2.3 | offen |
-| M3.7 | Hintergründe, Requisiten und Effekt-Elemente | M3.1 | offen |
-| M3.8 | Einbau und Performance | M3.4, M3.6, M3.7, M2.12 | offen |
-| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.13 | offen |
-| M2.16 | Großes Aufräumen vor der Testwoche | P3 | offen |
-| **P2** | **Prüfpunkt: eine Testwoche mit der Familie** (seit 2026-12-17 nach P3) | M2.1–M2.16, P3 | offen |
-| M4.1 | Geräusche | P3 | offen |
-| M4.2 | Balancing aus der Testwoche | P2 | offen |
-| M4.7 | Push-Nachrichten: Entscheidung nach der Testwoche | P2 | offen |
-| M4.3 | Galerie „Bisherige Gefährten“ final | P3 | offen |
-| M4.4 | Barrierearmut | P3 | offen |
-| M4.5 | Abschlusstest | M4.1–M4.4, M4.7 | offen |
-| M4.6 | Release Version 1.0 | M4.5 | offen |
+| M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | offen |
+| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.15 | offen |
+| M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
+| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17 | offen |
+| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
+| M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
+| M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
+| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
+| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | offen |
+| M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
+| M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
+| **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
+| M5.1 | Balancing aus der Testwoche (bis 2026-12-18 M4.2) | P4 | offen |
+| M5.2 | Push-Nachrichten: Entscheidung nach der Testwoche (bis 2026-12-18 M4.7) | P4 | offen |
+| M5.3 | Abschlusstest (bis 2026-12-18 M4.5) | M5.1, M5.2 | offen |
+| M5.4 | Release Version 1.0 (bis 2026-12-18 M4.6) | M5.3 | offen |
 
 ---
 
@@ -307,7 +321,7 @@ Früher „Debug-Ansicht mit Zeitraffer“ als reine Textansicht. Entscheidung v
 
 ### Prüfpunkt P1
 
-Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass uns da mal einen Haken dran machen“. Das Balancing ist nicht Ziel von P1; die Zahlen bleiben Platzhalter bis M4.2 (Testwoche).
+Von Philipp abgenommen am 2026-12-16: „funktioniert grundsätzlich … lass uns da mal einen Haken dran machen“. Das Balancing ist nicht Ziel von P1; die Zahlen bleiben Platzhalter bis M4.2 (seit der Neuordnung M5.1; Testwoche).
 
 - [x] Lebenslauf-Simulator: Wer dreimal am Tag schaut, gilt als gute Pflege; nachlässig ca. 4,5 Wochen, fürsorglich ca. 7,5 Wochen (dreimal 51,5 Tage; „Vergesslich“ 37 Tage, also 5,3 Wochen – die Zielzahl ist nicht getroffen und bleibt Stoff für M4.2)
 - [x] Jede Form wird von mindestens einem Test-Bot erreicht (Spielstile im Simulator, `docs/balancing.md` „Formen“)
@@ -466,158 +480,9 @@ Steht in der Übersicht vor M2.12.
 Richtung entschieden am 2026-12-18 (AM, Entscheidungslog).
 
 - [x] `mochipo.tavra.de` zeigt die spielbare Version: Jeder Push auf `main` geht live, seit M2.14 mit Sicherheits-Headern
-- [x] ~~Die Werkbank ist entfernt~~ Die Werkbank bleibt für Phase 3 und entfällt in M2.16 „Großes Aufräumen vor der Testwoche“ (AM1)
+- [x] ~~Die Werkbank ist entfernt~~ Die Werkbank bleibt für Phase 3 und entfällt in M2.16 „Großes Aufräumen vor der Testwoche“ (AM1; seit der Neuordnung M4.3)
 - [x] ~~Mit Philipp entschieden, ob Produktion ab P2 nur noch von einem Tag oder Release-Branch deployt~~ Später entschieden, auch nach Version 1 wird weiter gebastelt (AM2)
-- [x] Getestet auf Android als installierte App: läuft seit Wochen auf Philipps Handy, die Leistung passt (AM3). ~~iPhone~~ wandert nach M3.8 und P3, die ohnehin „flüssig auf dem iPhone“ verlangen; dafür muss ein Gerät geliehen werden
-
----
-
-## Phase 3 · Grafik (Blender-Pipeline)
-
-Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Seit der Entscheidung vom 2026-12-15 liefert Blender je Form nur Standbild-Ebenen; verformt und animiert wird im Browser.
-
-### M3.1 Grundfigur als Skript
-
-Entschieden am 2026-12-18 (AV): aufräumen statt neu. Die Kriterien unten erfüllt die Vorarbeit (`durchstich.py`, `entwurf_testrender04.py`, `formen.py`); geprüft wird beim Aufteilen.
-
-- [x] `durchstich.py` aufgeteilt: `base.py` (Look: Szene, Materialien, Licht, Kamera, Kontur, Rendern), Formen-Ebenen und Gegenstände je in eigener Datei; das Baby steht nur noch in `formen.py`; alle Bilder pixelgleich wie vorher. **Erledigt am 2026-12-18:** `base.py` (umbenannt aus `entwurf_testrender04.py`), `ebenen.py`, `gegenstaende.py`; „pixelgleich“ heißt im Rahmen des Rauschens, das Blender schon zwischen zwei Läufen zeigt, JSON-Dateien gleich
-
-- [x] `blender/base.py` baut Körper, Augen, Bäckchen, Material, Licht, Kamera, Freestyle-Kontur und rendert die Ebenen (Körper, Gesicht, Augen) – Bau in `base.py`, Ebenen über `durchstich.py` und `ebenen.py`
-- [x] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82); der Mund wird nicht gerendert, sondern im Browser gezeichnet – nachgerendert am 2026-12-18: gleich bis auf Rauschen
-- [x] Knoten werden nach Typ gesucht, nie nach Name (Blender übersetzt Namen) – `node_of_type` in `base.py`
-
-### M3.13 Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil
-
-Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp am 2026-12-16: „Es sollen weitere Formen für mehr Eigenart je nach Erziehung und Pflege kommen.“ Steht vor M3.9, damit die neuen Formen dort gleich mit ausgestaltet werden. Einzelheiten zu Beginn der Aufgabe mit Bedenken und Alternativen.
-
-**Erweitert und vor M3.2 gezogen am 2026-12-18 (AW).** Anlass: Normale Spieler nehmen fast alle denselben Weg (Kind zu 84–100 % „sanft“, Schulkind zu 89 % Stern, Snack-Fan und Kuschler zu 100 % Herz); zwei Geschwister mit normaler Pflege bekämen dieselben Formen. Vieles aus M2.15 und M2.17 (welches Spiel, Ball, Kunststücke, Essen, Ort) zählt für den Charakter nicht. Philipp: „Soll aber nachhaltig sein. Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“
-
-- [x] Vorschlag zum Ansehen zu Beginn: welche Vorlieben gezählt werden, wie, und Zielwerte für die Verteilung; von Philipp entschieden (AX, 2026-12-18: alles wie vorgeschlagen)
-- [x] Nachhaltig: Spiele, Essen, Orte und andere Beschäftigungen stehen als Daten in einem Katalog und sagen dort, auf welche Vorlieben sie einzahlen; ein neuer Eintrag wirkt ohne Änderung an den Regeln. Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht. **2026-12-18:** `activities` in `src/core/forms.ts`, Wächter `src/ui/game/activities.test.ts` (Spiele, Kunststücke, Spielzeug je Ort, Gerichte)
-- [x] Jede Stufe eine echte Wahl für normale Spieler; Geheimformen selten (auch „Stern zu häufig“ aus der Merkliste). **2026-12-18:** Kind drei, Jugend fünf, Erwachsen neun Formen plus drei geheime; sticht keine Vorliebe heraus, entscheidet die Erziehung; Stern verlangt Vielseitigkeit, Herz viel gezähltes Streicheln; sechs Platzhalter-Figuren aus Blender (`docs/bilder/formen-m3.13.png`)
-- [x] Simulator: Bots spielen, was es im Spiel gibt (M2.15, M2.17), und Geschwister-Profile, die sich nur im Geschmack unterscheiden, enden meist in verschiedenen Formen. **2026-12-18:** Bots wählen aus dem Katalog (erst Vorliebe, dann Beschäftigung), Alltagsprofile würfeln je Leben einen Liebling; Geschwister verschieden in 99–100 %, Geheimformen bei Alltagsprofilen höchstens 2 %, häufigste Form höchstens 54 % (außer Snack-Fan; Stand nach AZ)
-- [x] In der Küche zwei Gerichte zur Wahl; das gewählte zählt (AX3). **2026-12-18:** zweiter Teller links (`meal-2`), Gerichte wechseln reihum, gezählt in `dishes`
-- [x] Alte Spielstände: bisherige Zähler übernommen (AX8), Regelversion 10
-- [x] Kleine persönliche Spuren an Mochipo, unabhängig von der Form: ein Andenken je Stufe aus der stärksten Vorliebe (AX6); Regeln hier (`keepsakes`), Bilder in Phase 3 (Checkbox in M3.9)
-
-- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt – gebaut als Platzhalter, Philipp sieht es an (AY: Ersatzform der Jugend, Namen, Zahlen)
-- [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
-- [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
-
-### M3.14 Ersatzform „ausgeglichen“ je Stufe
-
-Neu am 2026-12-18 (Philipp, BB, aus AY). Steht nach M3.13 und vor M2.19.
-
-- [x] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
-- [x] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
-- [x] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend (Stärke 0,3 statt 0,4, Vorsprung 0,05 statt 0,1; ausgeglichen bei Alltagsprofilen 11–20 %)
-- [x] Tests, Simulator, Doku (End-to-End-Test läuft mit M2.19)
-
-### M2.19 Erziehung spürbar und verständlich
-
-Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.13 und vor M3.2. Anlass: Erziehung wirkt nur auf die Form, ist bei pflegenden Spielern nach vier Treffern voll, und die Bedienung ist nicht zu erkennen (Loben nur im stolzen Moment durch Antippen, Tadeln durch Wegwischen des Quengel-Wunschs – „das weiß niemand, woher auch?“). Keine Knöpfe. Einzelheiten zu Beginn mit Bedenken und Alternativen; Ideen vom 2026-12-18: Nachgeben statt Schimpfen, Kopf hinhalten zum Loben.
-
-- [x] Bedienung von Loben und Tadeln, mit Philipp entschieden (BA, 2026-12-18): Nachgeben statt Schimpfen, Loben im stolzen Moment, ✕ ohne Text neben jeder Wunschblase
-- [ ] Stolzer Moment sichtbar (c): Mochipo hält den Kopf hin, Antippen lobt sichtbar (Sterne, eigener Laut)
-- [ ] ✕ neben jeder Wunschblase (rund, weich, in der Farbe der Blase, gezeichnet, mindestens 44 px, beschriftet für Vorlesehilfen); Quengeln: ✕ ist Nein, Erfüllen ist Nachgeben; Regeln im Kern umgedreht (heute kostet Ignorieren Erziehung)
-- [ ] Erziehung im Verhalten spürbar (a): frech und brav sieht und merkt man, ohne Spott; Regeln im Kern, Tests, Simulator
-- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – erst prüfen, ob es nach (a) nötig ist
-
-### M3.2 Augenzustände und Ankerpunkte
-
-- [ ] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen
-- [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
-- [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
-
-### M3.9 Alle Formen ausgestalten
-
-Früher M0.6. Steht in der Übersicht vor M3.3. Ergebnis in `docs/formen.md` und Testrenders in `docs/bilder/`.
-
-- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
-- [ ] Mindestens ein Testrender je Form aus Blender
-- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
-- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
-- [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
-- [ ] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
-- [ ] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18)
-- [ ] Von Philipp abgenommen
-
-### M3.10 Ei: Entwurf in Blender (vorgezogen)
-
-Entscheidung vom 2026-12-16: Das Ei bekommt eine eigene Form im Look von Testrender 04, statt ein gezeichnetes Bild zu bleiben. Der Entwurf wird vorgezogen (steht in der Übersicht vor M1.10), damit Phase 3 keine Mammut-Aufgabe wird; den Feinschliff macht Philipp in Phase 3 (M3.11).
-
-- [x] Skript `blender/entwurf_ei.py`: baut das Ei reproduzierbar, über Stellgrößen abwandelbar wie `entwurf_testrender04.py`
-- [x] Varianten als Testrender in `docs/bilder/entwurf-ei-varianten.png`: Tupfen, Zickzack-Band, Risse in zwei Stufen, durchscheinendes Ei mit Baby darin (mit und ohne Tupfen); daneben das Baby im selben Maßstab
-- [x] Vorschlag, in welche Ebenen das Ei für den Browser zerfällt (Schale, Muster, Risse als Zustände, Inhalt, Hälften), notiert in `blender/README.md`
-- [x] Philipp hat eine Richtung gewählt (2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen – `CHOSEN` in `blender/entwurf_ei.py`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`
-
-### M3.12 Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen)
-
-Entscheidung vom 2026-12-16: Merkmale sind wichtig, Fortschritt soll man sehen; weitere Modelle in Blender sind kein Hinderungsgrund (Philipp). Farbe allein unterscheidet die Formen zu wenig. Steht in der Übersicht vor M2.4. Wie beim Ei (M3.10) zuerst ein Entwurf zum Ansehen, dann der Einbau.
-
-- [x] Skript `blender/entwurf_formen.py`: alle 15 Formen im Look von Testrender 04, je Form eigene Silhouette, Farbe und Merkmale; Größe je Stufe wie im Spiel
-- [x] Das Blättchen aus dem Konzept als Leitmotiv des Fortschritts: Keim (Baby), zwei Blätter (Kind), Knospe (Jugend), Knospe je Form anders (Erwachsen), Blüte (Reifeform), Pusteblume (Senior)
-- [x] Übersicht in `docs/bilder/`: `entwurf-formen-lebenslauf.png` und `entwurf-formen-alle.png`
-- [x] Philipp hat die Richtung gewählt (2026-12-16: „passt erstmal, lass den Meilenstein abschließen“)
-- [x] Einbau ins Spiel: je Form eine eigene Figur unter `public/figuren/<form>/` statt Umfärben; Daten und Aufbau der Formen in `blender/formen.py`, gemeinsam für Entwurf (`entwurf_formen.py`) und Ebenen (`durchstich.py`)
-- [x] Blättchen-Zustände im Ebenen-Format: neue Ebenen-Art `choice` mit Fassungen (Erwachsene: Knospe, Blüte, Pusteblume), gewählt über `Look.choices`; Senior zeigt die Pusteblume und blasst im Browser ab, die Reifeform blüht
-- [x] Figuren laden erst, wenn sie gezeigt werden; in der Werkbank sind alle Formen und die drei Fassungen des Blättchens wählbar
-- [x] Im Browser geprüft (Chromium und WebKit): alle Formen, Reifeform, Senior, ein Lebenslauf vom Ei bis Erwachsen, keine Konsolenfehler; Übersicht `docs/bilder/formen-im-spiel-m3.12.png`
-
-### M3.11 Ei als Form ausgestalten und in Ebenen rendern
-
-Steht in der Übersicht nach M3.9. Baut auf dem Entwurf aus M3.10 auf.
-
-- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
-- [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
-- [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt – entfallen am 2026-12-17 mit dem Spiel der Werkbank
-
-### M3.3 Formen-Generator
-
-- [ ] `blender/forms.py` erzeugt alle Formen aus `docs/formen.md` (Parameter als Daten). Seit M3.12 gibt es dafür `blender/formen.py` (Formen als Daten, Aufbau in Blender): ausbauen statt neu anfangen
-- [ ] Senior-Variante je Erwachsenenform (seit M3.12: Pusteblume als Fassung des Blättchens, Verblassen im Browser)
-
-### M3.4 Animationen und Ausdrücke als Daten
-
-Im Browser, nicht in Blender. Steht in der Übersicht weiter nach M3.3.
-
-- [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen
-- [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen
-- [ ] Gleiche Animation funktioniert für alle Formen
-- [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Vorher mit Philipp die Abgrenzung zu R3 „kein Schmollen wegen Abwesenheit“ klären
-- [ ] Der Senior wird über Tage ruhiger (Ablauf „Abschied“ in `docs/design.md`, mit M0.6 abgenommen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-- [ ] Mit Philipp geklärt, ob es mehr Kunststücke (in AO waren rund sechs je Leben genannt) und mehr Ereignisse (Regen, Marienkäfer, Tag-Geburtstage, Jahreszeiten) geben soll (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-
-### M3.5 Headless-Rendering der Ebenen
-
-- [ ] `blender -b -P blender/render.py -- --form X` und Komplettlauf über alle Formen
-- [ ] Ebenen mit 1.024 px, transparent
-
-### M3.6 Ebenen-Packer
-
-- [ ] `tools/pack.ts`: Ebenen zuschneiden, zu WebP wandeln, JSON im Format aus M2.3 schreiben (bis dahin macht das `blender/durchstich.sh`, seit M3.12 für alle Formen)
-- [ ] Ausgabe nach `public/figuren/`
-
-### M3.7 Hintergründe, Requisiten und Effekt-Elemente
-
-- [ ] Hintergründe der vier Orte (Zimmer, Küche, Bad, Wiese, je mit und ohne Licht, seit M2.4 als Zeichnungen in `src/scene/backdrops/`) im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
-- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum)
-- [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
-- [ ] Bodenschatten für Mochipo
-- [ ] Decke für den Urlaubs-Modus: in der Pause schläft Mochipo zugedeckt (Y3, 2026-12-17) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-- [ ] Erinnerungskarte mit sprechenden Symbolen, die ohne Text verständlich sind (Philipp, 2026-12-18, Variante c): Stufe mit Weg zur nächsten, Gewicht etwa als Mochipos eigene Silhouette, Erziehung mit einem eigenen Zeichen statt der Schleife; dabei den oben abgeschnittenen Ring der aktuellen Stufe beheben
-
-### M3.8 Einbau und Performance
-
-- [ ] Platzhalter ersetzt
-- [ ] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird; offen: geladene Figuren wieder freigeben, siehe Beobachtungen in `docs/stand.md`)
-- [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert
-
-### Prüfpunkt P3
-
-- [ ] Alle Formen im Spiel
-- [ ] Läuft flüssig auf Android und iPhone
-- [ ] Von Philipp abgenommen
+- [x] Getestet auf Android als installierte App: läuft seit Wochen auf Philipps Handy, die Leistung passt (AM3). ~~iPhone~~ wandert nach M3.8 (seit der Neuordnung M3.21) und P3, die ohnehin „flüssig auf dem iPhone“ verlangen; dafür muss ein Gerät geliehen werden
 
 ### M2.17 Etwas, das wächst, und Neues bei jedem Besuch
 
@@ -641,66 +506,245 @@ Neu am 2026-12-18 (Philipp, AS, Entscheidungslog). Steht vor M3.1. Anlass: Mit d
 - [x] Nach der Prüfung (AU, 2026-12-18): Ball je Treffer und eine Übung nehmen ab (AU1); Schnaufen auch nach Üben und einer Serie von Balltreffern (AU2); rundlich nach einem Kuchen schneller wieder hungrig (AU3); dazu die Befunde der Prüfung behoben (Laute im Takt der Trägheit, Schnaufen so lang wie seine Bewegung, neues Ei ohne Schrumpfen, Hunger nimmt nie langsamer ab als Sattheit, Tippfläche und Körperrahmen mit der Breite, Wunschzahlen in `balance.ts`, Gewicht unter 10 g mit Nachkommastelle). **Gebaut am 2026-12-18:** neue Aktion `exercise` im Kern, Ball −1 % je Treffer, Kuchen-Hunger 15 % (mit 50 % wurde der Nascher 61-mal je Leben krank)
 - [x] Tests, Simulator, End-to-End-Test zum Abschluss (984 Tests; End-to-End-Test mit dem fertigen Stand grün, 15,4 Minuten)
 
-### M2.16 Großes Aufräumen vor der Testwoche
+---
 
-Neu am 2026-12-18 (Philipp, AM1). Steht nach P3 und vor P2. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
+## Phase 3 · Grafik und Verhalten
+
+Alles als Python-Skripte unter `blender/`, reproduzierbar ohne Handarbeit. Ausgangspunkt ist der Look von Testrender 04 (siehe `docs/konzept.md`). Seit der Entscheidung vom 2026-12-15 liefert Blender je Form nur Standbild-Ebenen; verformt und animiert wird im Browser.
+
+Seit der Neuordnung am 2026-12-18 (Philipp) gehören auch die Aufgaben zum Verhalten in diese Phase; sie kommen vor dem endgültigen Ausgestalten der Formen, weil sie bestimmen, was die Figuren zeigen müssen.
+
+### M3.10 Ei: Entwurf in Blender (vorgezogen)
+
+Entscheidung vom 2026-12-16: Das Ei bekommt eine eigene Form im Look von Testrender 04, statt ein gezeichnetes Bild zu bleiben. Der Entwurf wird vorgezogen (steht in der Übersicht vor M1.10), damit Phase 3 keine Mammut-Aufgabe wird; den Feinschliff macht Philipp in Phase 3 (M3.11).
+
+- [x] Skript `blender/entwurf_ei.py`: baut das Ei reproduzierbar, über Stellgrößen abwandelbar wie `entwurf_testrender04.py`
+- [x] Varianten als Testrender in `docs/bilder/entwurf-ei-varianten.png`: Tupfen, Zickzack-Band, Risse in zwei Stufen, durchscheinendes Ei mit Baby darin (mit und ohne Tupfen); daneben das Baby im selben Maßstab
+- [x] Vorschlag, in welche Ebenen das Ei für den Browser zerfällt (Schale, Muster, Risse als Zustände, Inhalt, Hälften), notiert in `blender/README.md`
+- [x] Philipp hat eine Richtung gewählt (2026-12-16): das durchscheinende Gelee-Ei mit Tupfen, in dem das Baby sitzt, mit Rissen – `CHOSEN` in `blender/entwurf_ei.py`, Bild `docs/bilder/entwurf-ei-gewaehlt.png`
+
+### M3.12 Formen: Blättchen und Merkmale, Entwurf in Blender (vorgezogen)
+
+Entscheidung vom 2026-12-16: Merkmale sind wichtig, Fortschritt soll man sehen; weitere Modelle in Blender sind kein Hinderungsgrund (Philipp). Farbe allein unterscheidet die Formen zu wenig. Steht in der Übersicht vor M2.4. Wie beim Ei (M3.10) zuerst ein Entwurf zum Ansehen, dann der Einbau.
+
+- [x] Skript `blender/entwurf_formen.py`: alle 15 Formen im Look von Testrender 04, je Form eigene Silhouette, Farbe und Merkmale; Größe je Stufe wie im Spiel
+- [x] Das Blättchen aus dem Konzept als Leitmotiv des Fortschritts: Keim (Baby), zwei Blätter (Kind), Knospe (Jugend), Knospe je Form anders (Erwachsen), Blüte (Reifeform), Pusteblume (Senior)
+- [x] Übersicht in `docs/bilder/`: `entwurf-formen-lebenslauf.png` und `entwurf-formen-alle.png`
+- [x] Philipp hat die Richtung gewählt (2026-12-16: „passt erstmal, lass den Meilenstein abschließen“)
+- [x] Einbau ins Spiel: je Form eine eigene Figur unter `public/figuren/<form>/` statt Umfärben; Daten und Aufbau der Formen in `blender/formen.py`, gemeinsam für Entwurf (`entwurf_formen.py`) und Ebenen (`durchstich.py`)
+- [x] Blättchen-Zustände im Ebenen-Format: neue Ebenen-Art `choice` mit Fassungen (Erwachsene: Knospe, Blüte, Pusteblume), gewählt über `Look.choices`; Senior zeigt die Pusteblume und blasst im Browser ab, die Reifeform blüht
+- [x] Figuren laden erst, wenn sie gezeigt werden; in der Werkbank sind alle Formen und die drei Fassungen des Blättchens wählbar
+- [x] Im Browser geprüft (Chromium und WebKit): alle Formen, Reifeform, Senior, ein Lebenslauf vom Ei bis Erwachsen, keine Konsolenfehler; Übersicht `docs/bilder/formen-im-spiel-m3.12.png`
+
+### M3.1 Grundfigur als Skript
+
+Entschieden am 2026-12-18 (AV): aufräumen statt neu. Die Kriterien unten erfüllt die Vorarbeit (`durchstich.py`, `entwurf_testrender04.py`, `formen.py`); geprüft wird beim Aufteilen.
+
+- [x] `durchstich.py` aufgeteilt: `base.py` (Look: Szene, Materialien, Licht, Kamera, Kontur, Rendern), Formen-Ebenen und Gegenstände je in eigener Datei; das Baby steht nur noch in `formen.py`; alle Bilder pixelgleich wie vorher. **Erledigt am 2026-12-18:** `base.py` (umbenannt aus `entwurf_testrender04.py`), `ebenen.py`, `gegenstaende.py`; „pixelgleich“ heißt im Rahmen des Rauschens, das Blender schon zwischen zwei Läufen zeigt, JSON-Dateien gleich
+
+- [x] `blender/base.py` baut Körper, Augen, Bäckchen, Material, Licht, Kamera, Freestyle-Kontur und rendert die Ebenen (Körper, Gesicht, Augen) – Bau in `base.py`, Ebenen über `durchstich.py` und `ebenen.py`
+- [x] Render entspricht Testrender 04 (ohne Herz, Alpha ca. 0,82); der Mund wird nicht gerendert, sondern im Browser gezeichnet – nachgerendert am 2026-12-18: gleich bis auf Rauschen
+- [x] Knoten werden nach Typ gesucht, nie nach Name (Blender übersetzt Namen) – `node_of_type` in `base.py`
+
+### M3.13 Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil
+
+Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp am 2026-12-16: „Es sollen weitere Formen für mehr Eigenart je nach Erziehung und Pflege kommen.“ Steht vor M3.9, damit die neuen Formen dort gleich mit ausgestaltet werden. Einzelheiten zu Beginn der Aufgabe mit Bedenken und Alternativen.
+
+**Erweitert und vor M3.2 gezogen am 2026-12-18 (AW).** Anlass: Normale Spieler nehmen fast alle denselben Weg (Kind zu 84–100 % „sanft“, Schulkind zu 89 % Stern, Snack-Fan und Kuschler zu 100 % Herz); zwei Geschwister mit normaler Pflege bekämen dieselben Formen. Vieles aus M2.15 und M2.17 (welches Spiel, Ball, Kunststücke, Essen, Ort) zählt für den Charakter nicht. Philipp: „Soll aber nachhaltig sein. Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“
+
+- [x] Vorschlag zum Ansehen zu Beginn: welche Vorlieben gezählt werden, wie, und Zielwerte für die Verteilung; von Philipp entschieden (AX, 2026-12-18: alles wie vorgeschlagen)
+- [x] Nachhaltig: Spiele, Essen, Orte und andere Beschäftigungen stehen als Daten in einem Katalog und sagen dort, auf welche Vorlieben sie einzahlen; ein neuer Eintrag wirkt ohne Änderung an den Regeln. Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht. **2026-12-18:** `activities` in `src/core/forms.ts`, Wächter `src/ui/game/activities.test.ts` (Spiele, Kunststücke, Spielzeug je Ort, Gerichte)
+- [x] Jede Stufe eine echte Wahl für normale Spieler; Geheimformen selten (auch „Stern zu häufig“ aus der Merkliste). **2026-12-18:** Kind drei, Jugend fünf, Erwachsen neun Formen plus drei geheime; sticht keine Vorliebe heraus, entscheidet die Erziehung; Stern verlangt Vielseitigkeit, Herz viel gezähltes Streicheln; sechs Platzhalter-Figuren aus Blender (`docs/bilder/formen-m3.13.png`)
+- [x] Simulator: Bots spielen, was es im Spiel gibt (M2.15, M2.17), und Geschwister-Profile, die sich nur im Geschmack unterscheiden, enden meist in verschiedenen Formen. **2026-12-18:** Bots wählen aus dem Katalog (erst Vorliebe, dann Beschäftigung), Alltagsprofile würfeln je Leben einen Liebling; Geschwister verschieden in 99–100 %, Geheimformen bei Alltagsprofilen höchstens 2 %, häufigste Form höchstens 54 % (außer Snack-Fan; Stand nach AZ)
+- [x] In der Küche zwei Gerichte zur Wahl; das gewählte zählt (AX3). **2026-12-18:** zweiter Teller links (`meal-2`), Gerichte wechseln reihum, gezählt in `dishes`
+- [x] Alte Spielstände: bisherige Zähler übernommen (AX8), Regelversion 10
+- [x] Kleine persönliche Spuren an Mochipo, unabhängig von der Form: ein Andenken je Stufe aus der stärksten Vorliebe (AX6); Regeln hier (`keepsakes`), Bilder in Phase 3 (Checkbox in M3.18)
+
+- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt – gebaut als Platzhalter, Philipp sieht es an (AY: Ersatzform der Jugend, Namen, Zahlen)
+- [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
+- [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
+
+### M3.14 Ersatzform „ausgeglichen“ je Stufe
+
+Neu am 2026-12-18 (Philipp, BB, aus AY). Steht nach M3.13 und vor M3.15.
+
+- [x] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
+- [x] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
+- [x] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend (Stärke 0,3 statt 0,4, Vorsprung 0,05 statt 0,1; ausgeglichen bei Alltagsprofilen 11–20 %)
+- [x] Tests, Simulator, Doku (End-to-End-Test läuft mit M2.19)
+
+### M3.15 Erziehung spürbar und verständlich
+
+Bis 2026-12-18 M2.19 (Neuordnung).
+
+Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.14 und vor M3.16. Anlass: Erziehung wirkt nur auf die Form, ist bei pflegenden Spielern nach vier Treffern voll, und die Bedienung ist nicht zu erkennen (Loben nur im stolzen Moment durch Antippen, Tadeln durch Wegwischen des Quengel-Wunschs – „das weiß niemand, woher auch?“). Keine Knöpfe. Einzelheiten zu Beginn mit Bedenken und Alternativen; Ideen vom 2026-12-18: Nachgeben statt Schimpfen, Kopf hinhalten zum Loben.
+
+- [x] Bedienung von Loben und Tadeln, mit Philipp entschieden (BA, 2026-12-18): Nachgeben statt Schimpfen, Loben im stolzen Moment, ✕ ohne Text neben jeder Wunschblase
+- [ ] Stolzer Moment sichtbar (c): Mochipo hält den Kopf hin, Antippen lobt sichtbar (Sterne, eigener Laut)
+- [ ] ✕ neben jeder Wunschblase (rund, weich, in der Farbe der Blase, gezeichnet, mindestens 44 px, beschriftet für Vorlesehilfen); Quengeln: ✕ ist Nein, Erfüllen ist Nachgeben; Regeln im Kern umgedreht (heute kostet Ignorieren Erziehung)
+- [ ] Erziehung im Verhalten spürbar (a): frech und brav sieht und merkt man, ohne Spott; Regeln im Kern, Tests, Simulator
+- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – erst prüfen, ob es nach (a) nötig ist
+
+### M3.16 Verhalten und Ausdruck
+
+Bis 2026-12-18 M3.4 „Animationen und Ausdrücke als Daten“ (Neuordnung).
+
+Im Browser, nicht in Blender. Animationen und Ausdrücke sind seit M0.6 und M2.x Daten (`src/scene/clips.ts`, `expression.ts`); offen ist, was das Verhalten zeigt.
+
+- [ ] Alle Stimmungen, Aktions-Animationen und Lebenszyklus-Momente als Daten (siehe Konzept), gebaut aus Haltung, Augen, Mund und Effekt-Elementen – zu Beginn abgleichen, was davon seit M2.x schon steht
+- [ ] Charakterzüge verändern Verhalten, Bewegung und Reaktionen – seit M3.13 mit sechs Vorlieben: Der Charakter der Szene kennt bisher nur ruhig, verspielt, verschmust (`characterFor`); neugierig, Wasserratte, fleißig, Genießer zeigen sich noch nicht
+- [ ] Gleiche Animation funktioniert für alle Formen
+- [ ] Stufen auf dem Weg zu „kritisch“, etwa „beleidigt“, aus den Zählern des Kerns; Aufpäppeln macht Freude (Philipp, 2026-12-16) (nachgetragen am 2026-12-18, Abgleich mit der Doku). Vorher mit Philipp die Abgrenzung zu R3 „kein Schmollen wegen Abwesenheit“ klären
+- [ ] Der Senior wird über Tage ruhiger (Ablauf „Abschied“ in `docs/design.md`, mit M0.6 abgenommen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Mit Philipp geklärt, ob es mehr Kunststücke (in AO waren rund sechs je Leben genannt) und mehr Ereignisse (Regen, Marienkäfer, Tag-Geburtstage, Jahreszeiten) geben soll (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+
+### M3.17 Augenzustände und Ankerpunkte
+
+Bis 2026-12-18 M3.2 (Neuordnung).
+
+- [ ] Augen als eigene Bilder je Zustand: offen, Bogen-Lachen, halb zu, zu, Spirale, groß-feucht, zusammengekniffen (seit M0.8/M3.12 gerendert: offen, Lachen, zu, Spirale)
+- [ ] Ankerpunkte im JSON: Augen, Mund, Kopf, Wangen, Augenwinkel
+- [ ] Geprüft, ob die Glanzlichter als eigene Ebene gerendert werden können, damit sie beim Verformen nicht mitverzerren
+
+### M3.18 Alle Formen ausgestalten
+
+Bis 2026-12-18 M3.9, dazu der Rest von M3.3 „Formen-Generator“ (Neuordnung).
+
+Früher M0.6. Ergebnis in `blender/formen.py` (Formen als Daten, die einzige Quelle; ein eigenes `docs/formen.md` nur, wenn es mehr sagt als die Daten) und Testrenders in `docs/bilder/`.
+
+- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
+- [ ] Mindestens ein Testrender je Form aus Blender
+- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
+- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
+- [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
+- [ ] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
+- [ ] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18)
+- [ ] Von Philipp abgenommen
+
+### M3.19 Ei als Form ausgestalten
+
+Bis 2026-12-18 M3.11 (Neuordnung).
+
+Baut auf dem Entwurf aus M3.10 auf, nach M3.18.
+
+- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
+- [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
+- [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt – entfallen am 2026-12-17 mit dem Spiel der Werkbank
+
+### M3.20 Hintergründe, Requisiten und Effekt-Elemente
+
+Bis 2026-12-18 M3.7 (Neuordnung).
+
+- [ ] Hintergründe der vier Orte (Zimmer, Küche, Bad, Wiese, je mit und ohne Licht, seit M2.4 als Zeichnungen in `src/scene/backdrops/`) im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
+- [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum)
+- [ ] Effekt-Elemente im Mochipo-Look: Schlaf-Bläschen, Schweißtropfen, Träne, Herz, Funkeln, Dampfwölkchen und weitere nach Bedarf
+- [ ] Bodenschatten für Mochipo
+- [ ] Decke für den Urlaubs-Modus: in der Pause schläft Mochipo zugedeckt (Y3, 2026-12-17) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Erinnerungskarte mit sprechenden Symbolen, die ohne Text verständlich sind (Philipp, 2026-12-18, Variante c): Stufe mit Weg zur nächsten, Gewicht etwa als Mochipos eigene Silhouette, Erziehung mit einem eigenen Zeichen statt der Schleife; dabei den oben abgeschnittenen Ring der aktuellen Stufe beheben
+
+### M3.21 Einbau und Performance
+
+Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
+
+- [ ] Platzhalter ersetzt
+- [ ] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird; offen: geladene Figuren wieder freigeben, siehe Beobachtungen in `docs/stand.md`)
+- [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert
+- [ ] Galerie „Bisherige Gefährten“ mit den echten Formen geprüft; Silhouetten mit Hinweis für ungesehene gibt es seit M2.7 (bis 2026-12-18 eigene Aufgabe M4.3)
+
+### Prüfpunkt P3
+
+- [ ] Vorher: Abgleich, ob alles Offene in Roadmap oder „Spätere Versionen“ nachgehalten ist (CLAUDE.md)
+- [ ] Alle Formen im Spiel
+- [ ] Läuft flüssig auf Android und iPhone
+- [ ] Von Philipp abgenommen
+
+### Entfallen bei der Neuordnung (2026-12-18)
+
+Diese Aufgaben stammen aus der Planung vom 2026-12-15 und sind durch spätere Arbeit erledigt oder überholt.
+
+- **M3.3 Formen-Generator:** `blender/formen.py` erzeugt seit M3.12 alle Formen aus Daten; die Senior-Variante (Pusteblume, Verblassen im Browser) steht seit M3.12. Der Rest (Formen an einer Stelle) ist Teil von M3.18.
+- **M3.5 Headless-Rendering der Ebenen:** `blender/durchstich.py` rendert seit M0.8 ohne Oberfläche alle Formen in Ebenen mit 1.024 px, transparent; seit M3.1 aufgeteilt (`base.py`, `ebenen.py`, `gegenstaende.py`).
+- **M3.6 Ebenen-Packer:** `blender/durchstich.sh` schneidet zu, wandelt nach WebP, schreibt die Beschreibung und legt alles nach `public/figuren/`. Ein eigenes `tools/pack.ts` bringt nichts; ob der Name „durchstich“ bleibt, klärt M4.3.
+- **Galerie final (bis 2026-12-18 M4.3, nicht das heutige M4.3):** Silhouetten mit Hinweis gibt es seit M2.7; die echten Formen kommen mit M3.18 von selbst; geprüft wird in M3.21.
+
+## Phase 4 · Testwoche
+
+Neu bei der Neuordnung am 2026-12-18 (Philipp): was vor der Testwoche fertig sein muss, dann die Testwoche selbst.
+
+### M4.1 Geräusche
+
+Bis 2026-12-18 M4.1 in Phase „Feinschliff“; vor die Testwoche gezogen: Die Familie testet ein fertiges Spiel (Neuordnung).
+
+- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank
+
+### M4.2 Barrierearmut
+
+Bis 2026-12-18 M4.4; vor die Testwoche gezogen, Kinder spielen mit (Neuordnung).
+
+- [ ] `prefers-reduced-motion`: weniger Hüpfen, keine Funken (Grundlage seit M2.x in `src/scene/motion.ts`; prüfen, ob es reicht)
+- [ ] Bedienelemente mit zugänglichen Namen (über i18n; seit M2.x weitgehend vorhanden, prüfen); die Gerichte in der Küche nennen beim Vorlesen, was es gibt (aus der Prüfung von M3.13)
+- [ ] Ausreichende Kontraste im Rahmen
+
+### M4.3 Großes Aufräumen vor der Testwoche
+
+Bis 2026-12-18 M2.16 (Neuordnung).
+
+Neu am 2026-12-18 (Philipp, AM1). Steht nach M4.1 und M4.2 und vor der Testwoche P4. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
 
 - [x] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`). **Erledigt am 2026-12-18:** alles passt; AO4 bleibt so; nach einem getroffenen Kunststück schaut Mochipo nicht mehr verwirrt; „Neu beginnen“ im Zeitraffer gebaut, die Spielzeit dort läuft sichtbar mit; Feinschliff von M2.15 geht in den laufenden Feinschliff über
 - [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
-- [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg
+- [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg; dabei geklärt, ob `blender/durchstich.*` einen sprechenden Namen bekommt (der Durchstich ist längst die Pipeline)
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
 - [ ] Wo es sich lohnt, ein Refactoring, ohne Spielverhalten und Spielstände zu ändern
 
-### Prüfpunkt P2
+### Prüfpunkt P4: Testwoche mit der Familie
 
-Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen lassen. Für Alpha-Tests haben wir die Bots“).
+Bis 2026-12-18 P2 (Neuordnung). Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen lassen. Für Alpha-Tests haben wir die Bots“).
 
-- [ ] Vorher entschieden: Deploy ab P2 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Vorher: Abgleich, ob alles Offene nachgehalten ist (CLAUDE.md)
+- [ ] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Eine Woche Test in der Familie
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
 
-## Phase 4 · Feinschliff und Version 1
+## Phase 5 · Version 1
 
-### M4.1 Geräusche
+Bis 2026-12-18 Phase 4 „Feinschliff und Version 1“ (Neuordnung).
 
-- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank
+### M5.1 Balancing aus der Testwoche
 
-### M4.2 Balancing aus der Testwoche
+Bis 2026-12-18 M4.2 (Neuordnung).
 
 - [ ] Rückmeldungen aus `docs/feedback.md` ausgewertet, Werte in `balance.ts` angepasst
 - [ ] Lebenslauf-Simulator erneut laufen lassen, `docs/balancing.md` aktualisiert
 - [ ] Sperrfrist der Pause entschieden (Y3, nach M2.15 c; die Pause lässt sich als Alltagswerkzeug nutzen, Beobachtungen) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] In der Testwoche gefragt, ob jemand das echte Wecken vermisst (R2, „frühestens nach der Testwoche“) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Gewicht (AS4 c, M2.18): nach dem Ausprobieren entscheiden, ob Minispiele für ein rundliches Mochipo etwas schwerer werden und dafür doppelt fürs Abnehmen zählen
-- [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): Stern zu häufig (Schulkind 89 %, Philipp: „nur für viel Arbeit“), „Loben schlägt Schimpfen“ (Feinschliff), Bots im Simulator spielen M2.15 nicht, „Offen aus Phase 1, ohne Zielaufgabe“
+- [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): ~~Stern zu häufig~~ (erledigt in M3.13: Vielseitigkeit, Schulkind 2 %), „Loben schlägt Schimpfen“ (Feinschliff, seit M3.15 neu zu bewerten), ~~Bots im Simulator spielen M2.15 nicht~~ (erledigt in M3.13: Bots wählen aus dem Katalog), „Offen aus Phase 1, ohne Zielaufgabe“
+- [ ] Platzhalter aus M3.13 und M3.14 mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der neuen Formen
 
-### M4.7 Push-Nachrichten: Entscheidung nach der Testwoche
+### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 
-Steht in der Übersicht nach M4.2.
+Bis 2026-12-18 M4.7 (Neuordnung).
+
+Steht nach M5.1.
 
 - [ ] Rückmeldungen aus der Testwoche zum Vergessen ausgewertet
 - [ ] Philipp entscheidet: Push vor oder nach Version 1.0
 - [ ] Falls davor: neue Aufgaben für den Fahrplan-Dienst (siehe `docs/konzept.md`, „Spätere Versionen“)
 
-### M4.3 Galerie „Bisherige Gefährten“ final
+### M5.3 Abschlusstest
 
-- [ ] Echte Formen statt Platzhalter, Silhouetten mit Hinweis für ungesehene Formen
-
-### M4.4 Barrierearmut
-
-- [ ] `prefers-reduced-motion`: weniger Hüpfen, keine Funken
-- [ ] Bedienelemente mit zugänglichen Namen (über i18n)
-- [ ] Ausreichende Kontraste im Rahmen
-
-### M4.5 Abschlusstest
+Bis 2026-12-18 M4.5 (Neuordnung).
 
 - [ ] Android und iPhone als installierte App, offline, ein vollständiges Leben im Zeitraffer
 - [ ] Ein echtes Leben läuft mindestens eine Woche ohne Fehler
 
-### M4.6 Release Version 1.0
+### M5.4 Release Version 1.0
+
+Bis 2026-12-18 M4.6 (Neuordnung).
 
 - [ ] Git-Tag `v1.0.0`, Abschnitt in `docs/stand.md`
 - [ ] Link an Familie und Freunde

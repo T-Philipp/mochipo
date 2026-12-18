@@ -1,6 +1,6 @@
 # tools – Hilfsskripte
 
-TypeScript-Skripte für die Entwicklung, ausgeführt direkt mit Node 26 (`node tools/…ts`). Der Ebenen-Packer (M3.6) kommt noch; bis dahin packt `blender/durchstich.sh`.
+TypeScript-Skripte für die Entwicklung, ausgeführt direkt mit Node 26 (`node tools/…ts`). Die Ebenen packt `blender/durchstich.sh` (ein eigener Ebenen-Packer, früher M3.6, ist bei der Neuordnung am 2026-12-18 entfallen).
 
 | Datei | Inhalt |
 | --- | --- |

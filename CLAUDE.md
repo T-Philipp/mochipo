@@ -84,10 +84,10 @@ src/i18n/    Texte je Sprache (de.ts ist die Referenz)
 src/store/   IndexedDB-Adapter
 src/sw/      Service Worker (offline, Aktualisierung), gebaut als /sw.js
 src/scene/   Szene in WebGL 2: verformte Ebenen, Animationen und Ausdrücke als Daten
-src/spike/   Werkbank als Entwickler-Werkzeug (/?durchstich), läuft auf src/scene/, entfällt in M2.16 vor der Testwoche
+src/spike/   Werkbank als Entwickler-Werkzeug (/?durchstich), läuft auf src/scene/, entfällt in M4.3 vor der Testwoche
 src/ui/      Preact-Screens und Komponenten
 public/      Manifest, Icons, robots.txt, figuren/
 blender/     Python-Skripte der Grafik-Pipeline
-tools/       Hilfsskripte (Ebenen-Packer, Lebenslauf-Simulator, Doku-Wächter)
+tools/       Hilfsskripte (Lebenslauf-Simulator, Doku-Wächter, Einrichtung)
 e2e/         End-to-End-Test mit Playwright (zwei Leben, vorgespulte Uhr)
 ```

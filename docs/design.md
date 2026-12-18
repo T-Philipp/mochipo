@@ -192,7 +192,7 @@ Die Werkbank verhält sich in den ersten beiden Punkten schon so. Das passt zu P
 
 ## Liste der Animationen und Ausdrücke für Version 1
 
-Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut). „Entwurf“ heißt: in der Werkbank vorhanden. „fehlt“ heißt: noch zu gestalten (M3.4). „gebaut“ heißt: im Spiel, oft als Platzhalter.
+Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut). „Entwurf“ heißt: in der Werkbank vorhanden. „fehlt“ heißt: noch zu gestalten (M3.16). „gebaut“ heißt: im Spiel, oft als Platzhalter.
 
 | Gruppe | Ausdruck | Stand |
 | --- | --- | --- |
@@ -210,7 +210,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen fehlt |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
-| Schlaf | im Schlaf angetippt: blinzeln, grummeln, weiterschlafen | gebaut (M2.8); „ein Auge auf“ wartet auf „halb zu“ (M3.2) |
+| Schlaf | im Schlaf angetippt: blinzeln, grummeln, weiterschlafen | gebaut (M2.8); „ein Auge auf“ wartet auf „halb zu“ (M3.17) |
 | Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7) |
 | Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; eine Decke fehlt |
 | Etwas zu tun | Freude je Charakter mit Zurückschubsen, Wünsche, von sich aus hüpfen, allein mit dem Ball spielen, dösen, Lieblingsessen genießen, Fund | gebaut (M2.15), Platzhalter |

@@ -1,6 +1,6 @@
 /**
  * Wie viel sich die Szene bewegt (M2.3): volle Bewegung oder die ruhige Fassung für
- * `prefers-reduced-motion`. Reine Daten und Funktionen. Der Feinschliff folgt in M4.4.
+ * `prefers-reduced-motion`. Reine Daten und Funktionen. Der Feinschliff folgt in M4.2.
  *
  * Ruhig heißt: kein Springen, halb so viel Stauchen und Neigen, kein Nachwabbeln, keine
  * Welle beim Antippen, kein Funkeln. Atmen, Blinzeln, Mund und die Delle unter dem Finger
