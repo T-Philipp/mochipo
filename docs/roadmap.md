@@ -571,7 +571,7 @@ Neu am 2026-12-18 (Philipp, BB, aus AY). Steht nach M3.13 und vor M3.15.
 - [x] Neue Ersatzformen `child-balanced` und `teen-balanced` mit Platzhalter-Figuren und Namen; `child-lively` und `teen-round` keine Ersatzformen mehr
 - [x] Das Kind wählt mit derselben Schwelle wie Jugend und Erwachsen
 - [x] Schwelle mit dem Simulator so eingestellt, dass leichte Vorlieben schon reichen; „ausgeglichen“ häufig, aber nicht beherrschend (Stärke 0,3 statt 0,4, Vorsprung 0,05 statt 0,1; ausgeglichen bei Alltagsprofilen 11–20 %)
-- [x] Tests, Simulator, Doku (End-to-End-Test läuft mit M2.19)
+- [x] Tests, Simulator, Doku; End-to-End-Test grün (2026-12-18)
 
 ### M3.15 Erziehung spürbar und verständlich
 
