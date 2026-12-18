@@ -6,8 +6,8 @@
  * Grundtöne unter 1,1 kHz.
  *
  * Eigene, schlichte Tonfolgen in C-Dur, keine bekannte Melodie. Drei Fassungen zum Anhören
- * (`MUSIC_VARIANTS`): dieselben Töne, anders gespielt. Philipp wählt eine (CC4); bis dahin gilt
- * `MUSIC_VARIANT`.
+ * (`MUSIC_VARIANTS`): dieselben Töne, anders gespielt. Philipp hat die Spieluhr gewählt (CF,
+ * 2026-12-18); die anderen bleiben zum Vergleich in der Werkbank, bis sie in M4.3 entfällt.
  */
 
 /** Rollen in einem Stück; die Fassung bestimmt, welches Instrument sie spielt. */
@@ -39,8 +39,8 @@ export const MUSIC_VARIANTS = {
 } as const satisfies Record<string, Record<Role, Instrument>>;
 
 export type MusicVariant = keyof typeof MUSIC_VARIANTS;
-/** Die Fassung im Spiel, bis Philipp gewählt hat (CC4). */
-export const MUSIC_VARIANT: MusicVariant = "glocken";
+/** Die Fassung im Spiel: gewählt von Philipp (CF, 2026-12-18). */
+export const MUSIC_VARIANT: MusicVariant = "spieluhr";
 
 const n = (
 	play: MusicNote["play"],

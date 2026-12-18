@@ -146,7 +146,7 @@ Seit M3.19 groß (CC, rund 12 bis 15 Sekunden samt Freude), ein besonderer Momen
 
 Die Reifeform (Erblühen) läuft genauso, mit rosa Pünktchen und Blüten statt Funken. Das Altwerden bleibt kurz und ruhig: kurz hell, eine leise, fallende Melodie, kein Jubel (CC5). Bei „Bewegung reduzieren“ kreisen halb so viele Pünktchen langsam, das Wabbeln ist schwächer, Blitze gibt es nie öfter als einmal.
 
-**Musik (CC4):** erzeugt mit Web Audio im Klangbild „Rein“, eigene schlichte Tonfolgen in C-Dur (`src/scene/music.ts`). Drei Fassungen derselben Töne zum Anhören: Glocken (Glockenspiel über einem warmen Klangteppich), Spieluhr, Harfe. In der Werkbank unter „Klang“ (der erste Knopf je Fassung spielt einen ganzen Moment) und im Zeitraffer mit `?zeitraffer&klang=spieluhr` (oder `glocken`, `harfe`) unter „Moment zeigen“. Philipp wählt eine; bis dahin gilt „Glocken“.
+**Musik (CC4):** erzeugt mit Web Audio im Klangbild „Rein“, eigene schlichte Tonfolgen in C-Dur (`src/scene/music.ts`). Drei Fassungen derselben Töne zum Anhören: Glocken (Glockenspiel über einem warmen Klangteppich), Spieluhr, Harfe. In der Werkbank unter „Klang“ (der erste Knopf je Fassung spielt einen ganzen Moment) und im Zeitraffer mit `?zeitraffer&klang=spieluhr` (oder `glocken`, `harfe`) unter „Moment zeigen“. Gewählt hat Philipp die **Spieluhr** (CF, 2026-12-18); die anderen bleiben zum Vergleich in der Werkbank.
 
 Technisch ist das ein Wechsel zwischen zwei Figuren-Beschreibungen; der Ablauf steht als Daten in `src/scene/moments.ts`, die Bühne zeichnet ihn, die Regie dimmt den Raum.
 

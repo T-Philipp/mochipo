@@ -87,7 +87,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
-| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | in Arbeit · Claude Code · 2026-12-18 · gebaut, Philipp wählt die Klangfassung und sieht es an |
+| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), Philipp sieht es an |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
@@ -689,7 +689,7 @@ Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): CA1 bis CA3 und CA6 
 - [x] Entwicklung rund 12 bis 15 Sekunden: Licht dimmt, Musik, Lichtpünktchen ziehen heran; Silhouette wabbelt immer schneller; Höhepunkt mit Schein, Funkenregen und Akkord; Enthüllung mit Freudenhüpfer, größerem Namen und Jubelmelodie; läuft von selbst (CC1, CC2)
 - [x] Schlüpfen rund acht bis zehn Sekunden ab dem letzten Riss: Rütteln, Licht durch die Risse, Stille, Schale springt mit Schein und Funken auf, Baby blinzelt, schaut sich um, erster Laut, Herzchen, Willkommensmelodie (CC3)
 - [x] Klang mit Web Audio im Klangbild „Rein“ (Klangteppich, Akkord mit Glöckchen, Melodien), drei Fassungen (Glocken, Spieluhr, Harfe) in der Werkbank und im Zeitraffer (`?klang=…`) (CC4)
-- [ ] Philipp hört die drei Fassungen lokal an und wählt eine (CC4); erst dann geht M3.19 auf `main`
+- [x] Philipp hört die drei Fassungen lokal an und wählt eine (CC4): Spieluhr (CF, 2026-12-18)
 - [x] Kind, Jugend, Erwachsen und Reifeform voll (Reifeform mit Blüten statt Funken), Altwerden kurz und ruhig (CC5); bei „Bewegung reduzieren“ weniger Wabbeln, kein Flackern, kein Blitz öfter als dreimal je Sekunde; End-to-End-Test wartet länger
 
 ### M3.20 Hintergründe, Requisiten und Effekt-Elemente
@@ -757,7 +757,7 @@ Neu am 2026-12-18 (Philipp, AM1). Steht nach M4.1 und M4.2 und vor der Testwoche
 
 - [x] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`). **Erledigt am 2026-12-18:** alles passt; AO4 bleibt so; nach einem getroffenen Kunststück schaut Mochipo nicht mehr verwirrt; „Neu beginnen“ im Zeitraffer gebaut, die Spielzeit dort läuft sichtbar mit; Feinschliff von M2.15 geht in den laufenden Feinschliff über
 - [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
-- [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg; dabei geklärt, ob `blender/durchstich.*` einen sprechenden Namen bekommt (der Durchstich ist längst die Pipeline)
+- [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg (mit der Werkbank auch die Klangfassungen Glocken und Harfe aus `src/scene/music.ts`, CF); dabei geklärt, ob `blender/durchstich.*` einen sprechenden Namen bekommt (der Durchstich ist längst die Pipeline)
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
 - [ ] Wo es sich lohnt, ein Refactoring, ohne Spielverhalten und Spielstände zu ändern
 
