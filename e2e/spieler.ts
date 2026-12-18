@@ -430,10 +430,58 @@ async function cleanPoops(page: Page, diary: Diary) {
 	}
 }
 
-/** Schließt das Spiel (wie Wegsehen) und lässt die Uhr bis `next` springen. */
+/**
+ * Schließt das Spiel wie ein Handy: erst wegsehen (die Seite wird unsichtbar, das Spiel merkt
+ * sich die Zeit in `pet.seen` und speichert), dann geht die Seite, und die Uhr springt bis
+ * `next`. Bis M3.23 ging die Seite sofort; das Speichern beim Verlassen ging dabei verloren,
+ * und der Test sah nie eine Begrüßung und nie ein Ereignis beim Ankommen.
+ */
 export async function leave(page: Page, next: number) {
-	// Gespeichert wird in echter Zeit: kurz warten, bevor die Seite geht
-	await page.waitForTimeout(150);
+	const now = await page.evaluate(() => {
+		Object.defineProperty(document, "visibilityState", {
+			configurable: true,
+			get: () => "hidden",
+		});
+		Object.defineProperty(document, "hidden", {
+			configurable: true,
+			get: () => true,
+		});
+		document.dispatchEvent(new Event("visibilitychange"));
+		return Date.now();
+	});
+	// Gespeichert wird in echter Zeit: warten, bis `seen` im Speicher steht
+	const end = Date.now() + 5000;
+	while (Date.now() < end && (await seenAt(page)) !== now)
+		await page.waitForTimeout(50);
 	await page.goto("about:blank");
 	await page.clock.setSystemTime(next);
+}
+
+/** Wann das Spiel zuletzt gesehen wurde, laut Speicher (`pet.seen.at`); liest nur. */
+function seenAt(page: Page): Promise<number | undefined> {
+	return page.evaluate(
+		() =>
+			new Promise<number | undefined>((done) => {
+				const open = indexedDB.open("mochipo");
+				open.onerror = () => done(undefined);
+				open.onsuccess = () => {
+					const db = open.result;
+					if (!db.objectStoreNames.contains("pet")) {
+						db.close();
+						done(undefined);
+						return;
+					}
+					const all = db.transaction("pet").objectStore("pet").getAll();
+					all.onsuccess = () => {
+						db.close();
+						const pets = all.result as { seen?: { at?: number } }[];
+						done(pets.at(-1)?.seen?.at);
+					};
+					all.onerror = () => {
+						db.close();
+						done(undefined);
+					};
+				};
+			}),
+	);
 }
