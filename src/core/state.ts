@@ -57,6 +57,11 @@ export function initialState(
 		lightOn: true,
 		whining: null,
 		proudUntil: null,
+		lastWhineAt: null,
+		lastPraiseAt: null,
+		stayUpUntil: null,
+		groggyUntil: null,
+		holdout: {},
 		vacation: null,
 		death: null,
 

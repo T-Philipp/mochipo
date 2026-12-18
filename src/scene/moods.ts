@@ -44,13 +44,13 @@ export const MOODS = {
 	},
 	whiny: { clip: "huff", eyes: "open", mouth: "frown", effects: ["steam"] },
 	/**
-	 * Stolz (M2.4): strahlt und schaut erwartungsvoll – der Moment, in dem Streicheln
-	 * als Loben zählt. Platzhalter, bis der Ausdruck in M3.16 gestaltet wird.
+	 * Stolz (M2.4, seit M3.15 c): hält den Kopf hin und strahlt – der Moment, in dem ein
+	 * Antippen lobt. Feinschliff in M3.16.
 	 */
 	proud: {
-		clip: "sway",
-		eyes: "open",
-		mouth: "grin",
+		clip: "offer",
+		eyes: "happy",
+		mouth: "smile",
 		effects: ["sparkles"],
 	},
 	sick: { clip: "shiver", eyes: "spiral", mouth: "wavy", effects: [] },

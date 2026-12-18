@@ -50,6 +50,7 @@ const USEFUL: ReadonlySet<CareAction["kind"]> = new Set([
 	"light-off",
 	"praise",
 	"scold",
+	"give-in",
 ]);
 
 export interface StageVisits {

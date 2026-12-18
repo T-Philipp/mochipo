@@ -396,6 +396,93 @@
 	width: 46%;
 }
 
+/*
+ * Quengelblase (M3.15, BD): zackig und zitternd, klar anders als ein freundlicher Wunsch.
+ * Der Rand ist ein SVG, darum ohne eigenen Rahmen.
+ */
+.wish.whiny {
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.wish-cloud.whiny-cloud {
+	position: relative;
+	isolation: isolate;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	animation: whiny-shake 1.6s ease-in-out infinite;
+}
+
+.wish-cloud > .whiny-edge {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	z-index: -1;
+}
+
+.whiny-edge polygon {
+	fill: rgb(255 255 255 / 0.95);
+	stroke: var(--ink);
+	stroke-width: 3;
+	stroke-linejoin: round;
+}
+
+@keyframes whiny-shake {
+	0%,
+	70%,
+	100% {
+		rotate: 0deg;
+	}
+
+	76% {
+		rotate: -4deg;
+	}
+
+	82% {
+		rotate: 4deg;
+	}
+
+	88% {
+		rotate: -3deg;
+	}
+
+	94% {
+		rotate: 2deg;
+	}
+}
+
+/* Das ✕ neben jeder Wunschblase (M3.15, BA): rund, weich, in der Farbe der Blase, 44 px */
+.wish-no {
+	position: absolute;
+	z-index: 4;
+	left: calc(50% + 40px);
+	top: calc(var(--ground) - var(--unit) * 0.62);
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 3px solid var(--ink);
+	border-radius: 50%;
+	background: rgb(255 255 255 / 0.95);
+	translate: 0 calc(-100% - 44px);
+	cursor: pointer;
+	touch-action: manipulation;
+	animation: invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wish-no svg {
+	width: 26px;
+	height: 26px;
+	fill: none;
+	stroke: var(--ink);
+	stroke-width: 3;
+	stroke-linecap: round;
+}
+
 @keyframes wish-float {
 	0%,
 	100% {
@@ -446,7 +533,9 @@
 
 	.need[data-hint],
 	.wish-cloud,
-	.wish.invite:not(.wish-hint) .wish-cloud {
+	.wish-cloud.whiny-cloud,
+	.wish.invite:not(.wish-hint) .wish-cloud,
+	.wish-no {
 		animation: none;
 	}
 

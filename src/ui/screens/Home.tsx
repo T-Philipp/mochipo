@@ -820,18 +820,17 @@ export function Home({
 					wish={wishes.wish}
 					top={wishTop}
 					onAccept={wishes.accept}
+					onDismiss={wishes.dismiss}
 				/>
 			)}
 
 			{awake && state.whining && !playing && (
 				<Wish
 					key={state.whining.since}
-					wants={state.whining.since % 2 === 0 ? "snack" : "ball"}
-					label={t("home.wish")}
+					wants={state.whining.wants}
 					top={wishTop}
-					onRefuse={() => {
-						director.perform("scold");
-					}}
+					onGiveIn={() => director.perform("give-in")}
+					onNo={() => director.perform("scold")}
 				/>
 			)}
 

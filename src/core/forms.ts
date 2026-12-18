@@ -259,6 +259,8 @@ export function catalogFrom(balance: Balance): Catalog {
 						stages: ["adult"],
 						value: bloom.minStrokes,
 					},
+					// Seit M3.15 (BD, K4): Erziehung hat Folgen für das spätere Leben
+					{ kind: "discipline-at-least", value: bloom.minDiscipline },
 				],
 			},
 		],

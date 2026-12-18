@@ -96,6 +96,11 @@ export interface TrickProgress {
 	readonly days: number;
 	/** Der zuletzt gezählte Tag (`localDay`). */
 	readonly lastDay: number;
+	/**
+	 * Seit M3.15: Sitzt es? Wie viele Übungstage es braucht, hängt an der Erziehung (K2); was
+	 * einmal sitzt, bleibt. Fehlt bei älteren Einträgen – dann zählen die Tage.
+	 */
+	readonly learned?: boolean | undefined;
 }
 
 /** Wann der Spieler zuletzt hingesehen hat, und ob Mochipo da schlief. */
@@ -125,7 +130,10 @@ export type SimpleCareKind =
 	| "light-off"
 	| "light-on"
 	| "praise"
+	/** Nein beim Quengeln (M3.15, BD): das ✕. Holt den verweigerten Handgriff nach. */
 	| "scold"
+	/** Nachgeben beim Quengeln (M3.15, BD): Tipp auf die Quengelblase. */
+	| "give-in"
 	| "stroke"
 	/**
 	 * Ein Treffer beim Ballspielen außerhalb eines Minispiels: kleine Belohnung, ein paar
@@ -288,6 +296,15 @@ export interface StyleCounters {
 	readonly careEvening: number;
 }
 
+/**
+ * Quengel-Lagen (M3.15, BD): Mochipo will etwas, das gerade nicht gut ist – naschen, obwohl
+ * es satt ist; zur Schlafenszeit weiterspielen; nicht baden; keine Medizin.
+ */
+export type WhineWish = "snack" | "stay-up" | "no-bath" | "no-medicine";
+
+/** Handgriffe, die Mochipo nach dem Nachgeben eine Weile nicht zulässt. */
+export type HoldoutKind = "wash" | "medicine";
+
 export interface PetState {
 	// Zeit
 	/** Uhr-Minute seit `Pet.createdAt`, bis zu der gerechnet ist. */
@@ -329,9 +346,11 @@ export interface PetState {
 	readonly health: Health;
 	readonly asleep: boolean;
 	readonly lightOn: boolean;
-	/** Grundloses Quengeln; `null` = quengelt nicht. */
+	/** Quengeln (M1.7, seit M3.15 mit Lage); `null` = quengelt nicht. */
 	readonly whining: {
-		/** Uhr-Minute, in der es gewürfelt wurde. */
+		/** Was Mochipo will, obwohl es gerade nicht gut ist. */
+		readonly wants: WhineWish;
+		/** Uhr-Minute, in der es begann. */
 		readonly since: number;
 		/** Uhr-Minute, in der der Spieler es zum ersten Mal sah; `null` = noch nicht. */
 		readonly seenAt: number | null;
@@ -340,6 +359,19 @@ export interface PetState {
 	} | null;
 	/** Uhr-Minute, mit der ein „stolzer Moment“ endet; davor zählt Loben. */
 	readonly proudUntil: number | null;
+	/** Uhr-Minute, in der das letzte Quengeln begann (M3.15): danach eine Weile keins. */
+	readonly lastWhineAt: number | null;
+	/** Uhr-Minute des letzten Lobs, das gezählt hat (M3.15). */
+	readonly lastPraiseAt: number | null;
+	/**
+	 * Nachgegeben beim Weiterspielen (M3.15): bis zu dieser Uhr-Minute bleibt Mochipo wach.
+	 * Bleibt bis zum Aufwachen stehen – dann folgt die zu kurze Nacht.
+	 */
+	readonly stayUpUntil: number | null;
+	/** Nach einer zu kurzen Nacht sieht Mochipo bis zu dieser Uhr-Minute müde aus (M3.15). */
+	readonly groggyUntil: number | null;
+	/** Nachgegeben beim Baden oder bei der Medizin (M3.15): bis zu dieser Uhr-Minute nicht. */
+	readonly holdout: Readonly<Partial<Record<HoldoutKind, number>>>;
 	/** Urlaubs-Modus; `null` = läuft normal. */
 	readonly vacation: { readonly since: number } | null;
 	readonly death: {

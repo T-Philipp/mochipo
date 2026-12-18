@@ -97,6 +97,19 @@ export const EFFECTS = {
 		spread: { x: 0.6, y: 0.06 },
 		fade: { in: 0.15, out: 0.35 },
 	},
+	/** Sterne steigen beim Loben über dem Kopf auf (M3.15, c; Platzhalter-Bild: das Funkeln). */
+	stars: {
+		sprite: "sparkle",
+		anchor: { x: 0, y: 1.05 },
+		every: 0.16,
+		life: 1.6,
+		size: [0.14, 0.24],
+		velocity: { x: 0, y: 0.34 },
+		sway: { amount: 0.06, speed: 2.6 },
+		spread: { x: 0.8, y: 0.08 },
+		fade: { in: 0.1, out: 0.4 },
+		spin: 1.4,
+	},
 	/** Funkeln blitzt rund um den Körper auf. */
 	sparkles: {
 		sprite: "sparkle",

@@ -65,7 +65,12 @@ describe("moodFor", () => {
 			moodFor(
 				child({
 					proudUntil: minute + 5,
-					whining: { since: minute, seenAt: null, seenFor: 0 },
+					whining: {
+						wants: "snack" as const,
+						since: minute,
+						seenAt: null,
+						seenFor: 0,
+					},
 				}),
 				pet,
 			),
@@ -81,7 +86,12 @@ describe("moodFor", () => {
 			"hungry",
 		);
 		expect(moodFor(child({ fullness: 0 }), pet)).toBe("sad");
-		const whining = { since: 0, seenAt: null, seenFor: 0 };
+		const whining = {
+			wants: "snack" as const,
+			since: 0,
+			seenAt: null,
+			seenFor: 0,
+		};
 		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("whiny");
 		expect(moodFor(child({ whining, health: "sick" }), pet)).toBe("sick");
 		expect(moodFor(child({ health: "critical" }), pet)).toBe("sick");
@@ -255,7 +265,7 @@ describe("Begrüßung (M2.8)", () => {
 		const whiny = {
 			...well,
 			fullness: 0,
-			whining: { since: 1, seenAt: null, seenFor: 0 },
+			whining: { wants: "snack" as const, since: 1, seenAt: null, seenFor: 0 },
 		};
 		expect(moodFor(whiny as PetState, { createdAt: 0 })).toBe("whiny");
 		expect(greetingFor("huge", "playful", whiny as PetState)).toBe(GREET_LOW);

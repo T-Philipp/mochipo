@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DB_NAME } from "../../store/schema";
 import { type OpenResult, openStore } from "../../store/store";
 import { createSession, IDLE_SAVE_MS, type Session } from "./session";
+import { daysToLearnAt } from "./tricks";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -143,14 +144,21 @@ describe("Spielsitzung", () => {
 		expect(session.practise("roll")).toBeUndefined();
 		now += DAY_MS;
 		session.refresh(true);
-		expect(session.practise("roll")).toBe("counted");
-		now += DAY_MS;
-		session.refresh(true);
+		// Wie viele Tage es braucht, hängt an der Erziehung (M3.15, K2)
+		const need = daysToLearnAt(session.state.value?.discipline ?? 0);
+		for (let day = 2; day < need; day++) {
+			expect(session.practise("roll")).toBe("counted");
+			now += DAY_MS;
+			session.refresh(true);
+		}
 		expect(session.practise("roll")).toBe("learned");
 		await settled(session);
 		const again = start();
 		await again.ready;
-		expect(again.pet.value?.tricks?.roll?.days).toBe(3);
+		expect(again.pet.value?.tricks?.roll).toMatchObject({
+			days: need,
+			learned: true,
+		});
 	});
 
 	it("merkt sich den Rekord in „Blüten fangen“ beim Mochipo, nur wenn er steigt (AB2)", async () => {

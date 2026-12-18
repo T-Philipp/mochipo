@@ -184,6 +184,19 @@ export const CLIPS = {
 			{ at: 1.8, ease: "sine", values: { squash: 0.8 } },
 		],
 	},
+	/**
+	 * Hält den Kopf hin (M3.15, c): neigt sich zur Seite, duckt sich etwas und wartet – der
+	 * stolze Moment, in dem ein Antippen lobt.
+	 */
+	offer: {
+		duration: 2.2,
+		loop: true,
+		keys: [
+			{ at: 0, values: { lean: 0.09, squash: 0.95, eyes: 1 } },
+			{ at: 1.1, ease: "sine", values: { lean: 0.12, squash: 0.98 } },
+			{ at: 2.2, ease: "sine", values: { lean: 0.09, squash: 0.95 } },
+		],
+	},
 	/** Wiegt sich verträumt von einer Seite zur anderen. */
 	sway: {
 		duration: 2.4,

@@ -88,7 +88,7 @@ War in der Werkbank über den Knopf „Spiel“ zu sehen, seit M1.12 (2026-12-16
 
 - **Vier Blasen unten:** Hunger, Laune, Sauberkeit, Schlaf. Der Füllstand steht wie Flüssigkeit in einer Glaskugel; ist eine fast leer, hüpft sie. Hunger öffnet die Wahl zwischen Mahlzeit und Snack, Laune spielt (die Szene wechselt kurz auf die Wiese), Sauberkeit räumt die Häufchen weg, Schlaf schaltet das Licht.
 - **Anfassen in der Szene:** Mochipo selbst (Streicheln, Ziehen), die Stehlampe (Licht an und aus, die Szene wird zur Nacht), die Häufchen (Antippen räumt auf).
-- **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin.
+- **Nur im passenden Moment:** Quengelt Mochipo, erscheinen über ihm Schimpfen und Loben. Ist es krank, erscheint die Medizin. **Seit M3.15 (BA, BD):** Quengelt Mochipo, steht über ihm eine zackige, zitternde Gedankenblase mit dem, was es lieber möchte (Kuchen, sonst Ball), daneben ein rundes ✕. Tipp auf die Blase ist Nachgeben, das ✕ ist Nein. Nach einem Nein schmollt Mochipo kurz (Dampfwölkchen) und hält dann den Kopf schräg hin; Antippen lobt mit Sternen und eigenem Laut. Auch neben jedem freundlichen Wunsch steht das ✕ („nicht jetzt“, ohne Folgen).
 - **Status:** das Herz oben links öffnet eine kleine Karte mit den vier Füllständen als Punkte, Alter und Gewicht. **Gebaut in M2.5 (2026-12-17) anders:** ohne die Füllstände (die stehen in den Blasen), dafür die Stufe als Weg aus Blättchen, Alter, Gewicht mit Waage und Erziehung; die Karte klappt unter dem Herz auf und dunkelt nichts ab. Bild: `docs/bilder/status-m2.5.png`.
 - **Grenze zwischen Zustand und Ausdruck:** Der Kern kennt keine Animationen, Stimmungen oder Laute. `src/scene/expression.ts` übersetzt den Zustand des Kerns in eine Stimmung (`moodFor()`, Regeln in `MOOD_RULES`) und das Ergebnis einer Aktion in eine Reaktion.
 
@@ -198,7 +198,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | --- | --- | --- |
 | Stimmung | zufrieden, fröhlich, verliebt, verlegen, erleichtert, gerührt, traurig, hungrig, müde, schläft, quengelig, krank | Entwurf |
 | Stimmung | kritisch (sehr blass, kaum Bewegung) | fehlt |
-| Stimmung | stolz (der Moment, in dem Loben zählt) | fehlt |
+| Stimmung | stolz (der Moment, in dem Loben zählt): hält den Kopf hin (`offer`), seit M3.15 | Entwurf |
 | Pflege | kauen, Mahlzeit verweigern | Entwurf |
 | Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | fehlt |
 | Pflege | Schaumbad beim Rubbeln | Schaum fehlt; gebaut (M2.15 f): Fleck für Fleck abwaschen, zum Schluss Seifenblasen und Freude (`FRESH`) |

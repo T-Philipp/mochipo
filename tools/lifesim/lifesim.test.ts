@@ -185,7 +185,12 @@ describe("Bot", () => {
 
 	it("Reihenfolge: Schimpfen, Loben, Medizin, Saubermachen, Füttern, Spielen, Streicheln", () => {
 		const steps: [Partial<PetState>, string][] = [
-			[{ whining: { since: 5, seenAt: 6, seenFor: 0 } }, "scold"],
+			[
+				{
+					whining: { wants: "snack" as const, since: 5, seenAt: 6, seenFor: 0 },
+				},
+				"scold",
+			],
 			[{ whining: null, proudUntil: child().minute + 5 }, "praise"],
 			[{ proudUntil: null, illness: { dosesLeft: 1 } }, "medicine"],
 			[{ illness: null, poops: 2 }, "clean"],
@@ -222,8 +227,11 @@ describe("Bot", () => {
 	});
 
 	it("entscheidet über Schimpfen und Loben einmal je Anlass", () => {
-		const whining = child({ whining: { since: 5, seenAt: 6, seenFor: 0 } });
-		expect(sequence(whining, never)).toEqual(["stroke"]);
+		const whining = child({
+			whining: { wants: "snack" as const, since: 5, seenAt: 6, seenFor: 0 },
+		});
+		// Wer nicht Nein sagt, gibt nach (M3.15)
+		expect(sequence(whining, never)).toEqual(["give-in", "stroke"]);
 		expect(sequence(whining, always)).toEqual(["scold", "stroke"]);
 	});
 
@@ -267,7 +275,9 @@ describe("Bot", () => {
 			"snack",
 		);
 		expect(first(child({ fullness: 1 }), usual, just(0.11))?.kind).toBe("meal");
-		const whining = child({ whining: { since: 5, seenAt: 6, seenFor: 0 } });
+		const whining = child({
+			whining: { wants: "snack" as const, since: 5, seenAt: 6, seenFor: 0 },
+		});
 		expect(first(whining, usual, just(0.79))?.kind).toBe("scold");
 		expect(first(whining, usual, just(0.81))?.kind).not.toBe("scold");
 		const proud = child({ proudUntil: child().minute + 10 });
@@ -333,7 +343,7 @@ describe("ein Leben", () => {
 		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
 		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));
 		expect(players.map((life) => life.adultForm)).toContain("adult-playful");
-		const owls = [2, 3, 4].map((seed) => live(profile("nachteule"), seed));
+		const owls = [10, 11, 12].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 

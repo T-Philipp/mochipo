@@ -234,6 +234,7 @@ describe("Kanäle", () => {
 			dirt: "dirt",
 			whining: "whining",
 			temperament: "temperament",
+			refusal: "refusal",
 		});
 	});
 

@@ -25,6 +25,8 @@ export const CHANNELS = {
 	dirt: "dirt",
 	/** Vorsilbe: Je Zug würfelt das Temperament auf `temperament-<Zug>`. */
 	temperament: "temperament",
+	/** Vorsilbe (M3.15): Verweigert Mochipo einen Handgriff? `refusal-<Lage>`. */
+	refusal: "refusal",
 } as const;
 
 /** Verwürfelt 32 Bit gründlich: Jedes Bit der Eingabe wirkt auf jedes der Ausgabe. */

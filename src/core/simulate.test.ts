@@ -502,9 +502,12 @@ describe("Einträge der Oberfläche", () => {
 	});
 
 	it("Ein Besuch sieht das Quengeln", () => {
-		const from = child({ whining: { since: 0, seenAt: null, seenFor: 0 } });
+		const from = child({
+			whining: { wants: "snack" as const, since: 0, seenAt: null, seenFor: 0 },
+		});
 		const log: LogEntry[] = [{ at: ms(from.minute), kind: "visit" }];
 		expect(run(log, snapshotOf(from), from.minute).state.whining).toEqual({
+			wants: "snack",
 			since: 0,
 			seenAt: from.minute,
 			seenFor: 0,
@@ -532,7 +535,12 @@ describe("Einträge der Oberfläche", () => {
 			fullness: 4,
 			mood: 4,
 			discipline: 50,
-			whining: { since: local(2, 13), seenAt: null, seenFor: 0 },
+			whining: {
+				wants: "snack" as const,
+				since: local(2, 13),
+				seenAt: null,
+				seenFor: 0,
+			},
 		});
 		const m = from.minute;
 		const log: LogEntry[] = [

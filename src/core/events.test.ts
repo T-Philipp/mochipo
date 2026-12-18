@@ -101,7 +101,12 @@ describe("Ereignisse zwischen zwei Zuständen", () => {
 	});
 
 	it("Quengeln, Einschlafen, Aufwachen", () => {
-		const whining = { since: 3001, seenAt: null, seenFor: 0 };
+		const whining = {
+			wants: "snack" as const,
+			since: 3001,
+			seenAt: null,
+			seenFor: 0,
+		};
 		expect(kinds(child(), { whining })).toEqual(["whining"]);
 		expect(kinds(child({ whining }), { whining: null })).toEqual([]);
 		expect(kinds(child(), { asleep: true })).toEqual(["fell-asleep"]);
@@ -111,7 +116,12 @@ describe("Ereignisse zwischen zwei Zuständen", () => {
 	});
 
 	it("Ein Zustand, der bleibt, meldet sich nicht noch einmal", () => {
-		const whining = { since: 3000, seenAt: null, seenFor: 0 };
+		const whining = {
+			wants: "snack" as const,
+			since: 3000,
+			seenAt: null,
+			seenFor: 0,
+		};
 		expect(
 			kinds(child({ whining }), { whining: { ...whining, seenAt: 3001 } }),
 		).toEqual([]);
@@ -174,7 +184,12 @@ describe("Ereignisse zwischen zwei Zuständen", () => {
 				illness: { dosesLeft: 1 },
 				health: "critical",
 				mistakeDays: { hunger: { day: 2, count: 1 } },
-				whining: { since: 3001, seenAt: null, seenFor: 0 },
+				whining: {
+					wants: "snack" as const,
+					since: 3001,
+					seenAt: null,
+					seenFor: 0,
+				},
 				asleep: true,
 			}),
 		).toEqual([

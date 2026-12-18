@@ -96,6 +96,12 @@ export const de = {
 			round: "Rundlich",
 			pant: "Schnaufen",
 		},
+		praise: {
+			label: "Lob-Laut",
+			praiseA: "A: Ju-hu",
+			praiseB: "B: Trillern",
+			praiseC: "C: Oh-ja",
+		},
 		chirp: {
 			label: "Vogelruf",
 			tschilp: "Tschilp",
@@ -233,7 +239,19 @@ export const de = {
 				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
-		wish: "Mochipo quengelt und wünscht sich etwas. Wegwischen heißt Nein.",
+		// Quengeln (M3.15, BD): Antippen heißt nachgeben, das ✕ daneben heißt Nein
+		whine: {
+			snack:
+				"Mochipo quengelt: Es will naschen, obwohl es satt ist. Antippen heißt nachgeben.",
+			"stay-up":
+				"Mochipo quengelt: Es will weiterspielen statt schlafen. Antippen heißt nachgeben.",
+			"no-bath":
+				"Mochipo quengelt: Es will nicht gewaschen werden. Antippen heißt nachgeben.",
+			"no-medicine":
+				"Mochipo quengelt: Es will keine Medizin. Antippen heißt nachgeben.",
+		},
+		no: "Nein",
+		notNow: "Nicht jetzt",
 		// Fundstücke (M2.15 e): kurz über Mochipo, danach liegen sie im Zimmer vorn am Boden
 		found: "Mochipo hat {find} gefunden!",
 		finds: {

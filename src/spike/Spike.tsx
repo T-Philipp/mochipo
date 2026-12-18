@@ -8,7 +8,7 @@ import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
 import { MOODS, type MoodName } from "../scene/moods";
 import { Scene } from "../scene/Scene";
-import { BIRD_CUES, type ChirpName } from "../scene/sounds";
+import { BIRD_CUES, type ChirpName, voiceFor } from "../scene/sounds";
 import type { Stage } from "../scene/stage";
 import {
 	character,
@@ -47,6 +47,14 @@ const SPROUTS = ["bud", "bloom", "seed"] as const;
 const sound = createSound();
 /** Vogelrufe zum Anhören (M2.17). */
 const CHIRPS = Object.keys(BIRD_CUES) as ChirpName[];
+/** Lob-Laute zum Anhören (M3.15, c): Philipp wählt einen. */
+const PRAISES = ["praiseA", "praiseB", "praiseC"] as const;
+const PRAISE_VOICE = voiceFor(
+	1,
+	CHARACTERS.calm.voice,
+	CHARACTERS.calm.tempo,
+	0.5,
+);
 
 /** Die Bühne ist da (oder endet): Klicks während des Ladens nachholen. */
 function onStage(created: Stage | undefined) {
@@ -316,6 +324,20 @@ export function Spike() {
 										onClick={() => sound.chirp(name)}
 									>
 										{t(`spike.chirp.${name}`)}
+									</button>
+								))}
+							</fieldset>
+							<fieldset
+								class="spike-row spike-row-three"
+								aria-label={t("spike.praise.label")}
+							>
+								{PRAISES.map((name) => (
+									<button
+										key={name}
+										type="button"
+										onClick={() => sound.play(name, PRAISE_VOICE)}
+									>
+										{t(`spike.praise.${name}`)}
 									</button>
 								))}
 							</fieldset>

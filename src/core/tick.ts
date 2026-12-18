@@ -118,18 +118,38 @@ export function tick(
 
 	// 3. Der neue Moment – hier schon bestimmt, damit der Zustand in einem Stück entsteht
 	// Schlafzeit, oder ins Bett gebracht: in der Zubettgehzeit bei ausgeschaltetem Licht (AE1 a)
+	// Nach dem Nachgeben bleibt Mochipo noch wach, auch in der Schlafzeit (M3.15, BD)
+	const stayingUp = state.stayUpUntil !== null && minute < state.stayUpUntil;
+	const sleepTime = isSleepTime(state, pet, minute, catalog);
+	// Ist das Aufbleiben vorbei, geht das Licht aus: Mochipo schläft im Dunkeln ein, ohne
+	// Pflegefehler „Licht“ – die Folge des Nachgebens ist die zu kurze Nacht, nicht mehr
+	const stayedUp =
+		state.stayUpUntil !== null &&
+		!stayingUp &&
+		!state.asleep &&
+		state.lightOn &&
+		(sleepTime || isBedtime(state, pet, catalog, balance, minute));
+	const lightOn = stayedUp ? false : state.lightOn;
 	const asleep =
-		isSleepTime(state, pet, minute, catalog) ||
-		(!state.lightOn && isBedtime(state, pet, catalog, balance, minute));
+		!stayingUp &&
+		(sleepTime ||
+			(!lightOn && isBedtime(state, pet, catalog, balance, minute)));
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
+	// Die Nacht war zu kurz: morgens müde und schlechter gelaunt (M3.15, BD)
+	const shortNight = wakesUp && state.stayUpUntil !== null;
+	const { groggyMood, groggyMinutes } = balance.whining;
 
 	let next: PetState = {
 		...state,
 		minute,
 		livedMinutes: state.livedMinutes + 1,
 		fullness: fullness.level,
-		mood: mood.level,
+		mood: shortNight
+			? (Math.max(0, mood.level + groggyMood) as Level)
+			: mood.level,
+		stayUpUntil: shortNight ? null : state.stayUpUntil,
+		groggyUntil: shortNight ? minute + groggyMinutes : state.groggyUntil,
 		// Stoffwechsel (M2.18, AS1): wach zurück zum Normalgewicht, bei Hunger darunter
 		weight: metabolized(
 			{ ...state, fullness: fullness.level },
@@ -139,7 +159,7 @@ export function tick(
 		poops,
 		digestion,
 		asleep,
-		lightOn: wakesUp ? true : state.lightOn,
+		lightOn: wakesUp ? true : lightOn,
 		tallies: neglected.tallies,
 		mistakeDays: neglected.mistakeDays,
 		timers: {

@@ -42,7 +42,25 @@ export const isLearned = (
 	tricks: Tricks,
 	id: TrickId,
 	days = BALANCE.tricks.daysToLearn,
-): boolean => progressOf(tricks, id).days >= days;
+): boolean => {
+	const progress = progressOf(tricks, id);
+	return progress.learned ?? progress.days >= days;
+};
+
+/**
+ * K2 (M3.15, BD): So viele Übungstage braucht ein Kunststück bei dieser Erziehung – ein
+ * freches Mochipo hört schlechter zu, ein braves lernt schneller.
+ */
+export function daysToLearnAt(
+	discipline: number,
+	balance: typeof BALANCE = BALANCE,
+): number {
+	const { daysToLearn, daysToLearnCheeky, daysToLearnObedient } =
+		balance.tricks;
+	if (discipline < balance.tricks.cheekyBelow) return daysToLearnCheeky;
+	if (discipline >= balance.tricks.obedientFrom) return daysToLearnObedient;
+	return daysToLearn;
+}
 
 /** Gelernte Kunststücke, in der Reihenfolge von `TRICKS`. */
 export const learned = (tricks: Tricks): readonly TrickId[] =>
@@ -98,10 +116,11 @@ export function practise(
 	tricks: Tricks,
 	id: TrickId,
 	day: number,
+	need = BALANCE.tricks.daysToLearn,
 ): NonNullable<Tricks> | undefined {
 	if (practisedOn(tricks, id, day) || isLearned(tricks, id)) return undefined;
-	const before = progressOf(tricks, id);
-	return { ...tricks, [id]: { days: before.days + 1, lastDay: day } };
+	const days = progressOf(tricks, id).days + 1;
+	return { ...tricks, [id]: { days, lastDay: day, learned: days >= need } };
 }
 
 /** Zählt die Übung? Ab so vielen Treffern (`hitsToCount`). */

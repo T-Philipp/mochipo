@@ -25,6 +25,7 @@ import type {
 	PetState,
 	Shown,
 } from "../../core/types";
+import { DEFERRED } from "../../core/whining";
 import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
 import {
 	AGED,
@@ -625,6 +626,7 @@ export function createDirector(session: Session): Director {
 	function perform(care: CareKind, result?: "won" | "lost", activity?: string) {
 		// Was genau (M3.13, AX1): Spiel, Gericht, Spielzeug – eine ID aus dem Katalog
 		const named = activity === undefined ? {} : { activity };
+		const before = session.state.value;
 		const refused =
 			care === "play"
 				? session.write({ kind: care, result: result ?? "won", ...named })
@@ -632,9 +634,18 @@ export function createDirector(session: Session): Director {
 						kind: care as Exclude<CareKind, "play">,
 						...named,
 					});
-		const outcome = outcomeOf(care, refused !== undefined, result);
-		if (refused === undefined && isAct(care)) note(care);
 		const now = session.state.value;
+		// Verweigert Mochipo den Handgriff, quengelt es jetzt (M3.15): nichts ist geschehen
+		const balked =
+			refused === undefined &&
+			!before?.whining &&
+			now?.whining &&
+			DEFERRED[now.whining.wants] === care &&
+			now.whining.since === now.minute;
+		const outcome = balked
+			? "balked"
+			: outcomeOf(care, refused !== undefined, result);
+		if (refused === undefined && !balked && isAct(care)) note(care);
 		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4); Licht aus zur
 		// Zubettgehzeit bringt Mochipo ins Bett (AE1 a)
 		const reaction =

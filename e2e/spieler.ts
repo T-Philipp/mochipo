@@ -185,7 +185,9 @@ export async function look(page: Page): Promise<Seen> {
 		farewell: await page
 			.getByRole("dialog", { name: de.home.farewell.title })
 			.isVisible(),
-		whining: await page.getByRole("button", { name: de.home.wish }).isVisible(),
+		whining: await page
+			.getByRole("button", { name: de.home.no, exact: true })
+			.isVisible(),
 		medicine: await page
 			.getByRole("button", { name: de.home.item.medicine })
 			.isVisible(),
@@ -361,9 +363,9 @@ export async function visit(
 	}
 
 	if (seen.whining) {
-		// Quengeln: Nein sagen (Wunsch wegwischen, mit der Tastatur ist es Enter)
-		await page.getByRole("button", { name: de.home.wish }).focus();
-		await page.keyboard.press("Enter");
+		// Quengeln: Nein sagen mit dem ✕ neben der Quengelblase (M3.15). Verweigert Mochipo
+		// Medizin, Waschen oder Licht aus, ist auch der zweite Versuch ein Nein
+		await tap(page, de.home.no);
 		await pass(page, diary, 2000);
 	}
 	for (let doses = 0; doses < 3 && (await look(page)).medicine; doses++) {

@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 10;
+export const RULES_VERSION = 11;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -293,6 +293,14 @@ const values = {
 	 */
 	tricks: {
 		daysToLearn: 3,
+		/**
+		 * K2 (M3.15, BD, Platzhalter): Ein freches Mochipo (Erziehung unter `cheekyBelow`) braucht
+		 * so viele Übungstage, ein braves (ab `obedientFrom`) so viele.
+		 */
+		daysToLearnCheeky: 4,
+		daysToLearnObedient: 2,
+		cheekyBelow: 25,
+		obedientFrom: 75,
 		attempts: 3,
 		hitsToCount: 2,
 		moment: [0.9, 1.75] as const,
@@ -357,24 +365,49 @@ const values = {
 		switchChance: [0, 0.2, 0.4] as PerSkill,
 	},
 
+	/** Erziehung (M3.15, BD, Platzhalter): Sie hat Folgen und lässt sich jederzeit drehen. */
 	discipline: {
 		max: 100,
-		/** Schimpfen beim Quengeln, Loben im stolzen Moment. */
-		right: 25,
-		/** Schimpfen ohne Grund. */
-		wrongScold: -10,
-		// Annahme: So lange nach einem gewonnenen Spiel oder der Medizin zählt Loben.
+		/** Nein beim Quengeln (das ✕, oder den Handgriff noch einmal versuchen). */
+		no: 10,
+		/** Nachgeben: Mochipo bekommt, was es wollte. */
+		giveIn: -10,
+		/** Loben im stolzen Moment … */
+		praise: 5,
+		/** … zählt höchstens einmal in so vielen Minuten. */
+		praiseEveryMinutes: HOUR,
+		// So lange nach einem Nein, einem gewonnenen Spiel oder der Medizin zählt Loben.
 		proudMinutes: 10,
 	},
 
-	/** Grundloses Quengeln (Annahme, das Konzept nennt keine Zahlen). */
+	/**
+	 * Quengeln (M3.15, BD, Platzhalter): Mochipo will etwas, das gerade nicht gut ist. Naschen,
+	 * obwohl es satt ist, würfelt der Takt; nicht baden, keine Medizin und weiterspielen zur
+	 * Schlafenszeit entstehen, wenn man den Handgriff versucht. Ein freches Mochipo quengelt
+	 * öfter (K1) – dazwischen linear nach der Erziehung.
+	 */
 	whining: {
-		/** Im Schnitt quengelt Mochipo einmal in so vielen wachen Minuten. */
-		everyMinutesOnAverage: 10 * HOUR,
-		/** So lange hat man Zeit zu schimpfen, nachdem man es gesehen hat. */
+		/** Naschen: im Schnitt einmal in so vielen wachen Minuten, bei 0 % und bei 100 % Erziehung. */
+		everyMinutesAtNone: 6 * HOUR,
+		everyMinutesAtFull: 20 * HOUR,
+		/** Naschen will es erst ab dieser Sattheit; darunter ist Hunger ein echter Grund. */
+		snackFromFullness: 3 as Level,
+		/** Waschen, Medizin oder Licht aus: so oft verweigert es, bei 0 % und bei 100 % Erziehung. */
+		refuseAtNone: 0.35,
+		refuseAtFull: 0,
+		/** Nach dem Beginn eines Quengelns so lange kein neues: Der Spaß darf nicht verloren gehen. */
+		gapMinutes: HOUR,
+		/** So lange (wache Minuten, in denen jemand da ist) hat man Zeit, Nein zu sagen. */
 		patienceMinutes: 10,
-		/** Wer es dann nicht tut, verliert so viel Erziehung. */
-		ignored: -10,
+		/** Wer es so lange übergeht, verliert so viel Erziehung. */
+		ignored: -5,
+		/** Nachgeben beim Weiterspielen: So lange bleibt es noch wach. */
+		stayUpMinutes: HOUR,
+		/** Nach der zu kurzen Nacht: Laune beim Aufwachen, und so lange sieht es morgens müde aus. */
+		groggyMood: -1,
+		groggyMinutes: HOUR,
+		/** Nachgeben beim Baden oder bei der Medizin: so lange lässt es das nicht zu. */
+		holdoutMinutes: { wash: 30, medicine: HOUR },
 	},
 
 	careMistakes: {
@@ -441,6 +474,8 @@ const values = {
 		 * etwa vier Besuchen am Tag (Lebenslauf-Simulator: dreimal am Tag kommt auf 42).
 		 */
 		minStrokes: 50,
+		/** Seit M3.15 (BD, K4, Platzhalter): mindestens so viel Erziehung. */
+		minDiscipline: 50,
 	},
 
 	/**

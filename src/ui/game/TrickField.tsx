@@ -30,6 +30,7 @@ import { ITEMS } from "./places";
 import {
 	counts,
 	currentTrick,
+	daysToLearnAt,
 	inTime,
 	learned,
 	levelOf,
@@ -185,7 +186,11 @@ export function useTricks(game: Game, active: boolean): Tricks {
 				line = t("home.tricks.progress", {
 					trick: name,
 					count: days,
-					total: BALANCE.tricks.daysToLearn,
+					// Ist die Erziehung inzwischen gestiegen, nie „3 von 2“
+					total: Math.max(
+						days,
+						daysToLearnAt(session.state.value?.discipline ?? 0),
+					),
 				});
 			}
 		} else if (now.fun) {
@@ -230,7 +235,7 @@ export function useTricks(game: Game, active: boolean): Tricks {
 		const day = localDay(pet, state.minute, state.utcOffsetMinutes);
 		update({
 			trick,
-			level: levelOf(pet.tricks, trick),
+			level: levelOf(pet.tricks, trick, daysToLearnAt(state.discipline)),
 			phase: "move",
 			hits: [],
 			fun: practisedOn(pet.tricks, trick, day),

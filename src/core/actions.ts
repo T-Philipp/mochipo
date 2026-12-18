@@ -27,7 +27,7 @@ import { CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { chose, liked } from "./likes";
 import { CHANNELS, rand } from "./random";
-import { isBedtime, isSleepTime } from "./sleep";
+import { isBedtime, isSleepTime, isTired } from "./sleep";
 import { tallyOf } from "./state";
 import { localDay, minuteOfDay } from "./time";
 import { isEvening } from "./traits";
@@ -41,7 +41,15 @@ import type {
 	StyleCounters,
 } from "./types";
 import { changedWeight, weightBand } from "./weight";
-import { noticeWhining, trained } from "./whining";
+import {
+	DEFERRED,
+	HOLDOUT,
+	holdsOut,
+	noticeWhining,
+	refuses,
+	startWhining,
+	trained,
+} from "./whining";
 
 /** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
 export type Refusal =
@@ -56,6 +64,8 @@ export type Refusal =
 	| "no-change"
 	| "nothing-to-clean"
 	| "nothing-to-wash"
+	/** Nach dem Nachgeben lässt Mochipo das eine Weile nicht zu (M3.15). */
+	| "refuses"
 	| "critical"
 	| "not-paused"
 	| "unknown";
@@ -152,6 +162,82 @@ function cherished(state: PetState, pet: Who): PetState {
 	};
 }
 
+/**
+ * Nein beim Quengeln (M3.15, BD): Die Erziehung wächst, Mochipo schmollt kurz und beruhigt
+ * sich – ein stolzer Moment, in dem Loben zählt. Der verweigerte Handgriff geschieht doch.
+ */
+function sayNo(
+	state: PetState,
+	pet: Who,
+	stage: StageDef,
+	catalog: Catalog,
+	balance: Balance,
+): PetState {
+	const wants = state.whining?.wants;
+	const calm: PetState = {
+		...trained(state, balance.discipline.no, balance),
+		whining: null,
+		proudUntil: state.minute + balance.discipline.proudMinutes,
+	};
+	const deferred = wants === undefined ? null : DEFERRED[wants];
+	if (deferred === null) return calm;
+	const done = act(
+		calm,
+		{ at: 0, kind: deferred },
+		pet,
+		stage,
+		catalog,
+		balance,
+		false,
+	);
+	return typeof done === "string" ? calm : done;
+}
+
+/** Nachgeben (M3.15, BD): Mochipo bekommt, was es wollte – mit der natürlichen Folge. */
+function giveIn(
+	state: PetState,
+	pet: Who,
+	stage: StageDef,
+	catalog: Catalog,
+	balance: Balance,
+): PetState | Refusal {
+	const wants = state.whining?.wants;
+	if (wants === undefined) return "no-change";
+	const spoilt: PetState = {
+		...trained(state, balance.discipline.giveIn, balance),
+		whining: null,
+	};
+	const { stayUpMinutes, holdoutMinutes } = balance.whining;
+	if (wants === "snack") {
+		const snacked = act(
+			spoilt,
+			{ at: 0, kind: "snack" },
+			pet,
+			stage,
+			catalog,
+			balance,
+			false,
+		);
+		return typeof snacked === "string" ? spoilt : snacked;
+	}
+	if (wants === "stay-up")
+		return {
+			...spoilt,
+			lightOn: true,
+			stayUpUntil: state.minute + stayUpMinutes,
+		};
+	const kind = HOLDOUT[wants];
+	if (kind === undefined) return spoilt;
+	return {
+		...spoilt,
+		holdout: { ...spoilt.holdout, [kind]: state.minute + holdoutMinutes[kind] },
+	};
+}
+
+/**
+ * @param mayRefuse darf Mochipo den Handgriff verweigern (M3.15)? Nicht, wenn er nach einem
+ *   Nein nachgeholt wird.
+ */
 function act(
 	state: PetState,
 	action: CareAction,
@@ -159,19 +245,39 @@ function act(
 	stage: StageDef,
 	catalog: Catalog,
 	balance: Balance,
+	mayRefuse = true,
 ): PetState | Refusal {
 	const { care, discipline } = balance;
 	const { style } = state;
+
+	// Quengelt Mochipo gegen genau diesen Handgriff, ist ihn noch einmal zu versuchen ein Nein
+	if (
+		state.whining &&
+		!state.asleep &&
+		DEFERRED[state.whining.wants] === action.kind
+	)
+		return sayNo(state, pet, stage, catalog, balance);
 
 	// Das Licht lässt sich auch bedienen, während Mochipo schläft.
 	if (action.kind === "light-off") {
 		if (!state.lightOn) return "no-change";
 		// Ab der Zubettgehzeit darf das Licht aus; im Dunkeln schläft Mochipo dann ein (AE1 a)
+		const sleepTime = isSleepTime(state, pet, state.minute, catalog);
 		const bedtime =
-			state.asleep ||
-			isSleepTime(state, pet, state.minute, catalog) ||
-			isBedtime(state, pet, catalog, balance);
+			state.asleep || sleepTime || isBedtime(state, pet, catalog, balance);
 		if (!bedtime) return "not-tired";
+		// Zur Schlafenszeit will es manchmal weiterspielen (M3.15, K3); nicht, solange es nach
+		// dem Nachgeben ohnehin noch wach bleibt
+		const stayingUp =
+			state.stayUpUntil !== null && state.minute < state.stayUpUntil;
+		if (
+			mayRefuse &&
+			!state.asleep &&
+			!stayingUp &&
+			(sleepTime || isTired(state, pet, catalog, balance)) &&
+			refuses(state, "stay-up", pet, catalog, balance)
+		)
+			return startWhining(state, "stay-up", true);
 		return {
 			...state,
 			lightOn: false,
@@ -296,9 +402,15 @@ function act(
 			return counted({ ...state, poops: 0 }, pet, balance);
 		case "wash":
 			if (state.spots === 0) return "nothing-to-wash";
+			if (holdsOut(state, "wash")) return "refuses";
+			if (mayRefuse && refuses(state, "no-bath", pet, catalog, balance))
+				return startWhining(state, "no-bath", true);
 			return counted({ ...state, spots: state.spots - 1 }, pet, balance);
 		case "medicine": {
 			if (!state.illness) return "not-sick";
+			if (holdsOut(state, "medicine")) return "refuses";
+			if (mayRefuse && refuses(state, "no-medicine", pet, catalog, balance))
+				return startWhining(state, "no-medicine", true);
 			const dosesLeft = state.illness.dosesLeft - 1;
 			return counted(
 				{
@@ -311,16 +423,27 @@ function act(
 			);
 		}
 		case "praise": {
-			const proud = isProud(state);
 			const praised = cherished(state, pet);
-			return proud
-				? { ...trained(praised, discipline.right, balance), proudUntil: null }
-				: praised;
+			if (!isProud(state)) return praised;
+			// Loben zählt höchstens einmal je Stunde (M3.15, BD); der Moment endet trotzdem
+			const counts =
+				state.lastPraiseAt === null ||
+				state.minute - state.lastPraiseAt >= discipline.praiseEveryMinutes;
+			return counts
+				? {
+						...trained(praised, discipline.praise, balance),
+						proudUntil: null,
+						lastPraiseAt: state.minute,
+					}
+				: { ...praised, proudUntil: null };
 		}
 		case "scold":
+			// Ohne Quengeln ändert ein Nein nichts – etwa ein ✕, dessen Quengeln eben endete
 			return state.whining
-				? { ...trained(state, discipline.right, balance), whining: null }
-				: trained(state, discipline.wrongScold, balance);
+				? sayNo(state, pet, stage, catalog, balance)
+				: "no-change";
+		case "give-in":
+			return giveIn(state, pet, stage, catalog, balance);
 		case "stroke": {
 			const stroked = cherished(state, pet);
 			const due =
@@ -470,8 +593,10 @@ export function applyAction(
 		balance,
 	);
 	if (typeof result === "string") return { ok: false, reason: result };
+	// Verweigert Mochipo den Handgriff (M3.15), ist nichts geschehen, das Freude macht
+	const refused = result.whining !== null && state.whining === null;
 	const settled = settle(
-		joyOf(state, result, action, catalog, balance),
+		refused ? result : joyOf(state, result, action, catalog, balance),
 		balance,
 	);
 	return {

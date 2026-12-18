@@ -581,13 +581,13 @@ Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.14 und vor M3.16. Anlass: Erzieh
 
 - [x] Bedienung von Loben und Tadeln, mit Philipp entschieden (BA, 2026-12-18): Nachgeben statt Schimpfen, Loben im stolzen Moment, ✕ ohne Text neben jeder Wunschblase
 - [x] Richtung von (a) mit Philipp entschieden (BD, 2026-12-18): Erziehung hat Folgen, die man spürt und versteht, und lässt sich jederzeit wieder drehen; frech ist die Folge von Nachgeben, nicht ein liebenswerter Stil
-- [ ] Quengeln in vier Lagen, in denen Mochipo etwas will, das gerade nicht gut ist: satt und will naschen; Schlafenszeit und will weiterspielen (Licht an); schmutzig und will nicht baden; krank und will keine Medizin. Nachgeben hat die natürliche Folge (Snack mit Gewicht; später eingeschlafen, morgens müde und schlechter gelaunt; Fleck bleibt; länger krank). Quengelblase zackig, klar anders als ein freundlicher Wunsch; Nachgeben bringt kein Herz, Mochipo schnappt sich, was es wollte
-- [ ] ✕ neben jeder Wunschblase (rund, weich, in der Farbe der Blase, gezeichnet, mindestens 44 px, beschriftet für Vorlesehilfen); Quengeln: ✕ ist Nein, Tipp auf die Blase ist Nachgeben. Regeln im Kern (Platzhalter): Nein +10 %, Nachgeben −10 %, Übergehen −5 % nur, solange jemand da ist
-- [ ] Folgen niedriger Erziehung (Platzhalter): K1 frech quengelt öfter (bei 0 % etwa alle sechs wachen Stunden, bei 100 % etwa alle 20); K2 Kunststücke lernt ein freches Mochipo langsamer, ein braves schneller; K3 Pflege wird mühsamer, nie unmöglich (Medizin oder Licht aus erst beim zweiten Versuch – das ist die Quengel-Lage, das ✕ ist der zweite Versuch); K4 die Reifeform verlangt mindestens 50 % Erziehung
-- [ ] Stolzer Moment sichtbar (c): Nach einem Nein schmollt Mochipo kurz, beruhigt sich und hält den Kopf hin – Antippen lobt sichtbar (Sterne, eigener Laut; drei Varianten, Philipp hört sie vor dem Push an). Die übrigen stolzen Momente bleiben. Loben +5 %, höchstens einmal je Stunde
-- [ ] Brav sieht man: Es macht mit, schläft gleich ein, nimmt die Medizin; ein freches, das wieder brav wird, zeigt den Weg. Ohne Spott (Platzhalter-Deutung: Mochipo neckt nie den Spieler)
-- [ ] Kern mit Tests, Regelversion erhöht, Simulator (Bots sagen je Profil Nein oder geben nach), Status und Konzept nachgezogen
-- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – nach (a) im Simulator prüfen, dann mit Philipp entscheiden (Philipp, 2026-12-18)
+- [x] Quengeln in vier Lagen, in denen Mochipo etwas will, das gerade nicht gut ist: satt und will naschen; Schlafenszeit und will weiterspielen (Licht an); schmutzig und will nicht baden; krank und will keine Medizin. Nachgeben hat die natürliche Folge (Snack mit Gewicht; später eingeschlafen, morgens müde und schlechter gelaunt; Fleck bleibt; länger krank). Quengelblase zackig, klar anders als ein freundlicher Wunsch; Nachgeben bringt kein Herz, Mochipo schnappt sich, was es wollte
+- [x] ✕ neben jeder Wunschblase (rund, weich, in der Farbe der Blase, gezeichnet, mindestens 44 px, beschriftet für Vorlesehilfen); Quengeln: ✕ ist Nein, Tipp auf die Blase ist Nachgeben. Regeln im Kern (Platzhalter): Nein +10 %, Nachgeben −10 %, Übergehen −5 % nur, solange jemand da ist
+- [x] Folgen niedriger Erziehung (Platzhalter): K1 frech quengelt öfter (bei 0 % etwa alle sechs wachen Stunden, bei 100 % etwa alle 20); K2 Kunststücke lernt ein freches Mochipo langsamer, ein braves schneller; K3 Pflege wird mühsamer, nie unmöglich (Medizin oder Licht aus erst beim zweiten Versuch – das ist die Quengel-Lage, das ✕ ist der zweite Versuch); K4 die Reifeform verlangt mindestens 50 % Erziehung
+- [ ] Stolzer Moment sichtbar (c): Nach einem Nein schmollt Mochipo kurz, beruhigt sich und hält den Kopf hin – Antippen lobt sichtbar (Sterne, eigener Laut; drei Varianten, Philipp hört sie vor dem Push an). Die übrigen stolzen Momente bleiben. Loben +5 %, höchstens einmal je Stunde – gebaut, offen: Philipp wählt den Laut (BE1)
+- [x] Brav sieht man: Es macht mit, schläft gleich ein, nimmt die Medizin; ein freches, das wieder brav wird, zeigt den Weg. Ohne Spott (Platzhalter-Deutung: Mochipo neckt nie den Spieler)
+- [x] Kern mit Tests, Regelversion erhöht, Simulator (Bots sagen je Profil Nein oder geben nach), Status und Konzept nachgezogen
+- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – nach (a) im Simulator prüfen, dann mit Philipp entscheiden (Philipp, 2026-12-18) – geprüft, Befund und Empfehlung unter BE3 in `docs/stand.md`, offen: Philipps Entscheidung
 
 ### M3.16 Verhalten und Ausdruck
 
@@ -645,6 +645,7 @@ Bis 2026-12-18 M3.7 (Neuordnung).
 - [ ] Bodenschatten für Mochipo
 - [ ] Decke für den Urlaubs-Modus: in der Pause schläft Mochipo zugedeckt (Y3, 2026-12-17) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Erinnerungskarte mit sprechenden Symbolen, die ohne Text verständlich sind (Philipp, 2026-12-18, Variante c): Stufe mit Weg zur nächsten, Gewicht etwa als Mochipos eigene Silhouette, Erziehung mit einem eigenen Zeichen statt der Schleife; dabei den oben abgeschnittenen Ring der aktuellen Stufe beheben
+- [ ] Eigenes Bild für die Sterne beim Loben; M3.15 nutzt vorerst das Funkeln (Beobachtung aus M3.15, 2026-12-18)
 
 ### M3.21 Einbau und Performance
 
@@ -688,6 +689,7 @@ Bis 2026-12-18 M4.4; vor die Testwoche gezogen, Kinder spielen mit (Neuordnung).
 - [ ] `prefers-reduced-motion`: weniger Hüpfen, keine Funken (Grundlage seit M2.x in `src/scene/motion.ts`; prüfen, ob es reicht)
 - [ ] Bedienelemente mit zugänglichen Namen (über i18n; seit M2.x weitgehend vorhanden, prüfen); die Gerichte in der Küche nennen beim Vorlesen, was es gibt (aus der Prüfung von M3.13)
 - [ ] Ausreichende Kontraste im Rahmen
+- [ ] Mochipo streicheln und loben auch mit Tastatur und Vorlesehilfe; beim geschlüpften Mochipo fehlt dafür ein Knopf (Beobachtung aus M3.15, 2026-12-18)
 
 ### M4.3 Großes Aufräumen vor der Testwoche
 

@@ -10,6 +10,7 @@ import { t } from "../../i18n";
 import { WISH_GRANTED } from "../../scene/expression";
 import { Ball, Blossom, Bubbles, Bush, IconHeart, Mat, Snack } from "../icons";
 import type { Game } from "./game";
+import { NoButton } from "./NoButton";
 import type { PlaceName } from "./places";
 import { wobble } from "./Wish";
 import {
@@ -30,6 +31,8 @@ export interface Wishes {
 	readonly wish: Wish | undefined;
 	/** Tipp auf die Blase: Spiel starten (Handlungs-Wünsche erfüllt man durch Tun). */
 	accept(): void;
+	/** Das ✕ (M3.15, BA): nicht jetzt – ohne Folgen. */
+	dismiss(): void;
 }
 
 /**
@@ -46,43 +49,50 @@ export function useWishes(
 	const previous = useRef<WishId | undefined>(undefined);
 	const startable = useRef(games);
 	startable.current = games;
+	/** Mit dem ✕ weggeschickt: Nur der nächste Wunsch kommt wie nach einem abgelaufenen. */
+	const [dismissed, setDismissed] = useState(0);
+	const justDismissed = useRef(false);
 
 	useEffect(() => {
 		if (!ready) {
 			setWish(undefined);
 			return;
 		}
-		let timer = window.setTimeout(function show() {
-			const offered = WISHES.filter(
-				(candidate) => !candidate.game || startable.current[candidate.game],
-			);
-			// Rundlich wünscht sich Mochipo öfter Bewegung, und früher (M2.18, AT1)
-			const state = game.session.state.value;
-			const round = state ? weightBand(state) === "round" : false;
-			const again = WISH_TIMES.again * (round ? ROUND_WISHES.againShare : 1);
-			const next = pickWish(
-				place,
-				Math.random(),
-				previous.current,
-				offered,
-				round,
-			);
-			if (!next) {
-				timer = window.setTimeout(show, again);
-				return;
-			}
-			previous.current = next.id;
-			setWish(next);
-			timer = window.setTimeout(
-				() => {
-					setWish(undefined);
+		let timer = window.setTimeout(
+			function show() {
+				const offered = WISHES.filter(
+					(candidate) => !candidate.game || startable.current[candidate.game],
+				);
+				// Rundlich wünscht sich Mochipo öfter Bewegung, und früher (M2.18, AT1)
+				const state = game.session.state.value;
+				const round = state ? weightBand(state) === "round" : false;
+				const again = WISH_TIMES.again * (round ? ROUND_WISHES.againShare : 1);
+				const next = pickWish(
+					place,
+					Math.random(),
+					previous.current,
+					offered,
+					round,
+				);
+				if (!next) {
 					timer = window.setTimeout(show, again);
-				},
-				next.game ? WISH_TIMES.game : WISH_TIMES.act,
-			);
-		}, WISH_TIMES.first);
+					return;
+				}
+				previous.current = next.id;
+				setWish(next);
+				timer = window.setTimeout(
+					() => {
+						setWish(undefined);
+						timer = window.setTimeout(show, again);
+					},
+					next.game ? WISH_TIMES.game : WISH_TIMES.act,
+				);
+			},
+			justDismissed.current ? WISH_TIMES.again : WISH_TIMES.first,
+		);
+		justDismissed.current = false;
 		return () => window.clearTimeout(timer);
-	}, [ready, place]);
+	}, [ready, place, dismissed]);
 
 	// Erfüllt durch die passende Handlung: Freude mit Herzen
 	const acted = game.director.acted.value;
@@ -104,6 +114,11 @@ export function useWishes(
 			setWish(undefined);
 			start?.();
 		},
+		dismiss() {
+			setWish(undefined);
+			justDismissed.current = true;
+			setDismissed((count) => count + 1);
+		},
 	};
 }
 
@@ -122,23 +137,31 @@ export function FriendlyWish(props: {
 	wish: Wish;
 	top: number | undefined;
 	onAccept: () => void;
+	onDismiss: () => void;
 }) {
 	const Icon = ICONS[props.wish.id];
 	return (
-		<button
-			key={props.wish.id}
-			type="button"
-			class="wish invite"
-			style={props.top === undefined ? undefined : `top:${props.top}px`}
-			aria-label={t(`home.wishes.${props.wish.id}`)}
-			onClick={(event) => {
-				if (props.wish.game) props.onAccept();
-				else wobble(event.currentTarget);
-			}}
-		>
-			<span class="wish-cloud" aria-hidden="true">
-				<Icon />
-			</span>
-		</button>
+		<>
+			<button
+				key={props.wish.id}
+				type="button"
+				class="wish invite"
+				style={props.top === undefined ? undefined : `top:${props.top}px`}
+				aria-label={t(`home.wishes.${props.wish.id}`)}
+				onClick={(event) => {
+					if (props.wish.game) props.onAccept();
+					else wobble(event.currentTarget);
+				}}
+			>
+				<span class="wish-cloud" aria-hidden="true">
+					<Icon />
+				</span>
+			</button>
+			<NoButton
+				label={t("home.notNow")}
+				top={props.top}
+				onPress={props.onDismiss}
+			/>
+		</>
 	);
 }

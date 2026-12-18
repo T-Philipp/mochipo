@@ -13,7 +13,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `actions.ts` | Pflege-Aktionen anwenden oder mit Grund ablehnen, samt Flecken und Abstand der Häufchen |
 | `mistakes.ts` | Pflegefehler: Fristen, Deckel je Tag, Zähler je Stufe |
 | `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
-| `whining.ts` | grundloses Quengeln: würfeln, auf den Besuch warten, Frist und Erziehung |
+| `whining.ts` | Quengeln in vier Lagen (seit M3.15): naschen würfeln, Verweigern würfeln, Häufigkeit nach Erziehung, auf den Besuch warten, Frist bei Anwesenheit; Nein und Nachgeben stehen in `actions.ts` |
 | `evolve.ts` | Entwicklung: Stufenwechsel, Wahl der Form, Reifungen |
 | `temperament.ts` | angeborenes Temperament aus dem Startwert |
 | `vacation.ts` | Urlaubs-Modus: Pause an und aus, Höchstdauer, Weiterleben |

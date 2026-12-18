@@ -36,7 +36,13 @@ import {
 	type Settings,
 	type Store,
 } from "../../store/store";
-import { isLearned, learned, practise, type TrickId } from "./tricks";
+import {
+	daysToLearnAt,
+	isLearned,
+	learned,
+	practise,
+	type TrickId,
+} from "./tricks";
 
 /** Ein Eintrag ohne Zeitpunkt; den setzt die Sitzung. */
 export type Draft = LogEntry extends infer E
@@ -448,7 +454,13 @@ export function createSession(options: SessionOptions): Session {
 			const now = state.value;
 			if (!life || !now) return undefined;
 			const day = localDay(life.pet, now.minute, now.utcOffsetMinutes);
-			const tricks = practise(life.pet.tricks, trick, day);
+			// Wie schnell es lernt, hängt an der Erziehung (M3.15, K2)
+			const tricks = practise(
+				life.pet.tricks,
+				trick,
+				day,
+				daysToLearnAt(now.discipline),
+			);
 			if (!tricks) return undefined;
 			life = { ...life, pet: { ...life.pet, tricks } };
 			pet.value = life.pet;

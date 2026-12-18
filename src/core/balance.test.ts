@@ -29,7 +29,8 @@ describe("Balancing-Zahlen", () => {
 			"care.playLost.weightPercent",
 			"care.playWon.weightPercent",
 			"care.toy.weightPercent",
-			"discipline.wrongScold",
+			"discipline.giveIn",
+			"whining.groggyMood",
 			"whining.ignored",
 		]);
 	});
@@ -179,11 +180,14 @@ describe("Zusagen aus dem Konzept", () => {
 			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
 			exercise: { weightPercent: -4, mood: 1 },
 		});
+		// Seit M3.15 (BD, Platzhalter): Nein +10, Nachgeben −10, Loben +5, Übergehen −5
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,
-			right: 25,
-			wrongScold: -10,
+			no: 10,
+			giveIn: -10,
+			praise: 5,
 		});
+		expect(BALANCE.whining.ignored).toBe(-5);
 	});
 
 	it("nennen die Fristen der Pflegefehler und den Deckel", () => {
@@ -226,6 +230,7 @@ describe("Zusagen aus dem Konzept", () => {
 			maxCareMistakes: 3,
 			minAffectionDays: 10,
 			minStrokes: 50,
+			minDiscipline: 50,
 		});
 		expect(stages.egg.duration).toEqual({ kind: "fixed", minutes: 10 });
 		expect(stages.senior.duration).toEqual({ kind: "fixed", minutes: 5 * DAY });

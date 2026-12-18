@@ -23,6 +23,7 @@ import type {
 	PetState,
 	PreferenceId,
 } from "../../src/core/types";
+import { holdsOut } from "../../src/core/whining";
 import { MAX_PLAYS, type Profile } from "./profiles";
 
 /** So viel öfter wählt ein Bot, was auf seinen Liebling einzahlt. */
@@ -123,9 +124,10 @@ export function nextAction(
 		return state.poops > 0 ? { kind: "clean" } : null;
 	}
 
+	// Quengeln (M3.15): Nein sagen oder nachgeben, je nach Profil
 	if (state.whining && memory.whiningDecided !== state.whining.since) {
 		memory.whiningDecided = state.whining.since;
-		if (roll() < profile.discipline) return { kind: "scold" };
+		return { kind: roll() < profile.discipline ? "scold" : "give-in" };
 	}
 	if (isProud(state) && memory.proudDecided !== state.proudUntil) {
 		// Loben verbraucht den Moment. Der nächste ist ein neuer Anlass, auch wenn er in
@@ -133,10 +135,12 @@ export function nextAction(
 		if (roll() < profile.discipline) return { kind: "praise" };
 		memory.proudDecided = state.proudUntil;
 	}
-	if (state.illness) return { kind: "medicine" };
+	// Nach dem Nachgeben lässt Mochipo Medizin und Waschen eine Weile nicht zu (M3.15)
+	if (state.illness && !holdsOut(state, "medicine"))
+		return { kind: "medicine" };
 	if (state.poops > 0) return { kind: "clean" };
 	// Flecken einzeln abwaschen (M2.15 f, AE2)
-	if (state.spots > 0) return { kind: "wash" };
+	if (state.spots > 0 && !holdsOut(state, "wash")) return { kind: "wash" };
 	// Ballspielen dauert ein paar Treffer, bis die Laune einen Punkt steigt
 	if (memory.toyLeft > 0) {
 		memory.toyLeft--;

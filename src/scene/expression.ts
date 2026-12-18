@@ -40,6 +40,10 @@ export type Outcome =
 	| "healed"
 	| "scolded"
 	| "praised"
+	/** Nachgegeben (M3.15): Mochipo schnappt sich, was es wollte – ohne Herz. */
+	| "spoilt"
+	/** Verweigert einen Handgriff und quengelt (M3.15). */
+	| "balked"
 	| "stroked"
 	| "sleeps"
 	| "wakes";
@@ -51,6 +55,7 @@ const OUTCOMES: Readonly<Record<CareKind, Outcome>> = {
 	clean: "cleaned",
 	medicine: "healed",
 	scold: "scolded",
+	"give-in": "spoilt",
 	praise: "praised",
 	stroke: "stroked",
 	toy: "played",
@@ -86,6 +91,7 @@ type Shown = Pick<
 	| "fullness"
 	| "mood"
 	| "proudUntil"
+	| "groggyUntil"
 	| "vacation"
 	| "spots"
 >;
@@ -111,7 +117,13 @@ export const MOOD_RULES: readonly {
 	{ mood: "proud", when: (state) => isProud(state) },
 	{ mood: "sad", when: (state) => state.fullness === 0 || state.mood === 0 },
 	{ mood: "hungry", when: (state) => isLow(state.fullness) },
-	{ mood: "tired", when: (state, pet) => isTired(state, pet) },
+	// Müde vor dem Schlafen, und morgens nach einer zu kurzen Nacht (M3.15)
+	{
+		mood: "tired",
+		when: (state, pet) =>
+			isTired(state, pet) ||
+			(state.groggyUntil !== null && state.minute < state.groggyUntil),
+	},
 	// Schmutzig: etwas unzufrieden, ohne Folgen im Kern (AE2)
 	{
 		mood: "awkward",
@@ -233,14 +245,32 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
 		effects: ["sparkles"],
 		sound: "sigh",
 	},
-	scolded: { seconds: 1.8, eyes: "closed", mouth: "flat", sound: "whimper" },
+	// Nein (M3.15): schmollt kurz und beruhigt sich; danach hält es den Kopf hin (stolz)
+	scolded: {
+		seconds: 2.4,
+		eyes: "closed",
+		mouth: "frown",
+		effects: ["steam"],
+		clip: "wiggle",
+		sound: "grumble",
+	},
 	praised: {
-		seconds: 2.2,
+		seconds: 2.4,
 		eyes: "happy",
 		mouth: "smile",
-		effects: ["hearts"],
-		sound: "coo",
+		effects: ["stars"],
+		clip: "hop",
+		sound: "praiseA",
 	},
+	// Nachgegeben: freut sich für sich, ohne Herzen – der Unterschied zum erfüllten Wunsch
+	spoilt: {
+		seconds: 1.6,
+		eyes: "open",
+		mouth: "grin",
+		clip: "hop",
+		sound: "eheh",
+	},
+	balked: { seconds: 1.6, mouth: "frown", clip: "wiggle", sound: "grumble" },
 };
 
 /**

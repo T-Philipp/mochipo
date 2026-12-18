@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { applyAction } from "./actions";
+import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, DAY } from "./balance";
-import { CATALOG } from "./forms";
 import { CHANNELS, rand } from "./random";
+import { migrate } from "./simulate";
 import { initialState } from "./state";
 import { tick } from "./tick";
-import type { Catalog, PetState, SimpleCareKind } from "./types";
-import { noticeWhining, whine } from "./whining";
+import type { PetState, SimpleCareKind, WhineWish } from "./types";
+import {
+	noticeWhining,
+	refuseChance,
+	snackEveryMinutes,
+	stillWants,
+	whine,
+} from "./whining";
 
 const createdAt = Date.UTC(2027, 0, 10, 11, 0);
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
@@ -16,7 +22,10 @@ const PETS = Array.from({ length: 300 }, (_, seed) => ({ createdAt, seed }));
 const at = (hours: number, minutes = 0) =>
 	(hours * 60 + minutes - 12 * 60 + DAY) % DAY;
 
-/** Ein waches, zufriedenes Kind um 7 Uhr morgens. Es schläft von 20 bis 6:30 Uhr. */
+/**
+ * Ein waches, sattes Kind um 7 Uhr morgens, und jemand ist da. Es schläft von 20 bis
+ * 6:30 Uhr, müde ist es ab 19 Uhr, das Licht darf ab 17 Uhr aus.
+ */
 const state = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, null),
 	stage: "child",
@@ -24,335 +33,421 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	minute: at(7),
 	fullness: 4,
 	mood: 4,
+	discipline: 50,
+	presentUntil: 10 * DAY,
 	...change,
 });
 
+/** Zahlen, mit denen Mochipo jede Gelegenheit zum Quengeln nutzt, ohne Pause dazwischen. */
+const always: Balance = {
+	...BALANCE,
+	whining: {
+		...BALANCE.whining,
+		everyMinutesAtNone: 1,
+		everyMinutesAtFull: 1,
+		refuseAtNone: 1,
+		refuseAtFull: 1,
+		gapMinutes: 0,
+	},
+};
+/** Zahlen, mit denen Mochipo nie verweigert. */
+const never: Balance = {
+	...BALANCE,
+	whining: { ...BALANCE.whining, refuseAtNone: 0, refuseAtFull: 0 },
+};
+
 const SATED = { fullness: 4, mood: 4 } as const;
-interface Options {
-	keep?: Partial<PetState>;
-	balance?: Balance | undefined;
-	who?: typeof pet;
-}
-const until = (from: PetState, minute: number, options: Options = {}) => {
+const until = (
+	from: PetState,
+	minute: number,
+	balance?: Balance,
+	keep: Partial<PetState> = SATED,
+) => {
 	let current = from;
 	while (current.minute < minute) {
-		current = tick(current, options.who ?? pet, undefined, options.balance);
-		current = { ...current, ...(options.keep ?? SATED) };
+		current = tick(current, pet, undefined, balance);
+		current = { ...current, ...keep };
 	}
 	return current;
 };
-const advance = (from: PetState, minutes: number, options: Options = {}) =>
-	until(from, from.minute + minutes, options);
+const advance = (from: PetState, minutes: number, balance?: Balance) =>
+	until(from, from.minute + minutes, balance);
 
-const act = (from: PetState, kind: SimpleCareKind): PetState => {
-	const result = applyAction(from, { at: 0, kind }, pet);
+const apply = (
+	from: PetState,
+	kind: SimpleCareKind,
+	balance?: Balance,
+): ActionResult => applyAction(from, { at: 0, kind }, pet, undefined, balance);
+const act = (from: PetState, kind: SimpleCareKind, balance?: Balance) => {
+	const result = apply(from, kind, balance);
 	if (!result.ok) throw new Error(`abgelehnt: ${result.reason}`);
 	return result.state;
 };
 
-const { everyMinutesOnAverage, patienceMinutes, ignored } = BALANCE.whining;
-const chance = 1 / everyMinutesOnAverage;
-/** Zahlen, mit denen Mochipo in jeder passenden Minute quengelt. */
-const always: Balance = {
-	...BALANCE,
-	whining: { ...BALANCE.whining, everyMinutesOnAverage: 1 },
-};
-const whining = (change: Partial<PetState> = {}) =>
+const quengelt = (wants: WhineWish, change: Partial<PetState> = {}) =>
 	state({
-		whining: { since: at(7), seenAt: null, seenFor: 0 },
-		discipline: 50,
+		whining: { wants, since: at(7), seenAt: at(7), seenFor: 0 },
+		lastWhineAt: at(7),
 		...change,
 	});
 
-describe("Quengeln beginnt", () => {
-	it("in genau der Minute, die der Zufall für dieses Tier vorsieht", () => {
-		for (const who of PETS.slice(0, 80)) {
-			// Der wache Tag des Kindes: 7 bis 20 Uhr.
-			let expected: number | null = null;
-			for (let minute = at(7) + 1; minute < at(20) + DAY; minute++)
-				if (rand(who.seed, minute, CHANNELS.whining) < chance) {
-					expected = minute;
-					break;
-				}
-			const evening = until(state(), at(20) + DAY - 1, { who });
-			expect(evening.whining?.since ?? null, `Startwert ${who.seed}`).toBe(
-				expected,
-			);
-		}
-	});
+const { patienceMinutes, ignored, gapMinutes, holdoutMinutes, stayUpMinutes } =
+	BALANCE.whining;
+const { no, giveIn, proudMinutes } = BALANCE.discipline;
 
-	it("im Schnitt so oft, wie die Zahl verspricht", () => {
-		// 780 wache Minuten: Mit 1/600 je Minute quengeln rund 73 % der Tiere an einem Tag.
-		const share =
-			PETS.filter((who) => until(state(), at(20) + DAY - 1, { who }).whining)
-				.length / PETS.length;
-		expect(share).toBeGreaterThan(0.65);
-		expect(share).toBeLessThan(0.81);
-	});
-
-	it("nur im Wachzustand", () => {
-		const night = state({ minute: at(20) + DAY, asleep: true, lightOn: false });
-		const morning = until(night, at(6, 30) + DAY, { balance: always });
-		expect(morning.asleep).toBe(false);
-		expect(morning.whining).toBeNull();
-		expect(advance(morning, 1, { balance: always }).whining).toEqual({
-			since: at(6, 30) + DAY + 1,
+describe("Naschen wollen, obwohl es satt ist", () => {
+	it("beginnt in genau der Minute, die der Zufall für dieses Tier vorsieht", () => {
+		const from = state();
+		const chance = 1 / snackEveryMinutes(from);
+		const firstHit = (seed: number) => {
+			let minute = from.minute + 1;
+			while (rand(seed, minute, CHANNELS.whining) >= chance) minute++;
+			return minute;
+		};
+		// Ein Tier, das noch vor dem Abend zu quengeln beginnt
+		const who = PETS.find(
+			(candidate) => firstHit(candidate.seed) < at(19) + DAY,
+		);
+		if (!who) throw new Error("kein passendes Tier");
+		const minute = firstHit(who.seed);
+		let before = from;
+		while (before.minute < minute - 1)
+			before = { ...tick(before, who), ...SATED };
+		expect(before.whining).toBeNull();
+		const started = tick(before, who);
+		expect(started.whining).toEqual({
+			wants: "snack",
+			since: minute,
 			seenAt: null,
 			seenFor: 0,
 		});
+		expect(started.lastWhineAt).toBe(minute);
 	});
 
-	it("nur ohne Grund: nicht hungrig, nicht traurig, nicht krank", () => {
-		const run = (change: Partial<PetState>) =>
-			advance(state(change), 5, { balance: always, keep: change }).whining;
-		expect(run({ fullness: 0 })).toBeNull();
-		expect(run({ mood: 0 })).toBeNull();
-		expect(run({ illness: { dosesLeft: 1 }, health: "sick" })).toBeNull();
-		expect(run({ fullness: 1, mood: 1 })).not.toBeNull();
+	it("kommt bei einem frechen Mochipo öfter (K1)", () => {
+		expect(snackEveryMinutes({ discipline: 0 })).toBe(6 * 60);
+		expect(snackEveryMinutes({ discipline: 100 })).toBe(20 * 60);
+		expect(snackEveryMinutes({ discipline: 50 })).toBe(13 * 60);
+		// Gezählt über viele Tiere: frech quengelt deutlich öfter als brav
+		const starts = (discipline: number) =>
+			PETS.filter((who) => {
+				const from = state({ discipline });
+				for (let minute = from.minute + 1; minute < from.minute + 240; minute++)
+					if (
+						rand(who.seed, minute, CHANNELS.whining) <
+						1 / snackEveryMinutes(from)
+					)
+						return true;
+				return false;
+			}).length;
+		expect(starts(0)).toBeGreaterThan(starts(100) * 2);
+	});
+
+	it("nur, wenn es satt ist, wach und gesund", () => {
+		const check = (change: Partial<PetState>, keep: Partial<PetState>) =>
+			until(state(change), at(8), always, keep).whining;
+		expect(check({}, SATED)).not.toBeNull();
+		expect(check({ fullness: 2 }, { fullness: 2, mood: 4 })).toBeNull();
+		expect(
+			check(
+				{ illness: { dosesLeft: 1 } },
+				{ ...SATED, illness: { dosesLeft: 1 } },
+			),
+		).toBeNull();
+		// Im Schlaf nicht: von 21 Uhr bis kurz vor dem Aufwachen
+		expect(until(state({ minute: at(21) }), at(6), always).whining).toBeNull();
 	});
 
 	it("nicht im Ei, nicht im Urlaubs-Modus, nicht nach dem Tod", () => {
-		const egg = { ...initialState(60, null), minute: at(7) };
-		expect(advance(egg, 5, { balance: always, keep: {} }).whining).toBeNull();
-		const paused = state({ vacation: { since: 0 } });
-		expect(advance(paused, 5, { balance: always }).whining).toBeNull();
-		const gone = state({ death: { cause: "old-age", minute: 0 } });
-		expect(advance(gone, 5, { balance: always }).whining).toBeNull();
+		const egg = state({ stage: "egg", form: "egg" });
+		expect(advance(egg, 1, always).whining).toBeNull();
+		const paused = state({ vacation: { since: at(7) } });
+		expect(advance(paused, 30, always).whining).toBeNull();
+		const dead = state({ death: { cause: "old-age", minute: at(7) } });
+		expect(advance(dead, 30, always).whining).toBeNull();
 	});
 
-	it("nicht noch einmal, solange Mochipo schon quengelt", () => {
-		const later = advance(whining(), 300, { balance: always });
-		expect(later.whining).toEqual({ since: at(7), seenAt: null, seenFor: 0 });
-	});
-});
-
-describe("Quengeln wartet auf den Besuch", () => {
-	it("und kostet in der Abwesenheit nichts – auch über Tage und Nächte", () => {
-		const later = advance(whining(), 3 * DAY);
-		expect(later.whining).toEqual({ since: at(7), seenAt: null, seenFor: 0 });
-		expect(later.discipline).toBe(50);
-	});
-
-	it("gilt als gesehen, sobald der Spieler vorbeischaut", () => {
-		const seen = noticeWhining(advance(whining(), 90));
-		expect(seen.whining).toEqual({
-			since: at(7),
-			seenAt: at(8, 30),
-			seenFor: 0,
-		});
-		expect(noticeWhining(seen)).toBe(seen);
-		expect(noticeWhining(state())).toEqual(state());
-	});
-
-	it("gilt im Urlaubs-Modus nicht als gesehen: Dort könnte niemand schimpfen", () => {
-		const paused = whining({ vacation: { since: at(7) } });
-		expect(noticeWhining(paused)).toBe(paused);
-	});
-
-	it("gilt als gesehen, sobald der Spieler irgendetwas tut", () => {
-		const stroked = act(advance(whining(), 30), "stroke");
-		expect(stroked.whining?.seenAt).toBe(at(7, 30));
-		const praised = act(advance(whining(), 30), "praise");
-		expect(praised.whining?.seenAt).toBe(at(7, 30));
+	it("lässt nach dem Beginn eines Quengelns eine Weile Ruhe", () => {
+		const calm: Balance = {
+			...always,
+			whining: { ...always.whining, gapMinutes },
+		};
+		const first = advance(state(), 1, calm);
+		expect(first.whining?.since).toBe(at(7) + 1);
+		const answered = act(first, "scold", calm);
+		expect(advance(answered, gapMinutes - 1, calm).whining).toBeNull();
+		expect(advance(answered, gapMinutes, calm).whining).not.toBeNull();
 	});
 });
 
-describe("Nach dem Sehen", () => {
-	const seen = () =>
-		whining({ whining: { since: at(7), seenAt: at(7), seenFor: 0 } });
-
-	it("hat man kurz Zeit zu schimpfen – danach hört es auf und die Erziehung sinkt", () => {
-		const waiting = advance(seen(), patienceMinutes - 1);
-		expect(waiting.whining).not.toBeNull();
-		expect(waiting.discipline).toBe(50);
-		const over = advance(waiting, 1);
-		expect(over.whining).toBeNull();
-		expect(over.discipline).toBe(50 + ignored);
+describe("Verweigern (K3)", () => {
+	it("kommt bei einem frechen Mochipo öfter, bei einem braven nie", () => {
+		expect(refuseChance({ discipline: 0 })).toBe(BALANCE.whining.refuseAtNone);
+		expect(refuseChance({ discipline: 100 })).toBe(0);
+		expect(refuseChance({ discipline: 50 })).toBeCloseTo(
+			BALANCE.whining.refuseAtNone / 2,
+		);
 	});
 
-	it("wächst die Erziehung, wenn man rechtzeitig schimpft – ohne späteren Abzug", () => {
-		const scolded = act(advance(seen(), patienceMinutes - 1), "scold");
-		expect(scolded).toMatchObject({ whining: null, discipline: 75 });
-		expect(advance(scolded, 30).discipline).toBe(75);
-	});
-
-	it("zählt Schimpfen auch, wenn es das Erste ist, was man tut", () => {
-		const scolded = act(advance(whining(), 500), "scold");
-		expect(scolded).toMatchObject({ whining: null, discipline: 75 });
-	});
-
-	it("beendet Loben, Füttern oder Streicheln das Quengeln nicht", () => {
-		let current = seen();
-		for (const kind of ["praise", "stroke", "snack"] as const)
-			current = act(current, kind);
-		expect(current.whining).not.toBeNull();
-		expect(advance(current, patienceMinutes).discipline).toBe(50 + ignored);
-	});
-
-	it("fällt die Erziehung nicht unter null", () => {
-		const low = advance({ ...seen(), discipline: 4 }, patienceMinutes);
-		expect(low.discipline).toBe(0);
-	});
-
-	it("zählt die Frist ab dem Sehen, nicht ab dem Beginn des Quengelns", () => {
-		// Quengelt seit 7 Uhr, gesehen erst um 8:30 Uhr.
-		const late = noticeWhining(advance(whining(), 90));
-		expect(advance(late, patienceMinutes - 1)).toMatchObject({
-			discipline: 50,
+	it("beim Waschen: Es will nicht baden, der Fleck bleibt", () => {
+		const dirty = state({ spots: 2 });
+		const refused = act(dirty, "wash", always);
+		expect(refused).toMatchObject({
+			spots: 2,
+			whining: { wants: "no-bath", since: at(7), seenAt: at(7), seenFor: 0 },
+			lastWhineAt: at(7),
 		});
-		expect(advance(late, patienceMinutes - 1).whining).not.toBeNull();
-		expect(advance(late, patienceMinutes)).toMatchObject({
-			whining: null,
-			discipline: 50 + ignored,
+		// Nichts ist geschehen, das Freude macht oder als Pflege zählt
+		expect(refused.likes).toEqual(dirty.likes);
+		expect(refused.style).toEqual(dirty.style);
+	});
+
+	it("bei der Medizin: Es will keine, krank bleibt es", () => {
+		const sick = state({ illness: { dosesLeft: 1 }, health: "sick" });
+		expect(act(sick, "medicine", always)).toMatchObject({
+			illness: { dosesLeft: 1 },
+			whining: { wants: "no-medicine" },
+			proudUntil: null,
 		});
 	});
 
-	it("hält die Frist im Schlaf an: Niemand verliert Erziehung, ohne schimpfen zu können", () => {
-		// Gesehen um 19:58 Uhr, um 20 Uhr schläft das Kind ein: zwei Minuten sind verbraucht.
-		const evening = whining({
-			minute: at(19, 58) + DAY,
-			whining: { since: at(19) + DAY, seenAt: at(19, 58) + DAY, seenFor: 0 },
+	it("beim Licht aus, wenn es müde ist: Es will weiterspielen", () => {
+		const tired = state({ minute: at(19, 30) });
+		expect(act(tired, "light-off", always)).toMatchObject({
+			lightOn: true,
+			whining: { wants: "stay-up" },
+		});
+		// Vor der Müdigkeit bringt man es ohne Theater ins Bett
+		const early = state({ minute: at(17, 30) });
+		expect(act(early, "light-off", always)).toMatchObject({
 			lightOn: false,
-		});
-		// Ohne Zubettgehzeit, damit Licht aus Mochipo nicht schon um 19:58 schlafen lässt (M2.15 f)
-		const late = {
-			...BALANCE,
-			sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
-		};
-		const morning = until(evening, at(6, 30) + DAY, { balance: late });
-		expect(morning).toMatchObject({ asleep: false, discipline: 50 });
-		expect(morning.whining?.seenFor).toBe(2);
-		// Am Morgen laufen die restlichen acht Minuten.
-		expect(advance(morning, patienceMinutes - 3).discipline).toBe(50);
-		expect(advance(morning, patienceMinutes - 2)).toMatchObject({
 			whining: null,
-			discipline: 50 + ignored,
-		});
-		expect(act(morning, "scold")).toMatchObject({
-			whining: null,
-			discipline: 75,
 		});
 	});
 
-	it("hält die Frist im Urlaubs-Modus an", () => {
-		const paused = { ...seen(), vacation: { since: at(7) } };
-		const later = advance(paused, 3 * DAY, { keep: {} });
-		expect(later.whining).toEqual(paused.whining);
+	it("würfelt je Handgriff und Minute", () => {
+		const dirty = state({ spots: 1, discipline: 0 });
+		const chance = refuseChance(dirty);
+		let minute = at(7);
+		while (rand(pet.seed, minute, `${CHANNELS.refusal}-no-bath`) >= chance)
+			minute++;
+		expect(act({ ...dirty, minute }, "wash").whining?.wants).toBe("no-bath");
+		let calm = at(7);
+		while (rand(pet.seed, calm, `${CHANNELS.refusal}-no-bath`) < chance) calm++;
+		expect(act({ ...dirty, minute: calm }, "wash").spots).toBe(0);
+	});
+
+	it("nicht, solange es schon quengelt oder gerade gequengelt hat", () => {
+		const calm: Balance = {
+			...always,
+			whining: { ...always.whining, gapMinutes },
+		};
+		const dirty = state({ spots: 1, lastWhineAt: at(7) - gapMinutes + 1 });
+		expect(act(dirty, "wash", calm).spots).toBe(0);
+		const snacky = quengelt("snack", { spots: 1 });
+		expect(act(snacky, "wash", always)).toMatchObject({
+			spots: 0,
+			whining: { wants: "snack" },
+		});
+	});
+});
+
+describe("Nein", () => {
+	it("mit dem ✕ beim Baden: Erziehung wächst, der Fleck kommt doch ab, Mochipo ist stolz", () => {
+		const said = act(quengelt("no-bath", { spots: 2 }), "scold", always);
+		expect(said).toMatchObject({
+			discipline: 50 + no,
+			spots: 1,
+			whining: null,
+			proudUntil: at(7) + proudMinutes,
+		});
+	});
+
+	it("ist auch, den Handgriff noch einmal zu versuchen", () => {
+		const whiny = quengelt("no-bath", { spots: 2 });
+		expect(act(whiny, "wash", always)).toEqual(act(whiny, "scold", always));
+	});
+
+	it("bei der Medizin: Sie wird doch genommen", () => {
+		const sick = quengelt("no-medicine", {
+			illness: { dosesLeft: 1 },
+			health: "sick",
+		});
+		expect(act(sick, "medicine", always)).toMatchObject({
+			discipline: 50 + no,
+			illness: null,
+			whining: null,
+		});
+	});
+
+	it("beim Weiterspielen: Das Licht geht aus, Mochipo schläft ein", () => {
+		const said = act(
+			quengelt("stay-up", { minute: at(19, 30) }),
+			"scold",
+			always,
+		);
+		expect(said).toMatchObject({ lightOn: false, whining: null });
+		expect(advance(said, 1, always).asleep).toBe(true);
+	});
+
+	it("beim Naschen: nur die Erziehung, kein Snack", () => {
+		const said = act(quengelt("snack"), "scold");
+		expect(said).toMatchObject({ discipline: 50 + no, whining: null });
+		expect(said.style.snacks).toBe(0);
+	});
+
+	it("geht nicht über 100 Prozent", () => {
+		expect(act(quengelt("snack", { discipline: 95 }), "scold").discipline).toBe(
+			100,
+		);
+	});
+});
+
+describe("Nachgeben", () => {
+	it("ohne Quengeln: ändert nichts", () => {
+		const result = apply(state(), "give-in");
+		expect(result.ok ? "angenommen" : result.reason).toBe("no-change");
+	});
+
+	it("beim Naschen: Es bekommt den Snack, mit Gewicht, und wird frecher", () => {
+		const whiny = quengelt("snack");
+		const spoilt = act(whiny, "give-in");
+		expect(spoilt).toMatchObject({ discipline: 50 + giveIn, whining: null });
+		expect(spoilt.style.snacks).toBe(1);
+		expect(spoilt.weight).toBeGreaterThan(whiny.weight);
+		// Kein stolzer Moment
+		expect(spoilt.proudUntil).toBeNull();
+	});
+
+	it("beim Baden: Der Fleck bleibt, und eine Weile lässt es sich nicht waschen", () => {
+		const spoilt = act(quengelt("no-bath", { spots: 1 }), "give-in", never);
+		expect(spoilt).toMatchObject({ spots: 1, discipline: 50 + giveIn });
+		const soon = { ...spoilt, minute: at(7) + holdoutMinutes.wash - 1 };
+		const result = apply(soon, "wash", never);
+		expect(result.ok ? "angenommen" : result.reason).toBe("refuses");
+		const later = { ...spoilt, minute: at(7) + holdoutMinutes.wash };
+		expect(act(later, "wash", never).spots).toBe(0);
+	});
+
+	it("bei der Medizin: Es bleibt länger krank", () => {
+		const sick = quengelt("no-medicine", {
+			illness: { dosesLeft: 1 },
+			health: "sick",
+		});
+		const spoilt = act(sick, "give-in", never);
+		expect(spoilt.illness).toEqual({ dosesLeft: 1 });
+		const soon = { ...spoilt, minute: at(7) + holdoutMinutes.medicine - 1 };
+		const result = apply(soon, "medicine", never);
+		expect(result.ok ? "angenommen" : result.reason).toBe("refuses");
+		const later = { ...spoilt, minute: at(7) + holdoutMinutes.medicine };
+		expect(act(later, "medicine", never).illness).toBeNull();
+	});
+
+	it("beim Weiterspielen: Es schläft später ein und ist morgens müde und schlechter gelaunt", () => {
+		const evening = quengelt("stay-up", { minute: at(19, 30) });
+		const spoilt = act(evening, "give-in", never);
+		expect(spoilt).toMatchObject({
+			lightOn: true,
+			stayUpUntil: at(19, 30) + stayUpMinutes,
+		});
+		// Die Schlafzeit beginnt um 20 Uhr – es bleibt trotzdem wach
+		const keep = { fullness: 4 as const };
+		const atEight = until(spoilt, at(20, 1), never, keep);
+		expect(atEight).toMatchObject({ asleep: false, lightOn: true });
+		expect(until(atEight, at(20, 29), never, keep).asleep).toBe(false);
+		// Danach geht das Licht von selbst aus: Es schläft im Dunkeln ein, ohne Pflegefehler
+		const asleep = until(atEight, at(20, 31), never, keep);
+		expect(asleep).toMatchObject({ asleep: true, lightOn: false });
+		// Morgens: eine Stufe schlechtere Laune, eine Weile müde
+		const night = until(asleep, at(6, 29), never, keep);
+		expect(night.asleep).toBe(true);
+		expect(night.tallies.child?.careMistakes ?? 0).toBe(0);
+		const morning = tick(night, pet);
+		expect(morning.asleep).toBe(false);
+		expect(morning.mood).toBe(Math.max(0, night.mood - 1));
+		expect(morning).toMatchObject({
+			stayUpUntil: null,
+			groggyUntil: morning.minute + BALANCE.whining.groggyMinutes,
+		});
+		// Die nächste Nacht ist wieder normal
+		const next = until(morning, at(6, 29) + DAY, never, keep);
+		expect(tick(next, pet).mood).toBe(next.mood);
+	});
+});
+
+describe("Übergehen", () => {
+	it("kostet etwas Erziehung, wenn man da ist und nichts tut", () => {
+		const whiny = quengelt("snack");
+		const waited = advance(whiny, patienceMinutes - 1);
+		expect(waited.whining?.seenFor).toBe(patienceMinutes - 1);
+		const over = advance(waited, 1);
+		expect(over).toMatchObject({ whining: null, discipline: 50 + ignored });
+	});
+
+	it("kostet nichts, solange niemand da ist – auch über Tage", () => {
+		const away = quengelt("snack", { presentUntil: at(7) });
+		const later = advance(away, 2 * DAY);
 		expect(later.discipline).toBe(50);
 	});
 
-	it("richtet sich nach den Zahlen, die man hereingibt", () => {
-		const strict: Balance = {
-			...BALANCE,
-			whining: { ...BALANCE.whining, patienceMinutes: 3, ignored: -30 },
-		};
-		expect(advance(seen(), 2, { balance: strict }).whining).not.toBeNull();
-		expect(advance(seen(), 3, { balance: strict })).toMatchObject({
-			whining: null,
-			discipline: 20,
+	it("wartet auf den Besuch, wenn es ohne Zuschauer begann", () => {
+		const unseen = state({
+			whining: { wants: "snack", since: at(7), seenAt: null, seenFor: 0 },
 		});
+		expect(advance(unseen, 3 * patienceMinutes).whining?.seenFor).toBe(0);
+		const seen = noticeWhining(unseen);
+		expect(seen.whining?.seenAt).toBe(at(7));
+		expect(
+			noticeWhining({ ...unseen, asleep: true }).whining?.seenAt,
+		).toBeNull();
+		expect(
+			noticeWhining({ ...unseen, vacation: { since: 0 } }).whining?.seenAt,
+		).toBeNull();
+	});
+});
+
+describe("Die Lage fällt weg", () => {
+	it("dann endet das Quengeln ohne Folgen", () => {
+		const cases: [WhineWish, Partial<PetState>][] = [
+			["snack", { fullness: 2 }],
+			["snack", { illness: { dosesLeft: 1 } }],
+			["no-bath", { spots: 0 }],
+			["no-medicine", { illness: null }],
+			// Im Schlaf hört jedes Quengeln auf
+			["stay-up", { asleep: true }],
+			["snack", { asleep: true }],
+			["no-bath", { asleep: true }],
+			["no-medicine", { asleep: true }],
+		];
+		for (const [wants, change] of cases) {
+			const whiny = quengelt(wants, { spots: 1, illness: { dosesLeft: 1 } });
+			const gone = { ...whiny, ...change };
+			expect(stillWants(gone, wants), wants).toBe(false);
+			const after = whine(gone, { asleep: false }, pet);
+			expect(after, wants).toMatchObject({ whining: null, discipline: 50 });
+		}
 	});
 });
 
 describe("Im Schlaf", () => {
-	const night = () =>
-		whining({ minute: at(22) + DAY, asleep: true, lightOn: true });
-
-	it("gilt Quengeln nicht als gesehen – auch nicht, wenn man das Licht ausmacht", () => {
-		expect(noticeWhining(night())).toEqual(night());
-		const dark = act(night(), "light-off");
-		expect(dark.whining?.seenAt).toBeNull();
-		const morning = until(dark, at(8) + DAY);
-		expect(morning.discipline).toBe(50);
-		expect(morning.whining).not.toBeNull();
+	it("ist ein Handgriff kein Nein: Waschen am schlafenden Mochipo zählt nicht", () => {
+		const sleeping = quengelt("no-bath", { spots: 1, asleep: true });
+		const result = apply(sleeping, "wash", always);
+		expect(result.ok ? "angenommen" : result.reason).toBe("asleep");
 	});
 });
 
-describe("Ein echter Grund", () => {
-	it("beendet das Quengeln ohne Folgen: Hunger, Traurigkeit oder Krankheit", () => {
-		for (const reason of [
-			{ fullness: 0 },
-			{ mood: 0 },
-			{ illness: { dosesLeft: 1 } },
-		] as const) {
-			const later = advance(whining(reason), 1, { keep: reason });
-			expect(later.whining).toBeNull();
-			expect(later.discipline).toBe(50);
-		}
-	});
-
-	it("gilt auch, wenn man es schon gesehen hat", () => {
-		const hungry = whining({
-			fullness: 0,
-			whining: { since: at(7), seenAt: at(7), seenFor: 9 },
+describe("Ältere Spielstände", () => {
+	it("bekommen für ein laufendes Quengeln die Lage „naschen“", () => {
+		const old = {
+			...state(),
+			whining: { since: 3, seenAt: null, seenFor: 0 },
+		} as unknown as PetState;
+		expect(migrate(old, pet).whining).toEqual({
+			wants: "snack",
+			since: 3,
+			seenAt: null,
+			seenFor: 0,
 		});
-		expect(advance(hungry, 1, { keep: { fullness: 0 } })).toMatchObject({
-			whining: null,
-			discipline: 50,
-		});
-	});
-});
-
-describe("Reihenfolge", () => {
-	it("lässt nach einer abgelaufenen Frist erst in der nächsten Minute neu würfeln", () => {
-		const last = whining({
-			whining: { since: at(7), seenAt: at(7), seenFor: patienceMinutes - 1 },
-		});
-		const over = advance(last, 1, { balance: always });
-		expect(over.whining).toBeNull();
-		expect(advance(over, 1, { balance: always }).whining).not.toBeNull();
-	});
-
-	it("lässt in der Minute des Einschlafens nicht mehr würfeln", () => {
-		const evening = state({ minute: at(20) + DAY - 2 });
-		const run = (minutes: number) =>
-			advance({ ...evening, whining: null }, minutes, {
-				balance: { ...always, whining: { ...always.whining } },
-			});
-		// Vorletzte wache Minute: würfelt. Wir räumen es weg und gehen zur Einschlaf-Minute.
-		const before = { ...run(1), whining: null };
-		const asleep = advance(before, 1, { balance: always });
-		expect(asleep.asleep).toBe(true);
-		expect(asleep.whining).toBeNull();
-	});
-
-	it("lässt ein sterbendes Mochipo nicht mehr quengeln", () => {
-		const dying = whining({
-			stage: "senior",
-			form: "adult-cuddly",
-			livedMinutes: 5 * DAY - 1,
-			stageEnteredAt: 0,
-		});
-		const gone = advance(dying, 1, { balance: always });
-		expect(gone.death?.cause).toBe("old-age");
-		expect(gone.whining).toBeNull();
-		const fresh = advance({ ...dying, whining: null }, 1, { balance: always });
-		expect(fresh.whining).toBeNull();
-	});
-
-	it("fragt den Katalog: Eine Stufe ohne Bedürfnisse quengelt nicht", () => {
-		const catalog: Catalog = {
-			...CATALOG,
-			stages: CATALOG.stages.map((stage) =>
-				stage.id === "child"
-					? { ...stage, fullnessEveryMinutes: null, moodEveryMinutes: null }
-					: stage,
-			),
-		};
-		let current = state();
-		for (let i = 0; i < 5; i++) current = tick(current, pet, catalog, always);
-		expect(current.whining).toBeNull();
-	});
-});
-
-describe("Baustein", () => {
-	it("würfelt nicht, wenn die vergangene Minute geschlafen wurde", () => {
-		const awake = state({ minute: at(9) });
-		expect(
-			whine(awake, { asleep: true }, pet, undefined, always).whining,
-		).toBeNull();
-		expect(
-			whine(awake, { asleep: false }, pet, undefined, always).whining,
-		).toEqual({ since: at(9), seenAt: null, seenFor: 0 });
 	});
 });

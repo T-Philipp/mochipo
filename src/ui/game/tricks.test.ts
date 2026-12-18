@@ -4,6 +4,7 @@ import { TRICK_SHOWS } from "../../scene/expression";
 import {
 	counts,
 	currentTrick,
+	daysToLearnAt,
 	inTime,
 	isLearned,
 	learned,
@@ -44,7 +45,7 @@ describe("Kunststücke (M2.17)", () => {
 
 	it("zählt eine Übung je Kunststück und Tag, ein verpasster Tag kostet nichts", () => {
 		let tricks = practise(undefined, "roll", 10);
-		expect(tricks?.roll).toEqual({ days: 1, lastDay: 10 });
+		expect(tricks?.roll).toEqual({ days: 1, lastDay: 10, learned: false });
 		expect(practisedOn(tricks, "roll", 10)).toBe(true);
 		// Am selben Tag zählt dieses Kunststück nicht noch einmal, ein anderes schon (AO1)
 		expect(practise(tricks, "roll", 10)).toBeUndefined();
@@ -52,7 +53,7 @@ describe("Kunststücke (M2.17)", () => {
 		expect(practise(tricks, "pancake", 10)?.pancake?.days).toBe(1);
 		// Eine Woche Pause: Es geht dort weiter, wo es war
 		tricks = practise(tricks, "roll", 17);
-		expect(tricks?.roll).toEqual({ days: 2, lastDay: 17 });
+		expect(tricks?.roll).toEqual({ days: 2, lastDay: 17, learned: false });
 		expect(isLearned(tricks, "roll")).toBe(false);
 		tricks = practise(tricks, "roll", 18);
 		expect(isLearned(tricks, "roll")).toBe(true);
@@ -102,5 +103,26 @@ describe("Kunststücke (M2.17)", () => {
 				expect(end.jump).toBeCloseTo(0);
 			}
 		}
+	});
+
+	it("lernt frech langsamer und brav schneller; was sitzt, bleibt (M3.15, K2)", () => {
+		expect(daysToLearnAt(0)).toBe(4);
+		expect(daysToLearnAt(24)).toBe(4);
+		expect(daysToLearnAt(25)).toBe(3);
+		expect(daysToLearnAt(74)).toBe(3);
+		expect(daysToLearnAt(75)).toBe(2);
+		// Brav: nach zwei Tagen gelernt
+		let tricks = practise(undefined, "roll", 1, 2);
+		tricks = practise(tricks, "roll", 2, 2);
+		expect(isLearned(tricks, "roll")).toBe(true);
+		// Frech: nach drei Tagen noch nicht
+		let cheeky = practise(undefined, "roll", 1, 4);
+		cheeky = practise(cheeky, "roll", 2, 4);
+		cheeky = practise(cheeky, "roll", 3, 4);
+		expect(isLearned(cheeky, "roll")).toBe(false);
+		expect(isLearned(practise(cheeky, "roll", 4, 4), "roll")).toBe(true);
+		// Ältere Spielstände ohne Merkmal: Es zählen die Tage wie bisher
+		expect(isLearned({ roll: { days: 3, lastDay: 3 } }, "roll")).toBe(true);
+		expect(isLearned({ roll: { days: 2, lastDay: 3 } }, "roll")).toBe(false);
 	});
 });

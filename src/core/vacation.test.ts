@@ -215,7 +215,7 @@ describe("Pause beenden", () => {
 			{ at: 0, kind: "praise" },
 			pet,
 		);
-		expect(done(praised).discipline).toBe(25);
+		expect(done(praised).discipline).toBe(BALANCE.discipline.praise);
 		expect(resume(state({ vacation: { since: 0 } }), pet)).toMatchObject({
 			proudUntil: null,
 			lastStrokeAt: null,
@@ -223,7 +223,9 @@ describe("Pause beenden", () => {
 	});
 
 	it("gilt als Besuch: Wer die Pause beendet, sieht ein quengelndes Mochipo", () => {
-		const whining = state({ whining: { since: 5, seenAt: null, seenFor: 0 } });
+		const whining = state({
+			whining: { wants: "snack" as const, since: 5, seenAt: null, seenFor: 0 },
+		});
 		const paused = advance(done(startVacation(whining)), 60);
 		expect(done(endVacation(paused, pet)).whining?.seenAt).toBe(at(15));
 		// Endet die Pause von selbst, war niemand da.

@@ -147,6 +147,10 @@ export function migrate(
 	const completed: PetState = {
 		...fresh,
 		...state,
+		// Seit M3.15 hat Quengeln eine Lage; vorher war es immer grundlos, also naschen
+		whining: old.whining
+			? { ...old.whining, wants: old.whining.wants ?? "snack" }
+			: null,
 		weight,
 		temperament: old.temperament ?? inbornOf(pet.seed, balance).temperament,
 		timers: { ...fresh.timers, ...old.timers },
