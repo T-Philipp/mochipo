@@ -96,12 +96,6 @@ export const de = {
 			round: "Rundlich",
 			pant: "Schnaufen",
 		},
-		praise: {
-			label: "Lob-Laut",
-			praiseA: "A: Ju-hu",
-			praiseB: "B: Trillern",
-			praiseC: "C: Oh-ja",
-		},
 		chirp: {
 			label: "Vogelruf",
 			tschilp: "Tschilp",

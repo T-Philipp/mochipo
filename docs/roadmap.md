@@ -81,7 +81,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
-| M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | in Arbeit · Claude Code · 2026-12-18 |
+| M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.15 | offen |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17 | offen |
@@ -584,10 +584,10 @@ Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.14 und vor M3.16. Anlass: Erzieh
 - [x] Quengeln in vier Lagen, in denen Mochipo etwas will, das gerade nicht gut ist: satt und will naschen; Schlafenszeit und will weiterspielen (Licht an); schmutzig und will nicht baden; krank und will keine Medizin. Nachgeben hat die natürliche Folge (Snack mit Gewicht; später eingeschlafen, morgens müde und schlechter gelaunt; Fleck bleibt; länger krank). Quengelblase zackig, klar anders als ein freundlicher Wunsch; Nachgeben bringt kein Herz, Mochipo schnappt sich, was es wollte
 - [x] ✕ neben jeder Wunschblase (rund, weich, in der Farbe der Blase, gezeichnet, mindestens 44 px, beschriftet für Vorlesehilfen); Quengeln: ✕ ist Nein, Tipp auf die Blase ist Nachgeben. Regeln im Kern (Platzhalter): Nein +10 %, Nachgeben −10 %, Übergehen −5 % nur, solange jemand da ist
 - [x] Folgen niedriger Erziehung (Platzhalter): K1 frech quengelt öfter (bei 0 % etwa alle sechs wachen Stunden, bei 100 % etwa alle 20); K2 Kunststücke lernt ein freches Mochipo langsamer, ein braves schneller; K3 Pflege wird mühsamer, nie unmöglich (Medizin oder Licht aus erst beim zweiten Versuch – das ist die Quengel-Lage, das ✕ ist der zweite Versuch); K4 die Reifeform verlangt mindestens 50 % Erziehung
-- [ ] Stolzer Moment sichtbar (c): Nach einem Nein schmollt Mochipo kurz, beruhigt sich und hält den Kopf hin – Antippen lobt sichtbar (Sterne, eigener Laut; drei Varianten, Philipp hört sie vor dem Push an). Die übrigen stolzen Momente bleiben. Loben +5 %, höchstens einmal je Stunde – gebaut, offen: Philipp wählt den Laut (BE1)
-- [x] Brav sieht man: Es macht mit, schläft gleich ein, nimmt die Medizin; ein freches, das wieder brav wird, zeigt den Weg. Ohne Spott (Platzhalter-Deutung: Mochipo neckt nie den Spieler)
+- [x] Stolzer Moment sichtbar (c): Nach einem Nein schmollt Mochipo kurz, beruhigt sich und hält den Kopf hin – Antippen lobt sichtbar (Sterne, eigener Laut; drei Varianten, Philipp hört sie vor dem Push an). Die übrigen stolzen Momente bleiben. Loben +5 %, höchstens einmal je Stunde – Laut C gewählt (BF)
+- [x] Brav sieht man: Es macht mit, schläft gleich ein, nimmt die Medizin; ein freches, das wieder brav wird, zeigt den Weg. Ohne Spott: Mochipo lacht den Spieler nie aus (BF)
 - [x] Kern mit Tests, Regelversion erhöht, Simulator (Bots sagen je Profil Nein oder geben nach), Status und Konzept nachgezogen
-- [ ] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – nach (a) im Simulator prüfen, dann mit Philipp entscheiden (Philipp, 2026-12-18) – geprüft, Befund und Empfehlung unter BE3 in `docs/stand.md`, offen: Philipps Entscheidung
+- [x] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – nach (a) im Simulator prüfen, dann mit Philipp entscheiden (Philipp, 2026-12-18) – geprüft (BE3 in `docs/stand.md`), entschieden: wird nicht gebaut (BF)
 
 ### M3.16 Verhalten und Ausdruck
 

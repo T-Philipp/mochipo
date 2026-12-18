@@ -260,7 +260,7 @@ export const REACTIONS: Readonly<Partial<Record<Outcome, Reaction>>> = {
 		mouth: "smile",
 		effects: ["stars"],
 		clip: "hop",
-		sound: "praiseA",
+		sound: "praise",
 	},
 	// Nachgegeben: freut sich für sich, ohne Herzen – der Unterschied zum erfüllten Wunsch
 	spoilt: {

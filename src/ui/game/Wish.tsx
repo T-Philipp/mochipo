@@ -3,8 +3,8 @@
  * ist. Die Blase ist zackig und zittert – klar anders als ein freundlicher Wunsch. Ein Tipp
  * auf die Blase heißt Ja, also Nachgeben; das ✕ daneben heißt Nein.
  *
- * Was die Blase zeigt, ist das, was Mochipo lieber möchte (Platzhalter): naschen, oder
- * spielen statt schlafen, baden oder Medizin.
+ * Was die Blase zeigt, ist das, was Mochipo lieber möchte (Philipp, 2026-12-18, BE2): den
+ * Kuchen beim Naschen, sonst den Ball – lieber spielen statt schlafen, baden oder Medizin.
  */
 import type { WhineWish } from "../../core/types";
 import { t } from "../../i18n";

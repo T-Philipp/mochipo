@@ -91,18 +91,8 @@ export const CUES = {
 	],
 	/** Mulmig: ein schwankender Ton. */
 	woozy: [voice(0, 0.7, 1, -2, "o", 0.5, 3)],
-	/**
-	 * Gelobt (M3.15, c): drei Fassungen zum Anhören, Philipp wählt eine (Werkbank → Klang).
-	 * A: helles „ju-hu“, B: kleines stolzes Trillern, C: warmes „oh-ja“.
-	 */
-	praiseA: [voice(0, 0.14, 2, 5, "u", 0.85), voice(0.2, 0.34, 5, 9, "i", 0.85)],
-	praiseB: [
-		voice(0, 0.08, 3, 5, "i", 0.8),
-		voice(0.1, 0.08, 5, 7, "i", 0.8),
-		voice(0.2, 0.08, 7, 9, "i", 0.85),
-		voice(0.32, 0.3, 9, 7, "e", 0.85),
-	],
-	praiseC: [voice(0, 0.24, 2, 8, "o", 0.75), voice(0.3, 0.36, 9, 6, "a", 0.8)],
+	/** Gelobt (M3.15, c): warmes „oh-ja“ (Philipp wählte es aus drei Fassungen). */
+	praise: [voice(0, 0.24, 2, 8, "o", 0.75), voice(0.3, 0.36, 9, 6, "a", 0.8)],
 	/** Kleines „hm-hm“ beim Wackeln. */
 	hmhm: [voice(0, 0.12, 0, 2, "u", 0.75), voice(0.18, 0.14, 2, 4, "u", 0.75)],
 	/** Absprung. */
