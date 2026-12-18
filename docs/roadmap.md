@@ -87,7 +87,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
-| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | in Arbeit · Claude Code · 2026-12-18 · Plan hinterfragt (CA) |
+| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | in Arbeit · Claude Code · 2026-12-18 · CA entschieden (CB), große Momente (CC) offen |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
@@ -676,11 +676,17 @@ Bis 2026-12-18 M3.11 (Neuordnung).
 
 Baut auf dem Entwurf aus M3.10 auf, nach M3.18.
 
-Plan hinterfragt am 2026-12-18 (CA in `docs/stand.md`), Philipps Antwort steht aus.
+Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): alle Empfehlungen. Dazu Philipps Wunsch nach großen Momenten (CC, Vorschlag offen).
 
 - [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
 - [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
 - [ ] Wackeln, Stupsen und Risse im Browser geprüft (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt – entfallen am 2026-12-17 mit dem Spiel der Werkbank
+- [ ] Baby im Ei schläft, blinzelt beim Antippen heraus, ab dem zweiten Riss wach und drückt gegen die Schale; neu gerendert aus der heutigen Babyfigur (CA1)
+- [ ] Ei kippelt statt zu atmen, mit den Rissen öfter und kräftiger; Antippen lässt es weg von der Hand kippeln (CA2)
+- [ ] Neuer Riss mit Ruck, Splittern und Knack-Laut (CA3)
+- [ ] Tippender Finger ohne Text, wenn das Ei rund acht Sekunden unberührt bleibt; nach dem ersten Tipp nicht mehr (CA4)
+- [ ] Übersicht `docs/bilder/ei-m3.19.png` aller Zustände, Entstehung im Kopf von `blender/entwurf_ei.py` beschrieben (CA5)
+- [ ] Große Momente (Philipp, 2026-12-18, CC): Schlüpfen und Entwicklung großartiger, länger, mit eigenem Klang; bei der Entwicklung eine Ankündigung. Umfang nach Philipps Antwort zu CC
 
 ### M3.20 Hintergründe, Requisiten und Effekt-Elemente
 
