@@ -676,7 +676,7 @@ Bis 2026-12-18 M3.11 (Neuordnung).
 
 Baut auf dem Entwurf aus M3.10 auf, nach M3.18.
 
-Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): alle Empfehlungen. Dazu Philipps Wunsch nach großen Momenten (CC, Vorschlag offen).
+Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): CA1 bis CA3 und CA6 wie empfohlen, CA4 ohne Finger, CA5 noch zu besprechen. Dazu Philipps Wunsch nach großen Momenten (CC, Vorschlag offen).
 
 - [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse). Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); `docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene
 - [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
@@ -684,8 +684,7 @@ Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): alle Empfehlungen. D
 - [ ] Baby im Ei schläft, blinzelt beim Antippen heraus, ab dem zweiten Riss wach und drückt gegen die Schale; neu gerendert aus der heutigen Babyfigur (CA1)
 - [ ] Ei kippelt statt zu atmen, mit den Rissen öfter und kräftiger; Antippen lässt es weg von der Hand kippeln (CA2)
 - [ ] Neuer Riss mit Ruck, Splittern und Knack-Laut (CA3)
-- [ ] Tippender Finger ohne Text, wenn das Ei rund acht Sekunden unberührt bleibt; nach dem ersten Tipp nicht mehr (CA4)
-- [ ] Übersicht `docs/bilder/ei-m3.19.png` aller Zustände, Entstehung im Kopf von `blender/entwurf_ei.py` beschrieben (CA5)
+- [ ] Reste aus der Abschlussprüfung (CA5): angeschnittenes Entwurfsbild, Entstehung der Übersichtsbilder, `entwurf_ei.py` ohne Argumente – Vorgehen mit Philipp besprechen
 - [ ] Große Momente (Philipp, 2026-12-18, CC): Schlüpfen und Entwicklung großartiger, länger, mit eigenem Klang; bei der Entwicklung eine Ankündigung. Umfang nach Philipps Antwort zu CC
 
 ### M3.20 Hintergründe, Requisiten und Effekt-Elemente
