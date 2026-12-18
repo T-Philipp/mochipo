@@ -113,6 +113,8 @@ export const MOOD_RULES: readonly {
 		when: (state) =>
 			Boolean(state.death) || state.asleep || Boolean(state.vacation),
 	},
+	// Kritisch (M3.16): sehr blass und kraftlos, deutlicher als krank
+	{ mood: "critical", when: (state) => state.health === "critical" },
 	{ mood: "sick", when: (state) => state.health !== "healthy" },
 	{ mood: "whiny", when: (state) => Boolean(state.whining) },
 	{ mood: "proud", when: (state) => isProud(state) },
@@ -629,6 +631,19 @@ export const PANTING: Reaction = {
 	mouth: "smile",
 	clip: "pant",
 	sound: "sigh",
+};
+
+/**
+ * Wieder gesund nach krank oder kritisch (M3.16, BN: „Aufpäppeln macht Freude“): ein großer
+ * Hüpfer mit Herzen und Funkeln.
+ */
+export const RECOVERED: Reaction = {
+	seconds: 2.8,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["hearts", "sparkles"],
+	clip: "hop",
+	sound: "giggle",
 };
 
 /** Getröstet nach einem verlorenen Spiel (M3.22, BI): schmiegt sich in die Hand, alles gut. */

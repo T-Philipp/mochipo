@@ -12,6 +12,8 @@ export const mood = signal<MoodName | undefined>("content");
 export const character = signal<CharacterName>("calm");
 /** Gewicht zum Ansehen (M2.18), −1 bis 1 wie `setHeft`. */
 export const heft = signal(0);
+/** Vorliebe zum Ansehen (M3.16): eine voll, keine, oder ein alter Senior. */
+export const quirk = signal<string>("none");
 /** Figur und Färbung auf der Bühne; `undefined` zeigt keine (Ei). */
 export const look = signal<Look | undefined>(plainLook("adult-balanced"));
 export const stats = signal<Stats | undefined>(undefined);

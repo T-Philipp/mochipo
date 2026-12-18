@@ -104,7 +104,8 @@ describe("moodFor", () => {
 		};
 		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("whiny");
 		expect(moodFor(child({ whining, health: "sick" }), pet)).toBe("sick");
-		expect(moodFor(child({ health: "critical" }), pet)).toBe("sick");
+		// Seit M3.16 eigene Stimmung, deutlicher als krank
+		expect(moodFor(child({ health: "critical" }), pet)).toBe("critical");
 		expect(moodFor(child({ asleep: true, health: "sick" }), pet)).toBe(
 			"asleep",
 		);

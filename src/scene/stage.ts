@@ -109,6 +109,7 @@ import {
 	stepProp,
 	type World,
 } from "./props";
+import { NO_QUIRKS, pickQuirkAct, type StageQuirks } from "./quirks";
 import { CLIP_CUES, CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
 
 export interface Stats {
@@ -206,6 +207,11 @@ export interface Stage {
 	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
 	shuffle(): void;
 	setCharacter(name: CharacterName): void;
+	/**
+	 * Eigenheiten (M3.16, BN): Einfälle und Merkmale der Vorlieben, ruhigerer Senior. Kommen
+	 * zum Bewegungs-Charakter dazu (`quirksOf` in `quirks.ts`).
+	 */
+	setQuirks(quirks: StageQuirks): void;
 	/**
 	 * Gewicht (M2.18, AS2, AS3), von −1 (leicht) bis 1 (rundlich), aus `heftOf`: Gestalt,
 	 * Tempo, Sprunghöhe und Wackeln. Die Gestalt gleitet sanft zum neuen Wert; `instant`
@@ -321,6 +327,8 @@ const MOVE_SECONDS = 0.8;
 const EXPECTING_MOUTH = { width: 0.6, curve: 0, open: 2.4, wave: 0 } as const;
 /** So lange nach der letzten Beschäftigung kommen Einfälle öfter (Platzhalter). */
 const ATTENTION_SECONDS = 25;
+/** Merkmale der Vorlieben (M3.16) laufen leise mit: so stark wie ein Effekt der Stimmung. */
+const QUIET_EFFECTS = 0.6;
 /** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
 const MAX_GRAB = 0.2;
 const GRAB_RADIUS = 0.29;
@@ -428,6 +436,8 @@ interface Loaded {
 /** Ein verformtes Bild, fertig zum Zeichnen. Hängt am Grafik-Kontext. */
 interface GridPart {
 	readonly kind: "grid";
+	/** Name der Ebene, etwa „face“ (Bäckchen). */
+	readonly id?: string;
 	readonly mesh: Mesh;
 	readonly texture: WebGLTexture;
 	/** Ecken des Gitters in Ruhe. */
@@ -610,7 +620,7 @@ export function createStage(options: StageOptions): Stage {
 		function partOf(layer: FigureLayer): Part {
 			switch (layer.kind) {
 				case "grid":
-					return gridPart(layer.image, layer.box);
+					return { ...gridPart(layer.image, layer.box), id: layer.id };
 				case "choice": {
 					const options = new Map(
 						layer.options.map((option) => [
@@ -718,7 +728,13 @@ export function createStage(options: StageOptions): Stage {
 	let mood: Mood = MOODS.content;
 	let isContent = true;
 	let character: Character = CHARACTERS.calm;
+	let quirks: StageQuirks = NO_QUIRKS;
 	let print = fingerprint(character.seed);
+	/** Blässe (krank, kritisch): Ziel aus der Stimmung, der gezeigte Wert folgt ihm sanft. */
+	let pale = 0;
+	/** Farbton und Sättigung der Figur ohne Blässe. */
+	let lookHue = 0;
+	let lookSaturation = 1;
 	let motion: Motion = MOTIONS.full;
 	/** Gewicht: Ziel aus `setHeft` und der gezeigte Wert, der ihm sanft folgt. */
 	let heftTarget = 0;
@@ -730,7 +746,7 @@ export function createStage(options: StageOptions): Stage {
 		voiceFor(
 			(shown?.unit ?? 1) * scale,
 			character.voice,
-			(character.tempo * print.tempo) / slowness(heftTarget),
+			(character.tempo * print.tempo * quirks.tempo) / slowness(heftTarget),
 			print.voice,
 		);
 	let voice = voiceNow();
@@ -822,7 +838,9 @@ export function createStage(options: StageOptions): Stage {
 		}
 		const next = loaded.get(wanted.figure);
 		if (!next) return;
-		tint = tintMatrix(wanted.hue, wanted.saturation);
+		lookHue = wanted.hue;
+		lookSaturation = wanted.saturation;
+		tint = tintMatrix(lookHue, lookSaturation * (1 - pale));
 		choices = wanted.choices;
 		if (shown === next && scale === wanted.scale) return;
 		scale = wanted.scale;
@@ -1036,8 +1054,17 @@ export function createStage(options: StageOptions): Stage {
 		time += seconds;
 		// Das Gewicht gleitet in rund einer Sekunde zum neuen Wert, wie ein Atemzug
 		heft = smooth(heft, heftTarget, 3, seconds);
-		const tempo = (character.tempo * print.tempo) / slowness(heft);
+		const tempo =
+			(character.tempo * print.tempo * quirks.tempo) / slowness(heft);
+		const bounce = character.bounce * quirks.bounce;
+		const softness = character.softness * quirks.softness;
 		clipTime += seconds * tempo;
+		// Blass bei krank und kritisch (M3.16): Die Sättigung gleitet zum Ziel
+		const paleNow = smooth(pale, mood.pale ?? 0, 2, seconds);
+		if (Math.abs(paleNow - pale) > 0.001) {
+			pale = paleNow;
+			tint = tintMatrix(lookHue, lookSaturation * (1 - pale));
+		}
 		if (reaction && time >= reaction.until) reaction = undefined;
 
 		// Wiederkehrender Laut: einmal je Durchlauf der Haltung
@@ -1048,15 +1075,28 @@ export function createStage(options: StageOptions): Stage {
 		}
 
 		// Einfälle: nur wenn Mochipo zufrieden ist und gerade nichts anderes passiert
-		if (isContent && !finger && !once && !reaction) {
+		// Seit M3.16 auch nicht, während jemand etwas heranträgt, ein Moment läuft oder Mochipo
+		// versteckt ist: Einfälle der Vorlieben haben Laute und Effekte
+		if (
+			isContent &&
+			!finger &&
+			!once &&
+			!reaction &&
+			!watchedScreen &&
+			!change &&
+			!hiddenFigure
+		) {
 			// Schaut jemand zu und beschäftigt sich, kommen Einfälle doppelt so oft
 			idleIn -= time < attentiveUntil ? seconds * 2 : seconds;
 			if (idleIn <= 0) {
 				const [from, to] = character.idleEvery;
-				idleIn = from + Math.random() * (to - from);
+				idleIn = (from + Math.random() * (to - from)) * quirks.idleEvery;
+				// Ein Einfall der Vorlieben (M3.16), sonst einer des Bewegungs-Charakters
+				const quirk = pickQuirkAct(quirks, Math.random());
 				const picked = pickIdleAct(character, Math.random());
 				const act = motion.instead[picked] ?? picked;
-				if (act === "look") {
+				if (quirk) react(quirk);
+				else if (act === "look") {
 					lookUntil = time + 1.4;
 					lookSide = Math.random() < 0.5 ? -1 : 1;
 				} else playOnce(act);
@@ -1105,19 +1145,19 @@ export function createStage(options: StageOptions): Stage {
 		const heavy = 1 - HEFT.heavierWobble * roundOf(heft);
 		spring(
 			squash,
-			1 + (targets.squash - 1) * character.bounce,
-			(520 * heavy) / character.softness,
-			(17 * heavy) / character.softness,
+			1 + (targets.squash - 1) * bounce + quirks.upright,
+			(520 * heavy) / softness,
+			(17 * heavy) / softness,
 		);
 		spring(
 			lean,
-			targets.lean * character.bounce + print.tilt + leanIn,
-			300 / character.softness,
-			10 / character.softness,
+			targets.lean * bounce + print.tilt + leanIn,
+			300 / softness,
+			10 / softness,
 		);
 		melt = smooth(melt, targets.melt, 6, seconds);
 		puff = smooth(puff, targets.puff, 10, seconds);
-		const hops = character.bounce * (1 - HEFT.lowerJump * roundOf(heft));
+		const hops = bounce * (1 - HEFT.lowerJump * roundOf(heft));
 		jump = smooth(jump, targets.jump * hops, 70, seconds);
 		// Die Drehung folgt einer drehenden Animation genau, sonst schliefe ein Purzelbaum ab.
 		// Wird sie unterbrochen, rollt Mochipo zur nächsten ganzen Umdrehung aus, statt zu springen
@@ -1147,8 +1187,8 @@ export function createStage(options: StageOptions): Stage {
 			}
 		}
 		const held = finger !== undefined;
-		const stiffness = held ? 900 : 380 / character.softness;
-		const damping = held ? 45 : 8 / character.softness;
+		const stiffness = held ? 900 : 380 / softness;
+		const damping = held ? 45 : 8 / softness;
 		spring(grabX, targetX, stiffness, damping);
 		spring(grabY, targetY, stiffness, damping);
 
@@ -1163,7 +1203,8 @@ export function createStage(options: StageOptions): Stage {
 		blinkIn -= seconds;
 		if (blinkIn <= 0) {
 			blink = 0.16;
-			blinkIn = print.blinkEvery * (0.6 + Math.random() * 0.8);
+			blinkIn =
+				print.blinkEvery * quirks.blinkEvery * (0.6 + Math.random() * 0.8);
 		}
 		blink = Math.max(0, blink - seconds);
 
@@ -1202,13 +1243,19 @@ export function createStage(options: StageOptions): Stage {
 
 		// Effekte blenden weich ein und aus
 		for (const name of EFFECT_NAMES) {
+			const skipped = motion.skips.includes(name);
 			const on =
-				!motion.skips.includes(name) &&
+				!skipped &&
 				(mood.effects.includes(name) ||
 					(reaction?.effects?.includes(name) ?? false));
+			// Merkmale der Vorlieben laufen leise mit, nur wach (M3.16)
+			const quiet =
+				skipped || mood === MOODS.asleep
+					? 0
+					: QUIET_EFFECTS * (quirks.effects[name] ?? 0);
 			effectLevels.set(
 				name,
-				smooth(effectLevels.get(name) ?? 0, on ? 1 : 0, 5, seconds),
+				smooth(effectLevels.get(name) ?? 0, on ? 1 : quiet, 5, seconds),
 			);
 		}
 
@@ -1620,6 +1667,15 @@ export function createStage(options: StageOptions): Stage {
 			for (let i = 0; i < part.rest.length; i += 2)
 				place(part.rest[i] ?? 0, part.rest[i + 1] ?? 0, part.positions, i);
 			painter.draw(part.mesh, part.positions, part.texture, 1, tint);
+			// Rosigere Bäckchen beim Genießer (M3.16): die Ebene ein zweites Mal, durchscheinend
+			if (part.id === "face" && quirks.blush > 0.01)
+				painter.draw(
+					part.mesh,
+					part.positions,
+					part.texture,
+					quirks.blush,
+					tint,
+				);
 		};
 		for (const part of layers) {
 			switch (part.kind) {
@@ -2176,6 +2232,10 @@ export function createStage(options: StageOptions): Stage {
 			print = fingerprint(character.seed);
 			voice = voiceNow();
 			idleIn = 1.5;
+		},
+		setQuirks(next) {
+			quirks = next;
+			voice = voiceNow();
 		},
 		setHeft(next, instant = false) {
 			heftTarget = Number.isFinite(next) ? Math.max(-1, Math.min(1, next)) : 0;

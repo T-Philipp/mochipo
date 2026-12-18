@@ -42,6 +42,7 @@ import {
 	PANTING,
 	pickJoy,
 	REACTIONS,
+	RECOVERED,
 	RETURN_CHANCE,
 	ROUSED,
 	SLEEPY_PET,
@@ -52,6 +53,14 @@ import {
 import { HEFT, heftOf, pants, slowness } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
 import type { MoodName } from "../../scene/moods";
+import {
+	BOW,
+	GOOD_NIGHT,
+	habitChance,
+	quirksOf,
+	type StageQuirks,
+	vigorOf,
+} from "../../scene/quirks";
 import type { Stage } from "../../scene/stage";
 import { counts } from "./blossoms";
 import {
@@ -131,7 +140,12 @@ export interface Director {
 	 * Freude beim Spielen ohne Eintrag (M2.15 a): jedes Mal etwas anders, je Charakter.
 	 * Sagt, wie lange sie dauert und ob Mochipo den Ball zurückschubsen will.
 	 */
-	joy(): { readonly seconds: number; readonly returnsBall: boolean };
+	joy(): {
+		readonly seconds: number;
+		readonly returnsBall: boolean;
+		/** Brav (M3.16, BN): Statt zurückzuschubsen räumt Mochipo den Ball zur Seite. */
+		readonly tidiesBall: boolean;
+	};
 	/**
 	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen): ins Log nur, wenn die
 	 * Laune nicht voll ist (O6), sonst Freude oder kurze Enttäuschung. Ein Sieg wird zuletzt
@@ -228,6 +242,23 @@ const HEFT_STEP = 0.005;
 /** Nach der Serie von Balltreffern so lange bis zum Schnaufen (ms): erst die Freude. */
 const BALL_PANT_DELAY_MS = 1600;
 
+/**
+ * Beleidigt (M3.16, BN, Platzhalter): So lange muss Hunger oder Traurigkeit zu sehen sein,
+ * und so kurz darf das, was der Spieler derweil tat, zurückliegen. War die Stimmung so lange
+ * nicht zu sehen, fängt es neu an (eine Rückkehr).
+ */
+const SULK_AFTER_MS = 60_000;
+/** Brav (BN): Nach so einem Anteil der Treffer kommt die Gewohnheit „Ball wegräumen“ in Frage. */
+const TIDY_SHARE = 0.3;
+const SULK_ACT_MS = 120_000;
+const NEEDY_GAP_MS = 5 * 60_000;
+
+/** Schlüssel der Eigenheiten, gerundet: Kleine Schwankungen melden nichts Neues. */
+const quirkKey = (quirks: StageQuirks) =>
+	JSON.stringify(quirks, (_, value) =>
+		typeof value === "number" ? Math.round(value * 20) / 20 : value,
+	);
+
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
@@ -235,6 +266,16 @@ export function createDirector(session: Session): Director {
 	const look = signal<Look | undefined>(undefined);
 	let stage: Stage | undefined;
 	let character: CharacterName | undefined;
+	/** Zuletzt an die Bühne gemeldete Eigenheiten (M3.16) und ihr Schlüssel. */
+	let quirks: StageQuirks | undefined;
+	let quirksKey: string | undefined;
+	/**
+	 * Beleidigt (M3.16, BN): seit wann Hunger oder Traurigkeit zu sehen ist, wann zuletzt
+	 * (um eine Rückkehr zu erkennen) und wann der Spieler zuletzt etwas anderes tat.
+	 */
+	let needySince: number | undefined;
+	let needySeen = 0;
+	let needyActAt: number | undefined;
 	/** Zuletzt an die Bühne gemeldetes Gewicht (M2.18), −1 bis 1, und von welchem Tier. */
 	let heft: number | undefined;
 	let heftPet: string | undefined;
@@ -322,18 +363,29 @@ export function createDirector(session: Session): Director {
 		if (key === shownLesson) return reaction;
 		shownLesson = key;
 		if (lesson.kind === "no") {
-			later(starWhenFree, reaction.seconds * 1000);
+			later(() => whenFree(LESSON_STAR), reaction.seconds * 1000);
 			return reaction;
 		}
 		return { ...reaction, effects: [...(reaction.effects ?? []), "star"] };
 	}
 
-	/** Das Sternchen nach einem Nein: wartet, bis keine Reaktion mehr läuft (etwa das Loben). */
-	function starWhenFree() {
+	/**
+	 * Eine Reaktion, die auf eine andere folgt (das Sternchen nach einem Nein, eine
+	 * Verbeugung): wartet, bis keine Reaktion mehr läuft – etwa das Loben.
+	 */
+	function whenFree(reaction: Reaction) {
 		const wait = busyUntil - performance.now();
-		if (wait > 0) later(starWhenFree, wait + 50);
-		else react(LESSON_STAR);
+		if (wait > 0) later(() => whenFree(reaction), wait + 50);
+		else {
+			// Eingeschlafen oder ein Moment läuft: Dann gilt sie nicht mehr
+			const state = session.state.value;
+			if (!playing && state && !state.asleep && !state.death) react(reaction);
+		}
 	}
+
+	/** Eine brave Gewohnheit (BH, BN): ab 50 % Erziehung, mit steigender öfter. */
+	const habit = () =>
+		Math.random() < habitChance(session.state.value?.discipline ?? 0);
 
 	function react(reaction: Reaction) {
 		busyUntil = performance.now() + reaction.seconds * 1000;
@@ -357,10 +409,19 @@ export function createDirector(session: Session): Director {
 		}
 		const events = session.takeEvents().filter(isAwayEvent);
 		if (events.length > 0) away = [...away, ...events].slice(-AWAY_MAX);
-		const next = characterFor(traitsOf(state));
+		const traits = traitsOf(state);
+		const next = characterFor(traits);
 		if (character !== next) {
 			character = next;
 			stage?.setCharacter(next);
+		}
+		// Eigenheiten (M3.16): Vorlieben und Lebenskraft; nur melden, wenn sich etwas ändert
+		const nextQuirks = quirksOf(traits, vigorOf(state));
+		const key = quirkKey(nextQuirks);
+		if (key !== quirksKey) {
+			quirksKey = key;
+			quirks = nextQuirks;
+			stage?.setQuirks(nextQuirks);
 		}
 		// Gewicht (M2.18): nur melden, was man sehen kann; ein neues Tier gleich richtig
 		const nextHeft = heftOf(state);
@@ -574,6 +635,34 @@ export function createDirector(session: Session): Director {
 	}
 
 	/**
+	 * Beleidigt (M3.16, BN): Ist Hunger oder Traurigkeit eine Weile zu sehen und der Spieler
+	 * tut derweil etwas anderes, dreht Mochipo sich weg. Nie wegen Abwesenheit (R3): Wer
+	 * zurückkommt, fängt neu an, und es zählt nur, was er eben getan hat.
+	 */
+	function sulked(mood: MoodName, state: PetState): MoodName {
+		// Die Wanduhr: Sie läuft auch, während das Gerät schläft – eine Rückkehr ist dann alt
+		const now = Date.now();
+		// Wer nicht da ist (kein Besuch in den letzten Minuten, `presentUntil` im Kern), fängt
+		// beim nächsten Mal neu an (R3)
+		const present = state.minute <= state.presentUntil;
+		if ((mood !== "hungry" && mood !== "sad") || !present) {
+			needySince = undefined;
+			needyActAt = undefined;
+			return mood;
+		}
+		if (needySince === undefined || now - needySeen > NEEDY_GAP_MS) {
+			needySince = now;
+			needyActAt = undefined;
+		}
+		needySeen = now;
+		const ignored =
+			needyActAt !== undefined &&
+			now - needyActAt <= SULK_ACT_MS &&
+			now - needySince >= SULK_AFTER_MS;
+		return ignored ? "sulky" : mood;
+	}
+
+	/**
 	 * `quiet`: ohne Stimmungslaut, weil gleich eine Reaktion mit eigenem Laut folgt.
 	 * `now`: auch während einer laufenden Reaktion (bei einer neuen Aktion).
 	 */
@@ -583,7 +672,7 @@ export function createDirector(session: Session): Director {
 		if (!state || !pet) return;
 		follow(state, pet);
 		if (!stage || playing) return;
-		const next = moodFor(state, pet);
+		const next = sulked(moodFor(state, pet), state);
 		if (next === shownMood) {
 			welcome();
 			tiredAct();
@@ -679,12 +768,36 @@ export function createDirector(session: Session): Director {
 		if (refused === undefined && !balked && isAct(care)) note(care);
 		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4); Licht aus zur
 		// Zubettgehzeit bringt Mochipo ins Bett (AE1 a)
+		// Wieder gesund (M3.16): Aufpäppeln macht Freude. Wer gegessen hat, kaut erst
+		const recovered =
+			before !== undefined &&
+			before.health !== "healthy" &&
+			now?.health === "healthy";
+		const eating = outcome === "ate" || outcome === "snacked";
+		const tuckedIn = outcome === "sleeps" && now && !now.asleep;
 		const reaction =
-			outcome === "cleaned" && now?.asleep
-				? CLEANED_ASLEEP
-				: outcome === "sleeps" && now && !now.asleep
-					? TUCKED_IN
-					: REACTIONS[outcome];
+			recovered && !eating
+				? RECOVERED
+				: outcome === "cleaned" && now?.asleep
+					? CLEANED_ASLEEP
+					: tuckedIn
+						? // Brav (BN): ein „gute Nacht“-Wiegen statt nur zu gähnen
+							habit()
+							? GOOD_NIGHT
+							: TUCKED_IN
+						: REACTIONS[outcome];
+		if (recovered && eating && reaction)
+			later(() => whenFree(RECOVERED), reaction.seconds * 1000);
+		// Brav (BN): nach dem Essen eine kleine Verbeugung
+		else if (outcome === "ate" && reaction && habit())
+			later(() => whenFree(BOW), reaction.seconds * 1000);
+		// Beleidigt (BN): Was Sattheit oder Laune hebt, ist Kümmern und fängt neu an; wer
+		// derweil etwas anderes tut, zählt
+		if (needySince !== undefined && refused === undefined && before && now) {
+			const cared = now.fullness > before.fullness || now.mood > before.mood;
+			if (cared) needySince = undefined;
+			else needyActAt = Date.now();
+		}
 		// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
 		sync(speaks(reaction), true);
 		if (reaction) react(reaction);
@@ -698,9 +811,12 @@ export function createDirector(session: Session): Director {
 		lastJoy = index;
 		react(reaction);
 		const awake = Boolean(state && !state.asleep && !state.death);
+		const returnsBall = awake && Math.random() < RETURN_CHANCE[name];
 		return {
 			seconds: reaction.seconds,
-			returnsBall: awake && Math.random() < RETURN_CHANCE[name],
+			returnsBall,
+			tidiesBall:
+				awake && !returnsBall && Math.random() < TIDY_SHARE && habit(),
 		};
 	}
 
@@ -757,6 +873,7 @@ export function createDirector(session: Session): Director {
 			if (!next) return;
 			shownMood = undefined;
 			if (character) next.setCharacter(character);
+			if (quirks) next.setQuirks(quirks);
 			if (heft !== undefined) next.setHeft(heft);
 			sync();
 		},

@@ -158,6 +158,8 @@ export const MOOD_CUES: Readonly<
 	touched: { cue: "coo" },
 	sad: { cue: "whimper" },
 	downcast: { cue: "whimper" },
+	sulky: { cue: "hmhm" },
+	critical: { cue: "whimper" },
 	tired: { cue: "yawn" },
 	asleep: { cue: "snore", repeat: true },
 	whiny: { cue: "grumble" },

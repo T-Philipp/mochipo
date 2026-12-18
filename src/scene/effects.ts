@@ -125,6 +125,32 @@ export const EFFECTS = {
 		fade: { in: 0.15, out: 0.4 },
 		spin: 0.9,
 	},
+	/** Nasser Glanz (M3.16, Wasserratte): vereinzelt blitzt ein Lichtpunkt auf dem Gelee auf. */
+	glisten: {
+		sprite: "sparkle",
+		anchor: { x: 0, y: 0.55 },
+		every: 1.3,
+		life: 0.7,
+		size: [0.02, 0.07],
+		pop: true,
+		velocity: { x: 0, y: 0 },
+		spread: { x: 1.2, y: 0.8 },
+		fade: { in: 0.2, out: 0.3 },
+		spin: 0.6,
+	},
+	/** Ein Tröpfchen rinnt am Gelee herab (M3.16, Wasserratte). */
+	drip: {
+		sprite: "drop",
+		anchor: { x: 0.36, y: 0.5 },
+		mirror: true,
+		every: 2.6,
+		life: 1.6,
+		size: [0.05, 0.07],
+		velocity: { x: 0.01, y: -0.06 },
+		gravity: -0.1,
+		spread: { x: 0.1, y: 0.3 },
+		fade: { in: 0.25, out: 0.3 },
+	},
 	/** Funkeln blitzt rund um den Körper auf. */
 	sparkles: {
 		sprite: "sparkle",

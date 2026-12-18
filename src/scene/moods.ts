@@ -13,6 +13,8 @@ export interface Mood {
 	readonly effects: readonly EffectName[];
 	/** Der Mund öffnet und schließt sich mit dem Atem um diesen Betrag. */
 	readonly breathe?: number;
+	/** So blass, 0..1: Die Farbe verliert an Sättigung (M3.16, krank und kritisch). */
+	readonly pale?: number;
 }
 
 export const MOODS = {
@@ -33,6 +35,11 @@ export const MOODS = {
 	 * Moment, aber traurig – Streicheln tröstet. Feinschliff in M3.16.
 	 */
 	downcast: { clip: "offer", eyes: "open", mouth: "frown", effects: ["tear"] },
+	/**
+	 * Beleidigt (M3.16, BN): Wer da ist und ein Bedürfnis übergeht, dem dreht Mochipo den
+	 * Rücken halb zu. Nie wegen Abwesenheit (R3); das entscheidet die Regie.
+	 */
+	sulky: { clip: "sulk", eyes: "closed", mouth: "flat", effects: [] },
 	tired: {
 		clip: "nod",
 		eyes: "open",
@@ -58,7 +65,21 @@ export const MOODS = {
 		mouth: "smile",
 		effects: ["sparkles"],
 	},
-	sick: { clip: "shiver", eyes: "spiral", mouth: "wavy", effects: [] },
+	sick: {
+		clip: "shiver",
+		eyes: "spiral",
+		mouth: "wavy",
+		effects: [],
+		pale: 0.3,
+	},
+	/** Kritisch (M3.16): sehr blass, kaum Bewegung, halb zu, Schweißtropfen. */
+	critical: {
+		clip: "faint",
+		eyes: "open",
+		mouth: "wavy",
+		effects: ["sweat"],
+		pale: 0.7,
+	},
 	/** Hungrig: sackt etwas zusammen, der Mund geht auf und zu. */
 	hungry: {
 		clip: "relax",

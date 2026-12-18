@@ -1,12 +1,21 @@
 import { useEffect } from "preact/hooks";
+import { PREFERENCE_IDS } from "../core/forms";
 import { formName, t } from "../i18n";
 import { createSound, TIMBRES } from "../scene/audio";
 import { CHARACTERS, type CharacterName } from "../scene/character";
-import { PANTING } from "../scene/expression";
+import { LESSON_STAR, PANTING, RECOVERED } from "../scene/expression";
 import { FIGURES } from "../scene/figure";
 import { BACKDROPS } from "../scene/layout";
 import { plainLook } from "../scene/looks";
 import { MOODS, type MoodName } from "../scene/moods";
+import {
+	BOW,
+	GOOD_NIGHT,
+	NO_TRAITS,
+	quirksOf,
+	TIDY,
+	VIGOR_LEAST,
+} from "../scene/quirks";
 import { Scene } from "../scene/Scene";
 import { BIRD_CUES, type ChirpName } from "../scene/sounds";
 import type { Stage } from "../scene/stage";
@@ -21,6 +30,7 @@ import {
 	PITCHES,
 	panel,
 	pitch,
+	quirk,
 	scene,
 	stats,
 	TABS,
@@ -48,12 +58,21 @@ const sound = createSound();
 /** Vogelrufe zum Anhören (M2.17). */
 const CHIRPS = Object.keys(BIRD_CUES) as ChirpName[];
 
+/** Eigenheiten zum Ansehen: eine Vorliebe voll, keine, oder ein alter Senior (M3.16). */
+const quirksFor = (name: string) =>
+	name === "senior"
+		? quirksOf(NO_TRAITS, VIGOR_LEAST)
+		: name === "none"
+			? quirksOf(NO_TRAITS)
+			: quirksOf({ ...NO_TRAITS, [name]: 1 });
+
 /** Die Bühne ist da (oder endet): Klicks während des Ladens nachholen. */
 function onStage(created: Stage | undefined) {
 	live.stage = created;
 	if (!created) return;
 	created.setCharacter(character.value);
 	created.setHeft(heft.value);
+	created.setQuirks(quirksFor(quirk.value));
 	if (mood.value) created.setMood(mood.value);
 	else created.shuffle();
 }
@@ -198,6 +217,43 @@ export function Spike() {
 								>
 									{t("spike.heft.pant")}
 								</button>
+							</fieldset>
+							<fieldset class="spike-row" aria-label={t("spike.quirk.label")}>
+								{(["none", ...PREFERENCE_IDS, "senior"] as const).map(
+									(name) => (
+										<button
+											key={name}
+											type="button"
+											aria-pressed={quirk.value === name}
+											onClick={() => {
+												quirk.value = name;
+												live.stage?.setQuirks(quirksFor(name));
+											}}
+										>
+											{t(`spike.quirk.${name}`)}
+										</button>
+									),
+								)}
+							</fieldset>
+							<fieldset class="spike-row" aria-label={t("spike.act.label")}>
+								{(
+									[
+										["bow", BOW],
+										["goodNight", GOOD_NIGHT],
+										["tidy", TIDY],
+										["recovered", RECOVERED],
+										["star", LESSON_STAR],
+									] as const
+								).map(([name, reaction]) => (
+									<button
+										key={name}
+										type="button"
+										class="spike-action"
+										onClick={() => live.stage?.react(reaction)}
+									>
+										{t(`spike.act.${name}`)}
+									</button>
+								))}
 							</fieldset>
 						</>
 					)}

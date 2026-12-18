@@ -39,7 +39,7 @@ export const MOTIONS = {
 		sway: 0.5,
 		wobble: false,
 		ripples: false,
-		skips: ["sparkles"],
+		skips: ["sparkles", "glisten"],
 		instead: { hop: "look", wiggle: "look" },
 	},
 } as const satisfies Record<string, Motion>;

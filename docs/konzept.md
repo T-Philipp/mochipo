@@ -259,6 +259,8 @@ Die folgende Tabelle nennt die wichtigsten Stimmungen. Sie sind Kombinationen au
 
 Die Charakterzüge aus dem Stil-Baum sieht man: was Mochipo von sich aus tut (ein verspieltes hüpft öfter spontan), wie es sich bewegt (Tempo, Sprunghöhe, Wabbeligkeit), wie es auf den Finger reagiert (ein verschmustes lehnt sich in die Berührung) und wie es beim Öffnen begrüßt. Aus dem Startwert bekommt jedes Mochipo zusätzlich einen kleinen Bewegungs-Fingerabdruck. Der Kern berechnet nur die Charakterzüge; die Szene setzt sie um.
 
+**Eigenheiten statt starrer Charaktere (M3.16, BN).** Drei Bewegungs-Charaktere (ruhig, verspielt, verschmust) geben Tempo, Stimme und Grundton. Dazu zeigt jede Vorliebe eigene Einfälle und kleine optische Merkmale, je stärker, desto deutlicher; Züge mischen sich (`src/scene/quirks.ts`): flink hüpft öfter und federt mehr, neugierig späht umher und blinzelt seltener, die Wasserratte macht Bläschen und glänzt nass mit Tröpfchen, fleißig übt von selbst ein Stück Purzelbaum und steht straffer, der Genießer leckt sich die Lippen und hat rosigere Bäckchen, verschmust wiegt sich mit Herzen und ist weicher. Ein braves Mochipo (ab 50 % Erziehung, mit steigender öfter) verbeugt sich nach dem Essen, wiegt sich beim Licht aus zum „gute Nacht“ und räumt den Ball zur Seite. Der Senior wird mit jedem Tag ruhiger.
+
 ### Stimmungen (Schleife)
 
 | Stimmung | Wann | Körper | Augen | Extras |
@@ -269,13 +271,15 @@ Die Charakterzüge aus dem Stil-Baum sieht man: was Mochipo von sich aus tut (ei
 | Traurig | Laune ≤ 1 | zerfließt flach | groß, feucht, zittern | Träne |
 | Müde | kurz vor Schlafzeit | breiter, flacher | halb zu, nickt weg | – |
 | Krank | krank | blass, zittert | Spiralen | – |
-| Kritisch | kritisch | sehr blass, kaum Bewegung | halb zu, trüb | Schweißtropfen |
+| Kritisch | kritisch (seit M3.16 eigene Stimmung) | sehr blass, kaum Bewegung | halb zu | Schweißtropfen |
+| Geknickt | nach einem verlorenen Spiel (M3.22) | hält den Kopf hin | offen | Träne; Streicheln tröstet |
+| Beleidigt | Hunger oder Traurigkeit ist eine Weile zu sehen, und der Spieler tut derweil anderes (M3.16, BN); nie wegen Abwesenheit | dreht sich halb weg, plustert sich auf | zu | – |
 | Quengelig | grundloses Quengeln | plustert sich auf, vibriert | zusammengekniffen | Dampfwölkchen |
 | Schlafend | Schlafzeit | langsames Atmen | geschlossene Bögen | Zzz-Bläschen |
 
 ### Aktions-Animationen (einmalig)
 
-Mahlzeit (Happen wandert sichtbar durchs Gelee), Snack, Mahlzeit verweigern, Minispiel (Hüpfen links/rechts, Jubeln, Enttäuschung), Saubermachen (Schaumbad), Medizin, Loben, Schimpfen, Streicheln (Wabbelwelle), Einschlafen, Aufwachen, Schlüpfen, Entwicklung, Lebensende (wird zum Licht).
+Seit M3.16: Wieder gesund nach krank oder kritisch (großer Hüpfer mit Herzen, „Aufpäppeln macht Freude“). Mahlzeit (Happen wandert sichtbar durchs Gelee, kommt mit M3.20), Snack, Mahlzeit verweigern, Minispiel (Hüpfen links/rechts, Jubeln, Enttäuschung), Saubermachen (Schaumbad), Medizin, Loben, Schimpfen, Streicheln (Wabbelwelle), Einschlafen, Aufwachen, Schlüpfen, Entwicklung, Lebensende (wird zum Licht).
 
 ### Ebenen
 

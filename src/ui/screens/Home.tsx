@@ -13,6 +13,7 @@ import {
 	REACTIONS,
 	TRICK_SHOWS,
 } from "../../scene/expression";
+import { TIDY } from "../../scene/quirks";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";
@@ -561,7 +562,11 @@ export function Home({
 	 * Ball zu.
 	 */
 	function cheer(name: ItemName) {
-		const { seconds, returnsBall } = director.joy();
+		const { seconds, returnsBall, tidiesBall } = director.joy();
+		if (tidiesBall) {
+			tidy(name, seconds);
+			return;
+		}
 		if (!returnsBall) return;
 		window.setTimeout(
 			() => {
@@ -576,6 +581,25 @@ export function Home({
 				);
 				director.react(PUSH);
 				on.launchProp(name, { x, y: ball.y + 24 }, PUSH_FLIGHT);
+			},
+			seconds * PUSH_AFTER * 1000,
+		);
+	}
+
+	/**
+	 * Brav (M3.16, BN): Mochipo räumt den Ball nach dem Spielen zur Seite – ein kleiner Stups
+	 * zum näheren Rand der Bühne.
+	 */
+	function tidy(name: ItemName, seconds: number) {
+		window.setTimeout(
+			() => {
+				const on = game.stage.value;
+				const ball = on?.propAt(name);
+				if (!on || !ball || game.place.value !== here) return;
+				const right = ball.x >= window.innerWidth / 2;
+				const x = right ? window.innerWidth - 48 : 48;
+				director.react(TIDY);
+				on.launchProp(name, { x, y: ball.y }, PUSH_FLIGHT);
 			},
 			seconds * PUSH_AFTER * 1000,
 		);

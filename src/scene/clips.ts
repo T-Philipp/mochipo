@@ -197,6 +197,56 @@ export const CLIPS = {
 			{ at: 2.2, ease: "sine", values: { lean: 0.09, squash: 0.95 } },
 		],
 	},
+	/** Späht neugierig nach links und nach rechts (M3.16, Einfall „neugierig“). */
+	peek: {
+		duration: 2.2,
+		loop: false,
+		keys: [
+			{ at: 0, values: { lean: 0, squash: 1 } },
+			{ at: 0.35, ease: "out", values: { lean: -0.11, squash: 1.04 } },
+			{ at: 0.9, ease: "sine", values: { lean: -0.11 } },
+			{ at: 1.25, ease: "sine", values: { lean: 0.11, squash: 1.04 } },
+			{ at: 1.8, ease: "sine", values: { lean: 0.11 } },
+			{ at: 2.2, ease: "sine", values: { lean: 0, squash: 1 } },
+		],
+	},
+	/** Kleine Verbeugung: duckt sich, hält kurz und richtet sich wieder auf (M3.16, brav). */
+	bow: {
+		duration: 1.5,
+		loop: false,
+		keys: [
+			{ at: 0, values: { squash: 1, eyes: 1 } },
+			{ at: 0.4, ease: "out", values: { squash: 0.8, eyes: 0.2 } },
+			{ at: 0.9, ease: "sine", values: { squash: 0.82, eyes: 0.2 } },
+			{ at: 1.2, ease: "out", values: { squash: 1.05, eyes: 1 } },
+			{ at: 1.5, ease: "sine", values: { squash: 1 } },
+		],
+	},
+	/** Kritisch (M3.16): kraftlos, kaum Bewegung, die Augen halb zu. */
+	faint: {
+		duration: 5,
+		loop: true,
+		keys: [
+			{ at: 0, values: { squash: 0.9, melt: 0.22, eyes: 0.45 } },
+			{
+				at: 2.5,
+				ease: "sine",
+				values: { squash: 0.88, melt: 0.25, eyes: 0.4 },
+			},
+			{ at: 5, ease: "sine", values: { squash: 0.9, melt: 0.22, eyes: 0.45 } },
+		],
+	},
+	/** Beleidigt (M3.16): dreht sich weg und plustert sich ab und zu auf. */
+	sulk: {
+		duration: 3.2,
+		loop: true,
+		keys: [
+			{ at: 0, values: { lean: -0.1, squash: 0.97, puff: 0 } },
+			{ at: 1.2, ease: "sine", values: { lean: -0.12, puff: 0.12 } },
+			{ at: 1.6, ease: "out", values: { puff: 0 } },
+			{ at: 3.2, ease: "sine", values: { lean: -0.1, squash: 0.97 } },
+		],
+	},
 	/** Wiegt sich verträumt von einer Seite zur anderen. */
 	sway: {
 		duration: 2.4,
