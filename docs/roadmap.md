@@ -84,7 +84,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
 | M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test grün mit M3.16 |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
-| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | offen |
+| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | in Arbeit · Claude Code · 2026-12-18 · Plan entschieden (BO) |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | offen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
@@ -625,11 +625,17 @@ Im Browser, nicht in Blender. Animationen und Ausdrücke sind seit M0.6 und M2.x
 
 Neu am 2026-12-18 (Philipp, BN). Steht nach M3.16 und vor M3.17. Anlass: Die Erwachsenenzeit ist die längste (rund 60 bis 70 % der Besuche), bietet aber nichts Neues mehr – die drei Kunststücke sitzen spätestens in der Jugend, die sechs Fundstücke sind nach einigen Tagen gefunden. „Genießer“ wird man nur durch Kuchen, was BD widerspricht, und die Küche hat als einziger Ort kein Spiel.
 
-- [ ] Zwei, drei weitere Kunststücke, die erst Erwachsene lernen
-- [ ] Fundstücke, die erst ab einer späteren Stufe auftauchen
-- [ ] Ein kleines Küchenspiel (Vorschlag: Mochipo fängt Zutaten, die in einen Topf fallen, und darf am Ende kosten), zahlt auf „Genießer“ ein; Kuchen zählt weiter, aber nicht mehr als einziger Weg
-- [ ] Mehr Ereignisse, mit geringerem Vorrang: Regen auf der Wiese, Marienkäfer, Herbstblätter, kleiner Jubel an runden Lebenstagen
-- [ ] Zu Beginn den Plan hinterfragen; Simulator (Bots spielen das Küchenspiel über den Katalog), Tests, Konzept
+Plan entschieden am 2026-12-18 (BO). Leitgedanke: nicht mehr Inhalt, sondern verteilt – jede Stufe bringt etwas Neues, die Erwachsenenzeit wird kürzer.
+
+- [ ] Drei Kunststücke, die erst Erwachsene lernen, gestaffelt: je Woche der Erwachsenenzeit wird eins neu, Mochipo will es von sich aus üben
+- [ ] Vier Fundstücke nur für Erwachsene, höchstens einer alle fünf Tage, auf einem kleinen Wandbrett im Zimmer (Platzhalter-Bilder aus Blender)
+- [ ] Küchenspiel „Rezept“ erst ab erwachsen: Mochipo denkt an zwei bis vier Zutaten nacheinander, man wirft sie in derselben Reihenfolge in den Topf; gelungen kostet Mochipo; wer gewinnt, bekommt längere Rezepte. Laune wie die anderen Spiele, zählt voll auf „Genießer“, nicht satt, kein Gewicht. Kuchen zählt für „Genießer“ nur noch halb
+- [ ] Baby schlanker: nur Grundpflege, Streicheln, Ball und „Blüten fangen“; Verstecken und Seifenblasen ab dem Kind
+- [ ] Erwachsenenzeit 21 statt 30 Grundtage (Platzhalter); im Simulator geprüft, dass Reifeform und Geheimformen erreichbar bleiben
+- [ ] Mehr Ereignisse, zuletzt (geringerer Vorrang): Regen als kurzer Schauer auf der Wiese, nur wenn kein Spiel läuft, danach eine Pfütze zum Hüpfen (die Wasserratte lieber); Herbstblätter September bis November auf der Wiese; Marienkäfer im Zimmer oder auf der Wiese; kleiner Jubel bei der Begrüßung an Lebenstag 10, 20, 30, 40, 50
+- [x] Zu Beginn den Plan hinterfragen (BO, 2026-12-18)
+- [ ] Simulator (Bots spielen das Küchenspiel über den Katalog, Verfügbarkeit je Stufe), Tests, Regelversion, Konzept
+- [ ] Neue Laute vorerst aus dem Bestand; ein neuer Laut wird Philipp vorgespielt
 
 ### M3.17 Augenzustände und Ankerpunkte
 
@@ -759,6 +765,7 @@ Bis 2026-12-18 M4.2 (Neuordnung).
 - [ ] In der Testwoche gefragt, ob jemand das echte Wecken vermisst (R2, „frühestens nach der Testwoche“) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Gewicht (AS4 c, M2.18): nach dem Ausprobieren entscheiden, ob Minispiele für ein rundliches Mochipo etwas schwerer werden und dafür doppelt fürs Abnehmen zählen
 - [ ] Merkliste aus `docs/stand.md` durchgegangen (nachgetragen am 2026-12-18, Abgleich mit der Doku): ~~Stern zu häufig~~ (erledigt in M3.13: Vielseitigkeit, Schulkind 2 %), „Loben schlägt Schimpfen“ (Feinschliff, seit M3.15 neu zu bewerten), ~~Bots im Simulator spielen M2.15 nicht~~ (erledigt in M3.13: Bots wählen aus dem Katalog), „Offen aus Phase 1, ohne Zielaufgabe“
+- [ ] Länge des Lebens entschieden (BO): Die Erwachsenenzeit hat seit M3.23 21 Grundtage als Platzhalter; die Familie spielt nach der Testwoche weiter, damit es Erfahrung mit der Erwachsenenzeit gibt
 - [ ] Platzhalter aus M3.13 und M3.14 mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der neuen Formen
 - [ ] Erziehung (M3.22, BM): Faktoren und Quengeln beim Ankommen mit den Rückmeldungen eingestellt; dabei geprüft, ob Vielbesucher zu früh volle Erziehung haben (Simulator: Schulkind an Tag 7,7, Ziel war Tag 11) und ob das Quengeln beim Ankommen nervt
 
