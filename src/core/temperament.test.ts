@@ -53,7 +53,8 @@ describe("Angeborenes Temperament", () => {
 				values.reduce((sum, value) => sum + value, 0) / values.length;
 			expect(mean).toBeGreaterThan(maxTrait * 0.4);
 			expect(mean).toBeLessThan(maxTrait * 0.6);
-			expect(new Set(values).size).toBeGreaterThan(20);
+			// Auf Hundertstel: bis zum Höchstwert so viele Stufen
+			expect(new Set(values).size).toBeGreaterThan(maxTrait * 100 * 0.8);
 		}
 	});
 
@@ -90,7 +91,7 @@ describe("Angeborenes Temperament", () => {
 		};
 		for (const seed of SEEDS.slice(0, 20))
 			expect(inbornOf(seed, none)).toEqual({
-				temperament: { playful: 0, gourmand: 0, cuddly: 0, "night-owl": 0 },
+				temperament: Object.fromEntries(TEMPERED.map((trait) => [trait, 0])),
 				discipline: 0,
 			});
 	});
@@ -105,7 +106,9 @@ describe("Ein frisches Ei", () => {
 
 	it("nimmt auch den Startwert 0 als Startwert", () => {
 		expect(initialState(60, 0).temperament).toEqual(inbornOf(0).temperament);
-		expect(Object.keys(initialState(60, 0).temperament)).toHaveLength(4);
+		expect(Object.keys(initialState(60, 0).temperament)).toHaveLength(
+			TEMPERED.length,
+		);
 	});
 
 	it("würfelt mit den Zahlen, die man hereingibt, und bleibt bei höchstens 100 %", () => {
@@ -115,7 +118,7 @@ describe("Ein frisches Ei", () => {
 		};
 		expect(initialState(60, 7, undefined, none)).toMatchObject({
 			discipline: 0,
-			temperament: { playful: 0, gourmand: 0, cuddly: 0, "night-owl": 0 },
+			temperament: Object.fromEntries(TEMPERED.map((trait) => [trait, 0])),
 		});
 		const trained = {
 			...BALANCE,
@@ -160,15 +163,16 @@ describe("Ein frisches Ei", () => {
 describe("Temperament und Pflege", () => {
 	it("zählt als Zuschlag zum Erworbenen und bleibt bei höchstens 1", () => {
 		const base = initialState(60, null);
+		const { prior, shareForFull } = BALANCE.likes;
 		const tempered = {
 			...base,
-			temperament: { playful: 0.25, cuddly: 0.2 },
-			style: { ...base.style, plays: 4, strokes: 4 },
+			temperament: { nimble: 0.1, cuddly: 0.2 },
+			likes: { nimble: 2, cuddly: 6 },
 		};
 		const traits = traitsOf(tempered);
-		expect(traits.playful).toBe(0.75);
+		expect(traits.nimble).toBeCloseTo(2 / (8 + prior) / shareForFull + 0.1);
 		expect(traits.cuddly).toBe(1);
-		expect(traits.gourmand).toBe(0);
+		expect(traits.gourmet).toBe(0);
 	});
 
 	it("gilt nicht für brav und frech: Die hängen allein an der Erziehung", () => {
@@ -184,26 +188,39 @@ describe("Temperament und Pflege", () => {
 	it("lässt sich für die Geheimformen herausrechnen", () => {
 		const base = initialState(60, 7);
 		expect(learnedTraitsOf(base)).toMatchObject({
-			playful: 0,
-			gourmand: 0,
-			cuddly: 0,
-			"night-owl": 0,
+			...Object.fromEntries(TEMPERED.map((trait) => [trait, 0])),
 			obedient: base.discipline / 100,
 		});
 	});
 
-	it("bringt Abwechslung: Ohne besonderen Stil werden nicht alle Kinder gleich", () => {
+	it("bringt Abwechslung: Bei gleichem Spiel werden nicht alle Kinder gleich", () => {
+		// Jede Vorliebe gleich oft bedient, mittlere Erziehung: Das Angeborene gibt den Ausschlag
+		const even = Object.fromEntries(TEMPERED.map((trait) => [trait, 2]));
 		const forms = new Set(
-			SEEDS.map((seed) => chooseForm("child", initialState(60, seed)).id),
+			SEEDS.map(
+				(seed) =>
+					chooseForm("child", {
+						...initialState(60, seed),
+						discipline: 50,
+						likes: even,
+					}).id,
+			),
 		);
-		expect([...forms].sort()).toEqual(["child-gentle", "child-lively"]);
+		expect([...forms].sort()).toEqual([
+			"child-gentle",
+			"child-lively",
+			"child-splashy",
+		]);
 	});
 
 	it("lässt sich mit Pflege überstimmen: Jede Erwachsenenform bleibt für jedes Tier erreichbar", () => {
 		const styles = {
-			"adult-playful": { plays: 400 },
-			"adult-cuddly": { strokes: 400 },
-			"adult-gourmand": { snacks: 600, meals: 400 },
+			"adult-playful": { nimble: 400 },
+			"adult-cuddly": { cuddly: 400 },
+			"adult-gourmand": { gourmet: 400 },
+			"adult-explorer": { curious: 400 },
+			"adult-swimmer": { waterbaby: 400 },
+			"adult-acrobat": { diligent: 400 },
 		} as const;
 		for (const seed of SEEDS.slice(0, 100)) {
 			const born = initialState(60, seed);
@@ -214,7 +231,8 @@ describe("Temperament und Pflege", () => {
 					discipline: 50,
 					// Ein Pflegefehler und etwas Mittagspflege, damit keine Geheimform dazwischenkommt.
 					tallies: { teen: { careMistakes: 1, affectionDays: 3, strokes: 0 } },
-					style: { ...born.style, careTotal: 1000, careEvening: 0, ...style },
+					style: { ...born.style, careTotal: 1000, careEvening: 0 },
+					likes: style,
 				};
 				expect(chooseForm("adult", grown, CATALOG).id, `${seed}`).toBe(form);
 			}

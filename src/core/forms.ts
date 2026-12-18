@@ -18,11 +18,14 @@
  */
 import { BALANCE, type Balance, DAY } from "./balance";
 import type {
+	ActivityDef,
 	Affinity,
+	CareKind,
 	Catalog,
 	Condition,
 	FormDef,
 	FormId,
+	PreferenceId,
 	SleepWindow,
 	StageDef,
 	StageId,
@@ -34,7 +37,7 @@ import type {
  * Lebenslauf-Simulator) mit eigenen Zahlen rechnen, ohne dass hier etwas doppelt steht.
  */
 export function catalogFrom(balance: Balance): Catalog {
-	const { stages, formChoice, secrets, bloom, sleepByForm } = balance;
+	const { stages, formChoice, secrets, bloom, sleepByForm, likes } = balance;
 
 	const choice = { minScore: formChoice.minScore, minLead: formChoice.minLead };
 
@@ -82,22 +85,29 @@ export function catalogFrom(balance: Balance): Catalog {
 			{ id: "egg", stage: "egg", fallback: true },
 			{ id: "baby", stage: "baby", fallback: true },
 
+			// Formen seit M3.13 (AX4): jede Stufe eine echte Wahl. Neue Formen sind Platzhalter;
+			// wie sie aussehen, entsteht in M3.9.
 			{
 				id: "child-lively",
 				stage: "child",
 				fallback: true,
-				affinity: together(full("playful"), full("gourmand"), mild("cheeky")),
+				affinity: strongest(full("nimble"), full("curious"), mild("cheeky")),
 			},
 			{
 				id: "child-gentle",
 				stage: "child",
-				affinity: together(full("cuddly"), mild("obedient")),
+				affinity: strongest(full("cuddly"), full("gourmet"), mild("obedient")),
+			},
+			{
+				id: "child-splashy",
+				stage: "child",
+				affinity: strongest(full("waterbaby"), full("diligent")),
 			},
 
 			{
 				id: "teen-wild",
 				stage: "teen",
-				affinity: strongest(full("playful"), mild("cheeky")),
+				affinity: strongest(full("nimble"), mild("cheeky")),
 			},
 			{
 				id: "teen-gentle",
@@ -108,8 +118,18 @@ export function catalogFrom(balance: Balance): Catalog {
 				id: "teen-round",
 				stage: "teen",
 				fallback: true,
-				// Das Gewicht spricht mit (M2.18, AS4 b); den Umbau der Formwahl macht M3.13
-				affinity: strongest(full("gourmand"), full("round")),
+				// Das Gewicht spricht mit (M2.18, AS4 b)
+				affinity: strongest(full("gourmet"), full("round")),
+			},
+			{
+				id: "teen-explorer",
+				stage: "teen",
+				affinity: strongest(full("curious"), full("diligent")),
+			},
+			{
+				id: "teen-splashy",
+				stage: "teen",
+				affinity: strongest(full("waterbaby")),
 			},
 
 			// Geheimformen zuerst: Sie haben Vorrang, die seltenste vorn.
@@ -128,14 +148,10 @@ export function catalogFrom(balance: Balance): Catalog {
 						stages: ["child", "teen"],
 						value: secrets.starMinAffectionDays,
 					},
+					// Seit M3.13: vielseitig statt verspielt und verschmust
 					{
-						kind: "trait-at-least",
-						trait: "playful",
-						value: secrets.starMinActivity,
-					},
-					{
-						kind: "trait-at-least",
-						trait: "cuddly",
+						kind: "varied-at-least",
+						count: secrets.starVariedCount,
 						value: secrets.starMinActivity,
 					},
 				],
@@ -154,6 +170,11 @@ export function catalogFrom(balance: Balance): Catalog {
 						trait: "cuddly",
 						value: secrets.heartMinCuddly,
 					},
+					{
+						kind: "strokes-at-least",
+						stages: ["teen"],
+						value: secrets.heartMinStrokes,
+					},
 				],
 			},
 			{
@@ -171,12 +192,27 @@ export function catalogFrom(balance: Balance): Catalog {
 			{
 				id: "adult-playful",
 				stage: "adult",
-				affinity: strongest(full("playful")),
+				affinity: strongest(full("nimble")),
 			},
 			{
 				id: "adult-gourmand",
 				stage: "adult",
-				affinity: strongest(full("gourmand"), full("round")),
+				affinity: strongest(full("gourmet"), full("round")),
+			},
+			{
+				id: "adult-explorer",
+				stage: "adult",
+				affinity: strongest(full("curious")),
+			},
+			{
+				id: "adult-swimmer",
+				stage: "adult",
+				affinity: strongest(full("waterbaby")),
+			},
+			{
+				id: "adult-acrobat",
+				stage: "adult",
+				affinity: strongest(full("diligent")),
 			},
 			{
 				id: "adult-cuddly",
@@ -184,14 +220,17 @@ export function catalogFrom(balance: Balance): Catalog {
 				affinity: strongest(full("cuddly")),
 			},
 			{
+				// Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13)
 				id: "adult-dutiful",
 				stage: "adult",
-				affinity: strongest(mild("obedient")),
+				upbringing: true,
+				affinity: strongest(full("obedient")),
 			},
 			{
 				id: "adult-rascal",
 				stage: "adult",
-				affinity: strongest(mild("cheeky")),
+				upbringing: true,
+				affinity: strongest(full("cheeky")),
 			},
 			{ id: "adult-balanced", stage: "adult", fallback: true },
 		],
@@ -221,6 +260,60 @@ export function catalogFrom(balance: Balance): Catalog {
 				],
 			},
 		],
+
+		// Beschäftigungen (M3.13, AX1): Was die Oberfläche anbietet, steht hier mit den
+		// Vorlieben, auf die es einzahlt. Neues ist ein neuer Eintrag; ein Test prüft, dass
+		// nichts fehlt (`src/ui/game/activities.test.ts`). Essen zahlt auf nichts ein, es ist
+		// Pflicht; gezählt wird, welches Gericht man wählt (AX3).
+		activities: [
+			{
+				id: "play",
+				kind: "play",
+				generic: true,
+				feeds: { nimble: likes.some, curious: likes.some },
+			},
+			{ id: "blossoms", kind: "play", feeds: { nimble: likes.full } },
+			{ id: "hide", kind: "play", feeds: { curious: likes.full } },
+			{ id: "bubbles", kind: "play", feeds: { waterbaby: likes.full } },
+			{ id: "toy", kind: "toy", generic: true, feeds: { nimble: likes.full } },
+			{
+				id: "ball",
+				kind: "toy",
+				feeds: { nimble: likes.full },
+			},
+			{
+				id: "exercise",
+				kind: "exercise",
+				generic: true,
+				feeds: { diligent: likes.full },
+			},
+			{ id: "roll", kind: "exercise", feeds: { diligent: likes.full } },
+			{ id: "pancake", kind: "exercise", feeds: { diligent: likes.full } },
+			{ id: "star", kind: "exercise", feeds: { diligent: likes.full } },
+			{
+				// Streicheln gehört zu jedem Besuch; „verschmust“ ist, wer es mehr tut als anderes
+				id: "stroke",
+				kind: "stroke",
+				generic: true,
+				feeds: { cuddly: likes.some },
+			},
+			{
+				id: "snack",
+				kind: "snack",
+				generic: true,
+				feeds: { gourmet: likes.full },
+			},
+			{
+				// Flecken kommen vom Spielen; Waschen ist Pflicht wie Essen und zählt nicht
+				id: "wash",
+				kind: "wash",
+				generic: true,
+				feeds: {},
+			},
+			{ id: "meal", kind: "meal", generic: true, feeds: {} },
+			{ id: "meal-soup", kind: "meal", feeds: {} },
+			{ id: "meal-fruit", kind: "meal", feeds: {} },
+		],
 	};
 }
 
@@ -228,15 +321,43 @@ export function catalogFrom(balance: Balance): Catalog {
 export const CATALOG: Catalog = catalogFrom(BALANCE);
 
 /** Die Züge, die diese Version kennt. */
-export const TRAIT_IDS: readonly TraitId[] = [
-	"playful",
-	"gourmand",
+export const PREFERENCE_IDS: readonly PreferenceId[] = [
+	"nimble",
+	"curious",
+	"waterbaby",
+	"diligent",
 	"cuddly",
+	"gourmet",
+];
+
+/** Die Züge, die diese Version kennt: die Vorlieben, dazu Erziehung, Uhrzeit, Gewicht. */
+export const TRAIT_IDS: readonly TraitId[] = [
+	...PREFERENCE_IDS,
 	"obedient",
 	"cheeky",
 	"night-owl",
 	"round",
 ];
+
+/**
+ * Die Beschäftigung hinter einem Eintrag (M3.13, AX1): die genannte, wenn der Katalog sie
+ * für diese Art kennt, sonst die allgemeine dieser Art. `undefined`, wenn es keine gibt.
+ */
+export function activityOf(
+	kind: CareKind,
+	id: string | undefined,
+	catalog: Catalog = CATALOG,
+): ActivityDef | undefined {
+	const ofKind = catalog.activities.filter(
+		(activity) => activity.kind === kind,
+	);
+	return (
+		(id === undefined
+			? undefined
+			: ofKind.find((activity) => activity.id === id)) ??
+		ofKind.find((activity) => activity.generic)
+	);
+}
 
 // ── Nachschlagen ─────────────────────────────────────────────────────────────
 
@@ -381,6 +502,11 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 			if (!Number.isFinite(condition.value))
 				problems.push(`${owner}: Bedingung ohne Zahl`);
 			if (
+				condition.kind === "varied-at-least" &&
+				!(Number.isInteger(condition.count) && condition.count > 0)
+			)
+				problems.push(`${owner}: Vielseitig braucht eine Anzahl größer als 0`);
+			if (
 				condition.kind === "trait-at-least" &&
 				!TRAIT_IDS.includes(condition.trait)
 			)
@@ -479,6 +605,10 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 			problems.push(`${name}: entweder Bedingungen oder Neigung`);
 		if (!form.requires && !form.affinity && !form.fallback)
 			problems.push(`${name} kann nie gewählt werden`);
+		if (form.upbringing && (!form.affinity || form.requires || form.fallback))
+			problems.push(
+				`${name}: Eine Form der Erziehung braucht eine Neigung, nur sie`,
+			);
 		if (form.requires?.length === 0)
 			problems.push(`${name}: Bedingungen sind leer`);
 		if (form.sleep && !validWindow(form.sleep))
@@ -508,6 +638,50 @@ export function checkCatalog(catalog: Catalog = CATALOG): string[] {
 		if (!(growth.afterMinutes > 0))
 			problems.push(`${name}: Zeitpunkt muss größer als 0 sein`);
 		checkConditions(name, growth.requires);
+	}
+
+	// Beschäftigungen (M3.13, AX7): bekannte Vorlieben, je Art höchstens eine allgemeine,
+	// und jede Vorliebe führt zu mindestens einer Form
+	for (const id of duplicates(
+		catalog.activities.map((activity) => `${activity.kind}/${activity.id}`),
+	))
+		problems.push(`Beschäftigung „${id}“ kommt doppelt vor`);
+	for (const activity of catalog.activities) {
+		const name = `Beschäftigung „${activity.id}“`;
+		for (const [preference, weight] of Object.entries(activity.feeds)) {
+			if (!PREFERENCE_IDS.includes(preference as PreferenceId))
+				problems.push(`${name}: Vorliebe „${preference}“ ist unbekannt`);
+			if (!(weight > 0))
+				problems.push(`${name}: Gewicht muss größer als 0 sein`);
+		}
+	}
+	const kinds = new Set(catalog.activities.map((activity) => activity.kind));
+	for (const kind of kinds) {
+		const generic = catalog.activities.filter(
+			(activity) => activity.kind === kind && activity.generic,
+		);
+		if (generic.length !== 1)
+			problems.push(
+				`Art „${kind}“ braucht genau eine allgemeine Beschäftigung, hat ${generic.length}`,
+			);
+	}
+	const leading = new Set(
+		catalog.forms.flatMap((form) => [
+			...(form.affinity?.traits.map(({ trait }) => trait) ?? []),
+			...(form.requires ?? []).flatMap((condition) =>
+				condition.kind === "trait-at-least" ? [condition.trait] : [],
+			),
+		]),
+	);
+	for (const preference of PREFERENCE_IDS) {
+		if (!leading.has(preference))
+			problems.push(`Vorliebe „${preference}“ führt zu keiner Form`);
+		if (
+			!catalog.activities.some(
+				(activity) => (activity.feeds[preference] ?? 0) > 0,
+			)
+		)
+			problems.push(`Auf die Vorliebe „${preference}“ zahlt nichts ein`);
 	}
 
 	return problems;

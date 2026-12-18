@@ -6,44 +6,75 @@ import { BALANCE, DAY } from "./balance";
 const EMPTY = BALANCE.careMistakes.emptyMinutes;
 
 import { affinityOf, chooseForm, enterNextStage, grow, holds } from "./evolve";
-import { CATALOG, checkCatalog, formsOf } from "./forms";
+import {
+	CATALOG,
+	checkCatalog,
+	formsOf,
+	PREFERENCE_IDS,
+	TRAIT_IDS,
+} from "./forms";
 import { initialState } from "./state";
 import { tick } from "./tick";
 import { traitsOf } from "./traits";
-import type { Catalog, Condition, PetState, StageTally, Traits } from "./types";
+import type {
+	Catalog,
+	Condition,
+	PetState,
+	PreferenceId,
+	StageTally,
+	TraitId,
+	Traits,
+} from "./types";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 
-/** Ein Spielstil in Worten: wie stark jeder Zug sein soll, dazu die Erziehung. */
-interface Style {
-	playful?: number;
-	cuddly?: number;
-	/** Anteil der Snacks am Futter, 0 bis 1. Ab der Hälfte ist „verfressen“ voll. */
-	snackShare?: number;
+/** Ein Spielstil in Worten: wie stark jede Vorliebe sein soll, dazu die Erziehung. */
+type Style = Partial<Record<PreferenceId, number>> & {
 	/** Anteil der Pflege am Abend, 0 bis 1. */
 	evening?: number;
 	discipline?: number;
 	tallies?: Record<string, StageTally>;
+};
+
+/**
+ * Vorlieben, die genau diese Züge ergeben (M3.13): Anteil = Zug · `shareForFull`, die
+ * Dämpfung `prior` zählt mit. Geht nur, solange die Anteile zusammen unter 1 bleiben.
+ */
+function likesFor(style: Style): PetState["likes"] {
+	const { prior, shareForFull } = BALANCE.likes;
+	const wanted = PREFERENCE_IDS.map((id) => [id, style[id] ?? 0] as const);
+	const share = wanted.reduce(
+		(sum, [, value]) => sum + value * shareForFull,
+		0,
+	);
+	if (share >= 1) throw new Error("Diese Züge zusammen gibt es nicht");
+	const total = prior / (1 - share);
+	// Ein Hauch mehr, damit Rundung „genau 0,8“ nicht knapp darunter landen lässt
+	return Object.fromEntries(
+		wanted.map(([id, value]) => [
+			id,
+			value * shareForFull * total * (1 + 1e-9),
+		]),
+	);
 }
 
 /** Ein Zustand nach zehn gelebten Tagen mit diesem Spielstil. */
 function played(style: Style, change: Partial<PetState> = {}): PetState {
 	const days = 10;
-	const { playsPerDayForFull, strokesPerDayForFull } = BALANCE.traits;
-	const feedings = 996;
-	const snacks = Math.round((style.snackShare ?? 0) * 1000);
 	return {
 		...initialState(60, null),
 		livedMinutes: days * DAY,
 		minute: days * DAY,
 		discipline: style.discipline ?? 50,
 		tallies: style.tallies ?? {},
+		likes: likesFor(style),
+		likesAt: days * DAY,
 		style: {
-			plays: Math.round((style.playful ?? 0) * playsPerDayForFull * days),
-			strokes: Math.round((style.cuddly ?? 0) * strokesPerDayForFull * days),
-			snacks,
-			meals: feedings - snacks,
+			plays: 0,
+			strokes: 0,
+			snacks: 0,
+			meals: 996,
 			careTotal: 990,
 			careEvening: Math.round((style.evening ?? 0) * 1000),
 		},
@@ -53,30 +84,25 @@ function played(style: Style, change: Partial<PetState> = {}): PetState {
 const pick = (stage: string, style: Style) =>
 	chooseForm(stage, played(style)).id;
 
-const NO_TRAITS: Traits = {
-	playful: 0,
-	gourmand: 0,
-	cuddly: 0,
-	obedient: 0,
-	cheeky: 0,
-	"night-owl": 0,
-	round: 0,
-};
+const NO_TRAITS = Object.fromEntries(TRAIT_IDS.map((id) => [id, 0])) as Record<
+	TraitId,
+	number
+>;
 
 describe("Der Spielstil im Test", () => {
 	it("ergibt die Züge, die er beschreibt", () => {
 		const traits = traitsOf(
 			played({
-				playful: 0.9,
+				nimble: 0.9,
 				cuddly: 0.3,
-				snackShare: 0.25,
+				gourmet: 0.5,
 				evening: 0.8,
 				discipline: 75,
 			}),
 		);
-		expect(traits.playful).toBeCloseTo(0.9, 2);
+		expect(traits.nimble).toBeCloseTo(0.9, 2);
 		expect(traits.cuddly).toBeCloseTo(0.3, 2);
-		expect(traits.gourmand).toBeCloseTo(0.5, 2);
+		expect(traits.gourmet).toBeCloseTo(0.5, 2);
 		expect(traits["night-owl"]).toBeCloseTo(0.8, 2);
 		expect(traits.obedient).toBe(0.75);
 		expect(traits.cheeky).toBe(0.25);
@@ -135,7 +161,7 @@ describe("Bedingungen", () => {
 });
 
 describe("Neigung", () => {
-	const traits = { ...NO_TRAITS, playful: 0.8, gourmand: 0.2, cheeky: 1 };
+	const traits = { ...NO_TRAITS, nimble: 0.8, gourmet: 0.2, cheeky: 1 };
 
 	it("nimmt bei „am stärksten“ den stärksten gewichteten Zug", () => {
 		expect(
@@ -143,7 +169,7 @@ describe("Neigung", () => {
 				{
 					combine: "strongest",
 					traits: [
-						{ trait: "playful", weight: 1 },
+						{ trait: "nimble", weight: 1 },
 						{ trait: "cheeky", weight: 0.5 },
 					],
 				},
@@ -158,8 +184,8 @@ describe("Neigung", () => {
 				{
 					combine: "together",
 					traits: [
-						{ trait: "playful", weight: 1 },
-						{ trait: "gourmand", weight: 1 },
+						{ trait: "nimble", weight: 1 },
+						{ trait: "gourmet", weight: 1 },
 						{ trait: "cheeky", weight: 0.5 },
 					],
 				},
@@ -183,16 +209,20 @@ describe("Neigung", () => {
 });
 
 describe("Kind", () => {
-	it("wird lebhaft, wenn verspielt, frech und verfressen zusammen überwiegen", () => {
-		expect(pick("child", { playful: 1, discipline: 0 })).toBe("child-lively");
-		expect(pick("child", { snackShare: 0.5, playful: 0.5 })).toBe(
-			"child-lively",
-		);
+	it("wird lebhaft, wenn flink, neugierig oder frech am stärksten ist", () => {
+		expect(pick("child", { nimble: 1, discipline: 0 })).toBe("child-lively");
+		expect(pick("child", { curious: 0.9 })).toBe("child-lively");
 	});
 
-	it("wird sanft, wenn verschmust und brav zusammen überwiegen", () => {
+	it("wird sanft, wenn verschmust, Genießer oder brav am stärksten ist", () => {
 		expect(pick("child", { cuddly: 1, discipline: 100 })).toBe("child-gentle");
 		expect(pick("child", { cuddly: 0.9, discipline: 0 })).toBe("child-gentle");
+		expect(pick("child", { gourmet: 1, nimble: 0.5 })).toBe("child-gentle");
+	});
+
+	it("wird zur Wasserratte, wenn Wasserratte oder fleißig am stärksten ist (M3.13)", () => {
+		expect(pick("child", { waterbaby: 0.9 })).toBe("child-splashy");
+		expect(pick("child", { diligent: 0.9, nimble: 0.3 })).toBe("child-splashy");
 	});
 
 	it("wird lebhaft, wenn niemand etwas Besonderes getan hat", () => {
@@ -202,7 +232,7 @@ describe("Kind", () => {
 
 describe("Jugend", () => {
 	it("wird wild, wenn verspielt oder frech am stärksten ist", () => {
-		expect(pick("teen", { playful: 0.9 })).toBe("teen-wild");
+		expect(pick("teen", { nimble: 0.9 })).toBe("teen-wild");
 		expect(pick("teen", { discipline: 0 })).toBe("teen-wild");
 	});
 
@@ -212,15 +242,15 @@ describe("Jugend", () => {
 	});
 
 	it("wird rund, wenn verfressen am stärksten ist", () => {
-		expect(pick("teen", { snackShare: 0.5 })).toBe("teen-round");
+		expect(pick("teen", { gourmet: 1 })).toBe("teen-round");
 	});
 
 	it("wird rund, wenn kein Zug heraussticht", () => {
-		expect(pick("teen", { playful: 0.3, cuddly: 0.3, snackShare: 0.1 })).toBe(
+		expect(pick("teen", { nimble: 0.3, cuddly: 0.3, gourmet: 0.2 })).toBe(
 			"teen-round",
 		);
 		// Zwei gleich starke Seiten: kein Vorsprung.
-		expect(pick("teen", { playful: 0.8, cuddly: 0.8 })).toBe("teen-round");
+		expect(pick("teen", { nimble: 0.8, cuddly: 0.8 })).toBe("teen-round");
 	});
 });
 
@@ -234,7 +264,7 @@ describe("Erwachsen", () => {
 			chooseForm(
 				"adult",
 				played(
-					{ playful: 0.5, tallies: slip },
+					{ nimble: 0.5, tallies: slip },
 					{ stage: "teen", weight: (teen * percent) / 100 },
 				),
 			).id;
@@ -243,33 +273,31 @@ describe("Erwachsen", () => {
 	});
 
 	it("zeigt den Zug, der am stärksten ist", () => {
-		expect(pick("adult", { playful: 0.9 })).toBe("adult-playful");
-		expect(pick("adult", { snackShare: 0.5 })).toBe("adult-gourmand");
+		expect(pick("adult", { nimble: 0.9 })).toBe("adult-playful");
+		expect(pick("adult", { gourmet: 1 })).toBe("adult-gourmand");
 		expect(pick("adult", { cuddly: 0.7 })).toBe("adult-cuddly");
-		expect(
-			pick("adult", { discipline: 100, playful: 0.3, tallies: slip }),
-		).toBe("adult-dutiful");
+		expect(pick("adult", { discipline: 100, nimble: 0.3, tallies: slip })).toBe(
+			"adult-dutiful",
+		);
 		expect(pick("adult", { discipline: 0, cuddly: 0.3 })).toBe("adult-rascal");
 	});
 
 	it("bleibt ausgeglichen, wenn kein Zug heraussticht", () => {
-		const even = { playful: 0.3, cuddly: 0.3, snackShare: 0.1, discipline: 50 };
+		const even = { nimble: 0.3, cuddly: 0.3, gourmet: 0.2, discipline: 50 };
 		expect(pick("adult", even)).toBe("adult-balanced");
 		// Stark, aber gleichauf: kein Vorsprung.
-		expect(pick("adult", { playful: 0.9, cuddly: 0.9 })).toBe("adult-balanced");
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.9 })).toBe("adult-balanced");
 		// Knapp unter und knapp über dem nötigen Vorsprung.
-		expect(pick("adult", { playful: 0.9, cuddly: 0.825 })).toBe(
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.825 })).toBe(
 			"adult-balanced",
 		);
-		expect(pick("adult", { playful: 0.9, cuddly: 0.775 })).toBe(
-			"adult-playful",
-		);
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.775 })).toBe("adult-playful");
 	});
 
 	it("zählt brav und frech schwächer als das, was man mit Mochipo tut", () => {
 		// Voll erzogen (0,7) gegen deutlich verspielt (0,85): verspielt gewinnt.
 		expect(
-			pick("adult", { discipline: 100, playful: 0.85, tallies: slip }),
+			pick("adult", { discipline: 100, nimble: 0.85, tallies: slip }),
 		).toBe("adult-playful");
 	});
 });
@@ -277,18 +305,20 @@ describe("Erwachsen", () => {
 describe("Geheimformen", () => {
 	const clean = {
 		child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
-		teen: { careMistakes: 0, affectionDays: 7, strokes: 0 },
+		teen: { careMistakes: 0, affectionDays: 7, strokes: 30 },
 	};
 
-	/** Der Stil, der den Stern verdient: alles gemacht, nichts versäumt. */
+	/** Der Stil, der den Stern verdient: vielseitig, nichts versäumt (seit M3.13). */
 	const star = {
 		discipline: 100,
-		playful: 0.5,
+		nimble: 0.5,
 		cuddly: 0.5,
+		curious: 0.5,
+		waterbaby: 0.5,
 		tallies: clean,
 	};
 
-	it("Stern: makellose Jugend, volle Erziehung, jeden Tag Zuwendung, viel gespielt und gestreichelt", () => {
+	it("Stern: makellose Jugend, volle Erziehung, jeden Tag Zuwendung, vielseitig", () => {
 		expect(pick("adult", star)).toBe("secret-star");
 	});
 
@@ -299,9 +329,9 @@ describe("Geheimformen", () => {
 			teen: { careMistakes: 0, affectionDays: 5, strokes: 0 },
 		};
 		expect(pick("adult", { ...star, tallies: gap })).not.toBe("secret-star");
-		// … oder kaum gespielt, kaum gestreichelt.
-		expect(pick("adult", { ...star, playful: 0.4 })).not.toBe("secret-star");
-		expect(pick("adult", { ...star, cuddly: 0.4 })).not.toBe("secret-star");
+		// … oder nicht vielseitig: nur drei Vorlieben deutlich
+		expect(pick("adult", { ...star, nimble: 0.3 })).not.toBe("secret-star");
+		expect(pick("adult", { ...star, cuddly: 0.3 })).not.toBe("secret-star");
 		// … oder nur erzogen und fehlerfrei gepflegt: Das ergibt die brave Form.
 		expect(pick("adult", { discipline: 100, tallies: clean })).toBe(
 			"adult-dutiful",
@@ -323,22 +353,20 @@ describe("Geheimformen", () => {
 	});
 
 	it("Herz: an fast jedem Tag der Jugend Zuwendung und sehr verschmust", () => {
-		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
 		expect(pick("adult", { cuddly: 0.8, tallies: loved })).toBe("secret-heart");
 	});
 
 	it("Herz nicht: zwei Tage ohne Zuwendung oder nicht verschmust genug", () => {
 		const gap = { teen: { careMistakes: 0, affectionDays: 5, strokes: 0 } };
-		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
 		expect(pick("adult", { cuddly: 0.9, tallies: gap })).toBe("adult-cuddly");
 		expect(pick("adult", { cuddly: 0.7, tallies: loved })).toBe("adult-cuddly");
 	});
 
 	it("Mond: überwiegend am Abend gepflegt", () => {
-		expect(pick("adult", { evening: 0.71, playful: 0.9 })).toBe("secret-moon");
-		expect(pick("adult", { evening: 0.69, playful: 0.9 })).toBe(
-			"adult-playful",
-		);
+		expect(pick("adult", { evening: 0.71, nimble: 0.9 })).toBe("secret-moon");
+		expect(pick("adult", { evening: 0.69, nimble: 0.9 })).toBe("adult-playful");
 	});
 
 	it("lassen einen Tag Spielraum: Der Tag des Stufenwechsels fällt je nach Uhrzeit der alten oder der neuen Stufe zu", () => {
@@ -347,12 +375,12 @@ describe("Geheimformen", () => {
 			teen: { careMistakes: 0, affectionDays: 6, strokes: 0 },
 		};
 		expect(pick("adult", { ...star, tallies: nine })).toBe("secret-star");
-		const six = { teen: { careMistakes: 3, affectionDays: 6, strokes: 0 } };
+		const six = { teen: { careMistakes: 3, affectionDays: 6, strokes: 30 } };
 		expect(pick("adult", { cuddly: 0.8, tallies: six })).toBe("secret-heart");
 	});
 
 	it("gibt es nicht geschenkt: Das angeborene Temperament zählt für sie nicht", () => {
-		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 0 } };
+		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
 		// Erworben 0,6, angeboren 0,25: zusammen über der Schwelle des Herzens.
 		const gifted = played(
 			{ cuddly: 0.6, tallies: loved },
@@ -367,14 +395,14 @@ describe("Geheimformen", () => {
 		);
 		// Abends gepflegt 0,5 plus Nachteule von Geburt: kein Mond.
 		const owl = played(
-			{ evening: 0.5, playful: 0.9 },
+			{ evening: 0.5, nimble: 0.9 },
 			{ temperament: { "night-owl": 0.29 } },
 		);
 		expect(chooseForm("adult", owl).id).toBe("adult-playful");
 	});
 
 	it("haben Vorrang in der Reihenfolge Stern, Herz, Mond", () => {
-		const all = { ...star, cuddly: 1, evening: 1 };
+		const all = { ...star, cuddly: 0.85, evening: 1 };
 		expect(pick("adult", all)).toBe("secret-star");
 		expect(pick("adult", { ...all, discipline: 50 })).toBe("secret-heart");
 		expect(pick("adult", { ...all, discipline: 50, cuddly: 0.5 })).toBe(
@@ -383,7 +411,7 @@ describe("Geheimformen", () => {
 	});
 
 	it("gibt es erst als Erwachsene", () => {
-		const all = { ...star, cuddly: 1, evening: 1 };
+		const all = { ...star, cuddly: 0.85, evening: 1 };
 		expect(pick("teen", all)).toBe("teen-gentle");
 	});
 });
@@ -405,13 +433,13 @@ describe("Jede Form ist erreichbar", () => {
 	};
 	const perfect = {
 		child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
-		teen: { careMistakes: 0, affectionDays: 7, strokes: 0 },
+		teen: { careMistakes: 0, affectionDays: 7, strokes: 30 },
 	};
 
 	it("über einen definierten Spielverlauf vom Ei an", () => {
-		const gamer: Style = { playful: 1, discipline: 0 };
+		const gamer: Style = { nimble: 1, discipline: 0 };
 		const cuddler: Style = { cuddly: 0.7, discipline: 50 };
-		const snacker: Style = { snackShare: 0.6, discipline: 50 };
+		const snacker: Style = { gourmet: 1, discipline: 50 };
 		const paths = [
 			life({}, gamer, gamer, gamer),
 			life({}, cuddler, cuddler, cuddler),
@@ -421,7 +449,7 @@ describe("Jede Form ist erreichbar", () => {
 				tallies: { teen: { careMistakes: 1, affectionDays: 2, strokes: 0 } },
 			}),
 			life({}, gamer, gamer, { discipline: 0 }),
-			life({}, snacker, {}, { playful: 0.3, cuddly: 0.3 }),
+			life({}, snacker, {}, { nimble: 0.3, cuddly: 0.3 }),
 			life({}, gamer, gamer, { ...gamer, evening: 0.9 }),
 			life({}, cuddler, cuddler, {
 				cuddly: 1,
@@ -430,21 +458,35 @@ describe("Jede Form ist erreichbar", () => {
 			}),
 			life({}, cuddler, cuddler, {
 				discipline: 100,
-				playful: 0.5,
+				nimble: 0.5,
 				cuddly: 0.5,
+				curious: 0.5,
+				waterbaby: 0.5,
 				tallies: perfect,
 			}),
+			// Neu in M3.13: neugierig, Wasserratte, fleißig
+			life({}, { curious: 1 }, { curious: 1 }, { curious: 1 }),
+			life({}, { waterbaby: 1 }, { waterbaby: 1 }, { waterbaby: 1 }),
+			life(
+				{},
+				{ diligent: 1 },
+				{ diligent: 0.6, curious: 0.3 },
+				{ diligent: 1 },
+			),
 		];
 		expect(paths).toEqual([
 			["egg", "baby", "child-lively", "teen-wild", "adult-playful"],
 			["egg", "baby", "child-gentle", "teen-gentle", "adult-cuddly"],
-			["egg", "baby", "child-lively", "teen-round", "adult-gourmand"],
+			["egg", "baby", "child-gentle", "teen-round", "adult-gourmand"],
 			["egg", "baby", "child-gentle", "teen-gentle", "adult-dutiful"],
 			["egg", "baby", "child-lively", "teen-wild", "adult-rascal"],
-			["egg", "baby", "child-lively", "teen-round", "adult-balanced"],
+			["egg", "baby", "child-gentle", "teen-round", "adult-balanced"],
 			["egg", "baby", "child-lively", "teen-wild", "secret-moon"],
 			["egg", "baby", "child-gentle", "teen-gentle", "secret-heart"],
 			["egg", "baby", "child-gentle", "teen-gentle", "secret-star"],
+			["egg", "baby", "child-lively", "teen-explorer", "adult-explorer"],
+			["egg", "baby", "child-splashy", "teen-splashy", "adult-swimmer"],
+			["egg", "baby", "child-splashy", "teen-explorer", "adult-acrobat"],
 		]);
 		const reached = new Set(paths.flat());
 		expect([...reached].sort()).toEqual(
@@ -455,7 +497,7 @@ describe("Jede Form ist erreichbar", () => {
 	it("ohne dass ein früherer Weg etwas verbaut", () => {
 		// Vom sanften Kind zur wilden Jugend zur verschmusten Erwachsenenform.
 		expect(
-			life({}, { cuddly: 1, discipline: 100 }, { playful: 1 }, { cuddly: 0.7 }),
+			life({}, { cuddly: 1, discipline: 100 }, { nimble: 1 }, { cuddly: 0.7 }),
 		).toEqual(["egg", "baby", "child-gentle", "teen-wild", "adult-cuddly"]);
 	});
 });
@@ -463,7 +505,7 @@ describe("Jede Form ist erreichbar", () => {
 describe("Stufenwechsel", () => {
 	it("setzt Stufe, Form und den Beginn der neuen Stufe", () => {
 		const teen = played(
-			{ playful: 0.9 },
+			{ nimble: 0.9 },
 			{ stage: "teen", form: "teen-wild", weight: 23 },
 		);
 		const adult = enterNextStage(teen);
@@ -484,7 +526,7 @@ describe("Stufenwechsel", () => {
 
 	it("behält als Senior die Form", () => {
 		for (const form of formsOf("adult")) {
-			const adult = played({ playful: 1 }, { stage: "adult", form: form.id });
+			const adult = played({ nimble: 1 }, { stage: "adult", form: form.id });
 			expect(enterNextStage(adult)).toMatchObject({
 				stage: "senior",
 				form: form.id,
@@ -701,7 +743,7 @@ describe("Ein Leben im Minutentakt", () => {
 	it("wählt die Form nach dem Stil, mit dem gespielt wurde", () => {
 		const gamer = (state: PetState): PetState => ({
 			...state,
-			style: { ...state.style, plays: 400 },
+			likes: { nimble: 400 },
 		});
 		let current = gamer(initialState(60, null));
 		current = live(current, 10 + 11 * DAY);
@@ -885,17 +927,17 @@ describe("Reifeform", () => {
 				},
 			],
 		};
-		const born = { temperament: { cuddly: 0.25 } };
-		// Gut 14 Tage gelebt: 36 Streichler sind 0,64 – mit dem Angeborenen 0,89.
-		const strokes = (count: number) => ({
+		const born = { temperament: { cuddly: 0.15 } };
+		// Erworben 0,7 – mit dem Angeborenen 0,85, aber das zählt hier nicht.
+		const cuddled = (value: number) => ({
 			...adult(good, born),
-			style: { ...played({}).style, strokes: count },
+			likes: played({ cuddly: value }).likes,
 		});
-		const almost = strokes(36);
+		const almost = cuddled(0.7);
 		expect(traitsOf(almost).cuddly).toBeGreaterThan(0.8);
 		expect(grow(almost, catalog).growths).toEqual([]);
-		// 48 Streichler sind 0,85 – verdient.
-		const earned = strokes(48);
+		// Erworben 0,85 – verdient.
+		const earned = cuddled(0.85);
 		expect(grow(earned, catalog).growths).toEqual(["blush"]);
 	});
 
@@ -939,7 +981,7 @@ describe("Wahl im Einzelnen", () => {
 					fallback: true,
 					affinity: {
 						combine: "strongest",
-						traits: [{ trait: "playful", weight: 1 }],
+						traits: [{ trait: "nimble", weight: 1 }],
 					},
 				},
 				{
@@ -947,23 +989,23 @@ describe("Wahl im Einzelnen", () => {
 					stage: "child",
 					affinity: {
 						combine: "strongest",
-						traits: [{ trait: "playful", weight: 1 }],
+						traits: [{ trait: "nimble", weight: 1 }],
 					},
 				},
 			],
 		};
-		expect(chooseForm("child", played({ playful: 0.6 }), tie).id).toBe(
+		expect(chooseForm("child", played({ nimble: 0.6 }), tie).id).toBe(
 			"child-first",
 		);
 	});
 
 	it("rechnet die Züge mit den Zahlen, die man hereingibt", () => {
-		// Mit strengerem Maß für „verspielt“ reicht derselbe Stil nicht mehr.
+		// Mit strengerem Maß für eine Vorliebe reicht derselbe Stil nicht mehr.
 		const strict = {
 			...BALANCE,
-			traits: { ...BALANCE.traits, playsPerDayForFull: 40 },
+			likes: { ...BALANCE.likes, shareForFull: 0.9 },
 		};
-		const gamer = played({ playful: 0.9 });
+		const gamer = played({ nimble: 0.9 });
 		expect(chooseForm("adult", gamer).id).toBe("adult-playful");
 		expect(chooseForm("adult", gamer, undefined, strict).id).toBe(
 			"adult-balanced",
@@ -974,7 +1016,7 @@ describe("Wahl im Einzelnen", () => {
 
 	it("lässt einen Vorsprung gelten, der genau die Schwelle trifft", () => {
 		// 0,9 gegen 0,8: Im Rechner ist die Differenz knapp kleiner als 0,1.
-		expect(pick("adult", { playful: 0.9, cuddly: 0.8 })).toBe("adult-playful");
+		expect(pick("adult", { nimble: 0.9, cuddly: 0.8 })).toBe("adult-playful");
 	});
 });
 
@@ -1058,7 +1100,7 @@ describe("Erweiterung nur über Daten", () => {
 					: stage,
 			),
 		};
-		const gamer = played({ playful: 0.9 });
+		const gamer = played({ nimble: 0.9 });
 		expect(chooseForm("adult", gamer).id).toBe("adult-playful");
 		expect(chooseForm("adult", gamer, strict).id).toBe("adult-balanced");
 	});

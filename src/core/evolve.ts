@@ -18,8 +18,15 @@
  * angeboren und zählt überall mit, sie ist ein sichtbarer Wert.
  */
 import { BALANCE, type Balance } from "./balance";
-import { CATALOG, fallbackForm, formsOf, stageOf } from "./forms";
+import {
+	CATALOG,
+	fallbackForm,
+	formsOf,
+	PREFERENCE_IDS,
+	stageOf,
+} from "./forms";
 import { stageIsOver } from "./lifespan";
+import { keepsakeOf } from "./likes";
 import { isSleepTime } from "./sleep";
 import { affectionDays, careMistakes, strokesIn } from "./state";
 import { learnedTraitsOf, traitsOf } from "./traits";
@@ -49,6 +56,11 @@ export function holds(
 			return (traits[condition.trait] ?? Number.NaN) >= condition.value;
 		case "discipline-at-least":
 			return state.discipline >= condition.value;
+		case "varied-at-least":
+			return (
+				PREFERENCE_IDS.filter((id) => (traits[id] ?? 0) >= condition.value)
+					.length >= condition.count
+			);
 		case "care-mistakes-at-most":
 			return careMistakes(state, condition.stages) <= condition.value;
 		case "affection-days-at-least":
@@ -92,22 +104,29 @@ export function chooseForm(
 	if (secret) return secret;
 
 	// Nach Neigung ordnen; bei Gleichstand bleibt die Reihenfolge des Katalogs.
-	const ranked = candidates
-		.flatMap((form) =>
-			form.affinity && !form.requires
-				? [{ form, score: affinityOf(form.affinity, traits) }]
-				: [],
-		)
-		.sort((a, b) => b.score - a.score);
+	const rank = (forms: readonly FormDef[]) =>
+		forms
+			.flatMap((form) =>
+				form.affinity && !form.requires
+					? [{ form, score: affinityOf(form.affinity, traits) }]
+					: [],
+			)
+			.sort((a, b) => b.score - a.score);
+	const ranked = rank(candidates.filter((form) => !form.upbringing));
 	const [best, second] = ranked;
-	if (!best) return fallbackForm(stageDef.id, catalog);
-
 	const { choice } = stageDef;
-	if (!choice) return best.form;
+	if (best && !choice) return best.form;
 	const standsOut =
+		best !== undefined &&
+		choice !== undefined &&
 		best.score + EPSILON >= choice.minScore &&
 		best.score - (second?.score ?? 0) + EPSILON >= choice.minLead;
-	return standsOut ? best.form : fallbackForm(stageDef.id, catalog);
+	if (standsOut) return best.form;
+	// Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13); sonst der Ersatz
+	const [raised] = rank(candidates.filter((form) => form.upbringing));
+	if (raised && raised.score + EPSILON >= balance.formChoice.upbringingMin)
+		return raised.form;
+	return fallbackForm(stageDef.id, catalog);
 }
 
 /** Wechselt in die nächste Stufe und wählt dabei, wenn die Stufe es verlangt, die Form. */
@@ -119,8 +138,11 @@ export function enterNextStage(
 	const from = stageOf(state.stage, catalog);
 	if (from.next === null) return state;
 	const to = stageOf(from.next, catalog);
+	// Ein Andenken an die Stufe, die zu Ende geht: ihre stärkste Vorliebe (M3.13, AX6)
+	const keepsake = keepsakeOf(state, balance);
 	return {
 		...state,
+		keepsakes: keepsake ? [...state.keepsakes, keepsake] : state.keepsakes,
 		stage: to.id,
 		form: to.keepsForm
 			? state.form

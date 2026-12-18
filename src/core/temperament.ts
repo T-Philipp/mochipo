@@ -12,9 +12,12 @@ import type { PetState, TraitId } from "./types";
 
 /** Züge mit angeborenem Zuschlag. Brav und frech stecken in der Erziehung zu Beginn. */
 export const TEMPERED: readonly TraitId[] = [
-	"playful",
-	"gourmand",
+	"nimble",
+	"curious",
+	"waterbaby",
+	"diligent",
 	"cuddly",
+	"gourmet",
 	"night-owl",
 ];
 

@@ -229,7 +229,9 @@ describe("Spielen", () => {
 		expect(exercised.weight).toBeCloseTo(
 			15 + (10 * BALANCE.care.exercise.weightPercent) / 100,
 		);
-		expect(exercised).toEqual({ ...heavy, weight: exercised.weight });
+		// Seit M3.13 auch Zuwendung wie ein Streicheln, und es zahlt auf „fleißig“ ein
+		expect(exercised.mood).toBe(heavy.mood + BALANCE.care.exercise.mood);
+		expect(exercised.likes.diligent).toBeGreaterThan(0);
 		expect(done(apply(state(), "exercise")).weight).toBe(10);
 		expect(
 			reason(

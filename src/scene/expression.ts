@@ -197,8 +197,9 @@ export const backdropFor = (
 
 /** Charakter der Figur nach dem stärksten Zug: verspielt, verschmust, sonst ruhig. */
 export function characterFor(traits: Traits): CharacterName {
-	if (traits.playful >= 0.5 && traits.playful >= traits.cuddly)
-		return "playful";
+	// Verspielt wirkt, wer flink oder neugierig ist (seit M3.13 zwei Vorlieben)
+	const playful = Math.max(traits.nimble, traits.curious);
+	if (playful >= 0.5 && playful >= traits.cuddly) return "playful";
 	if (traits.cuddly >= 0.5) return "cuddly";
 	return "calm";
 }

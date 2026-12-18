@@ -155,11 +155,14 @@ describe("Füllstände der Blasen", () => {
 });
 
 describe("Charakter", () => {
-	it("folgt dem stärksten Zug: verspielt, verschmust, sonst ruhig", () => {
+	it("folgt dem stärksten Zug: verspielt (flink oder neugierig), verschmust, sonst ruhig", () => {
 		const traits = (change: Partial<Traits>): Traits => ({
-			playful: 0,
-			gourmand: 0,
+			nimble: 0,
+			curious: 0,
+			waterbaby: 0,
+			diligent: 0,
 			cuddly: 0,
+			gourmet: 0,
 			obedient: 0,
 			cheeky: 1,
 			"night-owl": 0,
@@ -167,10 +170,11 @@ describe("Charakter", () => {
 			...change,
 		});
 		expect(characterFor(traits({}))).toBe("calm");
-		expect(characterFor(traits({ playful: 0.6 }))).toBe("playful");
+		expect(characterFor(traits({ nimble: 0.6 }))).toBe("playful");
+		expect(characterFor(traits({ curious: 0.6 }))).toBe("playful");
 		expect(characterFor(traits({ cuddly: 0.6 }))).toBe("cuddly");
-		expect(characterFor(traits({ playful: 0.6, cuddly: 0.7 }))).toBe("cuddly");
-		expect(characterFor(traits({ playful: 0.4, cuddly: 0.4 }))).toBe("calm");
+		expect(characterFor(traits({ nimble: 0.6, cuddly: 0.7 }))).toBe("cuddly");
+		expect(characterFor(traits({ nimble: 0.4, cuddly: 0.4 }))).toBe("calm");
 	});
 });
 

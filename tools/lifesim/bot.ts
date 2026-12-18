@@ -7,11 +7,62 @@
  * ins Bett bringen (Licht aus).
  * Wie oft er spielt und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Seine Pflege prägt den Charakter.
+ *
+ * Seit M3.13 (AX5) wählt er, womit er spielt, aus dem Katalog der Beschäftigungen: Spiele,
+ * Spielzeug, Übungen, je nach seinem Liebling öfter das, was darauf einzahlt. Ein neues
+ * Spiel im Katalog spielt er also von selbst. Das Gericht wählt er zufällig.
  */
 import { isProud } from "../../src/core/actions";
+import { BALANCE } from "../../src/core/balance";
+import { CATALOG, PREFERENCE_IDS } from "../../src/core/forms";
 import { isBedtime, isSleepTime } from "../../src/core/sleep";
-import type { CareAction, Pet, PetState } from "../../src/core/types";
+import type {
+	ActivityDef,
+	CareAction,
+	Pet,
+	PetState,
+	PreferenceId,
+} from "../../src/core/types";
 import { MAX_PLAYS, type Profile } from "./profiles";
+
+/** So viel öfter wählt ein Bot, was auf seinen Liebling einzahlt. */
+const FAVOURITE = 4;
+/** Ein Liebling „verschmust“ spielt höchstens so oft je Besuch, „Genießer“ nascht so oft. */
+const CUDDLY_PLAYS = 2;
+const GOURMET_SNACKS = 0.4;
+/** Übungen gibt es ab der Stufe Kind (wie die Kunststücke im Spiel). */
+const EXERCISE_FROM_CHILD = true;
+
+/** Was ein Bot freiwillig tun kann: Spiele, Spielzeug, Übungen aus dem Katalog. */
+const JOYS: readonly ActivityDef[] = CATALOG.activities.filter(
+	(activity) =>
+		!activity.generic &&
+		Object.keys(activity.feeds).length > 0 &&
+		(activity.kind === "play" ||
+			activity.kind === "toy" ||
+			activity.kind === "exercise"),
+);
+const DISHES: readonly ActivityDef[] = CATALOG.activities.filter(
+	(activity) => activity.kind === "meal",
+);
+
+/** Die Beschäftigung als Feld des Eintrags, nur wenn es eine gibt. */
+const named = (id: string | undefined) =>
+	id === undefined ? {} : { activity: id };
+
+function pick<T>(
+	items: readonly T[],
+	weight: (item: T) => number,
+	roll: number,
+) {
+	const total = items.reduce((sum, item) => sum + weight(item), 0);
+	let left = roll * total;
+	for (const item of items) {
+		left -= weight(item);
+		if (left < 0) return item;
+	}
+	return items.at(-1);
+}
 
 /** Was sich der Bot während eines Besuchs merkt. */
 export interface VisitMemory {
@@ -22,6 +73,9 @@ export interface VisitMemory {
 	whiningDecided: number | null;
 	/** Für diesen stolzen Moment (Ende) ist entschieden, ob gelobt wird. */
 	proudDecided: number | null;
+	/** Noch so viele Balltreffer, bis der Punkt Laune voll ist; welches Spielzeug. */
+	toyLeft: number;
+	toy: string | undefined;
 }
 
 export const newMemory = (): VisitMemory => ({
@@ -30,6 +84,8 @@ export const newMemory = (): VisitMemory => ({
 	eggStrokes: 0,
 	whiningDecided: null,
 	proudDecided: null,
+	toyLeft: 0,
+	toy: undefined,
 });
 
 export { MAX_PLAYS };
@@ -53,6 +109,7 @@ export function nextAction(
 	profile: Profile,
 	memory: VisitMemory,
 	roll: () => number,
+	taste: PreferenceId | null = null,
 ): CareDraft | null {
 	if (state.death || state.vacation) return null;
 	if (state.stage === "egg") {
@@ -80,11 +137,56 @@ export function nextAction(
 	if (state.poops > 0) return { kind: "clean" };
 	// Flecken einzeln abwaschen (M2.15 f, AE2)
 	if (state.spots > 0) return { kind: "wash" };
-	if (state.fullness < FULL)
-		return { kind: roll() < profile.snackShare ? "snack" : "meal" };
-	if (state.mood < FULL && memory.plays < profile.maxPlays) {
+	// Ballspielen dauert ein paar Treffer, bis die Laune einen Punkt steigt
+	if (memory.toyLeft > 0) {
+		memory.toyLeft--;
+		return { kind: "toy", ...named(memory.toy) };
+	}
+	const snackShare =
+		taste === "gourmet"
+			? Math.max(profile.snackShare, GOURMET_SNACKS)
+			: profile.snackShare;
+	if (state.fullness < FULL) {
+		if (roll() < snackShare) return { kind: "snack" };
+		const dish = pick(DISHES, () => 1, roll());
+		return { kind: "meal", ...named(dish?.id) };
+	}
+	const maxPlays =
+		taste === "cuddly"
+			? Math.min(profile.maxPlays, CUDDLY_PLAYS)
+			: profile.maxPlays;
+	if (state.mood < FULL && memory.plays < maxPlays) {
 		memory.plays++;
-		return { kind: "play", result: roll() < profile.winRate ? "won" : "lost" };
+		const offered = JOYS.filter(
+			(activity) =>
+				activity.kind !== "exercise" ||
+				!EXERCISE_FROM_CHILD ||
+				(state.stage !== "baby" && state.stage !== "egg"),
+		);
+		// Erst die Vorliebe, dann eine Beschäftigung dazu: Mehr Einträge im Katalog für eine
+		// Vorliebe heißen nicht, dass sie öfter gewählt wird
+		const fed = PREFERENCE_IDS.filter((id) =>
+			offered.some((activity) => (activity.feeds[id] ?? 0) > 0),
+		);
+		const wanted = pick(fed, (id) => (id === taste ? FAVOURITE : 1), roll());
+		const joy = pick(
+			offered.filter(
+				(activity) => wanted !== undefined && (activity.feeds[wanted] ?? 0) > 0,
+			),
+			() => 1,
+			roll(),
+		);
+		if (joy?.kind === "toy") {
+			memory.toy = joy.id;
+			memory.toyLeft = BALANCE.care.toy.hitsPerMood - 1;
+			return { kind: "toy", activity: joy.id };
+		}
+		if (joy?.kind === "exercise") return { kind: "exercise", activity: joy.id };
+		return {
+			kind: "play",
+			result: roll() < profile.winRate ? "won" : "lost",
+			...named(joy?.id),
+		};
 	}
 	if (profile.strokes && !memory.stroked) {
 		memory.stroked = true;

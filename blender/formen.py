@@ -84,6 +84,22 @@ FORMS = {
         },
         "leaves": "droopy",
     },
+    # Kind: planschig (M3.13, Platzhalter) – türkis, rund, Tupfen wie Bläschen
+    "child-splashy": {
+        "stage": "child",
+        "body": {
+            "height": 0.92,
+            "widen": 0.12,
+            "color": (0.36, 0.84, 0.92),
+            "line": (0.04, 0.3, 0.36),
+            "eye_x": 0.31,
+            "eye_z": 0.04,
+            "eye_size": 1.2,
+            "blush": (0.58, -0.15),
+            "mouth_z": -0.14,
+        },
+        "features": ["dots"],
+    },
     # Jugend: wild – drei Zacken wie eine Strähne
     "teen-wild": {
         "stage": "teen",
@@ -128,6 +144,33 @@ FORMS = {
             "mouth_z": -0.08,
         },
         "bud": {"color": (1.0, 0.75, 0.3)},
+    },
+    # Jugend: neugierig (M3.13, Platzhalter) – olivgrün, ein Fühler, Sommersprossen
+    "teen-explorer": {
+        "stage": "teen",
+        "body": {
+            "height": 0.98,
+            "color": (0.72, 0.8, 0.34),
+            "line": (0.28, 0.32, 0.05),
+            "eye_size": 1.1,
+            "bumps": (bump((0.25, 0.0, 0.97), 0.3, 12, 1),),
+        },
+        "bud": {"color": (0.95, 0.8, 0.25), "shape": "slim"},
+        "features": ["freckles"],
+    },
+    # Jugend: planschig (M3.13, Platzhalter) – aqua, breit wie ein Tropfen, Tupfen
+    "teen-splashy": {
+        "stage": "teen",
+        "body": {
+            "height": 0.85,
+            "widen": 0.22,
+            "pinch": 0.2,
+            "color": (0.3, 0.78, 0.95),
+            "line": (0.03, 0.26, 0.4),
+            "blush_size": 1.2,
+        },
+        "bud": {"color": (0.35, 0.7, 1.0), "shape": "round"},
+        "features": ["dots"],
     },
     # Erwachsen: verspielt – Katzenöhrchen, Tupfen
     "adult-playful": {
@@ -192,6 +235,48 @@ FORMS = {
             "bumps": (bump((0.45, 0.0, 0.9), 0.36, 24, 1),),
         },
         "bud": {"color": (1.0, 0.3, 0.55), "tilt": -25},
+        "features": ["plaster"],
+    },
+    # Erwachsen: neugierig (M3.13, Platzhalter) – olivgrün, zwei Fühler, Sommersprossen
+    "adult-explorer": {
+        "stage": "adult",
+        "body": {
+            "color": (0.64, 0.74, 0.28),
+            "line": (0.24, 0.3, 0.04),
+            "eye_size": 1.1,
+            "bumps": (
+                bump((-0.3, 0.0, 0.95), 0.3, 11, 1),
+                bump((0.3, 0.0, 0.95), 0.3, 11, 1),
+            ),
+        },
+        "bud": {"color": (0.95, 0.75, 0.2), "shape": "slim"},
+        "features": ["freckles"],
+    },
+    # Erwachsen: Wasserratte (M3.13, Platzhalter) – blaugrün, eine Flosse, Tupfen
+    "adult-swimmer": {
+        "stage": "adult",
+        "body": {
+            "height": 0.88,
+            "widen": 0.18,
+            "color": (0.22, 0.7, 0.86),
+            "line": (0.02, 0.24, 0.36),
+            "bumps": (bump((0.0, 0.0, 1.0), 0.3, 14, 1),),
+        },
+        "bud": {"color": (0.3, 0.62, 1.0), "shape": "round"},
+        "features": ["dots"],
+    },
+    # Erwachsen: fleißig (M3.13, Platzhalter) – orange, schlank und aufrecht, Pflaster vom Üben
+    "adult-acrobat": {
+        "stage": "adult",
+        "body": {
+            "height": 1.1,
+            "widen": 0.06,
+            "pinch": 0.12,
+            "color": (1.0, 0.52, 0.24),
+            "line": (0.45, 0.16, 0.04),
+            "eye_shape": (1.0, 0.92),
+        },
+        "bud": {"color": (1.0, 0.4, 0.2), "shape": "slim", "tilt": 15},
         "features": ["plaster"],
     },
     # Erwachsen: ausgeglichen – die klassische Kuppel aus Testrender 04

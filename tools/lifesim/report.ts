@@ -90,6 +90,25 @@ function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
 	return sum;
 }
 
+/** Je Paar von Geschwistern: Anteil der Startwerte mit verschiedener Erwachsenenform. */
+function siblingPairs(
+	profiles: readonly Profile[],
+	of: (profile: Profile) => readonly LifeResult[],
+): [Profile, Profile, number][] {
+	const siblings = profiles.filter((profile) => profile.kind === "sibling");
+	const pairs: [Profile, Profile, number][] = [];
+	for (const [i, a] of siblings.entries())
+		for (const b of siblings.slice(i + 1)) {
+			const bySeed = new Map(of(b).map((life) => [life.seed, life.adultForm]));
+			const lives = of(a).filter((life) => bySeed.has(life.seed));
+			const differ = lives.filter(
+				(life) => life.adultForm !== bySeed.get(life.seed),
+			).length;
+			pairs.push([a, b, lives.length === 0 ? 0 : differ / lives.length]);
+		}
+	return pairs;
+}
+
 export function report(
 	profiles: readonly Profile[],
 	results: readonly LifeResult[],
@@ -273,6 +292,52 @@ export function report(
 			: `**Nie erreicht:** ${missing.map((form) => `\`${form.id}\``).join(", ")}.`,
 		"",
 		table(["Form", "Stufe", "erreicht von"], rows),
+		"",
+		"## Eigenart (M3.13, Zielwerte AX5)",
+		"",
+		"Geschwister haben denselben Alltag wie das Schulkind und je einen anderen Liebling. Je Paar: Anteil der Startwerte, bei denen die Erwachsenenformen verschieden sind (Ziel: mindestens die Hälfte).",
+		"",
+		table(
+			["Geschwister", "verschieden"],
+			siblingPairs(profiles, of).map(([a, b, differ]) => [
+				`${a.label} – ${b.label}`,
+				percent(differ, 1),
+			]),
+		),
+		"",
+		"Je Alltags- und Geschwisterprofil: die häufigste Form jeder Stufe (Ziel: höchstens 60 %) und der Anteil der Geheimformen (Ziel: unter 10 %).",
+		"",
+		table(
+			["Profil", "Kind", "Jugend", "Erwachsen", "Geheimformen"],
+			profiles
+				.filter((profile) => profile.kind !== "style")
+				.map((profile) => {
+					const lives = of(profile);
+					const top = (stage: StageId) => {
+						const counts = new Map<string, number>();
+						for (const life of lives)
+							for (const form of life.forms)
+								if (catalog.forms.find((f) => f.id === form)?.stage === stage)
+									counts.set(form, (counts.get(form) ?? 0) + 1);
+						const [form, count] = [...counts].sort(
+							(a, b) => b[1] - a[1],
+						)[0] ?? ["–", 0];
+						return `\`${form}\` ${percent(count, lives.length)}`;
+					};
+					const secret = lives.filter((life) =>
+						catalog.forms.some(
+							(form) => form.id === life.adultForm && form.requires,
+						),
+					).length;
+					return [
+						profile.label,
+						top("child"),
+						top("teen"),
+						top("adult"),
+						percent(secret, lives.length),
+					];
+				}),
+		),
 		"",
 		"## Prüfung der Bots",
 		"",

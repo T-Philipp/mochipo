@@ -12,7 +12,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 9;
+export const RULES_VERSION = 10;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -201,8 +201,11 @@ const values = {
 		// Zählt als Zuwendung, nicht als Spiel für den Charakter und nicht fürs Gewicht.
 		// Seit M2.18 (AU1) nimmt jeder Treffer etwas ab, nur bis zum Normalgewicht.
 		toy: { mood: 1, hitsPerMood: 4, weightPercent: -1 },
-		/** Eine gezählte Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1). */
-		exercise: { weightPercent: -4 },
+		/**
+		 * Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1) und ist seit M3.13
+		 * Zuwendung wie ein Streicheln (vorher schrieb das Üben ein Streicheln dazu).
+		 */
+		exercise: { weightPercent: -4, mood: 1 },
 	},
 
 	/**
@@ -445,21 +448,6 @@ const values = {
 	 * eine Zahl von 0 bis 1, berechnet aus Rohdaten seit dem Schlüpfen – siehe `traits.ts`.
 	 */
 	traits: {
-		/** Gerechnet wird je gelebtem Tag; die erste Zeit zählt als so viele Tage. */
-		minDays: 1,
-		/**
-		 * So viele Spiele je Tag im Schnitt ergeben „verspielt“ = 1.
-		 * Entschieden am 2026-12-16 (vorher 4): Spielen ist für die Laune fast Pflicht;
-		 * mit 4 wurde jeder, der sich kümmert, verspielt, und „pflichtbewusst“ kam
-		 * praktisch nie vor (Lebenslauf-Simulator).
-		 */
-		playsPerDayForFull: 8,
-		/** So oft Streicheln je Tag im Schnitt ergibt „verschmust“ = 1. */
-		strokesPerDayForFull: 4,
-		/** Dieser Anteil der Snacks am Futter ergibt „verfressen“ = 1. */
-		snackShareForFull: 0.5,
-		/** Dämpfung, solange wenig gefüttert wurde: zählt wie so viele Mahlzeiten. */
-		priorFeedings: 4,
 		/** Dämpfung für „Nachteule“: zählt wie so viele Aktionen am Tag. */
 		priorCareActions: 10,
 		/** Abend in Ortszeit: von … bis …, über Mitternacht. */
@@ -467,12 +455,37 @@ const values = {
 		eveningTo: clock(4),
 	},
 
+	/**
+	 * Vorlieben statt Mengen (M3.13, AX2; Philipp, 2026-12-18; alle Zahlen Platzhalter, mit
+	 * dem Simulator eingestellt). Jede freiwillige Freude (Spiel, Ball, Übung, Streicheln,
+	 * Kuchen, Waschen) zahlt laut Katalog auf Vorlieben ein; gelesen wird der Anteil jeder
+	 * Vorliebe an allem. Wer viel und wer wenig spielt, zählt gleich.
+	 */
+	likes: {
+		/** Jüngere Tage zählen mehr: Nach so vielen gelebten Minuten zählt eine Freude halb. */
+		halfLifeMinutes: 2 * DAY,
+		/** Dämpfung, solange wenig geschah: zählt wie so viele Freuden, die auf nichts einzahlen. */
+		prior: 8,
+		/** Dieser Anteil an allem ergibt den Zug 1. */
+		shareForFull: 0.3,
+		/** Gewichte im Katalog: voll und etwas. */
+		full: 1,
+		some: 0.5,
+		/** Andenken (AX6): so stark muss die stärkste Vorliebe beim Stufenwechsel sein. */
+		keepsakeMin: 0.5,
+	},
+
 	/** Wahl der Form beim Stufenwechsel (Annahme). */
 	formChoice: {
 		/** Was man mit Mochipo tut (spielen, füttern, streicheln), zählt voll. */
 		activityWeight: 1,
 		/** Brav und frech zählen schwächer. */
-		disciplineWeight: 0.7,
+		disciplineWeight: 0.6,
+		/**
+		 * Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13, Platzhalter): ab so
+		 * viel brav die brave Form, ab so viel frech die freche; dazwischen der Ersatz.
+		 */
+		upbringingMin: 0.75,
 		/** Jugend und Erwachsen: Darunter sticht kein Zug heraus. */
 		minScore: 0.4,
 		minLead: 0.1,
@@ -490,6 +503,12 @@ const values = {
 		heartMinAffectionDays: 6,
 		heartMinCuddly: 0.8,
 		/**
+		 * Seit M3.13 zählen Vorlieben als Anteil: Verschmust ist jeder, der fast nur kuschelt.
+		 * Das Herz verlangt darum auch viel gezähltes Streicheln in der Jugend (Platzhalter;
+		 * viermal am Tag reicht, dreimal nicht).
+		 */
+		heartMinStrokes: 25,
+		/**
 		 * Stern, die beste Geheimform. Entschieden am 2026-12-16: Es gibt sie nur für
 		 * etwas Besonderes und viel Arbeit – eine makellose Jugend vom Schlüpfen an,
 		 * volle Erziehung, jeden Tag Zuwendung, und viel gespielt und gestreichelt.
@@ -498,7 +517,9 @@ const values = {
 		starMinDiscipline: 100,
 		// Kindheit und Jugend haben zehn Tage; ein Tag Spielraum wie beim Herz.
 		starMinAffectionDays: 9,
-		starMinActivity: 0.5,
+		// Seit M3.13: vielseitig – so viele Vorlieben mindestens so stark (Platzhalter)
+		starVariedCount: 4,
+		starMinActivity: 0.4,
 	},
 
 	/**
@@ -507,7 +528,7 @@ const values = {
 	 */
 	temperament: {
 		/** Der Zuschlag je Zug liegt zwischen 0 und diesem Wert. */
-		maxTrait: 0.3,
+		maxTrait: 0.15,
 		/** Die Erziehung beginnt zwischen 0 und diesem Wert, in Schritten. */
 		maxDiscipline: 50,
 		disciplineStep: 5,

@@ -6,6 +6,9 @@
  * `src/core/balance.ts`.
  */
 
+import { PREFERENCE_IDS } from "../../src/core/forms";
+import type { PreferenceId } from "../../src/core/types";
+
 /** Mehr Spiele hintereinander probiert ein Bot nicht, auch wenn er verliert. */
 export const MAX_PLAYS = 6;
 
@@ -44,9 +47,16 @@ export interface Profile {
 	readonly earlyBed?: boolean;
 	/**
 	 * Alltag: so könnten echte Spieler vorbeischauen. Spielstil: einseitige Bots, die
-	 * zeigen, dass jede Form erreichbar ist (Prüfpunkt P1).
+	 * zeigen, dass jede Form erreichbar ist (Prüfpunkt P1). Geschwister (M3.13, AX5):
+	 * derselbe Alltag, ein anderer Geschmack.
 	 */
-	readonly kind: "everyday" | "style";
+	readonly kind: "everyday" | "style" | "sibling";
+	/**
+	 * Lieblingsvorliebe (M3.13): beim Spielen wählt der Bot, was darauf einzahlt, öfter;
+	 * „verschmust“ spielt weniger, „Genießer“ nascht mehr. Fehlt sie, würfelt jedes Leben
+	 * eine eigene (jedes Kind ist anders); `null`: kein Liebling.
+	 */
+	readonly taste?: PreferenceId | null;
 }
 
 const base = {
@@ -63,6 +73,9 @@ const base = {
 } as const;
 
 const threeTimes = [at(7, 30), at(13), at(20)];
+// Schulkind: vor der Schule, nach der Schule, nachmittags, abends, vor dem Schlafen
+const SCHOOL_WEEKDAY = [at(6, 45), at(13, 30), at(16), at(18, 30), at(19, 45)];
+const SCHOOL_WEEKEND = [at(8, 30), at(11), at(14), at(17), at(19, 45)];
 const office = [at(6, 30), at(12, 30), at(18), at(21, 30)];
 const fourTimes = [at(7), at(12, 30), at(16, 30), at(19, 30)];
 const evenings = [at(18), at(19, 30), at(21), at(22, 30)];
@@ -72,9 +85,8 @@ export const PROFILES: readonly Profile[] = [
 		...base,
 		id: "schulkind",
 		label: "Schulkind",
-		// Vor der Schule, nach der Schule, nachmittags, abends, vor dem Schlafen
-		weekday: [at(6, 45), at(13, 30), at(16), at(18, 30), at(19, 45)],
-		weekend: [at(8, 30), at(11), at(14), at(17), at(19, 45)],
+		weekday: SCHOOL_WEEKDAY,
+		weekend: SCHOOL_WEEKEND,
 	},
 	{
 		...base,
@@ -123,6 +135,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "spielkind",
 		label: "Spielkind",
+		taste: "nimble",
 		// Kommt oft und spielt, sobald die Laune nicht voll ist (M2.15: seit die Laune ohne
 		// Besuch langsamer sinkt, entsteht „verspielt“ nur noch bei einem echten Vielspieler)
 		weekday: [at(7), at(10), at(13), at(15, 30), at(17, 30), at(19, 30)],
@@ -136,6 +149,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "kuschler",
 		label: "Kuschler",
+		taste: "cuddly",
 		weekday: fourTimes,
 		weekend: fourTimes,
 		maxPlays: 0,
@@ -145,6 +159,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "kuschler-dreimal",
 		label: "Kuschler, dreimal",
+		taste: "cuddly",
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 0,
@@ -154,6 +169,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "nascher",
 		label: "Nascher",
+		taste: "gourmet",
 		weekday: fourTimes,
 		weekend: fourTimes,
 		maxPlays: 0,
@@ -165,6 +181,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "streng",
 		label: "Streng",
+		taste: null,
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 1,
@@ -177,6 +194,7 @@ export const PROFILES: readonly Profile[] = [
 		kind: "style",
 		id: "laissez-faire",
 		label: "Lässt alles durchgehen",
+		taste: null,
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 0,
@@ -193,7 +211,37 @@ export const PROFILES: readonly Profile[] = [
 		weekday: evenings,
 		weekend: evenings,
 	},
+
+	// Geschwister (M3.13, AX5): wie das Schulkind, nur ein anderer Liebling. Sie zeigen, ob
+	// der Geschmack allein zu einem anderen Mochipo führt.
+	...(
+		[
+			["geschwister-draussen", "Geschwister: flink", "nimble"],
+			["geschwister-entdecker", "Geschwister: neugierig", "curious"],
+			["geschwister-bad", "Geschwister: Wasserratte", "waterbaby"],
+			["geschwister-turnen", "Geschwister: fleißig", "diligent"],
+		] as const
+	).map(
+		([id, label, taste]): Profile => ({
+			...base,
+			kind: "sibling",
+			id,
+			label,
+			taste,
+			weekday: SCHOOL_WEEKDAY,
+			weekend: SCHOOL_WEEKEND,
+		}),
+	),
 ];
+
+/** Der Liebling eines Lebens: fest aus dem Profil, sonst gewürfelt; `null`: keiner. */
+export function tasteOf(
+	profile: Pick<Profile, "taste">,
+	roll: () => number,
+): PreferenceId | null {
+	if (profile.taste !== undefined) return profile.taste;
+	return PREFERENCE_IDS[Math.floor(roll() * PREFERENCE_IDS.length)] ?? null;
+}
 
 /** Zufall der Bots: einfach und reproduzierbar (Mulberry32). Nicht der Zufall des Spiels. */
 export function dice(seed: number): () => number {

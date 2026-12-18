@@ -33,7 +33,7 @@
 import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, HOUR, RULES_VERSION } from "./balance";
 import { eventsBetween, type SimulationEvent } from "./events";
-import { CATALOG } from "./forms";
+import { CATALOG, TRAIT_IDS } from "./forms";
 import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
@@ -82,6 +82,39 @@ export function firstSnapshot(
 
 /** Ab dieser Regelversion hat das Gewicht einen Stoffwechsel (M2.18). */
 const WEIGHT_WITH_METABOLISM = 9;
+/** Ab dieser Regelversion zählen Vorlieben statt Mengen (M3.13). */
+const LIKES = 10;
+
+/**
+ * Vorlieben aus den Zählern von früher (M3.13, AX8): Ein Spiel zahlte auf „verspielt“ ein,
+ * das heute flink und neugierig heißt; Streicheln auf verschmust, Kuchen auf Genießer.
+ * Das angeborene Temperament wandert mit.
+ */
+function likesFromStyle(
+	state: PetState,
+): Pick<PetState, "likes" | "likesAt" | "temperament"> {
+	const { plays, strokes, snacks } = state.style;
+	const old = state.temperament as Readonly<Record<string, number | undefined>>;
+	const temperament: Record<string, number> = {};
+	for (const [id, value] of Object.entries(old))
+		if (value !== undefined && (TRAIT_IDS as readonly string[]).includes(id))
+			temperament[id] = value;
+	if (old.playful !== undefined) {
+		temperament.nimble = old.playful;
+		temperament.curious = old.playful;
+	}
+	if (old.gourmand !== undefined) temperament.gourmet = old.gourmand;
+	return {
+		likes: {
+			nimble: plays / 2,
+			curious: plays / 2,
+			cuddly: strokes,
+			gourmet: snacks,
+		},
+		likesAt: state.livedMinutes,
+		temperament,
+	};
+}
 
 /**
  * Ergänzt Felder, die ein älterer Zustand noch nicht kannte, mit den Werten eines
@@ -105,7 +138,7 @@ export function migrate(
 		rules < WEIGHT_WITH_METABOLISM && old.stage !== undefined
 			? normalWeightOf(old.stage, catalog)
 			: (old.weight ?? fresh.weight);
-	return {
+	const completed: PetState = {
 		...fresh,
 		...state,
 		weight,
@@ -120,6 +153,9 @@ export function migrate(
 			]),
 		),
 	};
+	return rules < LIKES
+		? { ...completed, ...likesFromStyle(completed) }
+		: completed;
 }
 
 /**

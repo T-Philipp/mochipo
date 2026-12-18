@@ -51,7 +51,9 @@ describe("Balancing-Zahlen", () => {
 			sickness.chancePerSnackOverLimit,
 			sickness.chanceFromHungerMistake,
 			sleep.decayPercent / 100,
-			BALANCE.traits.snackShareForFull,
+			BALANCE.likes.shareForFull,
+			BALANCE.likes.keepsakeMin,
+			BALANCE.formChoice.upbringingMin,
 			BALANCE.formChoice.disciplineWeight,
 			BALANCE.formChoice.minScore,
 			BALANCE.formChoice.minLead,
@@ -175,7 +177,7 @@ describe("Zusagen aus dem Konzept", () => {
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
 			toy: { mood: 1, hitsPerMood: 4, weightPercent: -1 },
 			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
-			exercise: { weightPercent: -4 },
+			exercise: { weightPercent: -4, mood: 1 },
 		});
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,

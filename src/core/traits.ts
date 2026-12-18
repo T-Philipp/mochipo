@@ -1,26 +1,23 @@
 /**
- * Charakterzüge aus dem Spielstil (M1.1). Reine Funktion: Die Züge werden nicht
- * gespeichert, sondern bei Bedarf aus den Rohdaten des Zustands berechnet. So lässt
- * sich die Formel einstellen, ohne Spielstände anzufassen.
+ * Charakterzüge aus dem Spielstil (M1.1, seit M3.13 Vorlieben statt Mengen). Reine
+ * Funktion: Die Züge werden nicht gespeichert, sondern bei Bedarf aus den Rohdaten des
+ * Zustands berechnet. So lässt sich die Formel einstellen, ohne Spielstände anzufassen.
  *
  * Formeln (Startwerte, Zahlen in `balance.ts`):
- * - verspielt: Spiele je gelebtem Tag, gemessen am Wert für „voll“
- * - verschmust: Streicheln je gelebtem Tag, gemessen am Wert für „voll“
- * - verfressen: Anteil der Snacks am Futter, gemessen am Wert für „voll“
+ * - die Vorlieben (flink, neugierig, Wasserratte, fleißig, verschmust, Genießer): ihr
+ *   Anteil an allen Freuden (`likes.ts`), gemessen am Anteil für „voll“ (AX2)
  * - brav: Erziehung in Prozent; frech: der Rest bis 100
  * - Nachteule: Anteil der Pflege am Abend
  * - rundlich: das Gewicht über der Grenze „rundlich“ (M2.18, AS4 b, `weight.ts`); kein
  *   Spielstil, sondern der Zustand von jetzt, ohne angeborenen Zuschlag
  *
- * Dazu kommt bei allen außer brav und frech das angeborene Temperament als kleiner
+ * Dazu kommt bei den Vorlieben und der Nachteule das angeborene Temperament als kleiner
  * Zuschlag (`temperament.ts`). Brav und frech hängen allein an der Erziehung; dort
  * steckt das Angeborene im Startwert.
- *
- * Die erste Zeit zählt als ganzer Tag, damit ein einzelnes Spiel kurz nach dem
- * Schlüpfen nicht gleich „sehr verspielt“ heißt.
  */
-import { BALANCE, type Balance, DAY } from "./balance";
-import { CATALOG } from "./forms";
+import { BALANCE, type Balance } from "./balance";
+import { CATALOG, PREFERENCE_IDS } from "./forms";
+import { shareOf } from "./likes";
 import { inSpan } from "./time";
 import type { Catalog, PetState, TraitId, Traits } from "./types";
 import { roundness } from "./weight";
@@ -45,30 +42,26 @@ export function traitsOf(
 	catalog: Catalog = CATALOG,
 ): Traits {
 	const { style } = state;
-	const numbers = balance.traits;
-	const days = Math.max(numbers.minDays, state.livedMinutes / DAY);
-	const snackShare =
-		style.snacks / (style.meals + style.snacks + numbers.priorFeedings);
+	const shares = shareOf(state, balance);
 	const obedient = unit(state.discipline / balance.discipline.max);
 	/** Erworbener Wert plus angeborener Zuschlag. */
 	const tempered = (trait: TraitId, learned: number) =>
 		unit(learned + (state.temperament[trait] ?? 0));
 
+	const preferences = Object.fromEntries(
+		PREFERENCE_IDS.map((id) => [
+			id,
+			tempered(id, shares[id] / balance.likes.shareForFull),
+		]),
+	) as Record<(typeof PREFERENCE_IDS)[number], number>;
+
 	return {
-		playful: tempered(
-			"playful",
-			style.plays / days / numbers.playsPerDayForFull,
-		),
-		cuddly: tempered(
-			"cuddly",
-			style.strokes / days / numbers.strokesPerDayForFull,
-		),
-		gourmand: tempered("gourmand", snackShare / numbers.snackShareForFull),
+		...preferences,
 		obedient,
 		cheeky: 1 - obedient,
 		"night-owl": tempered(
 			"night-owl",
-			style.careEvening / (style.careTotal + numbers.priorCareActions),
+			style.careEvening / (style.careTotal + balance.traits.priorCareActions),
 		),
 		round: roundness(state, catalog, balance),
 	};

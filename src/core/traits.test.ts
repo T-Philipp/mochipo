@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, DAY } from "./balance";
+import { BALANCE } from "./balance";
 import { TRAIT_IDS } from "./forms";
 import { initialState } from "./state";
 import { isEvening, traitsOf } from "./traits";
@@ -14,11 +14,16 @@ const state = (
 };
 
 describe("Charakterzüge", () => {
+	const { prior, shareForFull } = BALANCE.likes;
+
 	it("sind beim frischen Ei leer – nur frech, weil noch nichts erzogen ist", () => {
 		expect(traitsOf(state())).toEqual({
-			playful: 0,
-			gourmand: 0,
+			nimble: 0,
+			curious: 0,
+			waterbaby: 0,
+			diligent: 0,
 			cuddly: 0,
+			gourmet: 0,
 			obedient: 0,
 			cheeky: 1,
 			"night-owl": 0,
@@ -34,14 +39,12 @@ describe("Charakterzüge", () => {
 
 	it("bleiben immer zwischen 0 und 1", () => {
 		const wild = state(
+			{ careTotal: 3, careEvening: 300 },
 			{
-				plays: 500,
-				snacks: 500,
-				strokes: 500,
-				careTotal: 3,
-				careEvening: 300,
+				discipline: 180,
+				livedMinutes: 10,
+				likes: { nimble: 500, cuddly: 500, gourmet: -3 },
 			},
-			{ discipline: 180, livedMinutes: 10 },
 		);
 		for (const value of Object.values(traitsOf(wild))) {
 			expect(value).toBeGreaterThanOrEqual(0);
@@ -49,47 +52,33 @@ describe("Charakterzüge", () => {
 		}
 	});
 
-	it("messen verspielt an den Spielen je gelebtem Tag", () => {
-		const full = BALANCE.traits.playsPerDayForFull;
-		expect(
-			traitsOf(state({ plays: full }, { livedMinutes: DAY })).playful,
-		).toBe(1);
-		expect(
-			traitsOf(state({ plays: full }, { livedMinutes: 2 * DAY })).playful,
-		).toBe(0.5);
-		expect(
-			traitsOf(state({ plays: 3 * full }, { livedMinutes: 6 * DAY })).playful,
-		).toBe(0.5);
+	it("messen Vorlieben am Anteil, nicht an der Menge (M3.13)", () => {
+		// Viel und wenig gespielt, aber derselbe Geschmack: dieselben Züge (bis auf die Dämpfung)
+		const taste = (scale: number) =>
+			traitsOf(
+				state(
+					{},
+					{
+						likes: {
+							nimble: 3 * scale,
+							curious: 2 * scale,
+							cuddly: 3 * scale,
+							waterbaby: 2 * scale,
+						},
+					},
+				),
+			);
+		const few = taste(40);
+		const many = taste(1000);
+		expect(many.nimble).toBeCloseTo(0.3 / shareForFull, 2);
+		expect(few.nimble).toBeCloseTo(many.nimble, 1);
+		expect(few.curious / few.nimble).toBeCloseTo(many.curious / many.nimble, 5);
 	});
 
-	it("zählen den ersten Tag als ganzen Tag", () => {
-		const early = state({ plays: 1, strokes: 1 }, { livedMinutes: 30 });
-		expect(traitsOf(early).playful).toBe(1 / BALANCE.traits.playsPerDayForFull);
-		expect(traitsOf(early).cuddly).toBe(
-			1 / BALANCE.traits.strokesPerDayForFull,
-		);
-	});
-
-	it("messen verschmust am Streicheln je gelebtem Tag", () => {
-		const full = BALANCE.traits.strokesPerDayForFull;
-		expect(
-			traitsOf(state({ strokes: 2 * full }, { livedMinutes: 4 * DAY })).cuddly,
-		).toBe(0.5);
-	});
-
-	it("messen verfressen am Anteil der Snacks und dämpfen den Anfang", () => {
-		// Ein einzelner Snack macht noch nicht verfressen.
-		expect(traitsOf(state({ snacks: 1 })).gourmand).toBeLessThan(0.5);
-		// Nur Mahlzeiten: gar nicht verfressen.
-		expect(traitsOf(state({ meals: 40 })).gourmand).toBe(0);
-		// Die Hälfte Snacks: voll verfressen (bis auf die Dämpfung).
-		expect(traitsOf(state({ meals: 48, snacks: 52 })).gourmand).toBe(1);
-		expect(traitsOf(state({ meals: 60, snacks: 20 })).gourmand).toBeGreaterThan(
-			0.4,
-		);
-		expect(traitsOf(state({ meals: 60, snacks: 20 })).gourmand).toBeLessThan(
-			0.5,
-		);
+	it("rechnen den Anteil mit der Dämpfung, solange wenig geschah", () => {
+		const one = traitsOf(state({}, { likes: { waterbaby: 1 } }));
+		expect(one.waterbaby).toBeCloseTo(1 / (1 + prior) / shareForFull);
+		expect(one.waterbaby).toBeLessThan(1);
 	});
 
 	it("leiten brav und frech aus der Erziehung ab", () => {
@@ -119,19 +108,20 @@ describe("Charakterzüge", () => {
 	it("werden bei unsinnigen Zahlen 0 statt unbrauchbar", () => {
 		const broken = {
 			...BALANCE,
-			traits: { ...BALANCE.traits, playsPerDayForFull: 0, priorFeedings: 0 },
+			likes: { ...BALANCE.likes, prior: 0, shareForFull: 0 },
 		};
-		const traits = traitsOf(state({ plays: 0 }), broken);
-		expect(traits.playful).toBe(0);
-		expect(traits.gourmand).toBe(0);
+		const traits = traitsOf(state(), broken);
+		expect(traits.nimble).toBe(0);
+		expect(traits.gourmet).toBe(0);
 	});
 
 	it("rechnen mit anderen Zahlen, wenn man sie hereingibt", () => {
 		const eager = {
 			...BALANCE,
-			traits: { ...BALANCE.traits, playsPerDayForFull: 2 },
+			likes: { ...BALANCE.likes, prior: 0, shareForFull: 0.5 },
 		};
-		expect(traitsOf(state({ plays: 1 }), eager).playful).toBe(0.5);
+		const half = state({}, { likes: { nimble: 1, cuddly: 3 } });
+		expect(traitsOf(half, eager).nimble).toBe(0.5);
 	});
 });
 

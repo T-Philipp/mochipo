@@ -32,17 +32,23 @@ describe("Katalog der Formen", () => {
 		expect(checkCatalog()).toEqual([]);
 	});
 
-	it("enthält die 15 Figuren und das Ei aus dem Konzept", () => {
+	it("enthält die Figuren aus dem Konzept und die neuen aus M3.13", () => {
 		expect(ids(CATALOG.forms).sort()).toEqual(
 			[
 				"egg",
 				"baby",
 				"child-lively",
 				"child-gentle",
+				"child-splashy",
 				"teen-wild",
 				"teen-gentle",
 				"teen-round",
+				"teen-explorer",
+				"teen-splashy",
 				"adult-playful",
+				"adult-explorer",
+				"adult-swimmer",
+				"adult-acrobat",
 				"adult-gourmand",
 				"adult-cuddly",
 				"adult-dutiful",
@@ -124,33 +130,43 @@ describe("Regeln der Formen", () => {
 		form(id).affinity?.traits.map(({ trait }) => trait) ?? [];
 	const mild = BALANCE.formChoice.disciplineWeight;
 
-	it("lassen beim Kind zwei Seiten gegeneinander antreten", () => {
+	it("lassen beim Kind drei Seiten gegeneinander antreten (M3.13)", () => {
 		expect(form("child-lively").affinity).toEqual({
-			combine: "together",
+			combine: "strongest",
 			traits: [
-				{ trait: "playful", weight: 1 },
-				{ trait: "gourmand", weight: 1 },
+				{ trait: "nimble", weight: 1 },
+				{ trait: "curious", weight: 1 },
 				{ trait: "cheeky", weight: mild },
 			],
 		});
 		expect(form("child-gentle").affinity).toEqual({
-			combine: "together",
+			combine: "strongest",
 			traits: [
 				{ trait: "cuddly", weight: 1 },
+				{ trait: "gourmet", weight: 1 },
 				{ trait: "obedient", weight: mild },
 			],
 		});
+		expect(leans("child-splashy")).toEqual(["waterbaby", "diligent"]);
 	});
 
 	it("ordnen jeder Jugend- und Erwachsenenform ihre Züge zu", () => {
-		expect(leans("teen-wild")).toEqual(["playful", "cheeky"]);
+		expect(leans("teen-wild")).toEqual(["nimble", "cheeky"]);
 		expect(leans("teen-gentle")).toEqual(["cuddly", "obedient"]);
-		expect(leans("teen-round")).toEqual(["gourmand", "round"]);
-		expect(leans("adult-playful")).toEqual(["playful"]);
-		expect(leans("adult-gourmand")).toEqual(["gourmand", "round"]);
+		expect(leans("teen-round")).toEqual(["gourmet", "round"]);
+		expect(leans("teen-explorer")).toEqual(["curious", "diligent"]);
+		expect(leans("teen-splashy")).toEqual(["waterbaby"]);
+		expect(leans("adult-playful")).toEqual(["nimble"]);
+		expect(leans("adult-gourmand")).toEqual(["gourmet", "round"]);
 		expect(leans("adult-cuddly")).toEqual(["cuddly"]);
+		expect(leans("adult-explorer")).toEqual(["curious"]);
+		expect(leans("adult-swimmer")).toEqual(["waterbaby"]);
+		expect(leans("adult-acrobat")).toEqual(["diligent"]);
 		expect(leans("adult-dutiful")).toEqual(["obedient"]);
 		expect(leans("adult-rascal")).toEqual(["cheeky"]);
+		// Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13)
+		expect(form("adult-dutiful").upbringing).toBe(true);
+		expect(form("adult-rascal").upbringing).toBe(true);
 		expect(form("adult-balanced").affinity).toBeUndefined();
 		for (const id of ["teen-wild", "teen-gentle", "teen-round", "adult-rascal"])
 			expect(form(id).affinity?.combine).toBe("strongest");
@@ -170,14 +186,10 @@ describe("Regeln der Formen", () => {
 				stages: ["child", "teen"],
 				value: BALANCE.secrets.starMinAffectionDays,
 			},
+			// Seit M3.13: vielseitig statt verspielt und verschmust
 			{
-				kind: "trait-at-least",
-				trait: "playful",
-				value: BALANCE.secrets.starMinActivity,
-			},
-			{
-				kind: "trait-at-least",
-				trait: "cuddly",
+				kind: "varied-at-least",
+				count: BALANCE.secrets.starVariedCount,
 				value: BALANCE.secrets.starMinActivity,
 			},
 		]);
@@ -191,6 +203,11 @@ describe("Regeln der Formen", () => {
 				kind: "trait-at-least",
 				trait: "cuddly",
 				value: BALANCE.secrets.heartMinCuddly,
+			},
+			{
+				kind: "strokes-at-least",
+				stages: ["teen"],
+				value: BALANCE.secrets.heartMinStrokes,
 			},
 		]);
 		expect(form("secret-moon").requires).toEqual([
@@ -233,6 +250,7 @@ describe("Graph der Übergänge", () => {
 		expect(ids(successors("baby", "baby"))).toEqual([
 			"child-lively",
 			"child-gentle",
+			"child-splashy",
 		]);
 		for (const child of formsOf("child"))
 			expect(ids(successors(child.id, "child"))).toEqual(ids(formsOf("teen")));
@@ -498,7 +516,7 @@ describe("Prüfung des Katalogs", () => {
 					stage: "teen",
 					affinity: {
 						combine: "weakest" as never,
-						traits: [{ trait: "playful", weight: 1 }],
+						traits: [{ trait: "nimble", weight: 1 }],
 					},
 				}),
 			),

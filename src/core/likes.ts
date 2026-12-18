@@ -1,0 +1,108 @@
+/**
+ * Vorlieben (M3.13, AX1, AX2): womit man Mochipo freiwillig Freude macht. Reine Funktionen.
+ *
+ * Jede Freude (ein Spiel, ein Ballpunkt, eine Übung, ein gezähltes Streicheln, ein Kuchen,
+ * ein abgewaschener Fleck) schlägt ihre Beschäftigung im Katalog nach (`activityOf`) und
+ * zahlt auf deren Vorlieben ein. Was schon da ist, verblasst mit der Zeit: Nach
+ * `halfLifeMinutes` gelebten Minuten zählt es halb (jüngere Tage zählen mehr). Gelesen
+ * wird der Anteil jeder Vorliebe an allem (`shareOf`), nie die Menge.
+ *
+ * Ein neues Spiel, Gericht oder Spielzeug braucht nur einen Eintrag im Katalog.
+ */
+import { BALANCE, type Balance } from "./balance";
+import { activityOf, CATALOG, PREFERENCE_IDS } from "./forms";
+import type {
+	CareAction,
+	Catalog,
+	Keepsake,
+	PetState,
+	PreferenceId,
+} from "./types";
+
+type Likes = PetState["likes"];
+
+/** Die Vorlieben, verblasst bis `at` (gelebte Minuten). */
+export function fadedLikes(
+	state: Pick<PetState, "likes" | "likesAt">,
+	at: number,
+	balance: Balance = BALANCE,
+): Likes {
+	const elapsed = Math.max(0, at - state.likesAt);
+	if (elapsed === 0) return state.likes;
+	const keep = 0.5 ** (elapsed / balance.likes.halfLifeMinutes);
+	return Object.fromEntries(
+		Object.entries(state.likes).map(([id, value]) => [id, (value ?? 0) * keep]),
+	);
+}
+
+/** Bucht eine Freude: ihre Beschäftigung zahlt auf ihre Vorlieben ein. */
+export function liked(
+	state: PetState,
+	action: Pick<CareAction, "kind"> & { readonly activity?: string },
+	catalog: Catalog = CATALOG,
+	balance: Balance = BALANCE,
+): PetState {
+	const activity = activityOf(action.kind, action.activity, catalog);
+	const feeds = Object.entries(activity?.feeds ?? {});
+	if (feeds.length === 0) return state;
+	const now = state.livedMinutes;
+	const likes: Record<string, number> = {
+		...fadedLikes(state, now, balance),
+	};
+	for (const [id, weight] of feeds)
+		likes[id] = (likes[id] ?? 0) + (weight ?? 0);
+	return { ...state, likes, likesAt: now };
+}
+
+/** Zählt, welches Gericht gewählt wurde (AX3). */
+export function chose(
+	state: PetState,
+	dish: string | undefined,
+	catalog: Catalog = CATALOG,
+): PetState {
+	const id = activityOf("meal", dish, catalog)?.id;
+	if (id === undefined) return state;
+	return {
+		...state,
+		dishes: { ...state.dishes, [id]: (state.dishes[id] ?? 0) + 1 },
+	};
+}
+
+/**
+ * Anteil jeder Vorliebe an allem, von 0 bis 1. Die Dämpfung `prior` zählt mit, als hätte
+ * es schon so viele Freuden gegeben, die auf nichts einzahlen: Wer erst wenig getan hat,
+ * hat noch keine deutliche Vorliebe.
+ */
+export function shareOf(
+	state: Pick<PetState, "likes">,
+	balance: Balance = BALANCE,
+): Readonly<Record<PreferenceId, number>> {
+	const values = PREFERENCE_IDS.map((id) => Math.max(0, state.likes[id] ?? 0));
+	const total =
+		values.reduce((sum, value) => sum + value, 0) + balance.likes.prior;
+	return Object.fromEntries(
+		PREFERENCE_IDS.map((id, i) => [
+			id,
+			total > 0 ? (values[i] ?? 0) / total : 0,
+		]),
+	) as Record<PreferenceId, number>;
+}
+
+/**
+ * Andenken beim Verlassen einer Stufe (AX6): die stärkste Vorliebe, wenn ihr Anteil
+ * deutlich ist (`keepsakeMin` gemessen wie ein Zug); sonst keins.
+ */
+export function keepsakeOf(
+	state: PetState,
+	balance: Balance = BALANCE,
+): Keepsake | undefined {
+	const shares = shareOf(state, balance);
+	let best: PreferenceId | undefined;
+	for (const id of PREFERENCE_IDS)
+		if (best === undefined || shares[id] > shares[best]) best = id;
+	if (best === undefined) return undefined;
+	const strength = shares[best] / balance.likes.shareForFull;
+	return strength >= balance.likes.keepsakeMin
+		? { stage: state.stage, preference: best }
+		: undefined;
+}

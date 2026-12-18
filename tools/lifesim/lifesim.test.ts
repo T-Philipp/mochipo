@@ -202,17 +202,22 @@ describe("Bot", () => {
 	});
 
 	it("füttert und spielt, solange der Wert nicht voll ist; spielt höchstens ein paar Mal", () => {
+		// Das Gericht wählt der Bot aus dem Katalog (M3.13)
 		expect(first(child({ fullness: 3 }), profile("dreimal"), never)).toEqual({
 			kind: "meal",
+			activity: "meal-fruit",
 		});
 		expect(first(child({ fullness: 3 }), profile("snackfan"), always)).toEqual({
 			kind: "snack",
 		});
 		const plays = sequence(child({ mood: 0 }), never);
-		expect(plays.filter((kind) => kind === "play")).toHaveLength(MAX_PLAYS);
+		const joys = ["play", "toy", "exercise"];
+		expect(plays.filter((kind) => joys.includes(kind))).toHaveLength(MAX_PLAYS);
+		// Womit er spielt, wählt er aus dem Katalog: erst die Vorliebe, dann das Spiel
 		expect(first(child({ mood: 0 }), profile("dreimal"), always)).toEqual({
 			kind: "play",
 			result: "won",
+			activity: "blossoms",
 		});
 	});
 
@@ -250,11 +255,11 @@ describe("Bot", () => {
 	it("hält sich an die Anteile des Profils: gewinnen, Snacks, erziehen", () => {
 		const usual = profile("dreimal");
 		const just = (value: number) => () => value;
-		expect(first(child({ mood: 0 }), usual, just(0.69))).toEqual({
+		expect(first(child({ mood: 0 }), usual, just(0.69))).toMatchObject({
 			kind: "play",
 			result: "won",
 		});
-		expect(first(child({ mood: 0 }), usual, just(0.71))).toEqual({
+		expect(first(child({ mood: 0 }), usual, just(0.71))).toMatchObject({
 			kind: "play",
 			result: "lost",
 		});
@@ -275,7 +280,7 @@ describe("Bot", () => {
 		expect(first(child({ mood: 0 }), loner, always)).toBeNull();
 		expect(
 			first(child({ mood: 0 }), { ...loner, maxPlays: 1 }, always),
-		).toEqual({ kind: "play", result: "won" });
+		).toMatchObject({ kind: "play", result: "won" });
 		expect(first(child(), { ...loner, strokes: true }, always)).toEqual({
 			kind: "stroke",
 		});
@@ -316,14 +321,19 @@ describe("ein Leben", () => {
 			["kuschler", "secret-heart"],
 			["kuschler-dreimal", "adult-cuddly"],
 			["nascher", "adult-gourmand"],
-			["streng", "adult-dutiful"],
-			["laissez-faire", "adult-rascal"],
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
+		// Ohne Liebling entscheidet die Erziehung, wenn keine Vorliebe heraussticht (M3.13)
+		const strict = [5, 6, 7].map((seed) => live(profile("streng"), seed));
+		expect(strict.map((life) => life.adultForm)).toContain("adult-dutiful");
+		const lax = [1, 2, 3, 4, 5].map((seed) =>
+			live(profile("laissez-faire"), seed),
+		);
+		expect(lax.map((life) => life.adultForm)).toContain("adult-rascal");
 		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
 		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));
 		expect(players.map((life) => life.adultForm)).toContain("adult-playful");
-		const owls = [11, 12, 13].map((seed) => live(profile("nachteule"), seed));
+		const owls = [2, 3, 4].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 

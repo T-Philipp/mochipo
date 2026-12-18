@@ -117,47 +117,57 @@ Am Ende steigt das Licht wie ein Samen auf. Zusammen sind das 15 Figuren plus Ei
 
 ### Charakterzüge
 
-Mochipo sammelt verdeckt fünf Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, steht als Startwerte in `src/core/balance.ts` und `src/core/traits.ts`.
+Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie genau berechnet werden, steht als Startwerte in `src/core/balance.ts`, `src/core/likes.ts` und `src/core/traits.ts`.
 
-**Angeborenes Temperament** (entschieden am 2026-12-16): Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Zug einen Zuschlag, dazu eine eigene Erziehung zu Beginn. Das sorgt für Abwechslung; mit Pflege und Erziehung bekommt man trotzdem jedes Mochipo dorthin, wo man es haben möchte. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
+**Vorlieben statt Mengen (M3.13, entschieden am 2026-12-18, AW, AX).** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben. Pflicht (Essen, Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe; beim Essen zählt, welches Gericht man wählt. Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern.
+
+**Angeborenes Temperament** (entschieden am 2026-12-16): Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Vorliebe und für die Nachteule einen Zuschlag (seit M3.13 höchstens 0,15), dazu eine eigene Erziehung zu Beginn. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
 
 | Zug | wächst durch |
 | --- | --- |
-| verspielt | viele Spiele (voll ab 8 am Tag, entschieden am 2026-12-16, vorher 4) |
-| verfressen | hohen Anteil der Snacks am Futter |
-| verschmust | viel Streicheln |
+| flink | Blüten fangen, Ballspielen |
+| neugierig | Verstecken |
+| Wasserratte | Seifenblasen |
+| fleißig | Kunststücke üben |
+| verschmust | Streicheln (zählt halb: es gehört zu jedem Besuch) |
+| Genießer | Kuchen |
 | brav oder frech | hohe oder niedrige Erziehung |
 | Nachteule | Pflege überwiegend am Abend |
+| rundlich | das Gewicht (M2.18) |
 
-Die Züge zeigen sich auch im Verhalten (siehe „Charakter“).
-
-**Offen (2026-12-16): Vorlieben statt Mengen messen.** Die Züge zählen bisher Mengen. Weil die Laune sonst kaum steigt, muss jeder spielen, der sich kümmert; normale Spieler werden deshalb fast alle verspielt. Mehr Eigenart entstünde, wenn die Züge messen, *wie* jemand die Laune hebt – mit Spielen, Streicheln oder Snacks. Dafür müsste Streicheln ein echter Ersatz fürs Spielen sein, und der Simulator bräuchte Bots, die wirklich zwischen beidem wählen. Wird zusammen mit weiteren Formen „je nach Erziehung und Pflege“ entschieden.
+Die Züge zeigen sich auch im Verhalten (siehe „Charakter“; verspielt wirkt, wer flink oder neugierig ist). **Andenken (AX6):** Beim Verlassen einer Stufe behält Mochipo ein kleines Andenken seiner stärksten Vorliebe, wenn eine deutlich hervorsticht; die Bilder dazu entstehen in Phase 3.
 
 ### Formen
 
-Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen.
+Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen. Seit M3.13 ist jede Stufe eine echte Wahl; die neuen Formen sind Platzhalter, ihr Aussehen entsteht in M3.9.
 
 | Stufe | Form | entsteht, wenn … |
 | --- | --- | --- |
-| Kind | `child-lively` | verspielt, frech und verfressen zusammen überwiegen |
-| Kind | `child-gentle` | verschmust und brav zusammen überwiegen |
-| Jugend | `teen-wild` | verspielt oder frech am stärksten ist |
+| Kind | `child-lively` | flink, neugierig oder frech am stärksten ist; sonst (Ersatz) |
+| Kind | `child-gentle` | verschmust, Genießer oder brav am stärksten ist |
+| Kind | `child-splashy` | Wasserratte oder fleißig am stärksten ist |
+| Jugend | `teen-wild` | flink oder frech am stärksten ist |
 | Jugend | `teen-gentle` | verschmust oder brav am stärksten ist |
-| Jugend | `teen-round` | verfressen am stärksten ist oder kein Zug heraussticht |
-| Erwachsen | `adult-playful` | verspielt am stärksten ist |
-| Erwachsen | `adult-gourmand` | verfressen am stärksten ist |
+| Jugend | `teen-round` | Genießer oder rundlich am stärksten ist oder kein Zug heraussticht |
+| Jugend | `teen-explorer` | neugierig oder fleißig am stärksten ist |
+| Jugend | `teen-splashy` | Wasserratte am stärksten ist |
+| Erwachsen | `adult-playful` | flink am stärksten ist |
+| Erwachsen | `adult-explorer` | neugierig am stärksten ist |
+| Erwachsen | `adult-swimmer` | Wasserratte am stärksten ist |
+| Erwachsen | `adult-acrobat` | fleißig am stärksten ist |
+| Erwachsen | `adult-gourmand` | Genießer oder rundlich am stärksten ist |
 | Erwachsen | `adult-cuddly` | verschmust am stärksten ist |
-| Erwachsen | `adult-dutiful` | brav am stärksten ist |
-| Erwachsen | `adult-rascal` | frech am stärksten ist |
-| Erwachsen | `adult-balanced` | kein Zug heraussticht |
+| Erwachsen | `adult-dutiful` | keine Vorliebe heraussticht und die Erziehung hoch ist |
+| Erwachsen | `adult-rascal` | keine Vorliebe heraussticht und die Erziehung niedrig ist |
+| Erwachsen | `adult-balanced` | weder eine Vorliebe noch die Erziehung heraussticht |
 
-**Geheimformen** haben Vorrang vor den sechs Erwachsenenformen, wenn ihre Bedingung beim Erwachsenwerden erfüllt ist:
+**Geheimformen** haben Vorrang vor den übrigen Erwachsenenformen, wenn ihre Bedingung beim Erwachsenwerden erfüllt ist:
 
 | Form | Bedingung (Startwert) | Hinweis in der Galerie |
 | --- | --- | --- |
 | `secret-moon` | überwiegend am Abend gepflegt | etwas mit Mond und Sternen |
-| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an fast jedem Tag, und sehr verschmust | etwas mit Herzen |
-| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung 100 %, Zuwendung an fast jedem Tag, viel gespielt und gestreichelt | etwas mit einem Stern |
+| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an fast jedem Tag, sehr verschmust und viel gezähltes Streicheln | etwas mit Herzen |
+| `secret-star` | die beste Geheimform: vom Schlüpfen bis zum Erwachsenen ohne Pflegefehler, Erziehung 100 %, Zuwendung an fast jedem Tag, vielseitig (seit M3.13: mindestens vier Vorlieben deutlich) | etwas mit einem Stern |
 
 Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form (entschieden am 2026-12-16).
 

@@ -39,14 +39,21 @@ export type CareMistakeKind = "hunger" | "mood" | "poop" | "light";
  * Charakterzüge. „Brav oder frech“ ist ein Zug mit zwei Polen; beide stehen hier
  * einzeln, damit die Regeln der Formen jeden Pol für sich nennen können.
  */
+/**
+ * Vorlieben (M3.13, AX2): womit man Mochipo freiwillig Freude macht. Gezählt als Anteil,
+ * nicht als Menge; jede Beschäftigung im Katalog (`ActivityDef`) zahlt auf eine oder
+ * mehrere ein.
+ */
+export type PreferenceId =
+	"nimble" | "curious" | "waterbaby" | "diligent" | "cuddly" | "gourmet";
+
+/**
+ * Charakterzüge: die Vorlieben, dazu brav und frech (Erziehung), Nachteule (Uhrzeit) und
+ * rundlich (Gewicht). Seit M3.13 ersetzen flink und neugierig „verspielt“, Genießer
+ * ersetzt „verfressen“.
+ */
 export type TraitId =
-	| "playful"
-	| "gourmand"
-	| "cuddly"
-	| "obedient"
-	| "cheeky"
-	| "night-owl"
-	| "round";
+	PreferenceId | "obedient" | "cheeky" | "night-owl" | "round";
 
 /** Jeder Zug als Zahl von 0 bis 1. Wird aus dem Zustand berechnet (`traits.ts`). */
 export type Traits = Readonly<Record<TraitId, number>>;
@@ -128,8 +135,8 @@ export type SimpleCareKind =
 	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
 	| "wash"
 	/**
-	 * Eine gezählte Übung auf der Turnmatte (M2.18, AU1): nimmt ab wie ein Spiel, sonst
-	 * nichts. Die Zuwendung schreibt das Üben weiter als Streicheln.
+	 * Eine gelungene Übung auf der Turnmatte (M2.18, AU1; seit M3.13 auch Zuwendung): nimmt
+	 * ab wie ein Spiel und hebt die Laune wie ein Streicheln.
 	 */
 	| "exercise";
 
@@ -138,12 +145,20 @@ export type CareAction =
 	| {
 			readonly at: number;
 			readonly kind: SimpleCareKind;
+			/**
+			 * Was genau (M3.13, AX1): eine ID aus dem Katalog der Beschäftigungen, etwa das
+			 * Gericht oder das Spielzeug. Fehlt sie oder ist sie unbekannt, zählt die
+			 * allgemeine Beschäftigung dieser Art.
+			 */
+			readonly activity?: string;
 	  }
 	/** Eine Runde des Minispiels; das Ergebnis meldet die Oberfläche. */
 	| {
 			readonly at: number;
 			readonly kind: "play";
 			readonly result: "won" | "lost";
+			/** Welches Spiel (M3.13, AX1), eine ID aus dem Katalog der Beschäftigungen. */
+			readonly activity?: string;
 	  };
 
 export type CareKind = CareAction["kind"];
@@ -353,6 +368,19 @@ export interface PetState {
 	/** Treffer mit dem Ball seit dem letzten Punkt Laune (M2.15, AH). */
 	readonly toyHits: number;
 	/**
+	 * Vorlieben (M3.13, AX2): je Vorliebe eine Summe, die mit der Zeit verblasst (jüngere
+	 * Tage zählen mehr), Stand bei `likesAt` (gelebte Minuten). Gelesen als Anteil.
+	 */
+	readonly likes: Readonly<Partial<Record<PreferenceId, number>>>;
+	readonly likesAt: number;
+	/** Wie oft welches Gericht gewählt wurde (M3.13, AX3), für spätere Lieblingsgerichte. */
+	readonly dishes: Readonly<Record<string, number>>;
+	/**
+	 * Andenken (M3.13, AX6): beim Verlassen einer Stufe die stärkste Vorliebe, wenn eine
+	 * deutlich hervorsticht. Die Bilder dazu entstehen in Phase 3.
+	 */
+	readonly keepsakes: readonly Keepsake[];
+	/**
 	 * Bis zu dieser Uhr-Minute ist jemand da (M2.15 f, AE3 a): Jeder Eintrag des Spielers im
 	 * Log (Pflege, Besuch) zählt für `presenceMinutes`. 0: noch nie.
 	 */
@@ -433,6 +461,15 @@ export type Condition =
 			readonly value: number;
 	  }
 	| { readonly kind: "discipline-at-least"; readonly value: number }
+	/**
+	 * Vielseitig (M3.13): mindestens `count` Vorlieben sind mindestens `value` stark. Hängt
+	 * an keinem bestimmten Geschmack; neue Vorlieben zählen von selbst mit.
+	 */
+	| {
+			readonly kind: "varied-at-least";
+			readonly count: number;
+			readonly value: number;
+	  }
 	/** Pflegefehler in den genannten Stufen zusammen. */
 	| {
 			readonly kind: "care-mistakes-at-most";
@@ -477,6 +514,11 @@ export interface FormDef {
 	/** Geheimform: Sind alle Bedingungen erfüllt, hat sie Vorrang. */
 	readonly requires?: readonly Condition[];
 	readonly affinity?: Affinity;
+	/**
+	 * Form der Erziehung (M3.13): steht nur zur Wahl, wenn keine Vorliebe heraussticht. Dann
+	 * entscheidet ihre Neigung (brav, frech) vor dem Ersatz.
+	 */
+	readonly upbringing?: true;
 	/** Eigene Schlafzeit statt der Schlafzeit der Stufe. */
 	readonly sleep?: SleepWindow;
 }
@@ -490,6 +532,27 @@ export interface GrowthDef {
 	readonly requires: readonly Condition[];
 }
 
+/** Ein Andenken an eine Stufe (M3.13, AX6). */
+export interface Keepsake {
+	readonly stage: StageId;
+	readonly preference: PreferenceId;
+}
+
+/**
+ * Eine Beschäftigung im Katalog (M3.13, AX1). Neues im Spiel (ein Spiel, ein Gericht, ein
+ * Spielzeug) ist ein neuer Eintrag; die Regeln bleiben, wie sie sind.
+ */
+export interface ActivityDef {
+	/** Wie sie im Log steht (`CareAction.activity`). */
+	readonly id: string;
+	/** Die Art des Eintrags, zu der sie gehört. */
+	readonly kind: CareKind;
+	/** Gilt für Einträge dieser Art ohne oder mit unbekannter ID. */
+	readonly generic?: boolean;
+	/** Worauf sie einzahlt, mit Gewicht. Leer: zählt nicht als Vorliebe (etwa Essen). */
+	readonly feeds: Readonly<Partial<Record<PreferenceId, number>>>;
+}
+
 /** Der Entwicklungsbaum als Daten. */
 export interface Catalog {
 	/** Stufe eines neuen Tiers. */
@@ -500,4 +563,6 @@ export interface Catalog {
 	/** In dieser Reihenfolge wird geprüft; bei Gleichstand gewinnt der frühere Eintrag. */
 	readonly forms: readonly FormDef[];
 	readonly growths: readonly GrowthDef[];
+	/** Beschäftigungen und worauf sie einzahlen (M3.13, AX1). */
+	readonly activities: readonly ActivityDef[];
 }

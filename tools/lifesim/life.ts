@@ -22,7 +22,7 @@ import type {
 } from "../../src/core/types";
 import { weightBand, weightPercent } from "../../src/core/weight";
 import { newMemory, nextAction } from "./bot";
-import { dice, type Profile, visits } from "./profiles";
+import { dice, type Profile, tasteOf, visits } from "./profiles";
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -146,6 +146,7 @@ export function live(
 	inspect?: (trace: { pet: Pet; log: readonly LogEntry[] }) => void,
 ): LifeResult {
 	const roll = dice(diceSeed(profile, seed));
+	const taste = tasteOf(profile, roll);
 	const schedule = visits(profile, roll);
 	const first = schedule.next().value;
 	if (!first) throw new Error("Profil ohne Besuche");
@@ -210,7 +211,7 @@ export function live(
 		let leaveAt = now + STAY_MINUTES * MINUTE;
 		now += ACTION_SECONDS * SECOND;
 		for (let n = 0; n < MAX_STEPS && !state.death; n++) {
-			const action = nextAction(state, pet, profile, memory, roll);
+			const action = nextAction(state, pet, profile, memory, roll, taste);
 			if (action) {
 				if (write({ ...action, at: now }) && USEFUL.has(action.kind)) {
 					useful++;

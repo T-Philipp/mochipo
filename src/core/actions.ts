@@ -25,6 +25,7 @@ import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
 import { CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
+import { chose, liked } from "./likes";
 import { CHANNELS, rand } from "./random";
 import { isBedtime, isSleepTime } from "./sleep";
 import { tallyOf } from "./state";
@@ -372,17 +373,60 @@ function act(
 			);
 		}
 		case "exercise":
-			// Eine gezählte Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
+			// Eine gelungene Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1) und ist
+			// Zuwendung wie ein Streicheln (M3.13)
 			if (state.illness) return "sick";
-			return changedWeight(
-				state,
-				care.exercise.weightPercent,
-				catalog,
+			return counted(
+				{
+					...changedWeight(
+						cherished(state, pet),
+						care.exercise.weightPercent,
+						catalog,
+						balance,
+					),
+					mood: raise(state.mood, care.exercise.mood, balance),
+				},
+				pet,
 				balance,
 			);
 		default:
 			// Eine Aktion aus einer neueren Version: überspringen statt abstürzen.
 			return "unknown";
+	}
+}
+
+/**
+ * Vorlieben (M3.13, AX1): Was als freiwillige Freude zählt, bucht seine Beschäftigung aus
+ * dem Katalog. Gezählt wird, was auch der Spielstil zählt: ein Spiel, ein Kuchen, ein
+ * gezähltes Streicheln (höchstens eins je Stunde), ein voller Punkt beim Ballspielen; dazu
+ * jede Übung und jeder abgewaschene Fleck. Bei der Mahlzeit zählt das gewählte Gericht (AX3).
+ */
+function joyOf(
+	before: PetState,
+	after: PetState,
+	action: CareAction,
+	catalog: Catalog,
+): PetState {
+	const was = before.style;
+	const now = after.style;
+	switch (action.kind) {
+		case "meal":
+			return chose(after, action.activity, catalog);
+		case "play":
+			return now.plays > was.plays ? liked(after, action, catalog) : after;
+		case "snack":
+			return now.snacks > was.snacks ? liked(after, action, catalog) : after;
+		case "stroke":
+			return now.strokes > was.strokes ? liked(after, action, catalog) : after;
+		case "toy":
+			return now.careTotal > was.careTotal
+				? liked(after, action, catalog)
+				: after;
+		case "exercise":
+		case "wash":
+			return liked(after, action, catalog);
+		default:
+			return after;
 	}
 }
 
@@ -418,7 +462,7 @@ export function applyAction(
 		balance,
 	);
 	if (typeof result === "string") return { ok: false, reason: result };
-	const settled = settle(result, balance);
+	const settled = settle(joyOf(state, result, action, catalog), balance);
 	return {
 		ok: true,
 		state:
