@@ -1328,7 +1328,85 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle"]
+# --- Andenken (M3.18, BV): kleine Anhängsel an Mochipo, je Vorliebe eins, wie Haarspangen. Sie
+# kleben an Wangen und Kopf und bleiben durch alle Stufen (Platzhalter-Ideen aus BU3; Muschel statt
+# Tröpfchen nach der Prüfung)
+KEEP = 0.2  # Bildausschnitt in Metern; die Bühne zeigt sie etwa so groß wie ein Bäckchen
+keep_flat = (("SOLIDIFY", {"thickness": 0.022, "offset": 0}), ("BEVEL", {"width": 0.008, "segments": 3}))
+
+
+def keep_outline(points, scale, z=0.05):
+    return outline([(x * scale, z + y * scale) for x, y in points])
+
+
+bow_m = soft("ItemKeepBow", (0.95, 0.26, 0.36), rough=0.3, coat=0.7)
+item(
+    "keep-nimble",
+    [
+        (ball(0.034, (-0.042, 0, 0.05), lambda co: Vector((co.x * 1.25, co.y * 0.45, co.z * 0.85))), bow_m),
+        (ball(0.034, (0.042, 0, 0.05), lambda co: Vector((co.x * 1.25, co.y * 0.45, co.z * 0.85))), bow_m),
+        (ball(0.018, (0, -0.012, 0.05)), soft("ItemKeepKnot", (0.8, 0.14, 0.26), rough=0.3, coat=0.7)),
+    ],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+leaf_m = soft("ItemKeepClover", (0.36, 0.76, 0.34), rough=0.35, coat=0.5, emit=0.06)
+item(
+    "keep-curious",
+    [
+        (ball(0.026, (0.026 * math.cos(a), 0, 0.055 + 0.026 * math.sin(a)), lambda co: Vector((co.x, co.y * 0.4, co.z))), leaf_m)
+        for a in (math.pi / 2, math.pi / 2 + 2.1, math.pi / 2 + 4.2)
+    ]
+    + [(ball(0.006, (0.01, 0, 0.018), lambda co: Vector((co.x, co.y, co.z * 5))), leaf_m)],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+# Wasserratte: eine Muschel. Ein blaues Tröpfchen sähe aus wie der Schweißtropfen an der Stirn
+shell_keep = soft("ItemKeepShell", (1.0, 0.78, 0.7), rough=0.3, coat=0.7, emit=0.05)
+item(
+    "keep-waterbaby",
+    [
+        (ball(0.016, (0.034 * math.sin(a), 0, 0.03 + 0.034 * math.cos(a)), lambda co: Vector((co.x * 0.75, co.y * 0.5, co.z * 1.5))), shell_keep)
+        for a in (-1.0, -0.5, 0.0, 0.5, 1.0)
+    ]
+    + [
+        (ball(0.03, (0, 0, 0.05), lambda co: Vector((co.x * 1.1, co.y * 0.45, co.z))), shell_keep),
+        (ball(0.012, (0, 0, 0.022), lambda co: Vector((co.x * 1.4, co.y * 0.5, co.z * 0.6))), soft("ItemKeepShellFoot", (0.95, 0.66, 0.6), rough=0.3, coat=0.6)),
+    ],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+star5 = [((0.5 if i % 2 == 0 else 0.22) * math.sin(i * math.pi / 5), (0.5 if i % 2 == 0 else 0.22) * math.cos(i * math.pi / 5)) for i in range(10)]
+item(
+    "keep-diligent",
+    [(keep_outline(star5, 0.13), soft("ItemKeepStar", (1.0, 0.82, 0.25), rough=0.3, coat=0.6, emit=0.15), keep_flat)],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+item(
+    "keep-cuddly",
+    [(keep_outline(heart_points, 0.14, 0.045), soft("ItemKeepHeart", (1.0, 0.32, 0.48), rough=0.2, coat=0.9), keep_flat)],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+chip_m = soft("ItemKeepChip", (0.35, 0.2, 0.12), rough=0.5)
+item(
+    "keep-gourmet",
+    [(ball(0.04, (0, 0, 0.05), lambda co: Vector((co.x, co.y * 0.35, co.z))), soft("ItemKeepCookie", (0.86, 0.6, 0.32), rough=0.6, coat=0.1))]
+    # Unregelmäßig verteilt: zwei Stückchen nebeneinander lesen sich sonst als Augen
+    + [(ball(r, (x, -0.013, 0.05 + z)), chip_m) for x, z, r in ((-0.02, 0.004, 0.008), (0.006, 0.021, 0.007), (0.019, -0.004, 0.009), (-0.004, -0.019, 0.006), (0.0, 0.002, 0.005))],
+    frame=KEEP,
+    height=0.1,
+    line=0.45,
+)
+KEEPSAKES = ["keep-nimble", "keep-curious", "keep-waterbaby", "keep-diligent", "keep-cuddly", "keep-gourmet"]
+
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", *KEEPSAKES]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

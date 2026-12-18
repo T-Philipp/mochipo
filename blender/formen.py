@@ -32,8 +32,28 @@ def bump(at, amount, width, tip=2):
     return {"at": at, "amount": amount, "width": width, "tip": tip}
 
 
+# Leitfarben je Vorliebe (M3.18, BV): Wer einer Vorliebe folgt, behält ihre Farbe über die Stufen,
+# und ihr Leitmerkmal wächst mit. Kinderformen bündeln mehrere Vorlieben und nehmen eine Mischfarbe.
+# Je Farbe die Kontur dazu. „ausgeglichen“ ist das klassische Himmelblau aus Testrender 04.
+LEAD = {
+    "nimble": ((1.0, 0.42, 0.36), (0.45, 0.1, 0.08)),  # Koralle – Zacken: Wirbel, Strähne, Katzenöhrchen
+    "cheeky": ((0.66, 0.44, 0.95), (0.24, 0.08, 0.42)),  # Lila – schief, Zipfel, Pflaster
+    "diligent": ((1.0, 0.56, 0.22), (0.45, 0.18, 0.04)),  # Orange – Stirnband
+    "gourmet": ((1.0, 0.8, 0.4), (0.45, 0.28, 0.05)),  # Karamell – Glasur: wenig, dann viel
+    "cuddly": ((1.0, 0.6, 0.78), (0.45, 0.14, 0.3)),  # Rosa – Schlappohren: klein, dann groß
+    "obedient": ((0.42, 0.88, 0.66), (0.06, 0.32, 0.2)),  # Mint – Brille
+    "curious": ((0.7, 0.8, 0.3), (0.26, 0.32, 0.04)),  # Limette – Fühler: einer, dann zwei
+    "waterbaby": ((0.2, 0.8, 0.82), (0.02, 0.3, 0.32)),  # Türkis – Tupfen, Flossen: klein, dann groß
+}
+
+
+def lead(preference):
+    color, line = LEAD[preference]
+    return {"color": color, "line": line}
+
+
 # Je Form: Stufe, Stellgrößen für den Körper (siehe DEFAULTS in base.py),
-# Knospe (Farbe, Gestalt) und Merkmale. Alles Platzhalter-Vorschläge zum Ansehen.
+# Knospe (Farbe, Gestalt) und Merkmale. Seit M3.18 (BV) mit Leitfarbe und Leitmerkmal.
 FORMS = {
     "baby": {
         "stage": "baby",
@@ -49,14 +69,12 @@ FORMS = {
             "mouth_z": -0.2,
         },
     },
-    # Kind: ausgeglichen (M3.14, Platzhalter) – die klassische Kuppel in Kindgröße, Pfirsich
+    # Kind: ausgeglichen (M3.14) – die klassische Kuppel in Kindgröße, Himmelblau
     "child-balanced": {
         "stage": "child",
         "body": {
             "height": 0.95,
             "widen": 0.1,
-            "color": (1.0, 0.74, 0.6),
-            "line": (0.45, 0.22, 0.12),
             "eye_x": 0.31,
             "eye_z": 0.04,
             "eye_size": 1.18,
@@ -64,31 +82,33 @@ FORMS = {
             "mouth_z": -0.14,
         },
     },
-    # Kind: lebhaft – etwas höher, Sommersprossen, Blätter keck nach oben
+    # Kind: lebhaft (flink, neugierig, frech) – Koralle ins Orange, ein keck abstehender Wirbel,
+    # Blätter keck nach oben
     "child-lively": {
         "stage": "child",
         "body": {
             "height": 1.0,
             "widen": 0.06,
-            "color": (1.0, 0.58, 0.32),
-            "line": (0.45, 0.2, 0.06),
+            "color": (1.0, 0.44, 0.26),
+            "line": (0.45, 0.12, 0.05),
             "eye_x": 0.31,
             "eye_z": 0.05,
             "eye_size": 1.15,
             "blush": (0.58, -0.15),
             "mouth_z": -0.14,
+            "bumps": (bump((-0.34, 0.0, 0.94), 0.26, 13, 1),),
         },
         "leaves": "perky",
-        "features": ["freckles"],
     },
-    # Kind: sanft – breit und flach, große Augen, Blätter hängen weich
+    # Kind: sanft (verschmust, Genießer, brav) – Pfirsich (Rosé wäre dem Baby zu nah), breit und
+    # flach, große Augen, Blätter hängen weich
     "child-gentle": {
         "stage": "child",
         "body": {
             "height": 0.78,
             "widen": 0.2,
-            "color": (0.48, 0.9, 0.62),
-            "line": (0.08, 0.32, 0.18),
+            "color": (1.0, 0.76, 0.56),
+            "line": (0.45, 0.24, 0.1),
             "eye_x": 0.32,
             "eye_z": 0.0,
             "eye_size": 1.25,
@@ -99,14 +119,13 @@ FORMS = {
         },
         "leaves": "droopy",
     },
-    # Kind: planschig (M3.13, Platzhalter) – türkis, rund, Tupfen wie Bläschen
+    # Kind: planschig (Wasserratte, fleißig) – Türkis, rund, Tupfen wie Bläschen
     "child-splashy": {
         "stage": "child",
         "body": {
             "height": 0.92,
             "widen": 0.12,
-            "color": (0.36, 0.84, 0.92),
-            "line": (0.04, 0.3, 0.36),
+            **lead("waterbaby"),
             "eye_x": 0.31,
             "eye_z": 0.04,
             "eye_size": 1.2,
@@ -115,22 +134,18 @@ FORMS = {
         },
         "features": ["dots"],
     },
-    # Jugend: ausgeglichen (M3.14, Platzhalter) – die klassische Kuppel, sanftes Mint
+    # Jugend: ausgeglichen (M3.14) – die klassische Kuppel, Himmelblau
     "teen-balanced": {
         "stage": "teen",
-        "body": {
-            "color": (0.55, 0.88, 0.76),
-            "line": (0.1, 0.34, 0.26),
-        },
+        "body": {},
         "bud": {"color": (1.0, 0.85, 0.6)},
     },
-    # Jugend: wild – drei Zacken wie eine Strähne
+    # Jugend: wild (flink, frech) – Koralle, drei Zacken wie eine Strähne
     "teen-wild": {
         "stage": "teen",
         "body": {
             "height": 0.95,
-            "color": (1.0, 0.38, 0.34),
-            "line": (0.45, 0.08, 0.08),
+            **lead("nimble"),
             "eye_shape": (1.0, 0.85),
             "bumps": (
                 bump((0.0, 0.0, 1.0), 0.32, 22, 1),
@@ -140,168 +155,152 @@ FORMS = {
         },
         "bud": {"color": (1.0, 0.3, 0.3)},
     },
-    # Jugend: sanft – Zwiebelform mit weicher Spitze
+    # Jugend: sanft (verschmust, brav) – Rosa, Zwiebelform mit weicher Spitze, kleine Schlappohren
     "teen-gentle": {
         "stage": "teen",
         "body": {
             "height": 0.95,
             "pinch": 0.25,
-            "color": (0.74, 0.64, 1.0),
-            "line": (0.26, 0.16, 0.45),
+            **lead("cuddly"),
             "eye_size": 1.1,
             "blush_size": 1.2,
             "bumps": (bump((0.0, 0.0, 1.0), 0.28, 35, 1),),
         },
-        "bud": {"color": (0.8, 0.6, 1.0)},
+        "bud": {"color": (1.0, 0.5, 0.7)},
+        "features": ["lop-ears-small"],
     },
-    # Jugend: rund – gedrungen und breit, dicke Bäckchen
+    # Jugend: rund (Genießer, rundlich) – Karamell, gedrungen und breit, dicke Bäckchen, ein Klecks Glasur
     "teen-round": {
         "stage": "teen",
         "body": {
             "height": 0.72,
             "widen": 0.28,
-            "color": (1.0, 0.82, 0.36),
-            "line": (0.45, 0.3, 0.05),
+            **lead("gourmet"),
             "eye_z": 0.08,
             "blush": (0.62, -0.12),
             "blush_size": 1.45,
             "mouth_z": -0.08,
         },
-        "bud": {"color": (1.0, 0.75, 0.3)},
+        "bud": {"color": (0.95, 0.35, 0.25)},
+        "features": ["glaze-small"],
     },
-    # Jugend: neugierig (M3.13, Platzhalter) – olivgrün, ein Fühler, Sommersprossen
+    # Jugend: neugierig (neugierig, fleißig) – Limette, ein Fühler mit Knopf und ein schmales
+    # Stirnband: Hier beginnt auch die Linie der Fleißigen
     "teen-explorer": {
         "stage": "teen",
         "body": {
             "height": 0.98,
-            "color": (0.72, 0.8, 0.34),
-            "line": (0.28, 0.32, 0.05),
+            **lead("curious"),
             "eye_size": 1.1,
-            "bumps": (bump((0.25, 0.0, 0.97), 0.3, 12, 1),),
         },
         "bud": {"color": (0.95, 0.8, 0.25), "shape": "slim"},
-        "features": ["freckles"],
+        "features": ["feeler", "headband-small"],
     },
-    # Jugend: planschig (M3.13, Platzhalter) – aqua, breit wie ein Tropfen, Tupfen
+    # Jugend: planschig (Wasserratte) – Türkis, breit wie ein Tropfen, Tupfen, kleine Flossen
     "teen-splashy": {
         "stage": "teen",
         "body": {
             "height": 0.85,
             "widen": 0.22,
             "pinch": 0.2,
-            "color": (0.3, 0.78, 0.95),
-            "line": (0.03, 0.26, 0.4),
+            **lead("waterbaby"),
             "blush_size": 1.2,
         },
         "bud": {"color": (0.35, 0.7, 1.0), "shape": "round"},
-        "features": ["dots"],
+        "features": ["dots", "fins-small"],
     },
-    # Erwachsen: verspielt – Katzenöhrchen, Tupfen
+    # Erwachsen: verspielt (flink) – Koralle, Katzenöhrchen
     "adult-playful": {
         "stage": "adult",
         "body": {
-            "color": (0.58, 0.92, 0.32),
-            "line": (0.16, 0.36, 0.05),
+            **lead("nimble"),
             "bumps": (
                 bump((-0.55, 0.0, 0.83), 0.34, 20, 1),
                 bump((0.55, 0.0, 0.83), 0.34, 20, 1),
             ),
         },
-        "bud": {"color": (1.0, 0.55, 0.15)},
-        "features": ["dots"],
+        "bud": {"color": (1.0, 0.85, 0.3)},
     },
-    # Erwachsen: Vielfraß – birnenförmig, Tropfrand wie zerlaufener Sirup
+    # Erwachsen: Vielfraß (Genießer, rundlich) – Karamell, birnenförmig, Glasur mit Streuseln
     "adult-gourmand": {
         "stage": "adult",
         "body": {
             "height": 0.85,
             "widen": 0.34,
             "pinch": 0.15,
-            "color": (0.98, 0.68, 0.32),
-            "line": (0.42, 0.2, 0.05),
+            **lead("gourmet"),
             "blush_size": 1.3,
         },
         "bud": {"color": (0.95, 0.35, 0.25), "shape": "round"},
         "features": ["glaze"],
     },
-    # Erwachsen: verschmust – Schlappohren, große Bäckchen
+    # Erwachsen: verschmust – Rosa, große Schlappohren, große Bäckchen
     "adult-cuddly": {
         "stage": "adult",
         "body": {
-            "color": (1.0, 0.6, 0.78),
-            "line": (0.45, 0.14, 0.3),
+            **lead("cuddly"),
             "blush_size": 1.5,
             "eye_shape": (1.0, 0.95),
         },
         "bud": {"color": (1.0, 0.5, 0.7)},
         "features": ["lop-ears"],
     },
-    # Erwachsen: brav – aufrecht, Brille
+    # Erwachsen: brav – Mint, aufrecht, Brille
     "adult-dutiful": {
         "stage": "adult",
         "body": {
             "height": 1.05,
             "widen": 0.08,
-            "color": (0.3, 0.76, 0.78),
-            "line": (0.04, 0.27, 0.3),
+            **lead("obedient"),
             "eye_size": 0.9,
         },
         "bud": {"color": (0.3, 0.5, 1.0), "shape": "slim"},
         "features": ["glasses"],
     },
-    # Erwachsen: frech – schief, ein Zipfel, Pflaster
+    # Erwachsen: frech – Lila, schief, ein Zipfel, Pflaster
     "adult-rascal": {
         "stage": "adult",
         "body": {
-            "color": (0.66, 0.44, 0.95),
-            "line": (0.24, 0.08, 0.42),
+            **lead("cheeky"),
             "eye_shape": (1.05, 0.8),
             "bumps": (bump((0.45, 0.0, 0.9), 0.36, 24, 1),),
         },
         "bud": {"color": (1.0, 0.3, 0.55), "tilt": -25},
         "features": ["plaster"],
     },
-    # Erwachsen: neugierig (M3.13, Platzhalter) – olivgrün, zwei Fühler, Sommersprossen
+    # Erwachsen: neugierig – Limette, zwei Fühler mit Knopf
     "adult-explorer": {
         "stage": "adult",
         "body": {
-            "color": (0.64, 0.74, 0.28),
-            "line": (0.24, 0.3, 0.04),
+            **lead("curious"),
             "eye_size": 1.1,
-            "bumps": (
-                bump((-0.3, 0.0, 0.95), 0.3, 11, 1),
-                bump((0.3, 0.0, 0.95), 0.3, 11, 1),
-            ),
         },
         "bud": {"color": (0.95, 0.75, 0.2), "shape": "slim"},
-        "features": ["freckles"],
+        "features": ["feelers"],
     },
-    # Erwachsen: Wasserratte (M3.13, Platzhalter) – blaugrün, eine Flosse, Tupfen
+    # Erwachsen: Wasserratte – Türkis, große Flossen, Tupfen
     "adult-swimmer": {
         "stage": "adult",
         "body": {
             "height": 0.88,
             "widen": 0.18,
-            "color": (0.22, 0.7, 0.86),
-            "line": (0.02, 0.24, 0.36),
-            "bumps": (bump((0.0, 0.0, 1.0), 0.3, 14, 1),),
+            **lead("waterbaby"),
         },
         "bud": {"color": (0.3, 0.62, 1.0), "shape": "round"},
-        "features": ["dots"],
+        "features": ["dots", "fins"],
     },
-    # Erwachsen: fleißig (M3.13, Platzhalter) – orange, schlank und aufrecht, Pflaster vom Üben
+    # Erwachsen: fleißig – Orange, schlank und aufrecht, Stirnband vom Üben
     "adult-acrobat": {
         "stage": "adult",
         "body": {
             "height": 1.1,
             "widen": 0.06,
             "pinch": 0.12,
-            "color": (1.0, 0.52, 0.24),
-            "line": (0.45, 0.16, 0.04),
+            **lead("diligent"),
             "eye_shape": (1.0, 0.92),
         },
         "bud": {"color": (1.0, 0.4, 0.2), "shape": "slim", "tilt": 15},
-        "features": ["plaster"],
+        "features": ["headband"],
     },
     # Erwachsen: ausgeglichen – die klassische Kuppel aus Testrender 04
     "adult-balanced": {
@@ -363,7 +362,11 @@ EXTRA = {
 # Fassungen des Blättchens je Stufe; die erste ist die gewöhnliche
 SPROUTS = {"baby": ["keim"], "child": ["leaves"], "teen": ["bud"], "adult": ["bud", "bloom", "seed"]}
 # Merkmale, die auf dem Körper sitzen und mit ihm verformt werden (Ebene „body“)
-FEATURES_ON_BODY = ("Freckle", "Dot", "Glaze", "Sprinkle", "Ear", "Plaster", "Glitter", "Star")
+KNOWN_FEATURES = {
+    "dots", "glaze", "glaze-small", "lop-ears", "lop-ears-small", "glasses", "plaster", "glitter", "stars",
+    "feeler", "feelers", "fins", "fins-small", "headband", "headband-small",
+}
+FEATURES_ON_BODY = ("Dot", "Glaze", "Sprinkle", "Ear", "Plaster", "Glitter", "Star", "Feeler", "Fin", "Band")
 
 
 def build(name, form, sprouts, faded=False):
@@ -524,17 +527,16 @@ def build(name, form, sprouts, faded=False):
 
     # --- Merkmale ---
     features = form.get("features", [])
-    if "freckles" in features:
-        brown = mat("Freckle", (0.55, 0.25, 0.1), rough=0.6, alpha=0.75, method="BLENDED")
-        for sx in (-1, 1):
-            for dx, dz in ((0.0, 0.0), (0.07, 0.03), (0.06, -0.05)):
-                place("Freckle", (0.5 + dx) * S * sx, (-0.07 + dz) * S, (0.022 * S, 0.022 * S, 0.008 * S), brown, 0.004 * S, noline)
+    unknown = set(features) - KNOWN_FEATURES
+    assert not unknown, f"{name}: unbekannte Merkmale {sorted(unknown)}"
     if "dots" in features:
         spot = mat("Dot" + name, (1.0, 0.55, 0.12), rough=0.3, alpha=0.9, method="BLENDED")
         for x, z, r in ((-0.62, 0.35, 0.09), (0.6, 0.42, 0.08), (-0.75, -0.25, 0.07), (0.72, -0.3, 0.09), (0.25, 0.62, 0.065), (-0.3, 0.64, 0.06)):
             place("Dot", x * S, z * S, (r * S, r * S, 0.01 * S), spot, 0.004 * S, noline)
-    if "glaze" in features:
-        # Glasur wie auf einem Donut: eine Haut über dem Kopf, unten gewellt mit hängenden Tropfen
+    if "glaze" in features or "glaze-small" in features:
+        # Glasur wie auf einem Donut: eine Haut über dem Kopf, unten gewellt mit hängenden Tropfen.
+        # Klein (Jugend, M3.18): nur ein Klecks obenauf mit einem Tropfen, ohne Streusel
+        small = "glaze-small" in features
         glaze_m = mat("Glaze", (0.62, 0.24, 0.1), rough=0.06, alpha=0.92, coat=1.0, method="BLENDED")
         glaze_m.use_backface_culling = True
         me = body.data.copy()
@@ -544,6 +546,9 @@ def build(name, form, sprouts, faded=False):
         def edge(v):
             a = math.atan2(v.co.y, v.co.x)
             # Grundlinie mit Wellen und drei längeren Tropfen nach vorn
+            if small:
+                drop = 0.1 * math.exp(-(((a + 1.2 + math.pi) % (2 * math.pi) - math.pi) / 0.14) ** 2)
+                return 0.5 * S - 0.025 * S * math.sin(4 * a) - drop * S
             drops = sum(0.16 * math.exp(-(((a - c + math.pi) % (2 * math.pi) - math.pi) / 0.12) ** 2) for c in (-2.35, -1.57, -0.79))
             return 0.4 * S - 0.03 * S * math.sin(5 * a) - drops * S
 
@@ -558,9 +563,9 @@ def build(name, form, sprouts, faded=False):
         sub.levels = 2
         solid = cap.modifiers.new("Solid", "SOLIDIFY")
         solid.thickness = 0.025 * S
-        # Streusel
+        # Streusel (nur die volle Glasur)
         sprinkle_colors = ((1.0, 0.9, 0.3), (0.5, 0.85, 1.0), (1.0, 1.0, 1.0), (0.6, 1.0, 0.5))
-        for i in range(14):
+        for i in range(0 if small else 14):
             a = -2.7 + i * 0.17
             x, z = 0.55 * math.cos(a + 1.57) * 1.0, 0.62 + 0.12 * math.sin(i * 2.1)
             try:
@@ -569,12 +574,63 @@ def build(name, form, sprouts, faded=False):
                 continue
             c = sprinkle_colors[i % len(sprinkle_colors)]
             blob("Sprinkle", loc + n * 0.035 * S, (0.035 * S, 0.012 * S, 0.012 * S), mat(f"Sprinkle{i % 4}", c, rough=0.4, emit=0.2), (0, math.radians(i * 47), 0), col=noline, segs=8)
-    if "lop-ears" in features:
-        # Hängeöhrchen aus Gelee: oben seitlich angesetzt, hängen außen herab
+    if "lop-ears" in features or "lop-ears-small" in features:
+        # Hängeöhrchen aus Gelee: oben seitlich angesetzt, hängen außen herab; klein in der Jugend
+        k = 0.8 if "lop-ears-small" in features else 1.0
         jelly = bpy.data.materials["Jelly"]
         for sx in (-1, 1):
             loc, n = surf(0.62 * S * sx, 0.55 * S)
-            blob("Ear", loc + Vector((0.16 * sx, 0.0, -0.2)) * S, (0.13 * S, 0.1 * S, 0.3 * S), jelly, (0, math.radians(-22 * sx), 0))
+            blob("Ear", loc + Vector((0.16 * sx * k, 0.0, -0.2 * k)) * S, (0.13 * S * k, 0.1 * S * k, 0.3 * S * k), jelly, (0, math.radians(-22 * sx), 0))
+    if "feeler" in features or "feelers" in features:
+        # Fühler (neugierig, M3.18): ein dünner Stiel aus Gelee mit rundem Knopf; erst einer, dann zwei
+        jelly = bpy.data.materials["Jelly"]
+        knob_m = mat("FeelerKnob", tuple(min(1.0, c * 1.1 + 0.08) for c in F["color"]), rough=0.2, coat=1.0, emit=0.1)
+        for sx in ((1,) if "feeler" in features else (-1, 1)):
+            root, n = surf(0.3 * S * sx, 0.7 * S * F["height"])
+            tip = root + Vector((0.2 * sx, -0.04, 0.42)) * S
+            middle = root + Vector((0.06 * sx, -0.02, 0.24)) * S
+            curve("Feeler", [root - n * 0.02 * S, middle, tip], 0.036 * S, jelly)
+            blob("FeelerKnob", tip, (0.09 * S,) * 3, knob_m)
+    if "fins" in features or "fins-small" in features:
+        # Flossen (Wasserratte, M3.18): links und rechts aus der Seite, klein in der Jugend
+        k = 0.85 if "fins-small" in features else 1.0
+        fin_m = mat("Fin", tuple(0.8 * c for c in F["color"]), rough=0.15, alpha=0.85, coat=1.0, method="BLENDED")
+        outline = [(0.0, 0.32), (0.55, 0.3), (1.0, 0.08), (0.95, -0.12), (0.6, -0.2), (0.0, -0.3)]
+        for sx in (-1, 1):
+            z = 0.05 * S
+            hit, side, n, _ = body.ray_cast(Vector((sx * 5, 0, z)), Vector((-sx, 0, 0)))
+            assert hit, "Flosse: Seite nicht gefunden"
+            points = [(sx * x, zz) for x, zz in outline]
+            if sx < 0:
+                points.reverse()
+            # Etwas nach oben geschwungen, wie beim Paddeln
+            flat_shape("Fin", points, 0.16, fin_m, side - Vector((sx * 0.08 * S, 0, 0)), 0.46 * S * k, rotation=(0, math.radians(-24 * sx), 0))
+    if "headband" in features or "headband-small" in features:
+        # Stirnband (fleißig, M3.18): ein weißes Band mit rotem Streifen quer über die Stirn,
+        # rechts geknotet mit zwei kurzen Enden; schmal in der Jugend
+        k = 0.6 if "headband-small" in features else 1.0
+        band_m = mat("Band", (0.98, 0.97, 0.94), rough=0.5, coat=0.2)
+        stripe_m = mat("BandStripe", (0.9, 0.18, 0.2), rough=0.45, coat=0.2)
+        z = 0.4 * S * F["height"]
+        band = []
+        for i in range(17):
+            x = -0.95 + i * 1.9 / 16
+            try:
+                loc, n = surf(x * S, z)
+            except AssertionError:
+                continue
+            band.append((loc + n * 0.03 * S, n))
+        assert len(band) >= 3, f"{name}: Stirnband findet keinen Halt auf dem Körper"
+        curve("Band", [p for p, _ in band], 0.075 * S * k, band_m)
+        # Ein roter Streifen in der Mitte, vor dem Band
+        curve("BandStripe", [p + n * 0.07 * S * k for p, n in band[1:-1]], 0.022 * S * k, stripe_m, col=noline)
+        band = [p for p, _ in band]
+        knot = band[-1]
+        blob("BandKnot", knot + Vector((0.03, -0.02, 0)) * S * k, (0.09 * S * k, 0.07 * S * k, 0.09 * S * k), band_m)
+        for angle in (-35, -70):
+            a = math.radians(angle)
+            end = knot + Vector((math.cos(a) * 0.28, -0.02, math.sin(a) * 0.28)) * S * k
+            curve("BandEnd", [knot, (knot + end) / 2 + Vector((0.03, 0, 0.03)) * S * k, end], 0.045 * S * k, band_m)
     if "glasses" in features:
         frame = mat("Glasses", (0.12, 0.12, 0.16), rough=0.3, coat=0.8)
         centers = []

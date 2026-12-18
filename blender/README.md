@@ -60,7 +60,13 @@ blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe   
 blender -b --python-exit-code 1 -P blender/entwurf_formen.py -- /pfad/ausgabe adult-rascal    # nur eine
 ```
 
-Die Silhouette kommt aus neuen Stellgrößen in `base.py` (damals `entwurf_testrender04.py`) (ohne Angabe ändert sich nichts, Testrender 04 bleibt gleich): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte: Sommersprossen, Tupfen, Glasur mit Streuseln, Hängeöhrchen, Brille, Pflaster, Glitzer, Sterne.
+Die Silhouette kommt aus neuen Stellgrößen in `base.py` (damals `entwurf_testrender04.py`) (ohne Angabe ändert sich nichts, Testrender 04 bleibt gleich): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte: Tupfen, Glasur mit Streuseln (klein: `glaze-small`), Hängeöhrchen (klein: `lop-ears-small`), Brille, Pflaster, Glitzer, Sterne, seit M3.18 Fühler (`feeler`, `feelers`), Flossen (`fins`, `fins-small`) und Stirnband (`headband`); die Sommersprossen sind mit M3.18 entfallen (zu klein, um sie zu sehen).
+
+**Roter Faden (M3.18, BV):** `LEAD` in `formen.py` nennt je Vorliebe eine Leitfarbe samt Kontur; Formen einer Vorliebe nehmen sie über alle Stufen (`lead("waterbaby")`), ihr Leitmerkmal wächst: flink Wirbel → Strähne → Katzenöhrchen (Koralle), neugierig ein Fühler → zwei (Limette), fleißig schmales Stirnband → Stirnband (Orange; die neugierige Jugend bündelt neugierig und fleißig und trägt beides), Wasserratte Tupfen → kleine Flossen → Flossen (Türkis), Genießer wenig → viel Glasur (Karamell), verschmust kleine → große Schlappohren (Rosa), brav Brille (Mint), frech Zipfel und Pflaster (Lila), ausgeglichen Himmelblau. Kinderformen bündeln mehrere Vorlieben und haben eine Mischfarbe. Ein Test prüft, dass die Familien dieselbe Kontur tragen (`src/scene/figure.test.ts`). Übersicht `docs/bilder/formen-m3.18.png`; die Entwurfsbilder unten stammen von M3.12.
+
+**Andenken (M3.18):** `keep-<vorliebe>` unter den Gegenständen in `gegenstaende.py`: Schleifchen (flink), Kleeblatt (neugierig), Muschel (Wasserratte; ein Tröpfchen sähe aus wie der Schweißtropfen), Stern (fleißig), Herz (verschmust), Keks (Genießer). Die Bühne hängt sie an die Plätze in `KEEPSAKE_SLOTS` (`src/scene/stage.ts`).
+
+Beim Neurendern einzelner Formen erzeugt Blender auch für Unverändertes andere Bytes: unveränderte Formen, Ei und Effekte danach mit `git checkout` zurücksetzen.
 
 Übersicht: `docs/bilder/entwurf-formen-lebenslauf.png` (ein Leben von Baby bis Senior) und `docs/bilder/entwurf-formen-alle.png` (alle Formen).
 

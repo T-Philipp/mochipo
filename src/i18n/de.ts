@@ -107,6 +107,11 @@ export const de = {
 			gourmet: "Genießer",
 			senior: "Alter Senior",
 		},
+		keepsake: {
+			label: "Andenken",
+			none: "Ohne Andenken",
+			add: "+ {name}",
+		},
 		act: {
 			label: "Reaktion",
 			bow: "Verbeugung",

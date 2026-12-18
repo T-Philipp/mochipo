@@ -5,19 +5,19 @@
 		0.19845418632030487, 0.09769805520772934, 0.8015458583831787,
 		0.6706143617630005
 	],
-	"line": [139, 111, 179],
-	"preview": "vorschau.11887d09.webp",
+	"line": [179, 105, 149],
+	"preview": "vorschau.b3a337ed.webp",
 	"layers": [
 		{
 			"id": "body",
 			"kind": "grid",
-			"image": "body.0b7379a9.webp",
+			"image": "body.efd21961.webp",
 			"box": [0.1875, 0.0869140625, 0.8125, 0.6806640625]
 		},
 		{
 			"id": "face",
 			"kind": "grid",
-			"image": "face.5a8f246b.webp",
+			"image": "face.e8b5f9c2.webp",
 			"box": [0.28125, 0.2099609375, 0.71875, 0.2861328125]
 		},
 		{
@@ -31,7 +31,7 @@
 		{
 			"id": "eyes",
 			"kind": "eyes",
-			"image": "eyes.edbdb93e.webp",
+			"image": "eyes.5522e4f0.webp",
 			"states": [
 				{
 					"id": "open",
@@ -98,7 +98,7 @@
 			"options": [
 				{
 					"id": "bud",
-					"image": "sprout-bud.01d71317.webp",
+					"image": "sprout-bud.7e0c136c.webp",
 					"box": [0.4267578125, 0.6494140625, 0.5732421875, 0.8134765625]
 				}
 			]

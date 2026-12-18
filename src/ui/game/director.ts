@@ -269,6 +269,9 @@ export function createDirector(session: Session): Director {
 	/** Zuletzt an die Bühne gemeldete Eigenheiten (M3.16) und ihr Schlüssel. */
 	let quirks: StageQuirks | undefined;
 	let quirksKey: string | undefined;
+	/** Andenken (M3.18): die Vorlieben je Stufe, wie die Bühne sie zeigt. */
+	let keepsakes: readonly string[] = [];
+	let keepsakesKey: string | undefined;
 	/**
 	 * Beleidigt (M3.16, BN): seit wann Hunger oder Traurigkeit zu sehen ist, wann zuletzt
 	 * (um eine Rückkehr zu erkennen) und wann der Spieler zuletzt etwas anderes tat.
@@ -422,6 +425,14 @@ export function createDirector(session: Session): Director {
 			quirksKey = key;
 			quirks = nextQuirks;
 			stage?.setQuirks(nextQuirks);
+		}
+		// Andenken (M3.18): je Stufe eins; nur melden, wenn ein neues dazukommt
+		const nextKeepsakes = state.keepsakes.map((each) => each.preference);
+		const keepsakeKey = nextKeepsakes.join(",");
+		if (keepsakeKey !== keepsakesKey) {
+			keepsakesKey = keepsakeKey;
+			keepsakes = nextKeepsakes;
+			stage?.setKeepsakes(nextKeepsakes);
 		}
 		// Gewicht (M2.18): nur melden, was man sehen kann; ein neues Tier gleich richtig
 		const nextHeft = heftOf(state);
@@ -874,6 +885,7 @@ export function createDirector(session: Session): Director {
 			shownMood = undefined;
 			if (character) next.setCharacter(character);
 			if (quirks) next.setQuirks(quirks);
+			next.setKeepsakes(keepsakes);
 			if (heft !== undefined) next.setHeft(heft);
 			sync();
 		},

@@ -135,7 +135,7 @@ Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 
 | Nachteule | Pflege überwiegend am Abend |
 | rundlich | das Gewicht (M2.18) |
 
-Die Züge zeigen sich auch im Verhalten (siehe „Charakter“; verspielt wirkt, wer flink oder neugierig ist). **Andenken (AX6):** Beim Verlassen einer Stufe behält Mochipo ein kleines Andenken seiner stärksten Vorliebe, wenn eine deutlich hervorsticht; die Bilder dazu entstehen in Phase 3.
+Die Züge zeigen sich auch im Verhalten (siehe „Charakter“; verspielt wirkt, wer flink oder neugierig ist). **Andenken (AX6):** Beim Verlassen einer Stufe behält Mochipo ein kleines Andenken seiner stärksten Vorliebe, wenn eine deutlich hervorsticht; seit M3.18 hängt es als kleines Anhängsel an Mochipo (Schleifchen, Kleeblatt, Muschel, Stern, Herz, Keks), rechts und links am Kopf, dann an den Wangen, und bleibt durch alle Stufen. **Roter Faden (M3.18, BV):** Jede Vorliebe hat eine Leitfarbe und ein Leitmerkmal, das von Stufe zu Stufe wächst; so sieht ein Kind, wohin sein Mochipo sich entwickelt.
 
 ### Formen
 

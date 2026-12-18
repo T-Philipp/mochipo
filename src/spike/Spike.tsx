@@ -29,6 +29,7 @@ import {
 	character,
 	failed,
 	heft,
+	keepsakes,
 	live,
 	look,
 	mood,
@@ -79,6 +80,7 @@ function onStage(created: Stage | undefined) {
 	created.setCharacter(character.value);
 	created.setHeft(heft.value);
 	created.setQuirks(quirksFor(quirk.value));
+	created.setKeepsakes(keepsakes.value);
 	if (mood.value) created.setMood(mood.value);
 	else created.shuffle();
 }
@@ -301,6 +303,30 @@ export function Spike() {
 										}}
 									>
 										{formName(name)}
+									</button>
+								))}
+							</fieldset>
+							<fieldset
+								class="spike-row"
+								aria-label={t("spike.keepsake.label")}
+							>
+								{(["none", ...PREFERENCE_IDS] as const).map((name) => (
+									<button
+										key={name}
+										type="button"
+										onClick={() => {
+											keepsakes.value =
+												name === "none"
+													? []
+													: [...keepsakes.value, name].slice(-4);
+											live.stage?.setKeepsakes(keepsakes.value);
+										}}
+									>
+										{name === "none"
+											? t("spike.keepsake.none")
+											: t("spike.keepsake.add", {
+													name: t(`spike.quirk.${name}`),
+												})}
 									</button>
 								))}
 							</fieldset>

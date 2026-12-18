@@ -203,6 +203,27 @@ describe("Figuren aus Blender", () => {
 			expect(options(name), name).toEqual(["bud", "bloom", "seed"]);
 	});
 
+	it("halten den roten Faden: Formen einer Vorliebe tragen dieselbe Kontur (M3.18, BV)", () => {
+		// Leitfarbe je Vorliebe über die Stufen; die Kontur ist ihr dunkles Gegenstück
+		const lines: readonly (readonly string[])[] = [
+			["child-balanced", "teen-balanced", "adult-balanced"],
+			["teen-wild", "adult-playful"],
+			["teen-gentle", "adult-cuddly"],
+			["teen-round", "adult-gourmand"],
+			["teen-explorer", "adult-explorer"],
+			["child-splashy", "teen-splashy", "adult-swimmer"],
+		];
+		for (const family of lines) {
+			const colors = family.map((name) => parseFigure(read(name)).line.join());
+			expect(new Set(colors).size, family.join(" → ")).toBe(1);
+		}
+		// Und die Familien unterscheiden sich untereinander
+		const firsts = lines.map((family) =>
+			parseFigure(read(family[0] ?? "")).line.join(),
+		);
+		expect(new Set(firsts).size).toBe(lines.length);
+	});
+
 	it("wachsen von Stufe zu Stufe sichtbar", () => {
 		const width = (name: string) => {
 			const [left, , right] = parseFigure(read(name)).body;
@@ -229,8 +250,10 @@ describe("Figuren aus Blender", () => {
 			expect(body.box[1]).toBeLessThan(figure.body[1]);
 			expect(body.box[2]).toBeGreaterThan(figure.body[2]);
 			expect(body.box[3]).toBeGreaterThan(figure.body[3]);
-			// Zugeschnitten, nicht das ganze Bild
-			expect(body.box[2] - body.box[0]).toBeLessThan(0.85);
+			// Nichts stößt an den Bildrand: Sonst ist etwas abgeschnitten (Flossen, M3.18)
+			expect(body.box[0], name).toBeGreaterThan(0.005);
+			expect(body.box[2], name).toBeLessThan(0.995);
+			expect(body.box[3], name).toBeLessThan(0.995);
 		}
 	});
 

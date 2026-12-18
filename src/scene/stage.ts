@@ -273,6 +273,11 @@ export interface Stage {
 	/** So viele Flecken sitzen auf Mochipo (M2.15 f, AE2); sie blenden weich ein und aus. */
 	setSpots(count: number): void;
 	/**
+	 * Andenken an Mochipo (M3.18, BV): je Stufe die stärkste Vorliebe, in der Reihenfolge der
+	 * Stufen, als kleine Anhängsel an Kopf und Wangen. Bild `keep-<vorliebe>` aus den Gegenständen.
+	 */
+	setKeepsakes(preferences: readonly string[]): void;
+	/**
 	 * Mochipo hüpft an diese Stelle, in Szenen-Einheiten von der Mitte (Minispiel, M2.6).
 	 * Es bleibt auf der Bühne; 0 ist sein Platz in der Mitte.
 	 */
@@ -388,6 +393,21 @@ const SPOTS = [
 	{ sprite: "spot-grass", x: 0.31, y: 0.22, size: 0.24, angle: -0.5 },
 	{ sprite: "spot-crumbs", x: -0.02, y: 0.07, size: 0.2, angle: 0 },
 ] as const;
+
+/**
+ * Plätze der Andenken (M3.18, BV, Platzhalter), in der Reihenfolge der Stufen: rechts und links
+ * am Kopf, dann an beiden Wangen. Je Platz ein Ankerpunkt der Figur (`mirror`: an der Mitte
+ * gespiegelt), ein Versatz in Körpermaßen und eine Neigung.
+ */
+const KEEPSAKE_SLOTS = [
+	// Am Kopf außen neben den Augen, nicht oben: Dort stehen Fühler und Öhrchen
+	{ anchor: "brow", mirror: false, x: 0.12, y: -0.06, angle: -0.35 },
+	{ anchor: "brow", mirror: true, x: -0.12, y: -0.06, angle: 0.35 },
+	{ anchor: "cheek-right", mirror: false, x: 0.08, y: -0.09, angle: -0.2 },
+	{ anchor: "cheek-left", mirror: false, x: -0.08, y: -0.09, angle: 0.2 },
+] as const;
+/** Größe des Bildes eines Andenkens in Körperbreiten (das Andenken füllt etwa die Hälfte). */
+const KEEPSAKE_SIZE = 0.26;
 
 /** Stumm: für eine Bühne ohne Klang. */
 const SILENT: Pick<Sound, "play" | "level" | "hush"> = {
@@ -838,6 +858,7 @@ export function createStage(options: StageOptions): Stage {
 	const effectLevels = new Map<EffectName, number>();
 	/** Flecken auf dem Gelee: wie viele, und wie weit jeder eingeblendet ist (AE2). */
 	let spotCount = 0;
+	let keepsakes: readonly string[] = [];
 	const spotLevels = SPOTS.map(() => 0);
 
 	const grabX: Spring = { value: 0, velocity: 0 };
@@ -1412,6 +1433,33 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
+	/**
+	 * Ein Bild, das auf dem Körper klebt (Flecken, Andenken): jede Ecke wandert mit dem Gelee,
+	 * so neigt und dreht es sich mit (auch beim Salto). `x`, `y` in Bildkoordinaten der Figur.
+	 */
+	function bodyQuad(
+		place: Place,
+		x: number,
+		y: number,
+		half: number,
+		angle: number,
+	) {
+		const cos = Math.cos(angle) * half;
+		const sin = Math.sin(angle) * half;
+		let n = 0;
+		for (const sy of [-1, 1]) {
+			for (const sx of [-1, 1]) {
+				place(
+					x + sx * cos - sy * sin,
+					y + sx * sin + sy * cos,
+					quadPositions,
+					n,
+				);
+				n += 2;
+			}
+		}
+	}
+
 	/** Kontaktschatten der Gegenstände: kleiner und blasser, je höher sie sind. */
 	function drawPropShadows() {
 		if (!shadowTexture) return;
@@ -1886,14 +1934,32 @@ export function createStage(options: StageOptions): Stage {
 				const level = spotLevels[index] ?? 0;
 				const mesh = propMeshes.get(spot.sprite);
 				if (level < 0.01 || !mesh) continue;
-				place(
+				bodyQuad(
+					place,
 					rig.groundX + spot.x * rig.width,
 					rig.groundY + spot.y * rig.height,
-					point,
+					(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
+					spot.angle,
 				);
-				const half = (spot.size * rig.width * (0.6 + 0.4 * level)) / 2;
-				squareQuad(point[0] ?? 0, point[1] ?? 0, half, spot.angle);
 				painter.draw(mesh, quadPositions, propsTexture, level * 0.92);
+			}
+
+		// Andenken (M3.18): an ihren Plätzen, wandern, neigen und drehen sich mit dem Körper
+		if (propsTexture)
+			for (const [index, preference] of keepsakes.entries()) {
+				const slot = KEEPSAKE_SLOTS[index];
+				const mesh = propMeshes.get(`keep-${preference}`);
+				const at = slot && figure.anchors[slot.anchor];
+				if (!slot || !mesh || !at) continue;
+				const x = slot.mirror ? 2 * rig.groundX - at[0] : at[0];
+				bodyQuad(
+					place,
+					x + slot.x * rig.width,
+					at[1] + slot.y * rig.height,
+					(KEEPSAKE_SIZE * rig.width) / 2,
+					slot.angle,
+				);
+				painter.draw(mesh, quadPositions, propsTexture, 1);
 			}
 
 		// Effekt-Elemente: Der Ankerpunkt wandert mit dem Körper, die Bahn ist frei
@@ -2330,6 +2396,9 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setSpots(count) {
 			spotCount = Math.max(0, Math.min(SPOTS.length, count));
+		},
+		setKeepsakes(preferences) {
+			keepsakes = preferences.slice(0, KEEPSAKE_SLOTS.length);
 		},
 		propTop(name) {
 			const entry = props.get(name);

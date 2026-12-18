@@ -86,7 +86,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
-| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | in Arbeit · Claude Code · 2026-12-18 · BV |
+| M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | in Arbeit · Claude Code · 2026-12-18 · gebaut, wartet auf Philipps Abnahme und die Namen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
@@ -656,13 +656,17 @@ Bis 2026-12-18 M3.9, dazu der Rest von M3.3 „Formen-Generator“ (Neuordnung).
 
 Früher M0.6. Ergebnis in `blender/formen.py` (Formen als Daten, die einzige Quelle; ein eigenes `docs/formen.md` nur, wenn es mehr sagt als die Daten) und Testrenders in `docs/bilder/`.
 
-- [ ] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil
-- [ ] Mindestens ein Testrender je Form aus Blender
-- [ ] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders
-- [ ] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
-- [ ] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft
-- [ ] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
-- [ ] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18)
+Plan hinterfragt und entschieden am 2026-12-18 (BU → BV): Leitfarbe und Leitmerkmal je Vorliebe, Verwechsler beheben, Andenken als Anhängsel, alles auf einmal mit einer großen Abnahme.
+
+- [x] Je Form: ID, Anzeigename (als i18n-Schlüssel), Stufe, Farbe, Proportion, Merkmale (Zipfel, Tropfrand, Muster, Accessoire), Augenstil – in `blender/formen.py` und `src/i18n/de.ts`; Leitfarben `LEAD` je Vorliebe (BV)
+- [x] Mindestens ein Testrender je Form aus Blender – das Vorschaubild jeder Figur; Übersicht `docs/bilder/formen-m3.18.png`
+- [x] Baby und Kind in klarer Grundform, Erwachsene klar unterscheidbar, Reife- und Geheimformen besonders – Verwechsler behoben: „Kind lebhaft“ mit Wirbel statt kaum sichtbarer Sommersprossen, „Kind sanft“ Pfirsich statt Mint (Rosé war dem Baby zu nah), „Neugierig“ mit Fühlern statt ohrenartiger Spitzen, „Fleißig“ mit Stirnband statt Pflaster
+- [x] Roter Faden (BV): Formen einer Vorliebe tragen über die Stufen dieselbe Leitfarbe, ihr Leitmerkmal wächst (Test in `src/scene/figure.test.ts`); Kinderformen und die neugierige Jugend bündeln mehrere Vorlieben (Mischfarbe; die neugierige Jugend trägt Fühler und schmales Stirnband, so beginnt die fleißige Linie dort)
+- [x] Fortschritt erkennbar (Philipp, 2026-12-16): Mochipo wächst sichtbar von Stufe zu Stufe, aufeinanderfolgende Stufen unterscheiden sich auf einen Blick. Ausgangspunkt ist der Stand aus M3.12: Formen in `blender/formen.py` (Größe, Silhouette, Merkmale, Blättchen je Stufe), Test „wachsen von Stufe zu Stufe sichtbar“ in `src/scene/figure.test.ts`
+- [x] Formen mit Zipfeln, Tropfrand oder Accessoires im Browser verformt geprüft – Fühler, Flossen, Stirnband und Glasur beim Ziehen in der Werkbank (Playwright)
+- [x] Die Formen aus M3.13 und M3.14 (`child-balanced`, `teen-balanced`, `child-splashy`, `teen-explorer`, `teen-splashy`, `adult-explorer`, `adult-swimmer`, `adult-acrobat`) ausgestaltet statt Platzhalter; „Neugierig“ ähnelt mit seinen Fühlern den Katzenöhrchen von „Verspielt“, die beiden planschigen Formen sind sich farblich nah (nachgetragen am 2026-12-18)
+- [x] Andenken je Stufe (M3.13, AX6) als kleine Merkmale an Mochipo, je Vorliebe eins, sichtbar in der Szene (nachgetragen am 2026-12-18) – Anhängsel aus Blender (`keep-*`), `setKeepsakes` in der Bühne, Werkbank-Zeile „Andenken“, Bild `docs/bilder/andenken-m3.18.png`
+- [ ] Namen der Formen (AY2) mit Philipp, wenn er die neuen Formen sieht (BV)
 - [ ] Von Philipp abgenommen
 
 ### M3.19 Ei als Form ausgestalten

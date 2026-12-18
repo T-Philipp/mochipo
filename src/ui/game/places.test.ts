@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import atlas from "../../../public/figuren/gegenstaende.json";
+import { PREFERENCE_IDS } from "../../core/forms";
 import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import { BACKDROPS } from "../../scene/layout";
@@ -130,5 +131,13 @@ describe("Sauberkeit mit zwei Ursachen (M2.15 f, AE2)", () => {
 		expect(placeOf("clean", { poops: 1 })).toBe(HOME);
 		expect(placeOf("clean", { poops: 0 })).toBe("bath");
 		expect(placeOf("hunger", { poops: 2 })).toBe("kitchen");
+	});
+});
+
+describe("Andenken (M3.18)", () => {
+	it("haben je Vorliebe ein Bild unter den Gegenständen", () => {
+		const ids = new Set(atlas.sprites.map((sprite) => sprite.id));
+		for (const preference of PREFERENCE_IDS)
+			expect(ids, preference).toContain(`keep-${preference}`);
 	});
 });
