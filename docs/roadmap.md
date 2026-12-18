@@ -82,7 +82,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
 | M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
-| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.15 | offen |
+| M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | offen |
+| M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | offen |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | offen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17 | offen |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | offen |
@@ -588,6 +589,16 @@ Neu am 2026-12-18 (Philipp, AZ3). Steht nach M3.14 und vor M3.16. Anlass: Erzieh
 - [x] Brav sieht man: Es macht mit, schläft gleich ein, nimmt die Medizin; ein freches, das wieder brav wird, zeigt den Weg. Ohne Spott: Mochipo lacht den Spieler nie aus (BF)
 - [x] Kern mit Tests, Regelversion erhöht, Simulator (Bots sagen je Profil Nein oder geben nach), Status und Konzept nachgezogen
 - [x] Nachgehalten: (b) Erziehung sinkt ohne Zuwendung langsam zurück – nach (a) im Simulator prüfen, dann mit Philipp entscheiden (Philipp, 2026-12-18) – geprüft (BE3 in `docs/stand.md`), entschieden: wird nicht gebaut (BF)
+
+### M3.22 Erziehung aus vielen Faktoren
+
+Neu am 2026-12-18 (Philipp, BG). Steht vor M3.16. Anlass: Nach M3.15 ist die Erziehung bei Pflegenden nach etwa zehn Tagen voll, fast nur durch Loben nach gewonnenen Spielen. Erziehung soll aus vielen Faktoren entstehen, jeder zählt weniger.
+
+- [ ] Nur was Mochipo etwas beibringt zählt (Grenzen, Routinen, Ermutigung), nicht die reine Versorgung – sonst zählt Füttern doppelt
+- [ ] Faktoren im Kern (Platzhalter, Zahlen in `balance.ts`): Nein beim Quengeln +4 %, Loben im stolzen Moment +2 % (höchstens einmal je Stunde), rechtzeitig ins Bett bringen (Zubettgehzeit vor der Schlafzeit) +2 %, Kunststück üben +2 %, nach einem verlorenen Spiel streicheln +2 %, erst Mahlzeit, dann Snack +1 % (je höchstens einmal am Tag); Nachgeben −4 %, Übergehen −2 %. Tests, Regelversion
+- [ ] Zählt ein Faktor, zeigt Mochipo kurz ein Sternchen – so merkt ein Kind, was zählt
+- [ ] Simulator: Wer pflegt, erreicht 100 % frühestens gegen Ende der Jugend; frech wird man vor allem durch Nachgeben, nicht durch Abwesenheit; die freche und die brave Form bleiben erreichbar
+- [ ] Konzept (Tabelle der Werte, Aktion 6) nachgezogen
 
 ### M3.16 Verhalten und Ausdruck
 
