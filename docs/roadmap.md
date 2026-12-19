@@ -90,7 +90,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), von Philipp angesehen (2026-12-19) |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
-| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
+| **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | offen |
 | M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
 | M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
@@ -725,9 +725,9 @@ Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
 ### Prüfpunkt P3
 
 - [x] Vorher: Abgleich, ob alles Offene in Roadmap oder „Spätere Versionen“ nachgehalten ist (CLAUDE.md) – 2026-12-19, 18 Checkboxen nachgetragen
-- [ ] Alle Formen im Spiel
-- [ ] Läuft flüssig auf Android und iPhone
-- [ ] Von Philipp abgenommen
+- [x] Alle Formen im Spiel (Galerie mit allen 23 Formen geprüft, M3.21)
+- [x] Läuft flüssig auf Android und iPhone (Philipp auf Android und modernem iPhone; gedrosselt gemessen in M3.21; ältere Geräte in P4)
+- [x] Von Philipp abgenommen (2026-12-19; End-to-End-Test vorher grün)
 
 ### Entfallen bei der Neuordnung (2026-12-18)
 
