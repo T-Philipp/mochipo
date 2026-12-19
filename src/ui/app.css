@@ -36,6 +36,12 @@ body {
 	margin: 0;
 	height: 100%;
 	background: var(--frame-bg);
+	/*
+	 * Keine Antipp-Markierung des Browsers (auf Android ein hellblauer Kasten über Ball, Blase
+	 * oder Szene, Philipp, 2026-12-19): Sie reißt aus dem Spiel. Jede Bedienung antwortet selbst
+	 * (Bühne, Wackeln, Eindrücken); für die Tastatur bleiben die Fokusrahmen.
+	 */
+	-webkit-tap-highlight-color: transparent;
 }
 
 #app {
