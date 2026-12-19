@@ -25,7 +25,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **Als Nächstes P3** (Philipp nimmt ab). Vorher offen bei Philipp: (a) ~~Format der Gegenstände bei älteren App-Ständen~~ – hingenommen (CN, 2026-12-19). (b) Auf dem Handy ansehen: Einstellungen als Gelee, Knopf „Installieren“ auf Android, die Gegenstände in Blasen und Zählern. (c) End-to-End-Test vor P3: von Philipp angesetzt (2026-12-19) Offen außerdem: M3.19 ansehen (Ei, Schlüpfen, Entwicklung, Erblühen; im Zeitraffer unter „Moment zeigen“); Platzhalter: Dauer der Abschnitte, Pünktchen, Vorboten ab sechs Stunden, Stärke des Kippelns
+2. **Als Nächstes P3** (Philipp nimmt ab). Vorher offen bei Philipp: (a) ~~Format der Gegenstände bei älteren App-Ständen~~ – hingenommen (CN, 2026-12-19). (b) Auf dem Handy ansehen: Einstellungen als Gelee, Knopf „Installieren“ auf Android, die Gegenstände in Blasen und Zählern. (c) End-to-End-Test vor P3: von Philipp angesetzt (2026-12-19). Abgleich vor P3 erledigt (2026-12-19). M3.19 hat Philipp angesehen; die Platzhalter (Dauer der Abschnitte, Pünktchen, Vorboten, Kippeln) stehen mit den übrigen in M5.1
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 
 ## Hinweise für den Kern
