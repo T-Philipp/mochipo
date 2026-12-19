@@ -88,7 +88,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), Philipp sieht es an |
-| M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | in Arbeit · Claude Code · 2026-12-19 · Schritt 1 abgenommen, Schritt 2 gebaut (Philipp sieht es an), dann UI-Vorschläge (CK) und Schritt 3 |
+| M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | in Arbeit · Claude Code · 2026-12-19 · Schritt 1 abgenommen, Schritt 2 gebaut (Philipp sieht es an), UI entschieden (CL), Schritt 3 in Arbeit |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | offen |
@@ -707,7 +707,7 @@ Plan hinterfragt am 2026-12-19 (CG in `docs/stand.md`), entschieden als CH: alle
 - [x] Eigenes Bild für die Sterne beim Loben; M3.15 nutzt vorerst das Funkeln (Beobachtung aus M3.15, 2026-12-18) – Lobestern seit Schritt 2, auch für das Sternchen eines gezählten Erziehungsfaktors
 - [x] Aus M3.19 (CH, 2026-12-19): Gegenstände im Bild (Lampe, Wandbrett, Funde) dimmen im großen Moment mit – Bühne `setDimmed`; Splitter und Schale beim Schlüpfen bleiben hell
 - [x] Aus M3.16 (BN): „Happen wandert durchs Gelee“ bei der Mahlzeit und das Schaumbad beim Waschen – Bissen sinkt vom Mund nach unten und löst sich auf (gefärbt je Essen); Schaumhäufchen wachsen beim Rubbeln auf Mochipo und zerplatzen beim Abspülen (statt der Bläschen im Dokument)
-- [ ] UI und Design abschließend überarbeiten (Philipp, 2026-12-19: „das hier ist wohl der letzte Meilenstein, der wirklich an der UI und dem Design arbeitet – danach soll all das wirklich passen“; auch bestehende Elemente) – Vorschläge als CK (Knöpfe oben, Schrift, Blasen, Album, Kartensprache, Desktop, Texte über Mochipo), Philipp entscheidet
+- [ ] UI und Design abschließend überarbeiten (Philipp, 2026-12-19: „das hier ist wohl der letzte Meilenstein, der wirklich an der UI und dem Design arbeitet – danach soll all das wirklich passen“; auch bestehende Elemente) – Vorschläge als CK (Knöpfe oben, Schrift, Blasen, Album, Kartensprache, Desktop, Texte über Mochipo), entschieden als CL: alles wie empfohlen, Schrift als eigene Datei. Schritt 3: Status-Karte, Album, Knöpfe oben, Kartensprache (CK1, CK4, CK5); Schritt 4: Schrift, Blasen, Desktop, Texte (CK2, CK3, CK6, CK7)
 - [x] Außer der Reihe (Philipp, 2026-12-19): Häufchen kamen nach einer Abwesenheit alle auf einmal (Regel: Während niemand da ist, läuft nur die Zeit bis zum ersten, Regelversion 15); die Turnmatte im Zimmer lag über den Häufchen und fing ihre Tipps ab (Häufchen jetzt vorn links und rechts von Mochipo, weg von Matte, Lampe und Ball; ihre Knöpfe stehen im Dokument nach denen der Gegenstände und gehen deshalb vor)
 
 ### M3.21 Einbau und Performance
