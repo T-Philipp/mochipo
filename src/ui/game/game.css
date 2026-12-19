@@ -355,6 +355,16 @@
 	background: rgb(231 236 242);
 }
 
+/*
+ * Gegenstand klein in der Oberfläche (M3.21, CM1): ein Feld aus dem Symbolbild, den Ausschnitt
+ * setzt `ItemSymbol` als Hintergrund. Quadratisch, solange es lädt leer.
+ */
+.item-symbol {
+	display: block;
+	aspect-ratio: 1;
+	background-repeat: no-repeat;
+}
+
 /* Seifenblasen: oben die Zahl der geplatzten, die Blasen selbst zeichnet die Bühne */
 .bubble-count {
 	display: flex;
@@ -442,16 +452,6 @@
 /* Gegenstand aus Blender in der Blase (M3.21, CM1): etwas größer, das Bild hat Rand */
 .wish-cloud .item-symbol {
 	width: 62%;
-}
-
-/*
- * Gegenstand klein in der Oberfläche (M3.21, CM1): ein Feld aus dem Symbolbild, den Ausschnitt
- * setzt `ItemSymbol` als Hintergrund. Quadratisch, solange es lädt leer.
- */
-.item-symbol {
-	display: block;
-	aspect-ratio: 1;
-	background-repeat: no-repeat;
 }
 
 /*
