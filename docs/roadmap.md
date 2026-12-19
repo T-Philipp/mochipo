@@ -89,7 +89,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), Philipp sieht es an |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
-| M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | in Arbeit · Claude Code · 2026-12-19 |
+| M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | offen |
 | M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
@@ -720,7 +720,7 @@ Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
 - [x] Flüssig auf einem modernen iPhone, samt den Neuerungen aus M3.20 (Ring der Status-Karte, welliger Pegel der Blasen, Schrift): von Philipp geprüft (2026-12-19, CM3)
 - [x] Gedrosselt gemessen statt auf alten Geräten (Chrome mit vier- bis sechsfach gedrosselter Rechenleistung, dazu die Safari-Engine ohne Oberfläche); Grafikspeicher, Ladezeit und Bilder pro Sekunde in `docs/stand.md` notiert (CM3). Alte und mittlere Geräte prüft die Testwoche (P4)
 - [x] Bild der Gegenstände nach Anlass in vier Bilder geteilt (CM4; Andenken zur Grundausstattung, weil Mochipo sie ab dem Kind ständig trägt): Grundausstattung (immer, samt Andenken), Ereignisse, Sammlung (Fundstücke, Wandbrett), Momente und Küche (Eierschale, Splitter, Topf, Zutaten). In den Grafikspeicher kommt ein Bild erst, wenn es gebraucht wird; die Dateien lädt die App nach dem Start im Hintergrund. Bisher ein Bild mit 1.024 × 4.096 px und 64 von 64 Feldern, rund 22 MB im Grafikspeicher
-- [ ] Galerie „Bisherige Gefährten“ mit den echten Formen geprüft; Silhouetten mit Hinweis für ungesehene gibt es seit M2.7 (bis 2026-12-18 eigene Aufgabe M4.3)
+- [x] Galerie „Bisherige Gefährten“ mit den echten Formen geprüft (2026-12-19, alle 23 Formen samt Silhouetten, Bild `docs/bilder/galerie-m3.21.png`); Silhouetten mit Hinweis für ungesehene gibt es seit M2.7 (bis 2026-12-18 eigene Aufgabe M4.3)
 
 ### Prüfpunkt P3
 
