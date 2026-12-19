@@ -1,8 +1,28 @@
+/*
+ * Schrift (M3.20, CL): Nunito, rund und gut lesbar, als eigene Datei auf dem eigenen Server
+ * (Lizenz OFL 1.1 in `public/fonts/nunito-OFL.txt`, aus @fontsource-variable/nunito 5.3.1). Nur die
+ * lateinischen Zeichen samt Umlauten und Anführungszeichen; eine Datei für alle Stärken.
+ */
+@font-face {
+	font-family: "Nunito";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 1000;
+	src: url("/fonts/nunito-latin.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+		U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+		U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
 	color-scheme: light;
 	/* Hell wie die Wand des Zimmers, auch in Statusleiste und Startbild (`theme-color`, Manifest) */
 	--frame-bg: #fbe9d2;
-	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-family:
+		"Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	/* Nunito ist in der normalen Stärke zart; etwas kräftiger liest es sich besser */
+	font-weight: 520;
 }
 
 *,

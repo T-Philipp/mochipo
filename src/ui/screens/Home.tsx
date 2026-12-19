@@ -158,7 +158,7 @@ function NeedBubble(props: {
 			data-hint={props.hint || undefined}
 			aria-disabled={props.resting || undefined}
 			aria-current={props.here ? "location" : undefined}
-			style={`--fill:${props.level * 25}%`}
+			style={`--level:${props.level / 4}`}
 			aria-label={t(`home.need.${props.need}`)}
 			aria-description={props.resting ? `${level}. ${t("home.asleep")}` : level}
 			onClick={() => {

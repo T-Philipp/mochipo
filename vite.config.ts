@@ -32,6 +32,8 @@ function vercelHeaders(): Record<string, string> {
 /** Dateien aus `public/`, die zur App gehören und offline da sein müssen (M2.9). */
 const PUBLIC_SHELL = [
 	"/manifest.webmanifest",
+	// Die Schrift (M3.20, CL): gehört zur App, offline sonst die Systemschrift
+	"/fonts/nunito-latin.woff2",
 	...readdirSync(resolve(import.meta.dirname, "public/icons")).map(
 		(file) => `/icons/${file}`,
 	),

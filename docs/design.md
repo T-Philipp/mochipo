@@ -73,7 +73,10 @@ Seit 2026-12-19 eine Sprache für alles, was über der Szene liegt. Die Werte st
 - **Farben der Bereiche** `--tone-pink`, `--tone-yellow`, `--tone-orange`, `--tone-cyan`, `--tone-lilac`, `--tone-mint`, `--tone-plain`: dieselben wie die Bedürfnis-Blasen.
 - **Status** (CI): Weg der Blättchen, die aktuelle Stufe groß mit einem Ring, der sich bis zur nächsten füllt; Alter, Gewicht und Erziehung als Kachel und Wert in einer Mulde. Beim Gewicht steht Mochipo selbst (sein Vorschaubild) auf der Skala mit dem grünen Bereich „gut“ in der Mitte, schmaler oder breiter je nach Gewicht. Erziehung als vier Sternchen, ab der Schwelle der Geheimform Stern leuchten sie.
 - **Fotoalbum** „Bisherige Gefährten“ (CK4): Reiter mit Symbol und Fortschritt (Erinnerungen, Baby, Kind, Jugend, Erwachsen, Geheim), darunter eine Seite mit kleinen, leicht schief eingeklebten Fotos; ungesehene als Silhouette in einem gestrichelten Rahmen.
-- Offen für Schritt 4 (CL): eigene Schriftdatei, welliger Pegel der Blasen, Knöpfe auf dem Desktop in den Ecken, Texte über Mochipo als Sprechblase.
+- **Schrift** (Schritt 4, CL): Nunito, rund und gut lesbar, als eigene Datei `public/fonts/nunito-latin.woff2` (38 KB, nur lateinische Zeichen samt Umlauten, eine Datei für alle Stärken), Lizenz OFL 1.1 daneben (`nunito-OFL.txt`). Grundstärke 520, weil die normale Stärke zart ist. Nicht vorgeladen (Safari lud sie sonst doppelt), im Service Worker Teil der App; die Content-Security-Policy erlaubt dafür `font-src 'self'`.
+- **Bedürfnis-Blasen** (CK3): Der Pegel (`--level`) hat eine wellige Oberfläche, die leicht schwappt (bei „Bewegung reduzieren“ still); gerechnet in Container-Einheiten, weil Prozente in `mask-position` sich auf den Restplatz beziehen. Die Laune zeigt ein kleines Mochipo mit Blättchen und Lächeln.
+- **Desktop** (CK6): Ab 900 px Breite im Querformat stehen die Knöpfe oben in den Ecken des Fensters, 64 statt 52 px groß.
+- **Texte über Mochipo** (CK7): Der Name einer neuen Form und die Zeile nach der Begrüßung stehen in einer Sprechblase mit Spitze nach unten; Zähler und Hinweise der Spiele sind Schildchen in derselben Kartensprache.
 
 ## Größe der Figur
 

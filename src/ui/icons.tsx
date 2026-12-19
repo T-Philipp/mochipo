@@ -29,13 +29,21 @@ export const IconFood = () => (
 	</Icon>
 );
 
-/** Lachendes Gesicht: Laune und Spielen. (Ein Ball sah dem Schimpfen-Symbol zu ähnlich.) */
+/**
+ * Mochipo mit Blättchen und Lächeln: Laune und Spielen (seit M3.20, CK3; vorher ein Smiley,
+ * davor ein Ball, der dem Schimpfen-Symbol zu ähnlich sah).
+ */
 export const IconPlay = () => (
 	<Icon>
-		<circle cx="12" cy="12" r="8.5" fill="none" />
-		<circle cx="9" cy="10" r="1.1" />
-		<circle cx="15" cy="10" r="1.1" />
-		<path d="M8 14.2a4.6 4.6 0 0 0 8 0" fill="none" />
+		<path d="M3.5 19a8.5 8.6 0 0 1 17 0z" fill="none" />
+		<path d="M12 10.4V8" fill="none" />
+		<path
+			d="M12 8.4c0-1.8 1.3-2.9 3.1-2.9 0 1.8-1.3 2.9-3.1 2.9z"
+			stroke="none"
+		/>
+		<circle cx="9.2" cy="14.2" r="1.2" stroke="none" />
+		<circle cx="14.8" cy="14.2" r="1.2" stroke="none" />
+		<path d="M10.5 16.3a1.8 1.5 0 0 0 3 0" fill="none" />
 	</Icon>
 );
 
