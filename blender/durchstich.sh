@@ -106,27 +106,35 @@ webp "$work/effekte.png" -o "$out/effekte.webp"
 cp "$work/effekte.json" "$out/"
 stamp "$out" effekte.webp "$out/effekte.json"
 
-# Gegenstände (M2.4, M2.6): vier Spalten, so viele Zeilen wie nötig, in der Reihenfolge von
-# gegenstaende.json; Blender füllt die letzte Zeile mit leeren Feldern auf
-rm -f "$out"/gegenstaende.*
-set -- "$work"/gegenstaende/*.png
-[ $(($# % 4)) -eq 0 ] || {
-	echo "Gegenstände: $# Bilder, erwartet ist ein Vielfaches von vier"
-	exit 1
-}
-rows=""
-row=0
-while [ $# -gt 0 ]; do
-	stack hstack "$work/gegenstaende-zeile$row.png" "$1" "$2" "$3" "$4"
-	rows="$rows $work/gegenstaende-zeile$row.png"
-	row=$((row + 1))
-	shift 4
-done
-# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
-stack vstack "$work/gegenstaende.png" $rows
-webp "$work/gegenstaende.png" -o "$out/gegenstaende.webp"
+# Gegenstände (M2.4, M2.6; seit M3.21 in vier Bildern nach Anlass, CM4): je Bild vier Spalten,
+# so viele Zeilen wie nötig, in der Reihenfolge von gegenstaende.json; Blender füllt die letzte
+# Zeile mit leeren Feldern auf
+rm -f "$out"/gegenstaende.* "$out"/gegenstaende-*
 cp "$work/gegenstaende.json" "$out/"
-stamp "$out" gegenstaende.webp "$out/gegenstaende.json"
+for sheet in "$work"/gegenstaende-*/; do
+	name=$(basename "$sheet")
+	set -- "$sheet"*.png
+	[ $(($# % 4)) -eq 0 ] || {
+		echo "$name: $# Bilder, erwartet ist ein Vielfaches von vier"
+		exit 1
+	}
+	rows=""
+	row=0
+	while [ $# -gt 0 ]; do
+		stack hstack "$work/$name-zeile$row.png" "$1" "$2" "$3" "$4"
+		rows="$rows $work/$name-zeile$row.png"
+		row=$((row + 1))
+		shift 4
+	done
+	if [ "$row" -eq 1 ]; then
+		cp "$work/$name-zeile0.png" "$work/$name.png"
+	else
+		# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+		stack vstack "$work/$name.png" $rows
+	fi
+	webp "$work/$name.png" -o "$out/$name.webp"
+	stamp "$out" "$name.webp" "$out/gegenstaende.json"
+done
 
 (cd "$repo" && npx biome check --write public/figuren >/dev/null)
 rm -rf "$work"

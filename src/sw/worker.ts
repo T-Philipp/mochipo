@@ -14,6 +14,7 @@
 import {
 	folderOf,
 	isChallenge,
+	ownerOf,
 	referencedImages,
 	type Strategy,
 	staleImages,
@@ -224,7 +225,12 @@ async function prune(cache: Cache, path: string, response: Response) {
 		const paths = (await cache.keys()).map(
 			(request) => new URL(request.url).pathname,
 		);
-		for (const stale of staleImages(paths, folderOf(path), referenced))
+		for (const stale of staleImages(
+			paths,
+			folderOf(path),
+			referenced,
+			ownerOf(path),
+		))
 			await cache.delete(stale);
 	} catch (error) {
 		console.error(error);

@@ -43,32 +43,74 @@ function run(
 }
 
 describe("Beschreibung aus Blender", () => {
-	it("liest Bilder und lässt kaputte weg", () => {
+	it("liest Bilder und Gegenstände und lässt kaputte weg", () => {
 		const atlas = parseProps({
-			version: 1,
-			image: "gegenstaende.abc.webp",
+			version: 2,
 			columns: 4,
-			rows: 2,
+			sheets: [
+				{ id: "basic", image: "gegenstaende-grund.abc.webp", rows: 2 },
+				{ id: "events", image: "gegenstaende-ereignisse.def.webp", rows: 1 },
+				{ id: "kaputt", rows: 1 },
+			],
 			sprites: [
 				{
 					id: "meal",
+					sheet: "basic",
+					cell: 0,
 					size: 0.25,
 					anchor: [0.5, 0.3],
 					box: [0.1, 0.2, 0.9, 0.7],
 				},
 				{
 					id: "ball",
+					sheet: "basic",
+					cell: 5,
 					size: 0.16,
 					anchor: [0.5, 0.5],
 					box: [0, 0, 1, 1],
 					radius: 0.07,
 				},
+				{
+					id: "bird",
+					sheet: "events",
+					cell: 3,
+					size: 0.2,
+					anchor: [0.5, 0.5],
+					box: [0, 0, 1, 1],
+				},
 				{ id: "kaputt", size: "groß" },
+				// Feld außerhalb des Bildes, Bild unbekannt
+				{
+					id: "zu-weit",
+					sheet: "events",
+					cell: 4,
+					size: 0.2,
+					anchor: [0.5, 0.5],
+					box: [0, 0, 1, 1],
+				},
+				{
+					id: "ohne-bild",
+					sheet: "fehlt",
+					cell: 0,
+					size: 0.2,
+					anchor: [0.5, 0.5],
+					box: [0, 0, 1, 1],
+				},
 			],
 		});
-		expect(atlas.sprites.map((sprite) => sprite.id)).toEqual(["meal", "ball"]);
-		expect(atlas.sprites[1]?.radius).toBe(0.07);
-		expect(() => parseProps({ version: 2 })).toThrow();
+		expect(atlas.sheets.map((sheet) => sheet.id)).toEqual(["basic", "events"]);
+		expect(atlas.sprites.map((sprite) => sprite.id)).toEqual([
+			"meal",
+			"ball",
+			"bird",
+		]);
+		expect(atlas.sprites[1]).toMatchObject({
+			sheet: "basic",
+			cell: 5,
+			radius: 0.07,
+		});
+		expect(() => parseProps({ version: 1, columns: 4, sheets: [] })).toThrow();
+		expect(() => parseProps({ version: 2, columns: 4, sheets: [] })).toThrow();
 	});
 
 	it("findet jedes Bild im Raster, die erste Zeile oben", () => {

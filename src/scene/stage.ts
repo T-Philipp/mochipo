@@ -129,6 +129,7 @@ import {
 	type MotionName,
 } from "./motion";
 import {
+	BASIC_SHEET,
 	createProp,
 	glideTo,
 	launch,
@@ -481,11 +482,18 @@ const BLANKET = {
 	columns: 8,
 	rows: 4,
 } as const;
+/**
+ * So lange nach dem Bild der Grundausstattung lädt die Bühne die übrigen Bilder der
+ * Gegenstände still vor (M3.21, CM4): nur die Dateien, in den Grafikspeicher erst bei Bedarf.
+ */
+const PREFETCH_AFTER_MS = 5000;
 /** Gegenstände, die zum Moment gehören, bleiben hell: Splitter und Schale beim Schlüpfen. */
 const UNDIMMED = /^(shard-|shell-)/;
 /** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
 const FALLBACK_SPRITE: PropSprite = {
 	id: "",
+	sheet: "",
+	cell: 0,
 	size: 0.2,
 	anchor: [0.5, 0.2],
 	box: [0.15, 0.2, 0.85, 0.75],
@@ -663,8 +671,13 @@ export function createStage(options: StageOptions): Stage {
 	let effectsBytes = 0;
 	let effectsLoading: Promise<void> | undefined;
 	let propsAtlas: PropAtlas | undefined;
-	let propsImage: HTMLImageElement | undefined;
+	/** Gegenstände nach ihrem Namen, aus `propsAtlas`. */
+	let spriteIndex = new Map<string, PropSprite>();
+	/** Geladene Bilder der Gegenstände je Bild (`PropSheet.id`) und solche, die gerade laden. */
+	const sheetImages = new Map<string, HTMLImageElement>();
+	const sheetLoading = new Map<string, Promise<void>>();
 	let propsLoading: Promise<void> | undefined;
+	let prefetchTimer: number | undefined;
 	let destroyed = false;
 
 	async function loadFigure(name: string): Promise<Loaded> {
@@ -710,7 +723,6 @@ export function createStage(options: StageOptions): Stage {
 				return response.json() as Promise<unknown>;
 			}),
 		);
-		propsImage = await loadImage(base + atlas.image);
 		propsAtlas = {
 			...atlas,
 			// Gegenstände in echter Größe (Schalenhälften) passen genau zur Figur
@@ -724,6 +736,52 @@ export function createStage(options: StageOptions): Stage {
 				};
 			}),
 		};
+		spriteIndex = new Map(
+			propsAtlas.sprites.map((sprite) => [sprite.id, sprite]),
+		);
+		await loadSheet(BASIC_SHEET);
+		// Die übrigen Bilder still vorladen, damit ein Vogel nicht auf sein Bild warten muss
+		window.clearTimeout(prefetchTimer);
+		prefetchTimer = window.setTimeout(() => {
+			for (const sheet of propsAtlas?.sheets ?? [])
+				if (!sheetLoading.has(sheet.id))
+					void fetch(base + sheet.image).catch(() => undefined);
+		}, PREFETCH_AFTER_MS);
+	}
+
+	/** Lädt ein Bild der Gegenstände; fehlt es, versucht der nächste Bedarf es neu. */
+	function loadSheet(id: string): Promise<void> {
+		let pending = sheetLoading.get(id);
+		if (pending) return pending;
+		const sheet = propsAtlas?.sheets.find((entry) => entry.id === id);
+		if (!sheet) return Promise.resolve();
+		pending = loadImage(base + sheet.image).then(
+			(image) => {
+				sheetImages.set(id, image);
+				if (!destroyed && !lost) buildSheet(id);
+			},
+			(error: unknown) => {
+				sheetLoading.delete(id);
+				throw error;
+			},
+		);
+		sheetLoading.set(id, pending);
+		return pending;
+	}
+
+	/**
+	 * Textur für einen Gegenstand, oder `undefined`, solange sein Bild noch nicht im
+	 * Grafikspeicher liegt; dann wird es geladen (M3.21, CM4).
+	 */
+	function propTexture(id: string): WebGLTexture | undefined {
+		const sprite = spriteIndex.get(id);
+		if (!sprite) return undefined;
+		const texture = sheetTextures.get(sprite.sheet);
+		if (!texture && !lost)
+			void loadSheet(sprite.sheet).catch((error: unknown) => {
+				console.error(error);
+			});
+		return texture;
 	}
 
 	// --- Am Grafik-Kontext: entsteht neu, wenn er verloren ging ---
@@ -783,9 +841,12 @@ export function createStage(options: StageOptions): Stage {
 	let away: { age: number; done: () => void } | undefined;
 	let light: { x: number; y: number; age: number; size: number } | undefined;
 	let effectsTexture: WebGLTexture | undefined;
-	let propsTexture: WebGLTexture | undefined;
-	/** Je Bild der Gegenstände ein Viereck mit seinem Ausschnitt. */
+	/** Je Bild der Gegenstände seine Textur, sobald etwas darauf gebraucht wird. */
+	const sheetTextures = new Map<string, WebGLTexture>();
+	/** Je Gegenstand ein Viereck mit seinem Ausschnitt. */
 	const propMeshes = new Map<string, Mesh>();
+	/** Gitter der Decke: ihr sichtbarer Ausschnitt, gelegt auf den Körper (CG6). */
+	let blanketMesh: Mesh | undefined;
 	let unitQuad: Mesh;
 	let effectMesh: Mesh;
 	const quadPositions = new Float32Array(8);
@@ -935,22 +996,28 @@ export function createStage(options: StageOptions): Stage {
 		for (const [name, figure] of loaded) addParts(name, figure);
 	}
 
+	/** Nach einem Verlust des Kontexts: alle schon geladenen Bilder der Gegenstände neu anlegen. */
 	function buildProps() {
 		propMeshes.clear();
-		propsTexture = undefined;
-		if (!propsAtlas || !propsImage) return;
-		propsTexture = painter.createTexture(propsImage);
-		const atlas = propsAtlas;
-		atlas.sprites.forEach((sprite, index) => {
-			propMeshes.set(
-				sprite.id,
-				painter.createMesh(quadUvs(spriteUvs(atlas, index)), QUAD_INDICES),
-			);
-		});
+		sheetTextures.clear();
 		blanketMesh = undefined;
-		const index = atlas.sprites.findIndex(({ id }) => id === "blanket");
-		const sprite = atlas.sprites[index];
-		if (sprite) blanketMesh = blanketGrid(spriteUvs(atlas, index), sprite.box);
+		for (const id of sheetImages.keys()) buildSheet(id);
+	}
+
+	/** Textur und Vierecke für ein geladenes Bild der Gegenstände. */
+	function buildSheet(id: string) {
+		const image = sheetImages.get(id);
+		const atlas = propsAtlas;
+		const sheet = atlas?.sheets.find((entry) => entry.id === id);
+		if (!image || !atlas || !sheet || sheetTextures.has(id)) return;
+		sheetTextures.set(id, painter.createTexture(image));
+		const grid = { columns: atlas.columns, rows: sheet.rows };
+		for (const sprite of atlas.sprites) {
+			if (sprite.sheet !== id) continue;
+			const uvs = spriteUvs(grid, sprite.cell);
+			propMeshes.set(sprite.id, painter.createMesh(quadUvs(uvs), QUAD_INDICES));
+			if (sprite.id === "blanket") blanketMesh = blanketGrid(uvs, sprite.box);
+		}
 	}
 
 	/** Gitter über den sichtbaren Ausschnitt der Decke im Bild der Gegenstände. */
@@ -1097,8 +1164,6 @@ export function createStage(options: StageOptions): Stage {
 		| undefined;
 	let blanket = 0;
 	let blanketTarget = 0;
-	/** Gitter der Decke: ihr sichtbarer Ausschnitt, gelegt auf den Körper (CG6). */
-	let blanketMesh: Mesh | undefined;
 	const blanketPositions = new Float32Array(
 		(BLANKET.columns + 1) * (BLANKET.rows + 1) * 2,
 	);
@@ -1257,8 +1322,7 @@ export function createStage(options: StageOptions): Stage {
 	const groundOfShown = () => shown?.rig.groundY ?? 0;
 	const figureX = (x: number) => 0.5 + x / scale;
 	const figureY = (y: number) => groundOfShown() + y / scale;
-	const spriteOf = (id: string): PropSprite | undefined =>
-		propsAtlas?.sprites.find((sprite) => sprite.id === id);
+	const spriteOf = (id: string): PropSprite | undefined => spriteIndex.get(id);
 	/** Mitte dessen, was man vom Gegenstand sieht, in der Welt. */
 	function centerOf(prop: Prop, sprite: PropSprite) {
 		const [left, bottom, right, top] = sprite.box;
@@ -1910,8 +1974,6 @@ export function createStage(options: StageOptions): Stage {
 
 	/** Gegenstände vor oder hinter Mochipo, je nachdem, wo sie liegen. */
 	function drawProps(front: boolean) {
-		const texture = propsTexture;
-		if (!texture) return;
 		const shine = spriteOf("shine");
 		const shineMesh = propMeshes.get("shine");
 		const order = [...props.values()]
@@ -1921,16 +1983,18 @@ export function createStage(options: StageOptions): Stage {
 			const { prop } = entry;
 			const id = shownSprite(entry);
 			const sprite = spriteOf(id);
+			const texture = propTexture(id);
 			const mesh = propMeshes.get(id);
-			if (!sprite || !mesh || prop.shown.value < 0.02) continue;
+			if (!sprite || !mesh || !texture || prop.shown.value < 0.02) continue;
 			drawSprite(prop, sprite, mesh, texture, sprite.size, prop.angle);
 			// Bälle: Der Glanz dreht sich nicht mit, das Licht bleibt, wo es ist
-			if (sprite.radius && shine?.radius && shineMesh)
+			const shineTexture = propTexture("shine");
+			if (sprite.radius && shine?.radius && shineMesh && shineTexture)
 				drawSprite(
 					prop,
 					sprite,
 					shineMesh,
-					texture,
+					shineTexture,
 					shine.size * (sprite.radius / shine.radius),
 					0,
 				);
@@ -1963,7 +2027,7 @@ export function createStage(options: StageOptions): Stage {
 			const h = `${Math.round(height)}px`;
 			if (element.style.width !== w) element.style.width = w;
 			if (element.style.height !== h) element.style.height = h;
-			const drawn = propsTexture && known ? "true" : "false";
+			const drawn = known && propTexture(id) ? "true" : "false";
 			if (element.dataset.drawn !== drawn) element.dataset.drawn = drawn;
 		}
 	}
@@ -2180,6 +2244,7 @@ export function createStage(options: StageOptions): Stage {
 		const timing = CHANGES[style];
 		const count = motion.wobble ? timing.motes : Math.ceil(timing.motes / 2);
 		const petal = style === "bloom" ? propMeshes.get("petal") : undefined;
+		const petalTexture = petal && propTexture("petal");
 		const scattering = age >= swapAt(timing);
 		for (let i = 0; i < count; i++) {
 			const mote = moteAt(timing, i, count, age, !motion.wobble);
@@ -2188,9 +2253,9 @@ export function createStage(options: StageOptions): Stage {
 			const y = figureY(dome.height * 0.5 + mote.y * dome.height);
 			const small = change ? 1 : SPARK_SIZE;
 			const half = (mote.size * small * dome.halfWidth * 2) / scale;
-			if (petal && propsTexture && scattering) {
+			if (petal && petalTexture && scattering) {
 				squareQuad(x, y, half * 1.4, age * 3 + i);
-				painter.draw(petal, quadPositions, propsTexture, mote.alpha);
+				painter.draw(petal, quadPositions, petalTexture, mote.alpha);
 				continue;
 			}
 			// Der Schein ist weich: Das Viereck ist größer als das, was leuchtet
@@ -2352,7 +2417,9 @@ export function createStage(options: StageOptions): Stage {
 	 * oben schmaler wie der Körper; jeder Gitterpunkt wandert mit dem Atem.
 	 */
 	function drawBlanket(place: Place, rig: Rig) {
-		if (blanket < 0.01 || !propsTexture || !blanketMesh) return;
+		if (blanket < 0.01) return;
+		const texture = propTexture("blanket");
+		if (!texture || !blanketMesh) return;
 		const { columns, rows } = BLANKET;
 		for (let row = 0; row <= rows; row++) {
 			const v = row / rows;
@@ -2376,13 +2443,7 @@ export function createStage(options: StageOptions): Stage {
 				);
 			}
 		}
-		painter.draw(
-			blanketMesh,
-			blanketPositions,
-			propsTexture,
-			blanket,
-			propTint,
-		);
+		painter.draw(blanketMesh, blanketPositions, texture, blanket, propTint);
 	}
 
 	/**
@@ -2610,20 +2671,21 @@ export function createStage(options: StageOptions): Stage {
 		}
 
 		// Flecken: sitzen auf dem Körper und wackeln mit (AE2)
-		if (propsTexture)
-			for (const [index, spot] of SPOTS.entries()) {
-				const level = spotLevels[index] ?? 0;
-				const mesh = propMeshes.get(spot.sprite);
-				if (level < 0.01 || !mesh) continue;
-				bodyQuad(
-					place,
-					rig.groundX + spot.x * rig.width,
-					rig.groundY + spot.y * rig.height,
-					(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
-					spot.angle,
-				);
-				painter.draw(mesh, quadPositions, propsTexture, level * 0.92);
-			}
+		for (const [index, spot] of SPOTS.entries()) {
+			const level = spotLevels[index] ?? 0;
+			if (level < 0.01) continue;
+			const texture = propTexture(spot.sprite);
+			const mesh = propMeshes.get(spot.sprite);
+			if (!texture || !mesh) continue;
+			bodyQuad(
+				place,
+				rig.groundX + spot.x * rig.width,
+				rig.groundY + spot.y * rig.height,
+				(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
+				spot.angle,
+			);
+			painter.draw(mesh, quadPositions, texture, level * 0.92);
+		}
 
 		drawBlanket(place, rig);
 
@@ -2650,22 +2712,22 @@ export function createStage(options: StageOptions): Stage {
 		}
 
 		// Andenken (M3.18): an ihren Plätzen, wandern, neigen und drehen sich mit dem Körper
-		if (propsTexture)
-			for (const [index, preference] of keepsakes.entries()) {
-				const slot = KEEPSAKE_SLOTS[index];
-				const mesh = propMeshes.get(`keep-${preference}`);
-				const at = slot && figure.anchors[slot.anchor];
-				if (!slot || !mesh || !at) continue;
-				const x = slot.mirror ? 2 * rig.groundX - at[0] : at[0];
-				bodyQuad(
-					place,
-					x + slot.x * rig.width,
-					at[1] + slot.y * rig.height,
-					(KEEPSAKE_SIZE * rig.width) / 2,
-					slot.angle,
-				);
-				painter.draw(mesh, quadPositions, propsTexture, 1);
-			}
+		for (const [index, preference] of keepsakes.entries()) {
+			const slot = KEEPSAKE_SLOTS[index];
+			const texture = propTexture(`keep-${preference}`);
+			const mesh = propMeshes.get(`keep-${preference}`);
+			const at = slot && figure.anchors[slot.anchor];
+			if (!slot || !texture || !mesh || !at) continue;
+			const x = slot.mirror ? 2 * rig.groundX - at[0] : at[0];
+			bodyQuad(
+				place,
+				x + slot.x * rig.width,
+				at[1] + slot.y * rig.height,
+				(KEEPSAKE_SIZE * rig.width) / 2,
+				slot.angle,
+			);
+			painter.draw(mesh, quadPositions, texture, 1);
+		}
 
 		// Effekt-Elemente: Der Ankerpunkt wandert mit dem Körper, die Bahn ist frei
 		if (!effectsTexture) return;
@@ -2805,8 +2867,8 @@ export function createStage(options: StageOptions): Stage {
 			console.error(error);
 		});
 		const propsReady = propsLoading.then(() => {
-			if (destroyed || lost || propsTexture) return;
-			buildProps();
+			if (destroyed || lost) return;
+			buildSheet(BASIC_SHEET);
 		});
 		const pending = figures.map((name) => {
 			let figure = loading.get(name);
@@ -3241,6 +3303,7 @@ export function createStage(options: StageOptions): Stage {
 			away?.done();
 			away = undefined;
 			cancelAnimationFrame(handle);
+			window.clearTimeout(prefetchTimer);
 			canvas.removeEventListener("pointerdown", onPointerDown);
 			canvas.removeEventListener("pointermove", onPointerMove);
 			canvas.removeEventListener("pointerup", onPointerUp);

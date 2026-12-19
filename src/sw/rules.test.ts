@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	isChallenge,
+	ownerOf,
 	referencedImages,
 	staleImages,
 	storable,
@@ -83,6 +84,31 @@ describe("Aufräumen", () => {
 		expect(
 			staleImages(cached, "/figuren/", new Set(["gegenstaende.66666666.webp"])),
 		).toEqual([]);
+	});
+
+	it("wirft Bilder der Beschreibung raus, die es nicht mehr gibt (M3.21, CM4)", () => {
+		const cached = [
+			"/figuren/gegenstaende.66666666.webp",
+			"/figuren/gegenstaende-grund.11111111.webp",
+			"/figuren/gegenstaende-grund.22222222.webp",
+			"/figuren/gegenstaende-ereignisse.33333333.webp",
+			"/figuren/effekte.44444444.webp",
+		];
+		expect(
+			staleImages(
+				cached,
+				"/figuren/",
+				new Set([
+					"gegenstaende-grund.22222222.webp",
+					"gegenstaende-ereignisse.33333333.webp",
+				]),
+				ownerOf("/figuren/gegenstaende.json"),
+			),
+		).toEqual([
+			"/figuren/gegenstaende.66666666.webp",
+			"/figuren/gegenstaende-grund.11111111.webp",
+		]);
+		expect(ownerOf("/figuren/baby/figur.json")).toBe("figur");
 	});
 
 	it("behält nur die gebrauchten Figuren und die gemeinsamen Bilder", () => {

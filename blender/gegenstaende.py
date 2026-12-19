@@ -6,7 +6,8 @@ Form (`entwurf`), dem Ausgabeordner, dem Ei (`ei`, `EGG`) und den Helfern aus `e
 
 - Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen; seit M3.20 Lobestern, Schweißtropfen,
   Schaum und Bissen) mit je 256 px und `effekte.json`
-- Gegenstände (`ITEM_NAMES`) je in einem Bild mit 256 px und `gegenstaende.json`
+- Gegenstände (`ITEM_SHEETS`) mit je 256 px in vier Bildern nach Anlass (seit M3.21, CM4) und
+  `gegenstaende.json`
 """
 
 import json
@@ -1524,47 +1525,57 @@ item(
 
 KEEPSAKES = ["keep-nimble", "keep-curious", "keep-waterbaby", "keep-diligent", "keep-cuddly", "keep-gourmet"]
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", "shard-a", "shard-b", *KEEPSAKES, "blanket"]
-assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
-os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
+# Vier Bilder nach Anlass (M3.21, CM4): In den Grafikspeicher kommt ein Bild erst, wenn etwas
+# darauf gezeigt wird. Die Grundausstattung ist immer da; Andenken trägt Mochipo ab dem Kind am
+# Körper, deshalb gehören sie dazu. Ein neuer Gegenstand kommt in die Gruppe seines Anlasses.
+ITEM_SHEETS = {
+    "basic": ("grund", ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "mat", "blanket", *KEEPSAKES]),
+    "events": ("ereignisse", ["bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle"]),
+    "collection": ("sammlung", ["find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "find-acorn", "find-button", "find-key", "find-seaglass", "shelf"]),
+    "moments": ("momente", ["shell-top", "shell-bottom", "shard-a", "shard-b", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli"]),
+}
+ITEM_NAMES = [name for _, names in ITEM_SHEETS.values() for name in names]
+assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht genau einen Platz in einem Bild"
 r.resolution_x = r.resolution_y = ITEM_TILE
-sprites = []
-for i, name in enumerate(ITEM_NAMES):
-    spec = items[name]
-    frame = spec["frame"]
-    cam.data.ortho_scale = frame
-    # Kontur so dick wie bei der Figur, gemessen an der Welt
-    r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE * spec["line"]
-    # Kontur in der Farbe des Gegenstands, sonst im Blau der Effekte
-    layer.freestyle_settings.linesets[0].linestyle.color = spec.get("line_color", (0.12, 0.26, 0.40))
-    layer.update()
-    # Zweistellig, damit die Bilder in der Shell in dieser Reihenfolge kommen
-    render(sc, os.path.join(out_dir, "gegenstaende", f"{i:02d}-{name}.png"), spec["objects"])
-    # Ankerpunkt: Mitte der Standfläche, bei Bällen die Mitte der Kugel (0..1, Ursprung unten links)
-    base = tgt.matrix_world.translation + Vector((0, 0, -spec["height"] / 2 + (spec["radius"] or 0)))
-    anchor = world_to_camera_view(sc, cam, base)
-    sprite = {"id": name, "size": round(frame / FIGURE_ORTHO, 5), "anchor": [round(anchor.x, 4), round(anchor.y, 4)]}
-    # Was der Gegenstand im Bild einnimmt (Schatten, Tippfläche): links, unten, rechts, oben, 0..1
-    sprite["box"] = [round(v, 4) for v in image_box(sc, [o for o in spec["objects"] if o.type == "MESH"])]
-    if spec["radius"]:
-        sprite["radius"] = round(spec["radius"] / FIGURE_ORTHO, 5)
-    if spec.get("trueSize"):
-        sprite["trueSize"] = True
-        sprite["seat"] = round(spec["seat"], 5)
-    sprites.append(sprite)
-cam.data.ortho_scale = 1.2
 # Leere Felder, bis die letzte Zeile voll ist: Die Shell setzt immer vier nebeneinander
 blank = bpy.data.images.new("ItemBlank", ITEM_TILE, ITEM_TILE, alpha=True)
 blank.pixels = [0.0] * (4 * ITEM_TILE * ITEM_TILE)
 blank.file_format = "PNG"
-for i in range(len(ITEM_NAMES), math.ceil(len(ITEM_NAMES) / ITEM_COLUMNS) * ITEM_COLUMNS):
-    blank.filepath_raw = os.path.join(out_dir, "gegenstaende", f"{i:02d}-leer.png")
-    blank.save()
+sheets = []
+sprites = []
+for sheet, (stem, names) in ITEM_SHEETS.items():
+    folder = os.path.join(out_dir, f"gegenstaende-{stem}")
+    os.makedirs(folder, exist_ok=True)
+    for cell, name in enumerate(names):
+        spec = items[name]
+        frame = spec["frame"]
+        cam.data.ortho_scale = frame
+        # Kontur so dick wie bei der Figur, gemessen an der Welt
+        r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE * spec["line"]
+        # Kontur in der Farbe des Gegenstands, sonst im Blau der Effekte
+        layer.freestyle_settings.linesets[0].linestyle.color = spec.get("line_color", (0.12, 0.26, 0.40))
+        layer.update()
+        # Zweistellig, damit die Bilder in der Shell in dieser Reihenfolge kommen
+        render(sc, os.path.join(folder, f"{cell:02d}-{name}.png"), spec["objects"])
+        # Ankerpunkt: Mitte der Standfläche, bei Bällen die Mitte der Kugel (0..1, Ursprung unten links)
+        base = tgt.matrix_world.translation + Vector((0, 0, -spec["height"] / 2 + (spec["radius"] or 0)))
+        anchor = world_to_camera_view(sc, cam, base)
+        sprite = {"id": name, "sheet": sheet, "cell": cell, "size": round(frame / FIGURE_ORTHO, 5), "anchor": [round(anchor.x, 4), round(anchor.y, 4)]}
+        # Was der Gegenstand im Bild einnimmt (Schatten, Tippfläche): links, unten, rechts, oben, 0..1
+        sprite["box"] = [round(v, 4) for v in image_box(sc, [o for o in spec["objects"] if o.type == "MESH"])]
+        if spec["radius"]:
+            sprite["radius"] = round(spec["radius"] / FIGURE_ORTHO, 5)
+        if spec.get("trueSize"):
+            sprite["trueSize"] = True
+            sprite["seat"] = round(spec["seat"], 5)
+        sprites.append(sprite)
+    rows = math.ceil(len(names) / ITEM_COLUMNS)
+    for cell in range(len(names), rows * ITEM_COLUMNS):
+        blank.filepath_raw = os.path.join(folder, f"{cell:02d}-leer.png")
+        blank.save()
+    sheets.append({"id": sheet, "image": f"gegenstaende-{stem}.webp", "rows": rows})
+cam.data.ortho_scale = 1.2
 
 with open(os.path.join(out_dir, "gegenstaende.json"), "w", encoding="utf-8") as f:
-    json.dump(
-        {"version": 1, "image": "gegenstaende.webp", "columns": ITEM_COLUMNS, "rows": math.ceil(len(sprites) / ITEM_COLUMNS), "sprites": sprites},
-        f,
-        indent="\t",
-    )
+    json.dump({"version": 2, "columns": ITEM_COLUMNS, "sheets": sheets, "sprites": sprites}, f, indent="\t")
     f.write("\n")

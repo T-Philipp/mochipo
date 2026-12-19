@@ -99,22 +99,33 @@ export function stemOf(file: string): string {
 
 /**
  * Gespeicherte Bilder im Ordner `folder`, die ältere Fassungen eines Bilds der frischen
- * Beschreibung sind: gleicher Name, andere Prüfsumme. Bilder anderer Beschreibungen im
- * selben Ordner (Effekte und Gegenstände liegen beide unter `/figuren/`) und Unterordner
- * bleiben unberührt.
+ * Beschreibung sind: gleicher Name, andere Prüfsumme. Dazu gehören der Beschreibung alle
+ * Bilder, die nach ihr heißen (`owner`, etwa „gegenstaende“ für `gegenstaende.webp` und
+ * `gegenstaende-grund.webp`): So fällt auch ein Bild weg, das es nicht mehr gibt (seit M3.21
+ * ist das eine Bild der Gegenstände in vier geteilt). Bilder anderer Beschreibungen im selben
+ * Ordner (Effekte und Gegenstände liegen beide unter `/figuren/`) und Unterordner bleiben
+ * unberührt.
  */
 export function staleImages(
 	cached: readonly string[],
 	folder: string,
 	referenced: ReadonlySet<string>,
+	owner?: string,
 ): string[] {
 	const stems = new Set([...referenced].map(stemOf));
+	const owned = (stem: string) =>
+		owner !== undefined && (stem === owner || stem.startsWith(`${owner}-`));
 	return cached.filter((path) => {
 		if (folderOf(path) !== folder || !IMAGE_FILE.test(path)) return false;
 		const file = path.slice(folder.length);
-		return !referenced.has(file) && stems.has(stemOf(file));
+		const stem = stemOf(file);
+		return !referenced.has(file) && (stems.has(stem) || owned(stem));
 	});
 }
+
+/** Name einer Beschreibung ohne Ordner und Endung: `/figuren/gegenstaende.json` → `gegenstaende`. */
+export const ownerOf = (path: string) =>
+	path.slice(path.lastIndexOf("/") + 1).replace(/\.json$/, "");
 
 /**
  * Gespeicherte Dateien von Figuren, die gerade niemand braucht (T3): alles unter

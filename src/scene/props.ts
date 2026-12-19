@@ -19,9 +19,12 @@
  */
 import { type Spring, stepSpring } from "./deform";
 
-/** Ein Bild im gemeinsamen Bild der Gegenstände (`gegenstaende.json` aus Blender). */
+/** Ein Gegenstand in einem der Bilder der Gegenstände (`gegenstaende.json` aus Blender). */
 export interface PropSprite {
 	readonly id: string;
+	/** In welchem Bild er liegt (`PropSheet.id`) und in welchem Feld, zeilenweise ab 0. */
+	readonly sheet: string;
+	readonly cell: number;
 	/** Kantenlänge des quadratischen Bildes in der Welt. */
 	readonly size: number;
 	/** Standpunkt im Bild (Mitte der Standfläche, bei Bällen die Mitte), 0..1, Ursprung unten links. */
@@ -39,10 +42,22 @@ export interface PropSprite {
 	readonly seat?: number | undefined;
 }
 
-export interface PropAtlas {
+/**
+ * Ein Bild der Gegenstände (seit M3.21 vier nach Anlass, CM4): `basic` ist immer da, die
+ * übrigen kommen erst in den Grafikspeicher, wenn etwas darauf gezeigt wird.
+ */
+export interface PropSheet {
+	readonly id: string;
 	readonly image: string;
-	readonly columns: number;
 	readonly rows: number;
+}
+
+/** Das Bild, das immer gebraucht wird. */
+export const BASIC_SHEET = "basic";
+
+export interface PropAtlas {
+	readonly columns: number;
+	readonly sheets: readonly PropSheet[];
 	readonly sprites: readonly PropSprite[];
 }
 
@@ -58,18 +73,34 @@ export function parseProps(input: unknown): PropAtlas {
 	if (typeof input !== "object" || input === null)
 		throw new Error("Gegenstände: keine Beschreibung");
 	const raw = input as Record<string, unknown>;
-	if (raw.version !== 1) throw new Error("Gegenstände: unbekannte Version");
-	const { image, columns, rows } = raw;
-	if (typeof image !== "string" || !isNumber(columns) || !isNumber(rows))
-		throw new Error("Gegenstände: Bild oder Raster fehlt");
+	if (raw.version !== 2) throw new Error("Gegenstände: unbekannte Version");
+	const { columns } = raw;
+	if (!isNumber(columns) || columns < 1)
+		throw new Error("Gegenstände: Raster fehlt");
+	const sheets: PropSheet[] = [];
+	for (const entry of Array.isArray(raw.sheets) ? raw.sheets : []) {
+		if (typeof entry !== "object" || entry === null) continue;
+		const { id, image, rows } = entry as Record<string, unknown>;
+		if (typeof id !== "string" || typeof image !== "string" || !isNumber(rows))
+			continue;
+		sheets.push({ id, image, rows });
+	}
+	if (sheets.length === 0) throw new Error("Gegenstände: Bilder fehlen");
+	const rowsOf = new Map(sheets.map((sheet) => [sheet.id, sheet.rows]));
 	const sprites: PropSprite[] = [];
 	for (const entry of Array.isArray(raw.sprites) ? raw.sprites : []) {
 		if (typeof entry !== "object" || entry === null) continue;
 		const sprite = entry as Record<string, unknown>;
 		const anchor = numbers(sprite.anchor, 2);
 		const box = numbers(sprite.box, 4);
+		const rows =
+			typeof sprite.sheet === "string" ? rowsOf.get(sprite.sheet) : undefined;
 		if (
 			typeof sprite.id !== "string" ||
+			rows === undefined ||
+			!isNumber(sprite.cell) ||
+			sprite.cell < 0 ||
+			sprite.cell >= rows * columns ||
 			!isNumber(sprite.size) ||
 			!anchor ||
 			!box
@@ -77,6 +108,8 @@ export function parseProps(input: unknown): PropAtlas {
 			continue;
 		sprites.push({
 			id: sprite.id,
+			sheet: sprite.sheet as string,
+			cell: sprite.cell,
 			size: sprite.size,
 			anchor: anchor as [number, number],
 			box: box as [number, number, number, number],
@@ -85,12 +118,12 @@ export function parseProps(input: unknown): PropAtlas {
 			seat: isNumber(sprite.seat) ? sprite.seat : undefined,
 		});
 	}
-	return { image, columns, rows, sprites };
+	return { columns, sheets, sprites };
 }
 
-/** Bildausschnitt eines Bildes im Raster: links, unten, rechts, oben (Ursprung unten links). */
+/** Bildausschnitt eines Felds im Raster eines Bilds: links, unten, rechts, oben (Ursprung unten links). */
 export function spriteUvs(
-	atlas: Pick<PropAtlas, "columns" | "rows">,
+	atlas: { readonly columns: number; readonly rows: number },
 	index: number,
 ): [number, number, number, number] {
 	const column = index % atlas.columns;
