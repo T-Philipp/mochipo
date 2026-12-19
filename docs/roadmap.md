@@ -88,7 +88,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
 | M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), Philipp sieht es an |
-| M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | offen |
+| M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | in Arbeit · Claude Code · 2026-12-19 · Plan hinterfragt (CG), wartet auf Philipp |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | offen |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | offen |
@@ -695,6 +695,8 @@ Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): CA1 bis CA3 und CA6 
 ### M3.20 Hintergründe, Requisiten und Effekt-Elemente
 
 Bis 2026-12-18 M3.7 (Neuordnung).
+
+Plan hinterfragt am 2026-12-19 (CG in `docs/stand.md`), Philipps Antwort steht aus.
 
 - [ ] Hintergründe der vier Orte (Zimmer, Küche, Bad, Wiese, je mit und ohne Licht, seit M2.4 als Zeichnungen in `src/scene/backdrops/`) im selben Stil (auch im Dunkeln darf das Gelee nicht trüb wirken)
 - [ ] Napf, Snack, Häufchen, Schaum, Medizin als eigene Bilder (Napf, Snack, Medizin, Häufchen, Schwamm und Bälle seit M2.4 aus Blender, vorgezogen am 2026-12-17, dazu seit M2.6 bis M2.15 Lampe, Blütenbaum, Blüte, Busch, Blatt, Seifenblase, Flecken, Suppe, Obst und Fundstücke; offen: Schaum, seit BN auch für das Schaumbad)
