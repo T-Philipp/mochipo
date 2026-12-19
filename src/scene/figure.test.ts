@@ -16,6 +16,7 @@ import {
 	type MouthLayer,
 	optionOf,
 	parseFigure,
+	releasable,
 } from "./figure";
 import { MOODS } from "./moods";
 
@@ -499,5 +500,22 @@ describe("eyeRow und eyeUvs", () => {
 		const glint = eyeUvs(eyes, 0, 1, 2);
 		expect(glint[1]).toBeCloseTo(0);
 		expect(glint[3]).toBeCloseTo(0.5);
+	});
+});
+
+describe("releasable", () => {
+	it("gibt frei, was weder behalten noch gezeigt wird – auch das Ei", () => {
+		expect(
+			releasable(["egg", "baby", "child-lively"], ["child-lively", undefined]),
+		).toEqual(["egg", "baby"]);
+	});
+
+	it("behält die gewünschte und die gezeigte Figur", () => {
+		expect(
+			releasable(
+				["baby", "child-lively", "child-gentle"],
+				["child-gentle", "baby"],
+			),
+		).toEqual(["child-lively"]);
 	});
 });

@@ -432,3 +432,16 @@ export const FIGURES = [
 	"secret-moon",
 ] as const;
 export type FigureName = (typeof FIGURES)[number];
+
+/**
+ * Welche geladenen Figuren die Bühne freigeben darf (M3.21, CM2): alle außer den behaltenen,
+ * der gewünschten und der gezeigten. Das Ei bleibt nicht eigens: Das Schlüpfen lädt es ohnehin
+ * zusammen mit dem Baby.
+ */
+export function releasable(
+	loaded: Iterable<string>,
+	keep: readonly (string | undefined)[],
+): string[] {
+	const kept = new Set(keep);
+	return [...loaded].filter((name) => !kept.has(name));
+}

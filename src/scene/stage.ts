@@ -98,6 +98,7 @@ import {
 	optionOf,
 	type Point,
 	parseFigure,
+	releasable,
 } from "./figure";
 import {
 	createPainter,
@@ -230,6 +231,12 @@ export interface Stage {
 	 * zwischen ihnen, ohne etwas nachzuladen.
 	 */
 	prepare(figures: readonly string[]): Promise<void>;
+	/**
+	 * Gibt alle geladenen Figuren außer diesen frei, samt Texturen im Grafikspeicher
+	 * (M3.21, CM2); die gezeigte und die gewünschte bleiben immer. Während eines großen
+	 * Moments geschieht nichts. Gebraucht wird eine freigegebene Figur später neu geladen.
+	 */
+	keepFigures(figures: readonly string[]): void;
 	/**
 	 * Zeigt eine Figur in einer Färbung, oder keine (`undefined`). Ist die Figur noch
 	 * nicht geladen, bleibt die bisherige stehen, bis sie da ist.
@@ -722,6 +729,14 @@ export function createStage(options: StageOptions): Stage {
 	// --- Am Grafik-Kontext: entsteht neu, wenn er verloren ging ---
 	let lost = false;
 	const parts = new Map<string, readonly Part[]>();
+	/** Je Figur ihre Texturen und Gitter, damit sie sich freigeben lässt (M3.21). */
+	const resources = new Map<
+		string,
+		{
+			readonly textures: readonly WebGLTexture[];
+			readonly meshes: readonly Mesh[];
+		}
+	>();
 	let shadowTexture: WebGLTexture | undefined;
 	let glowTexture: WebGLTexture | undefined;
 	/** Schein beim Schlüpfen, in der Welt; `age` in Sekunden. */
@@ -783,8 +798,19 @@ export function createStage(options: StageOptions): Stage {
 		]),
 	);
 
-	function buildParts({ figure, images }: Loaded): Part[] {
+	/** Baut die Teile einer Figur und merkt sich, was im Grafikspeicher liegt (M3.21). */
+	function addParts(name: string, ready: Loaded) {
 		const textures = new Map<string, WebGLTexture>();
+		const meshes: Mesh[] = [];
+		parts.set(name, buildParts(ready, textures, meshes));
+		resources.set(name, { textures: [...textures.values()], meshes });
+	}
+
+	function buildParts(
+		{ figure, images }: Loaded,
+		textures: Map<string, WebGLTexture>,
+		meshes: Mesh[],
+	): Part[] {
 		const textureOf = (image: string) => {
 			let texture = textures.get(image);
 			if (!texture) {
@@ -792,6 +818,11 @@ export function createStage(options: StageOptions): Stage {
 				textures.set(image, texture);
 			}
 			return texture;
+		};
+		const meshOf = (uvs: Float32Array, indices: Uint16Array) => {
+			const mesh = painter.createMesh(uvs, indices);
+			meshes.push(mesh);
+			return mesh;
 		};
 		function gridPart(image: string, box: Box): GridPart {
 			// Das Gitter liegt über dem Ausschnitt der Ebene, nicht über dem ganzen Bild
@@ -806,7 +837,7 @@ export function createStage(options: StageOptions): Stage {
 			}
 			return {
 				kind: "grid",
-				mesh: painter.createMesh(grid.uvs, grid.indices),
+				mesh: meshOf(grid.uvs, grid.indices),
 				texture: textureOf(image),
 				rest,
 				positions: new Float32Array(rest.length),
@@ -834,7 +865,7 @@ export function createStage(options: StageOptions): Stage {
 				case "rigid":
 					return {
 						kind: "rigid",
-						mesh: painter.createMesh(FULL, QUAD_INDICES),
+						mesh: meshOf(FULL, QUAD_INDICES),
 						texture: textureOf(layer.image),
 						anchor: figure.anchors[layer.anchor] ?? [0.5, 0.5],
 						box: layer.box,
@@ -863,7 +894,7 @@ export function createStage(options: StageOptions): Stage {
 								right: right - x,
 								bottom: bottom - y,
 								top: top - y,
-								mesh: painter.createMesh(FULL, QUAD_INDICES),
+								mesh: meshOf(FULL, QUAD_INDICES),
 								uvs: layer.states.map((_, row) =>
 									quadUvs(eyeUvs(layer, index, row)),
 								),
@@ -873,7 +904,7 @@ export function createStage(options: StageOptions): Stage {
 									const box = state.outlines?.[index] ?? layer.boxes[index];
 									return box && relative(box);
 								}),
-								glintMesh: painter.createMesh(FULL, QUAD_INDICES),
+								glintMesh: meshOf(FULL, QUAD_INDICES),
 								glintUvs: (glints?.states ?? []).map((_, row) =>
 									quadUvs(
 										eyeUvs(layer, index, row, glints?.states.length ?? 1),
@@ -892,14 +923,16 @@ export function createStage(options: StageOptions): Stage {
 
 	/** Legt alles an, was am Grafik-Kontext hängt – beim Start und nach einem Verlust. */
 	function build() {
+		// Nach einem Verlust gehört nichts mehr dem neuen Kontext: nur vergessen, nicht löschen
 		parts.clear();
+		resources.clear();
 		unitQuad = painter.createMesh(FULL, QUAD_INDICES);
 		effectMesh = painter.createMesh(FULL, QUAD_INDICES);
 		shadowTexture = painter.createTexture(shadowCanvas());
 		glowTexture = painter.createTexture(glowCanvas());
 		effectsTexture = effectsImage && painter.createTexture(effectsImage);
 		buildProps();
-		for (const [name, figure] of loaded) parts.set(name, buildParts(figure));
+		for (const [name, figure] of loaded) addParts(name, figure);
 	}
 
 	function buildProps() {
@@ -2786,7 +2819,7 @@ export function createStage(options: StageOptions): Stage {
 			return figure.then((ready) => {
 				if (destroyed || loaded.has(name)) return;
 				loaded.set(name, ready);
-				if (!lost) parts.set(name, buildParts(ready));
+				if (!lost) addParts(name, ready);
 			});
 		});
 		// Was geladen ist, wird gezeigt – auch wenn eine andere Figur gescheitert ist
@@ -2796,8 +2829,29 @@ export function createStage(options: StageOptions): Stage {
 			if (result.status === "rejected") throw result.reason;
 	}
 
+	function keepFigures(keep: readonly string[]) {
+		// Während eines Moments braucht die Bühne noch die alte oder die nächste Figur
+		if (change || hatching || away) return;
+		for (const name of releasable(loaded.keys(), [
+			...keep,
+			wanted?.figure,
+			shownName,
+		])) {
+			const held = resources.get(name);
+			if (held && !lost) {
+				for (const texture of held.textures) painter.deleteTexture(texture);
+				for (const mesh of held.meshes) painter.deleteMesh(mesh);
+			}
+			resources.delete(name);
+			parts.delete(name);
+			loaded.delete(name);
+			loading.delete(name);
+		}
+	}
+
 	return {
 		prepare,
+		keepFigures,
 		setLook(look) {
 			wanted = look;
 			applyLook();

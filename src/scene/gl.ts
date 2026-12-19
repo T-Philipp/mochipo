@@ -65,6 +65,7 @@ export interface Mesh {
 	readonly vao: WebGLVertexArrayObject;
 	readonly positions: WebGLBuffer;
 	readonly uvs: WebGLBuffer;
+	readonly indices: WebGLBuffer;
 	readonly count: number;
 }
 
@@ -80,6 +81,10 @@ export interface Painter {
 	setUvs(mesh: Mesh, uvs: Float32Array): void;
 	/** Bild als Textur (Alpha vormultipliziert, Ursprung unten links). */
 	createTexture(source: TexImageSource): WebGLTexture;
+	/** Gibt eine Textur im Grafikspeicher frei (M3.21); danach nicht mehr zeichnen. */
+	deleteTexture(texture: WebGLTexture): void;
+	/** Gibt ein Gitter samt seinen Puffern frei (M3.21). */
+	deleteMesh(mesh: Mesh): void;
 	begin(scaleX: number, scaleY: number, offsetX: number, offsetY: number): void;
 	/** Verschiebt alles, was danach gezeichnet wird (Mochipo an seinem Platz, M2.6). */
 	shift(offsetX: number, offsetY: number): void;
@@ -218,7 +223,22 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 			gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
 
 			gl.bindVertexArray(null);
-			return { vao, positions, uvs: uvBuffer, count: indices.length };
+			return {
+				vao,
+				positions,
+				uvs: uvBuffer,
+				indices: indexBuffer,
+				count: indices.length,
+			};
+		},
+		deleteMesh(mesh) {
+			gl.deleteVertexArray(mesh.vao);
+			gl.deleteBuffer(mesh.positions);
+			gl.deleteBuffer(mesh.uvs);
+			gl.deleteBuffer(mesh.indices);
+		},
+		deleteTexture(texture) {
+			gl.deleteTexture(texture);
 		},
 		setUvs(mesh, uvs) {
 			gl.bindBuffer(gl.ARRAY_BUFFER, mesh.uvs);

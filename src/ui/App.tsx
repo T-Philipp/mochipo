@@ -106,7 +106,10 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		if (!figure) return;
 		// Nicht, solange ein Moment ansteht oder läuft: Dann lädt gerade die nächste Figur
 		const timer = window.setTimeout(() => {
-			if (director.settled()) keepFigures([figure]);
+			if (!director.settled()) return;
+			keepFigures([figure]);
+			// Ebenso im Grafikspeicher (M3.21, CM2): nur die gezeigte Figur bleibt
+			game.stage.value?.keepFigures([figure]);
 		}, KEEP_AFTER_MS);
 		return () => window.clearTimeout(timer);
 	}, [figure]);
