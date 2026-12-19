@@ -25,50 +25,50 @@
 
 .scene[data-backdrop="room"] {
 	background: linear-gradient(
-		rgb(251 233 210) 0 var(--edge),
-		rgb(236 201 155) var(--edge) 100%
+		rgb(251 231 205) 0 var(--edge),
+		rgb(230 192 142) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="room-dark"] {
 	background: linear-gradient(
-		rgb(45 55 100) 0 var(--edge),
-		rgb(59 64 104) var(--edge) 100%
+		rgb(57 63 107) 0 var(--edge),
+		rgb(53 55 90) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="kitchen"] {
 	background: linear-gradient(
-		rgb(230 243 223) 0 var(--edge),
-		rgb(243 228 204) var(--edge) 100%
+		rgb(227 241 218) 0 var(--edge),
+		rgb(239 220 189) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="kitchen-dark"] {
 	background: linear-gradient(
-		rgb(51 60 102) 0 var(--edge),
-		rgb(51 60 102) var(--edge) 100%
+		rgb(53 65 111) 0 var(--edge),
+		rgb(55 61 103) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="bath"] {
 	background: linear-gradient(
-		rgb(226 241 248) 0 var(--edge),
-		rgb(234 244 248) var(--edge) 100%
+		rgb(223 240 248) 0 var(--edge),
+		rgb(225 239 245) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="bath-dark"] {
 	background: linear-gradient(
-		rgb(52 62 104) 0 var(--edge),
-		rgb(52 62 104) var(--edge) 100%
+		rgb(52 65 119) 0 var(--edge),
+		rgb(52 64 119) var(--edge) 100%
 	);
 }
 
 .scene[data-backdrop="meadow-dark"] {
 	background: linear-gradient(
 		rgb(21 29 71) 0 var(--edge),
-		rgb(54 72 63) var(--edge) 100%
+		rgb(38 57 83) var(--edge) 100%
 	);
 }
 

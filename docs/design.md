@@ -10,7 +10,7 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Charakter im Verhalten | für gut befunden | `src/scene/character.ts` |
 | Zwei Formen durch dieselbe Pipeline | gebaut; seit M3.12 haben alle 15 Formen ihre eigene Figur | `blender/durchstich.py`, `blender/formen.py`, `public/figuren/` |
 | Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/scene/sounds.ts`, `audio.ts` |
-| Hintergründe | drei Szenen als Entwurf, für gut befunden; seit M2.4 vier Orte, je mit und ohne Licht | `src/scene/backdrops/` |
+| Hintergründe | drei Szenen als Entwurf, für gut befunden; seit M2.4 vier Orte, je mit und ohne Licht; seit M3.20 aus einem Generator mit einer Farbwelt, Erkennungszeichen in der Mitte und Licht im Dunkeln (Philipp sieht es an) | `tools/backdrops.ts` schreibt `src/scene/backdrops/` |
 | UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
 | Liste der Animationen | beschrieben, siehe unten | – |
 | Kunststücke (M2.17) | Schritt 1 gebaut am 2026-12-18: Turnmatte, Üben im richtigen Moment, drei Kunststücke | `src/ui/game/tricks.ts`, `TrickField.tsx`, `src/scene/clips.ts` |
@@ -44,6 +44,15 @@ Drei Szenen als Vektorbilder im Stil der Wiese aus Testrender 04: flach, pastell
 - **Nacht** (Schlaf): dasselbe Zimmer im Dunkeln, Mond und Sterne im Fenster, Nachtlicht im Regal.
 
 **Gebaut in M2.4 (2026-12-17):** vier Orte statt drei Szenen, Zimmer, Küche, Bad und Wiese, je mit und ohne Licht (`room`, `kitchen`, `bath`, `meadow` und ihre Fassungen `-dark`); die Nacht ist das dunkle Zimmer. Ersetzt werden die Zeichnungen in M3.7.
+
+**Überarbeitet in M3.20 (2026-12-19, CH):** Die Bilder schreibt jetzt `npm run backdrops` (`tools/backdrops.ts`), nicht mehr die Hand. Bild `docs/bilder/hintergruende-m3.20.png`.
+
+- **Eine Farbwelt:** Die Fassung ohne Licht leitet sich aus der hellen ab (dunkel und bläulich). Nur was selbst leuchtet, behält seine Farbe: Mond, Sterne, Nachtlicht, Lämpchen.
+- **Kontur wie bei Mochipo:** Dinge im Bild haben eine runde Kontur in Mochipos Blau, gemischt mit ihrer eigenen Farbe, damit sie hinter der Figur zurücktreten. Wand mit leichtem Verlauf und hellem Fleck hinter Mochipo, weicher Schatten an der Bodenkante.
+- **Erkennungszeichen in der Mitte (CG2):** Auf dem Handy sieht man nur die mittlere Spalte (x 170–270 von 440). Dort steht über Mochipos Kopf, was den Ort ausmacht: im Zimmer das Bild, in der Küche ein Wandregal mit Gläsern und Teekanne, im Bad ein runder Spiegel mit Handtuch, auf der Wiese Sonne oder Mond. Der Rest (Fenster, Herd, Kühlschrank, Waschbecken, Wanne) liegt seitlich für den Desktop. Auf dem Desktop beginnt das Bild oben erst bei y 56, deshalb liegt nichts Wichtiges darüber.
+- **Licht im Dunkeln (CG3):** Jeder dunkle Ort hat ein sanftes Licht hinter Mochipo, als weichen Schein: im Zimmer Mondlicht vom Fenster, in der Küche das Lämpchen unter dem Regal, im Bad ein Nachtlicht in der Steckdose, auf der Wiese der Mond. Das harte Viereck aus Mondschein ist weg.
+- **Ruhiger:** Bad-Matte rund und flauschig statt einer lila Bank, Bad-Boden ohne Fluchtlinien, Küchenboden als großes Schachbrett in zwei nahen Tönen.
+- **Großer Moment:** Die Gegenstände auf der Bühne dimmen mit dem Raum (Bühne `setDimmed`), Mochipo, Splitter und Schale bleiben hell.
 
 Zwei Lehren aus dem Durchstich sind eingearbeitet:
 

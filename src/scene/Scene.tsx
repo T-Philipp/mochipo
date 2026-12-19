@@ -96,14 +96,17 @@ export function Scene(props: SceneProps) {
 
 		created.setLook(latest.current.look);
 		created.setDark(latest.current.backdrop.endsWith("-dark"));
+		created.setDimmed(latest.current.dimmed ?? false);
 		// Geladen wird die gezeigte Figur; jede weitere, sobald sie gebraucht wird
 		const first = latest.current.look?.figure;
 		created
 			.prepare(first ? [first] : [])
 			.then(() => {
 				if (ended) return;
-				// Die Figur kann sich während des Ladens geändert haben; bis hier kam das nicht an
+				// Figur, Licht und Dimmen können sich während des Ladens geändert haben; bis hier kam das nicht an
 				created.setLook(latest.current.look);
+				created.setDark(latest.current.backdrop.endsWith("-dark"));
+				created.setDimmed(latest.current.dimmed ?? false);
 				stage.current = created;
 				latest.current.onStage?.(created);
 			})
@@ -123,6 +126,11 @@ export function Scene(props: SceneProps) {
 	useEffect(() => {
 		stage.current?.setDark(dark);
 	}, [dark]);
+
+	const dimmed = props.dimmed ?? false;
+	useEffect(() => {
+		stage.current?.setDimmed(dimmed);
+	}, [dimmed]);
 
 	const { look } = props;
 	// Es zählt der Inhalt, nicht das Objekt

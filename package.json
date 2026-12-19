@@ -19,6 +19,7 @@
 		"check:i18n": "node tools/check-i18n.ts",
 		"check:docs": "node tools/doc-guard.ts",
 		"lifesim": "node tools/lifesim.ts",
+		"backdrops": "node tools/backdrops.ts",
 		"e2e": "playwright test",
 		"hooks:install": "git config core.hooksPath .githooks",
 		"prepare": "node tools/setup.ts"

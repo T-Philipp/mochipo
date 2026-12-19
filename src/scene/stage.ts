@@ -293,6 +293,11 @@ export interface Stage {
 	 * bleibt hell, damit das Gelee nicht trüb wirkt.
 	 */
 	setDark(dark: boolean): void;
+	/**
+	 * Ein großer Moment dimmt den Raum (M3.19, CC2); die Gegenstände dimmen mit (CH,
+	 * 2026-12-19), Mochipo, Splitter und Schale bleiben hell.
+	 */
+	setDimmed(dimmed: boolean): void;
 	/** So viele Flecken sitzen auf Mochipo (M2.15 f, AE2); sie blenden weich ein und aus. */
 	setSpots(count: number): void;
 	/**
@@ -398,6 +403,13 @@ const TONGUE = [240, 142, 164] as const;
 const EFFECT_NAMES = Object.keys(EFFECTS) as EffectName[];
 /** Farbe der Gegenstände bei ausgeschaltetem Licht: dunkler und bläulich wie der Raum (Platzhalter). */
 const NIGHT_SHADE = [0.5, 0.55, 0.8] as const;
+/**
+ * Farbe der Gegenstände, wenn ein großer Moment den Raum dimmt (CH, 2026-12-19): ungefähr
+ * so dunkel wie der Schleier über dem Hintergrund (`.scene-dim` in `scene.css`).
+ */
+const DIM_SHADE = [0.5, 0.48, 0.58] as const;
+/** Gegenstände, die zum Moment gehören, bleiben hell: Splitter und Schale beim Schlüpfen. */
+const UNDIMMED = /^(shard-|shell-)/;
 /** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
 const FALLBACK_SPRITE: PropSprite = {
 	id: "",
@@ -947,6 +959,10 @@ export function createStage(options: StageOptions): Stage {
 	let darkness = 0;
 	let darkTarget = 0;
 	let propTint: number[] = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+	/** Wie stark ein großer Moment die Gegenstände dimmt, 0 bis 1 (CH); blendet wie `.scene-dim`. */
+	let dimness = 0;
+	let dimTarget = 0;
+	let dimTint: number[] = propTint;
 	let gazeX = 0;
 	let gazeY = 0;
 	/** Wo Mochipo steht und wohin es will, in der Welt von der Mitte aus (M2.6). */
@@ -1506,6 +1522,17 @@ export function createStage(options: StageOptions): Stage {
 		darkness = smooth(darkness, darkTarget, 6, seconds);
 		const shade = NIGHT_SHADE.map((value) => 1 + (value - 1) * darkness);
 		propTint = [shade[0] ?? 1, 0, 0, 0, shade[1] ?? 1, 0, 0, 0, shade[2] ?? 1];
+		// Dimmen langsamer an als ab, wie der Schleier über dem Hintergrund (2,2 s und 1,4 s)
+		dimness = smooth(
+			dimness,
+			dimTarget,
+			dimTarget > dimness ? 1.6 : 2.4,
+			seconds,
+		);
+		const dim = DIM_SHADE.map((value) => 1 + (value - 1) * dimness);
+		dimTint = propTint.map((value, index) =>
+			index % 4 === 0 ? value * (dim[index / 4] ?? 1) : value,
+		);
 		if (props.size === 0) return;
 		const world = worldNow();
 		for (const [name, entry] of props) {
@@ -1619,7 +1646,7 @@ export function createStage(options: StageOptions): Stage {
 				unitQuad,
 				quadPositions,
 				shadowTexture,
-				0.5 * (1 - 0.6 * height) * Math.min(1, visible),
+				0.5 * (1 - 0.6 * height) * Math.min(1, visible) * (1 - 0.5 * dimness),
 			);
 		}
 	}
@@ -1633,6 +1660,7 @@ export function createStage(options: StageOptions): Stage {
 		size: number,
 		angle: number,
 	) {
+		const tint = UNDIMMED.test(sprite.id) ? propTint : dimTint;
 		const [u, v] = sprite.anchor;
 		const radius = sprite.radius ?? 0;
 		const ax = prop.x;
@@ -1655,7 +1683,7 @@ export function createStage(options: StageOptions): Stage {
 				quadPositions[n++] = figureY(pivot + (ry - pivot) * squashY);
 			}
 		}
-		painter.draw(mesh, quadPositions, texture, 1, propTint);
+		painter.draw(mesh, quadPositions, texture, 1, tint);
 	}
 
 	/** Welches Bild ein Gegenstand gerade zeigt: Fliegende im Flug und mit Flügelschlag (M2.17). */
@@ -2752,6 +2780,9 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setDark(dark) {
 			darkTarget = dark ? 1 : 0;
+		},
+		setDimmed(dimmed) {
+			dimTarget = dimmed ? 1 : 0;
 		},
 		setSpots(count) {
 			spotCount = Math.max(0, Math.min(SPOTS.length, count));
