@@ -1,5 +1,15 @@
 {
 	"version": 1,
-	"image": "effekte.671ee654.webp",
-	"sprites": ["heart", "drop", "sparkle", "bubble", "puff"]
+	"image": "effekte.15bbdcc5.webp",
+	"sprites": [
+		"heart",
+		"drop",
+		"sparkle",
+		"bubble",
+		"puff",
+		"star",
+		"sweat",
+		"foam",
+		"bite"
+	]
 }

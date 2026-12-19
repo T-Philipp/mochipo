@@ -4,7 +4,8 @@ Seit M3.1 (2026-12-18, AV) eine eigene Datei; vorher stand alles in `durchstich.
 lädt: `runpy.run_path(…/gegenstaende.py, init_globals=…)` mit der Szene der zuletzt gerenderten
 Form (`entwurf`), dem Ausgabeordner, dem Ei (`ei`, `EGG`) und den Helfern aus `ebenen.py`.
 
-- Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen) mit je 256 px und `effekte.json`
+- Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen; seit M3.20 Lobestern, Schweißtropfen,
+  Schaum und Bissen) mit je 256 px und `effekte.json`
 - Gegenstände (`ITEM_NAMES`) je in einem Bild mit 256 px und `gegenstaende.json`
 """
 
@@ -110,6 +111,25 @@ star_points = [
     for i in range(8)
 ]
 puffy = (("SOLIDIFY", {"thickness": 0.26, "offset": 0}), ("BEVEL", {"width": 0.1, "segments": 4}))
+# Fünfzackiger Stern mit runden Spitzen (die Rundung macht der Bevel aus `puffy`)
+fx_star = [
+    ((0.44 if i % 2 == 0 else 0.2) * math.sin(i * math.pi / 5), (0.44 if i % 2 == 0 else 0.2) * math.cos(i * math.pi / 5) - 0.02)
+    for i in range(10)
+]
+
+
+def sweat_shape(co):
+    """Tropfen mit kurzer Spitze: fast rund, oben etwas spitz."""
+    t = co.z / 0.24
+    if t <= 0:
+        return co
+    t = min(t, 0.999)
+    narrow = (1 - t) ** 0.45 / math.sqrt(1 - t * t)
+    co.x *= narrow
+    co.y *= narrow
+    co.z *= 1 + 0.55 * t
+    return co
+
 flat = (("SOLIDIFY", {"thickness": 0.12, "offset": 0}), ("BEVEL", {"width": 0.03, "segments": 3}))
 
 EFFECTS = {
@@ -138,6 +158,40 @@ EFFECTS = {
         new_mesh("FxPuffA", ball(0.22, (-0.19, 0, -0.06)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
         new_mesh("FxPuffB", ball(0.24, (0.16, 0, -0.08)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
         new_mesh("FxPuffC", ball(0.27, (0, 0, 0.1)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
+    ],
+    # Seit M3.20 (CG7): eigener Stern beim Loben statt des Funkelns, rund und weich wie ein Sticker
+    "star": [
+        new_mesh("FxStar", outline(fx_star), mat("FxStar", (1.0, 0.8, 0.22), rough=0.2, coat=1.0, emit=0.25), puffy),
+        glint("FxStarGlint", (-0.1, -0.3, 0.12), 0.045),
+    ],
+    # Schweißtropfen: kleiner, runder und heller als die Träne, damit beide nicht verwechselt werden
+    "sweat": [
+        new_mesh(
+            "FxSweat",
+            ball(0.24, (0, 0, -0.08), sweat_shape),
+            clear(mat("FxSweat", (0.66, 0.9, 1.0), rough=0.08, alpha=0.92, coat=1.0, method="BLENDED")),
+        ),
+        glint("FxSweatGlint", (-0.08, -0.26, -0.04), 0.045),
+    ],
+    # Schaum beim Rubbeln (CG5): ein Häufchen Seifenbläschen, durchscheinend wie die Seifenblase,
+    # damit es nicht wie das Dampfwölkchen aussieht
+    "foam": [
+        part
+        for i, (radius, x, z) in enumerate(
+            [(0.17, -0.17, -0.12), (0.2, 0.12, -0.1), (0.15, -0.02, 0.1), (0.11, -0.3, 0.04), (0.1, 0.3, 0.08), (0.08, 0.14, 0.24), (0.07, -0.16, 0.2)]
+        )
+        for part in (
+            new_mesh(
+                f"FxFoam{i}",
+                ball(radius, (x, 0, z)),
+                clear(mat("FxFoam", (0.9, 0.97, 1.0), rough=0.05, emit=0.35, alpha=0.6, coat=1.0, method="BLENDED")),
+            ),
+            glint(f"FxFoamGlint{i}", (x - radius * 0.35, -radius - 0.02, z + radius * 0.4), radius * 0.22),
+        )
+    ],
+    # Bissen im Gelee (CG5): ein weicher Klumpen, hell, damit die Bühne ihn je Essen einfärben kann
+    "bite": [
+        new_mesh("FxBite", ball(0.3, (0, 0, 0), lambda co: Vector((co.x * 1.1, co.y * 0.8, co.z * 0.85))), mat("FxBite", (1.0, 0.97, 0.92), rough=0.5, coat=0.3, emit=0.1)),
     ],
 }
 FX_SIZE = 256
@@ -1419,9 +1473,58 @@ item(
     height=0.1,
     line=0.45,
 )
+# --- Decke im Urlaubs-Modus (M3.20, CG6): Patchwork in Pastell, nach vorn gewölbt. Die Bühne legt
+# sie über die untere Körperhälfte und lässt sie mit dem Atem gehen; Breite etwa wie Mochipo (1,25 m)
+QUILT_COLUMNS, QUILT_ROWS, QUILT_PATCH = 5, 2, 0.27
+quilt_colors = [
+    soft("ItemQuiltPink", (1.0, 0.55, 0.68), rough=0.5, coat=0.25, emit=0.22),
+    soft("ItemQuiltMint", (0.45, 0.85, 0.7), rough=0.5, coat=0.25, emit=0.22),
+    soft("ItemQuiltYellow", (1.0, 0.82, 0.38), rough=0.5, coat=0.25, emit=0.22),
+    soft("ItemQuiltLilac", (0.7, 0.6, 0.98), rough=0.5, coat=0.25, emit=0.22),
+]
+quilt_width = QUILT_COLUMNS * QUILT_PATCH
+quilt_height = QUILT_ROWS * QUILT_PATCH
+
+
+def quilt(bm):
+    """Ein Stück Stoff, auf eine Wölbung zur Kamera gelegt. Jedes Feld ist gepolstert und an den
+    Nähten eingezogen; die Farbe wählt jedes Feld über den Materialindex."""
+    per = 10  # Teilungen je Feld
+    nx, nz = QUILT_COLUMNS * per, QUILT_ROWS * per
+    grid = []
+    for j in range(nz + 1):
+        row = []
+        for i in range(nx + 1):
+            u, v = i / nx, j / nz
+            x = (u - 0.5) * quilt_width
+            z = v * quilt_height
+            # Wölbung: in der Mitte am weitesten vorn, oben weniger, die Decke liegt auf dem Körper
+            bulge = 0.24 * math.cos((u - 0.5) * math.pi * 0.96) * (1 - 0.3 * v)
+            # Polster je Feld: zwischen den Nähten nach vorn gewölbt
+            pu, pv = (i % per) / per, (j % per) / per
+            puff = 0.035 * math.sin(math.pi * pu) * math.sin(math.pi * pv)
+            # Unten fällt der Stoff in sanften Falten
+            fold = 0.012 * math.sin(u * math.pi * 9) * (1 - v) ** 2
+            row.append(bm.verts.new((x, -bulge - puff - fold, z)))
+        grid.append(row)
+    for j in range(nz):
+        for i in range(nx):
+            f = bm.faces.new((grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]))
+            column, row_ = i // per, j // per
+            f.material_index = (column + row_ * 2) % len(quilt_colors)
+
+
+item(
+    "blanket",
+    [(quilt, quilt_colors, (("SOLIDIFY", {"thickness": 0.03, "offset": 0}),))],
+    frame=1.6,
+    height=quilt_height,
+    line=0.8,
+)
+
 KEEPSAKES = ["keep-nimble", "keep-curious", "keep-waterbaby", "keep-diligent", "keep-cuddly", "keep-gourmet"]
 
-ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", "shard-a", "shard-b", *KEEPSAKES]
+ITEM_NAMES = ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "shell-top", "shell-bottom", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "find-shell", "find-pebble", "find-feather", "find-clover", "find-marble", "find-star", "mat", "bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "shelf", "find-acorn", "find-button", "find-key", "find-seaglass", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle", "shard-a", "shard-b", *KEEPSAKES, "blanket"]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht einen Platz im Bild"
 os.makedirs(os.path.join(out_dir, "gegenstaende"), exist_ok=True)
 r.resolution_x = r.resolution_y = ITEM_TILE

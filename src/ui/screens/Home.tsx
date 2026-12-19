@@ -74,14 +74,18 @@ import { TITLES } from "./titles";
 import "../game/game.css";
 
 /**
- * Plätze der Häufchen links neben Mochipo: Abstand von der Mitte und Reihe nach vorn, in
- * Szenen-Einheiten. Außerhalb des Körpers, damit sie dem Streicheln keinen Tipp wegnehmen.
+ * Plätze der Häufchen im Zimmer: Abstand von der Mitte und Reihe nach vorn, in
+ * Szenen-Einheiten. Vorn am Boden links und rechts von Mochipo, außerhalb des Körpers (sonst
+ * nähmen sie dem Streicheln einen Tipp weg), nicht auf der Turnmatte (x −0,3, weiter hinten),
+ * nicht unter der Lampe (x 0,38) oder dem Ball (x −0,36) und nicht bei den Fundstücken ganz
+ * vorn (Philipp, 2026-12-19: Er traf die Matte statt der Häufchen). Ihre Knöpfe stehen im
+ * Dokument nach denen der Gegenstände und gehen deshalb vor, auch wenn der Ball dazurollt.
  */
 const POOP_SPOTS = [
-	{ x: -0.3, row: 0.02 },
-	{ x: -0.42, row: 0.03 },
-	{ x: -0.24, row: 0.14 },
-	{ x: -0.38, row: 0.16 },
+	{ x: 0.22, row: 0.2 },
+	{ x: -0.2, row: 0.22 },
+	{ x: 0.16, row: 0.3 },
+	{ x: -0.14, row: 0.31 },
 ] as const;
 
 /** Nach einem Treffer zählt der nächste erst nach dieser Pause (ms): Ein Ball springt oft mehrmals. */
@@ -583,6 +587,12 @@ export function Home({
 		stage?.setSpots(spots);
 	}, [stage, spots]);
 
+	// Urlaubs-Modus (Y3, M3.20): Mochipo schläft zugedeckt
+	const tucked = Boolean(state && !state.death && !egg && state.vacation);
+	useEffect(() => {
+		stage?.setBlanket(tucked);
+	}, [stage, tucked]);
+
 	// Escape führt von einem Ort zurück ins Zimmer
 	useEffect(() => {
 		if (here === HOME || inert) return;
@@ -869,12 +879,6 @@ export function Home({
 				</p>
 			)}
 
-			{PLACES[here].poops &&
-				alive &&
-				POOP_SPOTS.slice(0, state.poops).map((spot, index) => (
-					<PoopButton key={spot.x} game={game} index={index} />
-				))}
-
 			{/* Gezeichnet werden die Gegenstände von der Bühne, mit ihren Bildern aus Blender (W2 a) */}
 			{items.map((name) => (
 				<SceneItem
@@ -886,6 +890,13 @@ export function Home({
 					sparkle={name === "mat" && practiceOpen && !playing}
 				/>
 			))}
+
+			{/* Häufchen nach den Gegenständen: Bei gleicher Ebene geht ihr Knopf vor (2026-12-19) */}
+			{PLACES[here].poops &&
+				alive &&
+				POOP_SPOTS.slice(0, state.poops).map((spot, index) => (
+					<PoopButton key={spot.x} game={game} index={index} />
+				))}
 
 			{blossoms.round && <BlossomField game={game} round={blossoms.round} />}
 			{hide.round && <HideField game={game} hide={hide} />}

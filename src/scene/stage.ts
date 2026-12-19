@@ -301,6 +301,17 @@ export interface Stage {
 	/** So viele Flecken sitzen auf Mochipo (M2.15 f, AE2); sie blenden weich ein und aus. */
 	setSpots(count: number): void;
 	/**
+	 * Farbe des Bodens für Mochipos Schatten (M3.20, CG4), 0..1; darin schimmert Mochipos
+	 * eigene Farbe wie Licht, das durch Gelee fällt.
+	 */
+	setGround(shade: readonly [number, number, number]): void;
+	/** Schaum beim Rubbeln (M3.20, CG5): ein Häufchen an dieser Stelle des Körpers. */
+	addFoam(at: ScreenPoint): void;
+	/** Abspülen: Der Schaum zerplatzt. */
+	rinseFoam(): void;
+	/** Decke im Urlaubs-Modus (M3.20, CG6, Y3): liegt über der unteren Körperhälfte und atmet mit. */
+	setBlanket(on: boolean): void;
+	/**
 	 * Andenken an Mochipo (M3.18, BV): je Stufe die stärkste Vorliebe, in der Reihenfolge der
 	 * Stufen, als kleine Anhängsel an Kopf und Wangen. Bild `keep-<vorliebe>` aus den Gegenständen.
 	 */
@@ -408,6 +419,61 @@ const NIGHT_SHADE = [0.5, 0.55, 0.8] as const;
  * so dunkel wie der Schleier über dem Hintergrund (`.scene-dim` in `scene.css`).
  */
 const DIM_SHADE = [0.5, 0.48, 0.58] as const;
+/**
+ * Schimmer in Mochipos Farbe im Schatten (CG4): so stark (im Dunkeln die Hälfte), so breit
+ * und hoch wie der Schatten mal diese Anteile, um so viel Schattenhöhe nach vorn gerückt: Hinter
+ * dem Körper sähe man ihn nicht. Platzhalter.
+ */
+const CAUSTIC = { alpha: 0.4, width: 0.5, height: 0.6, forward: 0.7 } as const;
+/**
+ * Schaum beim Rubbeln (CG5), Platzhalter: höchstens so viele Häufchen, Größe in Körperbreiten,
+ * Sekunden zum Wachsen, Bleiben, Vergehen und Zerplatzen.
+ */
+const FOAM = {
+	most: 8,
+	size: [0.36, 0.5],
+	grow: 0.3,
+	stay: 5,
+	fade: 1,
+	pop: 0.35,
+} as const;
+/**
+ * Bissen im Gelee (CG5), Platzhalter: Sekunden, Größe in Körperbreiten, wie tief er unter den
+ * Mund sinkt (Anteil der Körperhöhe, höchstens bis knapp über den Boden) und wie deutlich er
+ * durchscheint.
+ */
+const BITE = {
+	seconds: 2,
+	size: 0.34,
+	sink: 0.2,
+	floor: 0.08,
+	alpha: 0.85,
+} as const;
+/** Farbe des Bissens je Essen (0..1); sonst die erste. Platzhalter. */
+const BITE_COLORS: Readonly<Record<string, readonly [number, number, number]>> =
+	{
+		meal: [1, 0.97, 0.88],
+		"meal-soup": [1, 0.74, 0.45],
+		"meal-fruit": [1, 0.55, 0.55],
+		snack: [1, 0.66, 0.8],
+		medicine: [0.72, 0.86, 1],
+	};
+/**
+ * Decke im Urlaubs-Modus (CG6), Platzhalter: halbe Breite unten und oben in Körperbreiten (sie
+ * folgt der Rundung), Unter- und Oberkante in Körperhöhen (bis unter die Augen), wie schnell sie
+ * kommt, wie tief die obere Kante an den Seiten hängt, und wie fein das Gitter ist, mit dem
+ * sie sich um den Körper legt.
+ */
+const BLANKET = {
+	bottomHalf: 0.58,
+	topHalf: 0.44,
+	bottom: -0.05,
+	top: 0.33,
+	droop: 0.1,
+	rate: 3,
+	columns: 8,
+	rows: 4,
+} as const;
 /** Gegenstände, die zum Moment gehören, bleiben hell: Splitter und Schale beim Schlüpfen. */
 const UNDIMMED = /^(shard-|shell-)/;
 /** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
@@ -420,6 +486,18 @@ const FALLBACK_SPRITE: PropSprite = {
 
 const figureSize = (width: number, height: number) =>
 	Math.min(width, height * FIGURE_PER_HEIGHT) * FIGURE_SCALE;
+/** Farbmatrix, die jeden Kanal mit einem Faktor malnimmt. */
+const diagonal = (color: readonly [number, number, number]): number[] => [
+	color[0],
+	0,
+	0,
+	0,
+	color[1],
+	0,
+	0,
+	0,
+	color[2],
+];
 const smooth = (from: number, to: number, rate: number, seconds: number) =>
 	from + (to - from) * (1 - Math.exp(-rate * seconds));
 const clamp = (value: number, limit: number) =>
@@ -466,8 +544,9 @@ function shadowCanvas(): HTMLCanvasElement {
 	const context = canvas.getContext("2d");
 	if (context) {
 		const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-		gradient.addColorStop(0, "rgb(20 60 40 / 0.5)");
-		gradient.addColorStop(1, "rgb(20 60 40 / 0)");
+		// Weiß: Die Bühne färbt ihn nach dem Boden ein (`setGround`) und für den Schimmer
+		gradient.addColorStop(0, "rgb(255 255 255 / 0.5)");
+		gradient.addColorStop(1, "rgb(255 255 255 / 0)");
 		context.fillStyle = gradient;
 		context.fillRect(0, 0, 128, 128);
 	}
@@ -835,6 +914,36 @@ export function createStage(options: StageOptions): Stage {
 				painter.createMesh(quadUvs(spriteUvs(atlas, index)), QUAD_INDICES),
 			);
 		});
+		blanketMesh = undefined;
+		const index = atlas.sprites.findIndex(({ id }) => id === "blanket");
+		const sprite = atlas.sprites[index];
+		if (sprite) blanketMesh = blanketGrid(spriteUvs(atlas, index), sprite.box);
+	}
+
+	/** Gitter über den sichtbaren Ausschnitt der Decke im Bild der Gegenstände. */
+	function blanketGrid(
+		tile: readonly [number, number, number, number],
+		box: readonly number[],
+	): Mesh {
+		const [tileLeft, tileBottom, tileRight, tileTop] = tile;
+		const [left = 0, bottom = 0, right = 1, top = 1] = box;
+		const { columns, rows } = BLANKET;
+		const uvs = new Float32Array((columns + 1) * (rows + 1) * 2);
+		const indices: number[] = [];
+		for (let row = 0; row <= rows; row++)
+			for (let column = 0; column <= columns; column++) {
+				const at = (row * (columns + 1) + column) * 2;
+				const u = left + ((right - left) * column) / columns;
+				const v = bottom + ((top - bottom) * row) / rows;
+				uvs[at] = tileLeft + u * (tileRight - tileLeft);
+				uvs[at + 1] = tileBottom + v * (tileTop - tileBottom);
+				if (row < rows && column < columns) {
+					const a = row * (columns + 1) + column;
+					const b = a + columns + 1;
+					indices.push(a, a + 1, b, a + 1, b + 1, b);
+				}
+			}
+		return painter.createMesh(uvs, new Uint16Array(indices));
 	}
 	build();
 
@@ -927,6 +1036,39 @@ export function createStage(options: StageOptions): Stage {
 	/** Flecken auf dem Gelee: wie viele, und wie weit jeder eingeblendet ist (AE2). */
 	let spotCount = 0;
 	let keepsakes: readonly string[] = [];
+	/**
+	 * Farbe des Schattens nach dem Boden (CG4): Ziel, laufender Wert (blendet wie der Hintergrund
+	 * weich über) und als Farbmatrix; vorher das alte Grün.
+	 */
+	let groundTarget: readonly [number, number, number] = [0.08, 0.24, 0.16];
+	const groundColor: [number, number, number] = [0.08, 0.24, 0.16];
+	/** Die erste Farbe gilt sofort, erst Wechsel blenden über. */
+	let groundSet = false;
+	let groundTint: number[] = diagonal(groundColor);
+	/** Schaum auf dem Körper (CG5): Ort in Körpermaßen ab der Mitte am Boden. */
+	const foams: {
+		x: number;
+		y: number;
+		size: number;
+		age: number;
+		rinse: number | undefined;
+	}[] = [];
+	/** Bissen im Gelee (CG5): Start in Bildkoordinaten der Figur. */
+	let bite:
+		| {
+				x: number;
+				y: number;
+				age: number;
+				color: readonly [number, number, number];
+		  }
+		| undefined;
+	let blanket = 0;
+	let blanketTarget = 0;
+	/** Gitter der Decke: ihr sichtbarer Ausschnitt, gelegt auf den Körper (CG6). */
+	let blanketMesh: Mesh | undefined;
+	const blanketPositions = new Float32Array(
+		(BLANKET.columns + 1) * (BLANKET.rows + 1) * 2,
+	);
 	const spotLevels = SPOTS.map(() => 0);
 
 	const grabX: Spring = { value: 0, velocity: 0 };
@@ -1517,6 +1659,21 @@ export function createStage(options: StageOptions): Stage {
 		return best;
 	}
 
+	/** Schaum wächst, bleibt eine Weile und vergeht; abgespült zerplatzt er (CG5). */
+	function stepFoam(seconds: number) {
+		for (let i = foams.length - 1; i >= 0; i--) {
+			const foam = foams[i];
+			if (!foam) continue;
+			foam.age += seconds;
+			if (foam.rinse !== undefined) foam.rinse += seconds;
+			const gone =
+				foam.rinse !== undefined
+					? foam.rinse >= FOAM.pop
+					: foam.age >= FOAM.stay + FOAM.fade;
+			if (gone) foams.splice(i, 1);
+		}
+	}
+
 	/** Bewegt alle Gegenstände um einen Schritt; Treffer bringen Mochipo ins Wackeln. */
 	function stepProps(seconds: number) {
 		darkness = smooth(darkness, darkTarget, 6, seconds);
@@ -1533,6 +1690,20 @@ export function createStage(options: StageOptions): Stage {
 		dimTint = propTint.map((value, index) =>
 			index % 4 === 0 ? value * (dim[index / 4] ?? 1) : value,
 		);
+		for (let channel = 0; channel < 3; channel++)
+			groundColor[channel] = smooth(
+				groundColor[channel] ?? 0,
+				groundTarget[channel] ?? 0,
+				6,
+				seconds,
+			);
+		groundTint = diagonal(groundColor);
+		stepFoam(seconds);
+		if (bite) {
+			bite.age += seconds;
+			if (bite.age > BITE.seconds) bite = undefined;
+		}
+		blanket = smooth(blanket, blanketTarget, BLANKET.rate, seconds);
 		if (props.size === 0) return;
 		const world = worldNow();
 		for (const [name, entry] of props) {
@@ -1647,6 +1818,7 @@ export function createStage(options: StageOptions): Stage {
 				quadPositions,
 				shadowTexture,
 				0.5 * (1 - 0.6 * height) * Math.min(1, visible) * (1 - 0.5 * dimness),
+				groundTint,
 			);
 		}
 	}
@@ -2075,6 +2247,7 @@ export function createStage(options: StageOptions): Stage {
 		unit: number,
 		widthFactor: number,
 		lift: number,
+		line: readonly [number, number, number],
 	) {
 		if (!shadowTexture) return;
 		const halfWidth = rig.width * 0.56 * widthFactor * (1 - 0.3 * lift);
@@ -2086,7 +2259,97 @@ export function createStage(options: StageOptions): Stage {
 			rig.groundX + halfWidth,
 			y + halfHeight,
 		);
-		painter.draw(unitQuad, quadPositions, shadowTexture, 0.55 - 0.25 * lift);
+		painter.draw(
+			unitQuad,
+			quadPositions,
+			shadowTexture,
+			0.85 - 0.35 * lift,
+			groundTint,
+		);
+		// Schimmer (CG4): Licht fällt durch das Gelee und färbt die Mitte des Schattens
+		const body: [number, number, number] = [
+			(line[0] + (255 - line[0]) * 0.55) / 255,
+			(line[1] + (255 - line[1]) * 0.55) / 255,
+			(line[2] + (255 - line[2]) * 0.55) / 255,
+		];
+		const front = y - halfHeight * CAUSTIC.forward;
+		boxQuad(
+			rig.groundX - halfWidth * CAUSTIC.width,
+			front - halfHeight * CAUSTIC.height,
+			rig.groundX + halfWidth * CAUSTIC.width,
+			front + halfHeight * CAUSTIC.height,
+		);
+		painter.draw(
+			unitQuad,
+			quadPositions,
+			shadowTexture,
+			CAUSTIC.alpha * (1 - 0.5 * darkness) * (1 - 0.6 * lift),
+			diagonal(body),
+		);
+	}
+
+	/** Bissen im Gelee (CG5): sinkt vom Mund nach unten und löst sich auf. */
+	function drawBite(place: Place, rig: Rig) {
+		if (!bite || !effectsTexture) return;
+		const uvs = effectUvs[EFFECT_SPRITES.indexOf("bite")];
+		if (!uvs) return;
+		const t = Math.min(1, bite.age / BITE.seconds);
+		const ease = t * t * (3 - 2 * t);
+		const x = bite.x + (rig.groundX - bite.x) * ease;
+		const end = Math.max(
+			rig.groundY + BITE.floor * rig.height,
+			bite.y - BITE.sink * rig.height,
+		);
+		const y = bite.y + (end - bite.y) * ease;
+		const fadeIn = Math.min(1, t / 0.12);
+		const fadeOut = 1 - Math.max(0, (t - 0.55) / 0.45);
+		bodyQuad(place, x, y, (BITE.size * rig.width * (1 - 0.55 * t)) / 2, t * 2);
+		painter.setUvs(effectMesh, uvs);
+		painter.draw(
+			effectMesh,
+			quadPositions,
+			effectsTexture,
+			BITE.alpha * fadeIn * fadeOut,
+			diagonal(bite.color),
+		);
+	}
+
+	/**
+	 * Decke im Urlaubs-Modus (CG6): Ihr sichtbarer Ausschnitt deckt die untere Körperhälfte,
+	 * oben schmaler wie der Körper; jeder Gitterpunkt wandert mit dem Atem.
+	 */
+	function drawBlanket(place: Place, rig: Rig) {
+		if (blanket < 0.01 || !propsTexture || !blanketMesh) return;
+		const { columns, rows } = BLANKET;
+		for (let row = 0; row <= rows; row++) {
+			const v = row / rows;
+			// Unten fast so breit wie der Körper, nach oben schneller schmaler (wie die Kuppel)
+			const half =
+				(BLANKET.topHalf +
+					(BLANKET.bottomHalf - BLANKET.topHalf) * (1 - v * v)) *
+				rig.width;
+			for (let column = 0; column <= columns; column++) {
+				const side = (2 * column) / columns - 1;
+				// Die obere Kante liegt gewölbt über dem Körper: an den Seiten tiefer
+				const top = BLANKET.top - BLANKET.droop * side * side;
+				const y =
+					rig.groundY +
+					(BLANKET.bottom + (top - BLANKET.bottom) * v) * rig.height;
+				place(
+					rig.groundX + half * side,
+					y,
+					blanketPositions,
+					(row * (columns + 1) + column) * 2,
+				);
+			}
+		}
+		painter.draw(
+			blanketMesh,
+			blanketPositions,
+			propsTexture,
+			blanket,
+			propTint,
+		);
 	}
 
 	/**
@@ -2223,6 +2486,7 @@ export function createStage(options: StageOptions): Stage {
 		const upright = (x: number, y: number, out: Float32Array | number[]) =>
 			deformPoint(rig, uprightPose, grab, ripples, x, y, out);
 
+		const line = tintColor(tint, figure.line);
 		drawShadow(
 			rig,
 			unit,
@@ -2230,9 +2494,9 @@ export function createStage(options: StageOptions): Stage {
 				(1 + 0.42 * melt) *
 				girthScale(heft, 0).width,
 			Math.min(1, Math.max(0, jump) / 0.42),
+			line,
 		);
 
-		const line = tintColor(tint, figure.line);
 		const drawGrid = (part: GridPart, alpha = 1) => {
 			for (let i = 0; i < part.rest.length; i += 2)
 				place(part.rest[i] ?? 0, part.rest[i + 1] ?? 0, part.positions, i);
@@ -2251,6 +2515,8 @@ export function createStage(options: StageOptions): Stage {
 			switch (part.kind) {
 				case "grid":
 					drawGrid(part);
+					// Der Bissen liegt im Gelee: über dem Körper, unter dem Gesicht, durchscheinend
+					if (part.id === "body") drawBite(place, rig);
 					break;
 				case "choice": {
 					// „none“: keine Fassung zeigen (das Ei ohne Risse)
@@ -2325,6 +2591,30 @@ export function createStage(options: StageOptions): Stage {
 				);
 				painter.draw(mesh, quadPositions, propsTexture, level * 0.92);
 			}
+
+		drawBlanket(place, rig);
+
+		// Schaum (CG5): wächst, wandert mit dem Körper und zerplatzt beim Abspülen
+		const foamUvs = effectUvs[EFFECT_SPRITES.indexOf("foam")];
+		if (effectsTexture && foamUvs && foams.length > 0) {
+			painter.setUvs(effectMesh, foamUvs);
+			for (const foam of foams) {
+				const grown = Math.min(1, foam.age / FOAM.grow);
+				const popped =
+					foam.rinse === undefined ? 0 : Math.min(1, foam.rinse / FOAM.pop);
+				const fading = Math.max(0, (foam.age - FOAM.stay) / FOAM.fade);
+				const alpha = (1 - popped) * (1 - Math.min(1, fading));
+				if (alpha < 0.01) continue;
+				bodyQuad(
+					place,
+					rig.groundX + foam.x * rig.width,
+					rig.groundY + foam.y * rig.height,
+					(foam.size * rig.width * grown * (1 + 0.6 * popped)) / 2,
+					0,
+				);
+				painter.draw(effectMesh, quadPositions, effectsTexture, alpha);
+			}
+		}
 
 		// Andenken (M3.18): an ihren Plätzen, wandern, neigen und drehen sich mit dem Körper
 		if (propsTexture)
@@ -2777,6 +3067,17 @@ export function createStage(options: StageOptions): Stage {
 			entry.prop.grip = undefined;
 			entry.prop.flight = undefined;
 			entry.prop.consumed = { x: world.x, y: world.y, age: 0 };
+			// Der Bissen wandert durchs Gelee (CG5)
+			const rig = shown?.rig;
+			if (rig) {
+				const start = toFigure({ clientX: at.x, clientY: at.y }, rig);
+				bite = {
+					x: start.x,
+					y: start.y,
+					age: 0,
+					color: BITE_COLORS[entry.sprite] ?? BITE_COLORS.meal ?? [1, 1, 1],
+				};
+			}
 		},
 		setDark(dark) {
 			darkTarget = dark ? 1 : 0;
@@ -2786,6 +3087,34 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setSpots(count) {
 			spotCount = Math.max(0, Math.min(SPOTS.length, count));
+		},
+		setGround(shade) {
+			groundTarget = shade;
+			if (!groundSet) groundColor.splice(0, 3, ...shade);
+			groundSet = true;
+		},
+		addFoam(at) {
+			const rig = shown?.rig;
+			if (!rig) return;
+			const point = toFigure({ clientX: at.x, clientY: at.y }, rig);
+			const [small, large] = FOAM.size;
+			foams.push({
+				x: clamp((point.x - rig.groundX) / rig.width, 0.42),
+				y: Math.min(0.85, Math.max(0.08, (point.y - rig.groundY) / rig.height)),
+				size: small + Math.random() * (large - small),
+				age: 0,
+				rinse: undefined,
+			});
+			// Das älteste Häufchen zerplatzt, wenn zu viele da sind
+			const living = foams.filter((foam) => foam.rinse === undefined);
+			const oldest = living[0];
+			if (living.length > FOAM.most && oldest) oldest.rinse = 0;
+		},
+		rinseFoam() {
+			for (const foam of foams) foam.rinse ??= 0;
+		},
+		setBlanket(on) {
+			blanketTarget = on ? 1 : 0;
 		},
 		setKeepsakes(preferences) {
 			keepsakes = preferences.slice(0, KEEPSAKE_SLOTS.length);

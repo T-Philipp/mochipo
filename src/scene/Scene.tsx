@@ -9,7 +9,7 @@ import meadowDark from "./backdrops/meadow-dark.svg";
 import room from "./backdrops/room.svg";
 import roomDark from "./backdrops/room-dark.svg";
 import type { TouchZone } from "./character";
-import { BACKDROPS, type BackdropName } from "./layout";
+import { BACKDROPS, type BackdropName, GROUND_SHADE } from "./layout";
 import type { Look } from "./looks";
 import { createStage, type Stage, type Stats } from "./stage";
 import "./scene.css";
@@ -97,6 +97,7 @@ export function Scene(props: SceneProps) {
 		created.setLook(latest.current.look);
 		created.setDark(latest.current.backdrop.endsWith("-dark"));
 		created.setDimmed(latest.current.dimmed ?? false);
+		created.setGround(GROUND_SHADE[latest.current.backdrop]);
 		// Geladen wird die gezeigte Figur; jede weitere, sobald sie gebraucht wird
 		const first = latest.current.look?.figure;
 		created
@@ -107,6 +108,7 @@ export function Scene(props: SceneProps) {
 				created.setLook(latest.current.look);
 				created.setDark(latest.current.backdrop.endsWith("-dark"));
 				created.setDimmed(latest.current.dimmed ?? false);
+				created.setGround(GROUND_SHADE[latest.current.backdrop]);
 				stage.current = created;
 				latest.current.onStage?.(created);
 			})
@@ -125,7 +127,8 @@ export function Scene(props: SceneProps) {
 	const dark = props.backdrop.endsWith("-dark");
 	useEffect(() => {
 		stage.current?.setDark(dark);
-	}, [dark]);
+		stage.current?.setGround(GROUND_SHADE[props.backdrop]);
+	}, [props.backdrop]);
 
 	const dimmed = props.dimmed ?? false;
 	useEffect(() => {

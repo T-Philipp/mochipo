@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "gegenstaende.17f5d5ca.webp",
+	"image": "gegenstaende.610c3525.webp",
 	"columns": 4,
 	"rows": 16,
 	"sprites": [
@@ -390,6 +390,12 @@
 			"size": 0.06897,
 			"anchor": [0.5, 0.2551],
 			"box": [0.3, 0.3041, 0.7, 0.6959]
+		},
+		{
+			"id": "blanket",
+			"size": 0.55172,
+			"anchor": [0.5, 0.3347],
+			"box": [0.0714, 0.2993, 0.9286, 0.6651]
 		}
 	]
 }

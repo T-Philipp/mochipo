@@ -14,6 +14,8 @@ export const character = signal<CharacterName>("calm");
 export const heft = signal(0);
 /** Vorliebe zum Ansehen (M3.16): eine voll, keine, oder ein alter Senior. */
 export const quirk = signal<string>("none");
+/** Decke des Urlaubs-Modus zum Ansehen (M3.20). */
+export const blanket = signal(false);
 /** Andenken zum Ansehen (M3.18): je Klick eins mehr, höchstens vier. */
 export const keepsakes = signal<readonly string[]>([]);
 /** Figur und Färbung auf der Bühne; `undefined` zeigt keine (Ei). */

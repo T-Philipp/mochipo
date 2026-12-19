@@ -426,6 +426,19 @@ describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
 		expect(back).toMatchObject({ poops: 1, digestion: [] });
 	});
 
+	it("kommen nach langer Abwesenheit verteilt, nicht alle beim Öffnen (2026-12-19)", () => {
+		// Drei Häufchen aus Fütterungen vor dem Gehen, im Abstand von 30 Minuten
+		const fed = state({ digestion: [10, 40, 70] });
+		const away = advance(fed, 6 * 60);
+		// Fällig ist nur das erste; die übrigen behalten ihren Abstand
+		expect(away).toMatchObject({ poops: 0, digestion: [0, 30, 60] });
+		const here = { ...away, presentUntil: Number.MAX_SAFE_INTEGER };
+		expect(tick(here, pet)).toMatchObject({ poops: 1, digestion: [29, 59] });
+		expect(advance(here, 29)).toMatchObject({ poops: 1 });
+		expect(advance(here, 30)).toMatchObject({ poops: 2 });
+		expect(advance(here, 60)).toMatchObject({ poops: 3, digestion: [] });
+	});
+
 	it("kommen sofort, wenn jemand da ist", () => {
 		const here = state({
 			digestion: [2],

@@ -31,6 +31,7 @@ import { Scene } from "../scene/Scene";
 import { BIRD_CUES, type ChirpName } from "../scene/sounds";
 import type { Stage } from "../scene/stage";
 import {
+	blanket,
 	character,
 	failed,
 	heft,
@@ -103,6 +104,7 @@ function onStage(created: Stage | undefined) {
 	created.setHeft(heft.value);
 	created.setQuirks(quirksFor(quirk.value));
 	created.setKeepsakes(keepsakes.value);
+	created.setBlanket(blanket.value);
 	if (mood.value) created.setMood(mood.value);
 	else created.shuffle();
 }
@@ -286,6 +288,39 @@ export function Spike() {
 										{t(`spike.act.${name}`)}
 									</button>
 								))}
+								<button
+									type="button"
+									class="spike-action"
+									onClick={() => {
+										// Schaum (M3.20): drei Häufchen auf dem Körper, nach zwei Sekunden abgespült
+										const stage = live.stage;
+										const body = stage?.locate()?.body;
+										if (!stage || !body) return;
+										for (const [x, y] of [
+											[0.3, 0.55],
+											[0.62, 0.4],
+											[0.48, 0.75],
+										] as const)
+											stage.addFoam({
+												x: body.left + (body.right - body.left) * x,
+												y: body.top + (body.bottom - body.top) * y,
+											});
+										window.setTimeout(() => stage.rinseFoam(), 2000);
+									}}
+								>
+									{t("spike.act.foam")}
+								</button>
+								<button
+									type="button"
+									class="spike-action"
+									aria-pressed={blanket.value}
+									onClick={() => {
+										blanket.value = !blanket.value;
+										live.stage?.setBlanket(blanket.value);
+									}}
+								>
+									{t("spike.act.blanket")}
+								</button>
 							</fieldset>
 						</>
 					)}

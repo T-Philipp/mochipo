@@ -343,7 +343,8 @@ describe("ein Leben", () => {
 		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
 		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));
 		expect(players.map((life) => life.adultForm)).toContain("adult-playful");
-		const owls = [10, 11, 12].map((seed) => live(profile("nachteule"), seed));
+		// Startwerte seit Regelversion 15 (Häufchen verteilt, 2026-12-19); der Mond bleibt bei rund einem Drittel
+		const owls = [7, 8, 9].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
 
@@ -642,9 +643,11 @@ describe("Bericht", () => {
 		const life = live(profile("dreimal"), 1);
 		const text = report(one, [life], 1, 1);
 		expect(text).toContain("**Nie erreicht:**");
-		expect(text).toMatch(
-			/\| `adult-gourmand` \| adult \| \*\*nie erreicht\*\* \|/,
+		// Eine Erwachsenenform, die dieses eine Leben nicht erreicht hat
+		const missed = CATALOG.forms.find(
+			(form) => form.stage === "adult" && !life.forms.includes(form.id),
 		);
+		expect(text).toContain(`| \`${missed?.id}\` | adult | **nie erreicht** |`);
 		expect(text).toContain(
 			`| \`${life.adultForm}\` | adult | Dreimal am Tag 100 % |`,
 		);

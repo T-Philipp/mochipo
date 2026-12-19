@@ -11,6 +11,10 @@ export const EFFECT_SPRITES = [
 	"sparkle",
 	"bubble",
 	"puff",
+	"star",
+	"sweat",
+	"foam",
+	"bite",
 ] as const;
 export type EffectSprite = (typeof EFFECT_SPRITES)[number];
 
@@ -68,14 +72,14 @@ export const EFFECTS = {
 		sway: { amount: 0.035, speed: 2.4 },
 		fade: { in: 0.15, out: 0.3 },
 	},
-	/** Schweißtropfen rutscht an der Stirn herunter (M3.17: am Ankerpunkt `brow`). */
+	/** Schweißtropfen rutscht an der Stirn herunter (M3.17: am Ankerpunkt `brow`; seit M3.20 eigenes Bild). */
 	sweat: {
-		sprite: "drop",
+		sprite: "sweat",
 		anchor: { x: 0.33, y: 0.86 },
 		anchorName: "brow",
 		every: 1.7,
 		life: 1.6,
-		size: [0.13, 0.14],
+		size: [0.17, 0.18],
 		velocity: { x: 0.02, y: -0.1 },
 		fade: { in: 0.15, out: 0.25 },
 	},
@@ -105,9 +109,9 @@ export const EFFECTS = {
 		spread: { x: 0.6, y: 0.06 },
 		fade: { in: 0.15, out: 0.35 },
 	},
-	/** Sterne steigen beim Loben über dem Kopf auf (M3.15, c; Platzhalter-Bild: das Funkeln). */
+	/** Sterne steigen beim Loben über dem Kopf auf (M3.15, c; seit M3.20 der Lobestern). */
 	stars: {
-		sprite: "sparkle",
+		sprite: "star",
 		anchor: { x: 0, y: 1.05 },
 		anchorName: "crown",
 		every: 0.16,
@@ -121,11 +125,11 @@ export const EFFECTS = {
 	},
 	/**
 	 * Einzelne Sternchen steigen neben dem Kopf auf (M3.22): Ein Faktor der Erziehung hat
-	 * gezählt. Weniger und ruhiger als die Sterne beim Loben; Platzhalter-Bild: das Funkeln.
+	 * gezählt. Weniger und ruhiger als die Sterne beim Loben; seit M3.20 der Lobestern.
 	 * Die Uhr der Effekte läuft durch, darum kommen während einer Reaktion zwei, drei davon.
 	 */
 	star: {
-		sprite: "sparkle",
+		sprite: "star",
 		anchor: { x: 0.34, y: 1.0 },
 		anchorName: "crown",
 		offset: { x: 0.34, y: -0.1 },

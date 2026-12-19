@@ -97,7 +97,9 @@ export function tick(
 	);
 
 	// Häufchen erscheinen nur, während jemand da ist; sonst warten sie auf den nächsten
-	// Besuch (AE3 a) – Abwesenheit kostet nichts, und beim Öffnen gibt es etwas zu tun
+	// Besuch (AE3 a) – Abwesenheit kostet nichts, und beim Öffnen gibt es etwas zu tun.
+	// Während niemand da ist, läuft nur die Zeit bis zum ersten; die übrigen behalten ihren
+	// Abstand und kommen verteilt über den Besuch, nicht alle beim Öffnen (Philipp, 2026-12-19)
 	let { digestion, poops } = state;
 	if (digestion.length > 0) {
 		const waiting = digestion.map((minutes) => Math.max(0, minutes - 1));
@@ -105,7 +107,7 @@ export function tick(
 			const arrived = waiting.filter((minutes) => minutes <= 0).length;
 			digestion = waiting.filter((minutes) => minutes > 0);
 			poops = Math.min(balance.maxPoops, poops + arrived) as PoopCount;
-		} else digestion = waiting;
+		} else if (Math.min(...digestion) > 0) digestion = waiting;
 	}
 
 	const neglected = neglect(state, pet, minute, catalog, balance);

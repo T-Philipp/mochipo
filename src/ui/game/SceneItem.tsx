@@ -8,8 +8,8 @@ import { ITEMS, type Item, type ItemName } from "./places";
 const TAP_PX = 10;
 /** So weit muss man rubbeln, in Körperbreiten. */
 const RUB_WIDTHS = 2.4;
-/** Alle so viele Pixel Rubbeln entsteht ein Schaumbläschen. */
-const FOAM_EVERY_PX = 16;
+/** Alle so viele Pixel Rubbeln wächst ein Schaumhäufchen auf Mochipo (M3.20, CG5; Platzhalter). */
+const FOAM_EVERY_PX = 28;
 /** Flugzeit beim Antippen (Sekunden, Platzhalter). */
 const FEED_FLIGHT = 0.55;
 const TOSS_FLIGHT = 0.5;
@@ -48,17 +48,6 @@ const middleOf = (body: Located["body"]): ScreenPoint => ({
 	x: (body.left + body.right) / 2,
 	y: body.top + (body.bottom - body.top) * 0.45,
 });
-
-/** Ein Schaumbläschen an einer Stelle des Fensters; verschwindet von selbst. */
-export function foam(at: ScreenPoint, near: Element) {
-	const layer = near.closest(".shell") ?? document.body;
-	const bubble = document.createElement("span");
-	bubble.className = "foam";
-	const size = 10 + Math.random() * 16;
-	bubble.style.cssText = `left:${at.x}px;top:${at.y}px;width:${size}px;height:${size}px`;
-	layer.append(bubble);
-	window.setTimeout(() => bubble.remove(), 1100);
-}
 
 /** Knopf über einem Gegenstand der Bühne: bindet sich an ihn, solange er da ist. */
 export function useBoundProp(
@@ -122,7 +111,6 @@ export function SceneItem(props: SceneItemProps) {
 	/** Rubbeln ohne Finger: Der Schwamm fährt im Zickzack über Mochipo und fällt dann herunter. */
 	function autoRub(stage: Stage, located: Located) {
 		busy.current = true;
-		const element = button.current;
 		const { body } = located;
 		const started = performance.now();
 		let sinceFoam = 0;
@@ -138,9 +126,9 @@ export function SceneItem(props: SceneItemProps) {
 			stage.holdProp(name, at);
 			if (last) sinceFoam += Math.hypot(at.x - last.x, at.y - last.y);
 			last = at;
-			if (sinceFoam > FOAM_EVERY_PX && element) {
+			if (sinceFoam > FOAM_EVERY_PX) {
 				sinceFoam = 0;
-				foam(at, element);
+				stage.addFoam(at);
 				// Seife: Mochipo kneift die Augen zusammen (M3.17, BT)
 				game.director.react(SOAPED);
 			}
@@ -148,6 +136,7 @@ export function SceneItem(props: SceneItemProps) {
 			else {
 				frame.current = undefined;
 				stage.holdProp(name, undefined);
+				stage.rinseFoam();
 				done();
 				busy.current = false;
 			}
@@ -235,7 +224,7 @@ export function SceneItem(props: SceneItemProps) {
 		current.sinceFoam += step;
 		if (current.sinceFoam > FOAM_EVERY_PX) {
 			current.sinceFoam = 0;
-			foam(at, element);
+			stage.addFoam(at);
 			stage.attend();
 			game.director.react(SOAPED);
 		}
@@ -246,6 +235,7 @@ export function SceneItem(props: SceneItemProps) {
 			if (element.hasPointerCapture(current.pointer))
 				element.releasePointerCapture(current.pointer);
 			stage.holdProp(name, undefined);
+			stage.rinseFoam();
 			done();
 		}
 	}

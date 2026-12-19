@@ -121,6 +121,8 @@ export const de = {
 			star: "Sternchen",
 			roused: "Ein Auge auf",
 			soaped: "Seife",
+			foam: "Schaum",
+			blanket: "Decke",
 		},
 		chirp: {
 			label: "Vogelruf",

@@ -38,3 +38,22 @@ export const BACKDROPS = [
 	"meadow-dark",
 ] as const;
 export type BackdropName = (typeof BACKDROPS)[number];
+
+/**
+ * Farbe von Mochipos Schatten je Hintergrund (M3.20, CG4), 0..1: dunkler Ton dessen, worauf es
+ * steht – mint auf dem Teppich im Zimmer, warm auf der Matte der Küche, kühl im Bad, grün auf
+ * der Wiese, im Dunkeln nachtblau. Platzhalter.
+ */
+export const GROUND_SHADE: Readonly<
+	Record<BackdropName, readonly [number, number, number]>
+> = {
+	// Im Zimmer steht Mochipo meist auf dem mintgrünen Teppich
+	room: [0.16, 0.38, 0.34],
+	"room-dark": [0.06, 0.07, 0.17],
+	kitchen: [0.47, 0.32, 0.17],
+	"kitchen-dark": [0.06, 0.07, 0.17],
+	bath: [0.22, 0.36, 0.48],
+	"bath-dark": [0.06, 0.07, 0.17],
+	meadow: [0.14, 0.34, 0.14],
+	"meadow-dark": [0.05, 0.08, 0.12],
+};

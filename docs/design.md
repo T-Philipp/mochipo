@@ -217,8 +217,8 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Stimmung | kritisch (sehr blass, kaum Bewegung) | fehlt |
 | Stimmung | stolz (der Moment, in dem Loben zählt): hält den Kopf hin (`offer`), seit M3.15 | Entwurf |
 | Pflege | kauen, Mahlzeit verweigern | Entwurf |
-| Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | fehlt |
-| Pflege | Schaumbad beim Rubbeln | Schaum fehlt; gebaut (M2.15 f): Fleck für Fleck abwaschen, zum Schluss Seifenblasen und Freude (`FRESH`) |
+| Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | gebaut (M3.20): Der Bissen sinkt vom Mund nach unten und löst sich auf, gefärbt je Essen (`BITE` in `src/scene/stage.ts`) |
+| Pflege | Schaumbad beim Rubbeln | gebaut (M2.15 f): Fleck für Fleck abwaschen, zum Schluss Seifenblasen und Freude (`FRESH`); seit M3.20 wachsen beim Rubbeln Schaumhäufchen auf Mochipo, sie wandern mit und zerplatzen beim Abspülen (`FOAM`) |
 | Pflege | Medizin nehmen, gesund werden | fehlt (als Skizze: erleichtert mit Funkeln) |
 | Erziehung | geschimpft, gelobt | Entwurf |
 | Berührung | Antippen je Charakter (genießen, hüpfen, Herzen), Ziehen und Nachwabbeln, in die Hand lehnen | Entwurf |
