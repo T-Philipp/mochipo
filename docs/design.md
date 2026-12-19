@@ -59,7 +59,7 @@ Zwei Lehren aus dem Durchstich sind eingearbeitet:
 - Das Gelee wirkt vor Dunklem trüb. In der Nacht fällt deshalb Mondlicht in Fensterform auf die Wand hinter Mochipo: Der Raum ist dunkel, die Fläche direkt hinter der Figur hell.
 - Kräftige Farben hinter der Figur mischen sich mit ihrer Farbe (rosa vor sattem Grün wurde gräulich). Direkt hinter der Figur liegt deshalb immer eine helle, wenig gesättigte Fläche: Wand, Himmel oder blasse Hügel.
 
-Offen: Im Hochformat ist vom Zimmer wenig zu sehen (Bild, Lampe, Teppich). Was in der mittleren Spalte steht, entscheidet der UI-Entwurf.
+~~Offen: Im Hochformat ist vom Zimmer wenig zu sehen.~~ Gelöst mit CG2 (M3.20): Jeder Ort hat sein Erkennungszeichen in der mittleren Spalte.
 
 ## Gestaltung der Bedienung (M3.20, CL)
 
@@ -232,7 +232,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | --- | --- | --- |
 | Stimmung | zufrieden, fröhlich, verliebt, verlegen, erleichtert, gerührt, traurig, hungrig, müde, schläft, quengelig, krank | Entwurf |
 | Stimmung | bettelnd beim Quengeln um Naschen und Aufbleiben (große, feuchte Augen), quengelig trotzig bei Baden und Medizin (> <) | gebaut (M3.17) |
-| Stimmung | kritisch (sehr blass, kaum Bewegung) | fehlt |
+| Stimmung | kritisch (sehr blass, kaum Bewegung) | gebaut (M3.16, BN); Schweißtropfen seit M3.20 |
 | Stimmung | stolz (der Moment, in dem Loben zählt): hält den Kopf hin (`offer`), seit M3.15 | Entwurf |
 | Pflege | kauen, Mahlzeit verweigern | Entwurf |
 | Pflege | Mund öffnet sich zum Futter, Happen wandert durchs Gelee | gebaut (M3.20): Der Bissen sinkt vom Mund nach unten und löst sich auf, gefärbt je Essen (`BITE` in `src/scene/stage.ts`) |
@@ -242,12 +242,12 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Berührung | Antippen je Charakter (genießen, hüpfen, Herzen), Ziehen und Nachwabbeln, in die Hand lehnen | Entwurf |
 | Spiel | hüpfen, jubeln | Entwurf |
 | Spiel | enttäuscht nach verlorenem Spiel | gebaut (M2.6, Reaktion `lost`) |
-| Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen fehlt |
+| Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen als Reaktion `wakes`, wenn das Licht angeht |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
 | Schlaf | im Schlaf angetippt: ein Auge halb auf, grummeln, weiterschlafen | gebaut (M2.8), „ein Auge auf“ seit M3.17 |
 | Lebenszyklus | Ei wackelt, schlüpfen, Entwicklung, Reifeform, Abschied | Schlüpfen, Entwicklung, Reifeform, Altwerden und Abschied gebaut in der Szene (M2.7); Ei und große Momente seit M3.19 |
-| Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; eine Decke fehlt |
+| Urlaub | Mochipo ruht im Urlaubs-Modus | gebaut (M2.10): Mochipo schläft; seit M3.20 unter einer Decke (CG6) |
 | Etwas zu tun | Freude je Charakter mit Zurückschubsen, Wünsche, von sich aus hüpfen, allein mit dem Ball spielen, dösen, Lieblingsessen genießen, Fund | gebaut (M2.15), Platzhalter |
 
 Augenzustände seit M3.17 (BT): offen, Lachen, zu, Spirale, groß-feucht (traurig, gerührt, geknickt, bettelnd) und zusammengekniffen (quengelig, verweigert, Anstrengung beim Turm, Seife beim Rubbeln). „Halb zu“ ist das Lid über offenen und feuchten Augen: Es deckt das Auge von oben ab, mit einem Strich in der Konturfarbe, stufenlos (müde, kritisch, Blinzeln, „ein Auge auf“). Die Glanzpunkte sind eine eigene Ebene und zittern bei feuchten Augen. Effekt-Elemente, die noch fehlen: Schaum, Schweißperle für „kritisch“, Fragezeichen, Note.

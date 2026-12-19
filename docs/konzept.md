@@ -482,7 +482,7 @@ Die Screens hängen nicht am Browser-Verlauf (Entscheidung vom 2026-12-16): Die 
 8. **Bisherige Gefährten:** Liste und Galerie, ungesehene Formen als Silhouette mit Hinweis.
 9. **Einstellungen:** Lautstärke, Vibration, Urlaubs-Modus, Installation, Info und Datenschutz (M2.10). Export und Import entfallen (2026-12-17).
 
-Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne Lesen spielbar; Ton standardmäßig an mit Stummschalter; Vibration bei Rufen auf Android; Systemschriften; `prefers-reduced-motion` respektieren.
+Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne Lesen spielbar; Ton standardmäßig an mit Stummschalter; Vibration bei Rufen auf Android; Schrift Nunito als eigene Datei auf dem eigenen Server (seit M3.20, CL; vorher Systemschriften); `prefers-reduced-motion` respektieren.
 
 ## Spätere Versionen
 
