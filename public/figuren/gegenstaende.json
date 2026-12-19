@@ -23,6 +23,24 @@
 			"rows": 3
 		}
 	],
+	"symbols": {
+		"image": "gegenstaende-symbole.bf0b723c.webp",
+		"columns": 4,
+		"rows": 3,
+		"ids": [
+			"ball",
+			"snack",
+			"petal",
+			"bush",
+			"bubble",
+			"mat",
+			"pot",
+			"ing-carrot",
+			"ing-mushroom",
+			"ing-tomato",
+			"ing-broccoli"
+		]
+	},
 	"sprites": [
 		{
 			"id": "meal",

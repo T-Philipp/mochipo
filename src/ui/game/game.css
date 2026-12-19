@@ -371,9 +371,9 @@
 	z-index: 3;
 }
 
-.bubble-count svg {
-	width: 26px;
-	height: 26px;
+.bubble-count .item-symbol {
+	width: 30px;
+	height: 30px;
 }
 
 .scene-item.bubble {
@@ -437,6 +437,21 @@
 
 .wish-cloud svg {
 	width: 46%;
+}
+
+/* Gegenstand aus Blender in der Blase (M3.21, CM1): etwas größer, das Bild hat Rand */
+.wish-cloud .item-symbol {
+	width: 62%;
+}
+
+/*
+ * Gegenstand klein in der Oberfläche (M3.21, CM1): ein Feld aus dem Symbolbild, den Ausschnitt
+ * setzt `ItemSymbol` als Hintergrund. Quadratisch, solange es lädt leer.
+ */
+.item-symbol {
+	display: block;
+	aspect-ratio: 1;
+	background-repeat: no-repeat;
 }
 
 /*
@@ -738,21 +753,22 @@
 	pointer-events: none;
 }
 
+/* Noch offen: blass und grau, gefangen in Farbe (seit M3.21 die Blüte aus Blender) */
 .blossom-count > span {
 	display: grid;
-	width: 26px;
-	height: 26px;
-	color: #fff;
-	opacity: 0.55;
+	width: 30px;
+	height: 30px;
+	opacity: 0.6;
+	filter: grayscale(1) brightness(1.25);
 	transition:
-		color 0.2s,
+		filter 0.2s,
 		opacity 0.2s,
 		scale 0.2s;
 }
 
 .blossom-count > span[data-mark="caught"] {
-	color: #f58fb0;
 	opacity: 1;
+	filter: none;
 	scale: 1.15;
 }
 

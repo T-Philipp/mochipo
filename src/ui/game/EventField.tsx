@@ -27,7 +27,7 @@ import type { Reaction } from "../../scene/character";
 import { showing } from "../../scene/quirks";
 import { BIRD_CHIRP } from "../../scene/sounds";
 import type { PropPlacement, ScreenPoint } from "../../scene/stage";
-import { Ball, Blossom, IconHeart, Snack } from "../icons";
+import { IconHeart } from "../icons";
 import {
 	BIRD_COLORS,
 	BUTTERFLY_COLORS,
@@ -43,6 +43,7 @@ import {
 	weatherHere,
 } from "./events";
 import type { Game } from "./game";
+import { ItemSymbol } from "./ItemSymbol";
 import type { PlaceName } from "./places";
 import { useBoundProp } from "./SceneItem";
 import { livedDays } from "./status";
@@ -784,9 +785,9 @@ export function useEvents(
 }
 
 const DREAM_ICONS: Readonly<Record<Dream, () => preact.JSX.Element>> = {
-	ball: Ball,
-	blossom: Blossom,
-	snack: Snack,
+	ball: () => <ItemSymbol id="ball" />,
+	blossom: () => <ItemSymbol id="petal" />,
+	snack: () => <ItemSymbol id="snack" />,
 	heart: IconHeart,
 };
 

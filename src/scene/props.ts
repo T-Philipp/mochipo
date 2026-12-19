@@ -55,10 +55,57 @@ export interface PropSheet {
 /** Das Bild, das immer gebraucht wird. */
 export const BASIC_SHEET = "basic";
 
+/**
+ * Kleine Bilder einiger Gegenstände für die Oberfläche (M3.21, CM1): Gedankenblasen, Wünsche
+ * und Zähler. Ein eigenes Bild mit 160 px je Feld, zeilenweise in der Reihenfolge von `ids`.
+ */
+export interface PropSymbols {
+	readonly image: string;
+	readonly columns: number;
+	readonly rows: number;
+	readonly ids: readonly string[];
+}
+
 export interface PropAtlas {
 	readonly columns: number;
 	readonly sheets: readonly PropSheet[];
+	readonly symbols?: PropSymbols | undefined;
 	readonly sprites: readonly PropSprite[];
+}
+
+/** Liest die Symbole aus `gegenstaende.json`; fehlen sie oder sind kaputt, `undefined`. */
+export function parseSymbols(input: unknown): PropSymbols | undefined {
+	if (typeof input !== "object" || input === null) return undefined;
+	const { image, columns, rows, ids } = input as Record<string, unknown>;
+	if (
+		typeof image !== "string" ||
+		!isNumber(columns) ||
+		!isNumber(rows) ||
+		columns < 1 ||
+		!Array.isArray(ids) ||
+		!ids.every((id) => typeof id === "string") ||
+		ids.length > columns * rows
+	)
+		return undefined;
+	return { image, columns, rows, ids: ids as string[] };
+}
+
+/** Ausschnitt eines Symbols als CSS-Hintergrund: Größe und Lage in Prozent, oder `undefined`. */
+export function symbolBackground(
+	symbols: PropSymbols,
+	id: string,
+): { readonly size: string; readonly position: string } | undefined {
+	const cell = symbols.ids.indexOf(id);
+	if (cell < 0) return undefined;
+	const column = cell % symbols.columns;
+	const row = Math.floor(cell / symbols.columns);
+	// Bei `background-position` in Prozent liegt 0 % am Anfang und 100 % am Ende
+	const at = (index: number, count: number) =>
+		count > 1 ? `${(index / (count - 1)) * 100}%` : "0%";
+	return {
+		size: `${symbols.columns * 100}% ${symbols.rows * 100}%`,
+		position: `${at(column, symbols.columns)} ${at(row, symbols.rows)}`,
+	};
 }
 
 const isNumber = (value: unknown): value is number =>
@@ -118,7 +165,7 @@ export function parseProps(input: unknown): PropAtlas {
 			seat: isNumber(sprite.seat) ? sprite.seat : undefined,
 		});
 	}
-	return { columns, sheets, sprites };
+	return { columns, sheets, symbols: parseSymbols(raw.symbols), sprites };
 }
 
 /** Bildausschnitt eines Felds im Raster eines Bilds: links, unten, rechts, oben (Ursprung unten links). */

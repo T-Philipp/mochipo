@@ -17,7 +17,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
-import { Blossom } from "../icons";
 import {
 	beatsRecord,
 	canPlay,
@@ -29,6 +28,7 @@ import {
 } from "./blossoms";
 import type { Game } from "./game";
 import { nextSkill, type Skill } from "./hide";
+import { ItemSymbol } from "./ItemSymbol";
 
 /** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
 const TAP_PX = 10;
@@ -245,7 +245,7 @@ export function BlossomField(props: { game: Game; round: Round }) {
 			>
 				{round.marks.map((mark, index) => (
 					<span key={round.drops[index]?.name} data-mark={mark ?? "open"}>
-						<Blossom />
+						<ItemSymbol id="petal" />
 					</span>
 				))}
 			</div>

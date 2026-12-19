@@ -36,7 +36,8 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
 | `offline.ts` | Seite der App zum Service Worker (M2.9, Worker in `src/sw/`): anmelden (nur im Build), neue Version beim Wegsehen aktivieren und still neu laden, beim Zurückkommen ab und zu nach einer neuen fragen, gebrauchte Figur melden (`keepFigures`) |
 | `install.ts` | Installation (M2.9): merkt sich den Dialog des Systems (`beforeinstallprompt`), erkennt Safari auf iPhone und iPad und die installierte App; angeboten nur in den Einstellungen |
-| `icons.tsx` | Symbole der Bedienung als SVG, ohne Schrift; dazu kleine Zeichnungen für Gedankenblasen, Zähler und Status |
+| `icons.tsx` | Symbole der Bedienung als SVG, ohne Schrift; dazu kleine Zeichnungen für den Status |
+| `game/ItemSymbol.tsx` | Gegenstand klein in Gedankenblasen, Wünschen und Zählern (M3.21): ein Feld aus dem Symbolbild aus Blender (`symbols` in `gegenstaende.json`) |
 | `screens/Settings.tsx` | Einstellungen (M2.10) als `overlay`: Lautstärke, Vibration, Urlaubs-Modus, Installation (M2.9), Info und Datenschutz |
 | `app.css` | Layout der Shell und die Kartensprache (M3.20): Tinte, Karte, Mulde, Glanz, Farben der Bereiche, Gelee-Knopf `.round`, Kachel `.tile`; beschrieben in `docs/design.md`. Die Szene dahinter kommt aus `src/scene/` |
 

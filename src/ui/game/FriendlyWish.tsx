@@ -8,17 +8,9 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { weightBand } from "../../core/weight";
 import { t } from "../../i18n";
 import { WISH_GRANTED } from "../../scene/expression";
-import {
-	Ball,
-	Blossom,
-	Bubbles,
-	Bush,
-	IconHeart,
-	Mat,
-	Pot,
-	Snack,
-} from "../icons";
+import { IconHeart } from "../icons";
 import type { Game } from "./game";
+import { ItemSymbol } from "./ItemSymbol";
 import { NoButton } from "./NoButton";
 import type { PlaceName } from "./places";
 import { wobble } from "./Wish";
@@ -133,13 +125,13 @@ export function useWishes(
 
 const ICONS: Readonly<Record<WishId, () => preact.JSX.Element>> = {
 	pet: IconHeart,
-	ball: Ball,
-	hide: Bush,
-	blossoms: Blossom,
-	bubbles: Bubbles,
-	snack: Snack,
-	practice: Mat,
-	recipe: Pot,
+	ball: () => <ItemSymbol id="ball" />,
+	hide: () => <ItemSymbol id="bush" />,
+	blossoms: () => <ItemSymbol id="petal" />,
+	bubbles: () => <ItemSymbol id="bubble" />,
+	snack: () => <ItemSymbol id="snack" />,
+	practice: () => <ItemSymbol id="mat" />,
+	recipe: () => <ItemSymbol id="pot" />,
 };
 
 /** Die Gedankenblase über Mochipo. */

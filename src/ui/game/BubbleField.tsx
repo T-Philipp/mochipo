@@ -13,11 +13,11 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { PropPlacement } from "../../scene/stage";
-import { Bubbles as BubblesIcon } from "../icons";
 import { canPlay } from "./blossoms";
 import { type Bubble, planBubbles, resultOf, riseSeconds } from "./bubbles";
 import type { Game } from "./game";
 import { nextSkill, type Skill } from "./hide";
+import { ItemSymbol } from "./ItemSymbol";
 import { useBoundProp } from "./SceneItem";
 
 /** Nach dem Ende: so lange freut sich Mochipo, bevor das Spielfeld geht (ms). */
@@ -196,7 +196,7 @@ export function BubbleField(props: { game: Game; bubbles: Bubbles }) {
 					total: round.bubbles.length,
 				})}
 			>
-				<BubblesIcon />
+				<ItemSymbol id="bubble" />
 				<span aria-hidden="true">
 					{t("home.bubbles.count", {
 						popped: round.popped,

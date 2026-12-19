@@ -13,6 +13,7 @@ Form (`entwurf`), dem Ausgabeordner, dem Ei (`ei`, `EGG`) und den Helfern aus `e
 import json
 import math
 import os
+import shutil
 
 import bmesh
 import bpy
@@ -1536,6 +1537,11 @@ ITEM_SHEETS = {
 }
 ITEM_NAMES = [name for _, names in ITEM_SHEETS.values() for name in names]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht genau einen Platz in einem Bild"
+# Symbole für die Oberfläche (M3.21, CM1): Gedankenblasen, Wünsche und Zähler zeigen diese
+# Gegenstände klein, in einem eigenen Bild mit 160 px je Feld (verkleinert in `durchstich.sh`).
+# So dekodiert der Browser für eine Blase nicht die großen Bilder der Bühne.
+ITEM_SYMBOLS = ["ball", "snack", "petal", "bush", "bubble", "mat", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli"]
+assert set(ITEM_SYMBOLS) <= set(ITEM_NAMES), "Ein Symbol braucht einen Gegenstand"
 r.resolution_x = r.resolution_y = ITEM_TILE
 # Leere Felder, bis die letzte Zeile voll ist: Die Shell setzt immer vier nebeneinander
 blank = bpy.data.images.new("ItemBlank", ITEM_TILE, ITEM_TILE, alpha=True)
@@ -1576,6 +1582,17 @@ for sheet, (stem, names) in ITEM_SHEETS.items():
     sheets.append({"id": sheet, "image": f"gegenstaende-{stem}.webp", "rows": rows})
 cam.data.ortho_scale = 1.2
 
+# Die Symbole: Kopien der fertigen Bilder, aufgefüllt bis zur vollen Zeile
+paths = {name: os.path.join(out_dir, f"gegenstaende-{stem}", f"{names.index(name):02d}-{name}.png") for stem, names in ITEM_SHEETS.values() for name in names}
+symbols_dir = os.path.join(out_dir, "symbole")
+os.makedirs(symbols_dir, exist_ok=True)
+for cell, name in enumerate(ITEM_SYMBOLS):
+    shutil.copy(paths[name], os.path.join(symbols_dir, f"{cell:02d}-{name}.png"))
+for cell in range(len(ITEM_SYMBOLS), math.ceil(len(ITEM_SYMBOLS) / ITEM_COLUMNS) * ITEM_COLUMNS):
+    blank.filepath_raw = os.path.join(symbols_dir, f"{cell:02d}-leer.png")
+    blank.save()
+symbols = {"image": "gegenstaende-symbole.webp", "columns": ITEM_COLUMNS, "rows": math.ceil(len(ITEM_SYMBOLS) / ITEM_COLUMNS), "ids": ITEM_SYMBOLS}
+
 with open(os.path.join(out_dir, "gegenstaende.json"), "w", encoding="utf-8") as f:
-    json.dump({"version": 2, "columns": ITEM_COLUMNS, "sheets": sheets, "sprites": sprites}, f, indent="\t")
+    json.dump({"version": 2, "columns": ITEM_COLUMNS, "sheets": sheets, "symbols": symbols, "sprites": sprites}, f, indent="\t")
     f.write("\n")

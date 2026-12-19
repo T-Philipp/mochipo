@@ -8,7 +8,7 @@
  */
 import type { WhineWish } from "../../core/types";
 import { t } from "../../i18n";
-import { Ball, Snack } from "../icons";
+import { ItemSymbol } from "./ItemSymbol";
 import { NoButton } from "./NoButton";
 
 export interface WishProps {
@@ -56,7 +56,7 @@ export function Wish(props: WishProps) {
 					<svg class="whiny-edge" viewBox="0 0 92 76" aria-hidden="true">
 						<polygon points={EDGE} />
 					</svg>
-					{props.wants === "snack" ? <Snack /> : <Ball />}
+					<ItemSymbol id={props.wants === "snack" ? "snack" : "ball"} />
 				</span>
 			</button>
 			<NoButton label={t("home.no")} top={props.top} onPress={props.onNo} />

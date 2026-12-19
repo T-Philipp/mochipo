@@ -9,8 +9,10 @@ import {
 	type Prop,
 	type PropEvent,
 	parseProps,
+	parseSymbols,
 	spriteUvs,
 	stepProp,
+	symbolBackground,
 	type World,
 } from "./props";
 
@@ -111,6 +113,35 @@ describe("Beschreibung aus Blender", () => {
 		});
 		expect(() => parseProps({ version: 1, columns: 4, sheets: [] })).toThrow();
 		expect(() => parseProps({ version: 2, columns: 4, sheets: [] })).toThrow();
+	});
+
+	it("liest die Symbole und findet ihren Ausschnitt als CSS-Hintergrund", () => {
+		const symbols = parseSymbols({
+			image: "gegenstaende-symbole.abc.webp",
+			columns: 4,
+			rows: 3,
+			ids: ["ball", "snack", "petal", "bush", "bubble"],
+		});
+		expect(symbols?.ids).toHaveLength(5);
+		if (!symbols) return;
+		expect(symbolBackground(symbols, "ball")).toEqual({
+			size: "400% 300%",
+			position: "0% 0%",
+		});
+		expect(symbolBackground(symbols, "bush")).toEqual({
+			size: "400% 300%",
+			position: "100% 0%",
+		});
+		expect(symbolBackground(symbols, "bubble")?.position).toBe("0% 50%");
+		expect(symbolBackground(symbols, "unbekannt")).toBeUndefined();
+		expect(
+			parseSymbols({
+				image: "x.webp",
+				columns: 4,
+				rows: 1,
+				ids: ["a", "b", "c", "d", "e"],
+			}),
+		).toBeUndefined();
 	});
 
 	it("findet jedes Bild im Raster, die erste Zeile oben", () => {

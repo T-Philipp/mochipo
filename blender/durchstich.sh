@@ -136,6 +136,25 @@ for sheet in "$work"/gegenstaende-*/; do
 	stamp "$out" "$name.webp" "$out/gegenstaende.json"
 done
 
+# Symbole für die Oberfläche (M3.21): dieselben Bilder auf 160 px verkleinert, vier je Zeile
+set -- "$work"/symbole/*.png
+rows=""
+row=0
+while [ $# -gt 0 ]; do
+	for cell in 1 2 3 4; do
+		eval "image=\${$cell}"
+		ffmpeg -loglevel error -y -i "$image" -vf scale=160:160:flags=lanczos "$work/symbol-$row-$cell.png"
+	done
+	stack hstack "$work/symbole-zeile$row.png" "$work/symbol-$row-1.png" "$work/symbol-$row-2.png" "$work/symbol-$row-3.png" "$work/symbol-$row-4.png"
+	rows="$rows $work/symbole-zeile$row.png"
+	row=$((row + 1))
+	shift 4
+done
+# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+stack vstack "$work/gegenstaende-symbole.png" $rows
+webp "$work/gegenstaende-symbole.png" -o "$out/gegenstaende-symbole.webp"
+stamp "$out" gegenstaende-symbole.webp "$out/gegenstaende.json"
+
 (cd "$repo" && npx biome check --write public/figuren >/dev/null)
 rm -rf "$work"
 echo "Fertig: $out"

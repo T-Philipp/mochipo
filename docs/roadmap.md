@@ -715,7 +715,7 @@ Plan hinterfragt am 2026-12-19 (CG in `docs/stand.md`), entschieden als CH: alle
 
 Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
 
-- [ ] Platzhalter ersetzt: Gedankenblasen, Wünsche, Rezept-Spiel und „Blüten fangen“ zeigen die Bilder aus Blender statt der SVG-Zeichnungen aus M2.4; Zahlen für Zeit, Größe und Gefühl bleiben bis zur Testwoche vorläufig (CM1)
+- [x] Platzhalter ersetzt: Gedankenblasen, Wünsche, Rezept-Spiel und „Blüten fangen“ zeigen die Bilder aus Blender statt der SVG-Zeichnungen aus M2.4; Zahlen für Zeit, Größe und Gefühl bleiben bis zur Testwoche vorläufig (CM1)
 - [x] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird) und wieder freigeben: im Grafikspeicher nur die aktuelle Figur und die eines laufenden Moments, das Ei nicht (CM2)
 - [x] Flüssig auf einem modernen iPhone, samt den Neuerungen aus M3.20 (Ring der Status-Karte, welliger Pegel der Blasen, Schrift): von Philipp geprüft (2026-12-19, CM3)
 - [ ] Gedrosselt gemessen statt auf alten Geräten (Chrome mit vier- bis sechsfach gedrosselter Rechenleistung, dazu die Safari-Engine ohne Oberfläche); Grafikspeicher, Ladezeit und Bilder pro Sekunde in `docs/stand.md` notiert (CM3). Alte und mittlere Geräte prüft die Testwoche (P4)

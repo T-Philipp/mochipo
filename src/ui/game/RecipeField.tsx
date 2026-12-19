@@ -15,10 +15,10 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../i18n";
 import type { Reaction } from "../../scene/character";
 import type { PropPlacement } from "../../scene/stage";
-import { Broccoli, Carrot, Mushroom, Pot, Tomato } from "../icons";
 import { canPlay } from "./blossoms";
 import type { Game } from "./game";
 import { nextSkill, type Skill } from "./hide";
+import { ItemSymbol } from "./ItemSymbol";
 import {
 	afterPick,
 	INGREDIENTS,
@@ -199,10 +199,10 @@ export function useRecipe(game: Game, active: boolean): Recipe {
 }
 
 const ICONS: Readonly<Record<Ingredient, () => preact.JSX.Element>> = {
-	carrot: Carrot,
-	mushroom: Mushroom,
-	tomato: Tomato,
-	broccoli: Broccoli,
+	carrot: () => <ItemSymbol id="ing-carrot" />,
+	mushroom: () => <ItemSymbol id="ing-mushroom" />,
+	tomato: () => <ItemSymbol id="ing-tomato" />,
+	broccoli: () => <ItemSymbol id="ing-broccoli" />,
 };
 
 const nameText = (ingredient: Ingredient) =>
@@ -244,7 +244,7 @@ export function RecipeField(props: {
 						: t("home.recipe.watch")
 				}
 			>
-				<Pot />
+				<ItemSymbol id="pot" />
 				<span aria-hidden="true">
 					{t("home.recipe.count", { done, total: round.recipe.length })}
 				</span>

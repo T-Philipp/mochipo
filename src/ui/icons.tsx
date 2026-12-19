@@ -93,43 +93,6 @@ export const IconMute = () => (
 	</Icon>
 );
 
-/** Busch: Mochipos Wunsch „Verstecken“ (M2.15 a2), wie der Busch aus Blender. */
-export const Bush = () => (
-	<Icon>
-		<path
-			d="M4.2 17.6c-1.6-.2-2.4-1.6-2-3 .4-1.5 2-2.2 3.3-1.6-.3-2 1.2-3.7 3.1-3.6.6-1.9 2.4-3 4.4-2.6 1.8.3 3 1.9 3 3.6 1.7-.3 3.4 1 3.5 2.8 1.6.4 2.4 2 1.8 3.4-.4 1-1.4 1.1-2.2 1.1z"
-			fill="rgb(120 200 120)"
-		/>
-		<circle cx="9" cy="12.8" r="0.9" fill="rgb(247 163 192)" stroke="none" />
-		<circle cx="15.2" cy="11.6" r="0.9" fill="rgb(247 163 192)" stroke="none" />
-	</Icon>
-);
-
-/** Turnmatte aus drei Polstern: Mochipo möchte ein Kunststück üben (M2.17, AO4). */
-export const Mat = () => (
-	<Icon>
-		<path
-			d="M3 15.2l1.4-4.4h5l-1 4.4zM8.4 15.2l1-4.4h5.2l1 4.4zM15.6 15.2l-1-4.4h5l1.4 4.4z"
-			fill="rgb(176 216 246)"
-		/>
-		<path d="M5.4 12.4h3M10.6 12.4h3M15.8 12.4h3" stroke="rgb(255 255 255)" />
-	</Icon>
-);
-
-/** Drei Seifenblasen: Mochipos Wunsch im Bad (M2.15 a3). */
-export const Bubbles = () => (
-	<Icon>
-		<circle cx="9" cy="13.5" r="4.6" fill="rgb(220 240 255)" />
-		<circle cx="16.4" cy="9" r="3.2" fill="rgb(220 240 255)" />
-		<circle cx="16.6" cy="16.4" r="2" fill="rgb(220 240 255)" />
-		<path
-			d="M7.2 11.6a2.4 2.4 0 0 1 2-1.4"
-			fill="none"
-			stroke="rgb(255 255 255)"
-		/>
-	</Icon>
-);
-
 /** Handy mit Schwingungen: Vibration (M2.10). */
 export const IconVibrate = () => (
 	<Icon>
@@ -236,91 +199,9 @@ export const IconStar = () => (
 );
 
 /*
- * Gegenstände in der Szene (M2.4): farbig, ohne Schrift. Platzhalter, bis Requisiten in
- * M3.7 gestaltet werden.
+ * Gegenstände zeigt die Oberfläche seit M3.21 als Bilder aus Blender (`game/ItemSymbol.tsx`),
+ * nicht mehr als eigene Zeichnungen.
  */
-
-/** Cupcake: Snack (wie das Bild aus Blender, seit 2026-12-17). */
-export const Snack = () => (
-	<svg viewBox="0 0 44 44" aria-hidden="true">
-		<path
-			d="M10 24h24l-3.2 15h-17.6z"
-			fill="#8fd9c3"
-			stroke="#1f4266"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		<path
-			d="M16 26l1 11M22 26v11M28 26l-1 11"
-			stroke="#5fb79e"
-			stroke-width="2"
-			stroke-linecap="round"
-		/>
-		<path
-			d="M8 24c-1-5 4-7 6-6 0-5 4-7 8-6 4-1 8 1 8 6 2-1 7 1 6 6z"
-			fill="#ffa3bf"
-			stroke="#1f4266"
-			stroke-width="2.4"
-			stroke-linejoin="round"
-		/>
-		<path d="M14 19q8 3 16 0" fill="none" stroke="#e57f9f" stroke-width="1.8" />
-		<circle
-			cx="22"
-			cy="8.5"
-			r="3.6"
-			fill="#e3283f"
-			stroke="#1f4266"
-			stroke-width="2"
-		/>
-		<circle cx="21" cy="7.4" r="1" fill="#fff" />
-	</svg>
-);
-
-/** Bunter Ball: Spielen auf der Wiese, Anstoßen im Zimmer. */
-export const Ball = () => (
-	<svg viewBox="0 0 44 44" aria-hidden="true">
-		<circle cx="22" cy="22" r="18" fill="#fffaf2" />
-		<path d="M22 4a18 18 0 0 1 15.6 9L22 22z" fill="#f58fb0" />
-		<path d="M37.6 31A18 18 0 0 1 22 40V22z" fill="#8fc1e3" />
-		<path d="M6.4 31A18 18 0 0 1 6.4 13L22 22z" fill="#ffd35c" />
-		<circle
-			cx="22"
-			cy="22"
-			r="18"
-			fill="none"
-			stroke="#1f4266"
-			stroke-width="2.4"
-		/>
-		<ellipse cx="15" cy="12" rx="3.6" ry="2.2" fill="#fff" opacity="0.8" />
-	</svg>
-);
-
-/** Eine Blüte, wie sie im Minispiel fällt; Zähler oben (M2.6). */
-export const Blossom = () => (
-	<svg class="blossom-icon" viewBox="0 0 24 24" aria-hidden="true">
-		{[0, 72, 144, 216, 288].map((angle) => (
-			<ellipse
-				key={angle}
-				cx="12"
-				cy="6.6"
-				rx="3.6"
-				ry="5"
-				transform={`rotate(${angle} 12 12)`}
-				fill="currentColor"
-				stroke="#1f4266"
-				stroke-width="1.4"
-			/>
-		))}
-		<circle
-			cx="12"
-			cy="12"
-			r="2.6"
-			fill="#ffd35c"
-			stroke="#1f4266"
-			stroke-width="1.4"
-		/>
-	</svg>
-);
 
 // ── Status (M2.5): Blättchen der Stufen, Alter, Gewicht, Erziehung ──────────
 
@@ -451,69 +332,6 @@ export const BodyShape = (props: { width: number; height: number }) => (
 		<path
 			d={`M${12 - props.width} 20a${props.width} ${props.height} 0 0 1 ${2 * props.width} 0z`}
 			stroke="none"
-		/>
-	</Icon>
-);
-
-/** Kochtopf: Mochipo möchte kochen (Küchenspiel „Rezept“, M3.23). */
-export const Pot = () => (
-	<Icon>
-		<path
-			d="M4.5 10.5h15v6.2a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z"
-			fill="rgb(242 120 110)"
-		/>
-		<path d="M3.5 10.5h17M2.6 12.4h1.9M19.5 12.4h1.9" fill="none" />
-		<path
-			d="M9.4 7.6c-.6-1 .6-1.6 0-2.8M14.6 7.6c-.6-1 .6-1.6 0-2.8"
-			fill="none"
-		/>
-	</Icon>
-);
-
-/** Möhre (M3.23). */
-export const Carrot = () => (
-	<Icon>
-		<path d="M9.6 9.2l5.2.2-2.4 11.2z" fill="rgb(255 150 70)" />
-		<path
-			d="M12.2 9.2c-.4-2.4-1.8-3.8-3-4.4M12.2 9.2c.2-2.6 1.2-4.2 2.6-5"
-			fill="none"
-			stroke="rgb(70 150 80)"
-		/>
-	</Icon>
-);
-
-/** Pilz (M3.23). */
-export const Mushroom = () => (
-	<Icon>
-		<path
-			d="M10 13h4v5.4a1.4 1.4 0 0 1-1.4 1.4h-1.2a1.4 1.4 0 0 1-1.4-1.4z"
-			fill="rgb(250 244 230)"
-		/>
-		<path d="M3.6 13a8.4 7 0 0 1 16.8 0z" fill="rgb(240 92 86)" />
-		<circle cx="9" cy="9.6" r="1" fill="rgb(255 255 255)" stroke="none" />
-		<circle cx="14.6" cy="8.6" r="1.1" fill="rgb(255 255 255)" stroke="none" />
-	</Icon>
-);
-
-/** Tomate (M3.23). */
-export const Tomato = () => (
-	<Icon>
-		<circle cx="12" cy="13.8" r="6.4" fill="rgb(240 80 72)" />
-		<path
-			d="M9.2 7.8l2.8 1.4 2.8-1.4M12 9.2v-3"
-			fill="none"
-			stroke="rgb(70 150 80)"
-		/>
-	</Icon>
-);
-
-/** Brokkoli (M3.23). */
-export const Broccoli = () => (
-	<Icon>
-		<path d="M10.4 13.4h3.2l.8 6.6h-4.8z" fill="rgb(170 220 140)" />
-		<path
-			d="M6.6 13.6a2.6 2.6 0 0 1 .4-5.1 3.2 3.2 0 0 1 5-2.6 3.2 3.2 0 0 1 5 2.6 2.6 2.6 0 0 1 .4 5.1z"
-			fill="rgb(92 170 90)"
 		/>
 	</Icon>
 );
