@@ -55,3 +55,29 @@ export function previews(): Promise<ReadonlyMap<FormId, string>> {
 		});
 	return loading;
 }
+
+const single = new Map<FormId, Promise<string>>();
+
+/**
+ * Adresse des Vorschaubilds einer einzigen Form, etwa für den Zeiger der Gewichtsskala im
+ * Status (M3.20, CI). Lädt nur ihre `figur.json`, nicht die der ganzen Galerie; ohne Bild "".
+ */
+export function previewOf(form: FormId): Promise<string> {
+	let found = single.get(form);
+	if (!found) {
+		found = fetch(`${base()}${form}/figur.json`)
+			.then((response) => (response.ok ? response.json() : {}))
+			.then((data: { preview?: unknown }) =>
+				typeof data.preview === "string"
+					? `${base()}${form}/${data.preview}`
+					: "",
+			)
+			.catch(() => "");
+		single.set(form, found);
+		// Ohne Bild (offline, Firewall) beim nächsten Mal neu fragen statt den Fehler zu merken
+		void found.then((src) => {
+			if (!src) single.delete(form);
+		});
+	}
+	return found;
+}

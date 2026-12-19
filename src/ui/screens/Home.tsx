@@ -765,6 +765,7 @@ export function Home({
 					<button
 						type="button"
 						class="round"
+						data-tone="mint"
 						aria-label={t("home.back")}
 						onClick={() => goTo(HOME)}
 					>
@@ -775,6 +776,7 @@ export function Home({
 				<button
 					type="button"
 					class="round"
+					data-tone="pink"
 					aria-label={t("home.status")}
 					aria-expanded={nav.screen.value === "status"}
 					onClick={() =>
@@ -788,6 +790,7 @@ export function Home({
 					<button
 						type="button"
 						class="round vacation-badge"
+						data-tone="cyan"
 						aria-label={t("home.vacation", { count: daysLeft })}
 						onClick={() => nav.go("settings")}
 					>
@@ -799,6 +802,7 @@ export function Home({
 				<button
 					type="button"
 					class="round"
+					data-tone="yellow"
 					aria-label={TITLES.companions()}
 					onClick={() => nav.go("companions")}
 				>
@@ -807,6 +811,7 @@ export function Home({
 				<button
 					type="button"
 					class="round"
+					data-tone="lilac"
 					aria-label={TITLES.settings()}
 					onClick={() => nav.go("settings")}
 				>

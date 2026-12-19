@@ -1,0 +1,215 @@
+/*
+ * Bisherige Gefährten als Fotoalbum (M2.7 c, seit M3.20 nach CK4): Reiter mit den Blättchen der
+ * Stufen, darunter eine Seite mit kleinen Fotos. Kartensprache aus app.css; Größen Platzhalter.
+ */
+
+.album {
+	display: grid;
+	gap: 12px;
+}
+
+.album-total {
+	margin: 0;
+	font-size: 0.9rem;
+	opacity: 0.75;
+}
+
+/* --- Reiter: je Seite ein Symbol und wie viel entdeckt ist --- */
+/* Zwei Reihen zu drei: breit genug für Kinderfinger und den Namen der Seite */
+.album-tabs {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+}
+
+.album .album-tab {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 1px;
+	min-height: 64px;
+	padding: 6px 4px;
+	border: 2px solid rgb(31 66 102 / 0.18);
+	border-radius: 16px;
+	background: var(--well);
+	color: rgb(70 150 90);
+	text-align: center;
+}
+
+.album-tab svg {
+	width: 24px;
+	height: 24px;
+}
+
+/* Herz und Stern mit Kontur in Tinte: genug Kontrast auf der hellen Mulde */
+.album .album-tab[data-page="memories"] {
+	color: var(--tone-pink);
+}
+
+.album .album-tab[data-page="secret"] {
+	color: var(--tone-yellow);
+}
+
+.album-tab[data-page="memories"] svg,
+.album-tab[data-page="secret"] svg {
+	stroke: var(--ink);
+	stroke-width: 1.3;
+}
+
+.album-tab-name {
+	max-width: 100%;
+	color: var(--ink);
+	font-size: 0.78rem;
+	font-weight: 700;
+	line-height: 1.1;
+	/* „Erinnerungen“ trennt auf schmalen Handys statt abgeschnitten zu werden */
+	hyphens: auto;
+	overflow-wrap: break-word;
+}
+
+.album-count {
+	color: var(--ink);
+	font-size: 0.75rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.75;
+}
+
+.album .album-tab[aria-selected="true"] {
+	border: 2.5px solid var(--ink);
+	background: var(--gloss), rgb(255 255 255);
+	box-shadow: inset 0 -3px 0 rgb(31 66 102 / 0.1);
+}
+
+.album-tab:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
+/* --- Seite: Überschrift und Fotos auf Papier --- */
+.album-page {
+	padding: 12px;
+	outline-offset: 2px;
+	border-radius: var(--well-radius);
+	background: var(--well);
+}
+
+.album-page h2 {
+	margin: 0 0 10px;
+	font-size: 1.1rem;
+}
+
+.album-empty {
+	margin: 0;
+	opacity: 0.75;
+	line-height: 1.4;
+}
+
+.album-photos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+	gap: 14px 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.album-photo {
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	gap: 4px;
+	text-align: center;
+}
+
+/* Foto mit weißem Rand, leicht schief eingeklebt */
+.album-frame {
+	display: grid;
+	place-items: center;
+	padding: 5px 5px 9px;
+	border-radius: 6px;
+	background: rgb(255 255 255);
+	box-shadow:
+		0 0 0 1.5px rgb(31 66 102 / 0.14),
+		0 6px 12px -8px rgb(31 66 102 / 0.6);
+	rotate: -2deg;
+}
+
+.album-photo:nth-child(2n) .album-frame {
+	rotate: 1.5deg;
+}
+
+.album-photo:nth-child(3n) .album-frame {
+	rotate: -0.5deg;
+}
+
+.album-image {
+	display: block;
+	width: 72px;
+	aspect-ratio: 1;
+	border-radius: 3px;
+	background: linear-gradient(rgb(234 245 252), rgb(255 247 236));
+	object-fit: contain;
+}
+
+.album-caption {
+	margin: 0;
+	font-size: 0.85rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.album-why {
+	margin: 0;
+	font-size: 0.72rem;
+	line-height: 1.25;
+	opacity: 0.75;
+}
+
+/* Ungesehen: nur der Umriss aus demselben Bild, der Rand gestrichelt wie ein freier Platz */
+.album-photo[data-seen="false"] .album-frame {
+	background: none;
+	box-shadow: none;
+	outline: 2px dashed rgb(31 66 102 / 0.25);
+	outline-offset: -2px;
+	rotate: none;
+}
+
+.album-photo[data-seen="false"] .album-image {
+	background: none;
+	filter: brightness(0);
+	opacity: 0.2;
+}
+
+.album-photo[data-seen="false"] .album-caption {
+	font-weight: 600;
+	opacity: 0.6;
+}
+
+/* --- Erinnerungen: Foto und Zeilen nebeneinander --- */
+.album-memories {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.album-memory {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+}
+
+.album-memory p {
+	margin: 0;
+	line-height: 1.35;
+}
+
+.album-memories .album-memory .album-image {
+	width: 60px;
+}
+
+.album-name {
+	font-weight: 700;
+}

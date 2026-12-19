@@ -1,31 +1,30 @@
-/* Status (M2.5): Weg der Stufen, darunter Alter, Gewicht, Erziehung. Größen sind Platzhalter. */
+/*
+ * Status (M2.5, seit M3.20 nach CI): Weg der Stufen mit Ring um die aktuelle, darunter Alter,
+ * Gewicht und Erziehung als Kacheln in Mulden der Karte (Kartensprache, app.css). Größen sind
+ * Platzhalter.
+ */
 
 .status {
 	display: grid;
-	gap: 14px;
+	gap: 12px;
+	/* Platz für den Ring der aktuellen Stufe: Nichts wird oben abgeschnitten */
+	padding-top: 6px;
 }
 
-/* Alle Symbole: Die Größe setzt der Platz, in dem sie stehen (--icon) */
-.status svg {
-	flex: none;
-	width: var(--icon, 100%);
-	height: var(--icon, 100%);
-}
-
-/* --- Weg der Stufen: erreichte kräftig, die aktuelle groß, kommende blass --- */
+/* --- Weg der Stufen: erreichte kräftig, die aktuelle groß im Ring, kommende blass --- */
 /* Die Linie hinter den Blättchen ist bis zur aktuellen Stufe grün (--reach), danach blass */
 .status-stages {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding-bottom: 10px;
+	padding: 0 4px;
 	background:
 		linear-gradient(
 			to right,
 			currentColor calc(var(--reach) * 100%),
 			rgb(31 66 102 / 0.18) 0
 		)
-		left center / 100% 2px no-repeat content-box;
+		left center / 100% 3px no-repeat content-box;
 	color: rgb(70 150 90);
 }
 
@@ -33,113 +32,193 @@
 	position: relative;
 	display: grid;
 	place-items: center;
-	width: 30px;
-	height: 30px;
+	width: 32px;
+	height: 32px;
 	border-radius: 50%;
-	background: rgb(255 255 255);
+	background: var(--card);
+}
+
+.status-stage > svg {
+	width: 76%;
+	height: 76%;
 }
 
 .status-stage[data-step="next"] {
-	color: rgb(31 66 102 / 0.22);
+	color: rgb(31 66 102 / 0.24);
 }
 
 .status-stage[data-step="now"] {
-	--icon: 80%;
-	width: 44px;
-	height: 44px;
-	box-shadow: 0 0 0 2.5px currentColor;
+	width: 56px;
+	height: 56px;
+	background: var(--gloss), rgb(222 243 226);
 }
 
-/* Wie weit die aktuelle Stufe ist: nur bei fester Dauer (status.ts) */
-.status-progress {
+.status-stage[data-step="now"] > svg {
+	width: 62%;
+	height: 62%;
+}
+
+/* Ring: blasse Spur, darauf grün, wie weit die Stufe ist (ohne feste Dauer nur die Spur) */
+.status-stage[data-step="now"] > svg.status-ring {
 	position: absolute;
-	top: calc(100% + 6px);
-	left: 4px;
-	right: 4px;
-	height: 5px;
-	border-radius: 3px;
-	background:
-		linear-gradient(currentColor 0 0) left / calc(var(--done) * 100%) 100%
-		no-repeat rgb(70 150 90 / 0.2);
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	rotate: -90deg;
+	overflow: visible;
 }
 
-/* --- Zeilen: Symbol, Wert --- */
+.status-stage .status-ring circle {
+	fill: none;
+	stroke: rgb(70 150 90 / 0.2);
+	stroke-width: 4.5;
+}
+
+.status-stage .status-ring circle[data-done] {
+	stroke: currentColor;
+	stroke-linecap: round;
+}
+
+/* --- Zeilen: Kachel und Wert in einer Mulde --- */
 .status-rows {
 	display: grid;
-	gap: 6px;
-	margin: 6px 0 0;
+	gap: 8px;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .status-rows li {
-	--icon: 30px;
 	display: flex;
-	gap: 10px;
+	gap: 12px;
 	align-items: center;
-	min-height: 30px;
+	min-height: 64px;
+	padding: 8px 12px 8px 8px;
+	border-radius: var(--well-radius);
+	background: var(--well);
+}
+
+.tile[data-tone="age"] {
+	--tile: var(--tone-orange);
+}
+
+.tile[data-tone="weight"] {
+	--tile: var(--tone-mint);
+}
+
+.tile[data-tone="discipline"] {
+	--tile: var(--tone-yellow);
 }
 
 .status-value {
-	font-size: 1.125rem;
-	font-weight: 600;
+	font-size: 1.15rem;
+	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
 
-/* Gewicht: drei Umrisse von schlank bis rundlich, der Zeiger darunter */
+/* --- Gewicht: Zahl und Skala, Mochipo steht darauf --- */
+.status-weight {
+	display: flex;
+	flex: 1;
+	gap: 10px;
+	align-items: center;
+	min-width: 0;
+}
+
+/* Die Skala: links leicht, in der Mitte grün „gut“, rechts rundlich */
 .status-scale {
 	position: relative;
-	display: grid;
 	flex: 1;
-	grid-template-columns: repeat(3, 1fr);
-	max-width: 132px;
+	max-width: 150px;
+	height: 44px;
 	margin-left: auto;
-	padding-bottom: 8px;
-	border-bottom: 2px solid rgb(31 66 102 / 0.25);
-	--icon: 26px;
+	background:
+		linear-gradient(
+			to right,
+			rgb(31 66 102 / 0.16) 0 33.3%,
+			rgb(110 190 120) 33.3% 66.7%,
+			rgb(31 66 102 / 0.16) 66.7%
+		)
+		left bottom / 100% 8px no-repeat;
 }
 
-.status-scale > [data-band] {
-	display: grid;
-	place-items: end center;
-	height: 26px;
-	opacity: 0.3;
+.status-scale::after {
+	/* Feine Kanten der grünen Mitte */
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 8px;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1.5px rgb(31 66 102 / 0.2);
 }
 
-.status-scale > [data-on="true"] {
-	opacity: 1;
-}
-
+/* Mochipo als Zeiger: steht auf der Skala, schmaler oder breiter (--wide) */
 .status-pointer {
 	position: absolute;
-	bottom: -6px;
-	/* Der Zeiger bleibt mit seiner ganzen Breite auf der Skala */
-	left: calc(6px + var(--at) * (100% - 12px));
-	width: 0;
-	height: 0;
-	border: 6px solid transparent;
-	border-top: 0;
-	border-bottom: 8px solid var(--ink);
-	transform: translateX(-50%);
-}
-
-/* Erziehung: vier Abschnitte, jedes richtige Loben oder Schimpfen füllt einen */
-.status-parts {
+	bottom: 6px;
+	/* Bleibt auch ganz links und rechts mit voller, verbreiterter Breite auf der Skala */
+	left: calc(27px + var(--at) * (100% - 54px));
 	display: grid;
+	place-items: end center;
+	width: 40px;
+	height: 40px;
+	translate: -50% 0;
+	scale: var(--wide) 1;
+	transform-origin: 50% 100%;
+	transition:
+		left 0.4s ease,
+		scale 0.4s ease;
+}
+
+.status-scale .status-pointer img,
+.status-scale .status-pointer svg {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: bottom;
+}
+
+/* --- Erziehung: vier Sternchen, ab der Schwelle des Sterns leuchten sie --- */
+.status-stars {
+	display: flex;
 	flex: 1;
-	grid-template-columns: repeat(4, 1fr);
 	gap: 4px;
-	max-width: 180px;
+	justify-content: flex-end;
 }
 
-.status-parts > span {
-	height: 14px;
-	border-radius: 7px;
-	background:
-		linear-gradient(rgb(230 120 150) 0 0) left / calc(var(--fill) * 100%) 100%
-		no-repeat rgb(31 66 102 / 0.12);
+.status-star {
+	position: relative;
+	display: grid;
+	width: 30px;
+	height: 30px;
 }
 
-.status-rows li:has(.status-parts) {
-	color: rgb(230 120 150);
+.status-stars .status-star svg {
+	grid-area: 1 / 1;
+	width: 100%;
+	height: 100%;
+}
+
+/* Leer: blass; gefüllt: gelb mit Kontur, von links nach rechts bis --fill */
+.status-stars .status-star svg:first-child {
+	color: rgb(31 66 102 / 0.16);
+}
+
+.status-stars .status-star svg:last-child {
+	color: var(--tone-yellow);
+	stroke: var(--ink);
+	stroke-width: 1.2;
+	clip-path: inset(0 calc((1 - var(--fill)) * 100%) 0 0);
+}
+
+.status-stars[data-shining="true"] .status-star svg:last-child {
+	filter: drop-shadow(0 0 4px rgb(255 214 90));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.status-pointer {
+		transition: none;
+	}
 }

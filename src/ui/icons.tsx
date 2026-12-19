@@ -203,10 +203,27 @@ export const IconAddHome = () => (
 	</Icon>
 );
 
-/** Stern: bisherige Gefährten (M2.4). */
+/**
+ * Fotoalbum: bisherige Gefährten (seit M3.20, CI; vorher ein Stern, den jetzt die Erziehung
+ * trägt). Ein Buch mit Rücken, darauf ein Foto mit einem kleinen Mochipo.
+ */
 export const IconCompanions = () => (
 	<Icon>
-		<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+		<path d="M6.2 3.6h11.6a2 2 0 0 1 2 2v12.8a2 2 0 0 1-2 2H6.2z" fill="none" />
+		<path d="M6.2 3.6a2 2 0 0 0-2 2v12.8a2 2 0 0 0 2 2" fill="none" />
+		<rect x="9" y="7" width="8" height="7.6" rx="1.2" />
+		<path
+			d="M10.6 13.2a2.4 2.2 0 0 1 4.8 0z"
+			fill="var(--tone, #fff)"
+			stroke="none"
+		/>
+	</Icon>
+);
+
+/** Lobestern mit runden Spitzen: Erziehung (M3.20, CI), wie das Bild beim Loben. */
+export const IconStar = () => (
+	<Icon>
+		<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
 	</Icon>
 );
 
@@ -420,17 +437,7 @@ export const IconWeight = () => (
 	</Icon>
 );
 
-/** Schleife: Erziehung. */
-export const IconDiscipline = () => (
-	<Icon>
-		<path d="M12 11 4 6.5v9z" />
-		<path d="M12 11l8-4.5v9z" />
-		<path d="M10.5 12 8 20l2.5-1.5L12 21M13.5 12l2.5 8-2.5-1.5" fill="none" />
-		<circle cx="12" cy="11" r="2.2" />
-	</Icon>
-);
-
-/** Mochipo als Umriss, schlank, gut oder rundlich: Bereiche der Gewichtsskala. */
+/** Mochipo als Umriss: Zeiger der Gewichtsskala, solange sein Bild lädt (M3.20). */
 export const BodyShape = (props: { width: number; height: number }) => (
 	<Icon>
 		<path

@@ -147,7 +147,7 @@ test.describe(`Startwert ${SEED}`, () => {
 		// Unter „Bisherige Gefährten“ steht das Mochipo jetzt
 		await page.getByRole("button", { name: de.screen.companions }).click();
 		await pass(page, diary, 1000);
-		await expect(page.locator(".gallery-memory")).toHaveCount(1);
+		await expect(page.locator(".album-memory")).toHaveCount(1);
 
 		expect(diary.errors).toEqual([]);
 	});

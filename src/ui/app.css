@@ -29,8 +29,41 @@ body {
 	overflow: hidden;
 	color-scheme: light;
 	color: var(--ink);
+	/*
+	 * Kartensprache (M3.20, CK5): eine Tinte, ein Papier, eine Art Karte und Kachel für
+	 * Status, Album und Einstellungen. Beschrieben in docs/design.md, „Gestaltung der Bedienung“.
+	 */
 	--ink: rgb(31 66 102);
 	--paper: rgb(255 255 255 / 0.86);
+	/* Karte: deckend und warm, Kontur in der Tinte wie Mochipos Umriss, weicher Schatten */
+	--card: rgb(255 252 246);
+	--card-line: 2.5px solid var(--ink);
+	--card-radius: 26px;
+	--card-shadow:
+		0 1px 0 rgb(31 66 102 / 0.06), 0 14px 30px -16px rgb(31 66 102 / 0.55);
+	/* Mulde in der Karte: eine ruhige Fläche je Zeile */
+	--well: rgb(31 66 102 / 0.055);
+	--well-radius: 18px;
+	/* Glanz auf Gelee: Lichtpunkt oben links und heller Schein oben */
+	--gloss:
+		radial-gradient(
+			circle at 31% 24%,
+			rgb(255 255 255 / 0.9) 0 9%,
+			transparent 10.5%
+		),
+		radial-gradient(
+			120% 90% at 50% 0%,
+			rgb(255 255 255 / 0.55),
+			rgb(255 255 255 / 0) 58%
+		);
+	/* Farben der Bereiche, wie die Bedürfnis-Blasen */
+	--tone-pink: rgb(247 163 192);
+	--tone-yellow: rgb(255 210 110);
+	--tone-orange: rgb(255 191 115);
+	--tone-cyan: rgb(143 216 234);
+	--tone-lilac: rgb(181 169 245);
+	--tone-mint: rgb(160 222 170);
+	--tone-plain: rgb(236 242 250);
 }
 
 /*
@@ -61,22 +94,60 @@ body {
 	cursor: pointer;
 }
 
-/* Runder Knopf: Tippfläche mindestens 48 px */
+/*
+ * Runder Knopf als Gelee-Knopf (M3.20, CK1): wie die Bedürfnis-Blasen glänzend, mit Kontur in
+ * der Tinte und einer Farbe je Bereich (`data-tone`). Tippfläche mindestens 48 px.
+ */
 .round {
+	--tone: var(--tone-plain);
 	display: grid;
 	flex: none;
 	place-items: center;
 	width: 52px;
 	height: 52px;
 	padding: 0;
-	border: 2.5px solid currentColor;
+	border: 3px solid var(--ink);
 	border-radius: 50%;
-	background: var(--paper);
+	background: var(--gloss), var(--tone);
+	box-shadow:
+		inset 0 -4px 0 rgb(31 66 102 / 0.13),
+		0 4px 10px -6px rgb(31 66 102 / 0.6);
+	transition: scale 0.15s ease;
+}
+
+.round:active {
+	scale: 0.92;
+}
+
+.round[data-tone="pink"] {
+	--tone: var(--tone-pink);
+}
+
+.round[data-tone="yellow"] {
+	--tone: var(--tone-yellow);
+}
+
+.round[data-tone="cyan"] {
+	--tone: var(--tone-cyan);
+}
+
+.round[data-tone="lilac"] {
+	--tone: var(--tone-lilac);
+}
+
+.round[data-tone="mint"] {
+	--tone: var(--tone-mint);
 }
 
 .round svg {
-	width: 58%;
-	height: 58%;
+	width: 56%;
+	height: 56%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.round {
+		transition: none;
+	}
 }
 
 /* Knopf mit Text: darf umbrechen, keine feste Breite (docs/i18n.md, Regel 8) */
@@ -104,11 +175,8 @@ body {
 .setting {
 	--tile: rgb(181 169 245);
 	padding: 12px 14px;
-	border-radius: 20px;
-	background: rgb(255 255 255 / 0.92);
-	box-shadow:
-		0 1px 0 rgb(31 66 102 / 0.06),
-		0 6px 18px -10px rgb(31 66 102 / 0.35);
+	border-radius: var(--well-radius);
+	background: var(--well);
 }
 
 .setting[data-tone="sound"] {
@@ -150,25 +218,25 @@ button.setting-line {
 	cursor: pointer;
 }
 
-.setting-tile {
+/*
+ * Kachel (CK5): ein Symbol auf einem kleinen Stück Gelee, in der Farbe des Bereichs
+ * (`--tile`). Dieselbe in Einstellungen, Status und Album.
+ */
+.setting-tile,
+.tile {
 	display: grid;
 	flex: none;
 	place-items: center;
 	width: 48px;
 	height: 48px;
+	border: 2px solid rgb(31 66 102 / 0.55);
 	border-radius: 15px;
-	/* Oben heller: wie ein kleines Stück Gelee */
-	background:
-		radial-gradient(
-			120% 90% at 30% 15%,
-			rgb(255 255 255 / 0.65),
-			rgb(255 255 255 / 0) 55%
-		),
-		var(--tile);
+	background: var(--gloss), var(--tile);
 	box-shadow: inset 0 -3px 0 rgb(31 66 102 / 0.12);
 }
 
-.setting-tile svg {
+.setting-tile svg,
+.tile svg {
 	width: 28px;
 	height: 28px;
 }
@@ -215,7 +283,6 @@ button.setting-line {
 
 button.setting-tile {
 	padding: 0;
-	border: 0;
 	color: inherit;
 	cursor: pointer;
 	transition: scale 0.15s ease;
@@ -446,8 +513,10 @@ button.setting-tile[aria-pressed="true"] {
 	min-height: min(100%, 320px);
 	max-height: 100%;
 	padding: 16px;
-	border-radius: 28px;
-	background: rgb(255 255 255 / 0.96);
+	border: var(--card-line);
+	border-radius: var(--card-radius);
+	background: var(--card);
+	box-shadow: var(--card-shadow);
 }
 
 .screen-head {
@@ -496,15 +565,16 @@ button.setting-tile[aria-pressed="true"] {
 }
 
 .screen[data-look="popover"] {
-	grid-template-rows: auto auto;
+	/* Der Inhalt darf schrumpfen und scrollt dann, statt aus der Karte zu laufen (Querformat) */
+	grid-template-rows: auto minmax(0, 1fr);
 	gap: 8px;
-	width: min(100%, 300px);
+	width: min(100%, 340px);
 	max-height: calc(100% - 140px);
-	padding: 8px 16px 12px;
-	border: 2.5px solid var(--ink);
-	border-radius: 24px;
-	background: rgb(255 255 255 / 0.95);
-	box-shadow: 0 6px 18px rgb(31 66 102 / 0.18);
+	padding: 10px 14px 14px;
+	border: var(--card-line);
+	border-radius: var(--card-radius);
+	background: var(--card);
+	box-shadow: var(--card-shadow);
 	transform-origin: 26px 0;
 	animation: popover-in 0.18s ease-out;
 }

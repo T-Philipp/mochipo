@@ -11,7 +11,7 @@ Ergebnis von M0.6. Bewusst ein Entwurf: Die Richtung soll stehen, bevor der Kern
 | Zwei Formen durch dieselbe Pipeline | gebaut; seit M3.12 haben alle 15 Formen ihre eigene Figur | `blender/durchstich.py`, `blender/formen.py`, `public/figuren/` |
 | Klang | Web Audio und Klangbild „Rein“ entschieden; Feinschliff später (M4.1) | `src/scene/sounds.ts`, `audio.ts` |
 | Hintergründe | drei Szenen als Entwurf, für gut befunden; seit M2.4 vier Orte, je mit und ohne Licht; seit M3.20 aus einem Generator mit einer Farbwelt, Erkennungszeichen in der Mitte und Licht im Dunkeln (Philipp sieht es an) | `tools/backdrops.ts` schreibt `src/scene/backdrops/` |
-| UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben | – |
+| UI und UX | Richtung entschieden: Bedürfnis-Blasen als Status und Wegweiser, Pflege am Ort; Hauptbildschirm als klickbarer Entwurf, Abläufe und Desktop-Layout beschrieben; seit M3.20 eine Kartensprache (CL), siehe „Gestaltung der Bedienung“ | `src/ui/app.css`, `src/ui/screens/` |
 | Liste der Animationen | beschrieben, siehe unten | – |
 | Kunststücke (M2.17) | Schritt 1 gebaut am 2026-12-18: Turnmatte, Üben im richtigen Moment, drei Kunststücke | `src/ui/game/tricks.ts`, `TrickField.tsx`, `src/scene/clips.ts` |
 | Mehr für die Erwachsenenzeit (M3.23) | Gebaut am 2026-12-18: Kunststücke Turm, Wackeltanz, Doppelsalto (je Woche der Erwachsenenzeit eins); Wandbrett im Zimmer mit vier späten Funden; Küchenspiel „Rezept“ ab der Jugend mit Topf, vier Zutaten und Gedankenblase. Dazu Ereignisse: Marienkäfer, Herbstblätter, Regen mit Pfütze, Jubel an runden Lebenstagen. Bilder aus Blender (Platzhalter), Laute aus dem Bestand | `src/ui/game/tricks.ts`, `finds.ts`, `recipe.ts`, `RecipeField.tsx`, `blender/gegenstaende.py` |
@@ -60,6 +60,20 @@ Zwei Lehren aus dem Durchstich sind eingearbeitet:
 - Kräftige Farben hinter der Figur mischen sich mit ihrer Farbe (rosa vor sattem Grün wurde gräulich). Direkt hinter der Figur liegt deshalb immer eine helle, wenig gesättigte Fläche: Wand, Himmel oder blasse Hügel.
 
 Offen: Im Hochformat ist vom Zimmer wenig zu sehen (Bild, Lampe, Teppich). Was in der mittleren Spalte steht, entscheidet der UI-Entwurf.
+
+## Gestaltung der Bedienung (M3.20, CL)
+
+Seit 2026-12-19 eine Sprache für alles, was über der Szene liegt. Die Werte stehen als Variablen in `.shell` in `src/ui/app.css`; neue Bedienung nimmt sie, statt eigene Farben und Radien zu erfinden.
+
+- **Tinte** `--ink` (dunkles Blau wie Mochipos Umriss) für Schrift, Symbole und Konturen. **Papier** `--paper` für halb durchsichtige Flächen über der Szene.
+- **Gelee-Knopf** `.round`: rund, Kontur 3 px in Tinte, Glanz oben links (`--gloss`), Farbe je Bereich über `data-tone` (`pink` Status, `yellow` Album, `lilac` Einstellungen, `mint` zurück ins Zimmer, `cyan` Urlaub; ohne Angabe ein helles Blau). So sehen die Knöpfe aus wie die Bedürfnis-Blasen.
+- **Karte** (Status, Album, Einstellungen, Erinnerungskarte): deckend warm (`--card`), Kontur `--card-line`, Radius `--card-radius`, weicher Schatten `--card-shadow`.
+- **Mulde** `--well`: eine ruhige, leicht getönte Fläche je Zeile in der Karte, Radius `--well-radius`.
+- **Kachel** `.tile` (und `.setting-tile`): ein Symbol auf einem kleinen Stück Gelee in der Farbe des Bereichs (`--tile`), mit Glanz und weicher Kontur.
+- **Farben der Bereiche** `--tone-pink`, `--tone-yellow`, `--tone-orange`, `--tone-cyan`, `--tone-lilac`, `--tone-mint`, `--tone-plain`: dieselben wie die Bedürfnis-Blasen.
+- **Status** (CI): Weg der Blättchen, die aktuelle Stufe groß mit einem Ring, der sich bis zur nächsten füllt; Alter, Gewicht und Erziehung als Kachel und Wert in einer Mulde. Beim Gewicht steht Mochipo selbst (sein Vorschaubild) auf der Skala mit dem grünen Bereich „gut“ in der Mitte, schmaler oder breiter je nach Gewicht. Erziehung als vier Sternchen, ab der Schwelle der Geheimform Stern leuchten sie.
+- **Fotoalbum** „Bisherige Gefährten“ (CK4): Reiter mit Symbol und Fortschritt (Erinnerungen, Baby, Kind, Jugend, Erwachsen, Geheim), darunter eine Seite mit kleinen, leicht schief eingeklebten Fotos; ungesehene als Silhouette in einem gestrichelten Rahmen.
+- Offen für Schritt 4 (CL): eigene Schriftdatei, welliger Pegel der Blasen, Knöpfe auf dem Desktop in den Ecken, Texte über Mochipo als Sprechblase.
 
 ## Größe der Figur
 

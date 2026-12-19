@@ -465,6 +465,17 @@ export const de = {
 		none: "Noch keine. Hier erscheint jedes Mochipo, wenn es sich verabschiedet hat.",
 		days: { one: "{count} Tag", other: "{count} Tage" },
 		forms: "Formen: {seen} von {all} entdeckt",
+		// Fotoalbum (M3.20, CK4): Seiten je Stufe, oben als Reiter mit Symbol und Fortschritt
+		pages: "Seiten des Albums",
+		secrets: "Geheim",
+		progress: "{seen}/{all}",
+		// Für Vorlesehilfen statt des Bruchs am Reiter
+		progressSpoken: "{seen} von {all} entdeckt",
+		memoriesSpoken: {
+			one: "{count} Erinnerung",
+			other: "{count} Erinnerungen",
+		},
+		unseen: "noch nicht entdeckt",
 		// Hinweise auf ungesehene Geheimformen (docs/konzept.md)
 		secret: {
 			"secret-moon": "etwas mit Mond und Sternen",
