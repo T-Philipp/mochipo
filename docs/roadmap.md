@@ -77,17 +77,17 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M2.14 | Content-Security-Policy und Sicherheits-Header | M2.9 | erledigt · Claude Code · 2026-12-18 |
 | M2.12 | Produktiv-Deploy | M2.11, M2.14, M0.4 | erledigt · Claude Code · 2026-12-18 |
 | M2.17 | Etwas, das wächst, und Neues bei jedem Besuch | M2.15 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen, AO4 bleibt |
-| M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
+| M2.18 | Gewicht mit Folgen | M2.17 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen (2026-12-19) |
 | M3.1 | Grundfigur als Skript | P0 | erledigt · Claude Code · 2026-12-18 |
-| M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an (AY) |
-| M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
+| M3.13 | Eigenart: Vorlieben statt Mengen, Formen je nach Spielstil (seit 2026-12-18 vor M3.2, AW) | M2.18 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen (2026-12-19) |
+| M3.14 | Ersatzform „ausgeglichen“ je Stufe (BB) | M3.13 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen (2026-12-19) |
 | M3.15 | Erziehung spürbar und verständlich (bis 2026-12-18 M2.19) | M3.14 | erledigt · 2026-12-18 |
 | M3.22 | Erziehung aus vielen Faktoren (neu am 2026-12-18, BG) | M3.15 | erledigt · Claude Code · 2026-12-18 · End-to-End-Test grün mit M3.16 |
 | M3.16 | Verhalten und Ausdruck (bis 2026-12-18 M3.4) | M3.22 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
-| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · Philipp sieht es an |
+| M3.23 | Mehr für die Erwachsenenzeit und die Küche (neu am 2026-12-18, BN) | M3.16 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen (2026-12-19) |
 | M3.17 | Augenzustände und Ankerpunkte (bis 2026-12-18 M3.2) | M3.1 | erledigt · Claude Code · 2026-12-18 · von Philipp angesehen |
 | M3.18 | Alle Formen ausgestalten (bis 2026-12-18 M3.9 und M3.3) | M3.13, M3.14, M3.16, M3.17, M3.23 | erledigt · Claude Code · 2026-12-18 · von Philipp abgenommen, auch Namen und Grund (BZ) |
-| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), Philipp sieht es an |
+| M3.19 | Ei als Form ausgestalten (bis 2026-12-18 M3.11) | M3.18, M3.10 | erledigt · Claude Code · 2026-12-18 · Musik „Spieluhr“ (CF), von Philipp angesehen (2026-12-19) |
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | offen |
@@ -562,7 +562,7 @@ Neu am 2026-12-18 (nachgetragen am 2026-12-18, Abgleich mit der Doku). Philipp a
 - [x] Alte Spielstände: bisherige Zähler übernommen (AX8), Regelversion 10
 - [x] Kleine persönliche Spuren an Mochipo, unabhängig von der Form: ein Andenken je Stufe aus der stärksten Vorliebe (AX6); Regeln hier (`keepsakes`), Bilder in Phase 3 (Checkbox in M3.18)
 
-- [ ] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt – gebaut als Platzhalter, Philipp sieht es an (AY: Ersatzform der Jugend, Namen, Zahlen)
+- [x] Welche Formen dazukommen und woran sie hängen (Erziehung, Pflege, Gewicht aus M2.18), mit Philipp abgestimmt – gebaut als Platzhalter, Philipp sieht es an (AY: Ersatzform der Jugend, Namen, Zahlen)
 - [x] Zusammen damit entschieden: „Vorlieben statt Mengen messen“ (laut Konzept gemeinsam zu entscheiden) – AX, 2026-12-18
 - [x] Regeln der Formwahl im Kern, Tests, Simulator zeigt die Verteilung (`docs/balancing.md`, Abschnitt „Eigenart“)
 
@@ -678,7 +678,7 @@ Baut auf dem Entwurf aus M3.10 auf, nach M3.18.
 
 Plan hinterfragt und entschieden am 2026-12-18 (CA → CB): CA1 bis CA3 und CA6 wie empfohlen, CA4 ohne Finger; CA5 und Philipps Wunsch nach großen Momenten (CC) entschieden als CD: alles wie empfohlen.
 
-- [ ] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse) – gebaut nach CB und CD, Philipp sieht es an. Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); ~~`docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene~~ (erledigt mit CA5)
+- [x] Feinschliff des Looks mit Philipp, ausgehend von der Wahl aus M3.10 (Gelee-Ei mit Tupfen, Baby darin, Risse) – gebaut nach CB und CD, Philipp sieht es an. Aus der Abschlussprüfung vom 2026-12-16: ~~Ein rosa Tupfen sitzt auf der linken Wange des Babys und wirkt wie ein einseitiges Bäckchen~~ (in M2.7 nach oben verschoben); ~~`docs/bilder/entwurf-ei-gewaehlt.png` ist oben angeschnitten; wie aus den Einzelbildern die beiden Übersichtsbilder entstehen, steht nirgends; ohne Argumente baut `entwurf_ei.py` keine Szene~~ (erledigt mit CA5)
 - [x] Ebenen und Zustände nach dem Format aus M2.3 (Augen und Mund optional), gerendert wie die übrigen Formen – vorgezogen in M2.7 (Philipp, 2026-12-17), erledigt dort
 - [x] Wackeln, Stupsen und Risse im Browser geprüft (M3.19: Kippeln, Antippen, Risse mit Splittern im Spiel mit Playwright aufgenommen) (in M2.7: Risse und Stupsen über die Bühne); das gezeichnete Ei der Werkbank (`Egg` in `src/spike/icons.tsx`) entfällt – entfallen am 2026-12-17 mit dem Spiel der Werkbank
 - [x] Baby im Ei schläft, blinzelt beim Antippen heraus, ab dem zweiten Riss wach und drückt gegen die Schale; neu gerendert aus der heutigen Babyfigur (CA1)
@@ -724,7 +724,7 @@ Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
 
 ### Prüfpunkt P3
 
-- [ ] Vorher: Abgleich, ob alles Offene in Roadmap oder „Spätere Versionen“ nachgehalten ist (CLAUDE.md)
+- [x] Vorher: Abgleich, ob alles Offene in Roadmap oder „Spätere Versionen“ nachgehalten ist (CLAUDE.md) – 2026-12-19, 18 Checkboxen nachgetragen
 - [ ] Alle Formen im Spiel
 - [ ] Läuft flüssig auf Android und iPhone
 - [ ] Von Philipp abgenommen
@@ -747,6 +747,8 @@ Neu bei der Neuordnung am 2026-12-18 (Philipp): was vor der Testwoche fertig sei
 Bis 2026-12-18 M4.1 in Phase „Feinschliff“; vor die Testwoche gezogen: Die Familie testet ein fertiges Spiel (Neuordnung).
 
 - [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank
+- [ ] Laute bei der Rückkehr überlagern sich nicht: Beim Sichtbarwerden spielt die Stimmung ihren Laut, 0,5 s später die Begrüßung ihren (Vermutung aus M2.8) (Abgleich P3, 2026-12-19)
+- [ ] Am iPhone geprüft, ob der Stummschalter auch die Töne im Browser dämpft, und was das für Rufe heißt (Abgleich P3, 2026-12-19)
 
 ### M4.2 Barrierearmut
 
@@ -756,6 +758,9 @@ Bis 2026-12-18 M4.4; vor die Testwoche gezogen, Kinder spielen mit (Neuordnung).
 - [ ] Bedienelemente mit zugänglichen Namen (über i18n; seit M2.x weitgehend vorhanden, prüfen); die Gerichte in der Küche nennen beim Vorlesen, was es gibt (aus der Prüfung von M3.13)
 - [ ] Ausreichende Kontraste im Rahmen
 - [ ] Mochipo streicheln und loben auch mit Tastatur und Vorlesehilfe; beim geschlüpften Mochipo fehlt dafür ein Knopf (Beobachtung aus M3.15, 2026-12-18)
+- [ ] Ei mit der Tastatur: Der unsichtbare Knopf „Ei“ hilft beim Schlüpfen, das Ei kippelt und klopft dabei aber nicht (aus M3.19) (Abgleich P3, 2026-12-19)
+- [ ] Nach dem Schließen einer Karte landet der Fokus wieder auf dem Knopf, der sie geöffnet hat, nicht auf der unsichtbaren Überschrift (aus der Prüfung von M2.1) (Abgleich P3, 2026-12-19)
+- [ ] Die Hintergründe haben eine Beschreibung für Vorlesehilfen (aus M2.3) (Abgleich P3, 2026-12-19)
 
 ### M4.3 Großes Aufräumen vor der Testwoche
 
@@ -768,6 +773,12 @@ Neu am 2026-12-18 (Philipp, AM1). Steht nach M4.1 und M4.2 und vor der Testwoche
 - [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg (mit der Werkbank auch die Klangfassungen Glocken und Harfe aus `src/scene/music.ts`, CF); dabei geklärt, ob `blender/durchstich.*` einen sprechenden Namen bekommt (der Durchstich ist längst die Pipeline)
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
 - [ ] Wo es sich lohnt, ein Refactoring, ohne Spielverhalten und Spielstände zu ändern
+- [ ] Kleinigkeiten aus dem Aufräumen vom 2026-12-17: Büsche beim Verstecken aus `BALANCE.hideAndSeek.spots` statt fest in `HideField.tsx`; ein abgebrochener Einfall bleibt nicht an der Seite stehen (`cancel` in `life.ts`); Timer in `Home.tsx` und `Wish.tsx` beim Unmount aufräumen; der Service Worker liefert für `/robots.txt` im Tab nicht die App (Abgleich P3, 2026-12-19)
+- [ ] `public/README.md` wird nicht mit ausgeliefert (Abgleich P3, 2026-12-19)
+- [ ] Override für `node-html-parser` in `package.json` entfernt, sobald `@preact/preset-vite` selbst eine sichere Version zieht (Abgleich P3, 2026-12-19)
+- [ ] `migrate` reicht den Zustand unverändert durch, wenn nichts fehlt, statt immer zu kopieren (Abgleich P3, 2026-12-19)
+- [ ] Schalter „nur Gegenstände“ in `blender/durchstich.sh`, damit nicht jedes Mal eine Form mitgerendert und zurückgesetzt werden muss (Abgleich P3, 2026-12-19)
+- [ ] Die Regie (`director.ts`) hat einen Test mit nachgebauter Sitzung und Bühne, oder es ist begründet, warum nicht (Abgleich P3, 2026-12-19)
 
 ### Prüfpunkt P4: Testwoche mit der Familie
 
@@ -776,6 +787,9 @@ Bis 2026-12-18 P2 (Neuordnung). Seit 2026-12-17 nach Phase 3 (Philipp: „Ich wi
 - [ ] Vorher: Abgleich, ob alles Offene nachgehalten ist (CLAUDE.md)
 - [ ] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
+- [ ] Vorher von Philipp im Vercel-Dashboard geprüft: Nutzung der Inhalte zum Trainieren von KI-Modellen abgewählt (Hobby-Tarif erlaubt sie, passt nicht zu „nur für Menschen“) (Abgleich P3, 2026-12-19)
+- [ ] Vorher geprüft: Der Service Worker hilft sich nach einer Challenge der Firewall live selbst, und was bei Bedarf nachlädt (Bilder der Gegenstände, Figuren), bricht bei einem veralteten Worker nicht still ab (aus der Prüfung von M2.17) (Abgleich P3, 2026-12-19)
+- [ ] Vorher am Gerät geprüft: Speicher auf dem iPhone (Safari löscht nach sieben Tagen ohne Besuch, getrennte Speicher für Tab und installierte App, Zusage von `persist()`) und in Firefox (Abgleich P3, 2026-12-19)
 - [ ] Eine Woche Test in der Familie
 - [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren (CM3, 2026-12-19)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
@@ -800,6 +814,9 @@ Bis 2026-12-18 M4.2 (Neuordnung).
 - [ ] Platzhalter aus M3.13 und M3.14 mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der neuen Formen
 - [ ] Reifeform bei Wochenend-Pausen: Seit Regelversion 15 (Häufchen verteilt) erreicht das Profil „Wochenendpause“ sie im Simulator in 59 statt 70 % der Leben, ohne Pflegefehler; mit den Daten der Testwoche ansehen (Abgleich M3.20, 2026-12-19)
 - [ ] Erziehung (M3.22, BM): Faktoren und Quengeln beim Ankommen mit den Rückmeldungen eingestellt; dabei geprüft, ob Vielbesucher zu früh volle Erziehung haben (Simulator: Schulkind an Tag 7,7, Ziel war Tag 11) und ob das Quengeln beim Ankommen nervt
+- [ ] Schlüpfen am Abend entschieden: Schlüpft das Ei in der Schlafzeit, schläft das Baby gleich nach seiner Freude ein. Soll es erst eine Weile wach bleiben? (aus M3.19) (Abgleich P3, 2026-12-19)
+- [ ] Krankheitsrate nach einem Hunger-Fehler im Simulator nachgemessen (eine Prüfung ergab 30 statt 25 %, die Messung zu M1.6 25,2 %) (Abgleich P3, 2026-12-19)
+- [ ] Platzhalter von Szene und Oberfläche mit den Rückmeldungen eingestellt: Dauer der Momente, Begrüßung, Größen und Takte außerhalb von `balance.ts` (CM1) (Abgleich P3, 2026-12-19)
 
 ### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 
@@ -822,5 +839,6 @@ Bis 2026-12-18 M4.5 (Neuordnung).
 
 Bis 2026-12-18 M4.6 (Neuordnung).
 
+- [ ] Vorher von Philipp entschieden, ob der Name „Mochipo“ gegen Markenregister geprüft wird (Abgleich P3, 2026-12-19)
 - [ ] Git-Tag `v1.0.0`, Abschnitt in `docs/stand.md`
 - [ ] Link an Familie und Freunde
