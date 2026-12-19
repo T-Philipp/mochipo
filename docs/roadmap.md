@@ -715,10 +715,11 @@ Plan hinterfragt am 2026-12-19 (CG in `docs/stand.md`), entschieden als CH: alle
 
 Bis 2026-12-18 M3.8, dazu M4.3 „Galerie final“ (Neuordnung).
 
-- [ ] Platzhalter ersetzt
-- [ ] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird; offen: geladene Figuren wieder freigeben, siehe Beobachtungen in `docs/stand.md`)
-- [ ] Flüssig auf einem Mittelklasse-Android und einem iPhone, Speicherbedarf und Ladezeit in `docs/stand.md` notiert; auf dem iPhone dabei die Neuerungen aus M3.20 ansehen, die nur in Chromium und WebKit ohne Oberfläche geprüft sind: Ring der Status-Karte (`pathLength`), welliger Pegel der Blasen (Masken, Container-Einheiten), Schrift (Abgleich M3.20, 2026-12-19)
-- [ ] Bild der Gegenstände (`gegenstaende.webp`) ist mit der Decke voll (64 von 64 Feldern); beim nächsten Gegenstand wird es eine Zeile höher – Größe und Speicher dabei ansehen (Abgleich M3.20, 2026-12-19)
+- [ ] Platzhalter ersetzt: Gedankenblasen, Wünsche, Rezept-Spiel und „Blüten fangen“ zeigen die Bilder aus Blender statt der SVG-Zeichnungen aus M2.4; Zahlen für Zeit, Größe und Gefühl bleiben bis zur Testwoche vorläufig (CM1)
+- [ ] Ebenen je Form erst bei Bedarf laden (seit M3.12 lädt die Bühne eine Figur erst, wenn sie gezeigt wird) und wieder freigeben: im Grafikspeicher nur die aktuelle Figur und die eines laufenden Moments, das Ei nicht (CM2)
+- [x] Flüssig auf einem modernen iPhone, samt den Neuerungen aus M3.20 (Ring der Status-Karte, welliger Pegel der Blasen, Schrift): von Philipp geprüft (2026-12-19, CM3)
+- [ ] Gedrosselt gemessen statt auf alten Geräten (Chrome mit vier- bis sechsfach gedrosselter Rechenleistung, dazu die Safari-Engine ohne Oberfläche); Grafikspeicher, Ladezeit und Bilder pro Sekunde in `docs/stand.md` notiert (CM3). Alte und mittlere Geräte prüft die Testwoche (P4)
+- [ ] Bild der Gegenstände nach Anlass in vier Bilder geteilt (CM4): Grundausstattung (immer), Ereignisse, Sammlung (Fundstücke, Wandbrett, Andenken), Momente und Küche (Eierschale, Splitter, Topf, Zutaten). In den Grafikspeicher kommt ein Bild erst, wenn es gebraucht wird; die Dateien lädt die App nach dem Start im Hintergrund. Bisher ein Bild mit 1.024 × 4.096 px und 64 von 64 Feldern, rund 22 MB im Grafikspeicher
 - [ ] Galerie „Bisherige Gefährten“ mit den echten Formen geprüft; Silhouetten mit Hinweis für ungesehene gibt es seit M2.7 (bis 2026-12-18 eigene Aufgabe M4.3)
 
 ### Prüfpunkt P3
@@ -776,6 +777,7 @@ Bis 2026-12-18 P2 (Neuordnung). Seit 2026-12-17 nach Phase 3 (Philipp: „Ich wi
 - [ ] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
 - [ ] Eine Woche Test in der Familie
+- [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren (CM3, 2026-12-19)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
