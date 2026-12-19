@@ -25,7 +25,7 @@
 ## Nächste Schritte
 
 1. **Arbeitsweise (Philipp, 2026-12-16): hinterfragen statt festnageln.** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten dann, wenn sie anstehen – nicht auf Vorrat. Die Annahmen aus M1.1 sind Platzhalter
-2. **Als Nächstes M3.21 „Einbau und Performance“** (zu Beginn den Plan hinterfragen; dabei die iPhone-Prüfung der Neuerungen aus M3.20). Offen bei Philipp außerdem: M3.19 ansehen (Ei, Schlüpfen, Entwicklung, Erblühen; im Zeitraffer unter „Moment zeigen“); Platzhalter: Dauer der Abschnitte, Pünktchen, Vorboten ab sechs Stunden, Stärke des Kippelns
+2. **M3.21 „Einbau und Performance“ in Arbeit** (Plan am 2026-12-19 hinterfragt, Antworten von Philipp offen; dabei die iPhone-Prüfung der Neuerungen aus M3.20). Offen bei Philipp außerdem: M3.19 ansehen (Ei, Schlüpfen, Entwicklung, Erblühen; im Zeitraffer unter „Moment zeigen“); Platzhalter: Dauer der Abschnitte, Pünktchen, Vorboten ab sechs Stunden, Stärke des Kippelns
 3. Regeln ausprobieren im Spiel unter http://localhost:5173/?zeitraffer (die Werkbank verlinkt dorthin, ihr eigenes Spiel ist seit 2026-12-17 entfernt). Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim`
 
 ## Hinweise für den Kern
@@ -792,6 +792,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-19 · Claude Code (Opus, Arbeits-Mac) · M3.21 begonnen** · Plan hinterfragt, Fragen an Philipp: was „Platzhalter ersetzt“ heißt (Zahlen bleiben vorläufig, gemeint sind die SVG-Gegenstände in Gedankenblasen und Spielen), Figuren freigeben (einfache Regel), Messung auf echten Geräten und ein zweites Bild der Gegenstände statt 4.352 px Höhe · offen: Philipps Antworten
 - **2026-12-19 · Claude Code (Opus, Arbeits-Mac) · Einstellungen als Gelee (Philipp, außer der Reihe)** · Auf Philipps Wunsch ist „Installieren“ jetzt eine Gelee-Pille in Mint statt einer dunklen Pille, mindestens 48 px hoch. Die Schalter haben aus eine Rinne und an Gelee mit Schein, dazu einen Tropfen als Knopf, der beim Drücken nachgibt. Der Lautstärke-Regler hat dieselbe Rinne, und in Firefox glänzt sein Knopf jetzt auch. Beschrieben in `docs/design.md` („Gestaltung der Bedienung“), im Pixel-7-Format geprüft · offen: Philipp sieht es auf dem Handy an
 - **2026-12-19 · Claude Code (Opus, Arbeits-Mac) · Knopf „Installieren“ ohne Schrift (Philipp, außer der Reihe)** · Auf Android war der Knopf in den Einstellungen nur ein dunkler Balken: `.shell button` setzt die Schrift in Tinte und ist spezifischer als `.setting-action`, die Schrift war so dunkel wie der Grund. Jetzt `button.setting-action` wie bei `button.setting-tile` (`app.css`); andere Knöpfe sind nicht betroffen. Mit vorgetäuschtem `beforeinstallprompt` im Pixel-7-Format nachgestellt und geprüft · offen: Philipp sieht es auf dem Handy an
 - **2026-12-19 · Claude Code (Opus, Arbeits-Mac) · M3.20 erledigt** · Philipp nimmt Schritt 4 ab („gefällt mir sehr gut“). Abgleich: iPhone-Prüfung von Ring, Pegel und Schrift sowie das volle Bild der Gegenstände nach M3.21, Reifeform bei Wochenend-Pausen nach M5.1. End-to-End-Test grün (2 von 2, 15,2 Minuten, ohne Konsolenfehler und CSP-Verstöße) · offen: M3.21
