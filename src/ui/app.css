@@ -295,7 +295,8 @@ button.setting-line {
 	opacity: 0.55;
 }
 
-.setting-action {
+/* Mit `button` davor, sonst setzt `.shell button` die Schrift in Tinte auf Tinte */
+button.setting-action {
 	min-height: 44px;
 	padding: 8px 16px;
 	border: 2.5px solid var(--ink);
