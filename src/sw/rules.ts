@@ -5,7 +5,8 @@
  *
  * Grundsätze (Philipp, 2026-12-17, T3): Nichts vorab außer der App selbst. Bilder werden
  * erst gespeichert, wenn sie gebraucht werden, und fliegen raus, sobald sie niemand mehr
- * braucht. Gespeichert wird nur eine echte Antwort (Status 200, passender Inhaltstyp),
+ * braucht. Ausnahme seit M3.21 (CM4): Die Bilder der Gegenstände lädt die Bühne kurz nach
+ * dem Start still vor, damit ein Vogel oder die Eierschale nicht auf ihr Bild warten. Gespeichert wird nur eine echte Antwort (Status 200, passender Inhaltstyp),
  * nie eine Challenge der Firewall.
  *
  * Challenge (M2.17): Die Seite kommt aus dem Speicher, eine Challenge der Firewall würde

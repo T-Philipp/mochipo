@@ -487,6 +487,10 @@ const BLANKET = {
  * Gegenstände still vor (M3.21, CM4): nur die Dateien, in den Grafikspeicher erst bei Bedarf.
  */
 const PREFETCH_AFTER_MS = 5000;
+/** Bild der Gegenstände mit Schale und Splittern des Eis (`ITEM_SHEETS` in Blender). */
+const MOMENTS_SHEET = "moments";
+/** Fehlt ein Bild der Gegenstände, versucht die Bühne es frühestens so viel später neu. */
+const SHEET_RETRY_MS = 30_000;
 /** Gegenstände, die zum Moment gehören, bleiben hell: Splitter und Schale beim Schlüpfen. */
 const UNDIMMED = /^(shard-|shell-)/;
 /** Maße eines Gegenstands, solange sein Bild fehlt: Der Knopf steht trotzdem richtig. */
@@ -676,6 +680,8 @@ export function createStage(options: StageOptions): Stage {
 	/** Geladene Bilder der Gegenstände je Bild (`PropSheet.id`) und solche, die gerade laden. */
 	const sheetImages = new Map<string, HTMLImageElement>();
 	const sheetLoading = new Map<string, Promise<void>>();
+	/** Wann ein Bild der Gegenstände zuletzt gescheitert ist: nicht in jedem Bild neu fragen. */
+	const sheetFailed = new Map<string, number>();
 	let propsLoading: Promise<void> | undefined;
 	let prefetchTimer: number | undefined;
 	let destroyed = false;
@@ -755,13 +761,18 @@ export function createStage(options: StageOptions): Stage {
 		if (pending) return pending;
 		const sheet = propsAtlas?.sheets.find((entry) => entry.id === id);
 		if (!sheet) return Promise.resolve();
+		const failed = sheetFailed.get(id);
+		if (failed !== undefined && performance.now() - failed < SHEET_RETRY_MS)
+			return Promise.resolve();
 		pending = loadImage(base + sheet.image).then(
 			(image) => {
+				sheetFailed.delete(id);
 				sheetImages.set(id, image);
 				if (!destroyed && !lost) buildSheet(id);
 			},
 			(error: unknown) => {
 				sheetLoading.delete(id);
+				sheetFailed.set(id, performance.now());
 				throw error;
 			},
 		);
@@ -1223,6 +1234,11 @@ export function createStage(options: StageOptions): Stage {
 		}
 		const next = loaded.get(wanted.figure);
 		if (!next) return;
+		// Splitter und Schale liegen im Bild „Momente“: schon da, wenn der erste Riss kommt
+		if (wanted.figure === EGG_FIGURE && !sheetTextures.has(MOMENTS_SHEET))
+			void loadSheet(MOMENTS_SHEET).catch((error: unknown) => {
+				console.error(error);
+			});
 		// Ein neuer Riss im Ei, während es zu sehen ist (M3.19, CA3): Ruck, Splitter, Knacken
 		const cracks =
 			wanted.figure === EGG_FIGURE
@@ -2782,6 +2798,8 @@ export function createStage(options: StageOptions): Stage {
 		stepProps(seconds);
 		stepChange(seconds);
 		stepAway(seconds);
+		if (keepAfterMoment && !change && !hatching && !away)
+			keepFigures(keepAfterMoment);
 		if (glow) glow.age += seconds;
 		if (sparks !== undefined) {
 			sparks += seconds;
@@ -2891,9 +2909,17 @@ export function createStage(options: StageOptions): Stage {
 			if (result.status === "rejected") throw result.reason;
 	}
 
+	/** Wunsch zum Freigeben, der auf das Ende eines Moments wartet. */
+	let keepAfterMoment: readonly string[] | undefined;
+
 	function keepFigures(keep: readonly string[]) {
-		// Während eines Moments braucht die Bühne noch die alte oder die nächste Figur
-		if (change || hatching || away) return;
+		// Während eines Moments braucht die Bühne noch die alte oder die nächste Figur: Sie
+		// holt das Freigeben nach, sobald er vorbei ist (`frame`)
+		if (change || hatching || away) {
+			keepAfterMoment = keep;
+			return;
+		}
+		keepAfterMoment = undefined;
 		for (const name of releasable(loaded.keys(), [
 			...keep,
 			wanted?.figure,
