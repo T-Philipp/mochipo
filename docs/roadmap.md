@@ -91,7 +91,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
-| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | in Arbeit · Claude Code · 2026-12-20 · CP entschieden (CQ), Fehler und Hörproben im Bau |
+| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | erledigt · 2026-12-20 |
 | M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
 | M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
@@ -749,12 +749,12 @@ Bis 2026-12-18 M4.1 in Phase „Feinschliff“; vor die Testwoche gezogen: Die F
 Neu gefasst am 2026-12-20 (CQ, aus CP in `docs/stand.md`): Die ersten Punkte stammten aus der Roadmap vom 2026-12-15, seither klingt fast alles. Es geht darum, den Klang fertig zu machen. Hörproben laufen lokal in der Werkbank und im Zeitraffer; gepusht wird erst, wenn Philipp gehört hat.
 
 - [x] ~~Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank~~ – ersetzt am 2026-12-20 durch die Punkte unten (CQ): Aktionen und Entwicklung klingen seit Phase 2 und 3
-- [ ] Fehler behoben (CP2): kein Schnarchen nach dem Abschied; ein neues Ei bleibt stumm; kein Laut im verdeckten Tab
-- [ ] Rückkehr (CP2 b): Die Begrüßung ist immer zu hören. Zwei Fassungen zum Anhören – die Begrüßung geht vor und die Stimmung bleibt leise, oder beide nacheinander; Philipp wählt. Ersetzt „Laute bei der Rückkehr überlagern sich nicht“ (Abgleich P3): Die Vermutung traf nicht zu, der zweite Laut entfällt ganz
-- [ ] Rufe (CP3): Mochipo ruft selbst, wenn eine Blase neu ruft, auch bei Laune und Schmutz; kein Ton der Bedienung. Neue Laute von Philipp angehört
-- [ ] Abschied (CP4): Hörproben „zwei fallende Töne der Spieluhr“ und „Wiegenlied vom Schlüpfen kehrt wieder“; Philipp wählt zwischen ihnen und „still wie heute“
-- [ ] Abwechslung (CP5): je zwei bis drei Fassungen für Kichern, „hm-hm“, „mh“ und Gurren, zufällig gewählt; von Philipp angehört
-- [ ] Dinge der Welt (CP6): Lichtschalter, Ball am Boden und Rubbeln als Hörproben in je zwei Fassungen; Philipp wählt, was bleibt. Kein Regen
+- [x] Fehler behoben (CP2): kein Schnarchen nach dem Abschied (gemessen: null neue Klangquellen in zwölf Sekunden, vorher acht); ein Ei hat keine Stimme mehr; kein Stimmungslaut im verdeckten Tab (`voiceless` und `show` in `src/scene/stage.ts`)
+- [x] Rückkehr (CP2 b): Die Begrüßung ist immer zu hören – sie geht vor, die Stimmung wechselt leise (Philipp wählte das aus zwei Fassungen, CR). Die Regie plant die Begrüßung jetzt, bevor die Stimmung wechselt (`update` in `src/ui/App.tsx`, `sync` und `greet` in `director.ts`). Ersetzt „Laute bei der Rückkehr überlagern sich nicht“ (Abgleich P3): Die Vermutung traf nicht zu, der zweite Laut entfiel ganz
+- [x] Rufe (CP3): Mochipo ruft selbst, wenn eine Blase neu ruft (`call` in `director.ts`) – Hunger „hm-hm“, Müdigkeit Gähnen, Laune `ask`, Schmutz `ugh`; die beiden neuen in je zwei Fassungen im Wechsel (CR). Kein Ton der Bedienung, die Vibration bleibt
+- [x] Abschied (CP4): Das Wiegenlied vom Schlüpfen kehrt leise und langsam wieder (`farewell` in `src/scene/music.ts`; Philipp wählte es aus drei Fassungen, CR)
+- [x] Abwechslung (CP5): je zwei weitere Fassungen für Kichern, „hm-hm“, „mh“ und Gurren, zufällig gewählt, nie zweimal dieselbe hintereinander (`CUE_VARIANTS`, `pickVariant`); von Philipp angehört
+- [x] Dinge der Welt (CP6): Klick des Lichtschalters (nur, wenn das Licht wirklich wechselt), Gummiball am Boden (je härter, desto lauter), Wischen beim Rubbeln (Philipp wählte je eine aus zwei Fassungen, CR). Kein Regen
 - [x] Bedienung ohne Tastentöne (CP7, 2026-12-20): Es klingen Mochipo und seine Welt, nicht die Knöpfe
 - [x] ~~Am iPhone geprüft (Philipp, CP8): Stummschalter aus und an, Musik im Hintergrund, Ton nach Anruf oder App-Wechsel~~ – entfällt (Philipp, 2026-12-20): kein iPhone zur Hand, „wir können doch davon ausgehen, dass es funktioniert“. Keine Prüfung am Gerät oder im Simulator, kein Code dafür; fällt in der Testwoche auf, falls etwas nicht stimmt (P4)
 

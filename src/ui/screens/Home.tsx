@@ -495,7 +495,8 @@ export function Home({
 		if (hit.name === "ball" || hit.name === "toy") use(hit.name);
 	}, [hit]);
 
-	// Ruft eine Blase neu, vibriert das Handy kurz – nur bei offener App und eingeschalteter Vibration (M2.10)
+	// Ruft eine Blase neu, meldet sich Mochipo selbst mit seinem Laut (M4.1, CP3), und das Handy
+	// vibriert kurz – nur bei offener App und eingeschalteter Vibration (M2.10)
 	const calling =
 		state && pet && !state.death && !state.vacation
 			? NEEDS.filter((need) => callsOf(need, state, pet)).join(" ")
@@ -504,13 +505,18 @@ export function Home({
 	useEffect(() => {
 		const before = calledBefore.current;
 		calledBefore.current = calling;
-		if (before === undefined || !game.settings.value.vibration) return;
-		const fresh = calling
-			.split(" ")
-			.some((need) => need !== "" && !before.split(" ").includes(need));
+		if (before === undefined) return;
+		const known = before.split(" ");
+		const now = calling.split(" ");
+		const fresh = NEEDS.find(
+			(need) => now.includes(need) && !known.includes(need),
+		);
+		if (!fresh || document.visibilityState !== "visible") return;
+		// Nicht mitten in ein Spiel hinein
+		if (!playing) director.call(fresh);
 		// Vor der ersten Berührung lässt der Browser keine Vibration zu
 		const touched = navigator.userActivation?.hasBeenActive ?? true;
-		if (fresh && touched && document.visibilityState === "visible")
+		if (game.settings.value.vibration && touched)
 			navigator.vibrate?.(CALL_VIBRATION);
 	}, [calling]);
 
@@ -701,6 +707,9 @@ export function Home({
 		if (care === undefined) return;
 		if (care === "light") {
 			director.perform(current.lightOn ? "light-off" : "light-on");
+			// Der Schalter klickt nur, wenn das Licht wirklich wechselt (M4.1, CP6)
+			if (session.state.value?.lightOn !== current.lightOn)
+				game.sound.world("switch");
 			return;
 		}
 		if (care === "meal") {

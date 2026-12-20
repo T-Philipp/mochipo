@@ -7,14 +7,18 @@ import {
 	BIRD_CUES,
 	BIRD_VOICE,
 	CLIP_CUES,
+	CUE_VARIANTS,
 	CUES,
 	type CueName,
 	MOOD_CUES,
 	mouthLevel,
+	type Note,
 	phraseOf,
+	pickVariant,
 	resolveCue,
 	talksOver,
 	type Voice,
+	variantsOf,
 	voiceFor,
 } from "./sounds";
 
@@ -198,5 +202,88 @@ describe("Vogelrufe (M2.17)", () => {
 		const events = resolveCue(BIRD_CUES.tschilp, BIRD_VOICE, 0, () => 0.5);
 		expect(phraseOf(events)).toBeUndefined();
 		expect(mouthLevel(events, 0.05)).toBe(0);
+	});
+});
+
+/** Alle Töne eines Lauts für kleine und große Figuren und jeden Charakter im angenehmen Bereich? */
+function expectPleasant(name: string, notes: readonly Note[]) {
+	for (const size of [1, 0.62]) {
+		for (const character of Object.values(CHARACTERS)) {
+			const each = voiceFor(size, character.voice, character.tempo, 1);
+			for (const event of resolveCue(notes, each, 0, () => 1)) {
+				for (const hertz of [event.fromHz, event.toHz]) {
+					expect(hertz, name).toBeGreaterThan(110);
+					expect(hertz, name).toBeLessThan(1200);
+				}
+				expect(event.length, name).toBeGreaterThan(0.04);
+			}
+		}
+	}
+}
+
+describe("Fassungen häufiger Laute (M4.1, CP5)", () => {
+	it("gibt es für Kichern, „hm-hm“, „mh“ und Gurren, je mindestens zwei weitere", () => {
+		for (const name of ["giggle", "hmhm", "hum", "coo"] as const)
+			expect(variantsOf(name).length, name).toBeGreaterThanOrEqual(3);
+		// Die erste Fassung ist die ursprüngliche; ein Laut ohne weitere hat nur sie
+		expect(variantsOf("giggle")[0]).toBe(CUES.giggle);
+		expect(variantsOf("praise")).toEqual([CUES.praise]);
+	});
+
+	it("bleiben derselbe Laut: nur Stimme, dieselben Vokale, ähnlich lang, nie piepsig", () => {
+		for (const [name, variants] of Object.entries(CUE_VARIANTS)) {
+			const original: readonly Note[] = CUES[name as CueName];
+			const vowels = new Set(original.map((note) => note.vowel));
+			const length = Math.max(...original.map((note) => note.at + note.length));
+			for (const notes of variants) {
+				for (const note of notes) {
+					expect(note.kind, name).toBe("voice");
+					expect(vowels.has(note.vowel), name).toBe(true);
+				}
+				const end = Math.max(...notes.map((note) => note.at + note.length));
+				expect(Math.abs(end - length), name).toBeLessThanOrEqual(0.15);
+				expectPleasant(name, notes);
+			}
+		}
+	});
+
+	it("wählt zufällig, aber nie zweimal hintereinander dieselbe Fassung", () => {
+		expect(pickVariant(1, undefined, 0.7)).toBe(0);
+		expect(pickVariant(1, 0, 0.7)).toBe(0);
+		expect([0, 0.5, 0.99].map((r) => pickVariant(3, undefined, r))).toEqual([
+			0, 1, 2,
+		]);
+		for (const last of [0, 1, 2])
+			for (const random of [0, 0.25, 0.5, 0.75, 0.999]) {
+				const next = pickVariant(3, last, random);
+				expect(next).not.toBe(last);
+				expect(next).toBeGreaterThanOrEqual(0);
+				expect(next).toBeLessThan(3);
+			}
+		// Jede andere Fassung ist erreichbar
+		expect(new Set([0, 0.999].map((r) => pickVariant(3, 1, r)))).toEqual(
+			new Set([0, 2]),
+		);
+	});
+});
+
+describe("Rufe (M4.1, CP3)", () => {
+	it("klingen mit Mochipos Stimme, kurz und nie piepsig, in beiden Fassungen", () => {
+		for (const name of ["ask", "ugh"] as const) {
+			const variants = variantsOf(name);
+			// Philipp fand je beide gut (CR): Sie wechseln sich ab
+			expect(variants.length, name).toBe(2);
+			for (const notes of variants) {
+				expect(
+					notes.every((note) => note.kind === "voice"),
+					name,
+				).toBe(true);
+				expect(
+					Math.max(...notes.map((note) => note.at + note.length)),
+					name,
+				).toBeLessThanOrEqual(0.6);
+				expectPleasant(name, notes);
+			}
+		}
 	});
 });

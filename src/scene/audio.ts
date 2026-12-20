@@ -1,5 +1,5 @@
 /**
- * Klangerzeugung der Klang-Skizze (M0.6) mit Web Audio – ohne Tondateien.
+ * Klangerzeugung mit Web Audio – ohne Tondateien (seit M0.6, fertig gemacht in M4.1).
  *
  * Gegen den Eindruck von „MIDI-Gepiepe“: weiche Wellenformen, gleitende Tonhöhen,
  * Vokalfärbung über Filter, leichte Verstimmung bei jedem Laut. Kein Hall.
@@ -13,6 +13,7 @@ import {
 	type MusicVariant,
 	type PieceName,
 	piece,
+	type WorldSound,
 } from "./music";
 import {
 	BIRD_CUES,
@@ -23,10 +24,12 @@ import {
 	mouthLevel,
 	type Phrase,
 	phraseOf,
+	pickVariant,
 	resolveCue,
 	type SoundEvent,
 	talksOver,
 	type Voice,
+	variantsOf,
 } from "./sounds";
 
 export interface Sound {
@@ -42,6 +45,11 @@ export interface Sound {
 	music(name: PieceName, seconds?: number, delay?: number): void;
 	/** Fassung der Musik, zum Anhören in der Werkbank und im Zeitraffer (`?klang=…`). */
 	setMusic(variant: MusicVariant): void;
+	/**
+	 * Geräusch eines Dings der Welt (M4.1, CP6): Lichtschalter, Ball am Boden, Rubbeln.
+	 * `strength`: 0..1, etwa wie hart der Ball aufkommt.
+	 */
+	world(name: WorldSound, strength?: number): void;
 	/** Wie weit der Mund gerade vom Sprechen offen steht, 0..1. */
 	level(): number;
 	setMuted(muted: boolean): void;
@@ -670,6 +678,76 @@ function playKnock(context: BaseAudioContext, out: AudioNode, tone: Played) {
 	run([knock], tone);
 }
 
+/** Hüllkurve eines kurzen Geräuschs, das weich an- und abschwillt. */
+function swell(
+	context: BaseAudioContext,
+	tone: Played,
+	peak: number,
+	attack: number,
+): GainNode {
+	const amp = context.createGain();
+	const end = tone.start + tone.length;
+	amp.gain.setValueAtTime(0, tone.start);
+	amp.gain.linearRampToValueAtTime(peak, tone.start + attack);
+	amp.gain.linearRampToValueAtTime(0, end);
+	return amp;
+}
+
+/** Lichtschalter: ein kurzes, gedämpftes Klicken – wenig Rauschen und ein kleiner Stoß. */
+function playClick(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const noise = context.createBufferSource();
+	noise.buffer = noiseOf(context);
+	const band = context.createBiquadFilter();
+	band.type = "bandpass";
+	band.frequency.value = 900;
+	band.Q.value = 1.5;
+	noise
+		.connect(band)
+		.connect(struck(context, tone, tone.gain * 1.4, 0.008))
+		.connect(out);
+	noise.start(tone.start);
+	noise.stop(tone.start + tone.length + 0.05);
+	const body = sine(context, 320);
+	body.frequency.setValueAtTime(320, tone.start);
+	body.frequency.exponentialRampToValueAtTime(200, tone.start + 0.03);
+	body.connect(struck(context, tone, tone.gain * 0.65, 0.012)).connect(out);
+	run([body], tone);
+}
+
+/** Ball am Boden: ein Gummiball – der Aufprall mit einem kurzen, federnden Oberton. */
+function playBounce(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const thump = sine(context, tone.hz * 1.4);
+	thump.frequency.setValueAtTime(tone.hz * 1.4, tone.start);
+	thump.frequency.exponentialRampToValueAtTime(tone.hz, tone.start + 0.06);
+	thump.connect(struck(context, tone, tone.gain * 0.8, 0.03)).connect(out);
+	const spring = sine(context, tone.hz * 2);
+	spring.frequency.setValueAtTime(tone.hz * 2, tone.start);
+	spring.frequency.exponentialRampToValueAtTime(
+		tone.hz * 2.7,
+		tone.start + 0.1,
+	);
+	spring.connect(struck(context, tone, tone.gain * 0.3, 0.04)).connect(out);
+	run([thump, spring], tone);
+}
+
+/** Rubbeln: weiches Wischen – gefiltertes Rauschen, das an- und abschwillt. */
+function playSwish(context: BaseAudioContext, out: AudioNode, tone: Played) {
+	const noise = context.createBufferSource();
+	noise.buffer = noiseOf(context);
+	noise.loop = true;
+	const band = context.createBiquadFilter();
+	band.type = "bandpass";
+	band.Q.value = 1.4;
+	band.frequency.setValueAtTime(480, tone.start);
+	band.frequency.linearRampToValueAtTime(820, tone.start + tone.length);
+	noise
+		.connect(band)
+		.connect(swell(context, tone, tone.gain * 1.6, tone.length * 0.35))
+		.connect(out);
+	noise.start(tone.start);
+	noise.stop(tone.start + tone.length + 0.02);
+}
+
 const INSTRUMENTS: Readonly<
 	Record<
 		Instrument,
@@ -682,6 +760,9 @@ const INSTRUMENTS: Readonly<
 	pad: playPad,
 	crack: playCrack,
 	knock: playKnock,
+	click: playClick,
+	bounce: playBounce,
+	swish: playSwish,
 };
 
 /** Schließt die Töne eines Stücks an `out` an; `start` in der Uhr des Kontexts. */
@@ -738,6 +819,8 @@ export function createSound(): Sound {
 	let phrases: Phrase[] = [];
 	/** Sammelschiene der Laute; `hush` ersetzt sie, damit Altes verstummt. */
 	let bus: GainNode | undefined;
+	/** Zuletzt gespielte Fassung je Laut (M4.1, CP5): nie zweimal hintereinander dieselbe. */
+	const lastVariant = new Map<CueName, number>();
 
 	return {
 		unlock() {
@@ -757,8 +840,16 @@ export function createSound(): Sound {
 			const now = context.currentTime;
 			pending = pending.filter((event) => event.start + event.length > now);
 			phrases = phrases.filter((phrase) => phrase.end > now);
+			// Häufige Laute haben mehrere Fassungen (M4.1, CP5)
+			const variants = variantsOf(cue);
+			const index = pickVariant(
+				variants.length,
+				lastVariant.get(cue),
+				Math.random(),
+			);
+			lastVariant.set(cue, index);
 			const events = resolveCue(
-				CUES[cue],
+				variants[index] ?? CUES[cue],
 				{ ...voice, pitch: voice.pitch * pitch },
 				now + 0.02 + delay,
 				Math.random,
@@ -795,6 +886,17 @@ export function createSound(): Sound {
 		},
 		setMusic(next) {
 			variant = next;
+		},
+		world(name, strength = 1) {
+			if (!context || !bus || silent() || context.state !== "running") return;
+			const loud = Math.min(1, Math.max(0, strength));
+			renderMusic(
+				context,
+				bus,
+				piece(name).map((note) => ({ ...note, gain: note.gain * loud })),
+				variant,
+				context.currentTime + 0.01,
+			);
 		},
 		level() {
 			if (!context || silent()) return 0;

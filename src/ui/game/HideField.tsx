@@ -106,7 +106,7 @@ export function useHide(game: Game, active: boolean): Hide {
 		stage?.moveTo(0);
 	}
 
-	/** Das Versteck raschelt ab und zu; Mochipo kichert leise dahinter. */
+	/** Das Versteck raschelt ab und zu: Der Busch wackelt, ohne Laut. */
 	function startRustle(spot: number) {
 		stopRustle();
 		const seconds = rustleSeconds(skill.current);

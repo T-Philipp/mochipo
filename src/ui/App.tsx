@@ -50,32 +50,27 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 
 	// Das Spiel rechnet regelmäßig bis jetzt; wer hinsieht, hat ein Quengeln gesehen
 	useEffect(() => {
-		const update = () => {
-			session.refresh(document.visibilityState === "visible");
+		// `arriving`: Der Spieler kommt gerade (Laden, Rückkehr). Wer wieder hinsieht, wird nach einer
+		// Pause begrüßt (M2.8) – die Regie plant das, bevor die Stimmung wechselt, damit sie weiß, ob
+		// deren Laut der Begrüßung Platz machen soll (M4.1, CP2 b)
+		const update = (arriving = false) => {
+			const visible = document.visibilityState === "visible";
+			session.refresh(visible);
+			if (arriving && visible) director.greet();
 			director.sync();
-		};
-		// Wer wieder hinsieht, wird nach einer Pause begrüßt; wer wegsieht, wird gemerkt (M2.8)
-		const greet = () => {
-			if (document.visibilityState === "visible") director.greet();
 		};
 		// Wer wegsieht, bekommt eine wartende neue Version, sobald der Stand gespeichert ist (M2.9, T2)
 		const onVisibility = () => {
-			update();
+			update(true);
 			if (document.visibilityState === "hidden")
 				void session.leave().then(whenHidden);
-			else {
-				greet();
-				checkForUpdate();
-			}
+			else checkForUpdate();
 		};
 		const onLeave = () => void session.leave();
 		// Wieder online: Ein Moment, dessen Bild fehlte, spielt jetzt (M2.9, T3 a)
 		const onOnline = () => director.retry();
-		void session.ready.then(() => {
-			update();
-			greet();
-		});
-		const timer = window.setInterval(update, game.refreshMs);
+		void session.ready.then(() => update(true));
+		const timer = window.setInterval(() => update(), game.refreshMs);
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
 		window.addEventListener("online", onOnline);

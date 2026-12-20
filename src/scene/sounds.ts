@@ -1,5 +1,5 @@
 /**
- * Klang-Skizze (M0.6): Laute als Daten. Reine Funktionen, ohne Browser.
+ * Laute als Daten (seit M0.6, fertig gemacht in M4.1). Reine Funktionen, ohne Browser.
  *
  * Ein Laut ist eine Folge von Tönen relativ zur Stimme eines Mochipos. Die Stimme ergibt
  * sich aus Größe, Charakter und Startwert – dieselben Laute klingen bei jedem anders.
@@ -99,9 +99,76 @@ export const CUES = {
 	boing: [{ kind: "boing", at: 0, length: 0.32, from: -15, to: -5, gain: 0.5 }],
 	/** Tropfen: beim Antippen und beim Landen. */
 	blub: [{ kind: "blub", at: 0, length: 0.13, from: -3, to: 8, gain: 0.45 }],
+	/** Ruf, wenn die Laune sinkt (M4.1, CP3): ein fragendes „mh-hm?“, das nach oben offen bleibt. Zweite Fassung in `CUE_VARIANTS`. */
+	ask: [voice(0, 0.14, 0, 1, "u", 0.6), voice(0.2, 0.26, 1, 5, "u", 0.65)],
+	/** Ruf, wenn es schmutzig ist (M4.1, CP3): ein kleines, fallendes „eh-ööh“. Zweite Fassung in `CUE_VARIANTS`. */
+	ugh: [voice(0, 0.14, 3, 2, "e", 0.6), voice(0.2, 0.3, 2, -3, "o", 0.6)],
 } as const satisfies Record<string, readonly Note[]>;
 
 export type CueName = keyof typeof CUES;
+
+/**
+ * Weitere Fassungen häufiger Laute (M4.1, CP5): Kichern, „hm-hm“, „mh“ und Gurren kommen an
+ * vielen Stellen vor und klängen sonst immer gleich. Jede Fassung bleibt derselbe Laut – gleiche
+ * Vokale, ähnliche Länge, anderer Verlauf. Die Rufe für Laune und Schmutz haben je eine zweite
+ * Fassung: Philipp fand beide gut (CR, 2026-12-20).
+ */
+export const CUE_VARIANTS: Readonly<
+	Partial<Record<CueName, readonly (readonly Note[])[]>>
+> = {
+	hum: [[voice(0, 0.3, 1, -1, "u")], [voice(0, 0.22, -1, 1, "u", 0.65)]],
+	giggle: [
+		[
+			voice(0, 0.1, 4, 6, "e", 0.9),
+			voice(0.13, 0.1, 3, 5, "e", 0.9),
+			voice(0.26, 0.15, 6, 9, "a", 0.95),
+		],
+		[
+			voice(0, 0.09, 2, 4, "e", 0.85),
+			voice(0.12, 0.09, 4, 6, "e", 0.9),
+			voice(0.24, 0.09, 5, 7, "e", 0.9),
+			voice(0.36, 0.14, 6, 9, "a", 0.95),
+		],
+	],
+	coo: [
+		[voice(0, 0.3, 5, 2, "u", 0.5), voice(0.36, 0.44, 3, 0, "o", 0.5)],
+		[voice(0, 0.28, 2, 4, "u", 0.5), voice(0.34, 0.46, 5, 0, "o", 0.5)],
+	],
+	hmhm: [
+		[voice(0, 0.12, 2, 3, "u", 0.75), voice(0.18, 0.14, 0, 2, "u", 0.75)],
+		[
+			voice(0, 0.1, 0, 1, "u", 0.7),
+			voice(0.15, 0.1, 1, 2, "u", 0.7),
+			voice(0.3, 0.13, 2, 4, "u", 0.75),
+		],
+	],
+	// Laune ruft: ein einziger, langer, steigender Ton
+	ask: [[voice(0, 0.4, -1, 5, "u", 0.65)]],
+	// Schmutz ruft: zwei kurze „eh-eh“
+	ugh: [[voice(0, 0.13, 1, 0, "e", 0.6), voice(0.19, 0.2, 1, -2, "e", 0.6)]],
+};
+
+/** Alle Fassungen eines Lauts, die erste ist die ursprüngliche. */
+export function variantsOf(name: CueName): readonly (readonly Note[])[] {
+	return [CUES[name], ...(CUE_VARIANTS[name] ?? [])];
+}
+
+/**
+ * Wählt eine Fassung: zufällig, aber nie zweimal hintereinander dieselbe. `last`: die zuletzt
+ * gespielte Fassung dieses Lauts, `random`: eine Zahl in 0..1.
+ */
+export function pickVariant(
+	count: number,
+	last: number | undefined,
+	random: number,
+): number {
+	if (count <= 1) return 0;
+	if (last === undefined)
+		return Math.min(count - 1, Math.floor(random * count));
+	// Unter den übrigen wählen und die zuletzt gespielte überspringen
+	const pick = Math.min(count - 2, Math.floor(random * (count - 1)));
+	return pick >= last ? pick + 1 : pick;
+}
 
 const chirp = (
 	at: number,

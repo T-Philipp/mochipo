@@ -72,6 +72,7 @@ import {
 	isAwayEvent,
 	planGreeting,
 } from "./greeting";
+import type { Need } from "./places";
 import type { Session } from "./session";
 import { learned, type TrickId } from "./tricks";
 import type { Act, MiniGame } from "./wishes";
@@ -111,6 +112,11 @@ export interface Director {
 	 * begrüßt Mochipo ihn, sobald die Bühne bereit ist. Steht ein Moment an, nicht (R4).
 	 */
 	greet(): void;
+	/**
+	 * Eine Bedürfnis-Blase ruft neu (M4.1, CP3): Mochipo meldet sich mit seinem Laut dazu. Nicht
+	 * im Schlaf, nicht als Ei und nicht, während es gerade reagiert.
+	 */
+	call(need: Need): void;
 	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
 	retry(): void;
 	/**
@@ -260,6 +266,16 @@ const STYLES: Readonly<Record<Change, ChangeStyle>> = {
 };
 /** So lange nach dem Erscheinen der Figur beginnt die Begrüßung (Platzhalter). */
 const GREET_DELAY_MS = 500;
+/**
+ * Ruft eine Blase neu, meldet sich Mochipo selbst (M4.1, CP3) – kein Ton der Bedienung. Hunger
+ * und Müdigkeit klingen wie die Stimmung dazu; Laune und Schmutz haben eigene Laute.
+ */
+const CALLS: Readonly<Record<Need, Reaction>> = {
+	hunger: { seconds: 0.8, sound: "hmhm" },
+	mood: { seconds: 0.9, sound: "ask" },
+	clean: { seconds: 0.9, sound: "ugh" },
+	sleep: { seconds: 1.3, sound: "yawn" },
+};
 /** So viele Ereignisse merkt sich die Regie für die kleine Zeile. */
 const AWAY_MAX = 60;
 /** So lange wartet ein Moment, dessen Bild fehlte, bis zum nächsten Versuch (Platzhalter). */
@@ -294,6 +310,8 @@ const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
 export function createDirector(session: Session): Director {
+	/** Eine Begrüßung ist angesetzt und beginnt gleich. */
+	let greetingSoon = false;
 	const look = signal<Look | undefined>(undefined);
 	let stage: Stage | undefined;
 	let character: CharacterName | undefined;
@@ -761,7 +779,9 @@ export function createDirector(session: Session): Director {
 			return;
 		}
 		shownMood = next;
-		stage.setMood(next, quiet);
+		// Steht eine Begrüßung an, wechselt die Stimmung leise (M4.1, CP2 b): Nie sprechen zwei Laute
+		// zugleich, und sonst bliebe die Begrüßung stumm
+		stage.setMood(next, quiet || dueGreeting !== undefined || greetingSoon);
 		welcome();
 	}
 
@@ -801,7 +821,9 @@ export function createDirector(session: Session): Director {
 		if (!due || !stage || playing) return;
 		dueGreeting = undefined;
 		const on = stage;
+		greetingSoon = true;
 		later(() => {
+			greetingSoon = false;
 			const state = session.state.value;
 			const pet = session.pet.value;
 			if (stage !== on || playing || !state || !pet) return;
@@ -937,7 +959,17 @@ export function createDirector(session: Session): Director {
 			const moment = momentOf(pet.shown ?? now, now) !== "none";
 			// Jede Rückkehr plant neu: Eine liegengebliebene Begrüßung verfällt
 			dueGreeting = planGreeting(state, pet, away, moment);
-			welcome();
+			// Erst die Stimmung, dann die Begrüßung: `sync` weiß jetzt, dass eine ansteht (M4.1, CP2 b)
+			sync();
+		},
+		call(need) {
+			const state = session.state.value;
+			if (!stage || playing || !state) return;
+			if (state.death || state.asleep || state.vacation || state.form === "egg")
+				return;
+			// Reagiert es gerade oder wird gleich begrüßt, redet der Ruf nicht dazwischen
+			if (performance.now() < busyUntil || greetingSoon || dueGreeting) return;
+			react(CALLS[need]);
 		},
 		endDemo() {
 			if (!memory.value?.demo) return;

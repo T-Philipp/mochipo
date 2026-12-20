@@ -13,13 +13,19 @@
 /** Rollen in einem Stück; die Fassung bestimmt, welches Instrument sie spielt. */
 export type Role = "lead" | "sparkle" | "pad" | "bass";
 
-/** Instrumente der Klangerzeugung. „crack“ und „knock“ sind Geräusche am Ei. */
-export type Instrument =
-	"bell" | "musicbox" | "harp" | "pad" | "crack" | "knock";
+/**
+ * Geräusche mit festem Instrument: „crack“ und „knock“ am Ei, dazu die Dinge der Welt (M4.1, CP6;
+ * von Philipp aus je zwei Fassungen gewählt, CR) – der Klick des Lichtschalters, der Gummiball am
+ * Boden („bounce“) und das Wischen beim Rubbeln („swish“).
+ */
+export type Noise = "crack" | "knock" | "click" | "bounce" | "swish";
+
+/** Instrumente der Klangerzeugung. */
+export type Instrument = "bell" | "musicbox" | "harp" | "pad" | Noise;
 
 export interface MusicNote {
 	/** Eine Rolle oder ein festes Instrument. */
-	readonly play: Role | "crack" | "knock";
+	readonly play: Role | Noise;
 	/** Beginn in Sekunden ab Start des Stücks. */
 	readonly at: number;
 	readonly length: number;
@@ -145,8 +151,56 @@ const CRACK: readonly MusicNote[] = [n("crack", 0, 0.09, 0, 0.6)];
 /** Antippen des Eis: ein weiches Klopfen. */
 const KNOCK: readonly MusicNote[] = [n("knock", 0, 0.08, -2, 0.5)];
 
+/**
+ * Abschied (M4.1, CP4; von Philipp aus drei Fassungen gewählt, CR): Das Wiegenlied vom Schlüpfen
+ * (`WELCOME`) kehrt wieder, halb so schnell und leiser, und endet nicht oben, sondern kommt auf dem
+ * Ton an, mit dem es begann. Leise und ruhig, „nichts Gruseliges“ (`docs/design.md`).
+ */
+const FAREWELL: readonly MusicNote[] = [
+	n("pad", 0, 4.6, 0, 0.16),
+	n("pad", 0, 4.6, 4, 0.14),
+	n("lead", 0, 0.8, 12, 0.26),
+	n("lead", 0.55, 0.8, 16, 0.26),
+	n("lead", 1.1, 0.8, 19, 0.26),
+	n("lead", 1.65, 0.9, 16, 0.24),
+	n("lead", 2.3, 2.3, 12, 0.26),
+];
+
+/** Dinge der Welt (M4.1, CP6): Lichtschalter, Ball am Boden, Rubbeln beim Baden. */
+export type WorldSound = "switch" | "ball" | "rub";
+
+const WORLD: Readonly<Record<WorldSound, readonly MusicNote[]>> = {
+	switch: [n("click", 0, 0.05, 0, 0.4)],
+	// Höher als ein echter Aufprall, damit ihn auch ein Handy-Lautsprecher wiedergibt
+	ball: [n("bounce", 0, 0.16, -5, 0.36)],
+	rub: [n("swish", 0, 0.13, 0, 0.35)],
+};
+
 export type PieceName =
-	"rise" | "climax" | "fanfare" | "welcome" | "calm" | "crack" | "knock";
+	| "rise"
+	| "climax"
+	| "fanfare"
+	| "welcome"
+	| "calm"
+	| "crack"
+	| "knock"
+	| "farewell"
+	| WorldSound;
+
+/** Alle Stücke, etwa für Tests. */
+export const PIECE_NAMES: readonly PieceName[] = [
+	"rise",
+	"climax",
+	"fanfare",
+	"welcome",
+	"calm",
+	"crack",
+	"knock",
+	"farewell",
+	"switch",
+	"ball",
+	"rub",
+];
 
 /** Die Töne eines Stücks. `seconds`: Länge des Aufbaus („rise“), sonst ohne Bedeutung. */
 export function piece(name: PieceName, seconds = 4): readonly MusicNote[] {
@@ -165,6 +219,10 @@ export function piece(name: PieceName, seconds = 4): readonly MusicNote[] {
 			return CRACK;
 		case "knock":
 			return KNOCK;
+		case "farewell":
+			return FAREWELL;
+		default:
+			return WORLD[name];
 	}
 }
 
@@ -173,8 +231,9 @@ export function instrumentOf(
 	note: MusicNote,
 	variant: MusicVariant,
 ): Instrument {
-	if (note.play === "crack" || note.play === "knock") return note.play;
-	return MUSIC_VARIANTS[variant][note.play];
+	if (note.play in MUSIC_VARIANTS[variant])
+		return MUSIC_VARIANTS[variant][note.play as Role];
+	return note.play as Noise;
 }
 
 /** Frequenz in Hertz zu Halbtönen über dem eingestrichenen C. */

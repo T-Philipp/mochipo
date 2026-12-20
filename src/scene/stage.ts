@@ -379,6 +379,8 @@ const MAX_PIXEL_RATIO = 3;
 /** Schlüpfen: so lange leuchtet der Schein, so lange liegen die Schalenhälften. */
 const GLOW_SECONDS = 0.9;
 const BURST_SECONDS = 2.4;
+/** Ab dieser Geschwindigkeit klingt der Ball am Boden so laut, wie er kann (Welt je Sekunde, Platzhalter). */
+const BALL_LOUD_SPEED = 2.5;
 /** Abschied: so lange hellt Mochipo auf, so lange schwebt das Licht. Platzhalter. */
 const AWAY = { rise: 1.6, float: 2.6 } as const;
 /** Lichtpünktchen und Funken schimmern golden (CC2); bei der Reifeform rosa (CC5). */
@@ -549,9 +551,10 @@ const KEEPSAKE_SLOTS = [
 const KEEPSAKE_SIZE = 0.26;
 
 /** Stumm: für eine Bühne ohne Klang. */
-const SILENT: Pick<Sound, "play" | "level" | "hush" | "music"> = {
+const SILENT: Pick<Sound, "play" | "level" | "hush" | "music" | "world"> = {
 	play() {},
 	music() {},
+	world() {},
 	level: () => 0,
 	hush() {},
 };
@@ -1500,7 +1503,7 @@ export function createStage(options: StageOptions): Stage {
 		const loops = Math.floor(clipTime / CLIPS[mood.clip].duration);
 		if (loops > loopsHeard) {
 			loopsHeard = loops;
-			if (repeating) sound.play(repeating, voice);
+			if (repeating && !voiceless()) sound.play(repeating, voice);
 		}
 
 		// Einfälle: nur wenn Mochipo zufrieden ist und gerade nichts anderes passiert
@@ -1833,6 +1836,9 @@ export function createStage(options: StageOptions): Stage {
 					options.onPetal?.(name, event.kind === "caught");
 					continue;
 				}
+				// Der Ball kommt am Boden auf (M4.1, CP6): je härter, desto lauter
+				if (event.kind === "landed" && entry.prop.kind === "ball")
+					sound.world("ball", event.speed / BALL_LOUD_SPEED);
 				if (event.kind !== "hit" || !shown || !world.dome) continue;
 				// Getroffen: eine Welle an der Stelle, Mochipo wankt vom Ball weg und staucht sich
 				const strength = Math.min(1, event.speed / 3);
@@ -2284,6 +2290,20 @@ export function createStage(options: StageOptions): Stage {
 				style === "bloom" ? PINK : GOLD,
 			);
 		}
+	}
+
+	/**
+	 * Hat gerade keine Stimme für Stimmungen (M4.1, CP2): das Ei (es klopft und knackt nur), und
+	 * ein Mochipo, das nicht zu sehen ist oder gerade geht – nach dem Abschied schnarchte es sonst
+	 * unsichtbar weiter.
+	 */
+	function voiceless(): boolean {
+		return (
+			shownName === EGG_FIGURE ||
+			shownName === burstFigure ||
+			hiddenFigure ||
+			away !== undefined
+		);
 	}
 
 	/** Ein Schritt des Abschieds: aufhellen, dann statt der Figur ein Licht, das aufsteigt. */
@@ -2861,7 +2881,9 @@ export function createStage(options: StageOptions): Stage {
 		mood = next;
 		repeating = repeat ? cue : undefined;
 		loopsHeard = 0;
-		if (!quiet) sound.play(cue, voice, 0.12);
+		// Auch nicht in einem verdeckten Tab: Dort sieht niemand, wem die Stimme gehört (M4.1, CP2 d)
+		if (!quiet && !voiceless() && document.visibilityState !== "hidden")
+			sound.play(cue, voice, 0.12);
 		isContent = content;
 		clipTime = 0;
 		lookUntil = 0;
@@ -3074,6 +3096,8 @@ export function createStage(options: StageOptions): Stage {
 				return Promise.resolve();
 			}
 			away?.done();
+			// Das Wiegenlied vom Schlüpfen kehrt leise wieder (M4.1, CP4)
+			sound.music("farewell");
 			return new Promise<void>((resolve) => {
 				away = { age: 0, done: resolve };
 			});

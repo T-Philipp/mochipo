@@ -129,6 +129,7 @@ export function SceneItem(props: SceneItemProps) {
 			if (sinceFoam > FOAM_EVERY_PX) {
 				sinceFoam = 0;
 				stage.addFoam(at);
+				game.sound.world("rub");
 				// Seife: Mochipo kneift die Augen zusammen (M3.17, BT)
 				game.director.react(SOAPED);
 			}
@@ -225,6 +226,7 @@ export function SceneItem(props: SceneItemProps) {
 		if (current.sinceFoam > FOAM_EVERY_PX) {
 			current.sinceFoam = 0;
 			stage.addFoam(at);
+			game.sound.world("rub");
 			stage.attend();
 			game.director.react(SOAPED);
 		}

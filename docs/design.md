@@ -33,7 +33,16 @@ Erzeugt im Browser, ohne Tondateien. Die Laute sind Daten; die Stimme ergibt sic
 
 Was Philipp bisher gesagt hat: nicht piepsig, nicht grell, kein MIDI-Gepiepe, keine doppelt klingenden oder roboterhaften Töne. Technische Lehren stehen in `docs/stand.md`.
 
-**Arbeitsweise:** Claude kann Klang nicht hören. Klang-Änderungen werden erst lokal angehört und dann gepusht; angeboten werden Varianten zum Vergleich.
+**Arbeitsweise:** Claude kann Klang nicht hören. Klang-Änderungen werden erst lokal angehört und dann gepusht; angeboten werden Varianten zum Vergleich. Vorher misst Claude: Jeder neue Klang wird ohne Lautsprecher gerendert (`OfflineAudioContext` mit `createChain`) und mit abgenommenen Lauten verglichen – Pegel, Schwerpunkt des Spektrums, Anteil über 1,5 kHz. Richtwerte der abgenommenen Stimme: Schwerpunkt 470 bis 700 Hz, nichts über 1,5 kHz; Geräusche wie Klopfen und Tropfen: Spitze um −11 dB, Schwerpunkt 200 bis 450 Hz.
+
+**Fertig gemacht in M4.1 (2026-12-20, CQ und CR):**
+
+- **Wer eine Stimme hat:** nur ein Mochipo, das zu sehen ist. Das Ei klopft und knackt; nach dem Abschied und im Versteck schweigt die Stimmung. Ein verdeckter Tab macht keine Stimmungslaute.
+- **Nie zwei Laute zugleich:** Der zweite entfällt ganz. Bei der Rückkehr geht deshalb die Begrüßung vor, die Stimmung wechselt dann leise.
+- **Rufe:** Ruft eine Blase neu, meldet sich Mochipo selbst – Hunger „hm-hm“, Müdigkeit Gähnen, Laune ein fragendes „mh-hm?“ (`ask`), Schmutz ein fallendes „eh-ööh“ (`ugh`), die beiden neuen in je zwei Fassungen im Wechsel. Die Bedienung selbst bleibt stumm, es gibt keine Tastentöne.
+- **Abwechslung:** Kichern, „hm-hm“, „mh“ und Gurren haben je drei Fassungen; nie erklingt zweimal hintereinander dieselbe.
+- **Abschied:** Das Wiegenlied vom Schlüpfen kehrt leise und halb so schnell wieder und kommt auf seinem ersten Ton an (`farewell` in `music.ts`).
+- **Dinge der Welt:** der Klick des Lichtschalters (nur, wenn das Licht wirklich wechselt), der Gummiball am Boden (je härter, desto lauter) und ein Wischen beim Rubbeln. Kein Regen: Rauschen wird leicht grell.
 
 ## Hintergründe
 
@@ -243,7 +252,7 @@ Alles sind Kombinationen aus dem Baukasten (Haltung, Augen, Mund, Effekte, Laut)
 | Berührung | Antippen je Charakter (genießen, hüpfen, Herzen), Ziehen und Nachwabbeln, in die Hand lehnen | Entwurf |
 | Spiel | hüpfen, jubeln | Entwurf |
 | Spiel | enttäuscht nach verlorenem Spiel | gebaut (M2.6, Reaktion `lost`) |
-| Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen als Reaktion `wakes`, wenn das Licht angeht |
+| Schlaf | einschlafen, aufwachen, gähnen | gebaut (M2.15 f): müde gähnen, Augen reiben, einnicken (`TIRED_ACTS`), ins Bett kuscheln (`TUCKED_IN`); aufwachen ohne eigene Reaktion: Die Stimmung wechselt, wenn das Licht angeht |
 | Einfälle | spontan hüpfen, wackeln, zur Seite schauen | Entwurf |
 | Begrüßung | beim Öffnen, je nach Abwesenheit und Charakter: freuen (drei Größen), matt freuen bei Hunger, Traurigkeit oder Krankheit, im Schlaf murmeln; kein Schmollen (2026-12-17) | gebaut aus dem Baukasten (M2.8), Platzhalter |
 | Schlaf | im Schlaf angetippt: ein Auge halb auf, grummeln, weiterschlafen | gebaut (M2.8), „ein Auge auf“ seit M3.17 |

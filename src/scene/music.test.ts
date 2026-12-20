@@ -4,19 +4,11 @@ import {
 	instrumentOf,
 	MUSIC_VARIANT,
 	MUSIC_VARIANTS,
-	type PieceName,
+	PIECE_NAMES,
 	piece,
 } from "./music";
 
-const PIECES: readonly PieceName[] = [
-	"rise",
-	"climax",
-	"fanfare",
-	"welcome",
-	"calm",
-	"crack",
-	"knock",
-];
+const PIECES = PIECE_NAMES;
 
 describe("Musik der großen Momente (M3.19, CC4)", () => {
 	it("bleibt im Klangbild „Rein“: kein Grundton über 1,1 kHz", () => {
