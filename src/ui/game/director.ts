@@ -472,11 +472,10 @@ export function createDirector(session: Session): Director {
 	}
 
 	/**
-	 * Figur und Charakter passend zum Zustand. Weicht er von dem ab, was der Spieler
-	 * zuletzt gesehen hat, spielt der Moment dazwischen: Schlüpfen, Entwicklung, Reifung
-	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
+	 * Sammelt ein, was seit dem letzten Mal geschah (Schlafen, Aufwachen, Ende einer Pause): daraus
+	 * entsteht die kleine Zeile der Begrüßung. Muss gelaufen sein, bevor eine Begrüßung geplant wird.
 	 */
-	function follow(state: PetState, pet: Pet) {
+	function gather(pet: Pet) {
 		// Ein neues Ei zählt seine Minuten wieder ab 0: Was das alte Tier tat, gilt nicht mehr
 		if (awayOf !== pet.id) {
 			awayOf = pet.id;
@@ -484,6 +483,15 @@ export function createDirector(session: Session): Director {
 		}
 		const events = session.takeEvents().filter(isAwayEvent);
 		if (events.length > 0) away = [...away, ...events].slice(-AWAY_MAX);
+	}
+
+	/**
+	 * Figur und Charakter passend zum Zustand. Weicht er von dem ab, was der Spieler
+	 * zuletzt gesehen hat, spielt der Moment dazwischen: Schlüpfen, Entwicklung, Reifung
+	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
+	 */
+	function follow(state: PetState, pet: Pet) {
+		gather(pet);
 		// Vorboten einer Entwicklung (CC1): nur melden, wenn es sich ändert
 		const soon = evolvesSoon(state);
 		if (soon !== anticipation) {
@@ -957,6 +965,9 @@ export function createDirector(session: Session): Director {
 				growths: state.growths,
 			};
 			const moment = momentOf(pet.shown ?? now, now) !== "none";
+			// Erst einsammeln, was in der Abwesenheit geschah: Seit M4.1 plant die Regie, bevor `sync`
+			// läuft, und der Zeile zur Nacht fehlten sonst die Ereignisse (gefunden vom End-to-End-Test)
+			gather(pet);
 			// Jede Rückkehr plant neu: Eine liegengebliebene Begrüßung verfällt
 			dueGreeting = planGreeting(state, pet, away, moment);
 			// Erst die Stimmung, dann die Begrüßung: `sync` weiß jetzt, dass eine ansteht (M4.1, CP2 b)
