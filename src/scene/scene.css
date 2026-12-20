@@ -78,7 +78,9 @@
  * Lichtung (y = 166, das sind 69,2 % der Bildhöhe).
  *
  * Alle Hintergründe liegen übereinander und sind geladen; zu sehen ist einer. So lädt ein
- * Wechsel nichts nach.
+ * Wechsel nichts nach. Die übrigen sind nach dem Überblenden ganz ausgeblendet (`visibility`),
+ * nicht nur durchsichtig: Sonst funkeln die Sterne der dunklen Bilder unsichtbar weiter, und
+ * der Browser zeichnet in jedem Bild neu.
  */
 .scene-backdrop {
 	position: absolute;
@@ -89,13 +91,18 @@
 	max-width: none;
 	transform: translate(-50%, -69.2%);
 	opacity: 0;
-	transition: opacity 0.5s ease;
+	visibility: hidden;
+	transition:
+		opacity 0.5s ease,
+		visibility 0s 0.5s;
 	pointer-events: none;
 	user-select: none;
 }
 
 .scene-backdrop[data-shown="true"] {
 	opacity: 1;
+	visibility: visible;
+	transition-delay: 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {

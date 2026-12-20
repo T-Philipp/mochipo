@@ -362,6 +362,22 @@ export function createProp(kind: PropKind, x: number, z: number, h = 0): Prop {
 	};
 }
 
+/** Hat die Feder ihr Ziel 1 erreicht und schwingt nicht mehr sichtbar? */
+const settled = (spring: Spring) =>
+	Math.abs(spring.value - 1) < 0.01 && Math.abs(spring.velocity) < 0.05;
+
+/**
+ * Bewegt sich der Gegenstand so, dass er jedes Bild des Bildschirms braucht (`pace.ts`)? Alles
+ * außer dem, was ruhig an seinem Platz liegt, hängt oder sitzt – ein Vogel am Platz wippt nur
+ * sacht.
+ */
+export function isMoving(prop: Prop): boolean {
+	if (prop.grip || prop.glide || prop.consumed || prop.leaving) return true;
+	if (!settled(prop.shown) || !settled(prop.squash)) return true;
+	if (prop.kind === "flyer" || prop.kind === "fixed") return false;
+	return !prop.resting;
+}
+
 /** Steckt ein Ball gerade in Mochipo (der Kuppel samt seinem Radius)? */
 export function insideDome(prop: Prop, radius: number, dome: Dome): boolean {
 	const nx = (prop.x - dome.x) / (dome.halfWidth + radius);

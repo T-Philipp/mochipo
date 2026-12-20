@@ -64,6 +64,31 @@ Gemessen am Arbeits-Mac mit dem fertigen Build (`vite preview`, wie live) in Pla
 
 Ruhig läuft es überall flüssig. Im Moment ruckelt es sechsfach gedrosselt kurz, vermutlich beim Hochladen der neuen Figur; in der Testwoche darauf achten. Größter Posten im Ruhezustand ist das Bild der Grundausstattung (1.024 × 1.792 px, rund 9,8 MB); vor M3.21 lag dort das ganze Bild der Gegenstände mit rund 22 MB. Die Zeichenfläche ist so groß wie der Bildschirm in echten Pixeln (Pixel 7: 1.082 × 2.202).
 
+## Messwerte Last in Ruhe (2026-12-20, Aufgabe „Spiel lastet schwache Handys aus“)
+
+Anlass: Auf einem schwachen Handy (Galaxy A16, 90 Hz) lief das Spiel flüssig, aber Android reagierte zäh, solange es offen war. Gemessen am Arbeits-Mac mit dem fertigen Build (`vite preview`) in Chromium ohne Oberfläche, Bildschirm 360 × 730 CSS-Pixel mit dreifacher Pixeldichte (wie das A16), 60 Hz, je zehn Sekunden, im Zeitraffer bei ×1. Gezählt sind die Bilder, in denen die Bühne zeichnet, ihre Pixel und die Paint-Ereignisse des Browsers (Tracing, `devtools.timeline`). Der Grafikchip selbst ist nicht gemessen; ob es auf dem A16 reicht, zeigt die Abnahme am Gerät (Checkbox unter P4).
+
+| Fall | | Bilder der Bühne/s | Zeichenfläche | Megapixel/s | Paint/s |
+| --- | --- | --- | --- | --- | --- |
+| Ei in Ruhe | vorher | 62 | 1.080 × 2.190 | 146 | 263 |
+| | nachher | 43 | 720 × 1.460 | 45 | 0 |
+| Mochipo in Ruhe, Zimmer hell | vorher | 62 | 1.080 × 2.190 | 146 | 518 |
+| | nachher | 30 | 720 × 1.460 | 32 | 0 |
+| Mochipo in Ruhe, Zimmer dunkel | nachher, Sterne fließend | 30 | 720 × 1.460 | 32 | 108 |
+| | nachher, Sterne in Stufen | 30 | 720 × 1.460 | 32 | 15 |
+| Finger zieht an Mochipo | vorher | 62 | 1.080 × 2.190 | 146 | 519 |
+| | nachher | 61 | 720 × 1.460 | 64 | 0 |
+
+Was sich geändert hat:
+
+- **Pixeldichte der Bühne höchstens 2** statt 3 (`MAX_PIXEL_RATIO` in `src/scene/stage.ts`): auf dem A16 44 % der Pixel.
+- **In Ruhe höchstens 30 Bilder/s** (`src/scene/pace.ts`): Die Schleife der Bühne lässt Bilder aus, solange nur die Haltung der Stimmung läuft (Atmen, Blinzeln). Volle Bildrate sofort bei Berührung, Reaktion, einmaliger Animation, einem Weg über die Bühne, großen Momenten, bewegten Gegenständen (`isMoving` in `props.ts`) und wenn das Ei kippelt; sie bleibt danach 1,5 s, bis die Federn ausgeschwungen sind. Ein ausgelassenes Bild rechnet das nächste nach (33 ms, unter der Grenze von 50 ms je Schritt). Das Ei kippelt alle paar Sekunden von selbst, deshalb liegt es über 30.
+- **Blasen schwappen nur noch kurz, wenn sich ihr Pegel ändert** (`.need-liquid` in `game.css`, `NeedBubble` in `Home.tsx`); vorher endlos, das waren rund 250 Paint/s.
+- **Nicht erwartet, größter Einzelposten:** Die vier dunklen Hintergründe lagen unsichtbar (`opacity: 0`) unter dem hellen, ihre Sterne funkelten weiter, und der Browser zeichnete in jedem Bild neu: rund 270 Paint/s und 1.450 Stil-Neuberechnungen je Sekunde, auch am hellen Tag. Jetzt sind verdeckte Hintergründe nach dem Überblenden ganz ausgeblendet (`visibility` in `scene.css`).
+- **Sterne funkeln in sechs Stufen statt fließend** (`twinkle` in `tools/backdrops.ts`): Fließend zeichnet der Browser das ganze Hintergrundbild in jedem Bild neu, die ganze Nacht. Sichtbar ist der Unterschied kaum (die Sterne sind einen Pixel groß); zurückzunehmen in einer Zeile.
+
+Nicht geändert: Die Glühwürmchen der dunklen Wiese wandern fließend und zeichnen dort weiter in jedem Bild neu (Beobachtungen).
+
 ## Messwerte Simulation (M1.9, 2026-12-16)
 
 Gemessen auf CachyOS (AMD Ryzen 7 7800X3D, Node 26.15.0, Vitest), Median aus sieben Läufen. **Zielwert: 8 Wochen am Stück unter 100 ms am Rechner**; auf einem Handy grob drei- bis fünfmal langsamer, noch nicht gemessen. Gebraucht wird das beim Öffnen nach langer Abwesenheit.
@@ -728,6 +753,10 @@ Vor Philipps Entscheidung (Häufchen nach 60 Minuten) hatte auch das sorgfältig
 
 ## Beobachtungen
 
+- **Jede Spielrunde macht zu 33 % einen Fleck, auch „Seifenblasen“ im Bad (Philipp, 2026-12-20):** `balance.dirt.perGame` gilt für jedes Spiel. Dass ausgerechnet das Spiel im Bad schmutzig macht, wirkt unlogisch. Nur notiert, nicht geändert
+- **Andenken ähneln den Flecken (Philipp, 2026-12-20):** Andenken wie Keks und Kleeblatt sitzen wie die Flecken auf dem Körper und werden nirgends erklärt; ein Kind kann sie für Schmutz halten, der nicht abgeht. Nur notiert, nicht geändert
+- **Glühwürmchen der dunklen Wiese (2026-12-20):** Sie wandern fließend (SMIL in `meadow-dark.svg`); der Browser zeichnet das Hintergrundbild dort in jedem Bild neu, wie vorher bei den Sternen. In Stufen sähe das Wandern ruckelig aus; billiger ginge es nur als eigene kleine Elemente über dem Bild. Betrifft nur die Wiese bei Nacht
+- **Bild der Figur bei zweifacher Pixeldichte (2026-12-20):** Auf Geräten mit dreifacher Dichte zeichnet die Bühne seit heute mit zweifacher. Im Bildvergleich kaum zu sehen; fällt es am Gerät doch auf, ist es eine Zahl (`MAX_PIXEL_RATIO`)
 - **Erledigt in M3.21 (2026-12-19), Bild der Gegenstände in vier geteilt:** `gegenstaende.webp` hatte mit der Decke 64 von 64 Feldern (4 × 16) und wäre mit dem nächsten Gegenstand 4.352 px hoch geworden. Seit CM4 gibt es vier Bilder nach Anlass, jedes wächst in seiner Gruppe
 - **Alte Spielstände mit wartenden Häufchen (2026-12-19):** Wer unter Regelversion 14 abwesend mehrere fällige Häufchen gesammelt hat, bekommt sie beim nächsten Öffnen noch einmal gemeinsam; nur einmal, ohne Migration hingenommen
 - **Reifeform bei „Wochenendpause“ (2026-12-19):** Nach Regelversion 15 (Häufchen verteilt) erreicht das Profil die Reifeform in 59 statt 70 % der Leben, ohne Pflegefehler. Vermutlich verschobene Würfe, nicht untersucht; in M5.1 mit den Daten der Testwoche ansehen
@@ -829,6 +858,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen.
 
+- **2026-12-20 · Claude Code (Fable, Arbeits-Mac) · Außer der Reihe (Philipp): Spiel lastet schwache Handys aus** · Vorher und nachher gemessen (Abschnitt „Messwerte Last in Ruhe“): in Ruhe 30 statt 62 Bilder/s, 32 statt 146 Megapixel/s, 0 statt 518 Paint/s. Gebaut: Pixeldichte der Bühne höchstens 2; ruhiger Takt mit 30 Bildern/s (`src/scene/pace.ts`, `lively` in `stage.ts`, `isMoving` in `props.ts`), volle Rate bei Berührung, Spiel, Reaktion und Moment; Blasen schwappen nur beim Wechsel des Pegels. Dazu gefunden und behoben: Die verdeckten dunklen Hintergründe funkelten unsichtbar weiter und kosteten mehr als das Schwappen; Sterne funkeln in Stufen. 1110 Tests grün · offen: Abnahme auf dem Galaxy A16 mit 90 Hz (Checkbox unter P4); Glühwürmchen der dunklen Wiese (Beobachtungen)
 - **2026-12-20 · Claude Code (Fable, Arbeits-Mac) · M4.3 „Großes Aufräumen“, Schritt 1: Werkbank entfernt** · `src/spike/`, die Weiche `?durchstich` in `src/main.tsx` und die Texte `spike` sind weg. Mit ihr entfallen, weil nur sie es nutzte: Messwerte der Bühne (`Stats`, `onStats`), `shuffle` und `demo` der Bühne, `randomMood`; die Klangbilder der Stimme außer „Rein“ samt Vokalfärbung (`TIMBRES`, `formants`, der Vokal je Silbe – mit „Rein“ war er nie zu hören), `setTimbre`, `setPitch`; die Musikfassungen Glocken und Harfe samt `?klang=` (`music.ts` kennt nur noch die Spieluhr); die Vogelrufe Triller und Piu (`BIRD_CUE` ist „Tschilp“). 1102 Tests grün (zwei Tests von `randomMood` entfallen) · offen: der Rest von M4.3, dazu zwei Aufgaben von Philipp (Flecken, Last auf schwachen Handys)
 - **2026-12-20 · Claude Code (Fable, Arbeits-Mac) · End-to-End-Test nach M4.1 und M4.2 grün** · Von Philipp angesetzt. Zweiter Lauf auf dem endgültigen Stand: 2 von 2 grün, 15,4 Minuten, ohne Konsolenfehler und CSP-Verstöße; gepflegtes Leben 42 Tage über Wirbelwind, Strubbelkopf und Tobekatze bis zum Senior, 215 Besuche, keine Pflege ohne Wirkung, die Zeile zur Nacht kommt wieder. Der erste Lauf war rot (fehlende Zeile der Begrüßung, siehe unten). M4.1 und M4.2 gepusht · offen: M4.3 „Großes Aufräumen“ in einer frischen Sitzung
 - **2026-12-20 · Claude Code (Fable, Arbeits-Mac) · M4.1 und M4.2: Befunde der Prüfungen eingearbeitet** · Zwei frische Subagenten haben je einen Commit geprüft und nachgestellt. **M4.1:** (1) die fehlende Zeile der Begrüßung, schon behoben; (2) der Ball klang unter rund 43 Bildern je Sekunde beim Rollen in jedem Bild – jetzt klingt nur ein echter Aufprall (`thuds` in `props.ts`, mit Test); (3) nach dem Neuladen schnarchte das verstorbene Mochipo wieder und war sichtbar (der Abschied kam vor dem Bild der Figur) und (4) das neue Ei sprach kurz mit der alten Stimme – die Bühne merkt sich jetzt, wer fort ist, bis eine andere Figur erscheint (`departed`), die Regie holt die alte Figur beim neuen Ei nicht mehr zurück; (5) im verdeckten Tab begann das Wiegenlied sofort – es beginnt jetzt mit dem ersten Bild des Abschieds; (7) Einfälle klangen im verdeckten Tab – die Regel „verdeckt ist still“ steht jetzt für alle Laute in `audio.ts`. Dazu: kein Ruf für Blasen, die beim Laden schon rufen; ein müder Einfall redet nicht in die Begrüßung; die Fassung eines Lauts wird erst gemerkt, wenn er wirklich klingt. Nicht behoben (Beobachtungen): Schnarchen verdeckt das Murmeln. **M4.2:** Der unsichtbare Knopf zählt auch, solange die Bühne lädt, und nicht während eines Spiels; der Fokus kehrt auch nach Status → Album zum Album-Knopf zurück; der Ton wird auch per Tastendruck frei; gemerkt wird der Knopf zusätzlich über `click`; „{place} im Dunkeln“ als ein Text. 1104 Tests; im Browser: Klang 7, Tastatur 11, Installationshinweis 23 Prüfungen · offen: End-to-End-Test auf diesem Stand, dann pushen

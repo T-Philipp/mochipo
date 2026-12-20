@@ -77,15 +77,13 @@
 }
 
 /*
- * Füllstand (`--level`, 0 bis 1) wie Flüssigkeit in einer Glaskugel, seit M3.20 (CK3) mit
- * welliger Oberfläche, die leicht schwappt: eine Fläche ab knapp unter der Oberfläche, darauf
- * eine Reihe kleiner Bögen. Masken aus Verläufen, keine Bilddatei (die Content-Security-Policy
- * erlaubt kein `data:`). Lagen in festen Längen: Prozente in `mask-position` bezögen sich auf
- * den Restplatz, nicht auf die Blase.
+ * Füllstand (`--level`, 0 bis 1) wie Flüssigkeit in einer Glaskugel mit welliger Oberfläche:
+ * eine Fläche ab knapp unter der Oberfläche, darauf eine Reihe kleiner Bögen. Masken aus
+ * Verläufen, keine Bilddatei (die Content-Security-Policy erlaubt kein `data:`). Lagen in
+ * festen Längen: Prozente in `mask-position` bezögen sich auf den Restplatz, nicht auf die Blase.
  */
-.need::before {
+.need-liquid {
 	--surface: calc((1 - var(--level)) * 100cqi);
-	content: "";
 	position: absolute;
 	inset: 0;
 	z-index: -1;
@@ -95,9 +93,17 @@
 		linear-gradient(#000 0 0) 0 calc(var(--surface) + 3px) / 100% 100% no-repeat,
 		radial-gradient(circle at 50% 100%, #000 6px, transparent 6.5px) 0
 		calc(var(--surface) - 3px) / 16px 9px repeat-x;
-	animation: need-slosh 2.8s linear infinite;
 	/* Leer: auch keine Bögen am Boden */
 	opacity: clamp(0, var(--level) * 20, 1);
+}
+
+/*
+ * Die Flüssigkeit schwappt nur kurz, wenn sich der Pegel ändert, und kommt dann zur Ruhe: Das
+ * Element entsteht mit jedem neuen Pegel neu (`NeedBubble`). Endlos schwappend zeichnete jede
+ * Blase in jedem Bild neu, auch wenn niemand etwas tat.
+ */
+.need-liquid[data-slosh] {
+	animation: need-slosh 1.8s ease-out;
 }
 
 /* Glanzpunkt über Flüssigkeit und Symbol */
@@ -114,11 +120,12 @@
 	pointer-events: none;
 }
 
+/* Zwei Wellenlängen weit: Am Ende stehen die Bögen wieder, wo sie ruhen */
 @keyframes need-slosh {
 	to {
 		mask-position:
 			0 calc(var(--surface) + 3px),
-			16px calc(var(--surface) - 3px);
+			32px calc(var(--surface) - 3px);
 	}
 }
 
@@ -172,7 +179,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.need::before {
+	.need-liquid[data-slosh] {
 		animation: none;
 	}
 }

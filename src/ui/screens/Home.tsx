@@ -146,6 +146,14 @@ function NeedBubble(props: {
 	onPress: () => void;
 }) {
 	const Icon = NEED_ICONS[props.need];
+	// Zählt die Wechsel des Pegels: Mit jedem entsteht die Flüssigkeit neu und schwappt einmal
+	const changes = useRef({ level: props.level, count: 0 });
+	if (changes.current.level !== props.level)
+		changes.current = {
+			level: props.level,
+			count: changes.current.count + 1,
+		};
+	const { count } = changes.current;
 	const fill = t(`home.level.${props.need}`, { level: props.level });
 	const level = props.lightStillOn
 		? `${fill}. ${t("home.lightStillOn")}`
@@ -166,6 +174,11 @@ function NeedBubble(props: {
 				if (!props.resting) props.onPress();
 			}}
 		>
+			<span
+				class="need-liquid"
+				key={count}
+				data-slosh={count > 0 || undefined}
+			/>
 			<Icon />
 			{props.lightStillOn && (
 				<span class="need-badge">

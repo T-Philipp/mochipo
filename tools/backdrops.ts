@@ -120,7 +120,12 @@ function cloud(
 	return `<g fill="${fill}" opacity="${opacity}"><ellipse cx="${x}" cy="${y}" rx="${round(17 * s)}" ry="${round(7 * s)}"/><ellipse cx="${round(x - 8 * s)}" cy="${round(y - 4 * s)}" rx="${round(8 * s)}" ry="${round(6 * s)}"/><ellipse cx="${round(x + 6 * s)}" cy="${round(y - 6 * s)}" rx="${round(10 * s)}" ry="${round(7.5 * s)}"/></g>`;
 }
 
-/** Funkelnder Punkt (Stern im Dunkeln), funkelt langsam. */
+/**
+ * Funkelnder Punkt (Stern im Dunkeln). Er funkelt langsam und in Stufen statt fließend: Jede
+ * Änderung lässt den Browser das ganze Bild neu zeichnen, fließend also in jedem Bild des
+ * Bildschirms – die ganze Nacht, in der sonst nichts geschieht (gemessen im dunklen Zimmer: 108
+ * Neuzeichnungen je Sekunde fließend, rund 10 in Stufen).
+ */
 function twinkle(
 	x: number,
 	y: number,
@@ -128,7 +133,7 @@ function twinkle(
 	delay: number,
 	color = "#fff6cf",
 ) {
-	return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"><animate attributeName="opacity" values="1;0.3;1" dur="3.2s" begin="${delay}s" repeatCount="indefinite"/></circle>`;
+	return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"><animate attributeName="opacity" calcMode="discrete" values="1;0.75;0.5;0.3;0.5;0.75" dur="3.2s" begin="${delay}s" repeatCount="indefinite"/></circle>`;
 }
 
 /** Blume aus fünf Blütenblättern. */

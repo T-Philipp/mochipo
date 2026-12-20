@@ -127,10 +127,12 @@ import {
 	type Motion,
 	type MotionName,
 } from "./motion";
+import { createPace, isDue } from "./pace";
 import {
 	BASIC_SHEET,
 	createProp,
 	glideTo,
+	isMoving,
 	launch,
 	nudge,
 	type Prop,
@@ -363,7 +365,13 @@ export interface Stage {
 	destroy(): void;
 }
 
-const MAX_PIXEL_RATIO = 3;
+/**
+ * Mehr Pixel je CSS-Pixel zeichnet die Bühne nicht: Bei dreifacher Dichte wären es gut doppelt
+ * so viele wie bei zweifacher, und im Bildvergleich ist kaum ein Unterschied zu sehen.
+ */
+const MAX_PIXEL_RATIO = 2;
+/** Das Ei steht still: Ausschlag (Bogenmaß) und Tempo des Kippelns liegen darunter. */
+const ROCK_STILL = { value: 0.003, velocity: 0.02 } as const;
 /** Schlüpfen: so lange leuchtet der Schein, so lange liegen die Schalenhälften. */
 const GLOW_SECONDS = 0.9;
 const BURST_SECONDS = 2.4;
@@ -1098,6 +1106,11 @@ export function createStage(options: StageOptions): Stage {
 	/** Laufende einmalige Animation (Hüpfer, Wackeln); danach geht es mit der Stimmung weiter. */
 	let once: { clip: ClipName; time: number } | undefined;
 	let clipTime = 0;
+	/**
+	 * Eben hat sich etwas geändert, das ausschwingt, ohne Reaktion zu sein (neue Stimmung, neue
+	 * Figur, ein Stups): Das nächste Bild gilt als lebhaft (`lively`).
+	 */
+	let stirred = false;
 	let reaction: (Reaction & { until: number }) | undefined;
 	let idleIn = 4;
 	/** Bis hierhin beschäftigt sich jemand mit Mochipo; dann kommen Einfälle öfter. */
@@ -1245,6 +1258,7 @@ export function createStage(options: StageOptions): Stage {
 		if (shown !== next) {
 			shown = next;
 			shownName = wanted.figure;
+			stirred = true;
 			// Wer fort ist, bleibt es, auch wenn sein Bild erst jetzt geladen ist
 			if (departed === true) departed = wanted.figure;
 			if (departed !== wanted.figure) departed = undefined;
@@ -1445,6 +1459,7 @@ export function createStage(options: StageOptions): Stage {
 	 * Richtung beim Ei und an der Seite. Auch ohne Finger, über `pet` (Tastatur, Vorlesehilfe; M4.2).
 	 */
 	function tapped(zone: TouchZone, aside: number) {
+		stirred = true;
 		// Das Ei (M3.19, CA1, CA2): kippelt weg von der Hand, das Baby schaut kurz heraus
 		if (shownName === EGG_FIGURE) {
 			if (!hatching) {
@@ -2805,8 +2820,46 @@ export function createStage(options: StageOptions): Stage {
 	// --- Schleife ---
 	let handle = 0;
 	let last = performance.now();
+	const pace = createPace();
 
-	function frame(now: number) {
+	/**
+	 * Braucht gerade etwas jedes Bild des Bildschirms? Berührung, Reaktion oder einmalige
+	 * Animation, ein Weg über die Bühne, ein großer Moment, bewegte Gegenstände und alles, was
+	 * kurz aufblitzt. Für die Haltung der Stimmung allein genügt der ruhige Takt (`pace.ts`).
+	 */
+	function lively(): boolean {
+		if (
+			finger !== undefined ||
+			watchedScreen !== undefined ||
+			once !== undefined ||
+			reaction !== undefined ||
+			change !== undefined ||
+			hatching !== undefined ||
+			away !== undefined ||
+			light !== undefined ||
+			glow !== undefined ||
+			sparks !== undefined ||
+			bite !== undefined ||
+			ripples.length > 0 ||
+			foams.length > 0 ||
+			Math.abs(standTarget - standX) > 0.002
+		)
+			return true;
+		// Das Ei kippelt oder das Baby darin regt sich
+		if (
+			time < peekUntil ||
+			time < pushUntil ||
+			Math.abs(rock.value) > ROCK_STILL.value ||
+			Math.abs(rock.velocity) > ROCK_STILL.velocity
+		)
+			return true;
+		for (const { prop } of props.values()) if (isMoving(prop)) return true;
+		return false;
+	}
+
+	/** Rechnet und zeichnet ein Bild. */
+	function step(now: number) {
+		// Ein Schritt rechnet höchstens 50 ms nach, auch nach einem ausgelassenen Bild
 		const seconds = Math.min(0.05, Math.max(0, (now - last) / 1000));
 		last = now;
 
@@ -2845,7 +2898,12 @@ export function createStage(options: StageOptions): Stage {
 			drawMotes(true);
 			drawLight();
 		}
+	}
 
+	function frame(now: number) {
+		const due = isDue(pace, now, stirred || lively());
+		stirred = false;
+		if (due) step(now);
 		// Endet die Bühne während dieses Bildes (aus einem Rückruf), keine weitere Runde
 		if (!destroyed) handle = requestAnimationFrame(frame);
 	}
@@ -2859,6 +2917,7 @@ export function createStage(options: StageOptions): Stage {
 		quiet = false,
 	) {
 		mood = next;
+		stirred = true;
 		repeating = repeat ? cue : undefined;
 		loopsHeard = 0;
 		if (!quiet && !voiceless()) sound.play(cue, voice, 0.12);
