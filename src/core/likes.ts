@@ -1,5 +1,5 @@
 /**
- * Vorlieben (M3.13, AX1, AX2): womit man Mochipo freiwillig Freude macht. Reine Funktionen.
+ * Vorlieben: womit man Mochipo freiwillig Freude macht. Reine Funktionen.
  *
  * Jede Freude (ein Spiel, ein Ballpunkt, eine Übung, ein gezähltes Streicheln, ein Kuchen,
  * ein abgewaschener Fleck) schlägt ihre Beschäftigung im Katalog nach (`activityOf`) und
@@ -54,7 +54,7 @@ export function liked(
 	return { ...state, likes, likesAt: now };
 }
 
-/** Zählt, welches Gericht gewählt wurde (AX3). */
+/** Zählt, welches Gericht gewählt wurde (`PetState.dishes`). */
 export function chose(
 	state: PetState,
 	dish: string | undefined,
@@ -92,8 +92,12 @@ export function shareOf(
 	) as Record<PreferenceId, number>;
 }
 
+/** Wie stark eine Vorliebe ist: ihr Anteil, gemessen am Anteil für „voll“. Ohne Deckel. */
+export const strengthOf = (share: number, balance: Balance = BALANCE): number =>
+	share / balance.likes.shareForFull;
+
 /**
- * Andenken beim Verlassen einer Stufe (AX6): die stärkste Vorliebe, wenn ihr Anteil
+ * Andenken beim Verlassen einer Stufe: die stärkste Vorliebe, wenn ihr Anteil
  * deutlich ist (`keepsakeMin` gemessen wie ein Zug); sonst keins.
  */
 export function keepsakeOf(
@@ -105,8 +109,7 @@ export function keepsakeOf(
 	for (const id of PREFERENCE_IDS)
 		if (best === undefined || shares[id] > shares[best]) best = id;
 	if (best === undefined) return undefined;
-	const strength = shares[best] / balance.likes.shareForFull;
-	return strength >= balance.likes.keepsakeMin
+	return strengthOf(shares[best], balance) >= balance.likes.keepsakeMin
 		? { stage: state.stage, preference: best }
 		: undefined;
 }

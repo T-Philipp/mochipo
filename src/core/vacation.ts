@@ -1,23 +1,24 @@
 /**
- * Urlaubs-Modus (M1.13). Reine Funktionen.
+ * Urlaubs-Modus. Reine Funktionen.
  *
  * In der Pause altert Mochipo nicht, und es passiert nichts: Der Takt lässt nur die
  * Uhr laufen, Aktionen werden abgelehnt. Grenzen: Eine Pause dauert höchstens so lange,
  * wie die Zahlen sagen, und endet dann von selbst. Solange Mochipo kritisch ist, lässt
  * sie sich nicht einschalten.
  *
- * Platzhalter, nicht entschieden: Endet die Pause in der Schlafzeit, schläft Mochipo
+ * Annahme, nicht entschieden: Endet die Pause in der Schlafzeit, schläft Mochipo
  * im Dunkeln weiter. Auch ein Ei lässt sich pausieren. Zwischen zwei Pausen gibt es
  * keine Sperrfrist, und Tage mit Zuwendung zählen nach dem Kalender – wer Pausen
  * aneinanderreiht, sammelt sie ohne gelebte Zeit.
  */
-
 import type { ActionResult } from "./actions";
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG } from "./forms";
 import { isSleepTime } from "./sleep";
-import type { Catalog, Pet, PetState } from "./types";
+import type { Born, Catalog, PetState } from "./types";
 import { noticeWhining } from "./whining";
+
+type Vacation = NonNullable<PetState["vacation"]>;
 
 /** Schaltet die Pause ein. */
 export function startVacation(state: PetState): ActionResult {
@@ -30,7 +31,7 @@ export function startVacation(state: PetState): ActionResult {
 /** Beendet die Pause von Hand. */
 export function endVacation(
 	state: PetState,
-	pet: Pick<Pet, "createdAt">,
+	pet: Born,
 	catalog: Catalog = CATALOG,
 ): ActionResult {
 	if (state.death) return { ok: false, reason: "dead" };
@@ -39,12 +40,18 @@ export function endVacation(
 	return { ok: true, state: noticeWhining(resume(state, pet, catalog)) };
 }
 
+/** Die Uhr-Minute, in der die Pause ihre Höchstdauer erreicht und von selbst endet. */
+export const vacationEnd = (
+	vacation: Vacation,
+	balance: Balance = BALANCE,
+): number => vacation.since + balance.vacation.maxMinutes;
+
 /** Ist die Höchstdauer der Pause in dieser Uhr-Minute erreicht? */
 export const vacationIsOver = (
-	vacation: NonNullable<PetState["vacation"]>,
+	vacation: Vacation,
 	minute: number,
 	balance: Balance = BALANCE,
-): boolean => minute - vacation.since >= balance.vacation.maxMinutes;
+): boolean => minute >= vacationEnd(vacation, balance);
 
 /**
  * Lässt das Leben weitergehen.
@@ -55,13 +62,13 @@ export const vacationIsOver = (
  * behält sein Licht, wie es war.
  *
  * Was an der Uhr hängt, rückt um die Dauer der Pause mit: der stolze Moment, die
- * Stunde bis zum nächsten Streichel-Bonus, das Fenster der Snacks und seit M3.15 die
- * Fristen des Quengelns, Lobens, Aufbleibens und Verweigerns. Die Pause ist
- * keine Zeit, die für Mochipo vergangen wäre.
+ * Stunde bis zum nächsten Streichel-Bonus, das Fenster der Snacks und die Fristen des
+ * Quengelns, Lobens, Tröstens, Aufbleibens und Verweigerns. Die Pause ist keine Zeit, die
+ * für Mochipo vergangen wäre.
  */
 export function resume(
 	state: PetState,
-	pet: Pick<Pet, "createdAt">,
+	pet: Born,
 	catalog: Catalog = CATALOG,
 ): PetState {
 	const asleep = isSleepTime(state, pet, state.minute, catalog);

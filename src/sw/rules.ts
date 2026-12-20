@@ -1,25 +1,39 @@
 /**
- * Regeln des Service Workers (M2.9), rein und ohne Browser: welche Anfrage wie behandelt
- * wird und welche gespeicherten Bilder veraltet sind. Der Worker selbst steht in
- * `worker.ts`.
+ * Regeln des Service Workers, rein und ohne Browser: welche Anfrage wie behandelt wird und
+ * welche gespeicherten Bilder veraltet sind. Der Worker selbst steht in `worker.ts`.
  *
- * Grundsätze (Philipp, 2026-12-17, T3): Nichts vorab außer der App selbst. Bilder werden
- * erst gespeichert, wenn sie gebraucht werden, und fliegen raus, sobald sie niemand mehr
- * braucht. Ausnahme seit M3.21 (CM4): Die Bilder der Gegenstände lädt die Bühne kurz nach
- * dem Start still vor, damit ein Vogel oder die Eierschale nicht auf ihr Bild warten. Gespeichert wird nur eine echte Antwort (Status 200, passender Inhaltstyp),
- * nie eine Challenge der Firewall.
+ * Grundsätze: Nichts vorab außer der App selbst. Bilder werden erst gespeichert, wenn sie
+ * gebraucht werden, und fliegen raus, sobald sie niemand mehr braucht. Ausnahme: Die Bilder
+ * der Gegenstände lädt die Bühne kurz nach dem Start still vor, damit ein Vogel oder die
+ * Eierschale nicht auf ihr Bild warten. Gespeichert wird nur eine echte Antwort (Status 200,
+ * passender Inhaltstyp), nie eine Challenge der Firewall.
  *
- * Challenge (M2.17): Die Seite kommt aus dem Speicher, eine Challenge der Firewall würde
- * dort nie gelöst, und alles Nachladen prallte ab. Sieht der Worker eine, merkt er sie sich
- * und holt den nächsten Seitenaufruf übers Netz; die App lädt dafür beim nächsten Wegsehen
- * neu. Ist die Seite übers Netz wieder da, gilt wieder die gespeicherte.
+ * Challenge: Die Seite kommt aus dem Speicher, eine Challenge der Firewall würde dort nie
+ * gelöst, und alles Nachladen prallte ab. Sieht der Worker eine, merkt er sie sich und holt
+ * den nächsten Seitenaufruf übers Netz; die App lädt dafür beim nächsten Wegsehen neu. Ist
+ * die Seite übers Netz wieder da, gilt wieder die gespeicherte.
+ *
+ * Die App lädt aus dieser Datei nur Typen. Ein Wert käme in einen Baustein, den sich App
+ * und Worker teilen, und der Worker darf nichts importieren (`vite.config.ts`).
  */
+
+/** Nachrichten der App an den Worker. */
+export type ToWorker =
+	/** Die wartende Version soll übernehmen. */
+	| { readonly kind: "activate" }
+	/** Nur diese Figuren bleiben gespeichert. */
+	| { readonly kind: "keep"; readonly figures: readonly string[] };
+
+/** Nachrichten des Workers an die App. */
+export type FromWorker =
+	/** Die Firewall stellt eine Challenge: Die Seite soll übers Netz neu laden. */
+	{ readonly kind: "challenge" };
 
 /** Wie eine Anfrage behandelt wird. */
 export type Strategy =
 	/** Seitenaufruf: die gespeicherte App, sonst übers Netz. */
 	| "page"
-	/** Teil der App (Skripte, Stile, Manifest, Icons): aus dem Speicher der Version. */
+	/** Teil der App (Skripte, Stile, Manifest, Icons, Schrift): aus dem Speicher der Version. */
 	| "shell"
 	/** Bild mit Prüfsumme im Namen: einmal geladen, für immer gültig. */
 	| "image"
@@ -28,8 +42,13 @@ export type Strategy =
 	/** Alles andere geht am Worker vorbei. */
 	| "pass";
 
+/** Die Seite, wie sie im Speicher der App liegt. */
+export const PAGE = "/";
+/** Unter diesen Pfaden kommt die eine Seite der App; alles andere sind Dateien. */
+const PAGE_PATHS: ReadonlySet<string> = new Set([PAGE, "/index.html"]);
+
 /** Hier liegen die Bilder der Figuren, Gegenstände und Effekte. */
-export const IMAGES_PREFIX = "/figuren/";
+const IMAGES_PREFIX = "/figuren/";
 const IMAGE_FILE = /\.(webp|png)$/;
 
 export function strategyFor(
@@ -37,7 +56,8 @@ export function strategyFor(
 	navigate: boolean,
 	shell: ReadonlySet<string>,
 ): Strategy {
-	if (navigate) return "page";
+	// Eine Datei im Tab (etwa `/robots.txt`) ist kein Seitenaufruf: Sie kommt als sie selbst
+	if (navigate && PAGE_PATHS.has(path)) return "page";
 	if (shell.has(path)) return "shell";
 	if (path.startsWith(IMAGES_PREFIX)) {
 		if (path.endsWith(".json")) return "json";
@@ -64,7 +84,7 @@ export function storable(
 
 /**
  * Ist das eine Challenge der Firewall (Vercel: Status 429 oder 403, `x-vercel-mitigated:
- * challenge`)? Gelöst wird sie nur auf einer Seite, die übers Netz kommt (M2.17).
+ * challenge`)? Gelöst wird sie nur auf einer Seite, die übers Netz kommt.
  */
 export function isChallenge(status: number, mitigated: string | null): boolean {
 	return (
@@ -91,8 +111,12 @@ export function referencedImages(json: unknown): Set<string> {
 export const folderOf = (path: string) =>
 	path.slice(0, path.lastIndexOf("/") + 1);
 
+/** Name einer Beschreibung ohne Ordner und Endung: `/figuren/gegenstaende.json` → `gegenstaende`. */
+export const ownerOf = (path: string) =>
+	path.slice(path.lastIndexOf("/") + 1).replace(/\.json$/, "");
+
 /** Name ohne Prüfsumme und Endung: `body.1a2b3c4d.webp` → `body`. */
-export function stemOf(file: string): string {
+function stemOf(file: string): string {
 	return file
 		.replace(/\.[0-9a-f]{6,}\.(webp|png)$/, "")
 		.replace(IMAGE_FILE, "");
@@ -102,10 +126,10 @@ export function stemOf(file: string): string {
  * Gespeicherte Bilder im Ordner `folder`, die ältere Fassungen eines Bilds der frischen
  * Beschreibung sind: gleicher Name, andere Prüfsumme. Dazu gehören der Beschreibung alle
  * Bilder, die nach ihr heißen (`owner`, etwa „gegenstaende“ für `gegenstaende.webp` und
- * `gegenstaende-grund.webp`): So fällt auch ein Bild weg, das es nicht mehr gibt (seit M3.21
- * ist das eine Bild der Gegenstände in vier geteilt). Bilder anderer Beschreibungen im selben
- * Ordner (Effekte und Gegenstände liegen beide unter `/figuren/`) und Unterordner bleiben
- * unberührt.
+ * `gegenstaende-grund.webp`): So fällt auch ein Bild weg, das die Beschreibung nicht mehr
+ * nennt, etwa wenn sich die Gegenstände anders auf ihre Bilder verteilen. Bilder anderer
+ * Beschreibungen im selben Ordner (Effekte und Gegenstände liegen beide unter `/figuren/`)
+ * und Unterordner bleiben unberührt.
  */
 export function staleImages(
 	cached: readonly string[],
@@ -124,12 +148,8 @@ export function staleImages(
 	});
 }
 
-/** Name einer Beschreibung ohne Ordner und Endung: `/figuren/gegenstaende.json` → `gegenstaende`. */
-export const ownerOf = (path: string) =>
-	path.slice(path.lastIndexOf("/") + 1).replace(/\.json$/, "");
-
 /**
- * Gespeicherte Dateien von Figuren, die gerade niemand braucht (T3): alles unter
+ * Gespeicherte Dateien von Figuren, die gerade niemand braucht: alles unter
  * `/figuren/<name>/` außer den Figuren in `keep`. Gemeinsame Bilder direkt unter
  * `/figuren/` (Gegenstände, Effekte) bleiben.
  */

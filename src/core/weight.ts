@@ -1,5 +1,5 @@
 /**
- * Gewicht mit Stoffwechsel (M2.18, AS1, AT). Reine Funktionen.
+ * Gewicht mit Stoffwechsel. Reine Funktionen.
  *
  * Gespeichert wird das Gewicht in Gramm (`PetState.weight`), gerechnet in Prozent vom
  * Normalgewicht der Stufe: So wirkt ein Kuchen beim Baby wie beim Erwachsenen.
@@ -14,19 +14,27 @@
  */
 import { BALANCE, type Balance, HOUR } from "./balance";
 import { CATALOG, stageOf } from "./forms";
+import { clamp, unit } from "./math";
 import type { Catalog, PetState, StageId } from "./types";
 
 type Weighed = Pick<PetState, "stage" | "weight">;
 
 export type WeightBand = "light" | "fine" | "round";
 
+/** Das Normalgewicht in Prozent: An ihm misst sich alles. */
+const NORMAL = 100;
+
+/** Das Normalgewicht der Stufe in Gramm. */
+export const normalWeightOf = (stage: StageId, catalog: Catalog = CATALOG) =>
+	stageOf(stage, catalog).normalWeight;
+
 /** Gewicht in Prozent vom Normalgewicht der Stufe. */
 export function weightPercent(
 	state: Weighed,
 	catalog: Catalog = CATALOG,
 ): number {
-	const normal = stageOf(state.stage, catalog).normalWeight;
-	return normal > 0 ? (100 * state.weight) / normal : 100;
+	const normal = normalWeightOf(state.stage, catalog);
+	return normal > 0 ? (NORMAL * state.weight) / normal : NORMAL;
 }
 
 /** Leicht, gut oder rundlich. */
@@ -51,8 +59,7 @@ export function roundness(
 	balance: Balance = BALANCE,
 ): number {
 	const { roundAbovePercent: from, roundFullPercent: to } = balance.weight;
-	const share = (weightPercent(state, catalog) - from) / (to - from);
-	return Number.isFinite(share) ? Math.max(0, Math.min(1, share)) : 0;
+	return unit((weightPercent(state, catalog) - from) / (to - from));
 }
 
 /** Setzt das Gewicht auf diesen Anteil, begrenzt auf die Spanne aus `balance.weight`. */
@@ -63,9 +70,8 @@ function atPercent(
 	balance: Balance,
 ): number {
 	const { minPercent, maxPercent } = balance.weight;
-	const normal = stageOf(stage, catalog).normalWeight;
-	const bounded = Math.max(minPercent, Math.min(maxPercent, percent));
-	return (normal * bounded) / 100;
+	const bounded = clamp(percent, minPercent, maxPercent);
+	return (normalWeightOf(stage, catalog) * bounded) / NORMAL;
 }
 
 /**
@@ -80,9 +86,9 @@ export function changedWeight<S extends Weighed>(
 	balance: Balance = BALANCE,
 ): S {
 	const before = weightPercent(state, catalog);
-	if (byPercent < 0 && before <= 100) return state;
+	if (byPercent < 0 && before <= NORMAL) return state;
 	const percent =
-		byPercent < 0 ? Math.max(100, before + byPercent) : before + byPercent;
+		byPercent < 0 ? Math.max(NORMAL, before + byPercent) : before + byPercent;
 	return {
 		...state,
 		weight: atPercent(state.stage, percent, catalog, balance),
@@ -101,7 +107,7 @@ export function metabolized(
 	if (state.asleep) return state.weight;
 	const numbers = balance.weight;
 	const percent = weightPercent(state, catalog);
-	const excess = Math.max(0, percent - 100);
+	const excess = Math.max(0, percent - NORMAL);
 	const burn =
 		excess > 0
 			? (numbers.burnPercentPerHour +
@@ -117,7 +123,7 @@ export function metabolized(
 	if (excess === 0) return state.weight;
 	return atPercent(
 		state.stage,
-		Math.max(100, percent - burn),
+		Math.max(NORMAL, percent - burn),
 		catalog,
 		balance,
 	);
@@ -132,7 +138,3 @@ export function rescaled(
 ): number {
 	return atPercent(to, weightPercent(state, catalog), catalog, balance);
 }
-
-/** Das Normalgewicht der Stufe in Gramm. */
-export const normalWeightOf = (stage: StageId, catalog: Catalog = CATALOG) =>
-	stageOf(stage, catalog).normalWeight;

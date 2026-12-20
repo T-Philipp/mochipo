@@ -1,6 +1,6 @@
 # src/store – Speicher
 
-IndexedDB-Adapter über `idb` (M2.2). Kennt keine Spielregeln: Er legt ab und holt zurück, gerechnet wird im Kern (`simulate`).
+IndexedDB-Adapter über `idb`. Kennt keine Spielregeln: Er legt ab und holt zurück, gerechnet wird im Kern (`simulate`).
 
 | Datei | Inhalt |
 | --- | --- |

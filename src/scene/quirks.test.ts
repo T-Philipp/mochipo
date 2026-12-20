@@ -1,26 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { DAY } from "../core/balance";
-import { PREFERENCE_IDS } from "../core/forms";
+import { PREFERENCE_IDS, TRAIT_IDS } from "../core/forms";
 import type { Traits } from "../core/types";
 import { CLIPS } from "./clips";
 import { EFFECTS } from "./effects";
 import {
-	BOW,
-	GOOD_NIGHT,
 	habitChance,
 	LIKE_ACTS,
 	NO_QUIRKS,
-	NO_TRAITS,
 	pickQuirkAct,
 	quirksOf,
-	TIDY,
 	VIGOR_LEAST,
 	vigorOf,
 } from "./quirks";
+import { BOW, GOOD_NIGHT, TIDY } from "./reactions";
 
-const NONE = NO_TRAITS;
+/** Alle Züge bei 0. */
+const NONE = Object.fromEntries(TRAIT_IDS.map((id) => [id, 0])) as Traits;
 
-describe("Eigenheiten (M3.16)", () => {
+describe("Eigenheiten", () => {
 	it("ohne deutliche Vorliebe: wie sonst", () => {
 		expect(quirksOf(NONE)).toEqual(NO_QUIRKS);
 		expect(quirksOf({ ...NONE, nimble: 0.3, gourmet: 0.2 })).toEqual(NO_QUIRKS);

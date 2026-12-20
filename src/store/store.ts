@@ -1,5 +1,5 @@
 /**
- * Speicher-Adapter (M2.2): legt Tier, Log, Snapshot, Gefährten, gesehene Formen und
+ * Speicher-Adapter: legt Tier, Log, Snapshot, Gefährten, gesehene Formen und
  * Einstellungen in IndexedDB ab. Kennt keine Spielregeln – gerechnet wird im Kern.
  *
  * Grundsätze:
@@ -62,7 +62,7 @@ export interface Progress {
  */
 export type Saved = "saved" | "stale";
 
-/** Einstellungen mit ihren Vorgaben (M2.10). */
+/** Einstellungen mit ihren Vorgaben. */
 export interface Settings {
 	/** Ton an oder aus (stumm schalten, die Lautstärke bleibt gemerkt). */
 	readonly sound: boolean;
@@ -70,7 +70,7 @@ export interface Settings {
 	readonly volume: number;
 	/** Kurze Vibration, wenn Mochipo ruft (Android). */
 	readonly vibration: boolean;
-	/** Der einmalige Hinweis aufs Installieren ist beantwortet (CO, 2026-12-20). */
+	/** Der einmalige Hinweis aufs Installieren ist beantwortet. */
 	readonly installHinted: boolean;
 }
 
@@ -105,7 +105,7 @@ export interface Store {
 	saveSettings(changes: Partial<Settings>): Promise<void>;
 	/**
 	 * Verwirft das laufende Spiel (Tier, Log, Snapshot), etwa wenn es sich nicht lesen
-	 * lässt (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
+	 * lässt. Erinnerungen, entdeckte Formen und Einstellungen bleiben.
 	 */
 	discardGame(): Promise<void>;
 	close(): void;
@@ -129,11 +129,6 @@ export interface OpenOptions {
 	 * (`outdated`), oder der Browser hat sie beendet (`terminated`). Neu laden.
 	 */
 	readonly onLost?: (reason: "outdated" | "terminated") => void;
-	/**
-	 * Ein anderes Fenster hält die Datenbank in einer älteren Version offen und gibt sie
-	 * nicht frei. Das Öffnen wartet, bis es geschlossen ist.
-	 */
-	readonly onBlocked?: () => void;
 }
 
 export async function openStore(
@@ -149,16 +144,13 @@ export async function openStore(
 				migrated = false;
 				// Scheitert ein Schritt, wird nichts davon geschrieben. Den Fehler meldet dann
 				// das Öffnen selbst; das Ende der Transaktion braucht keinen zweiten Empfänger
-				tx.done.catch(() => {});
+				fire(tx.done);
 				runMigrations(database, tx, oldVersion, migrations).then(
 					() => {
 						migrated = true;
 					},
 					() => abort(tx),
 				);
-			},
-			blocked() {
-				options.onBlocked?.();
 			},
 			blocking() {
 				// Ein anderes Fenster will die Datenbank anheben: nicht im Weg stehen
@@ -210,7 +202,7 @@ async function write<N extends Names[], T>(
 	const done = tx.done;
 	// Auf das Ende warten wir unten selbst; bei einem Abbruch davor gäbe es sonst eine
 	// zweite, unbehandelte Absage
-	done.catch(() => {});
+	fire(done);
 	try {
 		const result = await work(tx);
 		await done;
@@ -221,9 +213,23 @@ async function write<N extends Names[], T>(
 	}
 }
 
+/** Auf diese Antwort wartet niemand: Eine Absage braucht keinen eigenen Empfänger. */
 const fire = (request: Promise<unknown>): void => {
 	request.catch(() => {});
 };
+
+type GameTransaction = IDBPTransaction<
+	MochipoDB,
+	("pet" | "log" | "snapshot")[],
+	"readwrite"
+>;
+
+/** Leert das laufende Spiel: Tier, Log und Snapshot. */
+function clearGame(tx: GameTransaction): void {
+	fire(tx.objectStore("pet").clear());
+	fire(tx.objectStore("log").clear());
+	fire(tx.objectStore("snapshot").clear());
+}
 
 const schemaOf = (record: unknown): number => {
 	const schema = (record as { schema?: unknown } | undefined)?.schema;
@@ -233,29 +239,32 @@ const schemaOf = (record: unknown): number => {
 const isWhole = (value: unknown): value is number =>
 	typeof value === "number" && Number.isInteger(value) && value >= 0;
 
-/** Prüft nur, was der Kern zum Rechnen braucht. Alles andere bleibt, wie es ist. */
+/**
+ * Prüft nur, was der Kern zum Rechnen braucht. Alles andere bleibt, wie es ist. Nennt, was
+ * nicht stimmt, sonst den geprüften Snapshot.
+ */
 function check(
 	pet: Pet,
 	snapshot: Snapshot | undefined,
 	entries: number,
-): string | null {
+): { readonly reason: string } | { readonly snapshot: Snapshot } {
 	if (
 		typeof pet.id !== "string" ||
 		!isWhole(pet.seed) ||
 		typeof pet.createdAt !== "number"
 	) {
-		return "pet";
+		return { reason: "pet" };
 	}
-	if (!snapshot) return "snapshot-missing";
+	if (!snapshot) return { reason: "snapshot-missing" };
 	if (typeof snapshot.state !== "object" || snapshot.state === null) {
-		return "snapshot";
+		return { reason: "snapshot" };
 	}
 	if (!isWhole(snapshot.appliedEntries) || !isWhole(snapshot.rules)) {
-		return "snapshot";
+		return { reason: "snapshot" };
 	}
 	// Der Snapshot kann nicht mehr Einträge eingerechnet haben, als es gibt
-	if (snapshot.appliedEntries > entries) return "log-too-short";
-	return null;
+	if (snapshot.appliedEntries > entries) return { reason: "log-too-short" };
+	return { snapshot };
 }
 
 /** Das lebende Tier. Es lebt immer nur eines; liegen doch mehrere da, gilt das jüngste. */
@@ -266,7 +275,7 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 	return {
 		async loadGame() {
 			const tx = db.transaction(["pet", "log", "snapshot"]);
-			tx.done.catch(() => {});
+			fire(tx.done);
 			const pet = newest(await tx.objectStore("pet").getAll());
 			if (!pet) return { kind: "none" };
 			const snapshot = await tx.objectStore("snapshot").get(pet.id);
@@ -279,13 +288,17 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 			) {
 				return { kind: "newer" };
 			}
-			const reason = check(pet, snapshot, records.length);
-			if (reason || !snapshot) {
-				return { kind: "broken", reason: reason ?? "snapshot-missing" };
+			const checked = check(pet, snapshot, records.length);
+			if ("reason" in checked) {
+				return { kind: "broken", reason: checked.reason };
 			}
 			return {
 				kind: "game",
-				game: { pet, log: records.map((record) => record.entry), snapshot },
+				game: {
+					pet,
+					log: records.map((record) => record.entry),
+					snapshot: checked.snapshot,
+				},
 			};
 		},
 
@@ -301,12 +314,10 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 				const alive = newest(await pets.getAll());
 				if ((alive?.id ?? null) !== replaces) return "stale";
 
-				fire(pets.clear());
-				fire(logStore.clear());
-				fire(snapshots.clear());
+				clearGame(tx);
 				fire(pets.put(pet));
 				for (const entry of log) {
-					fire(logStore.add({ schema: 1, petId: pet.id, entry }));
+					fire(logStore.add({ schema: RECORD_SCHEMA, petId: pet.id, entry }));
 				}
 				fire(snapshots.put(snapshot));
 				return "saved";
@@ -339,7 +350,7 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 				}
 
 				for (const entry of append) {
-					fire(logStore.add({ schema: 1, petId, entry }));
+					fire(logStore.add({ schema: RECORD_SCHEMA, petId, entry }));
 				}
 				fire(snapshots.put(snapshot));
 				if (pet) fire(tx.objectStore("pet").put(pet));
@@ -376,7 +387,7 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 			return write(db, ["unlocks"], async (tx) => {
 				const unlocks = tx.objectStore("unlocks");
 				if ((await unlocks.getKey(form)) === undefined) {
-					fire(unlocks.put({ schema: 1, form, firstSeenAt: at }));
+					fire(unlocks.put({ schema: RECORD_SCHEMA, form, firstSeenAt: at }));
 				}
 			});
 		},
@@ -414,17 +425,17 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 		saveSettings(changes) {
 			return write(db, ["settings"], async (tx) => {
 				for (const [key, value] of Object.entries(changes)) {
-					fire(tx.objectStore("settings").put({ schema: 1, key, value }));
+					fire(
+						tx
+							.objectStore("settings")
+							.put({ schema: RECORD_SCHEMA, key, value }),
+					);
 				}
 			});
 		},
 
 		discardGame() {
-			return write(db, ["pet", "log", "snapshot"], async (tx) => {
-				fire(tx.objectStore("pet").clear());
-				fire(tx.objectStore("log").clear());
-				fire(tx.objectStore("snapshot").clear());
-			});
+			return write(db, ["pet", "log", "snapshot"], async (tx) => clearGame(tx));
 		},
 
 		close() {

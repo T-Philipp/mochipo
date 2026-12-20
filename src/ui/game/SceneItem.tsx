@@ -1,6 +1,11 @@
 import { useEffect, useRef } from "preact/hooks";
-import type { Reaction } from "../../scene/character";
-import { ROUSED, SOAPED, SPOTLESS, UNWILLING } from "../../scene/expression";
+import {
+	type Reaction,
+	ROUSED,
+	SOAPED,
+	SPOTLESS,
+	UNWILLING,
+} from "../../scene/reactions";
 import type { Located, ScreenPoint, Stage } from "../../scene/stage";
 import {
 	type Bathing,

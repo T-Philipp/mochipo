@@ -24,6 +24,14 @@ describe("strategyFor", () => {
 		expect(strategyFor("/assets/fremd-xyz.js", false, shell)).toBe("pass");
 		expect(strategyFor("/robots.txt", false, shell)).toBe("pass");
 	});
+
+	it("hält nur die eine Seite für einen Seitenaufruf, nicht jede Datei im Tab", () => {
+		expect(strategyFor("/index.html", true, shell)).toBe("page");
+		// Eine Datei aus `public/` im Tab kommt als sie selbst, nicht als App
+		expect(strategyFor("/robots.txt", true, shell)).toBe("pass");
+		expect(strategyFor("/manifest.webmanifest", true, shell)).toBe("shell");
+		expect(strategyFor("/figuren/baby/figur.json", true, shell)).toBe("json");
+	});
 });
 
 describe("storable", () => {
@@ -86,7 +94,7 @@ describe("Aufräumen", () => {
 		).toEqual([]);
 	});
 
-	it("wirft Bilder der Beschreibung raus, die es nicht mehr gibt (M3.21, CM4)", () => {
+	it("wirft Bilder der Beschreibung raus, die es nicht mehr gibt", () => {
 		const cached = [
 			"/figuren/gegenstaende.66666666.webp",
 			"/figuren/gegenstaende-grund.11111111.webp",
@@ -127,7 +135,7 @@ describe("Aufräumen", () => {
 	});
 });
 
-describe("Challenge der Firewall (M2.17)", () => {
+describe("Challenge der Firewall", () => {
 	it("erkennt sie am Status und am Kopf von Vercel", () => {
 		expect(isChallenge(429, "challenge")).toBe(true);
 		expect(isChallenge(403, "Challenge")).toBe(true);

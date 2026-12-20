@@ -1,12 +1,14 @@
 /**
- * Gesicht im Ausdrucks-Baukasten (M0.6, seit M2.3 in der Szene): Augenzustände und der gezeichnete Mund.
+ * Gesicht im Ausdrucks-Baukasten: Augenzustände und der gezeichnete Mund.
  * Reine Funktionen, ohne Browser.
  */
+import type { Place } from "./eyes";
+import { mix, smoothstep } from "./math";
 
 /**
  * Augenzustände, die der Baukasten kennt. Welche Zeile im Bild zu welchem gehört, sagt `figur.json`.
- * Seit M3.17 (BT): `wet` groß-feucht (traurig, gerührt, Bettelblick), `squint` zusammengekniffen
- * (trotzig, angestrengt, Seife). „Halb zu“ ist kein Bild, sondern das Lid über `open` und `wet`.
+ * `wet` ist groß-feucht (traurig, Bettelblick), `squint` zusammengekniffen (trotzig, angestrengt,
+ * Seife). „Halb zu“ ist kein Bild, sondern das Lid über `open` und `wet`.
  */
 export const EYE_STATES = [
 	"open",
@@ -48,12 +50,11 @@ export function mixMouth(
 	to: MouthShape,
 	amount: number,
 ): MouthShape {
-	const mix = (a: number, b: number) => a + (b - a) * amount;
 	return {
-		width: mix(from.width, to.width),
-		curve: mix(from.curve, to.curve),
-		open: mix(from.open, to.open),
-		wave: mix(from.wave, to.wave),
+		width: mix(from.width, to.width, amount),
+		curve: mix(from.curve, to.curve, amount),
+		open: mix(from.open, to.open, amount),
+		wave: mix(from.wave, to.wave, amount),
 	};
 }
 
@@ -89,20 +90,14 @@ export interface MouthGeometry {
 	readonly outlineEdges: number[];
 }
 
-/** Bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur. */
-export type Transform = (
-	x: number,
-	y: number,
-	out: number[],
-	offset: number,
-) => void;
-
+/** Abschnitte je Lippe. */
 const SEGMENTS = 14;
+/** Abschnitte einer runden Ecke im Strich. */
 const DISC = 8;
-const smoothstep = (from: number, to: number, value: number) => {
-	const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-	return t * t * (3 - 2 * t);
-};
+/** Abschnitte des Zungenrands. */
+const TONGUE = 12;
+/** Öffnung des Mundes in der Mitte, Anteil der halben Breite bei `open` 1. */
+const GAP = 0.62;
 
 /** Ober- und Unterlippe als Punktlisten (x, y abwechselnd), in Bildkoordinaten der Ruheform. */
 export function mouthCurves(
@@ -120,7 +115,7 @@ export function mouthCurves(
 			anchor.y +
 			shape.curve * half * (0.5 - dome) +
 			shape.wave * half * 0.2 * Math.sin(2.5 * Math.PI * s);
-		const gap = shape.open * half * 0.62 * Math.sqrt(Math.max(0, dome));
+		const gap = shape.open * half * GAP * Math.sqrt(Math.max(0, dome));
 		const x = anchor.x + s * half;
 		upper.push(x, middle + gap * 0.45);
 		lower.push(x, middle - gap);
@@ -189,7 +184,7 @@ function stroke(
 	}
 }
 
-/** Eine Linie als Dreiecke samt Randwerten, etwa der Lidstrich (M3.17). */
+/** Eine Linie als Dreiecke samt Randwerten, etwa der Lidstrich. */
 export function buildStroke(
 	points: readonly number[],
 	thickness: number,
@@ -202,20 +197,20 @@ export function buildStroke(
 
 /**
  * Baut den Mund als Dreiecke. `thickness` ist die Strichstärke in Bildkoordinaten,
- * `transform` verformt jeden Punkt mit dem Körper.
+ * `place` verformt jeden Punkt mit dem Körper.
  */
 export function buildMouth(
 	shape: MouthShape,
 	anchor: MouthAnchor,
 	thickness: number,
-	transform: Transform,
+	place: Place,
 ): MouthGeometry {
 	const rest = mouthCurves(shape, anchor);
 	const upper: number[] = [];
 	const lower: number[] = [];
 	for (let i = 0; i < rest.upper.length; i += 2) {
-		transform(rest.upper[i] ?? 0, rest.upper[i + 1] ?? 0, upper, i);
-		transform(rest.lower[i] ?? 0, rest.lower[i + 1] ?? 0, lower, i);
+		place(rest.upper[i] ?? 0, rest.upper[i + 1] ?? 0, upper, i);
+		place(rest.lower[i] ?? 0, rest.lower[i + 1] ?? 0, lower, i);
 	}
 
 	const interior: number[] = [];
@@ -234,25 +229,25 @@ export function buildMouth(
 		}
 
 		// Zunge: wächst mit der Öffnung, liegt unten im Mund
-		const grow = smoothstep(0.3, 0.7, shape.open);
+		const grow = smoothstep((shape.open - 0.3) / (0.7 - 0.3));
 		if (grow > 0) {
 			const half = anchor.halfWidth * shape.width;
-			const gap = shape.open * half * 0.62;
+			const gap = shape.open * half * GAP;
 			const centerY =
 				anchor.y - shape.curve * half * 0.5 - gap + gap * 0.42 * grow;
 			const center: number[] = [];
-			transform(anchor.x, centerY, center, 0);
+			place(anchor.x, centerY, center, 0);
 			const rim: number[] = [];
-			for (let k = 0; k <= 12; k++) {
-				const a = (k / 12) * 2 * Math.PI;
-				transform(
+			for (let k = 0; k <= TONGUE; k++) {
+				const a = (k / TONGUE) * 2 * Math.PI;
+				place(
 					anchor.x + Math.cos(a) * half * 0.42 * grow,
 					centerY + Math.sin(a) * gap * 0.36 * grow,
 					rim,
 					k * 2,
 				);
 			}
-			for (let k = 0; k < 12; k++) {
+			for (let k = 0; k < TONGUE; k++) {
 				pushTriangle(
 					tongue,
 					center[0] ?? 0,

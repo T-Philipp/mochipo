@@ -1,13 +1,13 @@
 /**
- * Regel des Doku-Wächters (M0.5): Wer Code ändert, muss im selben Commit-Bereich
+ * Regel des Doku-Wächters: Wer Code ändert, muss im selben Commit-Bereich
  * auch docs/stand.md aktualisieren. So bleibt der Projektstand für die nächste
  * Sitzung – auf welchem Gerät auch immer – automatisch aktuell.
  */
 
 /** Ordner, deren Änderung eine Aktualisierung von docs/stand.md verlangt. */
-export const CODE_PATHS = ["src/", "blender/", "tools/"] as const;
+const CODE_PATHS = ["src/", "blender/", "tools/"] as const;
 
-export const STATUS_FILE = "docs/stand.md";
+const STATUS_FILE = "docs/stand.md";
 
 export type GuardResult =
 	| { ok: true; reason: string }

@@ -16,14 +16,14 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { localDay } from "../../core/time";
 import { t } from "../../i18n";
+import { heftOf, slowness } from "../../scene/heft";
 import {
 	CHARGE,
 	MISSED,
 	PRACTISED,
 	TRICK_LEARNED,
 	TRICK_SHOWS,
-} from "../../scene/expression";
-import { heftOf, slowness } from "../../scene/heft";
+} from "../../scene/reactions";
 import { canPlay } from "./blossoms";
 import type { Game } from "./game";
 import { ITEMS } from "./places";

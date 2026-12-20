@@ -116,11 +116,11 @@ describe("scanJsxForText", () => {
 	});
 
 	it("ignoriert Zeichenfolgen außerhalb von JSX und in technischen Ausdrücken", () => {
-		const src = `const mode = "Werkbank";\nconst x = <div class={on ? "an" : "aus"} onClick={() => go("status")} />;`;
+		const src = `const mode = "Zeitraffer";\nconst x = <div class={on ? "an" : "aus"} onClick={() => go("status")} />;`;
 		expect(scanJsxForText(src)).toEqual([]);
 	});
 
-	// Die drei Fehlalarme der früheren Textsuche (docs/stand.md, Beobachtungen bis M1.10)
+	// Stellen, an denen eine reine Textsuche Text meldete, wo keiner steht
 	describe("kein Fehlalarm", () => {
 		it("bei zwei Typangaben in spitzen Klammern hintereinander", () => {
 			const src = `const a = signal<Mode>("bench");\nconst b = new Set<Name>();\nconst c = <p>{t("app.name")}</p>;`;

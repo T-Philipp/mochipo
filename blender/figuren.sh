@@ -1,22 +1,23 @@
 #!/bin/sh
 # Rendert die Figuren aller Formen samt Ei, die Effekte und die Gegenstände und legt sie im
-# Ebenen-Format nach public/figuren/ (M0.8, M0.6, M2.3, seit M3.12 alle Formen).
+# Ebenen-Format nach public/figuren/.
 # Jede Ebene wird auf den Ausschnitt zugeschnitten, der etwas zeigt; jedes Bild trägt seine
 # Prüfsumme im Namen, damit Bild und Beschreibung nach einem Update zusammenpassen.
-# Aufruf aus dem Projektordner: sh blender/durchstich.sh [form ...]
-# Mit Formen (etwa „baby“ oder „egg“) werden nur diese neu gerendert; Effekte und Gegenstände immer.
+# Aufruf aus dem Projektordner:
+#   sh blender/figuren.sh                      alles
+#   sh blender/figuren.sh baby egg             nur diese Figuren neu; Effekte und Gegenstände immer
+#   sh blender/figuren.sh --nur-gegenstaende   keine Figur, nur Effekte und Gegenstände
 set -eu
 
-for tool in blender ffmpeg cwebp node; do
-	command -v "$tool" >/dev/null 2>&1 || {
-		echo "Es fehlt: $tool"
-		exit 1
-	}
-done
+. "$(dirname "$0")/gemeinsam.sh"
+need blender ffmpeg cwebp node npx
 
-repo=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 out="$repo/public/figuren"
+# So viele Spalten haben die Bilder der Gegenstände und Symbole (ITEM_COLUMNS in gegenstaende.py)
+columns=4
+# Heller Grund hinter der Übersicht des Eis
+overview_background=0xF6EEE4
 webp() { cwebp -quiet -q 88 -alpha_q 95 -m 6 "$@"; }
 
 # Bilder in Namensreihenfolge neben- oder untereinander setzen: stack vstack ziel bild...
@@ -31,6 +32,39 @@ stack() {
 	ffmpeg -loglevel error -y $inputs -filter_complex "$filter=$count" "$target"
 }
 
+# Bilder in Namensreihenfolge zu einem Raster mit $columns Spalten setzen: grid ziel.png bild...
+# Blender füllt die letzte Zeile mit leeren Feldern auf
+grid() {
+	grid_target=$1
+	shift
+	[ $(($# % columns)) -eq 0 ] || {
+		echo "$grid_target: $# Bilder, erwartet ist ein Vielfaches von $columns"
+		exit 1
+	}
+	grid_rows=""
+	grid_row=0
+	while [ $# -gt 0 ]; do
+		grid_cells=""
+		grid_cell=0
+		while [ "$grid_cell" -lt "$columns" ]; do
+			grid_cells="$grid_cells $1"
+			grid_cell=$((grid_cell + 1))
+			shift
+		done
+		# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+		stack hstack "${grid_target%.png}-zeile$grid_row.png" $grid_cells
+		grid_rows="$grid_rows ${grid_target%.png}-zeile$grid_row.png"
+		grid_row=$((grid_row + 1))
+	done
+	# Eine einzelne Zeile ist schon das Raster: vstack braucht mindestens zwei Bilder
+	if [ "$grid_row" -eq 1 ]; then
+		cp "${grid_target%.png}-zeile0.png" "$grid_target"
+	else
+		# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
+		stack vstack "$grid_target" $grid_rows
+	fi
+}
+
 # Hängt die Prüfsumme an den Namen eines Bildes und trägt den neuen Namen in die Beschreibung ein:
 # stamp ordner bild.webp beschreibung.json
 stamp() {
@@ -41,13 +75,9 @@ stamp() {
 	mv "$3.neu" "$3"
 }
 
-# Ohne --python-exit-code endet Blender auch bei einem Fehler im Skript mit Erfolg
-blender -b --python-exit-code 1 -P "$repo/blender/durchstich.py" -- "$work" "$@" >"$work/blender.log" 2>&1 || {
-	tail -30 "$work/blender.log"
-	echo "Blender ist gescheitert. Nichts wurde ersetzt. Protokoll: $work/blender.log"
-	exit 1
-}
+run_blender figuren.py "$work" "$@"
 
+# Figuren: jeder Ordner, für den Blender eine Beschreibung geschrieben hat
 for form in "$work"/*/; do
 	[ -f "${form}figur.json" ] || continue
 	name=$(basename "$form")
@@ -58,7 +88,7 @@ for form in "$work"/*/; do
 	cp "${form}figur.json" "$dest/"
 	# Ebenen: jede auf ihren Ausschnitt zugeschnitten (zuschnitt.tsv aus Blender)
 	while IFS="$(printf '\t')" read -r layer x y width height; do
-		# Die Vorschau für die Galerie wird klein (M2.7 c)
+		# Die Vorschau für die Galerie wird klein
 		if [ "$layer" = vorschau ]; then
 			webp -crop "$x" "$y" "$width" "$height" -resize 0 200 "${form}$layer.png" -o "$dest/$layer.webp"
 		else
@@ -66,22 +96,17 @@ for form in "$work"/*/; do
 		fi
 		stamp "$dest" "$layer.webp" "$dest/figur.json"
 	done <"${form}zuschnitt.tsv"
-	# Augen: je Zustand eine Zeile (das Ei hat keine)
-	if [ -d "${form}eyes" ]; then
-		stack vstack "${form}eyes.png" "${form}"eyes/*.png
-		webp "${form}eyes.png" -o "$dest/eyes.webp"
-		stamp "$dest" eyes.webp "$dest/figur.json"
-	fi
-	# Glanzpunkte (M3.17): je Zustand mit Glanz eine Zeile, dieselben Ausschnitte wie die Augen
-	if [ -d "${form}glints" ]; then
-		stack vstack "${form}glints.png" "${form}"glints/*.png
-		webp "${form}glints.png" -o "$dest/glints.webp"
-		stamp "$dest" glints.webp "$dest/figur.json"
-	fi
+	# Augen und Glanzpunkte: je Zustand eine Zeile, beide mit denselben Ausschnitten (das Ei hat keine)
+	for strip in eyes glints; do
+		[ -d "${form}$strip" ] || continue
+		stack vstack "${form}$strip.png" "${form}$strip"/*.png
+		webp "${form}$strip.png" -o "$dest/$strip.webp"
+		stamp "$dest" "$strip.webp" "$dest/figur.json"
+	done
 done
 
-# Übersicht des Eis (M3.19, CA5): die ganzen Bilder aus `render_egg`, zugeschnitten, nebeneinander
-# auf dem Grund der Entwürfe – schläft, schaut beim ersten Riss, drückt, Licht in den Rissen
+# Übersicht des Eis: die ganzen Bilder aus `render_egg`, zugeschnitten, nebeneinander auf hellem
+# Grund – schläft, schaut beim ersten Riss, drückt, Licht in den Rissen
 if [ -d "$work/egg-uebersicht" ]; then
 	read -r x y width height <"$work/egg-uebersicht/zuschnitt.txt"
 	inputs=""
@@ -95,7 +120,7 @@ if [ -d "$work/egg-uebersicht" ]; then
 		count=$((count + 1))
 	done
 	# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
-	ffmpeg -loglevel error -y $inputs -f lavfi -i "color=c=0xF6EEE4:s=$((width * count))x$height" \
+	ffmpeg -loglevel error -y $inputs -f lavfi -i "color=c=$overview_background:s=$((width * count))x$height" \
 		-filter_complex "$crops${labels}hstack=$count[row];[$count:v][row]overlay" -frames:v 1 "$repo/docs/bilder/ei-m3.19.png"
 fi
 
@@ -106,52 +131,22 @@ webp "$work/effekte.png" -o "$out/effekte.webp"
 cp "$work/effekte.json" "$out/"
 stamp "$out" effekte.webp "$out/effekte.json"
 
-# Gegenstände (M2.4, M2.6; seit M3.21 in vier Bildern nach Anlass, CM4): je Bild vier Spalten,
-# so viele Zeilen wie nötig, in der Reihenfolge von gegenstaende.json; Blender füllt die letzte
-# Zeile mit leeren Feldern auf
+# Gegenstände: vier Bilder nach Anlass, je ein Raster in der Reihenfolge von gegenstaende.json
 rm -f "$out"/gegenstaende.* "$out"/gegenstaende-*
 cp "$work/gegenstaende.json" "$out/"
 for sheet in "$work"/gegenstaende-*/; do
 	name=$(basename "$sheet")
-	set -- "$sheet"*.png
-	[ $(($# % 4)) -eq 0 ] || {
-		echo "$name: $# Bilder, erwartet ist ein Vielfaches von vier"
-		exit 1
-	}
-	rows=""
-	row=0
-	while [ $# -gt 0 ]; do
-		stack hstack "$work/$name-zeile$row.png" "$1" "$2" "$3" "$4"
-		rows="$rows $work/$name-zeile$row.png"
-		row=$((row + 1))
-		shift 4
-	done
-	if [ "$row" -eq 1 ]; then
-		cp "$work/$name-zeile0.png" "$work/$name.png"
-	else
-		# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
-		stack vstack "$work/$name.png" $rows
-	fi
+	grid "$work/$name.png" "$sheet"*.png
 	webp "$work/$name.png" -o "$out/$name.webp"
 	stamp "$out" "$name.webp" "$out/gegenstaende.json"
 done
 
-# Symbole für die Oberfläche (M3.21): dieselben Bilder auf 160 px verkleinert, vier je Zeile
-set -- "$work"/symbole/*.png
-rows=""
-row=0
-while [ $# -gt 0 ]; do
-	for cell in 1 2 3 4; do
-		eval "image=\${$cell}"
-		ffmpeg -loglevel error -y -i "$image" -vf scale=160:160:flags=lanczos "$work/symbol-$row-$cell.png"
-	done
-	stack hstack "$work/symbole-zeile$row.png" "$work/symbol-$row-1.png" "$work/symbol-$row-2.png" "$work/symbol-$row-3.png" "$work/symbol-$row-4.png"
-	rows="$rows $work/symbole-zeile$row.png"
-	row=$((row + 1))
-	shift 4
+# Symbole für die Oberfläche: dieselben Bilder auf 160 px verkleinert, als ein Raster
+mkdir "$work/symbole-klein"
+for image in "$work"/symbole/*.png; do
+	ffmpeg -loglevel error -y -i "$image" -vf scale=160:160:flags=lanczos "$work/symbole-klein/$(basename "$image")"
 done
-# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
-stack vstack "$work/gegenstaende-symbole.png" $rows
+grid "$work/gegenstaende-symbole.png" "$work"/symbole-klein/*.png
 webp "$work/gegenstaende-symbole.png" -o "$out/gegenstaende-symbole.webp"
 stamp "$out" gegenstaende-symbole.webp "$out/gegenstaende.json"
 

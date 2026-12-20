@@ -8,19 +8,16 @@ import { join, relative } from "node:path";
 import { scanJsxForText } from "./i18n-scan.ts";
 
 const root = join(import.meta.dirname, "..");
+const src = join(root, "src");
 
-function tsxFiles(dir: string): string[] {
-	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-		const path = join(dir, entry.name);
-		if (entry.isDirectory()) return tsxFiles(path);
-		return entry.name.endsWith(".tsx") && !entry.name.includes(".test.")
-			? [path]
-			: [];
-	});
-}
+/** Alle Dateien mit JSX unter `src/`, ohne Tests. */
+const tsxFiles = readdirSync(src, { recursive: true, encoding: "utf8" })
+	.filter((name) => name.endsWith(".tsx") && !name.includes(".test."))
+	.sort()
+	.map((name) => join(src, name));
 
 let problems = 0;
-for (const file of tsxFiles(join(root, "src"))) {
+for (const file of tsxFiles) {
 	const name = relative(root, file);
 	try {
 		for (const finding of scanJsxForText(readFileSync(file, "utf8"), name)) {

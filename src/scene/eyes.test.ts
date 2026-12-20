@@ -7,7 +7,6 @@ import {
 	type EyeRest,
 	eyeFrame,
 	eyeOpening,
-	eyeQuad,
 	frameQuad,
 	LID_HIDDEN,
 	lidOf,
@@ -84,7 +83,7 @@ describe("eyeOpening", () => {
 	});
 });
 
-describe("eyeQuad", () => {
+describe("Ecken eines Auges (eyeFrame und frameQuad)", () => {
 	const eye: EyeRest = {
 		x: 0.4,
 		y: 0.5,
@@ -99,7 +98,14 @@ describe("eyeQuad", () => {
 	};
 	const quad = (place: Place, opening = 1, gazeX = 0, gazeY = 0) => {
 		const out = new Array<number>(8).fill(0);
-		eyeQuad(place, eye, opening, gazeX, gazeY, out);
+		frameQuad(
+			eyeFrame(place, eye, gazeX, gazeY),
+			eye.left,
+			eye.right,
+			eye.bottom * opening,
+			eye.top * opening,
+			out,
+		);
 		return out;
 	};
 
@@ -143,7 +149,7 @@ describe("eyeQuad", () => {
 	});
 });
 
-describe("Lid (M3.17)", () => {
+describe("Lid", () => {
 	const eye: EyeRest = {
 		x: 0.4,
 		y: 0.3,
@@ -207,14 +213,6 @@ describe("Rahmen eines Auges", () => {
 		out[0] = x * 2;
 		out[1] = y + 0.5 * x;
 	};
-
-	it("ergibt mit frameQuad dieselben Ecken wie eyeQuad", () => {
-		const a: number[] = [];
-		const b: number[] = [];
-		eyeQuad(stretch, eye, 0.5, 0.01, 0, a);
-		frameQuad(eyeFrame(stretch, eye, 0.01, 0), -0.1, 0.1, -0.05, 0.05, b);
-		for (const [i, value] of a.entries()) expect(b[i]).toBeCloseTo(value);
-	});
 
 	it("hält die Glanzpunkte starr: gleich groß in beide Richtungen, ohne Scheren", () => {
 		const frame = eyeFrame(stretch, eye, 0, 0);

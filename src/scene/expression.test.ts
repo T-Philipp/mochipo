@@ -2,35 +2,20 @@ import { describe, expect, it } from "vitest";
 import { DAY } from "../core/balance";
 import { initialState } from "../core/state";
 import type { PetState, Traits } from "../core/types";
-import { CLIPS } from "./clips";
 import {
 	backdropFor,
-	CLEANED_ASLEEP,
 	characterFor,
 	cleanliness,
-	GREET_LOW,
-	GREETINGS,
-	GROWN,
 	greetingFor,
-	JOYS,
+	lookOf,
 	MOOD_RULES,
-	MURMUR,
 	moodFor,
 	outcomeOf,
-	PUSH,
-	pickJoy,
-	REACTIONS,
-	RETURN_CHANCE,
-	ROUSED,
 	restCalls,
 	restLevel,
-	SLEEPY_PET,
-	speaks,
-	TIRED_ACTS,
-	TUCKED_IN,
-	viewOf,
 } from "./expression";
 import { MOODS } from "./moods";
+import { GREET_LOW, GREETINGS, MURMUR } from "./reactions";
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0) };
@@ -50,13 +35,13 @@ const child = (change: Partial<PetState> = {}): PetState => ({
 });
 
 describe("moodFor", () => {
-	it("lässt Mochipo in der Pause ruhen (M2.10)", () => {
+	it("lässt Mochipo in der Pause ruhen", () => {
 		expect(moodFor(child({ vacation: { since: 0 } }), { createdAt: 0 })).toBe(
 			"asleep",
 		);
 	});
 
-	it("ist nach einem verlorenen Spiel geknickt, solange Trost zählt (M3.22)", () => {
+	it("ist nach einem verlorenen Spiel geknickt, solange Trost zählt", () => {
 		const minute = at(14);
 		expect(moodFor(child({ comfortUntil: minute + 5 }), pet)).toBe("downcast");
 		expect(moodFor(child({ comfortUntil: minute }), pet)).toBe("content");
@@ -103,7 +88,7 @@ describe("moodFor", () => {
 			seenFor: 0,
 		};
 		expect(moodFor(child({ whining, fullness: 0 }), pet)).toBe("begging");
-		// Seit M3.17: Naschen und Aufbleiben erbettelt es, Baden und Medizin verweigert es trotzig
+		// Naschen und Aufbleiben erbettelt es, Baden und Medizin verweigert es trotzig
 		expect(
 			moodFor(
 				child({ whining: { ...whining, wants: "stay-up" as const } }),
@@ -123,7 +108,7 @@ describe("moodFor", () => {
 			),
 		).toBe("whiny");
 		expect(moodFor(child({ whining, health: "sick" }), pet)).toBe("sick");
-		// Seit M3.16 eigene Stimmung, deutlicher als krank
+		// Eigene Stimmung, deutlicher als krank
 		expect(moodFor(child({ health: "critical" }), pet)).toBe("critical");
 		expect(moodFor(child({ asleep: true, health: "sick" }), pet)).toBe(
 			"asleep",
@@ -135,7 +120,7 @@ describe("moodFor", () => {
 });
 
 describe("Füllstände der Blasen", () => {
-	it("Sauberkeit sinkt mit jedem Häufchen und jedem Fleck (AE2)", () => {
+	it("Sauberkeit sinkt mit jedem Häufchen und jedem Fleck", () => {
 		expect(
 			([0, 1, 2, 3, 4] as const).map((poops) =>
 				cleanliness({ poops, spots: 0 }),
@@ -145,13 +130,13 @@ describe("Füllstände der Blasen", () => {
 		expect(cleanliness({ poops: 3, spots: 3 })).toBe(0);
 	});
 
-	it("Flecken machen Mochipo etwas unzufrieden (AE2)", () => {
+	it("Flecken machen Mochipo etwas unzufrieden", () => {
 		expect(moodFor(child({ spots: 1 }), { createdAt: 0 })).not.toBe("awkward");
 		expect(moodFor(child({ spots: 2 }), { createdAt: 0 })).toBe("awkward");
 	});
 
 	it("Die Schlaf-Blase zeigt die Kraft: tagsüber sinkt sie, im Schlaf füllt sie sich", () => {
-		// Das Kind wacht um 6:30 auf, ist ab 19 Uhr müde (seit M2.15 f) und schläft ab 20 Uhr
+		// Das Kind wacht um 6:30 auf, ist ab 19 Uhr müde und schläft ab 20 Uhr
 		const kraft = (
 			hours: number,
 			minutes = 0,
@@ -229,57 +214,15 @@ describe("outcomeOf", () => {
 	});
 });
 
-describe("REACTIONS", () => {
-	it("nutzen nur einmalige Animationen", () => {
-		for (const [outcome, reaction] of Object.entries({
-			...REACTIONS,
-			GROWN,
-		})) {
-			if (reaction.clip) expect(CLIPS[reaction.clip].loop, outcome).toBe(false);
-		}
-	});
-
-	it("wissen, ob sie einen eigenen Laut mitbringen", () => {
-		expect(speaks(REACTIONS.played)).toBe(true);
-		expect(speaks(REACTIONS.ate)).toBe(true);
-		expect(speaks({ seconds: 1, eyes: "closed" })).toBe(false);
-		expect(speaks(undefined)).toBe(false);
+describe("MOOD_RULES", () => {
+	it("nennen nur Stimmungen, die es gibt, jede höchstens einmal", () => {
+		const moods = MOOD_RULES.map((rule) => rule.mood);
+		for (const mood of moods) expect(MOODS[mood]).toBeDefined();
+		expect(new Set(moods).size).toBe(moods.length);
 	});
 });
 
-describe("Begrüßung (M2.8)", () => {
-	const all = [
-		...Object.values(GREETINGS).flatMap((byCharacter) =>
-			Object.values(byCharacter),
-		),
-		GREET_LOW,
-		MURMUR,
-		ROUSED,
-	];
-
-	it("macht im Schlaf leise sauber: ohne Laut, Bewegung und offene Augen (W4)", () => {
-		expect(speaks(CLEANED_ASLEEP)).toBe(false);
-		expect(CLEANED_ASLEEP.eyes).toBeUndefined();
-	});
-
-	it("nutzt nur einmalige Animationen und bringt immer einen Laut mit", () => {
-		for (const reaction of all) {
-			if (reaction.clip) expect(CLIPS[reaction.clip].loop).toBe(false);
-			expect(speaks(reaction)).toBe(true);
-		}
-	});
-
-	it("wird mit der Pause größer: am größten mit Hüpfer und Herzen", () => {
-		for (const character of ["calm", "playful", "cuddly"] as const) {
-			const small = GREETINGS.small[character];
-			const huge = GREETINGS.huge[character];
-			expect(small.clip).toBeUndefined();
-			expect(huge.clip).toBe("hop");
-			expect(huge.effects).toContain("hearts");
-			expect(huge.seconds).toBeGreaterThan(small.seconds);
-		}
-	});
-
+describe("Begrüßung", () => {
 	it("ist matt bei Hunger, Traurigkeit und Krankheit, und im Schlaf nur ein Murmeln", () => {
 		const well = child({ fullness: 4, mood: 4 });
 		expect(greetingFor("big", "cuddly", well)).toBe(GREETINGS.big.cuddly);
@@ -304,38 +247,40 @@ describe("Begrüßung (M2.8)", () => {
 		expect(greetingFor("huge", "cuddly", { ...well, asleep: true })).toBe(
 			MURMUR,
 		);
-		// Die Augen bleiben zu: Mochipo schläft weiter (R2)
+		// Die Augen bleiben zu: Mochipo schläft weiter
 		expect(MURMUR.eyes).toBeUndefined();
 	});
 });
 
-describe("MOOD_RULES", () => {
-	it("nennen nur Stimmungen, die es gibt, jede höchstens einmal", () => {
-		const moods = MOOD_RULES.map((rule) => rule.mood);
-		for (const mood of moods) expect(MOODS[mood]).toBeDefined();
-		expect(new Set(moods).size).toBe(moods.length);
+describe("lookOf und backdropFor", () => {
+	it("zeigt jede Form als eigene Figur", () => {
+		expect(lookOf(child()).figure).toBe("child-lively");
+		expect(lookOf(child({ form: "child-gentle" })).figure).not.toBe(
+			lookOf(child()).figure,
+		);
 	});
-});
 
-describe("viewOf", () => {
-	it("zeigt zu einem Zustand Figur, Stimmung, Charakter und Hintergrund", () => {
-		const view = viewOf(child(), pet);
-		expect(view.look?.figure).toBe("child-lively");
-		expect(view.mood).toBe("content");
-		expect(view.character).toBe("calm");
-		expect(view.backdrop).toBe("room");
+	it("zeigt das Ei ohne Risse, solange niemand geholfen hat", () => {
+		const look = lookOf(initialState(60, null));
+		expect(look.figure).toBe("egg");
+		expect(look.choices).toEqual({ cracks: "none" });
+	});
+
+	it("zeigt am Ei Risse, wenn es bald schlüpft", () => {
+		const egg = initialState(60, null);
+		expect(lookOf({ ...egg, livedMinutes: 9 }).choices).toEqual({
+			cracks: "3",
+		});
 	});
 
 	it("zeigt ohne Licht das dunkle Zimmer und ein schlafendes Mochipo", () => {
 		const asleep = child({ asleep: true, lightOn: false });
-		expect(viewOf(asleep, pet)).toMatchObject({
-			mood: "asleep",
-			backdrop: "room-dark",
-		});
+		expect(moodFor(asleep, pet)).toBe("asleep");
+		expect(backdropFor(asleep, "room")).toBe("room-dark");
 	});
 
 	it("bleibt hell, solange das Licht brennt – auch im Schlaf", () => {
-		expect(viewOf(child({ asleep: true, lightOn: true }), pet).backdrop).toBe(
+		expect(backdropFor(child({ asleep: true, lightOn: true }), "room")).toBe(
 			"room",
 		);
 	});
@@ -347,69 +292,5 @@ describe("viewOf", () => {
 				`${setting}-dark`,
 			);
 		}
-	});
-
-	it("zeigt das Ei ohne Risse, solange niemand geholfen hat", () => {
-		const look = viewOf(initialState(60, null), pet).look;
-		expect(look.figure).toBe("egg");
-		expect(look.choices).toEqual({ cracks: "none" });
-	});
-
-	it("zeigt am Ei Risse, wenn es bald schlüpft", () => {
-		const egg = initialState(60, null);
-		const look = viewOf({ ...egg, livedMinutes: 9 }, pet).look;
-		expect(look.choices).toEqual({ cracks: "3" });
-	});
-
-	it("zeigt jede Form als eigene Figur", () => {
-		const lively = viewOf(child(), pet).look;
-		const gentle = viewOf(child({ form: "child-gentle" }), pet).look;
-		expect(lively?.figure).not.toBe(gentle?.figure);
-	});
-});
-
-describe("Freude beim Spielen (M2.15 a)", () => {
-	it("hat je Charakter mehrere Freuden, alle mit Laut und ohne Endlos-Animation", () => {
-		for (const joys of Object.values(JOYS)) {
-			expect(joys.length).toBeGreaterThanOrEqual(3);
-			for (const joy of joys) {
-				expect(speaks(joy)).toBe(true);
-				if (joy.clip) expect(CLIPS[joy.clip].loop).toBe(false);
-			}
-		}
-		if (PUSH.clip) expect(CLIPS[PUSH.clip].loop).toBe(false);
-	});
-
-	it("wiederholt nie dieselbe Freude direkt hintereinander und erreicht jede", () => {
-		for (const character of ["calm", "playful", "cuddly"] as const) {
-			const seen = new Set<number>();
-			let previous: number | undefined;
-			for (let i = 0; i < 200; i++) {
-				const { index } = pickJoy(character, (i * 0.37) % 1, previous);
-				if (previous !== undefined) expect(index).not.toBe(previous);
-				expect(index).toBeGreaterThanOrEqual(0);
-				expect(index).toBeLessThan(JOYS[character].length);
-				seen.add(index);
-				previous = index;
-			}
-			expect(seen.size).toBe(JOYS[character].length);
-		}
-	});
-
-	it("lässt verspielte Mochipos den Ball am öftesten zurückschubsen", () => {
-		expect(RETURN_CHANCE.playful).toBeGreaterThan(RETURN_CHANCE.cuddly);
-		expect(RETURN_CHANCE.cuddly).toBeGreaterThan(RETURN_CHANCE.calm);
-	});
-});
-
-describe("Müde, aber lebendig, und ins Bett bringen (M2.15 f)", () => {
-	it("hat mehrere müde Einfälle, Kuscheln und Zudecken, alle mit Laut", () => {
-		expect(TIRED_ACTS.length).toBeGreaterThanOrEqual(3);
-		for (const reaction of [...TIRED_ACTS, SLEEPY_PET, TUCKED_IN]) {
-			expect(speaks(reaction)).toBe(true);
-			if (reaction.clip) expect(CLIPS[reaction.clip].loop).toBe(false);
-		}
-		expect(TUCKED_IN.sound).toBe("yawn");
-		expect(SLEEPY_PET.eyes).toBe("closed");
 	});
 });

@@ -1,5 +1,5 @@
 /**
- * Stimmungen im Ausdrucks-Baukasten (M0.6): Eine Stimmung ist nur eine Kombination
+ * Stimmungen im Ausdrucks-Baukasten: Eine Stimmung ist nur eine Kombination
  * aus Haltung, Augen, Mund und Effekt-Elementen. Reine Daten und Funktionen.
  */
 import type { ClipName } from "./clips";
@@ -13,7 +13,7 @@ export interface Mood {
 	readonly effects: readonly EffectName[];
 	/** Der Mund öffnet und schließt sich mit dem Atem um diesen Betrag. */
 	readonly breathe?: number;
-	/** So blass, 0..1: Die Farbe verliert an Sättigung (M3.16, krank und kritisch). */
+	/** So blass, 0..1: Die Farbe verliert an Sättigung (krank und kritisch). */
 	readonly pale?: number;
 }
 
@@ -25,20 +25,16 @@ export const MOODS = {
 		mouth: "grin",
 		effects: ["sparkles"],
 	},
-	love: { clip: "sway", eyes: "happy", mouth: "smile", effects: ["hearts"] },
 	awkward: { clip: "idle", eyes: "happy", mouth: "grin", effects: ["sweat"] },
-	relieved: { clip: "relax", eyes: "closed", mouth: "smile", effects: [] },
-	// Groß-feucht seit M3.17 (BT): gerührt, traurig, geknickt
-	touched: { clip: "idle", eyes: "wet", mouth: "smile", effects: ["tear"] },
 	sad: { clip: "droop", eyes: "wet", mouth: "frown", effects: ["tear"] },
 	/**
-	 * Geknickt nach einem verlorenen Spiel (M3.22, BI): hält den Kopf hin wie im stolzen
-	 * Moment, aber traurig – Streicheln tröstet. Feinschliff in M3.16.
+	 * Geknickt nach einem verlorenen Spiel: hält den Kopf hin wie im stolzen Moment, aber
+	 * traurig – Streicheln tröstet.
 	 */
 	downcast: { clip: "offer", eyes: "wet", mouth: "frown", effects: ["tear"] },
 	/**
-	 * Beleidigt (M3.16, BN): Wer da ist und ein Bedürfnis übergeht, dem dreht Mochipo den
-	 * Rücken halb zu. Nie wegen Abwesenheit (R3); das entscheidet die Regie.
+	 * Beleidigt: Wer da ist und ein Bedürfnis übergeht, dem dreht Mochipo den Rücken halb zu.
+	 * Nie wegen Abwesenheit; das entscheidet die Regie.
 	 */
 	sulky: { clip: "sulk", eyes: "closed", mouth: "flat", effects: [] },
 	tired: {
@@ -56,18 +52,17 @@ export const MOODS = {
 		breathe: 0.35,
 	},
 	/**
-	 * Quengelig, trotzig (seit M3.17, BT): will nicht baden oder keine Medizin – kneift die
+	 * Quengelig, trotzig: will nicht baden oder keine Medizin – kneift die
 	 * Augen zusammen und dampft.
 	 */
 	whiny: { clip: "huff", eyes: "squint", mouth: "frown", effects: ["steam"] },
 	/**
-	 * Bettelnd (M3.17, BT): will naschen oder aufbleiben – große, feuchte Augen statt Trotz.
+	 * Bettelnd: will naschen oder aufbleiben – große, feuchte Augen statt Trotz.
 	 * So unterscheiden Kinder, was Mochipo gerade will.
 	 */
 	begging: { clip: "sway", eyes: "wet", mouth: "tiny", effects: [] },
 	/**
-	 * Stolz (M2.4, seit M3.15 c): hält den Kopf hin und strahlt – der Moment, in dem ein
-	 * Antippen lobt. Feinschliff in M3.16.
+	 * Stolz: hält den Kopf hin und strahlt – der Moment, in dem ein Antippen lobt.
 	 */
 	proud: {
 		clip: "offer",
@@ -82,7 +77,7 @@ export const MOODS = {
 		effects: [],
 		pale: 0.3,
 	},
-	/** Kritisch (M3.16): sehr blass, kaum Bewegung, halb zu, Schweißtropfen. */
+	/** Kritisch: sehr blass, kaum Bewegung, halb zu, Schweißtropfen. */
 	critical: {
 		clip: "faint",
 		eyes: "open",

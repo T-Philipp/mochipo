@@ -1,19 +1,23 @@
 /**
- * Spieler-Profile des Lebenslauf-Simulators (M1.11): wann sie vorbeischauen und wie sie
+ * Spieler-Profile des Lebenslauf-Simulators: wann sie vorbeischauen und wie sie
  * pflegen. Die Bots gibt es nur in diesem Werkzeug, nicht im Spiel.
  *
  * Alle Zahlen hier sind Annahmen über Spieler, keine Spielregeln – die stehen in
  * `src/core/balance.ts`.
  */
-
+import { clock, DAY } from "../../src/core/balance";
 import { PREFERENCE_IDS } from "../../src/core/forms";
 import type { PreferenceId } from "../../src/core/types";
 
 /** Mehr Spiele hintereinander probiert ein Bot nicht, auch wenn er verliert. */
 export const MAX_PLAYS = 6;
 
-/** Uhrzeit am Ort als Minuten seit Mitternacht. */
-const at = (hours: number, minutes = 0) => hours * 60 + minutes;
+/** Die Woche der Besuche: Tag 0 ist ein Montag. */
+const WEEK = 7;
+const FRIDAY = 4;
+const SATURDAY = 5;
+const SUNDAY = 6;
+const dayOfWeek = (day: number) => day % WEEK;
 
 export interface Profile {
 	readonly id: string;
@@ -32,7 +36,7 @@ export interface Profile {
 	readonly winRate: number;
 	/** Anteil der Fütterungen, die ein Snack statt einer Mahlzeit sind. */
 	readonly snackShare: number;
-	/** So oft schimpft der Bot beim Quengeln und lobt im stolzen Moment. */
+	/** So oft sagt der Bot beim Quengeln Nein und lobt im stolzen Moment. */
 	readonly discipline: number;
 	/** Pause übers Wochenende: Freitag beim letzten Besuch an, Sonntag beim letzten aus. */
 	readonly weekendPause: boolean;
@@ -41,18 +45,18 @@ export interface Profile {
 	/** Streichelt einmal je Besuch. */
 	readonly strokes: boolean;
 	/**
-	 * Bringt Mochipo schon in der Zubettgehzeit ins Bett (Licht aus, M2.15 f). `false`: Licht
-	 * aus erst, wenn es schon schläft – die Nachteule spielt lieber noch.
+	 * Bringt Mochipo schon in der Zubettgehzeit ins Bett (Licht aus). `false`: Licht aus
+	 * erst, wenn es schon schläft – die Nachteule spielt lieber noch.
 	 */
-	readonly earlyBed?: boolean;
+	readonly earlyBed: boolean;
 	/**
 	 * Alltag: so könnten echte Spieler vorbeischauen. Spielstil: einseitige Bots, die
-	 * zeigen, dass jede Form erreichbar ist (Prüfpunkt P1). Geschwister (M3.13, AX5):
-	 * derselbe Alltag, ein anderer Geschmack.
+	 * zeigen, dass jede Form erreichbar ist. Geschwister: derselbe Alltag, ein anderer
+	 * Geschmack.
 	 */
 	readonly kind: "everyday" | "style" | "sibling";
 	/**
-	 * Lieblingsvorliebe (M3.13): beim Spielen wählt der Bot, was darauf einzahlt, öfter;
+	 * Lieblingsvorliebe: Beim Spielen wählt der Bot, was darauf einzahlt, öfter;
 	 * „verschmust“ spielt weniger, „Genießer“ nascht mehr. Fehlt sie, würfelt jedes Leben
 	 * eine eigene (jedes Kind ist anders); `null`: kein Liebling.
 	 */
@@ -69,31 +73,46 @@ const base = {
 	weekendPause: false,
 	maxPlays: MAX_PLAYS,
 	strokes: true,
+	earlyBed: true,
 	kind: "everyday",
 } as const;
 
-const threeTimes = [at(7, 30), at(13), at(20)];
+const threeTimes = [clock(7, 30), clock(13), clock(20)];
+/** Wie dreimal am Tag, dazu ein Besuch am Nachmittag. */
+const withAfternoon = [clock(7, 30), clock(13), clock(16), clock(20)];
 // Schulkind: vor der Schule, nach der Schule, nachmittags, abends, vor dem Schlafen
-const SCHOOL_WEEKDAY = [at(6, 45), at(13, 30), at(16), at(18, 30), at(19, 45)];
-const SCHOOL_WEEKEND = [at(8, 30), at(11), at(14), at(17), at(19, 45)];
-const office = [at(6, 30), at(12, 30), at(18), at(21, 30)];
-const fourTimes = [at(7), at(12, 30), at(16, 30), at(19, 30)];
-const evenings = [at(18), at(19, 30), at(21), at(22, 30)];
+const schoolWeekday = [
+	clock(6, 45),
+	clock(13, 30),
+	clock(16),
+	clock(18, 30),
+	clock(19, 45),
+];
+const schoolWeekend = [
+	clock(8, 30),
+	clock(11),
+	clock(14),
+	clock(17),
+	clock(19, 45),
+];
+const office = [clock(6, 30), clock(12, 30), clock(18), clock(21, 30)];
+const fourTimes = [clock(7), clock(12, 30), clock(16, 30), clock(19, 30)];
+const evenings = [clock(18), clock(19, 30), clock(21), clock(22, 30)];
 
 export const PROFILES: readonly Profile[] = [
 	{
 		...base,
 		id: "schulkind",
 		label: "Schulkind",
-		weekday: SCHOOL_WEEKDAY,
-		weekend: SCHOOL_WEEKEND,
+		weekday: schoolWeekday,
+		weekend: schoolWeekend,
 	},
 	{
 		...base,
 		id: "berufstaetig",
 		label: "Berufstätig",
 		weekday: office,
-		weekend: [at(9), at(13), at(17), at(21, 30)],
+		weekend: [clock(9), clock(13), clock(17), clock(21, 30)],
 	},
 	{
 		...base,
@@ -106,8 +125,8 @@ export const PROFILES: readonly Profile[] = [
 		...base,
 		id: "snackfan",
 		label: "Snack-Fan",
-		weekday: [...threeTimes.slice(0, 2), at(16), threeTimes[2] ?? at(20)],
-		weekend: [...threeTimes.slice(0, 2), at(16), threeTimes[2] ?? at(20)],
+		weekday: withAfternoon,
+		weekend: withAfternoon,
 		snackShare: 0.6,
 	},
 	{
@@ -129,17 +148,32 @@ export const PROFILES: readonly Profile[] = [
 		weekendPause: true,
 	},
 
-	// Spielstile (aufgenommen am 2026-12-16): je eine Vorliebe, übertrieben.
+	// Spielstile: je eine Vorliebe, übertrieben.
 	{
 		...base,
 		kind: "style",
 		id: "spielkind",
 		label: "Spielkind",
 		taste: "nimble",
-		// Kommt oft und spielt, sobald die Laune nicht voll ist (M2.15: seit die Laune ohne
-		// Besuch langsamer sinkt, entsteht „verspielt“ nur noch bei einem echten Vielspieler)
-		weekday: [at(7), at(10), at(13), at(15, 30), at(17, 30), at(19, 30)],
-		weekend: [at(8), at(10), at(12), at(14), at(16), at(18), at(19, 30)],
+		// Kommt oft und spielt, sobald die Laune nicht voll ist: Ohne Besuch sinkt die Laune
+		// langsam, darum prägt das Spielen nur einen echten Vielspieler
+		weekday: [
+			clock(7),
+			clock(10),
+			clock(13),
+			clock(15, 30),
+			clock(17, 30),
+			clock(19, 30),
+		],
+		weekend: [
+			clock(8),
+			clock(10),
+			clock(12),
+			clock(14),
+			clock(16),
+			clock(18),
+			clock(19, 30),
+		],
 		winRate: 0.8,
 		snackShare: 0,
 		strokes: false,
@@ -212,7 +246,7 @@ export const PROFILES: readonly Profile[] = [
 		weekend: evenings,
 	},
 
-	// Geschwister (M3.13, AX5): wie das Schulkind, nur ein anderer Liebling. Sie zeigen, ob
+	// Geschwister: wie das Schulkind, nur ein anderer Liebling. Sie zeigen, ob
 	// der Geschmack allein zu einem anderen Mochipo führt.
 	...(
 		[
@@ -228,8 +262,8 @@ export const PROFILES: readonly Profile[] = [
 			id,
 			label,
 			taste,
-			weekday: SCHOOL_WEEKDAY,
-			weekend: SCHOOL_WEEKEND,
+			weekday: schoolWeekday,
+			weekend: schoolWeekend,
 		}),
 	),
 ];
@@ -262,7 +296,7 @@ export interface Visit {
 	readonly pause?: "start" | "end";
 }
 
-const isWeekend = (day: number) => day % 7 >= 5;
+const isWeekend = (day: number) => dayOfWeek(day) >= SATURDAY;
 
 /**
  * Die Besuche eines Profils, Tag für Tag. Am Tag 0 beginnt das Spiel mit dem ersten
@@ -283,19 +317,20 @@ export function* visits(
 				: Math.round((roll() * 2 - 1) * profile.jitterMinutes);
 			const skipped = !first && (skipDay || roll() < profile.skipVisit);
 			// Nie vor den vorigen Besuch und nie über Mitternacht
-			const time = Math.min(Math.max(planned + shift, previous + 1), 1439);
+			const time = Math.min(Math.max(planned + shift, previous + 1), DAY - 1);
 			previous = time;
 			const last = i === times.length - 1;
 			// Die Pause wird nie vergessen: Sie gehört zum Plan, nicht zur Laune.
 			const pause = !profile.weekendPause
 				? undefined
-				: last && day % 7 === 4
+				: last && dayOfWeek(day) === FRIDAY
 					? "start"
-					: last && day % 7 === 6
+					: last && dayOfWeek(day) === SUNDAY
 						? "end"
 						: undefined;
 			const paused =
-				profile.weekendPause && (day % 7 === 5 || (day % 7 === 6 && !last));
+				profile.weekendPause &&
+				(dayOfWeek(day) === SATURDAY || (dayOfWeek(day) === SUNDAY && !last));
 			if (paused || (skipped && !pause)) continue;
 			yield pause ? { day, time, pause } : { day, time };
 		}

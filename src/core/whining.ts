@@ -1,51 +1,56 @@
 /**
- * Quengeln (M1.7, seit M3.15 nach BD). Reine Funktionen.
+ * Quengeln. Reine Funktionen.
  *
  * Mochipo quengelt, wenn es etwas will, das gerade nicht gut ist – in vier Lagen:
- * - `snack`: naschen, obwohl es satt ist. Gewürfelt je wacher Minute (`whine`).
+ * - `snack`: naschen, obwohl es satt ist. Gewürfelt je wacher Minute (`whine`) und beim
+ *   Ankommen des Spielers (`arrive`).
  * - `stay-up`: zur Schlafenszeit weiterspielen, wenn man das Licht ausmacht.
  * - `no-bath`: nicht baden, wenn man einen Fleck abwaschen will.
  * - `no-medicine`: keine Medizin, wenn man sie geben will.
- * Die letzten drei würfelt die Aktion selbst (`refusalOf`, in `actions.ts`).
+ * Die letzten drei würfelt `refuses`, sobald man den Handgriff versucht (`actions.ts`).
  *
  * Nein (das ✕, oder den Handgriff noch einmal versuchen) hebt die Erziehung und holt den
  * Handgriff nach; Nachgeben senkt sie und hat die natürliche Folge (`actions.ts`). Wie oft
- * Mochipo quengelt, hängt an der Erziehung: Ein freches quengelt öfter (K1). Nach jedem
+ * Mochipo quengelt, hängt an der Erziehung: Ein freches quengelt öfter. Nach jedem
  * Quengeln ist eine Weile Ruhe, damit der Spaß nicht verloren geht.
  *
- * Seit M3.22 (BK) will ein sattes Mochipo auch beim Ankommen des Spielers manchmal naschen
- * (`arrive`): So erlebt jeder das Quengeln regelmäßig, und die Erziehung hängt vor allem
- * daran, wie er damit umgeht.
+ * Beim Ankommen will ein sattes Mochipo manchmal naschen, damit jeder das Quengeln
+ * regelmäßig erlebt: Die Erziehung hängt vor allem daran, wie er damit umgeht.
  *
  * Quengeln kostet in der Abwesenheit nichts: Die Frist zum Nein läuft erst, wenn der Spieler
  * es gesehen hat, und nur in wachen Minuten, in denen er da ist. Fällt die Lage weg (Hunger,
  * Fleck weg, gesund) oder schläft Mochipo ein, endet das Quengeln ohne Folgen.
  *
- * Platzhalter, nicht entschieden: alle Zahlen in `balance.whining` und `balance.discipline`.
+ * Platzhalter: alle Zahlen in `balance.whining` und `balance.discipline`.
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, hasNeeds, stageOf } from "./forms";
+import { clamp } from "./math";
 import { CHANNELS, rand } from "./random";
+import { isPresent, isSated } from "./state";
 import type {
 	Catalog,
 	HoldoutKind,
-	Pet,
 	PetState,
+	Seeded,
 	SimpleCareKind,
 	WhineWish,
 } from "./types";
 
-/** Hebt oder senkt die Erziehung, in den Grenzen von 0 bis zum Höchstwert. */
+/** Gehört zum Quengeln; steht bei den übrigen Auskünften über den Zustand. */
+export { holdsOut } from "./state";
+
+/**
+ * Hebt oder senkt die Erziehung, in den Grenzen von 0 bis zum Höchstwert. Für jeden
+ * Faktor der Erziehung, nicht nur für das Quengeln.
+ */
 export const trained = (
 	state: PetState,
 	by: number,
-	balance: Balance,
+	balance: Balance = BALANCE,
 ): PetState => ({
 	...state,
-	discipline: Math.max(
-		0,
-		Math.min(balance.discipline.max, state.discipline + by),
-	),
+	discipline: clamp(state.discipline + by, 0, balance.discipline.max),
 });
 
 /** Welcher Handgriff gehört zu welcher Lage – er ist das, was Mochipo verweigert. */
@@ -69,14 +74,11 @@ function byDiscipline(
 	atFull: number,
 	balance: Balance,
 ): number {
-	const share = Math.max(
-		0,
-		Math.min(1, state.discipline / balance.discipline.max),
-	);
+	const share = clamp(state.discipline / balance.discipline.max, 0, 1);
 	return atNone + (atFull - atNone) * share;
 }
 
-/** K1: Im Schnitt einmal in so vielen wachen Minuten will es naschen, obwohl es satt ist. */
+/** Im Schnitt einmal in so vielen wachen Minuten will es naschen, obwohl es satt ist. */
 export const snackEveryMinutes = (
 	state: Pick<PetState, "discipline">,
 	balance: Balance = BALANCE,
@@ -88,7 +90,7 @@ export const snackEveryMinutes = (
 		balance,
 	);
 
-/** K1, K3: So oft verweigert es Waschen, Medizin oder Licht aus. */
+/** So oft verweigert es Waschen, Medizin oder Licht aus. */
 export const refuseChance = (
 	state: Pick<PetState, "discipline">,
 	balance: Balance = BALANCE,
@@ -125,12 +127,10 @@ export function stillWants(
 	if (state.asleep) return false;
 	switch (wants) {
 		case "snack":
-			return (
-				state.illness === null &&
-				state.fullness >= balance.whining.snackFromFullness
-			);
+			return isSated(state, balance);
 		case "stay-up":
-			return !state.asleep;
+			// Gilt, solange Mochipo wach ist
+			return true;
 		case "no-bath":
 			return state.spots > 0;
 		case "no-medicine":
@@ -139,7 +139,7 @@ export function stillWants(
 }
 
 /** Darf jetzt ein neues Quengeln beginnen? Wach, mit Bedürfnissen, und nach einer Weile Ruhe. */
-export function mayWhine(
+function mayWhine(
 	state: PetState,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
@@ -172,14 +172,14 @@ export const startWhining = (
 });
 
 /**
- * Verweigert Mochipo diesen Handgriff (K3)? Gewürfelt je Handgriff und Minute; nur, wenn
+ * Verweigert Mochipo diesen Handgriff? Gewürfelt je Handgriff und Minute; nur, wenn
  * gerade ein Quengeln beginnen darf. Ob der Handgriff überhaupt passt (Fleck da, krank,
  * Schlafenszeit), prüft der Aufrufer.
  */
 export function refuses(
 	state: PetState,
 	wants: WhineWish,
-	pet: Pick<Pet, "seed">,
+	pet: Seeded,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): boolean {
@@ -191,31 +191,26 @@ export function refuses(
 }
 
 /**
- * Jemand kommt (ein Besuch nach einer Weile ohne jemanden, M3.22, BK): Ist Mochipo satt, will
- * es manchmal naschen – ein freches öfter. Der Spieler sieht es sofort.
+ * Jemand kommt (ein Besuch nach einer Weile ohne jemanden): Ist Mochipo satt, will es
+ * manchmal naschen – ein freches öfter. Der Spieler sieht es sofort.
  *
  * @param state der Zustand vor dem Besuch; `presentUntil` sagt, ob eben noch jemand da war
  */
 export function arrive(
 	state: PetState,
-	pet: Pick<Pet, "seed">,
+	pet: Seeded,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {
-	const { snackFromFullness, onArrivalAtNone, onArrivalAtFull } =
-		balance.whining;
-	if (state.minute <= state.presentUntil) return state;
-	const sated = state.illness === null && state.fullness >= snackFromFullness;
-	if (!sated || !mayWhine(state, catalog, balance)) return state;
+	const { onArrivalAtNone, onArrivalAtFull } = balance.whining;
+	if (isPresent(state)) return state;
+	if (!isSated(state, balance) || !mayWhine(state, catalog, balance))
+		return state;
 	const chance = byDiscipline(state, onArrivalAtNone, onArrivalAtFull, balance);
 	if (rand(pet.seed, state.minute, CHANNELS.whiningOnArrival) >= chance)
 		return state;
 	return startWhining(state, "snack", true);
 }
-
-/** Lässt Mochipo diesen Handgriff nach dem Nachgeben gerade nicht zu? */
-export const holdsOut = (state: PetState, kind: HoldoutKind) =>
-	(state.holdout[kind] ?? -Infinity) > state.minute;
 
 /**
  * Quengeln im Minutentakt: Die Frist zum Nein läuft in wachen Minuten, in denen jemand da
@@ -227,27 +222,30 @@ export const holdsOut = (state: PetState, kind: HoldoutKind) =>
 export function whine(
 	state: PetState,
 	before: Pick<PetState, "asleep">,
-	pet: Pick<Pet, "seed">,
+	pet: Seeded,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {
-	const { patienceMinutes, ignored, snackFromFullness } = balance.whining;
+	const { patienceMinutes, ignored } = balance.whining;
 	const { whining, minute } = state;
 
 	if (whining) {
 		// Die Lage ist weg: Das Quengeln endet ohne Folgen.
 		if (!stillWants(state, whining.wants, balance))
 			return { ...state, whining: null };
-		const present = minute <= state.presentUntil;
-		if (whining.seenAt === null || before.asleep || !present) return state;
+		if (whining.seenAt === null || before.asleep || !isPresent(state))
+			return state;
 		const seenFor = whining.seenFor + 1;
 		return seenFor >= patienceMinutes
 			? { ...trained(state, ignored, balance), whining: null }
 			: { ...state, whining: { ...whining, seenFor } };
 	}
 
-	const sated = state.illness === null && state.fullness >= snackFromFullness;
-	if (!sated || before.asleep || !mayWhine(state, catalog, balance))
+	if (
+		!isSated(state, balance) ||
+		before.asleep ||
+		!mayWhine(state, catalog, balance)
+	)
 		return state;
 	if (
 		rand(pet.seed, minute, CHANNELS.whining) >=

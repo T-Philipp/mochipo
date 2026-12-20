@@ -1,7 +1,7 @@
 /**
  * Findet sichtbaren Text, der direkt im JSX steht statt über t() zu kommen.
  * Liest die Datei mit dem Parser, den Vite mitbringt (oxc), statt im Text zu suchen:
- * Typangaben in spitzen Klammern und Pfeile vor JSX sind damit kein Fehlalarm mehr.
+ * Typangaben in spitzen Klammern und Pfeile vor JSX lösen so keinen Fehlalarm aus.
  *
  * Gemeldet wird fester Text
  * - zwischen Tags: `<p>Hallo</p>`

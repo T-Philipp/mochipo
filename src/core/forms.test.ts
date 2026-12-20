@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE } from "./balance";
+import { checkCatalog } from "./catalog-check";
 import {
 	CATALOG,
 	catalogFrom,
-	checkCatalog,
 	fallbackForm,
 	formOf,
 	formsOf,
@@ -33,7 +33,7 @@ describe("Katalog der Formen", () => {
 		expect(checkCatalog()).toEqual([]);
 	});
 
-	it("enthält die Figuren aus dem Konzept und die neuen aus M3.13", () => {
+	it("enthält die Figuren aus dem Konzept", () => {
 		expect(ids(CATALOG.forms).sort()).toEqual(
 			[
 				"egg",
@@ -101,7 +101,7 @@ describe("Katalog der Formen", () => {
 	it("nennt je Stufe den Ersatz, der gewinnt, wenn nichts heraussticht", () => {
 		expect(fallbackForm("egg").id).toBe("egg");
 		expect(fallbackForm("baby").id).toBe("baby");
-		// Seit M3.14 (BB): je Stufe „ausgeglichen“
+		// Ab dem Kind je Stufe „ausgeglichen“
 		expect(fallbackForm("child").id).toBe("child-balanced");
 		expect(fallbackForm("teen").id).toBe("teen-balanced");
 		expect(fallbackForm("adult").id).toBe("adult-balanced");
@@ -135,7 +135,7 @@ describe("Regeln der Formen", () => {
 		form(id).affinity?.traits.map(({ trait }) => trait) ?? [];
 	const mild = BALANCE.formChoice.disciplineWeight;
 
-	it("lassen beim Kind drei Seiten gegeneinander antreten (M3.13)", () => {
+	it("lassen beim Kind drei Seiten gegeneinander antreten", () => {
 		expect(form("child-lively").affinity).toEqual({
 			combine: "strongest",
 			traits: [
@@ -169,7 +169,7 @@ describe("Regeln der Formen", () => {
 		expect(leans("adult-acrobat")).toEqual(["diligent"]);
 		expect(leans("adult-dutiful")).toEqual(["obedient"]);
 		expect(leans("adult-rascal")).toEqual(["cheeky"]);
-		// Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13)
+		// Sticht keine Vorliebe heraus, entscheidet die Erziehung
 		expect(form("adult-dutiful").upbringing).toBe(true);
 		expect(form("adult-rascal").upbringing).toBe(true);
 		expect(form("adult-balanced").affinity).toBeUndefined();
@@ -185,14 +185,14 @@ describe("Regeln der Formen", () => {
 				stages: ["baby", "child", "teen"],
 				value: 0,
 			},
-			// Seit M3.22 (BI): 95 statt 100
+			// 95 statt 100: Ein schlechter Tag kostet den Stern nicht
 			{ kind: "discipline-at-least", value: 95 },
 			{
 				kind: "affection-days-at-least",
 				stages: ["child", "teen"],
 				value: BALANCE.secrets.starMinAffectionDays,
 			},
-			// Seit M3.13: vielseitig statt verspielt und verschmust
+			// Vielseitig: an keinen bestimmten Geschmack gebunden
 			{
 				kind: "varied-at-least",
 				count: BALANCE.secrets.starVariedCount,
@@ -225,7 +225,7 @@ describe("Regeln der Formen", () => {
 		]);
 	});
 
-	it("wählen ab dem Kind mit Schwellen (seit M3.14)", () => {
+	it("wählen ab dem Kind mit Schwellen", () => {
 		const { minScore, minLead } = BALANCE.formChoice;
 		expect(stageOf("child").choice).toEqual({ minScore, minLead });
 		expect(stageOf("teen").choice).toEqual({ minScore, minLead });
@@ -382,7 +382,7 @@ describe("Erweiterung nur über Daten", () => {
 	});
 });
 
-describe("Beschäftigungen je Stufe (M3.23, BO)", () => {
+describe("Beschäftigungen je Stufe", () => {
 	it("gibt es ohne Angabe immer, sonst ab der genannten Stufe", () => {
 		expect(offeredAt({}, "baby")).toBe(true);
 		expect(offeredAt({ from: "teen" }, "child")).toBe(false);
@@ -392,7 +392,7 @@ describe("Beschäftigungen je Stufe (M3.23, BO)", () => {
 		expect(offeredAt({ from: "teen" }, "elder")).toBe(false);
 	});
 
-	it("bietet das Küchenspiel ab der Jugend, die Spiele des Babys von Anfang an (BP)", () => {
+	it("bietet das Küchenspiel ab der Jugend, die Spiele des Babys von Anfang an", () => {
 		const of = (id: string) =>
 			CATALOG.activities.find((activity) => activity.id === id) ?? {};
 		expect(offeredAt(of("recipe"), "child")).toBe(false);

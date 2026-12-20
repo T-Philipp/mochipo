@@ -21,7 +21,6 @@
 		"lifesim": "node tools/lifesim.ts",
 		"backdrops": "node tools/backdrops.ts",
 		"e2e": "playwright test",
-		"hooks:install": "git config core.hooksPath .githooks",
 		"prepare": "node tools/setup.ts"
 	},
 	"devDependencies": {

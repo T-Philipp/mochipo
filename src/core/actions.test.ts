@@ -67,7 +67,7 @@ const ALL: readonly (CareAction | SimpleCareKind)[] = [
 describe("Mahlzeit", () => {
 	it("macht satter, schwerer und bringt ein Häufchen auf den Weg", () => {
 		const fed = done(apply(state(), "meal"));
-		// Kind: Normalgewicht 10 g, eine Mahlzeit +2 % (M2.18)
+		// Kind: Normalgewicht 10 g, eine Mahlzeit +2 %
 		expect(fed.weight).toBeCloseTo(10.2);
 		expect(fed).toMatchObject({
 			fullness: 3,
@@ -77,7 +77,7 @@ describe("Mahlzeit", () => {
 		expect(fed.style).toMatchObject({ meals: 1, careTotal: 1 });
 	});
 
-	it("reiht eine weitere Mahlzeit mit Abstand hinter die ein, die schon unterwegs ist (AE3)", () => {
+	it("reiht eine weitere Mahlzeit mit Abstand hinter die ein, die schon unterwegs ist", () => {
 		const baby = state({ stage: "baby", form: "baby", digestion: [1] });
 		const [, later] = done(apply(baby, "meal")).digestion;
 		const [from, to] = BALANCE.poopSpacingMinutes;
@@ -150,7 +150,7 @@ describe("Snack", () => {
 		expect(snacked).toMatchObject({ digestion: [], proudUntil: null });
 	});
 
-	it("macht ein rundliches Mochipo schneller wieder hungrig (M2.18, AU3)", () => {
+	it("macht ein rundliches Mochipo schneller wieder hungrig", () => {
 		const way = BALANCE.stages.child.fullnessEveryMinutes * 100;
 		const share = BALANCE.care.snack.roundHungerShare;
 		const progress = (weight: number, from = 0) =>
@@ -200,7 +200,7 @@ describe("Spielen", () => {
 		expect(played.style.plays).toBe(1);
 	});
 
-	it("ändert beim Küchenspiel das Gewicht nicht, zählt aber wie jedes Spiel (M3.23, BO)", () => {
+	it("ändert beim Küchenspiel das Gewicht nicht, zählt aber wie jedes Spiel", () => {
 		const cooked = done(
 			apply(state({ weight: 12 }), { ...play("won"), activity: "recipe" }),
 		);
@@ -220,7 +220,7 @@ describe("Spielen", () => {
 		expect(affectionDays(done(apply(state(), play("won"))))).toBe(1);
 	});
 
-	it("beendet nach einer Niederlage einen laufenden stolzen Moment; Mochipo will getröstet werden (M3.22)", () => {
+	it("beendet nach einer Niederlage einen laufenden stolzen Moment; Mochipo will getröstet werden", () => {
 		const proud = state({ proudUntil: at(14) + 4 });
 		expect(done(apply(proud, play("lost")))).toMatchObject({
 			proudUntil: null,
@@ -245,7 +245,7 @@ describe("Spielen", () => {
 		expect(done(apply(light, play("won"))).weight).toBe(least);
 	});
 
-	it("nimmt bei jedem Balltreffer und bei einer Übung etwas ab (M2.18, AU1)", () => {
+	it("nimmt bei jedem Balltreffer und bei einer Übung etwas ab", () => {
 		const heavy = state({ weight: 15 });
 		const ball = done(apply(heavy, "toy"));
 		expect(ball.weight).toBeCloseTo(
@@ -255,7 +255,7 @@ describe("Spielen", () => {
 		expect(exercised.weight).toBeCloseTo(
 			15 + (10 * BALANCE.care.exercise.weightPercent) / 100,
 		);
-		// Seit M3.13 auch Zuwendung wie ein Streicheln, und es zahlt auf „fleißig“ ein
+		// Auch Zuwendung wie ein Streicheln, und es zahlt auf „fleißig“ ein
 		expect(exercised.mood).toBe(heavy.mood + BALANCE.care.exercise.mood);
 		expect(exercised.likes.diligent).toBeGreaterThan(0);
 		expect(done(apply(state(), "exercise")).weight).toBe(10);
@@ -266,7 +266,7 @@ describe("Spielen", () => {
 		).toBe("sick");
 	});
 
-	it("nimmt beim Spielen nur ab, was über dem Normalgewicht liegt (M2.18)", () => {
+	it("nimmt beim Spielen nur ab, was über dem Normalgewicht liegt", () => {
 		const fine = state();
 		const normal = normalWeightOf(fine.stage);
 		const at = (weight: number) =>
@@ -287,7 +287,7 @@ describe("Ballspielen", () => {
 		return current;
 	};
 
-	it("hebt die Laune ein wenig mit jedem Treffer: vier Treffer sind ein Punkt (AH)", () => {
+	it("hebt die Laune ein wenig mit jedem Treffer: vier Treffer sind ein Punkt", () => {
 		const three = toy(state(), 3);
 		expect(three).toMatchObject({ mood: 2, toyHits: 3, weight: 10 });
 		const four = toy(state(), 4);
@@ -319,7 +319,7 @@ describe("Ballspielen", () => {
 	});
 });
 
-describe("Flecken und Waschen (M2.15 f, AE2)", () => {
+describe("Flecken und Waschen", () => {
 	const many = (
 		from: PetState,
 		what: SimpleCareKind | CareAction,
@@ -387,7 +387,7 @@ describe("Medizin", () => {
 	it("heilt eine leichte Krankheit mit einer Dosis", () => {
 		const sick = state({
 			illness: { dosesLeft: 1 },
-			// Brav: verweigert die Medizin nie (M3.15)
+			// Brav: verweigert die Medizin nie
 			discipline: 100,
 			health: "sick",
 			timers: timers({ sickMinutes: 300 }),
@@ -400,7 +400,7 @@ describe("Medizin", () => {
 	it("braucht bei einer schweren Krankheit zwei Dosen", () => {
 		const sick = state({
 			illness: { dosesLeft: 2 },
-			// Brav: verweigert die Medizin nie (M3.15)
+			// Brav: verweigert die Medizin nie
 			discipline: 100,
 			health: "sick",
 			timers: timers({ sickMinutes: 300 }),
@@ -414,7 +414,7 @@ describe("Medizin", () => {
 	it("holt aus dem kritischen Zustand, wenn die Krankheit die Ursache war", () => {
 		const critical = state({
 			illness: { dosesLeft: 1 },
-			// Brav: verweigert die Medizin nie (M3.15)
+			// Brav: verweigert die Medizin nie
 			discipline: 100,
 			health: "critical",
 			timers: timers({ sickMinutes: 900, criticalMinutes: 180 }),
@@ -428,7 +428,7 @@ describe("Medizin", () => {
 		const both = state({
 			fullness: 0,
 			illness: { dosesLeft: 1 },
-			// Brav: verweigert die Medizin nie (M3.15)
+			// Brav: verweigert die Medizin nie
 			discipline: 100,
 			health: "critical",
 			timers: timers({
@@ -523,7 +523,7 @@ describe("Loben", () => {
 		expect(done(apply(praised, "praise")).discipline).toBe(50 + praise);
 	});
 
-	it("zählt höchstens einmal je Stunde; der stolze Moment endet trotzdem (M3.15)", () => {
+	it("zählt höchstens einmal je Stunde; der stolze Moment endet trotzdem", () => {
 		const hour = BALANCE.discipline.praiseEveryMinutes;
 		const again = state({
 			proudUntil: at(15),
@@ -583,8 +583,8 @@ describe("Loben", () => {
 	});
 });
 
-describe("Schimpfen", () => {
-	it("ist ein Nein beim Quengeln: erzieht, beendet es und macht stolz (M3.15)", () => {
+describe("Nein", () => {
+	it("ist ein Nein beim Quengeln: erzieht, beendet es und macht stolz", () => {
 		const whining = state({
 			whining: {
 				wants: "snack" as const,
@@ -602,7 +602,7 @@ describe("Schimpfen", () => {
 		});
 	});
 
-	it("ändert ohne Quengeln nichts – auch nicht den stolzen Moment (M3.15)", () => {
+	it("ändert ohne Quengeln nichts – auch nicht den stolzen Moment", () => {
 		const proud = state({ discipline: 50, proudUntil: at(15) });
 		expect(reason(apply(proud, "scold"))).toBe("no-change");
 	});
@@ -753,7 +753,7 @@ describe("Spielstil", () => {
 		expect(evening.style).toMatchObject({ careTotal: 2, careEvening: 1 });
 	});
 
-	it("zählt Loben und Schimpfen nicht mit", () => {
+	it("zählt Loben und Nein nicht mit", () => {
 		const whiny = state({
 			whining: { wants: "snack", since: 0, seenAt: 0, seenFor: 0 },
 		});
@@ -922,7 +922,7 @@ describe("Ablehnung", () => {
 		}
 	});
 
-	it("macht im Schlaf sauber, ohne zu wecken (W4)", () => {
+	it("macht im Schlaf sauber, ohne zu wecken", () => {
 		const asleep = state({ minute: at(23), asleep: true, poops: 2 });
 		const result = apply(asleep, "clean");
 		if (!result.ok) throw new Error(result.reason);
@@ -1084,7 +1084,7 @@ describe("Jede angenommene Aktion", () => {
 	});
 });
 
-describe("Erziehung aus vielen Faktoren (M3.22)", () => {
+describe("Erziehung aus vielen Faktoren", () => {
 	const { daily } = BALANCE.discipline;
 	const nextDay = (from: PetState): PetState => ({
 		...from,
@@ -1200,7 +1200,7 @@ describe("Erziehung aus vielen Faktoren (M3.22)", () => {
 	});
 });
 
-describe("Loben höchstens dreimal am Tag (M3.22, BI)", () => {
+describe("Loben höchstens dreimal am Tag", () => {
 	it("zählt am Tag nur so oft, wie die Zahl sagt, am nächsten Tag wieder", () => {
 		const { praise, praisePerDay, praiseEveryMinutes } = BALANCE.discipline;
 		let now = state({ discipline: 0, minute: at(8) });

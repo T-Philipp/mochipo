@@ -1,5 +1,5 @@
 /**
- * Ein Spieler für den End-to-End-Test (M2.11): öffnet das Spiel zu festen Uhrzeiten und
+ * Ein Spieler für den End-to-End-Test: öffnet das Spiel zu festen Uhrzeiten und
  * pflegt Mochipo über die Knöpfe, wie ein Mensch – Blase antippen, am Ort den Gegenstand
  * antippen. Er liest nur, was auf dem Bildschirm steht (Texte aus `src/i18n/de.ts`), nie
  * den Spielstand selbst.
@@ -8,8 +8,9 @@
  * Seite geschlossen (`about:blank`), und die Uhr springt zum nächsten Besuch. So holt das
  * Spiel beim Öffnen nach, was in der Zwischenzeit geschah – derselbe Weg wie bei Spielenden.
  */
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { de } from "../src/i18n/de.ts";
+import { DB_NAME } from "../src/store/schema.ts";
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -26,15 +27,27 @@ if (!Number.isInteger(SEED))
 		`MOCHIPO_SEED ist keine ganze Zahl: ${process.env.MOCHIPO_SEED}`,
 	);
 
+/** Eine volle Blase: Der Füllstand geht von 0 bis `FULL`. */
+const FULL = 4;
 /** Unter diesem Füllstand nach der Pflege hat ein Handgriff nicht gewirkt. */
 const CARED = 3;
 
 const NEEDS = ["hunger", "mood", "clean", "sleep"] as const;
 type Need = (typeof NEEDS)[number];
 
+/**
+ * Stellen, die der Test über ihre CSS-Klasse findet, weil sie keine Rolle und keinen festen
+ * Text haben. Die Klassen stehen in `src/ui/screens/` (`Home.tsx`, `Status.tsx`,
+ * `Companions.tsx`); wer dort eine umbenennt, ändert sie hier mit.
+ */
+const MOMENT = ".moment-name";
+const STATUS = ".status";
+const STATUS_STAGES = ".status-stages";
+export const MEMORY = ".album-memory";
+
 /** Was der Spieler auf dem Bildschirm sieht. */
-export interface Seen {
-	/** Füllstand je Blase, 0 bis 4. */
+export interface View {
+	/** Füllstand je Blase, 0 bis `FULL`. */
 	readonly levels: Record<Need, number>;
 	readonly asleep: boolean;
 	readonly lightStillOn: boolean;
@@ -83,8 +96,8 @@ export async function prepare(page: Page, start: Date): Promise<Diary> {
 		if (message.type() === "error")
 			diary.errors.push(`Konsole: ${message.text()}`);
 	});
-	// Verstöße gegen die Content-Security-Policy ausdrücklich zählen (M2.14, AL6); `vite preview`
-	// liefert dieselben Header wie Vercel
+	// Verstöße gegen die Content-Security-Policy ausdrücklich zählen; `vite preview` liefert
+	// dieselben Header wie Vercel
 	await page.exposeFunction("reportCspViolation", (text: string) =>
 		diary.errors.push(`CSP: ${text}`),
 	);
@@ -133,7 +146,7 @@ export async function pass(page: Page, diary: Diary, milliseconds: number) {
 	for (let done = 0; done < milliseconds; done += step) {
 		await page.clock.runFor(Math.min(step, milliseconds - done));
 		const texts = await page
-			.locator(".moment-name")
+			.locator(MOMENT)
 			.allTextContents()
 			.catch(() => []);
 		for (const text of texts)
@@ -160,18 +173,38 @@ export async function until(
 	return check();
 }
 
+/** Ein Knopf mit genau diesem Namen; ein Name, der nur darin vorkommt, zählt nicht. */
+const button = (page: Page, name: string): Locator =>
+	page.getByRole("button", { name, exact: true });
+
+/** Die Leiste mit den vier Blasen. */
+const needsBar = (page: Page): Locator =>
+	page.getByRole("navigation", { name: de.home.needs });
+
+/** Was eine Blase über sich sagt (`aria-description`): Füllstand, Schlaf, Licht. */
+const described = async (page: Page, need: Need): Promise<string> =>
+	(await needsBar(page)
+		.getByRole("button", { name: de.home.need[need], exact: true })
+		.getAttribute("aria-description")) ?? "";
+
+/** Die Karte zum Abschied. */
+export const farewellCard = (page: Page): Locator =>
+	page.getByRole("dialog", { name: de.home.farewell.title });
+
+/** Die Uhrzeit im Spiel, für die Notizen im Tagebuch. */
+const stamp = async (page: Page): Promise<string> =>
+	new Date(await page.evaluate(() => Date.now())).toISOString();
+
 /** Liest, was der Bildschirm zeigt. */
-export async function look(page: Page): Promise<Seen> {
-	const levels = { hunger: 4, mood: 4, clean: 4, sleep: 4 };
-	const needs = page.getByRole("navigation", { name: de.home.needs });
+export async function look(page: Page): Promise<View> {
+	const levels = { hunger: FULL, mood: FULL, clean: FULL, sleep: FULL };
 	let asleep = false;
 	let lightStillOn = false;
-	if (await needs.isVisible()) {
+	if (await needsBar(page).isVisible()) {
 		for (const need of NEEDS) {
-			const bubble = needs.getByRole("button", { name: de.home.need[need] });
-			const description = (await bubble.getAttribute("aria-description")) ?? "";
+			const description = await described(page, need);
 			const level = pattern(de.home.level[need]).exec(description)?.[1];
-			levels[need] = Number(level ?? 4);
+			levels[need] = Number(level ?? FULL);
 			if (description.includes(de.home.asleep)) asleep = true;
 			if (need === "sleep" && description.includes(de.home.lightStillOn))
 				lightStillOn = true;
@@ -181,29 +214,25 @@ export async function look(page: Page): Promise<Seen> {
 		levels,
 		asleep,
 		lightStillOn,
-		egg: await page.getByRole("button", { name: de.home.egg }).isVisible(),
-		farewell: await page
-			.getByRole("dialog", { name: de.home.farewell.title })
-			.isVisible(),
-		whining: await page
-			.getByRole("button", { name: de.home.no, exact: true })
-			.isVisible(),
-		medicine: await page
-			.getByRole("button", { name: de.home.item.medicine })
-			.isVisible(),
+		egg: await button(page, de.home.egg).isVisible(),
+		farewell: await farewellCard(page).isVisible(),
+		whining: await button(page, de.home.no).isVisible(),
+		medicine: await button(page, de.home.item.medicine).isVisible(),
 	};
 }
 
 /**
- * Betätigt einen Knopf oder Gegenstand mit der Tastatur. In der App tut das dasselbe wie
+ * Betätigt eine Blase oder einen Gegenstand mit der Tastatur. In der App tut das dasselbe wie
  * Antippen (`docs/design.md`); ein Klick träfe nicht sicher, weil die Bühne die Gegenstände
- * zeichnet und bewegt und der Knopf des Eis nur für Tastatur und Vorlesehilfe da ist.
+ * zeichnet und bewegt und der Knopf des Eis nur für Tastatur und Vorlesehilfe da ist. Die
+ * festen Knöpfe der Oberfläche (zurück ins Zimmer, Karte zum Abschied, Kopfzeile) liegen
+ * still; sie klickt oder drückt der Test direkt, und ein Fehlschlag beendet dort den Lauf.
  */
 async function tap(page: Page, name: string): Promise<boolean> {
-	const button = page.getByRole("button", { name, exact: true }).first();
-	if (!(await button.isVisible())) return false;
+	const target = button(page, name).first();
+	if (!(await target.isVisible())) return false;
 	// Verschwindet der Knopf eben (das Ei schlüpft, das Licht geht aus), ist das kein Fehler
-	return button.press("Enter", { timeout: 2000 }).then(
+	return target.press("Enter", { timeout: 2000 }).then(
 		() => true,
 		() => false,
 	);
@@ -217,7 +246,7 @@ async function goFor(page: Page, need: Need) {
 
 /** Zurück ins Zimmer, falls man woanders ist. */
 async function goHome(page: Page) {
-	const back = page.getByRole("button", { name: de.home.back });
+	const back = button(page, de.home.back);
 	if (await back.isVisible()) {
 		await back.click();
 		await page.clock.runFor(800);
@@ -226,9 +255,7 @@ async function goHome(page: Page) {
 
 /** Wartet, bis der Hauptbildschirm da ist; der Spielstand lädt in echter Zeit. */
 export async function ready(page: Page) {
-	await expect(
-		page.getByRole("button", { name: de.home.status }),
-	).toBeVisible();
+	await expect(button(page, de.home.status)).toBeVisible();
 }
 
 /**
@@ -236,11 +263,11 @@ export async function ready(page: Page) {
  * zeigt (Alter, Gewicht, Erziehung). Lässt keine Spielzeit vergehen.
  */
 async function readStatus(page: Page): Promise<{ stage: string; all: string }> {
-	await page.getByRole("button", { name: de.home.status }).press("Enter");
-	const status = page.locator(".status");
+	await button(page, de.home.status).press("Enter");
+	const status = page.locator(STATUS);
 	const stage =
 		(await status
-			.locator(".status-stages")
+			.locator(STATUS_STAGES)
 			.getAttribute("aria-label", { timeout: 5000 })) ?? "";
 	const all = (await status.textContent()) ?? "";
 	await page.keyboard.press("Escape");
@@ -261,32 +288,24 @@ export async function readStage(page: Page, diary: Diary): Promise<string> {
 /**
  * Was sich beim Neuladen nicht ändern darf: der ganze Status, Sattheit und Laune. Die Uhr
  * steht dabei still, beide Male gilt dieselbe Spielzeit. Sauberkeit und Kraft nicht: Ein
- * wartendes Häufchen erscheint beim Öffnen (AE3 a), und Neuladen ist Öffnen.
+ * wartendes Häufchen erscheint beim Öffnen, und Neuladen ist Öffnen.
  */
 export async function snapshot(page: Page): Promise<string> {
-	const needs = page.getByRole("navigation", { name: de.home.needs });
 	const levels: string[] = [];
 	for (const need of ["hunger", "mood"] as const)
-		levels.push(
-			(await needs
-				.getByRole("button", { name: de.home.need[need] })
-				.getAttribute("aria-description")) ?? "",
-		);
+		levels.push(await described(page, need));
 	const status = await readStatus(page);
 	return [status.stage, status.all, ...levels].join(" | ");
 }
 
 /** Notiert, was nach der Pflege fehlt. */
 async function checkCare(page: Page, diary: Diary) {
-	const { levels } = await look(page);
-	const when = new Date(await page.evaluate(() => Date.now())).toISOString();
+	const { levels, medicine } = await look(page);
+	const when = await stamp(page);
 	for (const need of ["hunger", "mood", "clean"] as const)
 		if (levels[need] < CARED)
-			diary.shortfalls.push(`${when}: ${need} ${levels[need]} von 4`);
-	if (
-		await page.getByRole("button", { name: de.home.item.medicine }).isVisible()
-	)
-		diary.shortfalls.push(`${when}: noch krank`);
+			diary.shortfalls.push(`${when}: ${need} ${levels[need]} von ${FULL}`);
+	if (medicine) diary.shortfalls.push(`${when}: noch krank`);
 }
 
 /**
@@ -302,9 +321,8 @@ async function fill(
 	most: number,
 ) {
 	for (let tries = 0; tries < most; tries++) {
-		if ((await look(page)).levels[need] >= 4) return;
-		if (!(await page.getByRole("button", { name: item }).first().isVisible()))
-			return;
+		if ((await look(page)).levels[need] >= FULL) return;
+		if (!(await button(page, item).first().isVisible())) return;
 		await tap(page, item);
 		await pass(page, diary, wait);
 	}
@@ -325,14 +343,14 @@ export async function visit(
 	page: Page,
 	diary: Diary,
 	options: VisitOptions = {},
-): Promise<Seen> {
+): Promise<View> {
 	diary.visits++;
 	await page.goto("/");
 	await ready(page);
 	// Begrüßung, Schlüpfen, Entwicklung oder Abschied spielen beim Öffnen; eine Entwicklung
-	// dauert seit M3.19 samt Freude rund 12 Sekunden (CC2)
+	// dauert samt Freude rund 12 Sekunden
 	await pass(page, diary, 14_000);
-	let seen = await look(page);
+	const seen = await look(page);
 	if (options.idle) {
 		// Der Abschied spielt erst, wenn seine Bilder geladen sind (echte Zeit)
 		await until(page, diary, async () => (await look(page)).farewell, 3000);
@@ -364,7 +382,7 @@ export async function visit(
 	}
 
 	if (seen.whining) {
-		// Quengeln: Nein sagen mit dem ✕ neben der Quengelblase (M3.15). Verweigert Mochipo
+		// Quengeln: Nein sagen mit dem ✕ neben der Quengelblase. Verweigert Mochipo
 		// Medizin, Waschen oder Licht aus, ist auch der zweite Versuch ein Nein
 		await tap(page, de.home.no);
 		await pass(page, diary, 2000);
@@ -374,11 +392,11 @@ export async function visit(
 		await pass(page, diary, 5000);
 	}
 
-	if ((await look(page)).levels.hunger < 4) {
+	if ((await look(page)).levels.hunger < FULL) {
 		await goFor(page, "hunger");
 		await fill(page, diary, "hunger", de.home.item.meal, 5000, 6);
 	}
-	if ((await look(page)).levels.mood < 4) {
+	if ((await look(page)).levels.mood < FULL) {
 		// Ballspielen: jeder Treffer ein wenig Laune
 		await goFor(page, "mood");
 		await fill(page, diary, "mood", de.home.item.ball, 2500, 24);
@@ -396,35 +414,31 @@ export async function visit(
 		// Ins Bett bringen: Beim letzten Besuch ist es für jede Stufe Zubettgehzeit
 		await tap(page, de.home.item.lampOn);
 		await pass(page, diary, 3000);
-		if (
-			!(await page
-				.getByRole("button", { name: de.home.item.lampOff })
-				.isVisible())
-		)
-			diary.shortfalls.push(
-				`${new Date(await page.evaluate(() => Date.now())).toISOString()}: Licht nicht aus`,
-			);
+		if (!(await button(page, de.home.item.lampOff).isVisible()))
+			diary.shortfalls.push(`${await stamp(page)}: Licht nicht aus`);
 	}
-	seen = await look(page);
-	return seen;
+	return look(page);
 }
 
 /** Erst die Häufchen im Zimmer (dorthin führt die Blase zuerst), dann die Flecken im Bad. */
 async function tidy(page: Page, diary: Diary) {
-	if ((await look(page)).levels.clean < 4) {
+	if ((await look(page)).levels.clean < FULL) {
 		await goFor(page, "clean");
 		await cleanPoops(page, diary);
 	}
-	if ((await look(page)).levels.clean < 4) {
+	if ((await look(page)).levels.clean < FULL) {
 		await goFor(page, "clean");
 		await fill(page, diary, "clean", de.home.item.sponge, 2500, 6);
 	}
 }
 
-/** Macht alle Häufchen weg, die im Zimmer liegen. */
+/**
+ * Macht alle Häufchen weg, die im Zimmer liegen. Gedrückt wird direkt statt über `tap`: Ein
+ * Häufchen, das da ist und sich nicht drücken lässt, beendet den Lauf.
+ */
 async function cleanPoops(page: Page, diary: Diary) {
 	for (let tries = 0; tries < 6; tries++) {
-		const poop = page.getByRole("button", { name: de.home.poop });
+		const poop = button(page, de.home.poop);
 		if ((await poop.count()) === 0) return;
 		await poop.first().press("Enter");
 		await pass(page, diary, 2500);
@@ -434,11 +448,10 @@ async function cleanPoops(page: Page, diary: Diary) {
 /**
  * Schließt das Spiel wie ein Handy: erst wegsehen (die Seite wird unsichtbar, das Spiel merkt
  * sich die Zeit in `pet.seen` und speichert), dann geht die Seite, und die Uhr springt bis
- * `next`. Bis M3.23 ging die Seite sofort; das Speichern beim Verlassen ging dabei verloren,
- * und der Test sah nie eine Begrüßung und nie ein Ereignis beim Ankommen.
+ * `next`.
  *
- * `hard`: hart geschlossen, ohne Wegsehen (BR) – wie wer die App oder den Browser ganz
- * beendet. Dann zählt, was das Spiel während des Besuchs schon gespeichert hat.
+ * `hard`: hart geschlossen, ohne Wegsehen – wie wer die App oder den Browser ganz beendet.
+ * Dann zählt, was das Spiel während des Besuchs schon gespeichert hat.
  */
 export async function leave(page: Page, next: number, hard = false) {
 	if (hard) {
@@ -467,16 +480,19 @@ export async function leave(page: Page, next: number, hard = false) {
 	await page.clock.setSystemTime(next);
 }
 
-/** Das zuletzt gezeigte kleine Ereignis (Vogel, Schmetterling, Traum …) auf diesem Gerät. */
+/**
+ * Das zuletzt gezeigte kleine Ereignis (Vogel, Schmetterling, Traum …) auf diesem Gerät. Den
+ * Schlüssel legt `src/ui/game/EventField.tsx` fest (`LAST_KEY`).
+ */
 export const lastEvent = (page: Page): Promise<string | null> =>
 	page.evaluate(() => localStorage.getItem("mochipo-letztes-ereignis"));
 
 /** Wann das Spiel zuletzt gesehen wurde, laut Speicher (`pet.seen.at`); liest nur. */
 function seenAt(page: Page): Promise<number | undefined> {
 	return page.evaluate(
-		() =>
+		(name) =>
 			new Promise<number | undefined>((done) => {
-				const open = indexedDB.open("mochipo");
+				const open = indexedDB.open(name);
 				open.onerror = () => done(undefined);
 				open.onsuccess = () => {
 					const db = open.result;
@@ -497,5 +513,6 @@ function seenAt(page: Page): Promise<number | undefined> {
 					};
 				};
 			}),
+		DB_NAME,
 	);
 }

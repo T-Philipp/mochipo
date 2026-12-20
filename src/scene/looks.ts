@@ -25,7 +25,7 @@ export interface Look {
 const FALLBACK_FIGURE = "adult-balanced";
 /**
  * Risse des Eis (seit M2.7): ab diesem Fortschritt der Stufe die nächste Fassung der
- * Ebene `cracks` (`blender/durchstich.py`, Stufen 1 bis 3). Platzhalter.
+ * Ebene `cracks` (`blender/figuren.py`, Stufen 1 bis 3). Platzhalter.
  */
 export const EGG_CRACKS = [0.25, 0.5, 0.75] as const;
 

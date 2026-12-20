@@ -1,8 +1,8 @@
 /**
- * Gesundheit (M1.4, M1.6). Reine Funktionen: wie es Mochipo geht, wie es krank wird
- * und woran es stirbt.
+ * Gesundheit. Reine Funktionen: wie es Mochipo geht, wie es krank wird und woran es
+ * stirbt.
  *
- * Platzhalter, nicht entschieden: Jede zweite Krankheit ist schwer und braucht zwei
+ * Annahme, nicht entschieden: Jede zweite Krankheit ist schwer und braucht zwei
  * Dosen; die erste Dosis hält die Frist nicht an. Wer schon krank ist, wird nicht
  * kränker. Ist Mochipo aus zwei Gründen kritisch, gilt der Hunger als Todesursache –
  * und fällt einer der Gründe weg, läuft die Frist bis zum Tod für den anderen weiter,
@@ -10,7 +10,7 @@
  */
 import { BALANCE, type Balance } from "./balance";
 import { CHANNELS, rand } from "./random";
-import type { DeathCause, Health, Pet, PetState } from "./types";
+import type { DeathCause, Health, PetState, Seeded } from "./types";
 
 export function healthOf(
 	state: Pick<PetState, "death" | "illness" | "timers">,
@@ -64,7 +64,7 @@ export function settle(state: PetState, balance: Balance = BALANCE): PetState {
  */
 export function maybeSick(
 	state: PetState,
-	pet: Pick<Pet, "seed">,
+	pet: Seeded,
 	minute: number,
 	channel: string,
 	chance: number,

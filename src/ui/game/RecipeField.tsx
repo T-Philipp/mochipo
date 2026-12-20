@@ -13,7 +13,7 @@
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../i18n";
-import type { Reaction } from "../../scene/character";
+import type { Reaction } from "../../scene/reactions";
 import type { PropPlacement } from "../../scene/stage";
 import { canPlay } from "./blossoms";
 import type { Game } from "./game";

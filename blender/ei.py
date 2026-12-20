@@ -1,23 +1,19 @@
-"""Das Ei (M3.10 Entwurf, M2.7 Einbau, M3.19 ausgestaltet): Bauplan im Look von Testrender 04.
+"""Das Ei: Bauplan im Look der Figuren.
 
 Baut auf der Szene aus `base.py` (Licht, Kamera, Kontur, Materialien) die Eiform mit Tupfen,
-Rissen und Bruchlinie (`build_egg`). Eine Bibliothek ohne eigenen Aufruf: `durchstich.py` lädt
-sie (`load_ei()`), rendert daraus die Ebenen nach `public/figuren/egg/` (`render_egg`) und
-`gegenstaende.py` die Schalenhälften und Splitter.
+Rissen und Bruchlinie (`build_egg`). Eine Bibliothek ohne eigenen Aufruf: `figuren.py` lädt
+sie und rendert daraus die Ebenen nach `public/figuren/egg/` (`render_egg`), `gegenstaende.py`
+die Schalenhälften und Splitter.
 
-Bis M3.19 hieß die Datei `entwurf_ei.py` und renderte Varianten zum Vergleich; der Entwurf ist
-seit 2026-12-16 entschieden (`CHOSEN`), die Varianten sind entfallen (CD, 2026-12-18).
-
-Übersicht aller Zustände des fertigen Eis: `docs/bilder/ei-m3.19.png`. Sie entsteht mit dem Ei:
-`sh blender/durchstich.sh egg` rendert dafür ganze Bilder (`uebersicht` in `render_egg`) und setzt
-sie nebeneinander.
+Übersicht aller Zustände des Eis: `docs/bilder/ei-m3.19.png`. Sie entsteht mit dem Ei:
+`sh blender/figuren.sh egg` rendert dafür ganze Bilder (Ordner `egg-uebersicht`, siehe
+`render_egg`) und setzt sie nebeneinander.
 
 Kamera und Maßstab sind dieselben wie bei den Formen: Ei und Baby stehen auf demselben Boden.
 """
 
 import os
 import runpy
-import sys
 
 import bmesh
 import bpy
@@ -25,52 +21,36 @@ from mathutils import Vector
 
 here = os.path.dirname(os.path.abspath(__file__))
 
-# Das Baby, wie es in `formen.py` steht (seit M3.1 nur noch dort)
+# Das Baby, wie es in `formen.py` steht
 _formen = runpy.run_path(os.path.join(here, "formen.py"))
 BABY = {**_formen["FORMS"]["baby"]["body"], "scale": _formen["STAGE_SCALE"]["baby"]}
 
-# Boden, auf dem alles steht: Unterkante des Babys der Werkbank (Körper unten abgeflacht).
-GROUND = -0.6625 * BABY["scale"]
+# Unterkante eines Körpers der Höhe 1,0 (wie das Baby), in Radien: `base.py` staucht alles
+# unterhalb von -0,55 auf ein Viertel, aus -1 wird -0,55 - 0,45 · 0,25
+BABY_FLOOR = -0.6625
+# Boden, auf dem alles steht: die Unterkante des Babys
+GROUND = BABY_FLOOR * BABY["scale"]
 
-# Stellgrößen des Eis.
-DEFAULTS = {
+# Das Ei: durchscheinendes Gelee mit Tupfen und Rissen, das Baby sitzt sichtbar darin
+EGG = {
     "radius": 0.47,  # halbe Breite
     "top": 1.42,  # obere Hälfte so viel höher als breit (Spitze)
     "bottom": 1.0,  # untere Hälfte
     "flat": 0.08,  # Standfläche: so viel der Unterseite ist abgeflacht
-    "color": (1.0, 0.86, 0.66),  # Schale, linear: warmes Cremeweiß
+    "color": (1.0, 0.86, 0.88),  # Schale, linear
     "glow": 0.18,  # leichtes Eigenleuchten, damit die Schale im Schatten nicht grau wird
-    "line": (0.42, 0.16, 0.26),  # Kontur: wie das Baby
-    "alpha": 1.0,  # unter 1: durchscheinend
-    "rough": 0.22,
-    "pattern": "dots",  # "dots" oder None
-    "pattern_colors": ((1.0, 0.62, 0.72), (0.55, 0.85, 0.72), (0.72, 0.66, 0.98)),
-    "cracks": 0,  # 0 bis 3; Stufe 3 ist die Bruchlinie, an der die Schale aufspringt
-    "inside": False,  # das Baby schläft im Ei (nur sinnvoll mit alpha < 1)
-    "inside_scale": 0.32,
+    "line": BABY["line"],  # Kontur: wie das Baby
+    "alpha": 0.62,  # durchscheinend
+    "rough": 0.12,
+    "pattern_colors": ((1.0, 0.62, 0.72), (0.55, 0.85, 0.72), (0.72, 0.66, 0.98)),  # Tupfen
+    "cracks": 3,  # Stufen der Risse; die letzte ist die Bruchlinie, an der die Schale aufspringt
+    "inside_scale": 0.32,  # Größe des Babys im Ei
 }
 
-# Gewählt von Philipp am 2026-12-16: das durchscheinende Gelee-Ei mit Tupfen, mit Rissen.
-CHOSEN = {
-    "color": (1.0, 0.86, 0.88),
-    "alpha": 0.62,
-    "rough": 0.12,
-    "inside": True,
-}
 
 def build_scene(form):
-    """Baut die Szene mit dem Look-Skript, ohne dass es rendert. Liefert seine Helfer."""
-    saved = sys.argv
-    sys.argv = sys.argv[: sys.argv.index("--")] if "--" in sys.argv else sys.argv
-    try:
-        return runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": form})
-    finally:
-        sys.argv = saved
-
-
-def figure_objects(sc):
-    # Erst eine Liste bilden: Wer beim Durchlaufen von all_objects Eigenschaften setzt, bricht den Durchlauf ab
-    return [o for o in sc.collection.all_objects if o.type in {"MESH", "CURVE"}]
+    """Baut die Szene aus `base.py` mit den Stellgrößen `form`. Liefert ihre Helfer."""
+    return runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": form})
 
 
 def egg_floor(egg):
@@ -79,8 +59,8 @@ def egg_floor(egg):
     return lowest + (-egg["bottom"] - lowest) * 0.25
 
 
-# Bruchlinie (seit M2.7): Zickzack quer über das Ei, in Radien über der Mitte. Von vorn gesehen;
-# die Hälften werden danach geteilt, die Risse der Stufe 3 folgen ihr.
+# Bruchlinie: Zickzack quer über das Ei, in Radien über der Mitte. Von vorn gesehen; die Hälften
+# werden danach geteilt, die Risse der letzten Stufe folgen ihr.
 BREAK = {"z": 0.5, "amount": 0.1, "teeth": 4.5}
 
 
@@ -127,14 +107,14 @@ def egg_mesh(egg, base, part=None):
 
 
 def build_egg(look, egg, part=None):
-    """Baut das Ei; `part` "top" oder "bottom": nur diese Schalenhälfte, ohne Risse."""
-    sc = bpy.data.scenes["Mochi"]
+    """Baut das Ei mit so vielen Stufen von Rissen, wie `egg["cracks"]` nennt; `part` "top" oder
+    "bottom": nur diese Schalenhälfte, ohne Risse."""
     link, mat, noline = look["link"], look["mat"], look["noline"]
     suffix = "" if part is None else f"-{part}"
 
     shell = link(bpy.data.objects.new(f"Egg{suffix}", egg_mesh(egg, GROUND, part)))
     shell.modifiers.new("Sub", "SUBSURF").levels = 1
-    translucent = egg["alpha"] < 1
+    # Durchscheinend und ohne sichtbare Rückseite, sonst zeigt sich eine Naht
     shell_m = mat(
         "Shell",
         egg["color"],
@@ -142,10 +122,10 @@ def build_egg(look, egg, part=None):
         emit=egg["glow"],
         alpha=egg["alpha"],
         coat=1.0,
-        method="BLENDED" if translucent else "DITHERED",
+        method="BLENDED",
     )
     shell_m.use_transparency_overlap = False
-    shell_m.use_backface_culling = translucent
+    shell_m.use_backface_culling = True
     shell.data.materials.append(shell_m)
     bpy.context.view_layer.update()
 
@@ -191,32 +171,31 @@ def build_egg(look, egg, part=None):
         cu.materials.append(material)
         link(bpy.data.objects.new(name, cu), collection)
 
+    # Tupfen in drei Farben, locker verstreut; am Rand kleiner, damit sie nicht abstehen
     dot_ms = [mat(f"Pattern{i}", c, rough=0.35, coat=0.5) for i, c in enumerate(egg["pattern_colors"])]
-    if egg["pattern"] == "dots":
-        # Tupfen in drei Farben, locker verstreut; am Rand kleiner, damit sie nicht abstehen
-        for i, (fx, fz, size) in enumerate(
-            (
-                # Nicht über der Wange des Babys, sonst wirkt der Tupfen wie einseitiges Erröten
-                (-0.48, 0.84, 0.07),
-                (0.4, 0.8, 0.06),
-                (0.5, 0.35, 0.07),
-                (-0.15, 0.2, 0.085),
-                (0.3, 1.25, 0.05),
-                (-0.3, 1.2, 0.055),
-                (0.62, 0.95, 0.05),
-                (-0.68, 0.05, 0.05),
-                (0.15, -0.25, 0.06),
-                (-0.55, -0.3, 0.045),
-                (0.6, -0.15, 0.045),
-            )
-        ):
-            # Sitzt das Baby im Ei, bleibt sein Gesicht frei
-            if egg["inside"] and abs(fx) < 0.45 and fz < 0.45:
-                continue
-            # Auf einer Hälfte nur die Tupfen, die ganz auf ihr liegen
-            if part is not None and (abs(fz - break_z(fx)) < size * 1.6 or (fz > break_z(fx)) != (part == "top")):
-                continue
-            flat_dot(f"Dot{i}{suffix}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
+    for i, (fx, fz, size) in enumerate(
+        (
+            # Nicht über der Wange des Babys, sonst wirkt der Tupfen wie einseitiges Erröten
+            (-0.48, 0.84, 0.07),
+            (0.4, 0.8, 0.06),
+            (0.5, 0.35, 0.07),
+            (-0.15, 0.2, 0.085),
+            (0.3, 1.25, 0.05),
+            (-0.3, 1.2, 0.055),
+            (0.62, 0.95, 0.05),
+            (-0.68, 0.05, 0.05),
+            (0.15, -0.25, 0.06),
+            (-0.55, -0.3, 0.045),
+            (0.6, -0.15, 0.045),
+        )
+    ):
+        # Das Gesicht des Babys im Ei bleibt frei
+        if abs(fx) < 0.45 and fz < 0.45:
+            continue
+        # Auf einer Hälfte nur die Tupfen, die ganz auf ihr liegen
+        if part is not None and (abs(fz - break_z(fx)) < size * 1.6 or (fz > break_z(fx)) != (part == "top")):
+            continue
+        flat_dot(f"Dot{i}{suffix}", fx * r, middle + fz * r, size * r * 2, dot_ms[i % len(dot_ms)])
 
     # Risse: dunkle Linien in der Farbe der Kontur, von oben nach unten länger. Ohne eigene
     # Kontur, sonst werden sie so dick wie der Umriss. Namen `Crack<stufe>-<nr>`: Die Ebenen

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE, DAY, HOUR, RULES_VERSION } from "./balance";
+import { wayOf } from "./tick";
 
 const { stages, careMistakes, critical, sickness, sleep } = BALANCE;
 
@@ -67,6 +68,30 @@ describe("Balancing-Zahlen", () => {
 			expect(value).toBeLessThanOrEqual(1);
 		}
 	});
+	it("halten den Weg zum Abbau in ganzen Hundertstel Minuten", () => {
+		// `Timers` speichert den Weg als ganze Hundertstel. Takt und Snack bei rundlich
+		// runden nicht; die Zahlen müssen darum aufgehen.
+		// Eine wache Minute als Hundertstel
+		const awake = wayOf(1);
+		for (const base of [awake, sleep.decayPercent])
+			for (const factor of [
+				BALANCE.decayWhilePresentPercent,
+				BALANCE.decayWhileAwayPercent,
+			])
+				expect(
+					Number.isInteger((base * factor) / 100),
+					`${base}, ${factor}`,
+				).toBe(true);
+		for (const [id, stage] of Object.entries(stages))
+			if (stage.fullnessEveryMinutes !== null) {
+				const way = wayOf(stage.fullnessEveryMinutes);
+				expect(Number.isInteger(way), id).toBe(true);
+				expect(
+					Number.isInteger(BALANCE.care.snack.roundHungerShare * way),
+					id,
+				).toBe(true);
+			}
+	});
 });
 
 describe("Zusagen aus dem Konzept", () => {
@@ -115,7 +140,7 @@ describe("Zusagen aus dem Konzept", () => {
 		);
 	});
 
-	it("ergeben eine Erwachsenenzeit von 7 bis 28 Tagen (seit M3.23, BO)", () => {
+	it("ergeben eine Erwachsenenzeit von 7 bis 28 Tagen", () => {
 		const { duration } = stages.adult;
 		expect(duration.baseDays - duration.maxPenaltyDays).toBe(7);
 		expect(duration.baseDays + duration.maxBonusDays).toBe(28);
@@ -139,8 +164,8 @@ describe("Zusagen aus dem Konzept", () => {
 	});
 
 	it("lassen die Reifeform aufblühen, bevor die Erwachsenenzeit endet – für jeden, der sie noch bekommen kann", () => {
-		// Seit M3.23 (BO) ist die kürzeste Erwachsenenzeit kürzer als die Wartezeit; die Reifeform
-		// erlaubt aber höchstens so viele Fehler, und wer so wenige hat, lebt lange genug
+		// Die kürzeste Erwachsenenzeit ist kürzer als die Wartezeit; die Reifeform erlaubt
+		// aber höchstens so viele Fehler, und wer so wenige hat, lebt lange genug
 		const { duration } = stages.adult;
 		const fewest =
 			duration.baseDays -
@@ -170,7 +195,7 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(BALANCE.maxLevel).toBe(4);
 		expect(BALANCE.maxPoops).toBe(4);
 		expect(BALANCE.care).toEqual({
-			// Gewicht in Prozent vom Normalgewicht der Stufe (M2.18, AT)
+			// Gewicht in Prozent vom Normalgewicht der Stufe
 			meal: { fullness: 1, weightPercent: 2 },
 			snack: {
 				fullness: 1,
@@ -178,17 +203,16 @@ describe("Zusagen aus dem Konzept", () => {
 				weightPercent: 10,
 				roundHungerShare: 0.15,
 			},
-			// Minispiele belohnen deutlich mehr als der Ball (Philipp, 2026-12-17)
+			// Minispiele belohnen deutlich mehr als der Ball
 			playWon: { mood: 2, weightPercent: -4 },
 			playLost: { mood: 1, weightPercent: -4 },
 			stroke: { mood: 1, bonusEveryMinutes: 60 },
 			toy: { mood: 1, hitsPerMood: 4, weightPercent: -1 },
-			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1)
+			// Eine Übung auf der Turnmatte nimmt ab wie ein Spiel
 			exercise: { weightPercent: -4, mood: 1 },
 		});
-		// Seit M3.22 (BG, BI, Platzhalter): Nein +4, Nachgeben −6, Loben +2 (dreimal am Tag),
-		// Übergehen −2; je
-		// einmal am Tag: rechtzeitig ins Bett, Kunststück, Trost, erst die Mahlzeit je +1 (BK)
+		// Platzhalter: Nein +4, Nachgeben −6, Loben +2 (dreimal am Tag), Übergehen −2; je
+		// einmal am Tag: rechtzeitig ins Bett, Kunststück, Trost, erst die Mahlzeit je +1
 		expect(BALANCE.discipline).toMatchObject({
 			max: 100,
 			no: 4,

@@ -125,7 +125,7 @@ describe("Naschen wollen, obwohl es satt ist", () => {
 		expect(started.lastWhineAt).toBe(minute);
 	});
 
-	it("kommt bei einem frechen Mochipo öfter (K1)", () => {
+	it("kommt bei einem frechen Mochipo öfter", () => {
 		expect(snackEveryMinutes({ discipline: 0 })).toBe(6 * 60);
 		expect(snackEveryMinutes({ discipline: 100 })).toBe(20 * 60);
 		expect(snackEveryMinutes({ discipline: 50 })).toBe(13 * 60);
@@ -181,7 +181,7 @@ describe("Naschen wollen, obwohl es satt ist", () => {
 	});
 });
 
-describe("Naschen beim Ankommen (M3.22, BK)", () => {
+describe("Naschen beim Ankommen", () => {
 	const away = (change: Partial<PetState> = {}) =>
 		state({ presentUntil: at(7) - 1, ...change });
 	const sure: Balance = {
@@ -228,7 +228,7 @@ describe("Naschen beim Ankommen (M3.22, BK)", () => {
 	});
 });
 
-describe("Verweigern (K3)", () => {
+describe("Verweigern", () => {
 	it("kommt bei einem frechen Mochipo öfter, bei einem braven nie", () => {
 		expect(refuseChance({ discipline: 0 })).toBe(BALANCE.whining.refuseAtNone);
 		expect(refuseChance({ discipline: 100 })).toBe(0);

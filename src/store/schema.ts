@@ -1,5 +1,5 @@
 /**
- * Aufbau der Datenbank (M2.2): Bereiche laut Konzept, Schema-Version und Migrationen.
+ * Aufbau der Datenbank: Bereiche laut Konzept, Schema-Version und Migrationen.
  *
  * Zwei Versionen schützen die Daten:
  * - die Version der Datenbank: Sie ist die Zahl der Migrationen. Eine neue Migration
@@ -12,7 +12,10 @@ import type { Companion, FormId, LogEntry, Pet, Snapshot } from "../core/types";
 
 export const DB_NAME = "mochipo";
 
-/** Höchste Schema-Version eines Datensatzes, die diese App versteht. */
+/**
+ * Schema-Version, mit der diese App Datensätze schreibt, und zugleich die höchste, die sie
+ * versteht. Die Typen der Datensätze nennen dieselbe Zahl.
+ */
 export const RECORD_SCHEMA = 1;
 
 /** Ein Eintrag des Logs. Der Schlüssel zählt von selbst hoch: Das ist die Reihenfolge. */
@@ -92,7 +95,7 @@ export async function runMigrations(
 	db: IDBPDatabase<MochipoDB>,
 	tx: UpgradeTransaction,
 	oldVersion: number,
-	migrations: readonly Migration[] = MIGRATIONS,
+	migrations: readonly Migration[],
 ): Promise<void> {
 	for (const migration of migrations.slice(oldVersion)) {
 		await migration(db, tx);

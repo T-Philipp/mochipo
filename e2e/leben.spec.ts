@@ -1,7 +1,7 @@
 /**
- * End-to-End-Test (M2.11): zwei Leben vom Ei bis zum Abschied, im echten Spiel mit
- * vorgespulter Uhr (Philipp, 2026-12-17, AK). Keine Bildvergleiche: Phase 3 tauscht alle
- * Bilder. Geprüft wird, was Spielende sehen – Texte und Knöpfe aus `src/i18n/de.ts`.
+ * End-to-End-Test: zwei Leben vom Ei bis zum Abschied, im echten Spiel mit vorgespulter
+ * Uhr. Keine Bildvergleiche: Geprüft wird, was Spielende sehen – Texte und Knöpfe aus
+ * `src/i18n/de.ts`.
  *
  * Starten mit `npm run e2e`. Ein anderer Startwert: `MOCHIPO_SEED=7 npm run e2e`.
  */
@@ -10,10 +10,12 @@ import { de } from "../src/i18n/de.ts";
 import {
 	DAY,
 	type Diary,
+	farewellCard,
 	HOUR,
 	lastEvent,
 	leave,
 	look,
+	MEMORY,
 	MINUTE,
 	pass,
 	pattern,
@@ -28,7 +30,10 @@ import {
 
 /** Montag, 4. Januar 2027, Mitternacht in Berlin. */
 const MONDAY = new Date("2027-01-04T00:00:00+01:00").getTime();
-/** Besuchszeiten wie das Schulkind im Lebenslauf-Simulator, jeden Tag gleich. */
+/**
+ * Besuchszeiten wie das Schulkind im Lebenslauf-Simulator (`SCHOOL_WEEKDAY` in
+ * `tools/lifesim/profiles.ts`), jeden Tag gleich.
+ */
 const VISITS = [
 	6 * HOUR + 45 * MINUTE,
 	13 * HOUR + 30 * MINUTE,
@@ -40,6 +45,8 @@ const VISITS = [
 const MOST_DAYS = 80;
 /** An diesem Tag lädt der Test einmal neu und prüft, dass nichts verloren geht. */
 const RELOAD_DAY = 10;
+/** Spätestens dann muss ein vernachlässigtes Leben zu Ende sein. */
+const MOST_NEGLECTED_DAYS = 21;
 
 const STAGES = de.status.stage;
 
@@ -59,10 +66,11 @@ function report(diary: Diary) {
 
 /** Nach dem Abschied: „Neues Ei“ antippen, danach liegt ein Ei bereit. */
 async function newEgg(page: Page, diary: Diary) {
-	const card = page.getByRole("dialog", { name: de.home.farewell.title });
 	// „Neues Ei“ erscheint erst nach ein paar Sekunden
 	await pass(page, diary, 4000);
-	await card.getByRole("button", { name: de.home.farewell.newEgg }).click();
+	await farewellCard(page)
+		.getByRole("button", { name: de.home.farewell.newEgg, exact: true })
+		.click();
 	expect(
 		await until(page, diary, async () => (await look(page)).egg),
 		"Neues Ei",
@@ -81,9 +89,9 @@ test.describe(`Startwert ${SEED}`, () => {
 			const began = Date.now();
 			for (const [index, time] of VISITS.entries()) {
 				const at = MONDAY + day * DAY + time;
-				// Hart geschlossen, ohne Wegsehen, wie Philipp es tut (BR): Dann weiß das Spiel nur
-				// durch das laufende Mitschreiben, wann zuletzt jemand hinsah. Das Wegsehen prüfen
-				// das vernachlässigte Leben und die Tests der Sitzung
+				// Hart geschlossen, ohne Wegsehen, wie wer die App einfach beendet: Dann weiß das
+				// Spiel nur durch das laufende Mitschreiben, wann zuletzt jemand hinsah. Das Wegsehen
+				// prüfen das vernachlässigte Leben und die Tests der Sitzung
 				if (at > first) await leave(page, at, true);
 				const seen = await visit(page, diary, {
 					bedtime: index === VISITS.length - 1,
@@ -110,7 +118,7 @@ test.describe(`Startwert ${SEED}`, () => {
 		}
 
 		report(diary);
-		expect(farewell, "Abschied innerhalb von 80 Tagen").toBe(true);
+		expect(farewell, `Abschied innerhalb von ${MOST_DAYS} Tagen`).toBe(true);
 
 		// Der Weg durch alle Stufen, in dieser Reihenfolge
 		const path: string[] = [
@@ -129,7 +137,7 @@ test.describe(`Startwert ${SEED}`, () => {
 			diary.moments.filter((text) => evolved.test(text)).length,
 		).toBeGreaterThanOrEqual(3);
 		expect(diary.moments).toContain(de.home.moment.aged);
-		// Begrüßt wurde, obwohl nie weggesehen wurde (BR): Die Zeile zur Nacht kommt
+		// Begrüßt wurde, obwohl nie weggesehen wurde: Die Zeile zur Nacht kommt
 		// nur mit der Begrüßung, und ohne Begrüßung kommt kein Ereignis
 		const slept = pattern(de.away.slept.other, true);
 		expect(
@@ -139,15 +147,15 @@ test.describe(`Startwert ${SEED}`, () => {
 		expect(await lastEvent(page), "Ereignisse beim Ankommen").not.toBeNull();
 
 		// Erinnerungskarte: alt geworden, danach ein neues Ei
-		await expect(
-			page.getByRole("dialog", { name: de.home.farewell.title }),
-		).toContainText(de.home.farewell.oldAge);
+		await expect(farewellCard(page)).toContainText(de.home.farewell.oldAge);
 		await newEgg(page, diary);
 
 		// Unter „Bisherige Gefährten“ steht das Mochipo jetzt
-		await page.getByRole("button", { name: de.screen.companions }).click();
+		await page
+			.getByRole("button", { name: de.screen.companions, exact: true })
+			.click();
 		await pass(page, diary, 1000);
-		await expect(page.locator(".album-memory")).toHaveCount(1);
+		await expect(page.locator(MEMORY)).toHaveCount(1);
 
 		expect(diary.errors).toEqual([]);
 	});
@@ -161,15 +169,17 @@ test.describe(`Startwert ${SEED}`, () => {
 		expect(seen.egg).toBe(false);
 
 		let days = 0;
-		while (days < 21 && !seen.farewell) {
+		while (days < MOST_NEGLECTED_DAYS && !seen.farewell) {
 			days++;
 			await leave(page, start + days * DAY);
 			seen = await visit(page, diary, { idle: true });
 		}
 		report(diary);
-		expect(seen.farewell, "Abschied innerhalb von drei Wochen").toBe(true);
-		const card = page.getByRole("dialog", { name: de.home.farewell.title });
-		const text = (await card.textContent()) ?? "";
+		expect(
+			seen.farewell,
+			`Abschied innerhalb von ${MOST_NEGLECTED_DAYS} Tagen`,
+		).toBe(true);
+		const text = (await farewellCard(page).textContent()) ?? "";
 		console.log(`Nach ${days} Tagen: ${text}`);
 		expect(
 			[de.home.farewell.hunger, de.home.farewell.sickness].some((cause) =>

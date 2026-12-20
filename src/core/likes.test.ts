@@ -5,7 +5,7 @@ import { enterNextStage } from "./evolve";
 import { CATALOG } from "./forms";
 import { chose, fadedLikes, keepsakeOf, liked, shareOf } from "./likes";
 import { initialState } from "./state";
-import type { CareAction, PetState } from "./types";
+import type { CareAction, Draft, PetState } from "./types";
 
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
 const { halfLifeMinutes, prior, shareForFull, keepsakeMin } = BALANCE.likes;
@@ -22,19 +22,13 @@ const child = (change: Partial<PetState> = {}): PetState => ({
 	...change,
 });
 
-type Draft = CareAction extends infer A
-	? A extends CareAction
-		? Omit<A, "at">
-		: never
-	: never;
-
-function done(state: PetState, action: Draft): PetState {
+function done(state: PetState, action: Draft<CareAction>): PetState {
 	const result = applyAction(state, { at: 0, ...action } as CareAction, pet);
 	if (!result.ok) throw new Error(`abgelehnt: ${result.reason}`);
 	return result.state;
 }
 
-describe("Vorlieben (M3.13)", () => {
+describe("Vorlieben", () => {
 	it("verblassen: nach der Halbwertszeit zählt eine Freude halb", () => {
 		const state = { likes: { nimble: 8, curious: 2 }, likesAt: 0 };
 		expect(fadedLikes(state, halfLifeMinutes)).toEqual({
@@ -52,7 +46,7 @@ describe("Vorlieben (M3.13)", () => {
 		expect(unknown.likes).toEqual({ nimble: 0.5, curious: 0.5 });
 		expect(liked(child(), { kind: "play" }).likes).toEqual(unknown.likes);
 		expect(liked(child(), { kind: "wash" })).toEqual(child());
-		// Gerichte zählen schwach (AZ1)
+		// Gerichte zählen schwach
 		expect(
 			liked(child(), { kind: "meal", activity: "meal-soup" }).likes,
 		).toEqual({
@@ -71,7 +65,7 @@ describe("Vorlieben (M3.13)", () => {
 		expect(state.likes.nimble).toBe(1);
 	});
 
-	it("verblassen auch beim Lesen: Altes zählt gegen die Dämpfung weniger (Prüfung M3.13)", () => {
+	it("verblassen auch beim Lesen: Altes zählt gegen die Dämpfung weniger", () => {
 		const old = child({
 			likes: { curious: 6 },
 			likesAt: 0,
@@ -97,13 +91,13 @@ describe("Vorlieben (M3.13)", () => {
 		expect(shares.waterbaby).toBe(0);
 	});
 
-	it("zählen gewählte Gerichte (AX3)", () => {
+	it("zählen gewählte Gerichte", () => {
 		const soup = chose(chose(child(), "meal-soup"), "meal-soup");
 		expect(soup.dishes).toEqual({ "meal-soup": 2 });
 		expect(chose(child(), undefined).dishes).toEqual({ meal: 1 });
 	});
 
-	it("geben ein Andenken nur, wenn eine Vorliebe deutlich ist (AX6)", () => {
+	it("geben ein Andenken nur, wenn eine Vorliebe deutlich ist", () => {
 		const strong = 100 * keepsakeMin;
 		expect(keepsakeOf(child({ likes: { waterbaby: strong } }))).toEqual({
 			stage: "child",
@@ -133,7 +127,7 @@ describe("Vorlieben (M3.13)", () => {
 	});
 });
 
-describe("Was als Freude zählt (M3.13)", () => {
+describe("Was als Freude zählt", () => {
 	it("ein Spiel mit seinem Spiel aus dem Katalog", () => {
 		const played = done(child(), {
 			kind: "play",
@@ -162,7 +156,7 @@ describe("Was als Freude zählt (M3.13)", () => {
 		});
 	});
 
-	it("Essen bucht das Gericht schwach (AZ1), Waschen ist Pflicht und bucht nichts (AZ2)", () => {
+	it("Essen bucht das Gericht schwach, Waschen ist Pflicht und bucht nichts", () => {
 		const fed = done(child(), { kind: "meal", activity: "meal-fruit" });
 		expect(fed.likes).toEqual({ nimble: BALANCE.likes.little });
 		expect(fed.dishes).toEqual({ "meal-fruit": 1 });

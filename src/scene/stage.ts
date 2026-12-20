@@ -14,7 +14,6 @@ import {
 	type CharacterName,
 	fingerprint,
 	pickIdleAct,
-	type Reaction,
 	TOUCHES,
 	type TouchZone,
 	touchZone,
@@ -147,6 +146,7 @@ import {
 	type World,
 } from "./props";
 import { NO_QUIRKS, pickQuirkAct, type StageQuirks } from "./quirks";
+import type { Reaction } from "./reactions";
 import { CLIP_CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
 import { nearestSpot, placeSpots, SPOTS, spotAt } from "./spots";
 

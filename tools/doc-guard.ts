@@ -1,5 +1,5 @@
 /**
- * Doku-Wächter (M0.5). Aufrufe:
+ * Doku-Wächter. Aufrufe:
  *   node tools/doc-guard.ts --staged          vor dem Commit (Git-Hook)
  *   node tools/doc-guard.ts --range A..B      Commit-Bereich (CI)
  *   node tools/doc-guard.ts                   letzter Commit (HEAD~1..HEAD)

@@ -1,12 +1,12 @@
-"""Die Formen von Mochipo (M3.12): Daten und Aufbau in Blender, ohne zu rendern.
+"""Die Formen von Mochipo: Daten und Aufbau in Blender, ohne zu rendern.
 
 Jede Form entsteht aus `base.py` (Licht, Kamera, Kontur, Materialien) mit
 eigener Silhouette, Farbe und Merkmalen. Auf dem Kopf wächst das Blättchen aus dem Konzept
 (`docs/konzept.md`, „Leitmotiv: das Blättchen“): Keim, zwei Blätter, Knospe, Knospe je Form,
 Blüte (Reifeform), Pusteblume (Senior).
 
-Genutzt von `entwurf_formen.py` (ganze Bilder zum Ansehen) und `durchstich.py` (Ebenen fürs
-Spiel). Laden mit `runpy.run_path(…/formen.py)`, dann `build(name, form, sprouts)`.
+Genutzt von `figuren.py` (Ebenen fürs Spiel) und `ei.py` (das Baby im Ei). Laden mit
+`runpy.run_path(…/formen.py)`, dann `build(name, form, sprouts)`.
 
 Objekte tragen feste Namen, nach denen die Ebenen gebildet werden: Körper `Body`, `Bubble`,
 Merkmale auf dem Körper (`FEATURES_ON_BODY`), Brille `Glasses…`, Blättchen `Sprout-<fassung>-…`.
@@ -15,7 +15,6 @@ Merkmale auf dem Körper (`FEATURES_ON_BODY`), Brille `Glasses…`, Blättchen `
 import math
 import os
 import runpy
-import sys
 
 import bmesh
 import bpy
@@ -32,7 +31,7 @@ def bump(at, amount, width, tip=2):
     return {"at": at, "amount": amount, "width": width, "tip": tip}
 
 
-# Leitfarben je Vorliebe (M3.18, BV): Wer einer Vorliebe folgt, behält ihre Farbe über die Stufen,
+# Leitfarben je Vorliebe: Wer einer Vorliebe folgt, behält ihre Farbe über die Stufen,
 # und ihr Leitmerkmal wächst mit. Kinderformen bündeln mehrere Vorlieben und nehmen eine Mischfarbe.
 # Je Farbe die Kontur dazu. „ausgeglichen“ ist das klassische Himmelblau aus Testrender 04.
 LEAD = {
@@ -52,8 +51,9 @@ def lead(preference):
     return {"color": color, "line": line}
 
 
-# Je Form: Stufe, Stellgrößen für den Körper (siehe DEFAULTS in base.py),
-# Knospe (Farbe, Gestalt) und Merkmale. Seit M3.18 (BV) mit Leitfarbe und Leitmerkmal.
+# Je Form: Stufe, Stellgrößen für den Körper (siehe DEFAULTS in base.py), Knospe (Farbe,
+# Gestalt) und Merkmale, darunter Leitfarbe und Leitmerkmal ihrer Vorliebe. Die zwei Blätter der
+# Kinder stehen keck nach oben; `"leaves": "droopy"` lässt sie weich hängen.
 FORMS = {
     "baby": {
         "stage": "baby",
@@ -69,7 +69,7 @@ FORMS = {
             "mouth_z": -0.2,
         },
     },
-    # Kind: ausgeglichen (M3.14) – die klassische Kuppel in Kindgröße, Himmelblau
+    # Kind: ausgeglichen – die klassische Kuppel in Kindgröße, Himmelblau
     "child-balanced": {
         "stage": "child",
         "body": {
@@ -98,7 +98,6 @@ FORMS = {
             "mouth_z": -0.14,
             "bumps": (bump((-0.34, 0.0, 0.94), 0.26, 13, 1),),
         },
-        "leaves": "perky",
     },
     # Kind: sanft (verschmust, Genießer, brav) – Pfirsich (Rosé wäre dem Baby zu nah), breit und
     # flach, große Augen, Blätter hängen weich
@@ -134,7 +133,7 @@ FORMS = {
         },
         "features": ["dots"],
     },
-    # Jugend: ausgeglichen (M3.14) – die klassische Kuppel, Himmelblau
+    # Jugend: ausgeglichen – die klassische Kuppel, Himmelblau
     "teen-balanced": {
         "stage": "teen",
         "body": {},
@@ -350,47 +349,29 @@ FORMS = {
     },
 }
 
-# Reifeform und Senior: keine neue Figur, sondern Varianten der Erwachsenenform
-EXTRA = {
-    "adult-playful@bloom": ("adult-playful", "bloom"),
-    "adult-playful@senior": ("adult-playful", "senior"),
-    "adult-cuddly@bloom": ("adult-cuddly", "bloom"),
-    "secret-heart@bloom": ("secret-heart", "bloom"),
-}
-
-
-# Fassungen des Blättchens je Stufe; die erste ist die gewöhnliche
+# Fassungen des Blättchens je Stufe; die erste ist die gewöhnliche. Reifeform (Blüte) und Senior
+# (Pusteblume) sind keine eigenen Figuren, sondern Fassungen an der Erwachsenenform
 SPROUTS = {"baby": ["keim"], "child": ["leaves"], "teen": ["bud"], "adult": ["bud", "bloom", "seed"]}
-# Merkmale, die auf dem Körper sitzen und mit ihm verformt werden (Ebene „body“)
+# Merkmale, die eine Form nennen darf
 KNOWN_FEATURES = {
     "dots", "glaze", "glaze-small", "lop-ears", "lop-ears-small", "glasses", "plaster", "glitter", "stars",
     "feeler", "feelers", "fins", "fins-small", "headband", "headband-small",
 }
+# Namen der Objekte, die auf dem Körper sitzen und mit ihm verformt werden (Ebene „body“)
 FEATURES_ON_BODY = ("Dot", "Glaze", "Sprinkle", "Ear", "Plaster", "Glitter", "Star", "Feeler", "Fin", "Band")
 
 
-def build(name, form, sprouts, faded=False):
+def build(name, form, sprouts):
     """Baut eine Form in der Szene „Mochi“ samt den genannten Fassungen des Blättchens.
 
-    `faded`: Farbe verblasst Richtung Grau (Senior im Entwurf; im Spiel blasst der Browser).
     Gibt die Werte aus `base.py` zurück (Szene, Helfer, Stellgrößen).
     """
     body_values = {**form["body"], "scale": STAGE_SCALE[form["stage"]]}
-    if faded:
-        r, g, b = body_values.get("color", (0.42, 0.74, 0.97))
-        grey = 0.3 * r + 0.59 * g + 0.11 * b
-        body_values["color"] = tuple(0.45 * c + 0.55 * (0.6 * grey + 0.4) for c in (r, g, b))
+    look = runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": body_values})
 
-    # Der Entwurf liest sonst die Argumente nach „--“ als Ausgabepfad und rendert selbst
-    saved_argv = sys.argv
-    if "--" in sys.argv:
-        sys.argv = sys.argv[: sys.argv.index("--")]
-    entwurf = runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": body_values})
-    sys.argv = saved_argv
-
-    link, mat, noline, body = entwurf["link"], entwurf["mat"], entwurf["noline"], entwurf["body"]
-    surf, place, F, S = entwurf["surf"], entwurf["place"], entwurf["F"], entwurf["S"]
-    sphere_mesh = entwurf["sphere_mesh"]
+    link, mat, noline, body = look["link"], look["mat"], look["noline"], look["body"]
+    surf, place, F, S = look["surf"], look["place"], look["F"], look["S"]
+    sphere_mesh = look["sphere_mesh"]
 
     def curve(cname, points, thickness, material, cyclic=False, col=None):
         cu = bpy.data.curves.new(cname, "CURVE")
@@ -535,7 +516,7 @@ def build(name, form, sprouts, faded=False):
             place("Dot", x * S, z * S, (r * S, r * S, 0.01 * S), spot, 0.004 * S, noline)
     if "glaze" in features or "glaze-small" in features:
         # Glasur wie auf einem Donut: eine Haut über dem Kopf, unten gewellt mit hängenden Tropfen.
-        # Klein (Jugend, M3.18): nur ein Klecks obenauf mit einem Tropfen, ohne Streusel
+        # Klein (Jugend): nur ein Klecks obenauf mit einem Tropfen, ohne Streusel
         small = "glaze-small" in features
         glaze_m = mat("Glaze", (0.62, 0.24, 0.1), rough=0.06, alpha=0.92, coat=1.0, method="BLENDED")
         glaze_m.use_backface_culling = True
@@ -567,7 +548,7 @@ def build(name, form, sprouts, faded=False):
         sprinkle_colors = ((1.0, 0.9, 0.3), (0.5, 0.85, 1.0), (1.0, 1.0, 1.0), (0.6, 1.0, 0.5))
         for i in range(0 if small else 14):
             a = -2.7 + i * 0.17
-            x, z = 0.55 * math.cos(a + 1.57) * 1.0, 0.62 + 0.12 * math.sin(i * 2.1)
+            x, z = 0.55 * math.cos(a + 1.57), 0.62 + 0.12 * math.sin(i * 2.1)
             try:
                 loc, n = surf(x * S, z * S)
             except AssertionError:
@@ -582,7 +563,7 @@ def build(name, form, sprouts, faded=False):
             loc, n = surf(0.62 * S * sx, 0.55 * S)
             blob("Ear", loc + Vector((0.16 * sx * k, 0.0, -0.2 * k)) * S, (0.13 * S * k, 0.1 * S * k, 0.3 * S * k), jelly, (0, math.radians(-22 * sx), 0))
     if "feeler" in features or "feelers" in features:
-        # Fühler (neugierig, M3.18): ein dünner Stiel aus Gelee mit rundem Knopf; erst einer, dann zwei
+        # Fühler (neugierig): ein dünner Stiel aus Gelee mit rundem Knopf; erst einer, dann zwei
         jelly = bpy.data.materials["Jelly"]
         knob_m = mat("FeelerKnob", tuple(min(1.0, c * 1.1 + 0.08) for c in F["color"]), rough=0.2, coat=1.0, emit=0.1)
         for sx in ((1,) if "feeler" in features else (-1, 1)):
@@ -592,7 +573,7 @@ def build(name, form, sprouts, faded=False):
             curve("Feeler", [root - n * 0.02 * S, middle, tip], 0.036 * S, jelly)
             blob("FeelerKnob", tip, (0.09 * S,) * 3, knob_m)
     if "fins" in features or "fins-small" in features:
-        # Flossen (Wasserratte, M3.18): links und rechts aus der Seite, klein in der Jugend
+        # Flossen (Wasserratte): links und rechts aus der Seite, klein in der Jugend
         k = 0.85 if "fins-small" in features else 1.0
         fin_m = mat("Fin", tuple(0.8 * c for c in F["color"]), rough=0.15, alpha=0.85, coat=1.0, method="BLENDED")
         outline = [(0.0, 0.32), (0.55, 0.3), (1.0, 0.08), (0.95, -0.12), (0.6, -0.2), (0.0, -0.3)]
@@ -606,7 +587,7 @@ def build(name, form, sprouts, faded=False):
             # Etwas nach oben geschwungen, wie beim Paddeln
             flat_shape("Fin", points, 0.16, fin_m, side - Vector((sx * 0.08 * S, 0, 0)), 0.46 * S * k, rotation=(0, math.radians(-24 * sx), 0))
     if "headband" in features or "headband-small" in features:
-        # Stirnband (fleißig, M3.18): ein weißes Band mit rotem Streifen quer über die Stirn,
+        # Stirnband (fleißig): ein weißes Band mit rotem Streifen quer über die Stirn,
         # rechts geknotet mit zwei kurzen Enden; schmal in der Jugend
         k = 0.6 if "headband-small" in features else 1.0
         band_m = mat("Band", (0.98, 0.97, 0.94), rough=0.5, coat=0.2)
@@ -677,4 +658,4 @@ def build(name, form, sprouts, faded=False):
             loc, n = surf(x * S, z * S)
             flat_shape("Star", pts, 0.05, starlight, loc + n * 0.01 * S, s * S, col=noline)
 
-    return entwurf
+    return look

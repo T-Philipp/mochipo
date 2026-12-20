@@ -1,10 +1,16 @@
 /**
- * Startzustand und kleine Auskünfte über den Zustand (M1.1). Reine Funktionen.
+ * Startzustand und kleine Auskünfte über den Zustand. Reine Funktionen.
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, fallbackForm, stageOf } from "./forms";
 import { inbornOf } from "./temperament";
-import type { Catalog, PetState, StageId, StageTally } from "./types";
+import type {
+	Catalog,
+	HoldoutKind,
+	PetState,
+	StageId,
+	StageTally,
+} from "./types";
 
 /** Zähler einer Stufe, in der noch nichts zusammenkam. */
 export const NO_TALLY: StageTally = {
@@ -117,6 +123,21 @@ export const tallyOf = (
 	(Object.hasOwn(state.tallies, stage) ? state.tallies[stage] : undefined) ??
 	NO_TALLY;
 
+/**
+ * Die Zähler je Stufe, mit einem mehr im genannten Feld der aktuellen Stufe. Gezählt wird
+ * unter der ID, die im Zustand steht, auch wenn der Katalog sie nicht kennt.
+ */
+export function tallied(
+	state: Pick<PetState, "tallies" | "stage">,
+	field: keyof StageTally,
+): PetState["tallies"] {
+	const tally = tallyOf(state, state.stage);
+	return {
+		...state.tallies,
+		[state.stage]: { ...tally, [field]: tally[field] + 1 },
+	};
+}
+
 /** Summe eines Zählers über das ganze Leben oder nur über die genannten Stufen. */
 const sumOf =
 	(field: keyof StageTally) =>
@@ -134,3 +155,46 @@ export const affectionDays = sumOf("affectionDays");
 
 /** Gezähltes Streicheln im ganzen Leben oder nur in den genannten Stufen. */
 export const strokesIn = sumOf("strokes");
+
+/**
+ * Ist jemand da? Gefragt wird für die Minute, in der der Zustand steht; der Takt fragt für
+ * die Minute, die er gerade erreicht.
+ */
+export const isPresent = (
+	state: Pick<PetState, "minute" | "presentUntil">,
+	minute: number = state.minute,
+): boolean => minute <= state.presentUntil;
+
+/** Bleibt Mochipo nach dem Nachgeben noch wach? Die Minute wie bei `isPresent`. */
+export const isStayingUp = (
+	state: Pick<PetState, "minute" | "stayUpUntil">,
+	minute: number = state.minute,
+): boolean => state.stayUpUntil !== null && minute < state.stayUpUntil;
+
+/** Sieht Mochipo nach einer zu kurzen Nacht noch müde aus? */
+export const isGroggy = (
+	state: Pick<PetState, "minute" | "groggyUntil">,
+): boolean => state.groggyUntil !== null && state.minute < state.groggyUntil;
+
+/** Satt und gesund: Nur dann will Mochipo naschen, obwohl es nichts braucht. */
+export const isSated = (
+	state: Pick<PetState, "illness" | "fullness">,
+	balance: Balance = BALANCE,
+): boolean =>
+	state.illness === null && state.fullness >= balance.whining.snackFromFullness;
+
+/** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
+export const isProud = (
+	state: Pick<PetState, "minute" | "proudUntil">,
+): boolean => state.proudUntil !== null && state.minute < state.proudUntil;
+
+/** Will Mochipo gerade getröstet werden, nach einem verlorenen Spiel? */
+export const wantsComfort = (
+	state: Pick<PetState, "minute" | "comfortUntil">,
+): boolean => state.comfortUntil !== null && state.minute < state.comfortUntil;
+
+/** Lässt Mochipo diesen Handgriff nach dem Nachgeben gerade nicht zu? */
+export const holdsOut = (
+	state: Pick<PetState, "minute" | "holdout">,
+	kind: HoldoutKind,
+): boolean => (state.holdout[kind] ?? Number.NEGATIVE_INFINITY) > state.minute;

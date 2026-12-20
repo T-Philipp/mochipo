@@ -1,28 +1,31 @@
-"""Figuren (M0.8, M0.6, M2.3, seit M3.12 alle Formen): rendert Figuren in Ebenen für den Browser.
+"""Figuren: rendert die Formen und das Ei in Ebenen für den Browser. Einstieg der Pipeline.
 
 Je Form aus `formen.py` (Silhouette, Farbe, Merkmale, Blättchen):
 - Ebenen aus einem Bild mit 1024 px: Körper (mit den Merkmalen darauf), Gesicht (Bäckchen),
   bei Bedarf eine Brille, dazu das Blättchen in jeder Fassung seiner Stufe (Erwachsene: Knospe,
-  Blüte, Pusteblume). `zuschnitt.tsv` nennt je Ebene den Ausschnitt, der etwas zeigt
-- Augen je Zustand (offen, Lachen, zu, Spirale, seit M3.17 auch groß-feucht und
-  zusammengekniffen), zugeschnitten auf den Augenbereich; die Glanzpunkte als eigenes Bild
-  (seit M3.17), damit sie beim Verformen und unter dem Lid nicht mitverzerren
+  Blüte, Pusteblume) und ein Vorschaubild der ganzen Figur. `zuschnitt.tsv` nennt je Ebene den
+  Ausschnitt, der etwas zeigt
+- Augen je Zustand (`EYES`), zugeschnitten auf den Augenbereich; die Glanzpunkte als eigenes
+  Bild, damit sie beim Verformen und unter dem Lid nicht mitverzerren
 - `figur.json`: Beschreibung im Ebenen-Format (siehe `src/scene/figure.ts` und
   `docs/konzept.md`, „Format der Ebenen“)
 
-Dazu das Ei (`render_egg`, seit M2.7) und einmal für alle Formen die Effekt-Elemente und
-Gegenstände (`gegenstaende.py`).
+Dazu das Ei (`render_egg`) und einmal für alle Formen die Effekt-Elemente und Gegenstände
+(`gegenstaende.py`).
 
-Aufbau seit M3.1 (2026-12-18, AV): Look in `base.py`, Formen in `formen.py`, Helfer für die
-Ebenen in `ebenen.py`, Effekte und Gegenstände in `gegenstaende.py`. Diese Datei ist der Einstieg.
+Aufbau: Look in `base.py`, Formen in `formen.py`, Ei in `ei.py`, Helfer für die Ebenen in
+`ebenen.py`, Effekte und Gegenstände in `gegenstaende.py`.
 
 Der Mund wird nicht gerendert: Der Browser zeichnet ihn als Kurve.
 
-Aufruf über `blender/durchstich.sh` oder direkt:
-    blender -b -P blender/durchstich.py -- /pfad/ausgabeordner
+Aufruf über `blender/figuren.sh` oder direkt:
+    blender -b -P blender/figuren.py -- /pfad/ausgabeordner [form …]
+    blender -b -P blender/figuren.py -- /pfad/ausgabeordner --nur-gegenstaende
+Ohne Formen entstehen das Ei und alle Formen, mit Formen (etwa „baby“ oder „egg“) nur diese;
+Effekte und Gegenstände entstehen in beiden Fällen. `--nur-gegenstaende` rendert keine Figur,
+nur Effekte und Gegenstände.
 """
 
-import json
 import math
 import os
 import runpy
@@ -30,31 +33,63 @@ import sys
 
 import bpy
 
+# Schalter: nur Effekte und Gegenstände rendern
+ITEMS_ONLY_FLAG = "--nur-gegenstaende"
+# Unter diesem Namen steht das Ei neben den Formen
+EGG_NAME = "egg"
+
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-if not argv:
-    raise SystemExit("Ausgabeordner fehlt: blender -b -P blender/durchstich.py -- /pfad")
+if not argv or argv[0].startswith("--"):
+    raise SystemExit("Ausgabeordner fehlt: blender -b -P blender/figuren.py -- /pfad")
 out_dir = os.path.abspath(argv[0])
-os.makedirs(out_dir, exist_ok=True)
 here = os.path.dirname(os.path.abspath(__file__))
 
 # Formen: Daten und Aufbau in `formen.py`
 formen = runpy.run_path(os.path.join(here, "formen.py"))
 FORMS, SPROUTS, FEATURES_ON_BODY = formen["FORMS"], formen["SPROUTS"], formen["FEATURES_ON_BODY"]
-only = argv[1:]
+
+# Argumente prüfen, bevor etwas entsteht: Ein vertippter Name würde sonst still übersprungen
+flags = [arg for arg in argv[1:] if arg.startswith("--")]
+only = [arg for arg in argv[1:] if not arg.startswith("--")]
+unknown_flags = sorted(set(flags) - {ITEMS_ONLY_FLAG})
+if unknown_flags:
+    raise SystemExit(f"Unbekannter Schalter: {', '.join(unknown_flags)}. Es gibt nur {ITEMS_ONLY_FLAG}")
+unknown_forms = sorted(set(only) - set(FORMS) - {EGG_NAME})
+if unknown_forms:
+    raise SystemExit(f"Unbekannte Form: {', '.join(unknown_forms)}. Es gibt: {', '.join([EGG_NAME, *FORMS])}")
+ITEMS_ONLY = ITEMS_ONLY_FLAG in flags
+if ITEMS_ONLY and only:
+    raise SystemExit(f"{ITEMS_ONLY_FLAG} rendert keine Figur: bitte ohne Formen aufrufen")
+os.makedirs(out_dir, exist_ok=True)
+
 # Kamera und Ziel so weit nach oben, dass Blüte und Pusteblume ins Bild passen. Beide gleich weit:
-# Blickwinkel und Maßstab bleiben, die Figur ist im Browser so groß wie vorher
+# Blickwinkel und Maßstab bleiben, die Figur wird im Browser dadurch nicht kleiner oder größer
 FRAME_LIFT = 0.6
-EYE_STATE_NAMES = ["open", "happy", "closed", "spiral", "wet", "squint"]
-# Zustände mit Lid: Sie blinzeln, und das Lid fällt über ihren Umriss (M3.17, BT)
-LIDDED = ("open", "wet")
-# Zustände mit Glanzpunkten, je eine Zeile im Bild der Glanzpunkte
-GLINT_STATES = ["open", "wet"]
+# Augenzustände in der Reihenfolge der Zeilen im Bild der Augen. `prefix`: So beginnen die Namen
+# ihrer Objekte. `lid`: Der Zustand blinzelt, und das Lid fällt über seinen Umriss. `glints`:
+# so beginnen die Namen seiner Glanzpunkte; jeder Zustand mit Glanz ist eine Zeile im Bild der
+# Glanzpunkte
+EYES = {
+    "open": {"prefix": "Eye", "lid": True, "glints": ("Glint",)},
+    "happy": {"prefix": "Happy"},
+    "closed": {"prefix": "Closed"},
+    "spiral": {"prefix": "Spiral"},
+    "wet": {"prefix": "WetEye", "lid": True, "glints": ("WetGlint", "WetRim")},
+    "squint": {"prefix": "Squint"},
+}
+LIDDED = [state for state, eye in EYES.items() if eye.get("lid")]
 # Helfer und Maße der Ebenen: `ebenen.py`
 ebenen = runpy.run_path(os.path.join(here, "ebenen.py"))
 SIZE, PAD = ebenen["SIZE"], ebenen["PAD"]
 srgb, meshes, render = ebenen["srgb"], ebenen["meshes"], ebenen["render"]
-visible_pixels, image_box = ebenen["visible_pixels"], ebenen["image_box"]
-thick_curve = ebenen["thick_curve"]
+frame, line_width, Layers = ebenen["frame"], ebenen["line_width"], ebenen["Layers"]
+image_box, thick_curve, write_json = ebenen["image_box"], ebenen["thick_curve"], ebenen["write_json"]
+
+
+def lift_frame(look):
+    """Hebt Kamera und Ziel einer frisch gebauten Szene um `FRAME_LIFT`."""
+    look["cam"].location.z += FRAME_LIFT
+    look["tgt"].location.z += FRAME_LIFT
 
 
 def solid_union(name, curves):
@@ -94,7 +129,7 @@ def on_surface(look, points, thickness):
 
 
 def closed_eye(look, sx):
-    """Auge „zu“: Bogen nach unten (`Closed<sx>`). Auch das Baby im Ei schläft so (M3.19)."""
+    """Auge „zu“: Bogen nach unten (`Closed<sx>`). Auch das Baby im Ei schläft so."""
     F, S, E = look["F"], look["S"], look["E"]
     eye_z, arc, cx = F["eye_z"] * S, 0.125 * E, F["eye_x"] * S * sx
     steps = [i / 6 * 2 - 1 for i in range(7)]
@@ -105,7 +140,7 @@ def closed_eye(look, sx):
 def squint_eye(look, sx):
     """Auge zusammengekniffen (> <, `Squint<sx>`): die Spitze zeigt zur Nase. Zwei gerade Striche,
     zu einem Körper verschmolzen – ein gebogener Strich schneidet sich an der Spitze selbst, die
-    Kontur zeigt das. Auch das Baby, das im Ei gegen die Schale drückt (M3.19)."""
+    Kontur zeigt das. Auch das Baby, das im Ei gegen die Schale drückt, schaut so."""
     F, S, E = look["F"], look["S"], look["E"]
     eye_z, cx = F["eye_z"] * S, F["eye_x"] * S * sx
     w, h, t = 0.1 * E, 0.085 * E, 0.044 * E
@@ -125,18 +160,15 @@ def render_form(name, form):
     os.makedirs(os.path.join(target, "eyes"), exist_ok=True)
 
     sprouts = SPROUTS[form["stage"]]
-    entwurf = formen["build"](name, form, sprouts)
-    entwurf["cam"].location.z += FRAME_LIFT
-    entwurf["tgt"].location.z += FRAME_LIFT
+    look = formen["build"](name, form, sprouts)
+    lift_frame(look)
 
     sc = bpy.data.scenes["Mochi"]
     layer = sc.view_layers[0]
     r = sc.render
-    r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGBA"
-    link, mat = entwurf["link"], entwurf["mat"]
-    eye_m, F, S, E = entwurf["eye_m"], entwurf["F"], entwurf["S"], entwurf["E"]
-    place, noline, glint_m, mat = entwurf["place"], entwurf["noline"], entwurf["glint_m"], entwurf["mat"]
+    link, mat = look["link"], look["mat"]
+    eye_m, F, S, E = look["eye_m"], look["F"], look["S"], look["E"]
+    place, noline, glint_m = look["place"], look["noline"], look["glint_m"]
     # Feuchter Rand unten im Auge: hell und durchscheinend, ohne Kontur
     wet_m = mat("WetRim", (0.55, 0.8, 1.0), rough=0.05, emit=0.5, alpha=0.5, method="BLENDED")
 
@@ -151,11 +183,11 @@ def render_form(name, form):
             angle = i * math.radians(30)
             radius = (0.015 + 0.105 * i / 24) * E
             spiral.append((cx + sx * radius * math.cos(angle), eye_z + radius * math.sin(angle)))
-        thick_curve(f"Happy{sx}", on_surface(entwurf, happy, 0.044 * E), 0.044 * E, eye_m, link)
-        closed_eye(entwurf, sx)
-        thick_curve(f"Spiral{sx}", on_surface(entwurf, spiral, 0.03 * E), 0.03 * E, eye_m, link)
+        thick_curve(f"Happy{sx}", on_surface(look, happy, 0.044 * E), 0.044 * E, eye_m, link)
+        closed_eye(look, sx)
+        thick_curve(f"Spiral{sx}", on_surface(look, spiral, 0.03 * E), 0.03 * E, eye_m, link)
 
-        # Groß-feucht (M3.17, BT): etwas größer, mehr Glanzpunkte, feuchter Rand unten
+        # Groß-feucht: etwas größer, mehr Glanzpunkte, feuchter Rand unten
         ew, eh = F["eye_shape"]
         wide, rx, rz = 1.12, 0.165 * E * ew, 0.185 * E * eh
         place(f"WetEye{sx}", cx, eye_z, (rx * wide, rz * wide, 0.07 * E), eye_m, 0.01 * S)
@@ -165,10 +197,10 @@ def render_form(name, form):
         for i in range(9):
             a = math.radians(222 + i * 96 / 8)
             rim.append((cx + 0.84 * rx * wide * math.cos(a), eye_z + 0.84 * rz * wide * math.sin(a)))
-        thick_curve(f"WetRim{sx}", on_surface(entwurf, rim, 0.09 * E), 0.01 * E, wet_m, lambda o: link(o, noline))
+        thick_curve(f"WetRim{sx}", on_surface(look, rim, 0.09 * E), 0.01 * E, wet_m, lambda o: link(o, noline))
 
         # Zusammengekniffen (> <)
-        squint_eye(entwurf, sx)
+        squint_eye(look, sx)
 
     layer.update()
     figure = meshes(sc)
@@ -176,21 +208,11 @@ def render_form(name, form):
     def group(*prefixes):
         return [o for o in figure if o.name.startswith(prefixes)]
 
-    r.resolution_x = r.resolution_y = SIZE
-    r.line_thickness = 3.0 * SIZE / 768
+    frame(sc, SIZE)
     layer.update()
 
-    states = {
-        "open": group("Eye"),
-        "happy": group("Happy"),
-        "closed": group("Closed"),
-        "spiral": group("Spiral"),
-        "wet": group("WetEye"),
-        "squint": group("Squint"),
-    }
-    assert list(states) == EYE_STATE_NAMES
-    glints = {"open": group("Glint"), "wet": group("WetGlint", "WetRim")}
-    assert list(glints) == GLINT_STATES
+    states = {state: group(eye["prefix"]) for state, eye in EYES.items()}
+    glints = {state: group(*eye["glints"]) for state, eye in EYES.items() if "glints" in eye}
     # Augenbereich: umschließt alle Zustände, auf ganze Pixel gerundet; je Auge eine Hälfte
     everything = image_box(sc, [o for objects in [*states.values(), *glints.values()] for o in objects], PAD)
     region = [
@@ -204,39 +226,32 @@ def render_form(name, form):
     for sx in (-1, 1):
         box = image_box(sc, group(f"Eye{sx}"))
         centers.append([(box[0] + box[2]) / 2, (box[1] + box[3]) / 2])
-    # Umriss je Auge in den Zuständen mit Lid: Über ihm fällt das Lid (M3.17)
-    prefix = {"open": "Eye", "wet": "WetEye"}
-    outlines = {state: [image_box(sc, group(f"{prefix[state]}{sx}")) for sx in (-1, 1)] for state in LIDDED}
+    # Umriss je Auge in den Zuständen mit Lid: Über ihm fällt das Lid
+    outlines = {state: [image_box(sc, group(f"{EYES[state]['prefix']}{sx}")) for sx in (-1, 1)] for state in LIDDED}
 
-    # (stabile ID, Bildname, Objekte) – die ID bleibt, auch wenn ein Skin das Bild tauscht
+    # (stabile ID, Objekte): Die ID ist zugleich der Name des Bildes
     layers = [("body", group("Body", "Bubble", *FEATURES_ON_BODY)), ("face", group("Blush"))]
     if group("Glasses"):
         layers.append(("glasses", group("Glasses")))
     for option in sprouts:
         layers.append((f"sprout-{option}", group(f"Sprout-{option}-")))
-    # Vorschaubild für die Galerie (M2.7 c): die ganze Figur mit offenen Augen, Mund und dem
-    # gewöhnlichen Blättchen; durchstich.sh verkleinert es
+    # Vorschaubild für die Galerie: die ganze Figur mit offenen Augen, Mund und dem gewöhnlichen
+    # Blättchen; figuren.sh verkleinert es
     preview = layers[0][1] + layers[1][1] + group("Glasses", "Mouth") + states["open"] + glints["open"] + group(f"Sprout-{sprouts[0]}-")
     layers.append(("vorschau", preview))
-    boxes = {}
-    crops = []
+    shots = Layers(sc, target)
     for layer_id, objects in layers:
-        path = os.path.join(target, f"{layer_id}.png")
-        render(sc, path, objects)
-        left, bottom, right, top = visible_pixels(path)
-        boxes[layer_id] = [left / SIZE, bottom / SIZE, right / SIZE, top / SIZE]
-        # Für cwebp: x und y der linken oberen Ecke, Breite, Höhe
-        crops.append(f"{layer_id}\t{left}\t{SIZE - top}\t{right - left}\t{top - bottom}")
-    with open(os.path.join(target, "zuschnitt.tsv"), "w", encoding="utf-8") as f:
-        f.write("\n".join(crops) + "\n")
+        shots.shoot(layer_id, objects)
+    shots.write_crops()
+    boxes = shots.boxes
 
     # Augen je Zustand, zugeschnitten auf den Augenbereich
     r.use_border = True
     r.use_crop_to_border = True
     r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = region
     for i, (state, objects) in enumerate(states.items()):
-        # Bögen, Spirale und Winkel sind schmal: dünnere Kontur, damit der dunkle Kern sichtbar bleibt
-        r.line_thickness = (3.0 if state in LIDDED else 1.5) * SIZE / 768
+        # Bögen, Spirale und Winkel sind schmal: halb so dicke Kontur, damit der dunkle Kern sichtbar bleibt
+        r.line_thickness = line_width(SIZE, 1.0 if state in LIDDED else 0.5)
         render(sc, os.path.join(target, "eyes", f"{i}-{state}.png"), objects)
     # Glanzpunkte: dieselben Ausschnitte, eine Zeile je Zustand mit Glanz
     os.makedirs(os.path.join(target, "glints"), exist_ok=True)
@@ -265,7 +280,7 @@ def render_form(name, form):
         "line": srgb(F["line"]),
         # Vorschau für die Galerie, kein Teil der Szene
         "preview": "vorschau.webp",
-        # Reihenfolge = Zeichenreihenfolge. Die Bildnamen bekommen in durchstich.sh ihre Prüfsumme.
+        # Reihenfolge = Zeichenreihenfolge. Die Bildnamen bekommen in figuren.sh ihre Prüfsumme.
         "layers": [
             grid("body"),
             grid("face"),
@@ -278,7 +293,7 @@ def render_form(name, form):
                 # Nur Zustände mit Lid blinzeln und fallen zu; `outlines`: je Auge der Umriss unter dem Lid
                 "states": [
                     {"id": state, "blinks": True, "outlines": outlines[state]} if state in LIDDED else {"id": state, "blinks": False}
-                    for state in EYE_STATE_NAMES
+                    for state in EYES
                 ],
                 "region": region,
                 "boxes": [
@@ -286,10 +301,10 @@ def render_form(name, form):
                     [middle, region[1], region[2], region[3]],
                 ],
                 "centers": centers,
-                # Glanzpunkte (M3.17): dieselben Ausschnitte, eine Zeile je genanntem Zustand
-                "glints": {"image": "glints.webp", "states": GLINT_STATES},
+                # Glanzpunkte: dieselben Ausschnitte, eine Zeile je genanntem Zustand
+                "glints": {"image": "glints.webp", "states": list(glints)},
             },
-            # Alles Weitere liegt vor dem Gesicht: Brille, Blättchen, später Accessoires
+            # Alles Weitere liegt vor dem Gesicht: Brille und Blättchen
             *([grid("glasses")] if "glasses" in boxes else []),
             # Das Blättchen: eine Fassung je Zustand, die Szene wählt (die erste ist die gewöhnliche)
             {
@@ -300,12 +315,12 @@ def render_form(name, form):
                 ],
             },
         ],
-        # Benannte Ankerpunkte, an die der Browser Effekte und später Accessoires hängt
+        # Benannte Ankerpunkte, an die der Browser Effekte und Andenken hängt
         "anchors": {
             "top": [(body_box[0] + body_box[2]) / 2, body_box[3]],
             # Unter der tiefsten Unterkante: Feuchte Augen sind größer, und dort laufen die Tränen
             "tear": [left_eye[0] + 0.2 * (left_eye[2] - left_eye[0]), min(box[0][1] for box in outlines.values())],
-            # Seit M3.17 (BT): rechter Augenwinkel, Stirn über dem rechten Auge, Bäckchen, über dem Blättchen
+            # Rechter Augenwinkel, Stirn über dem rechten Auge, Bäckchen, über dem Blättchen
             "tear-right": [right_eye[0] + 0.8 * (right_eye[2] - right_eye[0]), min(box[1][1] for box in outlines.values())],
             "brow": [right_eye[0] + 0.85 * (right_eye[2] - right_eye[0]), right_eye[3] + 0.4 * (body_box[3] - right_eye[3])],
             "cheek-left": middle_of(image_box(sc, group("Blush-1"))),
@@ -313,65 +328,48 @@ def render_form(name, form):
             "crown": [(body_box[0] + body_box[2]) / 2, crown_y],
         },
     }
-    with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent="\t")
-        f.write("\n")
-    return entwurf
+    write_json(os.path.join(target, "figur.json"), meta)
+    return look
 
 
-def load_ei():
-    """`ei.py` als Bibliothek (bis M3.19 `entwurf_ei.py`)."""
-    saved = sys.argv
-    sys.argv = [sys.argv[0]]
-    try:
-        return runpy.run_path(os.path.join(here, "ei.py"))
-    finally:
-        sys.argv = saved
-
-
-ei = load_ei()
-# Gewählt in M3.10: das durchscheinende Gelee-Ei mit Tupfen und Baby darin
-EGG = {**ei["DEFAULTS"], **ei["CHOSEN"], "cracks": 3}
-EGG_STAGES = 3
-
-
-# Das Baby im Ei (M3.19, CA1): schläft, schaut beim Antippen kurz heraus, drückt ab dem zweiten Riss
-# gegen die Schale. Je Fassung eine Auswahl der Ebene `inside`; die Szene wählt
+# Das Ei: Bauplan und Stellgrößen in `ei.py`
+ei = runpy.run_path(os.path.join(here, "ei.py"))
+EGG = ei["EGG"]
+EGG_STAGES = EGG["cracks"]
+# So hoch über dem Boden sitzt das Baby im Ei: ein wenig über der Schale
+SEAT = 0.07
+# Das Baby im Ei: schläft, schaut beim Antippen kurz heraus, drückt ab dem zweiten Riss gegen die
+# Schale. Je Fassung eine Auswahl der Ebene `inside`; die Szene wählt
 INSIDE = ("asleep", "awake", "push")
 # Drücken: so gestreckt und angehoben (in Metern) sitzt das Baby oben an der Schale
 PUSH = {"scale": (0.9, 0.9, 1.16), "lift": 0.035}
-# Licht in den Rissen kurz vor dem Schlüpfen (CC3): so viel dicker als der Riss, warmes Weiß
+# Licht in den Rissen kurz vor dem Schlüpfen: so viel dicker als der Riss, warmes Weiß
 CRACK_LIGHT = {"thicker": 2.4, "color": (1.0, 0.93, 0.68), "emit": 4.0}
 
 
 def render_egg():
-    """Das Ei als Figur (M2.7, ausgestaltet in M3.19): das Baby darin in drei Fassungen, die Schale
-    mit Tupfen darüber, Risse als Auswahl-Ebene in Stufen und das Licht in den Rissen. Ohne Augen und
-    Mund; das Format erlaubt das. Dazu ganze Bilder für die Übersicht `docs/bilder/ei-m3.19.png`."""
-    target = os.path.join(out_dir, "egg")
+    """Das Ei als Figur: das Baby darin in drei Fassungen, die Schale mit Tupfen darüber, Risse als
+    Auswahl-Ebene in Stufen und das Licht in den Rissen. Ohne Augen und Mund; das Format erlaubt
+    das. Dazu ganze Bilder für die Übersicht `docs/bilder/ei-m3.19.png`."""
+    target = os.path.join(out_dir, EGG_NAME)
     os.makedirs(target, exist_ok=True)
     look = ei["build_scene"]({**ei["BABY"], "scale": EGG["inside_scale"]})
-    look["cam"].location.z += FRAME_LIFT
-    look["tgt"].location.z += FRAME_LIFT
+    lift_frame(look)
     sc = bpy.data.scenes["Mochi"]
     layer = sc.view_layers[0]
-    r = sc.render
-    r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGBA"
     # Augen zu und zusammengekniffen entstehen am Körper, solange er noch an seinem Platz sitzt
     for sx in (-1, 1):
         closed_eye(look, sx)
         squint_eye(look, sx)
     layer.update()
-    baby = ei["figure_objects"](sc)
-    # Das Baby sitzt unten im Ei, ein wenig über der Schale (wie im Entwurf)
-    lift = ei["GROUND"] + 0.07 - (-0.6625 * EGG["inside_scale"])
+    baby = meshes(sc)
+    # Das Baby sitzt unten im Ei
+    lift = ei["GROUND"] + SEAT - (ei["BABY_FLOOR"] * EGG["inside_scale"])
     for o in baby:
         o.location.z += lift
     shell = ei["build_egg"](look, EGG)
     layer.freestyle_settings.linesets[0].linestyle.color = EGG["line"]
-    r.resolution_x = r.resolution_y = SIZE
-    r.line_thickness = 3.0 * SIZE / 768
+    frame(sc, SIZE)
     layer.update()
     figure = meshes(sc)
 
@@ -392,25 +390,19 @@ def render_egg():
         return [o for o in figure if o.name.startswith(prefixes)]
 
     shell_objects = [o for o in figure if o.name == "Egg" or o.name.startswith("Dot")]
-    boxes, crops = {}, []
-
-    def shoot(layer_id, objects):
-        path = os.path.join(target, f"{layer_id}.png")
-        render(sc, path, objects)
-        left, bottom, right, top = visible_pixels(path)
-        boxes[layer_id] = [left / SIZE, bottom / SIZE, right / SIZE, top / SIZE]
-        crops.append(f"{layer_id}\t{left}\t{SIZE - top}\t{right - left}\t{top - bottom}")
+    shots = Layers(sc, target)
+    boxes = shots.boxes
 
     for state in ("asleep", "awake"):
-        shoot(f"inside-{state}", plain + faces[state])
-    shoot("shell", shell_objects)
+        shots.shoot(f"inside-{state}", plain + faces[state])
+    shots.shoot("shell", shell_objects)
     for k in range(1, EGG_STAGES + 1):
-        shoot(f"crack-{k}", cracks(k))
+        shots.shoot(f"crack-{k}", cracks(k))
 
-    # Übersicht (CA5): ganze Bilder, wie sie im Spiel nacheinander zu sehen sind
+    # Übersicht: ganze Bilder, wie sie im Spiel nacheinander zu sehen sind
     views = os.path.join(out_dir, "egg-uebersicht")
     os.makedirs(views, exist_ok=True)
-    # Ausschnitt für durchstich.sh: das Ei mit etwas Rand, in Pixeln von oben links (x, y, Breite, Höhe)
+    # Ausschnitt für figuren.sh: das Ei mit etwas Rand, in Pixeln von oben links (x, y, Breite, Höhe)
     seen = image_box(sc, [shell], 0.03)
     left, right = math.floor(seen[0] * SIZE), math.ceil(seen[2] * SIZE)
     bottom, top = math.floor(seen[1] * SIZE), math.ceil(seen[3] * SIZE)
@@ -422,7 +414,7 @@ def render_egg():
     # Drücken: das Baby gestreckt und angehoben, gemessen an seiner Unterkante
     pivot = bpy.data.objects.new("PushPivot", None)
     sc.collection.objects.link(pivot)
-    pivot.location = (0, 0, ei["GROUND"] + 0.07)
+    pivot.location = (0, 0, ei["GROUND"] + SEAT)
     layer.update()
     for o in baby:
         world = o.matrix_world.copy()
@@ -432,7 +424,7 @@ def render_egg():
     pivot.scale = PUSH["scale"]
     pivot.location.z += PUSH["lift"]
     layer.update()
-    shoot("inside-push", plain + faces["push"])
+    shots.shoot("inside-push", plain + faces["push"])
     render(sc, os.path.join(views, "3-drueckt.png"), plain + faces["push"] + shell_objects + cracks(2))
 
     # Licht in den Rissen: alle Risse dicker, warm und leuchtend, ohne Kontur
@@ -441,11 +433,10 @@ def render_egg():
         o.data.bevel_depth *= CRACK_LIGHT["thicker"]
         o.data.materials[0] = light_m
     layer.update()
-    shoot("crack-light", cracks(EGG_STAGES))
+    shots.shoot("crack-light", cracks(EGG_STAGES))
     render(sc, os.path.join(views, "4-leuchtet.png"), plain + faces["push"] + shell_objects + cracks(EGG_STAGES))
 
-    with open(os.path.join(target, "zuschnitt.tsv"), "w", encoding="utf-8") as f:
-        f.write("\n".join(crops) + "\n")
+    shots.write_crops()
 
     def option(option_id, layer_id):
         return {"id": option_id, "image": f"{layer_id}.webp", "box": boxes[layer_id]}
@@ -453,11 +444,11 @@ def render_egg():
     body_box = image_box(sc, [shell])
     meta = {
         "version": 1,
-        "id": "egg",
+        "id": EGG_NAME,
         "body": body_box,
         "line": srgb(EGG["line"]),
         "layers": [
-            # Das Baby: schläft, schaut, drückt (M3.19); die erste Fassung ist die gewöhnliche
+            # Das Baby: schläft, schaut, drückt; die erste Fassung ist die gewöhnliche
             {"id": "inside", "kind": "choice", "options": [option(state, f"inside-{state}") for state in INSIDE]},
             {"id": "shell", "kind": "grid", "image": "shell.webp", "box": boxes["shell"]},
             # Risse je Stufe; die Szene wählt „none“ für ein Ei ohne Risse
@@ -466,42 +457,40 @@ def render_egg():
                 "kind": "choice",
                 "options": [option(str(k), f"crack-{k}") for k in range(1, EGG_STAGES + 1)],
             },
-            # Licht in allen Rissen (M3.19, CC3): die Szene blendet es kurz vor dem Schlüpfen ein
+            # Licht in allen Rissen: Die Szene blendet es kurz vor dem Schlüpfen ein
             {"id": "light", "kind": "choice", "options": [option("on", "crack-light")]},
         ],
         "anchors": {
             "top": [(body_box[0] + body_box[2]) / 2, body_box[3]],
-            # Wo die Risse beginnen: dort springen die Splitter ab (M3.19, CA3)
+            # Wo die Risse beginnen: Dort springen die Splitter ab
             "crack": [(boxes["crack-1"][0] + boxes["crack-1"][2]) / 2, (boxes["crack-1"][1] + boxes["crack-1"][3]) / 2],
         },
     }
-    with open(os.path.join(target, "figur.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent="\t")
-        f.write("\n")
+    write_json(os.path.join(target, "figur.json"), meta)
     return look
 
 
-entwurf = {}
-# Das Ei zuerst: Effekte und Gegenstände entstehen danach in der Szene einer Form
-if not only or "egg" in only:
-    entwurf = render_egg()
-for form_name, form_values in FORMS.items():
-    if only and form_name not in only:
-        continue
-    entwurf = render_form(form_name, form_values)
+if ITEMS_ONLY:
+    # Effekte und Gegenstände brauchen von der Figur nur die Szene: Licht, Kamera und Helfer aus
+    # `base.py`, angehoben und eingestellt wie nach einer Figur. Welche Figur darin steht, ist
+    # gleich: `render` blendet alles aus, was nicht zum Bild gehört
+    look = formen["build"]("baby", FORMS["baby"], SPROUTS["baby"])
+    lift_frame(look)
+    frame(bpy.data.scenes["Mochi"], SIZE)
+else:
+    # Das Ei zuerst: Effekte und Gegenstände entstehen danach in der Szene der letzten Figur.
+    # Mindestens eine Figur entsteht immer, die Namen sind oben geprüft
+    if not only or EGG_NAME in only:
+        look = render_egg()
+    for form_name, form_values in FORMS.items():
+        if only and form_name not in only:
+            continue
+        look = render_form(form_name, form_values)
 
-# --- Effekt-Elemente und Gegenstände im selben Look, einmal für alle Formen (`gegenstaende.py`)
+# Effekt-Elemente und Gegenstände im selben Look, einmal für alle Formen
 runpy.run_path(
     os.path.join(here, "gegenstaende.py"),
-    init_globals={
-        "out_dir": out_dir,
-        "entwurf": entwurf,
-        "ei": ei,
-        "EGG": EGG,
-        "render": render,
-        "image_box": image_box,
-        "thick_curve": thick_curve,
-    },
+    init_globals={"out_dir": out_dir, "look": look, "ei": ei, "ebenen": ebenen},
 )
 
-print("Durchstich: fertig ->", out_dir)
+print("Figuren: fertig ->", out_dir)

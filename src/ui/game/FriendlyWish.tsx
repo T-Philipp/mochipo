@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { weightBand } from "../../core/weight";
 import { t } from "../../i18n";
-import { WISH_GRANTED } from "../../scene/expression";
+import { WISH_GRANTED } from "../../scene/reactions";
 import { IconHeart } from "../icons";
 import type { Game } from "./game";
 import { ItemSymbol } from "./ItemSymbol";

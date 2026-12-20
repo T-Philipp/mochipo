@@ -1,30 +1,21 @@
 #!/bin/sh
-# Favicon und App-Icons (2026-12-18, auf Philipps Wunsch) aus `blender/icon.py` nach public/icons/.
+# Favicon und App-Icons aus `blender/icon.py` nach public/icons/.
 # Durchsichtig mit weißem Saum: Favicon (32, 48 px) und die App-Icons „any“ (192, 512 px).
 # Mit dem Hintergrund der Szene (#fbe9d2), weil dort Durchsichtiges nicht geht: Apple (180 px,
 # iOS füllt es sonst schwarz) und „maskable“ (512 px, Mochipo in der sicheren Zone der Maske).
 # Aufruf aus dem Projektordner: sh blender/icon.sh
 set -eu
 
-for tool in blender ffmpeg; do
-	command -v "$tool" >/dev/null 2>&1 || {
-		echo "Es fehlt: $tool"
-		exit 1
-	}
-done
+. "$(dirname "$0")/gemeinsam.sh"
+need blender ffmpeg
 
-repo=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 out="$repo/public/icons"
 background=0xfbe9d2
 
-blender -b --python-exit-code 1 -P "$repo/blender/icon.py" -- "$work/icon.png" >"$work/blender.log" 2>&1 || {
-	tail -30 "$work/blender.log"
-	echo "Blender ist gescheitert. Nichts wurde ersetzt. Protokoll: $work/blender.log"
-	exit 1
-}
+run_blender icon.py "$work/icon.png"
 
-# Durchsichtig, nur verkleinert: icon <größe> <ziel>
+# Durchsichtig, nur verkleinert: plain <größe> <ziel>
 plain() {
 	ffmpeg -loglevel error -y -i "$work/icon.png" -vf "scale=$1:$1:flags=lanczos,format=rgba" "$out/$2"
 }

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" aria-hidden="true">
-<!-- meadow: erzeugt von tools/backdrops.ts (M3.20), nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->
+<!-- meadow: erzeugt von tools/backdrops.ts, nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->
 <defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e2f8"/><stop offset="1" stop-color="#e8f7fc"/></linearGradient><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4e09a"/><stop offset="1" stop-color="#8fca76"/></linearGradient><radialGradient id="g2"><stop offset="0" stop-color="#fff6c7" stop-opacity="0.7"/><stop offset="0.55" stop-color="#fff6c7" stop-opacity="0.315"/><stop offset="1" stop-color="#fff6c7" stop-opacity="0"/></radialGradient></defs>
 <rect width="440" height="151" fill="url(#g0)"/>
 

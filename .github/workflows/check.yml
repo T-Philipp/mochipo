@@ -1,3 +1,5 @@
+# Prüfung bei jedem Push auf main und in jedem Pull Request: `npm run check` (Typen, Biome,
+# i18n, Tests) und der Doku-Wächter über den Bereich der neuen Commits.
 name: Prüfung
 
 on:

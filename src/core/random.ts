@@ -1,5 +1,5 @@
 /**
- * Deterministischer Zufall (M1.2). Reine Funktion, kein Zustand, kein `Math.random`.
+ * Deterministischer Zufall. Reine Funktion, kein Zustand, kein `Math.random`.
  *
  * Jeder Wurf hängt nur von Startwert, Minute und Kanal ab – nicht davon, wie oft
  * vorher gewürfelt wurde. Deshalb kommt dasselbe heraus, egal wie oft die App
@@ -12,22 +12,22 @@
  * hält deshalb feste Werte fest.
  */
 
-/** Kanäle, auf denen die Regeln würfeln. Weitere kommen mit ihren Aufgaben dazu. */
+/** Kanäle, auf denen die Regeln würfeln. */
 export const CHANNELS = {
 	sicknessFromPoop: "sickness-poop",
 	sicknessFromSnack: "sickness-snack",
 	sicknessFromHunger: "sickness-hunger",
 	sicknessSeverity: "sickness-severity",
 	whining: "whining",
-	/** Will Mochipo beim Ankommen des Spielers naschen? (M3.22, BK) */
+	/** Will Mochipo beim Ankommen des Spielers naschen? */
 	whiningOnArrival: "whining-arrival",
-	/** Abstand eines weiteren Häufchens aus derselben Fütterung (M2.15 f, AE3). */
+	/** Abstand eines weiteren Häufchens aus derselben Fütterung. */
 	poopSpacing: "poop-spacing",
-	/** Wird Mochipo beim Spielen oder Naschen schmutzig? (M2.15 f, AE2) */
+	/** Wird Mochipo beim Spielen oder Naschen schmutzig? */
 	dirt: "dirt",
 	/** Vorsilbe: Je Zug würfelt das Temperament auf `temperament-<Zug>`. */
 	temperament: "temperament",
-	/** Vorsilbe (M3.15): Verweigert Mochipo einen Handgriff? `refusal-<Lage>`. */
+	/** Vorsilbe: Verweigert Mochipo einen Handgriff? `refusal-<Lage>`. */
 	refusal: "refusal",
 } as const;
 
@@ -42,8 +42,8 @@ function mix(value: number): number {
 	return h >>> 0;
 }
 
-/** Macht aus dem Namen eines Kanals eine Zahl (FNV-1a). */
-function hashText(text: string): number {
+/** Macht aus einem Text, etwa dem Namen eines Kanals, eine Zahl mit 32 Bit (FNV-1a). */
+export function hashText(text: string): number {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < text.length; i++) {
 		h ^= text.charCodeAt(i);

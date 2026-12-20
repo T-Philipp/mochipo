@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { GROWN } from "./expression";
 import {
 	CHANGES,
 	changeEnds,
@@ -8,6 +7,7 @@ import {
 	SCATTER_SECONDS,
 	swapAt,
 } from "./moments";
+import { GROWN } from "./reactions";
 
 describe("Große Momente (M3.19, CC2)", () => {
 	const evolve = CHANGES.evolve;

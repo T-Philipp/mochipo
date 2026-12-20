@@ -1,56 +1,60 @@
 /**
- * Pflege-Aktionen (M1.4): wendet eine Aktion auf den Zustand an oder lehnt sie ab.
- * Reine Funktion. Die Aktion wirkt in der Uhr-Minute, in der der Zustand steht;
- * `simulate` (M1.9) rechnet vorher bis dorthin.
+ * Pflege-Aktionen: wendet eine Aktion auf den Zustand an oder lehnt sie ab. Reine
+ * Funktion. Die Aktion wirkt in der Uhr-Minute, in der der Zustand steht; `simulate`
+ * rechnet vorher bis dorthin.
  *
- * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Licht und das
- * Saubermachen, die auch im Schlaf gehen – dann Schlaf – dann die Regeln der einzelnen
- * Aktion.
+ * Reihenfolge der Prüfungen: tot, Pause, noch im Ei – dann das Quengeln (derselbe
+ * Handgriff noch einmal ist ein Nein) – dann das Licht und das Saubermachen, die auch im
+ * Schlaf gehen – dann Schlaf – dann die Regeln der einzelnen Aktion.
  *
- * Platzhalter, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel hebt die
- * Laune weniger als ein gewonnenes, ohne stolzen Moment. Loben außerhalb eines stolzen
- * Moments wird angenommen und bewirkt nichts. Wer krank ist, nimmt auch keinen Snack. Im
- * Schlaf geht auch Medizin nicht. Streicheln bei voller Laune verbraucht den Bonus der
- * Stunde.
+ * Annahme, nicht entschieden (siehe docs/stand.md): Ein verlorenes Spiel hebt die Laune
+ * weniger als ein gewonnenes, ohne stolzen Moment. Loben außerhalb eines stolzen Moments
+ * wird angenommen und zählt nur als Zuwendung des Tages. Wer krank ist, nimmt auch keinen
+ * Snack. Im Schlaf geht auch Medizin nicht. Streicheln bei voller Laune verbraucht den
+ * Bonus der Stunde.
  *
  * Entschieden: Licht aus geht ab der Zubettgehzeit; im Dunkeln schläft Mochipo dann ein
- * (AE1 a, der Takt in `tick.ts`). Saubermachen geht auch im Schlaf, ohne zu wecken (W4).
- * Ballspielen (`toy`) zählt jeden Treffer ohne Wartezeit: Ein paar Treffer heben die
- * Laune um einen Punkt, und jeder Treffer zählt als Zuwendung (AH).
+ * (der Takt in `tick.ts`). Saubermachen geht auch im Schlaf, ohne zu wecken. Ballspielen
+ * (`toy`) zählt jeden Treffer ohne Wartezeit: Ein paar Treffer heben die Laune um einen
+ * Punkt, und jeder Treffer zählt als Zuwendung.
  *
- * Gewürfelt wird beim Snack (jeder über dem Limit kann krank machen, M1.6), bei Flecken
- * vom Spielen und Naschen (AE2) und beim Abstand weiterer Häufchen (AE3).
+ * Gewürfelt wird beim Snack (jeder über dem Limit kann krank machen), bei Flecken vom
+ * Spielen und Naschen, beim Abstand weiterer Häufchen und beim Verweigern (`whining.ts`).
  */
 import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
 import { activityOf, CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
 import { chose, liked } from "./likes";
+import { clamp } from "./math";
 import { CHANNELS, rand } from "./random";
-import { isBedtime, isSleepTime, isTired } from "./sleep";
-import { tallyOf } from "./state";
-import { localDay, minuteOfDay } from "./time";
+import { isSleepTime, isTired, mayGoToBed } from "./sleep";
+import { holdsOut, isProud, isStayingUp, tallied, wantsComfort } from "./state";
+import { wayOf } from "./tick";
+import { countedOn, countOn, dayOf, sameDay, timeOf } from "./time";
 import { isEvening } from "./traits";
 import type {
 	CareAction,
 	Catalog,
 	DailyLesson,
 	Level,
-	Pet,
 	PetState,
 	StageDef,
 	StyleCounters,
+	Who,
 } from "./types";
 import { changedWeight, weightBand } from "./weight";
 import {
 	DEFERRED,
 	HOLDOUT,
-	holdsOut,
 	noticeWhining,
 	refuses,
 	startWhining,
 	trained,
 } from "./whining";
+
+/** Die Szene und die Oberfläche laden diese Auskünfte von hier. */
+export { isProud, wantsComfort } from "./state";
 
 /** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
 export type Refusal =
@@ -65,7 +69,7 @@ export type Refusal =
 	| "no-change"
 	| "nothing-to-clean"
 	| "nothing-to-wash"
-	/** Nach dem Nachgeben lässt Mochipo das eine Weile nicht zu (M3.15). */
+	/** Nach dem Nachgeben lässt Mochipo das eine Weile nicht zu. */
 	| "refuses"
 	| "critical"
 	| "not-paused"
@@ -75,17 +79,34 @@ export type ActionResult =
 	| { readonly ok: true; readonly state: PetState }
 	| { readonly ok: false; readonly reason: Refusal };
 
-type Who = Pick<Pet, "createdAt" | "seed">;
+/** Was die Regel einer Aktion außer dem Zustand braucht. */
+interface Context {
+	readonly pet: Who;
+	/** Die Stufe, in der der Zustand steht. */
+	readonly stage: StageDef;
+	readonly catalog: Catalog;
+	readonly balance: Balance;
+}
+
+/** Der neue Zustand, oder warum die Aktion nicht geht. */
+type Outcome = PetState | Refusal;
+
+const isRefusal = (outcome: Outcome): outcome is Refusal =>
+	typeof outcome === "string";
+
+// ── Bausteine ────────────────────────────────────────────────────────────────
+
+const raise = (level: Level, by: number, balance: Balance): Level =>
+	clamp(level + by, 0, balance.maxLevel) as Level;
 
 /**
- * Verdauung nach einer Mahlzeit (AE3): Wartet noch nichts, kommt das Häufchen nach
+ * Verdauung nach einer Mahlzeit: Wartet noch nichts, kommt das Häufchen nach
  * `poopAfter` Minuten; sonst so viele Minuten nach dem zuletzt erwarteten, wie gewürfelt.
  */
 function digest(
 	state: PetState,
 	poopAfter: number,
-	pet: Who,
-	balance: Balance,
+	{ pet, balance }: Context,
 ): number[] {
 	if (state.digestion.length === 0) return [poopAfter];
 	const [from, to] = balance.poopSpacingMinutes;
@@ -100,14 +121,13 @@ function digest(
 }
 
 /**
- * Spielen und Naschen machen manchmal einen Fleck (AE2). Gewürfelt mit laufender Nummer,
+ * Spielen und Naschen machen manchmal einen Fleck. Gewürfelt mit laufender Nummer,
  * damit mehrere Würfe in einer Minute je für sich zählen.
  */
 function soil(
 	state: PetState,
-	pet: Who,
 	chance: number,
-	balance: Balance,
+	{ pet, balance }: Context,
 ): PetState {
 	const roll = rand(pet.seed, state.minute, CHANNELS.dirt, state.dirtRolls);
 	const spots =
@@ -117,25 +137,17 @@ function soil(
 	return { ...state, spots, dirtRolls: state.dirtRolls + 1 };
 }
 
-/** Will Mochipo gerade getröstet werden (M3.22, nach einem verlorenen Spiel)? */
-export const wantsComfort = (
-	state: Pick<PetState, "minute" | "comfortUntil">,
-) => state.comfortUntil !== null && state.minute < state.comfortUntil;
-
 /**
- * Ein Faktor der Erziehung zählt (M3.22, BG): höchstens einmal je Ortstag. Springt der Tag
- * durch eine Zeitumstellung zurück, zählt er nicht noch einmal. Die Szene zeigt dazu ein
+ * Ein Faktor der Erziehung zählt: höchstens einmal je Ortstag. Die Szene zeigt dazu ein
  * Sternchen (`lesson`).
  */
 function learned(
 	state: PetState,
 	kind: DailyLesson,
-	pet: Who,
-	balance: Balance,
+	{ pet, balance }: Context,
 ): PetState {
-	const day = localDay(pet, state.minute, state.utcOffsetMinutes);
-	const last = state.lessonDays[kind];
-	if (last !== undefined && day <= last) return state;
+	const day = dayOf(state, pet);
+	if (sameDay(day, state.lessonDays[kind])) return state;
 	return {
 		...trained(state, balance.discipline.daily[kind], balance),
 		lessonDays: { ...state.lessonDays, [kind]: day },
@@ -143,24 +155,13 @@ function learned(
 	};
 }
 
-/** Läuft gerade ein „stolzer Moment“, in dem Loben zählt? */
-export const isProud = (state: Pick<PetState, "minute" | "proudUntil">) =>
-	state.proudUntil !== null && state.minute < state.proudUntil;
-
-const raise = (level: Level, by: number, balance: Balance): Level =>
-	Math.max(0, Math.min(balance.maxLevel, level + by)) as Level;
-
 /** Zählt eine Pflege für den Spielstil mit, samt der Frage, ob es Abend ist. */
 function counted(
 	state: PetState,
-	pet: Who,
-	balance: Balance,
+	{ pet, balance }: Context,
 	also: Partial<StyleCounters> = {},
 ): PetState {
-	const evening = isEvening(
-		minuteOfDay(pet, state.minute, state.utcOffsetMinutes),
-		balance,
-	);
+	const evening = isEvening(timeOf(state, pet), balance);
 	return {
 		...state,
 		style: {
@@ -173,62 +174,44 @@ function counted(
 }
 
 /** Zuwendung: Jeder Kalendertag am Ort zählt einmal – in der Stufe der ersten Zuwendung des Tages. */
-function cherished(state: PetState, pet: Who): PetState {
-	const day = localDay(pet, state.minute, state.utcOffsetMinutes);
-	// Springt der Tag durch eine Zeitumstellung zurück, zählt er nicht noch einmal.
-	if (state.lastAffectionDay !== null && day <= state.lastAffectionDay)
-		return state;
-	const tally = tallyOf(state, state.stage);
+function cherished(state: PetState, { pet }: Context): PetState {
+	const day = dayOf(state, pet);
+	if (sameDay(day, state.lastAffectionDay)) return state;
 	return {
 		...state,
 		lastAffectionDay: day,
-		tallies: {
-			...state.tallies,
-			[state.stage]: { ...tally, affectionDays: tally.affectionDays + 1 },
-		},
+		tallies: tallied(state, "affectionDays"),
 	};
 }
 
+/** Der Ortstag, an dem Mochipo zuletzt gegessen hat, wenn es jetzt isst. */
+const eatenOn = (state: PetState, day: number): number =>
+	Math.max(day, state.lastEatenDay ?? day);
+
+// ── Quengeln: Nein und Nachgeben ─────────────────────────────────────────────
+
 /**
- * Nein beim Quengeln (M3.15, BD): Die Erziehung wächst, Mochipo schmollt kurz und beruhigt
- * sich – ein stolzer Moment, in dem Loben zählt. Der verweigerte Handgriff geschieht doch.
+ * Nein beim Quengeln: Die Erziehung wächst, Mochipo schmollt kurz und beruhigt sich – ein
+ * stolzer Moment, in dem Loben zählt. Der verweigerte Handgriff geschieht doch.
  */
-function sayNo(
-	state: PetState,
-	pet: Who,
-	stage: StageDef,
-	catalog: Catalog,
-	balance: Balance,
-): PetState {
+function sayNo(state: PetState, context: Context): PetState {
+	const { discipline } = context.balance;
 	const wants = state.whining?.wants;
 	const calm: PetState = {
-		...trained(state, balance.discipline.no, balance),
+		...trained(state, discipline.no, context.balance),
 		whining: null,
-		proudUntil: state.minute + balance.discipline.proudMinutes,
+		proudUntil: state.minute + discipline.proudMinutes,
 		lesson: { kind: "no", minute: state.minute },
 	};
 	const deferred = wants === undefined ? null : DEFERRED[wants];
 	if (deferred === null) return calm;
-	const done = act(
-		calm,
-		{ at: 0, kind: deferred },
-		pet,
-		stage,
-		catalog,
-		balance,
-		false,
-	);
-	return typeof done === "string" ? calm : done;
+	const done = act(calm, { at: 0, kind: deferred }, context, false);
+	return isRefusal(done) ? calm : done;
 }
 
-/** Nachgeben (M3.15, BD): Mochipo bekommt, was es wollte – mit der natürlichen Folge. */
-function giveIn(
-	state: PetState,
-	pet: Who,
-	stage: StageDef,
-	catalog: Catalog,
-	balance: Balance,
-): PetState | Refusal {
+/** Nachgeben: Mochipo bekommt, was es wollte – mit der natürlichen Folge. */
+function giveIn(state: PetState, context: Context): Outcome {
+	const { balance } = context;
 	const wants = state.whining?.wants;
 	if (wants === undefined) return "no-change";
 	const spoilt: PetState = {
@@ -237,16 +220,8 @@ function giveIn(
 	};
 	const { stayUpMinutes, holdoutMinutes } = balance.whining;
 	if (wants === "snack") {
-		const snacked = act(
-			spoilt,
-			{ at: 0, kind: "snack" },
-			pet,
-			stage,
-			catalog,
-			balance,
-			false,
-		);
-		return typeof snacked === "string" ? spoilt : snacked;
+		const snacked = act(spoilt, { at: 0, kind: "snack" }, context, false);
+		return isRefusal(snacked) ? spoilt : snacked;
 	}
 	if (wants === "stay-up")
 		return {
@@ -262,318 +237,349 @@ function giveIn(
 	};
 }
 
+// ── Die einzelnen Aktionen ───────────────────────────────────────────────────
+
+/** @param mayRefuse wie bei `act` */
+function lightOff(
+	state: PetState,
+	context: Context,
+	mayRefuse: boolean,
+): Outcome {
+	const { pet, catalog, balance } = context;
+	if (!state.lightOn) return "no-change";
+	// Ab der Zubettgehzeit darf das Licht aus; im Dunkeln schläft Mochipo dann ein
+	if (!mayGoToBed(state, pet, catalog, balance)) return "not-tired";
+	const sleepTime = isSleepTime(state, pet, state.minute, catalog);
+	// Zur Schlafenszeit will es manchmal weiterspielen; nicht, solange es nach dem
+	// Nachgeben ohnehin noch wach bleibt
+	const stayingUp = isStayingUp(state);
+	if (
+		mayRefuse &&
+		!state.asleep &&
+		!stayingUp &&
+		(sleepTime || isTired(state, pet, catalog, balance)) &&
+		refuses(state, "stay-up", pet, catalog, balance)
+	)
+		return startWhining(state, "stay-up", true);
+	const dark: PetState = {
+		...state,
+		lightOn: false,
+		timers: { ...state.timers, lightOnAsleepMinutes: 0 },
+	};
+	// Rechtzeitig ins Bett gebracht, noch vor der Schlafzeit. Nicht nach einem Nein
+	// (es zählt schon als Nein) und nicht nach dem Nachgeben (rechtzeitig ist das nicht)
+	return state.asleep || sleepTime || stayingUp || !mayRefuse
+		? dark
+		: learned(dark, "bedtime", context);
+}
+
+function meal(state: PetState, context: Context): Outcome {
+	const { pet, stage, catalog, balance } = context;
+	const { care } = balance;
+	if (state.illness) return "sick";
+	if (state.fullness >= balance.maxLevel) return "full";
+	// Die erste Mahlzeit des Tages, ohne vorher zu naschen, zählt für die Erziehung
+	const day = dayOf(state, pet);
+	const first = state.lastEatenDay === null || day > state.lastEatenDay;
+	const ate: PetState = {
+		...changedWeight(state, care.meal.weightPercent, catalog, balance),
+		lastEatenDay: eatenOn(state, day),
+	};
+	const fed = first ? learned(ate, "meal", context) : ate;
+	return counted(
+		{
+			...fed,
+			fullness: raise(state.fullness, care.meal.fullness, balance),
+			digestion:
+				stage.poopAfterMinutes === null
+					? state.digestion
+					: digest(state, stage.poopAfterMinutes, context),
+		},
+		context,
+		{ meals: state.style.meals + 1 },
+	);
+}
+
+function snack(state: PetState, context: Context): Outcome {
+	const { pet, stage, catalog, balance } = context;
+	const { care } = balance;
+	if (state.illness) return "sick";
+	const { snackWindowMinutes, snackLimitWhenRound, chancePerSnackOverLimit } =
+		balance.sickness;
+	// Ein rundliches Mochipo verträgt weniger Kuchen und ist danach schneller wieder
+	// hungrig: Ein Teil des Wegs zur nächsten Stufe Sattheit ist gegangen
+	const round = weightBand(state, catalog, balance) === "round";
+	const snackLimit = round ? snackLimitWhenRound : balance.sickness.snackLimit;
+	const way =
+		stage.fullnessEveryMinutes === null ? 0 : wayOf(stage.fullnessEveryMinutes);
+	const fullnessProgress = round
+		? Math.min(
+				Math.max(0, way - 1),
+				state.timers.fullnessProgress + care.snack.roundHungerShare * way,
+			)
+		: state.timers.fullnessProgress;
+	const recent = state.recentSnacks.filter(
+		(minute) => minute > state.minute - snackWindowMinutes,
+	);
+	const snacked = counted(
+		{
+			// Naschen krümelt manchmal
+			...soil(
+				changedWeight(state, care.snack.weightPercent, catalog, balance),
+				balance.dirt.perSnack,
+				context,
+			),
+			fullness: raise(state.fullness, care.snack.fullness, balance),
+			mood: raise(state.mood, care.snack.mood, balance),
+			recentSnacks: [...recent, state.minute],
+			lastEatenDay: eatenOn(state, dayOf(state, pet)),
+			timers: { ...state.timers, fullnessProgress },
+		},
+		context,
+		{ snacks: state.style.snacks + 1 },
+	);
+	// Jeder Snack über dem Limit kann krank machen; mehrere in einer Minute
+	// würfeln jeder für sich.
+	if (snacked.recentSnacks.length <= snackLimit) return snacked;
+	const sameMinute = recent.filter((minute) => minute === state.minute).length;
+	return maybeSick(
+		snacked,
+		pet,
+		state.minute,
+		CHANNELS.sicknessFromSnack,
+		chancePerSnackOverLimit,
+		sameMinute,
+		balance,
+	);
+}
+
+function play(
+	state: PetState,
+	action: Extract<CareAction, { kind: "play" }>,
+	context: Context,
+): Outcome {
+	const { catalog, balance } = context;
+	const { care, discipline } = balance;
+	if (state.illness) return "sick";
+	const won = action.result === "won";
+	const effect = won ? care.playWon : care.playLost;
+	// Das Küchenspiel ändert das Gewicht nicht
+	const still = activityOf("play", action.activity, catalog)?.keepsWeight;
+	return cherished(
+		counted(
+			{
+				...soil(
+					still
+						? state
+						: changedWeight(state, effect.weightPercent, catalog, balance),
+					balance.dirt.perGame,
+					context,
+				),
+				mood: raise(state.mood, effect.mood, balance),
+				// Gewonnen: ein stolzer Moment. Verloren: Mochipo will getröstet werden
+				proudUntil: won ? state.minute + discipline.proudMinutes : null,
+				comfortUntil: won ? null : state.minute + discipline.comfortMinutes,
+			},
+			context,
+			{ plays: state.style.plays + 1 },
+		),
+		context,
+	);
+}
+
+function clean(state: PetState, context: Context): Outcome {
+	if (state.poops === 0) return "nothing-to-clean";
+	return counted({ ...state, poops: 0 }, context);
+}
+
+/** @param mayRefuse wie bei `act` */
+function wash(state: PetState, context: Context, mayRefuse: boolean): Outcome {
+	const { pet, catalog, balance } = context;
+	if (state.spots === 0) return "nothing-to-wash";
+	if (holdsOut(state, "wash")) return "refuses";
+	if (mayRefuse && refuses(state, "no-bath", pet, catalog, balance))
+		return startWhining(state, "no-bath", true);
+	return counted({ ...state, spots: state.spots - 1 }, context);
+}
+
+/** @param mayRefuse wie bei `act` */
+function medicine(
+	state: PetState,
+	context: Context,
+	mayRefuse: boolean,
+): Outcome {
+	const { pet, catalog, balance } = context;
+	if (!state.illness) return "not-sick";
+	if (holdsOut(state, "medicine")) return "refuses";
+	if (mayRefuse && refuses(state, "no-medicine", pet, catalog, balance))
+		return startWhining(state, "no-medicine", true);
+	const dosesLeft = state.illness.dosesLeft - 1;
+	return counted(
+		{
+			...state,
+			illness: dosesLeft > 0 ? { dosesLeft } : null,
+			proudUntil: state.minute + balance.discipline.proudMinutes,
+		},
+		context,
+	);
+}
+
+function praise(state: PetState, context: Context): Outcome {
+	const { pet, balance } = context;
+	const { discipline } = balance;
+	const praised = cherished(state, context);
+	if (!isProud(state)) return praised;
+	// Loben zählt höchstens einmal je Stunde und ein paarmal am Tag; der Moment endet
+	// trotzdem
+	const day = dayOf(state, pet);
+	const today = countOn(day, state.praisesOn);
+	const counts =
+		today < discipline.praisePerDay &&
+		(state.lastPraiseAt === null ||
+			state.minute - state.lastPraiseAt >= discipline.praiseEveryMinutes);
+	return counts
+		? {
+				...trained(praised, discipline.praise, balance),
+				proudUntil: null,
+				lastPraiseAt: state.minute,
+				praisesOn: countedOn(day, state.praisesOn),
+			}
+		: { ...praised, proudUntil: null };
+}
+
+function stroke(state: PetState, context: Context): Outcome {
+	const { care } = context.balance;
+	// Nach einem verlorenen Spiel tröstet Streicheln
+	const stroked = wantsComfort(state)
+		? learned(
+				{ ...cherished(state, context), comfortUntil: null },
+				"comfort",
+				context,
+			)
+		: cherished(state, context);
+	const due =
+		state.lastStrokeAt === null ||
+		state.minute - state.lastStrokeAt >= care.stroke.bonusEveryMinutes;
+	if (!due) return stroked;
+	return counted(
+		{
+			...stroked,
+			mood: raise(state.mood, care.stroke.mood, context.balance),
+			lastStrokeAt: state.minute,
+			tallies: tallied(stroked, "strokes"),
+		},
+		context,
+		{ strokes: state.style.strokes + 1 },
+	);
+}
+
+function toy(state: PetState, context: Context): Outcome {
+	const { catalog, balance } = context;
+	const { care } = balance;
+	if (state.illness) return "sick";
+	// Jeder Treffer zählt; alle `hitsPerMood` Treffer ein Punkt Laune. Als Pflege
+	// (Spielstil, Abend) zählt nur der volle Punkt, sonst ließe sich der Stil mit
+	// Bällen hochtreiben
+	const played = soil(
+		// Jeder Treffer nimmt etwas ab
+		changedWeight(
+			cherished(state, context),
+			care.toy.weightPercent,
+			catalog,
+			balance,
+		),
+		balance.dirt.perToyHit,
+		context,
+	);
+	const hits = state.toyHits + 1;
+	if (hits < care.toy.hitsPerMood) return { ...played, toyHits: hits };
+	return counted(
+		{
+			...played,
+			mood: raise(state.mood, care.toy.mood, balance),
+			toyHits: 0,
+		},
+		context,
+	);
+}
+
 /**
- * @param mayRefuse darf Mochipo den Handgriff verweigern (M3.15)? Nicht, wenn er nach einem
+ * Eine gelungene Übung auf der Turnmatte nimmt ab wie ein Spiel, ist Zuwendung wie ein
+ * Streicheln und zählt für die Erziehung.
+ */
+function exercise(state: PetState, context: Context): Outcome {
+	const { catalog, balance } = context;
+	const { care } = balance;
+	if (state.illness) return "sick";
+	return counted(
+		{
+			...changedWeight(
+				learned(cherished(state, context), "trick", context),
+				care.exercise.weightPercent,
+				catalog,
+				balance,
+			),
+			mood: raise(state.mood, care.exercise.mood, balance),
+		},
+		context,
+	);
+}
+
+/**
+ * Prüft, was für jede Aktion gilt (Quengeln, Licht, Schlaf), und übergibt dann an die
+ * Regel der Aktion.
+ *
+ * @param mayRefuse darf Mochipo den Handgriff verweigern? Nicht, wenn er nach einem
  *   Nein nachgeholt wird.
  */
 function act(
 	state: PetState,
 	action: CareAction,
-	pet: Who,
-	stage: StageDef,
-	catalog: Catalog,
-	balance: Balance,
+	context: Context,
 	mayRefuse = true,
-): PetState | Refusal {
-	const { care, discipline } = balance;
-	const { style } = state;
-
+): Outcome {
 	// Quengelt Mochipo gegen genau diesen Handgriff, ist ihn noch einmal zu versuchen ein Nein
 	if (
 		state.whining &&
 		!state.asleep &&
 		DEFERRED[state.whining.wants] === action.kind
 	)
-		return sayNo(state, pet, stage, catalog, balance);
+		return sayNo(state, context);
 
 	// Das Licht lässt sich auch bedienen, während Mochipo schläft.
-	if (action.kind === "light-off") {
-		if (!state.lightOn) return "no-change";
-		// Ab der Zubettgehzeit darf das Licht aus; im Dunkeln schläft Mochipo dann ein (AE1 a)
-		const sleepTime = isSleepTime(state, pet, state.minute, catalog);
-		const bedtime =
-			state.asleep || sleepTime || isBedtime(state, pet, catalog, balance);
-		if (!bedtime) return "not-tired";
-		// Zur Schlafenszeit will es manchmal weiterspielen (M3.15, K3); nicht, solange es nach
-		// dem Nachgeben ohnehin noch wach bleibt
-		const stayingUp =
-			state.stayUpUntil !== null && state.minute < state.stayUpUntil;
-		if (
-			mayRefuse &&
-			!state.asleep &&
-			!stayingUp &&
-			(sleepTime || isTired(state, pet, catalog, balance)) &&
-			refuses(state, "stay-up", pet, catalog, balance)
-		)
-			return startWhining(state, "stay-up", true);
-		const dark: PetState = {
-			...state,
-			lightOn: false,
-			timers: { ...state.timers, lightOnAsleepMinutes: 0 },
-		};
-		// Rechtzeitig ins Bett gebracht, noch vor der Schlafzeit (M3.22). Nicht nach einem Nein
-		// (es zählt schon als Nein) und nicht nach dem Nachgeben (rechtzeitig ist das nicht)
-		return state.asleep || sleepTime || stayingUp || !mayRefuse
-			? dark
-			: learned(dark, "bedtime", pet, balance);
-	}
+	if (action.kind === "light-off") return lightOff(state, context, mayRefuse);
 	if (action.kind === "light-on")
 		return state.lightOn ? "no-change" : { ...state, lightOn: true };
 
-	// Saubermachen geht auch im Schlaf, leise, ohne zu wecken (Philipp, 2026-12-17, W4)
+	// Saubermachen geht auch im Schlaf, leise, ohne zu wecken
 	if (state.asleep && action.kind !== "clean") return "asleep";
 
 	switch (action.kind) {
-		case "meal": {
-			if (state.illness) return "sick";
-			if (state.fullness >= balance.maxLevel) return "full";
-			// Die erste Mahlzeit des Tages, ohne vorher zu naschen, zählt für die Erziehung (M3.22, BI)
-			const day = localDay(pet, state.minute, state.utcOffsetMinutes);
-			const first = state.lastEatenDay === null || day > state.lastEatenDay;
-			const ate: PetState = {
-				...changedWeight(state, care.meal.weightPercent, catalog, balance),
-				lastEatenDay: Math.max(day, state.lastEatenDay ?? day),
-			};
-			const fed = first ? learned(ate, "meal", pet, balance) : ate;
-			return counted(
-				{
-					...fed,
-					fullness: raise(state.fullness, care.meal.fullness, balance),
-					digestion:
-						stage.poopAfterMinutes === null
-							? state.digestion
-							: digest(state, stage.poopAfterMinutes, pet, balance),
-				},
-				pet,
-				balance,
-				{ meals: style.meals + 1 },
-			);
-		}
-		case "snack": {
-			if (state.illness) return "sick";
-			const {
-				snackWindowMinutes,
-				snackLimitWhenRound,
-				chancePerSnackOverLimit,
-			} = balance.sickness;
-			// Ein rundliches Mochipo verträgt weniger Kuchen (M2.18, AS4 a) und ist danach
-			// schneller wieder hungrig (AU3): Ein Teil des Wegs zur nächsten Stufe ist gegangen
-			const round = weightBand(state, catalog, balance) === "round";
-			const snackLimit = round
-				? snackLimitWhenRound
-				: balance.sickness.snackLimit;
-			const way =
-				stage.fullnessEveryMinutes === null
-					? 0
-					: stage.fullnessEveryMinutes * 100;
-			const fullnessProgress = round
-				? Math.min(
-						Math.max(0, way - 1),
-						state.timers.fullnessProgress + care.snack.roundHungerShare * way,
-					)
-				: state.timers.fullnessProgress;
-			const recent = state.recentSnacks.filter(
-				(minute) => minute > state.minute - snackWindowMinutes,
-			);
-			const snacked = counted(
-				{
-					// Naschen krümelt manchmal (AE2)
-					...soil(
-						changedWeight(state, care.snack.weightPercent, catalog, balance),
-						pet,
-						balance.dirt.perSnack,
-						balance,
-					),
-					fullness: raise(state.fullness, care.snack.fullness, balance),
-					mood: raise(state.mood, care.snack.mood, balance),
-					recentSnacks: [...recent, state.minute],
-					lastEatenDay: Math.max(
-						state.lastEatenDay ?? Number.NEGATIVE_INFINITY,
-						localDay(pet, state.minute, state.utcOffsetMinutes),
-					),
-					timers: { ...state.timers, fullnessProgress },
-				},
-				pet,
-				balance,
-				{ snacks: style.snacks + 1 },
-			);
-			// Jeder Snack über dem Limit kann krank machen; mehrere in einer Minute
-			// würfeln jeder für sich.
-			if (snacked.recentSnacks.length <= snackLimit) return snacked;
-			const sameMinute = recent.filter((m) => m === state.minute).length;
-			return maybeSick(
-				snacked,
-				pet,
-				state.minute,
-				CHANNELS.sicknessFromSnack,
-				chancePerSnackOverLimit,
-				sameMinute,
-				balance,
-			);
-		}
-		case "play": {
-			if (state.illness) return "sick";
-			const won = action.result === "won";
-			const effect = won ? care.playWon : care.playLost;
-			// Das Küchenspiel ändert das Gewicht nicht (M3.23, BO)
-			const still = activityOf("play", action.activity, catalog)?.keepsWeight;
-			return cherished(
-				counted(
-					{
-						...soil(
-							still
-								? state
-								: changedWeight(state, effect.weightPercent, catalog, balance),
-							pet,
-							balance.dirt.perGame,
-							balance,
-						),
-						mood: raise(state.mood, effect.mood, balance),
-						// Gewonnen: ein stolzer Moment. Verloren: Mochipo will getröstet werden (M3.22)
-						proudUntil: won ? state.minute + discipline.proudMinutes : null,
-						comfortUntil: won ? null : state.minute + discipline.comfortMinutes,
-					},
-					pet,
-					balance,
-					{ plays: style.plays + 1 },
-				),
-				pet,
-			);
-		}
+		case "meal":
+			return meal(state, context);
+		case "snack":
+			return snack(state, context);
+		case "play":
+			return play(state, action, context);
 		case "clean":
-			if (state.poops === 0) return "nothing-to-clean";
-			return counted({ ...state, poops: 0 }, pet, balance);
+			return clean(state, context);
 		case "wash":
-			if (state.spots === 0) return "nothing-to-wash";
-			if (holdsOut(state, "wash")) return "refuses";
-			if (mayRefuse && refuses(state, "no-bath", pet, catalog, balance))
-				return startWhining(state, "no-bath", true);
-			return counted({ ...state, spots: state.spots - 1 }, pet, balance);
-		case "medicine": {
-			if (!state.illness) return "not-sick";
-			if (holdsOut(state, "medicine")) return "refuses";
-			if (mayRefuse && refuses(state, "no-medicine", pet, catalog, balance))
-				return startWhining(state, "no-medicine", true);
-			const dosesLeft = state.illness.dosesLeft - 1;
-			return counted(
-				{
-					...state,
-					illness: dosesLeft > 0 ? { dosesLeft } : null,
-					proudUntil: state.minute + discipline.proudMinutes,
-				},
-				pet,
-				balance,
-			);
-		}
-		case "praise": {
-			const praised = cherished(state, pet);
-			if (!isProud(state)) return praised;
-			// Loben zählt höchstens einmal je Stunde (M3.15, BD) und dreimal am Tag (M3.22, BI);
-			// der Moment endet trotzdem
-			const day = localDay(pet, state.minute, state.utcOffsetMinutes);
-			const today =
-				state.praisesOn !== null && day <= state.praisesOn.day
-					? state.praisesOn.count
-					: 0;
-			const counts =
-				today < discipline.praisePerDay &&
-				(state.lastPraiseAt === null ||
-					state.minute - state.lastPraiseAt >= discipline.praiseEveryMinutes);
-			return counts
-				? {
-						...trained(praised, discipline.praise, balance),
-						proudUntil: null,
-						lastPraiseAt: state.minute,
-						praisesOn: {
-							day: Math.max(day, state.praisesOn?.day ?? day),
-							count: today + 1,
-						},
-					}
-				: { ...praised, proudUntil: null };
-		}
+			return wash(state, context, mayRefuse);
+		case "medicine":
+			return medicine(state, context, mayRefuse);
+		case "praise":
+			return praise(state, context);
 		case "scold":
 			// Ohne Quengeln ändert ein Nein nichts – etwa ein ✕, dessen Quengeln eben endete
-			return state.whining
-				? sayNo(state, pet, stage, catalog, balance)
-				: "no-change";
+			return state.whining ? sayNo(state, context) : "no-change";
 		case "give-in":
-			return giveIn(state, pet, stage, catalog, balance);
-		case "stroke": {
-			// Nach einem verlorenen Spiel tröstet Streicheln (M3.22, BI)
-			const stroked = wantsComfort(state)
-				? learned(
-						{ ...cherished(state, pet), comfortUntil: null },
-						"comfort",
-						pet,
-						balance,
-					)
-				: cherished(state, pet);
-			const due =
-				state.lastStrokeAt === null ||
-				state.minute - state.lastStrokeAt >= care.stroke.bonusEveryMinutes;
-			if (!due) return stroked;
-			const tally = tallyOf(stroked, state.stage);
-			return counted(
-				{
-					...stroked,
-					mood: raise(state.mood, care.stroke.mood, balance),
-					lastStrokeAt: state.minute,
-					tallies: {
-						...stroked.tallies,
-						[state.stage]: { ...tally, strokes: tally.strokes + 1 },
-					},
-				},
-				pet,
-				balance,
-				{ strokes: style.strokes + 1 },
-			);
-		}
-		case "toy": {
-			if (state.illness) return "sick";
-			// Jeder Treffer zählt; alle `hitsPerMood` Treffer ein Punkt Laune (AH). Als Pflege
-			// (Spielstil, Abend) zählt nur der volle Punkt, sonst ließe sich der Stil mit
-			// Bällen hochtreiben
-			const played = soil(
-				// Jeder Treffer nimmt etwas ab (M2.18, AU1)
-				changedWeight(
-					cherished(state, pet),
-					care.toy.weightPercent,
-					catalog,
-					balance,
-				),
-				pet,
-				balance.dirt.perToyHit,
-				balance,
-			);
-			const hits = state.toyHits + 1;
-			if (hits < care.toy.hitsPerMood) return { ...played, toyHits: hits };
-			return counted(
-				{
-					...played,
-					mood: raise(state.mood, care.toy.mood, balance),
-					toyHits: 0,
-				},
-				pet,
-				balance,
-			);
-		}
+			return giveIn(state, context);
+		case "stroke":
+			return stroke(state, context);
+		case "toy":
+			return toy(state, context);
 		case "exercise":
-			// Eine gelungene Übung auf der Turnmatte nimmt ab wie ein Spiel (M2.18, AU1), ist
-			// Zuwendung wie ein Streicheln (M3.13) und zählt für die Erziehung (M3.22)
-			if (state.illness) return "sick";
-			return counted(
-				{
-					...changedWeight(
-						learned(cherished(state, pet), "trick", pet, balance),
-						care.exercise.weightPercent,
-						catalog,
-						balance,
-					),
-					mood: raise(state.mood, care.exercise.mood, balance),
-				},
-				pet,
-				balance,
-			);
+			return exercise(state, context);
 		default:
 			// Eine Aktion aus einer neueren Version: überspringen statt abstürzen.
 			return "unknown";
@@ -581,10 +587,10 @@ function act(
 }
 
 /**
- * Vorlieben (M3.13, AX1): Was als freiwillige Freude zählt, bucht seine Beschäftigung aus
- * dem Katalog. Gezählt wird, was auch der Spielstil zählt: ein Spiel, ein Kuchen, ein
- * gezähltes Streicheln (höchstens eins je Stunde), ein voller Punkt beim Ballspielen; dazu
- * jede Übung und jeder abgewaschene Fleck. Bei der Mahlzeit zählt das gewählte Gericht (AX3).
+ * Vorlieben: Was als freiwillige Freude zählt, bucht seine Beschäftigung aus dem Katalog.
+ * Gezählt wird, was auch der Spielstil zählt: ein Spiel, ein Kuchen, ein gezähltes
+ * Streicheln (höchstens eins je Stunde), ein voller Punkt beim Ballspielen; dazu jede
+ * Übung und jeder abgewaschene Fleck. Bei der Mahlzeit zählt das gewählte Gericht.
  */
 function joyOf(
 	before: PetState,
@@ -600,11 +606,7 @@ function joyOf(
 		case "meal":
 			// Das gewählte Gericht zählt; zahlt es laut Katalog auf eine Vorliebe ein, auch die
 			return now.meals > was.meals
-				? chose(
-						liked(after, action, catalog, balance),
-						action.activity,
-						catalog,
-					)
+				? chose(like(), action.activity, catalog)
 				: after;
 		case "play":
 			return now.plays > was.plays ? like() : after;
@@ -614,11 +616,9 @@ function joyOf(
 			return now.strokes > was.strokes ? like() : after;
 		case "toy":
 			return now.careTotal > was.careTotal ? like() : after;
-		case "exercise":
-		case "wash":
-			return like();
 		default:
-			// Neue Arten: zählen über den Katalog, sobald sie dort stehen
+			// Übung und Waschen zählen immer; alles Weitere über den Katalog, sobald es
+			// dort steht
 			return like();
 	}
 }
@@ -646,19 +646,17 @@ export function applyAction(
 
 	// Wer etwas tut, ist da – und sieht, falls Mochipo quengelt. Eine abgelehnte
 	// Aktion zählt dafür nicht: Sie hinterlässt keinen neuen Zustand.
-	const result = act(
-		noticeWhining(state),
-		action,
+	const outcome = act(noticeWhining(state), action, {
 		pet,
 		stage,
 		catalog,
 		balance,
-	);
-	if (typeof result === "string") return { ok: false, reason: result };
-	// Verweigert Mochipo den Handgriff (M3.15), ist nichts geschehen, das Freude macht
-	const refused = result.whining !== null && state.whining === null;
+	});
+	if (isRefusal(outcome)) return { ok: false, reason: outcome };
+	// Verweigert Mochipo den Handgriff, ist nichts geschehen, das Freude macht
+	const refused = outcome.whining !== null && state.whining === null;
 	const settled = settle(
-		refused ? result : joyOf(state, result, action, catalog, balance),
+		refused ? outcome : joyOf(state, outcome, action, catalog, balance),
 		balance,
 	);
 	return {

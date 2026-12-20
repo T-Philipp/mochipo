@@ -1,18 +1,18 @@
 /**
- * Hintergründe der vier Orte (M3.20, CH): schreibt `src/scene/backdrops/<ort>[-dark].svg`.
+ * Hintergründe der vier Orte: schreibt `src/scene/backdrops/<ort>[-dark].svg`.
  *
  *   npm run backdrops
  *
  * Alle acht Bilder entstehen aus einer Farbwelt. Die Fassung ohne Licht leitet sich aus der
  * hellen ab (`night`); nur was selbst leuchtet (Mond, Nachtlicht, Sterne), behält seine
  * Farbe. Jeder dunkle Ort hat ein eigenes, sanftes Licht hinter Mochipo, damit das Gelee
- * nicht trüb wirkt (CG3).
+ * nicht trüb wirkt.
  *
  * Maße: 440 × 240, eine Einheit der Szene = 100. Die Kante zwischen Wand und Boden liegt bei
  * y = 150, Mochipo steht bei x = 220, y = 166. Auf dem Handy sieht man nur die mittlere
  * Spalte (x 170–270, y ab etwa 32; oben liegen Knöpfe bis etwa y 50), auf dem Desktop
  * bei 16:9 x 62–378 und y 56–234. Was einen Ort erkennbar macht, steht deshalb in der Mitte
- * über Mochipos Kopf (CG2); direkt hinter Mochipo bleibt es hell und ruhig.
+ * über Mochipos Kopf; direkt hinter Mochipo bleibt es hell und ruhig.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -47,6 +47,8 @@ const mix = (a: string, b: string, t: number): string => {
 
 /** Kontur wie bei Mochipo: dessen Blau, gemischt mit der Farbe des Dings (blasser im Hintergrund). */
 const INK = "#5d84a5";
+/** So viel von Mochipos Blau steckt in der Kontur eines Dings. */
+const INK_SHARE = 0.42;
 /** Farbe im Dunkeln: dunkel und bläulich wie der Raum, die Unterschiede bleiben erkennbar. */
 const night = (color: string): string => {
 	const [r, g, b] = rgb(color);
@@ -63,9 +65,11 @@ interface Pass {
 
 /** Farbe eines Dings: im Dunkeln abgeleitet. */
 const c = (p: Pass, color: string) => (p.dark ? night(color) : color);
+/** Farbe der Kontur eines Dings in der Farbe `fill`. */
+const outline = (p: Pass, fill: string) => c(p, mix(fill, INK, INK_SHARE));
 /** Kontur eines Dings in der Farbe `fill`. */
 const line = (p: Pass, fill: string, width = 1.2) =>
-	`stroke="${c(p, mix(fill, INK, 0.42))}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"`;
+	`stroke="${outline(p, fill)}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"`;
 
 function gradient(
 	p: Pass,
@@ -174,8 +178,9 @@ function wall(p: Pass, room: Room): string {
 	];
 	if (room.pattern === "dots") {
 		const id = `dots${p.ids++}`;
+		const dot = c(p, mix(top, "#d9b28a", 0.35));
 		p.defs.push(
-			`<pattern id="${id}" width="22" height="44" patternUnits="userSpaceOnUse"><circle cx="11" cy="12" r="1.1" fill="${c(p, mix(top, "#d9b28a", 0.35))}"/><circle cx="0" cy="34" r="1.1" fill="${c(p, mix(top, "#d9b28a", 0.35))}"/><circle cx="22" cy="34" r="1.1" fill="${c(p, mix(top, "#d9b28a", 0.35))}"/></pattern>`,
+			`<pattern id="${id}" width="22" height="44" patternUnits="userSpaceOnUse"><circle cx="11" cy="12" r="1.1" fill="${dot}"/><circle cx="0" cy="34" r="1.1" fill="${dot}"/><circle cx="22" cy="34" r="1.1" fill="${dot}"/></pattern>`,
 		);
 		parts.push(`<rect width="440" height="143" fill="url(#${id})"/>`);
 	}
@@ -301,6 +306,9 @@ const ROOM: Room = {
 
 function room(p: Pass): string {
 	const plank = c(p, "#dcb382");
+	/** Das Sternlicht auf dem Regal; ohne Licht leuchtet es. */
+	const star =
+		"M354 69 l2 4.4 4.8 0.5 -3.6 3.2 1 4.7 -4.2 -2.4 -4.2 2.4 1 -4.7 -3.6 -3.2 4.8 -0.5 Z";
 	return [
 		wall(p, ROOM),
 		// Fenster mit Vorhängen (links, auf dem Desktop zu sehen)
@@ -323,8 +331,8 @@ function room(p: Pass): string {
 		`<rect x="313" y="66" width="8" height="18" rx="1.2" fill="${c(p, "#ffd98a")}" ${line(p, "#ffd98a", 1)}/>`,
 		`<circle cx="333" cy="78" r="6" fill="${c(p, "#f58fb0")}" ${line(p, "#f58fb0", 1)}/>`,
 		p.dark
-			? `${glow(p, 354, 76, 16, 16, "#ffe9a0", 0.45)}<path d="M354 69 l2 4.4 4.8 0.5 -3.6 3.2 1 4.7 -4.2 -2.4 -4.2 2.4 1 -4.7 -3.6 -3.2 4.8 -0.5 Z" fill="#fff3bf"/>`
-			: `<path d="M354 69 l2 4.4 4.8 0.5 -3.6 3.2 1 4.7 -4.2 -2.4 -4.2 2.4 1 -4.7 -3.6 -3.2 4.8 -0.5 Z" fill="${c(p, "#fff1b8")}" ${line(p, "#ffe08a", 1)}/>`,
+			? `${glow(p, 354, 76, 16, 16, "#ffe9a0", 0.45)}<path d="${star}" fill="#fff3bf"/>`
+			: `<path d="${star}" fill="${c(p, "#fff1b8")}" ${line(p, "#ffe08a", 1)}/>`,
 		// Boden aus Dielen
 		floorBase(p, ROOM),
 		`<path d="M0 163 H440 M0 180 H440 M0 201 H440 M0 226 H440 M70 150 V163 M250 150 V163 M160 163 V180 M360 163 V180 M40 180 V201 M290 180 V201 M130 201 V226 M400 201 V226" stroke="${plank}" stroke-width="1.1" fill="none"/>`,
@@ -382,8 +390,8 @@ function kitchen(p: Pass): string {
 		jar(213, 66, 12, 20, "#fde3ec", "#8fc1e3"),
 		// Teekanne
 		`<path d="M236 86 Q228 86 229 77 Q230 69 240 69 Q250 69 251 77 Q252 86 244 86 Z" fill="${c(p, "#f6b9a8")}" ${line(p, "#f6b9a8", 1.1)}/>`,
-		`<path d="M251 75 Q257 74 256 70" stroke="${c(p, mix("#f6b9a8", INK, 0.42))}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
-		`<path d="M229 74 Q224 74 225 80" stroke="${c(p, mix("#f6b9a8", INK, 0.42))}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+		`<path d="M251 75 Q257 74 256 70" stroke="${outline(p, "#f6b9a8")}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+		`<path d="M229 74 Q224 74 225 80" stroke="${outline(p, "#f6b9a8")}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
 		`<circle cx="240" cy="67.5" r="2" fill="${c(p, "#f58fb0")}" ${line(p, "#f58fb0", 0.9)}/>`,
 		// Lämpchen unter dem Regal
 		`<path d="M214 90.5 H226 L224 93.5 H216 Z" fill="#ffe9a0" ${line(p, "#ffe9a0", 0.9)}/>`,
@@ -523,6 +531,11 @@ function meadow(p: Pass): string {
 		[1, c(p, MEADOW.grass[1])],
 	]);
 	const sun = { x: 250, y: 74 };
+	/** Eine Wolke am Himmel: am Tag weiß und je eigens deckend, in der Nacht bläulich und blass. */
+	const drift = (x: number, y: number, size: number, opacity: number) =>
+		p.dark
+			? cloud(x, y, size, "#8f9bd0", 0.22)
+			: cloud(x, y, size, "#ffffff", opacity);
 	return [
 		`<rect width="440" height="151" fill="${sky}"/>`,
 		p.dark
@@ -548,9 +561,9 @@ function meadow(p: Pass): string {
 		p.dark
 			? `${glow(p, sun.x, sun.y, 30, 30, "#fff6cf", 0.3)}<circle cx="${sun.x}" cy="${sun.y}" r="11" fill="#fff6cf"/><circle cx="${sun.x + 5}" cy="${sun.y - 4}" r="9.5" fill="#1d2654"/>`
 			: `${glow(p, sun.x, sun.y, 34, 34, "#fff6c7", 0.7)}<circle cx="${sun.x}" cy="${sun.y}" r="13" fill="#ffe98f" ${line(p, "#ffe98f", 1)}/>`,
-		cloud(72, 46, 1.2, p.dark ? "#8f9bd0" : "#ffffff", p.dark ? 0.22 : 0.92),
-		cloud(170, 30, 0.8, p.dark ? "#8f9bd0" : "#ffffff", p.dark ? 0.22 : 0.85),
-		cloud(370, 66, 1, p.dark ? "#8f9bd0" : "#ffffff", p.dark ? 0.22 : 0.88),
+		drift(72, 46, 1.2, 0.92),
+		drift(170, 30, 0.8, 0.85),
+		drift(370, 66, 1, 0.88),
 		// Hügel mit Büschen in der Ferne
 		`<path d="M0 151 V124 Q38 106 84 122 T172 118 T262 125 T352 115 T440 123 V151 Z" fill="${c(p, "#d3eec4")}"/>`,
 		`<g fill="${c(p, "#b9e2a3")}" ${line(p, "#b9e2a3", 1)}><circle cx="120" cy="122" r="6"/><circle cx="128" cy="120" r="7.5"/><circle cx="136" cy="123" r="5.5"/><circle cx="330" cy="118" r="5.5"/><circle cx="338" cy="116" r="7"/><circle cx="346" cy="119" r="5"/></g>`,
@@ -612,13 +625,24 @@ function meadow(p: Pass): string {
 const SCENES = { room, kitchen, bath, meadow } as const;
 type SceneName = keyof typeof SCENES;
 
+/** Jedes Bild mit seinem Dateinamen ohne Endung (`room`, `room-dark` …). */
+function* variants(): Generator<{
+	readonly name: SceneName;
+	readonly dark: boolean;
+	readonly file: string;
+}> {
+	for (const name of Object.keys(SCENES) as SceneName[])
+		for (const dark of [false, true])
+			yield { name, dark, file: `${name}${dark ? "-dark" : ""}` };
+}
+
 /** Ein Bild als SVG-Text. */
-export function render(name: SceneName, dark: boolean): string {
+function render(name: SceneName, dark: boolean): string {
 	const p: Pass = { dark, ids: 0, defs: [] };
 	const body = SCENES[name](p);
 	return [
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" aria-hidden="true">`,
-		`<!-- ${name}${dark ? " ohne Licht" : ""}: erzeugt von tools/backdrops.ts (M3.20), nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->`,
+		`<!-- ${name}${dark ? " ohne Licht" : ""}: erzeugt von tools/backdrops.ts, nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->`,
 		`<defs>${p.defs.join("")}</defs>`,
 		body,
 		"</svg>",
@@ -626,14 +650,15 @@ export function render(name: SceneName, dark: boolean): string {
 	].join("\n");
 }
 
-/** Alle acht Bilder, nach Dateinamen ohne Endung (`room`, `room-dark` …). */
+/** Alle acht Bilder, nach Dateinamen ohne Endung. */
 export function renderAll(): Map<string, string> {
 	const all = new Map<string, string>();
-	for (const name of Object.keys(SCENES) as SceneName[])
-		for (const dark of [false, true])
-			all.set(`${name}${dark ? "-dark" : ""}`, render(name, dark));
+	for (const { name, dark, file } of variants())
+		all.set(file, render(name, dark));
 	return all;
 }
+
+const ROOMS = { room: ROOM, kitchen: KITCHEN, bath: BATH } as const;
 
 /**
  * Farben jenseits des Bilds (hohe Handys, sehr breite Bildschirme): oben die Wand oder der
@@ -641,16 +666,10 @@ export function renderAll(): Map<string, string> {
  */
 function edgeColors(name: SceneName, dark: boolean): [string, string] {
 	const shade = dark ? night : (color: string) => color;
-	switch (name) {
-		case "room":
-			return [shade(ROOM.wall[0]), shade(ROOM.floor[1])];
-		case "kitchen":
-			return [shade(KITCHEN.wall[0]), shade(KITCHEN.floor[1])];
-		case "bath":
-			return [shade(BATH.wall[0]), shade(BATH.floor[1])];
-		case "meadow":
-			return [(dark ? MEADOW.night : MEADOW.sky)[0], shade(MEADOW.grass[1])];
-	}
+	if (name === "meadow")
+		return [(dark ? MEADOW.night : MEADOW.sky)[0], shade(MEADOW.grass[1])];
+	const { wall, floor } = ROOMS[name];
+	return [shade(wall[0]), shade(floor[1])];
 }
 
 const css = (color: string) => {
@@ -661,20 +680,17 @@ const css = (color: string) => {
 /** `scene.css` mit den Farben jenseits der Bilder; wirft, wenn eine Regel fehlt. */
 export function withEdgeColors(sheet: string): string {
 	let result = sheet;
-	for (const name of Object.keys(SCENES) as SceneName[]) {
-		for (const dark of [false, true]) {
-			const file = `${name}${dark ? "-dark" : ""}`;
-			const [top, bottom] = edgeColors(name, dark);
-			const rule = new RegExp(
-				`(\\.scene\\[data-backdrop="${file}"\\] \\{\\n\\tbackground: linear-gradient\\(\\n)\\t\\trgb\\([^)]*\\) 0 var\\(--edge\\),\\n\\t\\trgb\\([^)]*\\) var\\(--edge\\) 100%`,
-			);
-			if (!rule.test(result))
-				throw new Error(`scene.css: Regel für ${file} fehlt`);
-			result = result.replace(
-				rule,
-				`$1\t\t${css(top)} 0 var(--edge),\n\t\t${css(bottom)} var(--edge) 100%`,
-			);
-		}
+	for (const { name, dark, file } of variants()) {
+		const [top, bottom] = edgeColors(name, dark);
+		const rule = new RegExp(
+			`(\\.scene\\[data-backdrop="${file}"\\] \\{\\n\\tbackground: linear-gradient\\(\\n)\\t\\trgb\\([^)]*\\) 0 var\\(--edge\\),\\n\\t\\trgb\\([^)]*\\) var\\(--edge\\) 100%`,
+		);
+		if (!rule.test(result))
+			throw new Error(`scene.css: Regel für ${file} fehlt`);
+		result = result.replace(
+			rule,
+			`$1\t\t${css(top)} 0 var(--edge),\n\t\t${css(bottom)} var(--edge) 100%`,
+		);
 	}
 	return result;
 }

@@ -23,8 +23,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { traitsOf } from "../../core/traits";
 import { t } from "../../i18n";
-import type { Reaction } from "../../scene/character";
 import { showing } from "../../scene/quirks";
+import type { Reaction } from "../../scene/reactions";
 import type { PropPlacement, ScreenPoint } from "../../scene/stage";
 import { IconHeart } from "../icons";
 import {

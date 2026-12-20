@@ -1,17 +1,18 @@
 /**
- * Ereignisse (M1.10): was beim Nachrechnen geschah. Reine Funktionen.
+ * Ereignisse: was beim Nachrechnen geschah. Reine Funktionen.
  *
  * Jedes Ereignis kommt einmal, in der Minute, in der es eintritt – nicht in jeder Minute,
  * in der es gilt. Gefunden wird es durch den Vergleich zweier Zustände: vor und nach
  * einer Minute Takt oder einem Log-Eintrag. Der Kern liefert alles ungefiltert; was die
- * Szene davon zeigt und wie, entscheidet sie selbst (M2.8, mit Philipp am 2026-12-16
- * abgestimmt: „Während du weg warst“ soll keine Liste der Versäumnisse werden).
+ * Szene davon zeigt und wie, entscheidet sie selbst: „Während du weg warst“ soll keine
+ * Liste der Versäumnisse werden.
  *
  * Die besonderen Momente – Schlüpfen, Stufenwechsel, Reifung, Abschied – stehen als
  * eigene Ereignisse in der Liste, damit die Szene sie beim nächsten Besuch spielen kann.
  */
 import type { Refusal } from "./actions";
 import { CATALOG } from "./forms";
+import { CARE_MISTAKE_KINDS } from "./mistakes";
 import type {
 	CareMistakeKind,
 	Catalog,
@@ -22,13 +23,6 @@ import type {
 	PetState,
 	StageId,
 } from "./types";
-
-const MISTAKES: readonly CareMistakeKind[] = [
-	"hunger",
-	"mood",
-	"poop",
-	"light",
-];
 
 /** Alle Ereignisse tragen die Uhr-Minute, in der sie eintraten. */
 export type SimulationEvent = { readonly minute: number } & (
@@ -55,7 +49,7 @@ export type SimulationEvent = { readonly minute: number } & (
 	/** Krank geworden, kritisch geworden, wieder gesund. */
 	| { readonly kind: "sick" | "critical" | "recovered" }
 	| { readonly kind: "fell-asleep" | "woke-up" }
-	/** Mochipo quengelt ohne Grund. */
+	/** Mochipo beginnt zu quengeln; was es will, steht im Zustand (`whining.wants`). */
 	| { readonly kind: "whining" }
 	/** Ein Pflegefehler wurde gezählt. */
 	| { readonly kind: "care-mistake"; readonly mistake: CareMistakeKind }
@@ -119,7 +113,7 @@ export function eventsBetween(
 	if (after.health === "healthy" && before.health !== "healthy")
 		add({ minute, kind: "recovered" });
 
-	for (const mistake of MISTAKES)
+	for (const mistake of CARE_MISTAKE_KINDS)
 		if (mistakeCounted(before, after, mistake))
 			add({ minute, kind: "care-mistake", mistake });
 

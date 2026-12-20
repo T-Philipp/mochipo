@@ -9,7 +9,7 @@ import { BALANCE } from "../../core/balance";
 import type { SimulationEvent } from "../../core/events";
 import { clockMinute } from "../../core/simulate";
 import type { Pet, PetState } from "../../core/types";
-import type { GreetSize } from "../../scene/expression";
+import type { GreetSize } from "../../scene/reactions";
 
 /**
  * Ab so vielen Minuten Pause begrüßt Mochipo dich, und ab wann größer (Platzhalter):

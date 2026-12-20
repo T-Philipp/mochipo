@@ -1,7 +1,7 @@
-"""Favicon (2026-12-18, auf Philipps Wunsch): Mochipo groß und gut erkennbar, durchsichtiger Hintergrund.
+"""Favicon und App-Icons: Mochipo groß und gut erkennbar, durchsichtiger Hintergrund.
 
-Die Grundfigur aus `base.py` (Testrender 04, das klassische Himmelblau), eng zugeschnitten, damit
-sie das Bild fast füllt. Damit sie auf hellem und dunklem Grund gleich gut lesbar ist:
+Die Grundfigur aus `base.py` (das klassische Himmelblau), eng zugeschnitten, damit sie das Bild
+fast füllt. Damit sie auf hellem und dunklem Grund gleich gut lesbar ist:
 - das Gelee ist hier deckend: durchscheinend nähme es die Farbe des Hintergrunds an
 - um die Figur liegt ein weißer Saum wie bei einem Sticker: Auf dunklem Grund trennt er die
   Figur vom Hintergrund, auf hellem tut es die dunkle Kontur
@@ -27,23 +27,18 @@ RENDER = 2048  # so groß gerendert, dass die zugeschnittene Figur rund 1000 px 
 SIZE = 1024  # Kantenlänge des fertigen Bildes
 HALO = 0.045  # Breite des weißen Saums, Anteil der Kantenlänge
 MARGIN = 0.01  # durchsichtiger Rand außen, Anteil der Kantenlänge
+LINE = 1.6  # Kontur so viel kräftiger als bei den Figuren: Sie trägt das Icon auf hellem Grund
 
-# Grundfigur ohne eigenes Rendern (base.py rendert nur mit Argumenten nach „--“)
-saved = sys.argv
-sys.argv = sys.argv[: sys.argv.index("--")]
-# Etwas größere Augen als in Testrender 04: Auf 32 px muss das Gesicht noch zu lesen sein
+ebenen = runpy.run_path(os.path.join(here, "ebenen.py"))
+# Etwas größere Augen als bei der Grundfigur: Auf 32 px muss das Gesicht noch zu lesen sein
 base = runpy.run_path(os.path.join(here, "base.py"), init_globals={"FORM": {"eye_size": 1.15}})
-sys.argv = saved
 
 sc = base["sc"]
 jelly = bpy.data.materials["Jelly"]
 base["node_of_type"](jelly.node_tree, "ShaderNodeBsdfPrincipled").inputs["Alpha"].default_value = 1.0
 
 r = sc.render
-r.resolution_x = r.resolution_y = RENDER
-r.line_thickness = 3.0 * RENDER / 768 * 1.6  # kräftigere Kontur: Sie trägt die Figur auf hellem Grund
-r.image_settings.file_format = "PNG"
-r.image_settings.color_mode = "RGBA"
+ebenen["frame"](sc, RENDER, LINE)
 raw = target + ".roh.png"
 r.filepath = raw
 bpy.ops.render.render(write_still=True, scene=sc.name)

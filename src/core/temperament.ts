@@ -1,5 +1,5 @@
 /**
- * Angeborenes Temperament (M1.8, entschieden am 2026-12-16). Reine Funktion.
+ * Angeborenes Temperament. Reine Funktion.
  *
  * Jedes Mochipo bringt aus seinem Startwert eine kleine Neigung mit: je Zug einen
  * Zuschlag, dazu eine eigene Erziehung zu Beginn. Das sorgt für Abwechslung – mit
@@ -7,19 +7,15 @@
  * möchte. Gewürfelt wird einmal, beim Anlegen; das Ergebnis steht im Zustand.
  */
 import { BALANCE, type Balance } from "./balance";
+import { PREFERENCE_IDS } from "./forms";
 import { CHANNELS, rand } from "./random";
 import type { PetState, TraitId } from "./types";
 
-/** Züge mit angeborenem Zuschlag. Brav und frech stecken in der Erziehung zu Beginn. */
-export const TEMPERED: readonly TraitId[] = [
-	"nimble",
-	"curious",
-	"waterbaby",
-	"diligent",
-	"cuddly",
-	"gourmet",
-	"night-owl",
-];
+/**
+ * Züge mit angeborenem Zuschlag: jede Vorliebe und die Nachteule. Brav und frech stecken
+ * in der Erziehung zu Beginn.
+ */
+export const TEMPERED: readonly TraitId[] = [...PREFERENCE_IDS, "night-owl"];
 
 /** Der Kanal, auf dem das Temperament eines Zugs würfelt. */
 export const temperamentChannel = (name: string) =>

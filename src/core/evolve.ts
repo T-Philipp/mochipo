@@ -1,5 +1,5 @@
 /**
- * Entwicklung (M1.8): Stufenwechsel, Wahl der Form und Reifungen – alles nach dem
+ * Entwicklung: Stufenwechsel, Wahl der Form und Reifungen – alles nach dem
  * Katalog in `forms.ts`, nichts davon fest verdrahtet. Reine Funktionen.
  *
  * So wird beim Eintritt in eine Stufe die Form gewählt:
@@ -8,14 +8,16 @@
  * 2. Sonst die Form mit der stärksten Neigung – wenn sie die Schwellen der Stufe
  *    erreicht. Hat die Stufe keine Schwellen, zählt allein der Vergleich. Bei
  *    Gleichstand gewinnt der frühere Eintrag.
- * 3. Sonst der Ersatz der Stufe.
+ * 3. Sticht keine heraus, entscheidet die Erziehung: die Form der Erziehung mit der
+ *    stärksten Neigung (brav, frech), wenn sie stark genug ist.
+ * 4. Sonst der Ersatz der Stufe.
  *
- * Platzhalter, nicht entschieden: Eine fällige Entwicklung wartet, bis Mochipo wach
- * ist. Beim Stufenwechsel wächst das Gewicht um den Unterschied der Normalgewichte,
- * und die Blöcke der Pflegefehler für Hunger, Laune und Schmutz beginnen neu.
- * Das angeborene Temperament zählt für die gewöhnlichen Formen, nicht für die
- * Geheimformen und Reifungen – mit einer Ausnahme: Die Erziehung zu Beginn ist
- * angeboren und zählt überall mit, sie ist ein sichtbarer Wert.
+ * Annahme, nicht entschieden: Eine fällige Entwicklung wartet, bis Mochipo wach ist. Beim
+ * Stufenwechsel bleibt der Anteil am Normalgewicht, und die Blöcke der Pflegefehler für
+ * Hunger, Laune und Schmutz beginnen neu. Das angeborene Temperament zählt für die
+ * gewöhnlichen Formen, nicht für die Geheimformen und Reifungen – mit einer Ausnahme:
+ * Die Erziehung zu Beginn ist angeboren und zählt überall mit, sie ist ein sichtbarer
+ * Wert.
  */
 import { BALANCE, type Balance } from "./balance";
 import {
@@ -32,10 +34,10 @@ import { affectionDays, careMistakes, strokesIn } from "./state";
 import { learnedTraitsOf, traitsOf } from "./traits";
 import type {
 	Affinity,
+	Born,
 	Catalog,
 	Condition,
 	FormDef,
-	Pet,
 	PetState,
 	StageId,
 	Traits,
@@ -94,9 +96,9 @@ export function chooseForm(
 ): FormDef {
 	const stageDef = stageOf(stage, catalog);
 	const candidates = formsOf(stageDef.id, catalog);
-	const traits = traitsOf(state, balance, catalog);
+	const traits = traitsOf(state, catalog, balance);
 	// Geheimformen muss man sich verdienen: Für sie zählt nur das Erworbene.
-	const learned = learnedTraitsOf(state, balance, catalog);
+	const learned = learnedTraitsOf(state, catalog, balance);
 
 	const secret = candidates.find((form) =>
 		form.requires?.every((condition) => holds(condition, state, learned)),
@@ -122,7 +124,7 @@ export function chooseForm(
 		best.score + EPSILON >= choice.minScore &&
 		best.score - (second?.score ?? 0) + EPSILON >= choice.minLead;
 	if (standsOut) return best.form;
-	// Sticht keine Vorliebe heraus, entscheidet die Erziehung (M3.13); sonst der Ersatz
+	// Sticht keine Vorliebe heraus, entscheidet die Erziehung; sonst der Ersatz
 	const [raised] = rank(candidates.filter((form) => form.upbringing));
 	if (raised && raised.score + EPSILON >= balance.formChoice.upbringingMin)
 		return raised.form;
@@ -138,7 +140,7 @@ export function enterNextStage(
 	const from = stageOf(state.stage, catalog);
 	if (from.next === null) return state;
 	const to = stageOf(from.next, catalog);
-	// Ein Andenken an die Stufe, die zu Ende geht: ihre stärkste Vorliebe (M3.13, AX6)
+	// Ein Andenken an die Stufe, die zu Ende geht: ihre stärkste Vorliebe
 	const keepsake = keepsakeOf(state, balance);
 	return {
 		...state,
@@ -158,7 +160,7 @@ export function enterNextStage(
 			sadBlockFrom: state.timers.sadMinutes,
 			dirtyBlockFrom: state.timers.dirtyMinutes,
 		},
-		// Der Anteil am Normalgewicht bleibt (M2.18)
+		// Der Anteil am Normalgewicht bleibt
 		weight: rescaled(state, to.id, catalog, balance),
 	};
 }
@@ -181,7 +183,7 @@ export function grow(
 			!state.growths.includes(growth.id),
 	);
 	if (due.length > 0) {
-		const traits = learnedTraitsOf(state, balance, catalog);
+		const traits = learnedTraitsOf(state, catalog, balance);
 		const reached = due
 			.filter((growth) =>
 				growth.requires.every((condition) => holds(condition, state, traits)),
@@ -203,7 +205,7 @@ export function grow(
  */
 export function develop(
 	state: PetState,
-	pet: Pick<Pet, "createdAt">,
+	pet: Born,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StageId } from "../../core/types";
 import { CLIPS, sampleClip } from "../../scene/clips";
-import { TRICK_SHOWS } from "../../scene/expression";
+import { TRICK_SHOWS } from "../../scene/reactions";
 import {
 	counts,
 	currentTrick,

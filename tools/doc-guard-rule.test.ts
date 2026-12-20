@@ -26,7 +26,7 @@ describe("checkDocsUpdated", () => {
 
 	it("zählt blender/ und tools/ als Code", () => {
 		expect(checkDocsUpdated(["blender/base.py"]).ok).toBe(false);
-		expect(checkDocsUpdated(["tools/pack.ts"]).ok).toBe(false);
+		expect(checkDocsUpdated(["tools/setup.ts"]).ok).toBe(false);
 	});
 
 	it("verkraftet Leerzeilen und Windows-Pfade", () => {

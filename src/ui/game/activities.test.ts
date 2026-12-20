@@ -5,7 +5,8 @@
  * worauf es einzahlt. Dann wirkt es wie alles andere, ohne Änderung an den Regeln.
  */
 import { describe, expect, it } from "vitest";
-import { activityOf, CATALOG, checkCatalog } from "../../core/forms";
+import { checkCatalog } from "../../core/catalog-check";
+import { activityOf, CATALOG } from "../../core/forms";
 import type { CareKind } from "../../core/types";
 import { MEALS } from "./meals";
 import { ITEMS, PLACES } from "./places";

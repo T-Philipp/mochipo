@@ -11,7 +11,7 @@ import type { Catalog, PetState, SimpleCareKind } from "./types";
 
 /** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
 const EMPTY = BALANCE.careMistakes.emptyMinutes;
-/** Abbau gleich schnell, ob jemand da ist oder nicht (M2.15 c prüft `tick.test.ts`). */
+/** Abbau gleich schnell, ob jemand da ist oder nicht (den Unterschied prüft `tick.test.ts`). */
 const NEUTRAL: Balance = {
 	...BALANCE,
 	decayWhilePresentPercent: 100,
@@ -377,7 +377,7 @@ describe("Auslöser: zu viele Snacks", () => {
 		expect(sick).toBeLessThan(expected + 0.08);
 	});
 
-	it("verträgt rundlich weniger Kuchen (M2.18, AS4 a)", () => {
+	it("verträgt rundlich weniger Kuchen", () => {
 		const { snackLimitWhenRound } = BALANCE.sickness;
 		const always = {
 			...BALANCE,
@@ -450,7 +450,7 @@ describe("Krank", () => {
 
 	it("lässt die Frist im Schlaf ruhen", () => {
 		// Krank ab 19 Uhr: eine wache Stunde, die Nacht, dann elf wache Stunden.
-		// Ohne Zubettgehzeit, damit Licht aus am Abend nicht früher schlafen lässt (M2.15 f)
+		// Ohne Zubettgehzeit, damit Licht aus am Abend nicht früher schlafen lässt
 		const late = {
 			...BALANCE,
 			sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
@@ -727,7 +727,7 @@ describe("Dauer einer Stufe", () => {
 		expect(stageMinutes(BALANCE.stages.teen, tallies(0, 0))).toBe(7 * DAY);
 	});
 
-	it("beträgt für Erwachsene 21 Tage ohne Fehler und ohne Zuwendung (seit M3.23, BO)", () => {
+	it("beträgt für Erwachsene 21 Tage ohne Fehler und ohne Zuwendung", () => {
 		expect(stageMinutes(adult, tallies(0, 0))).toBe(21 * DAY);
 		expect(stageMinutes(adult, { tallies: {} })).toBe(21 * DAY);
 	});

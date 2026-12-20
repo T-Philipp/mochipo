@@ -403,7 +403,7 @@ export function glintRow(eyes: EyesLayer, state: string): number {
 
 /**
  * Figuren unter `public/figuren/`: je Form des Kerns eine (seit M3.12), erzeugt mit
- * `sh blender/durchstich.sh`. Der Ordner heißt wie die Form; seit M2.7 auch das Ei.
+ * `sh blender/figuren.sh`. Der Ordner heißt wie die Form; seit M2.7 auch das Ei.
  */
 export const FIGURES = [
 	"egg",

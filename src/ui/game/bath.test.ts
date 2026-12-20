@@ -5,7 +5,7 @@ import { initialState } from "../../core/state";
 import { tick } from "../../core/tick";
 import type { PetState } from "../../core/types";
 import { startWhining } from "../../core/whining";
-import { UNWILLING } from "../../scene/expression";
+import { UNWILLING } from "../../scene/reactions";
 import {
 	BATH,
 	bathingOf,

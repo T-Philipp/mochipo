@@ -1,5 +1,5 @@
 /**
- * Pflegefehler (M1.5). Reine Funktion, aufgerufen vom Minutentakt.
+ * Pflegefehler. Reine Funktion, aufgerufen vom Minutentakt.
  *
  * Für die vergangene Minute laufen vier Fristen weiter:
  * - Hunger und Traurigkeit: wache Minuten, in denen Sattheit oder Laune auf 0 stand.
@@ -14,14 +14,22 @@
  * Nach einem Stufenwechsel beginnen die Blöcke neu (`hungryBlockFrom` und Geschwister):
  * Was die alte Stufe angesammelt hat, fällt der neuen nicht als Fehler zu.
  *
- * Platzhalter, nicht entschieden: Der Deckel gilt je Kalendertag, nicht je Abwesenheit.
+ * Annahme, nicht entschieden: Der Deckel gilt je Kalendertag, nicht je Abwesenheit.
  * Ein liegengebliebenes Häufchen zählt wie Hunger in Blöcken, nicht nur einmal.
  */
 import { BALANCE, type Balance } from "./balance";
 import { CATALOG, stageOf } from "./forms";
-import { tallyOf } from "./state";
-import { localDay } from "./time";
-import type { CareMistakeKind, Catalog, Pet, PetState } from "./types";
+import { tallied } from "./state";
+import { countedOn, countOn, localDay } from "./time";
+import type { Born, CareMistakeKind, Catalog, PetState } from "./types";
+
+/** Alle Arten von Pflegefehlern, in der Reihenfolge, in der sie gezählt und gemeldet werden. */
+export const CARE_MISTAKE_KINDS: readonly CareMistakeKind[] = [
+	"hunger",
+	"mood",
+	"poop",
+	"light",
+];
 
 interface Neglect extends Pick<PetState, "timers" | "tallies" | "mistakeDays"> {
 	/** Arten, deren Frist in dieser Minute voll wurde und die der Deckel zählt. */
@@ -40,7 +48,7 @@ const blockIsFull = (minutes: number, from: number, block: number) =>
  */
 export function neglect(
 	state: PetState,
-	pet: Pick<Pet, "createdAt">,
+	pet: Born,
 	minute: number,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
@@ -89,20 +97,9 @@ export function neglect(
 	let { tallies, mistakeDays } = state;
 	for (const kind of due) {
 		const last = mistakeDays[kind];
-		// Springt der Tag durch eine Zeitumstellung zurück, gilt er als derselbe.
-		const sameDay = last !== undefined && day <= last.day;
-		const count = sameDay ? last.count : 0;
-		if (count >= maxPerKindAndDay) continue;
-		mistakeDays = {
-			...mistakeDays,
-			[kind]: { day: sameDay ? last.day : day, count: count + 1 },
-		};
-		// Gezählt wird unter der ID, die im Zustand steht – wie bei der Zuwendung.
-		const tally = tallyOf({ tallies }, state.stage);
-		tallies = {
-			...tallies,
-			[state.stage]: { ...tally, careMistakes: tally.careMistakes + 1 },
-		};
+		if (countOn(day, last) >= maxPerKindAndDay) continue;
+		mistakeDays = { ...mistakeDays, [kind]: countedOn(day, last) };
+		tallies = tallied({ tallies, stage: state.stage }, "careMistakes");
 		counted.push(kind);
 	}
 	return { timers, tallies, mistakeDays, counted };

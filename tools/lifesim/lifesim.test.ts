@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { DAY, HOUR } from "../../src/core/balance";
+import type { SimulationEvent } from "../../src/core/events";
 import { CATALOG } from "../../src/core/forms";
-import {
-	firstSnapshot,
-	type SimulationEvent,
-	simulate,
-} from "../../src/core/simulate";
+import { firstSnapshot, simulate } from "../../src/core/simulate";
 import { initialState } from "../../src/core/state";
+import { MS_PER_MINUTE } from "../../src/core/time";
 import type { LogEntry, Pet, PetState } from "../../src/core/types";
-import { MAX_EGG_STROKES, MAX_PLAYS, newMemory, nextAction } from "./bot";
+import { MAX_EGG_STROKES, newMemory, nextAction } from "./bot";
 import { diceSeed, type LifeResult, live, tally } from "./life";
-import { dice, PROFILES, type Profile, type Visit, visits } from "./profiles";
+import {
+	dice,
+	MAX_PLAYS,
+	PROFILES,
+	type Profile,
+	type Visit,
+	visits,
+} from "./profiles";
 import { median, num, report } from "./report";
 
 const profile = (id: string): Profile => {
@@ -135,8 +141,8 @@ const child = (change: Partial<PetState> = {}): PetState => ({
 	...initialState(60, 7),
 	stage: "child",
 	form: "child-lively",
-	minute: 2 * 24 * 60 + 14 * 60,
-	livedMinutes: 2 * 24 * 60 + 14 * 60,
+	minute: 2 * DAY + 14 * HOUR,
+	livedMinutes: 2 * DAY + 14 * HOUR,
 	fullness: 4,
 	mood: 4,
 	poops: 0,
@@ -183,7 +189,7 @@ describe("Bot", () => {
 		expect(first(child({ vacation: { since: 1 }, fullness: 0 }))).toBe(null);
 	});
 
-	it("Reihenfolge: Schimpfen, Loben, Medizin, Saubermachen, Füttern, Spielen, Streicheln", () => {
+	it("Reihenfolge: Nein, Loben, Medizin, Saubermachen, Füttern, Spielen, Streicheln", () => {
 		const steps: [Partial<PetState>, string][] = [
 			[
 				{
@@ -207,7 +213,7 @@ describe("Bot", () => {
 	});
 
 	it("füttert und spielt, solange der Wert nicht voll ist; spielt höchstens ein paar Mal", () => {
-		// Das Gericht wählt der Bot aus dem Katalog (M3.13)
+		// Das Gericht wählt der Bot aus dem Katalog
 		expect(first(child({ fullness: 3 }), profile("dreimal"), never)).toEqual({
 			kind: "meal",
 			activity: "meal-fruit",
@@ -226,11 +232,11 @@ describe("Bot", () => {
 		});
 	});
 
-	it("entscheidet über Schimpfen und Loben einmal je Anlass", () => {
+	it("entscheidet über Nein und Loben einmal je Anlass", () => {
 		const whining = child({
 			whining: { wants: "snack" as const, since: 5, seenAt: 6, seenFor: 0 },
 		});
-		// Wer nicht Nein sagt, gibt nach (M3.15)
+		// Wer nicht Nein sagt, gibt nach
 		expect(sequence(whining, never)).toEqual(["give-in", "stroke"]);
 		expect(sequence(whining, always)).toEqual(["scold", "stroke"]);
 	});
@@ -299,7 +305,7 @@ describe("Bot", () => {
 	it("streichelt einmal und macht zuletzt das Licht aus, wenn Mochipo müde ist", () => {
 		expect(sequence(child())).toEqual(["stroke"]);
 		// 19 Uhr Ortszeit: Das Kind schläft um 20 Uhr und ist ab 18 Uhr müde
-		const evening = child({ minute: 2 * 24 * 60 + 19 * 60 });
+		const evening = child({ minute: 2 * DAY + 19 * HOUR });
 		// Der Zustand ändert sich hier nicht, darum käme „light-off“ immer wieder
 		expect(sequence(evening).slice(0, 2)).toEqual(["stroke", "light-off"]);
 		expect(sequence({ ...evening, lightOn: false })).toEqual(["stroke"]);
@@ -333,7 +339,7 @@ describe("ein Leben", () => {
 			["nascher", "adult-gourmand"],
 		] as const)
 			expect(live(profile(id), 1).adultForm, id).toBe(form);
-		// Ohne Liebling entscheidet die Erziehung, wenn keine Vorliebe heraussticht (M3.13)
+		// Ohne Liebling entscheidet die Erziehung, wenn keine Vorliebe heraussticht
 		const strict = [12, 13, 14].map((seed) => live(profile("streng"), seed));
 		expect(strict.map((life) => life.adultForm)).toContain("adult-dutiful");
 		const lax = [27, 28, 29].map((seed) =>
@@ -343,7 +349,7 @@ describe("ein Leben", () => {
 		// Verspielt und der Mond sind seltener: Unter diesen drei Leben sind sie dabei.
 		const players = [1, 2, 3].map((seed) => live(profile("spielkind"), seed));
 		expect(players.map((life) => life.adultForm)).toContain("adult-playful");
-		// Startwerte seit Regelversion 15 (Häufchen verteilt, 2026-12-19); der Mond bleibt bei rund einem Drittel
+		// Die Startwerte gelten für die Regelversion von jetzt; der Mond bleibt bei rund einem Drittel
 		const owls = [7, 8, 9].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
 	});
@@ -366,7 +372,7 @@ describe("ein Leben", () => {
 		expect(life.died).toBe("old-age");
 		// Nicht auf ganze Tage gerundet
 		expect(Number.isInteger(life.livedDays)).toBe(false);
-		expect(Number.isInteger(life.livedDays * 24 * 60)).toBe(true);
+		expect(Number.isInteger(life.livedDays * DAY)).toBe(true);
 	});
 
 	it("Jedes Profil würfelt für sich, auch bei gleich langen IDs", () => {
@@ -385,12 +391,12 @@ describe("ein Leben", () => {
 		const awake = Object.values(life.visits);
 		const total = awake.reduce((sum, v) => sum + (v?.visits ?? 0), 0);
 		expect(life.visits.egg).toBeUndefined();
-		// Rund 43 Tage mit drei Besuchen (seit M3.23, BO); fast immer ist Mochipo wach
+		// Rund 43 Tage mit drei Besuchen; fast immer ist Mochipo wach
 		expect(total + life.asleepVisits).toBeGreaterThan(115);
 		expect(total + life.asleepVisits).toBeLessThan(140);
 		expect(life.asleepVisits).toBeLessThan(10);
 		// Die Nachteule kommt oft, wenn Mochipo schon schläft (über 100 Leben rund ein Viertel
-		// ihrer Besuche; ein einzelnes Leben schwankt, seit M2.15 f etwa 16)
+		// ihrer Besuche; ein einzelnes Leben schwankt, hier etwa 16)
 		expect(live(profile("nachteule"), 2).asleepVisits).toBeGreaterThan(10);
 
 		// Ein Besuch dauert Minuten, nicht Sekunden und nicht Viertelstunden
@@ -409,13 +415,13 @@ describe("ein Leben", () => {
 		const { pet: mochi, log } = trace;
 
 		// Das Leben beginnt an einem Montag zur ersten Besuchszeit, in UTC+1
-		const local = new Date(mochi.createdAt + 60 * 60_000);
+		const local = new Date(mochi.createdAt + HOUR * MS_PER_MINUTE);
 		expect(local.getUTCDay()).toBe(1);
-		expect(local.getUTCHours() * 60 + local.getUTCMinutes()).toBe(
+		expect(local.getUTCHours() * HOUR + local.getUTCMinutes()).toBe(
 			school.weekday[0],
 		);
 		// Der erste Besuch folgt eine Minute nach dem Erscheinen des Eis
-		const arrived = mochi.createdAt + 60_000;
+		const arrived = mochi.createdAt + MS_PER_MINUTE;
 		expect(log[0]).toEqual({ at: arrived, kind: "visit" });
 
 		// Handgriffe eines Besuchs liegen zehn Sekunden auseinander
@@ -430,7 +436,8 @@ describe("ein Leben", () => {
 		// In einem Rutsch nachgerechnet kommt dasselbe heraus
 		// bis kurz nach dem Abschied: Er liegt nach dem letzten Besuch
 		const end =
-			mochi.createdAt + (Math.ceil(life.calendarDays * 24 * 60) + 1) * 60_000;
+			mochi.createdAt +
+			(Math.ceil(life.calendarDays * DAY) + 1) * MS_PER_MINUTE;
 		const once = simulate(mochi, log, firstSnapshot(mochi, 60), end);
 		if (once.kind !== "ok") throw new Error(once.kind);
 		expect(tally(once.events)).toEqual({
@@ -441,7 +448,7 @@ describe("ein Leben", () => {
 			sick: life.sick,
 		});
 		expect(once.state.death?.cause ?? null).toBe(life.died);
-		expect(once.state.livedMinutes / (24 * 60)).toBe(life.livedDays);
+		expect(once.state.livedMinutes / DAY).toBe(life.livedDays);
 	});
 
 	it("wertet die Ereignisse aus: Pflegefehler nach Art, Krankheiten, Formen, Reifeform", () => {

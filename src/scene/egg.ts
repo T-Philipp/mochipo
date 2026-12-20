@@ -10,7 +10,7 @@
 /** Ordnername der Figur des Eis. */
 export const EGG_FIGURE = "egg";
 
-/** Fassungen des Babys im Ei: die Auswahl der Ebene `inside` (`blender/durchstich.py`). */
+/** Fassungen des Babys im Ei: die Auswahl der Ebene `inside` (`blender/figuren.py`). */
 export type Inside = "asleep" | "awake" | "push";
 
 export const EGG = {

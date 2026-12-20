@@ -33,7 +33,7 @@ function minutes(from: PetState, count: number): number {
 	return state.weight;
 }
 
-describe("Gewicht in Prozent (M2.18)", () => {
+describe("Gewicht in Prozent", () => {
 	it("misst am Normalgewicht der Stufe", () => {
 		expect(weightPercent(child())).toBe(100);
 		expect(weightPercent(child({ weight: NORMAL * 1.5 }))).toBeCloseTo(150);
@@ -86,7 +86,7 @@ describe("Gewicht in Prozent (M2.18)", () => {
 	});
 });
 
-describe("Stoffwechsel (M2.18, AS1)", () => {
+describe("Stoffwechsel", () => {
 	it("baut wach Übergewicht ab, bis zum Normalgewicht und nicht darunter", () => {
 		const round = child({ weight: NORMAL * 1.5 });
 		const hourLater = minutes(round, HOUR);

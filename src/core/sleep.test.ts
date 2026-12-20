@@ -33,7 +33,7 @@ describe("Schlafzeit", () => {
 });
 
 describe("Müdigkeit", () => {
-	it("beginnt eine Stunde vor der Schlafzeit und endet mit ihr (AE1 b)", () => {
+	it("beginnt eine Stunde vor der Schlafzeit und endet mit ihr", () => {
 		expect(isTired(child(at(18, 59)), pet)).toBe(false);
 		expect(isTired(child(at(19)), pet)).toBe(true);
 		expect(isTired(child(at(19, 59)), pet)).toBe(true);
@@ -66,7 +66,7 @@ describe("Müdigkeit", () => {
 	});
 });
 
-describe("Zubettgehzeit (M2.15 f, AE1 a)", () => {
+describe("Zubettgehzeit", () => {
 	const who = { ...pet, seed: 7 };
 	it("beginnt drei Stunden vor der Schlafzeit und endet mit ihr", () => {
 		expect(isBedtime(child(at(16, 59)), pet)).toBe(false);

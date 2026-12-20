@@ -26,44 +26,47 @@ import type {
 	Shown,
 } from "../../core/types";
 import { DEFERRED } from "../../core/whining";
-import type { CharacterName, Reaction, TouchZone } from "../../scene/character";
+import type { CharacterName, TouchZone } from "../../scene/character";
 import { HATCHED_STEPS } from "../../scene/egg";
 import {
-	AGED,
-	CLEANED_ASLEEP,
-	COMFORTED,
 	characterFor,
-	FRESH,
-	GROWN,
 	greetingFor,
-	HATCHED,
-	LESSON_STAR,
 	moodFor,
 	type Outcome,
 	outcomeOf,
-	PANTING,
-	pickJoy,
-	REACTIONS,
-	RECOVERED,
-	RETURN_CHANCE,
-	ROUSED,
-	SLEEPY_PET,
-	speaks,
-	TIRED_ACTS,
-	TUCKED_IN,
 } from "../../scene/expression";
 import { HEFT, heftOf, pants, slowness } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
 import type { ChangeStyle } from "../../scene/moments";
 import type { MoodName } from "../../scene/moods";
 import {
-	BOW,
-	GOOD_NIGHT,
 	habitChance,
 	quirksOf,
 	type StageQuirks,
 	vigorOf,
 } from "../../scene/quirks";
+import {
+	AGED,
+	BOW,
+	CLEANED_ASLEEP,
+	COMFORTED,
+	FRESH,
+	GOOD_NIGHT,
+	GROWN,
+	HATCHED,
+	LESSON_STAR,
+	PANTING,
+	pickJoy,
+	REACTIONS,
+	RECOVERED,
+	RETURN_CHANCE,
+	type Reaction,
+	ROUSED,
+	SLEEPY_PET,
+	speaks,
+	TIRED_ACTS,
+	TUCKED_IN,
+} from "../../scene/reactions";
 import type { Stage } from "../../scene/stage";
 import { bathMood } from "./bath";
 import { counts } from "./blossoms";

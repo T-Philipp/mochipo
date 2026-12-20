@@ -1,32 +1,12 @@
 /**
- * Charakter im Ausdrucks-Baukasten (M0.6): Derselbe Körper und dieselben Animationen,
+ * Bewegungs-Charakter im Ausdrucks-Baukasten: Derselbe Körper und dieselben Animationen,
  * aber je nach Charakter anderes Tempo, andere Wabbeligkeit, andere Einfälle und
  * andere Reaktionen auf den Finger. Reine Daten und Funktionen.
  */
-import type { ClipName } from "./clips";
-import type { EffectName } from "./effects";
-import type { EyeState, MouthName } from "./face";
-import type { CueName } from "./sounds";
-
-/** Kurzer Ausdruck als Antwort auf eine Berührung. */
-export interface Reaction {
-	readonly seconds: number;
-	readonly eyes?: EyeState;
-	readonly mouth?: MouthName;
-	readonly effects?: readonly EffectName[];
-	/** Einmalige Animation dazu. */
-	readonly clip?: ClipName;
-	/** Laut dazu. */
-	readonly sound?: CueName;
-	/**
-	 * Je Auge (links, rechts) ein Faktor auf die Öffnung, 0..1 (M3.17): etwa „ein Auge auf“,
-	 * wenn man ein schlafendes Mochipo antippt. Wirkt nur bei Augen mit Lid.
-	 */
-	readonly lids?: readonly [number, number];
-}
+import type { Reaction } from "./reactions";
 
 /**
- * Wo Mochipo angetippt wurde (M2.4): oben am Kopf, am Bauch oder an der Seite. Jede Stelle
+ * Wo Mochipo angetippt wurde: oben am Kopf, am Bauch oder an der Seite. Jede Stelle
  * bewirkt etwas anderes; für den Kern ist jedes Antippen Streicheln.
  */
 export type TouchZone = "head" | "belly" | "side";
@@ -55,11 +35,13 @@ export const TOUCHES: Readonly<Record<Exclude<TouchZone, "head">, Reaction>> = {
 	side: { seconds: 1.1, eyes: "open", mouth: "round", sound: "eheh" },
 };
 
+const IDLE_ACTS = ["hop", "wiggle", "look"] as const;
+
 /** Was Mochipo von sich aus tun kann, wenn es zufrieden ist. */
-export type IdleAct = "hop" | "wiggle" | "look";
+export type IdleAct = (typeof IDLE_ACTS)[number];
 
 export interface Character {
-	/** Startwert für den Bewegungs-Fingerabdruck. */
+	/** Fester Startwert für den Bewegungs-Fingerabdruck dieses Charakters. */
 	readonly seed: number;
 	/** Tempo aller Animationen, 1 = normal. */
 	readonly tempo: number;
@@ -134,7 +116,11 @@ export const CHARACTERS = {
 
 export type CharacterName = keyof typeof CHARACTERS;
 
-/** Kleine feste Eigenheiten eines Mochipos, abgeleitet aus seinem Startwert. */
+/**
+ * Kleine feste Eigenheiten in Bewegung und Stimme, abgeleitet aus einem Startwert. Die Bühne
+ * nimmt den festen Wert des Bewegungs-Charakters (`Character.seed`): Alle Mochipos mit
+ * demselben Charakter haben denselben Fingerabdruck.
+ */
 export interface Fingerprint {
 	/** Mittlere Zeit zwischen zwei Blinzlern in Sekunden. */
 	readonly blinkEvery: number;
@@ -146,6 +132,10 @@ export interface Fingerprint {
 	readonly voice: number;
 }
 
+/**
+ * Streut Startwert und Kanal auf 0 bis unter 1. Eigene Streufunktion mit Absicht: An ihr
+ * hängen Blinzeln, Tempo, Schieflage und Stimme jedes Charakters.
+ */
 function hash(seed: number, channel: number): number {
 	let h = Math.imul(seed | 0, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b);
 	h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
@@ -164,11 +154,10 @@ export function fingerprint(seed: number): Fingerprint {
 
 /** Wählt einen Einfall nach den Gewichten des Charakters. `roll` ist eine Zahl in 0..1. */
 export function pickIdleAct(character: Character, roll: number): IdleAct {
-	const acts: IdleAct[] = ["hop", "wiggle", "look"];
-	const total = acts.reduce((sum, act) => sum + character.idle[act], 0);
+	const total = IDLE_ACTS.reduce((sum, act) => sum + character.idle[act], 0);
 	let rest = roll * total;
 	let fallback: IdleAct = "look";
-	for (const act of acts) {
+	for (const act of IDLE_ACTS) {
 		if (character.idle[act] <= 0) continue;
 		fallback = act;
 		rest -= character.idle[act];

@@ -1,25 +1,24 @@
 /**
- * Der Minutentakt (M1.3, M1.5 bis M1.8): rechnet den Zustand genau eine Minute weiter.
- * Reine Funktion.
+ * Der Minutentakt: rechnet den Zustand genau eine Minute weiter. Reine Funktion.
  *
  * Was in dieser Minute geschieht, in dieser Reihenfolge:
  * 1. Die vergangene Minute wirkt: Sattheit und Laune bauen ab (im Schlaf langsamer,
- *    solange jemand da ist schneller, sonst langsamer – M2.15 c), wach läuft der
- *    Stoffwechsel (`weight.ts`, M2.18), die Verdauung läuft,
- *    und fällige Häufchen erscheinen, solange jemand da ist (AE3 a). Die Fristen der
- *    Pflegefehler laufen weiter; ist eine voll, zählt ein Fehler (`mistakes.ts`). In
- *    wachen Minuten laufen auch die Fristen für Krankheit und den kritischen Zustand.
- * 2. Folgen: Läuft die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn
+ *    solange jemand da ist schneller, sonst langsamer), wach läuft der Stoffwechsel
+ *    (`weight.ts`), die Verdauung läuft, und fällige Häufchen erscheinen, solange jemand
+ *    da ist. Die Fristen der Pflegefehler laufen weiter; ist eine voll, zählt ein Fehler
+ *    (`mistakes.ts`). In wachen Minuten laufen auch die Fristen für Krankheit und den
+ *    kritischen Zustand.
+ * 2. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf; in der
+ *    Zubettgehzeit schläft es auch bei ausgeschaltetem Licht ein. Beim Aufwachen geht das
+ *    Licht von selbst an. Er steht vor den Folgen, damit die Entwicklung schon weiß, ob
+ *    Mochipo wach ist.
+ * 3. Folgen: Läuft die Frist im kritischen Zustand ab, stirbt Mochipo; ebenso, wenn
  *    die letzte Stufe des Lebens zu Ende ist. Sonst kann es sich entwickeln
  *    (`evolve.ts`), und ein gezählter Fehler bei Hunger oder Schmutz kann krank machen.
  *    Zu den Folgen gehört auch das Quengeln (`whining.ts`).
- * 3. Der neue Moment: Nach der Uhrzeit am Ort schläft Mochipo ein oder wacht auf; in der
- *    Zubettgehzeit schläft es auch bei ausgeschaltetem Licht ein (AE1 a). Beim Aufwachen
- *    geht das Licht von selbst an. Der neue Moment wird vor den Folgen bestimmt, damit
- *    die Entwicklung schon weiß, ob Mochipo wach ist.
  * 4. Zähler und Gesundheit kommen in Einklang mit den Werten (`settle`).
  *
- * Platzhalter, nicht entschieden: Die Verdauung läuft im Schlaf normal weiter. Ist ein
+ * Annahme, nicht entschieden: Die Verdauung läuft im Schlaf normal weiter. Ist ein
  * Füllstand leer, beginnt seine Frist nach dem Auffüllen von vorn. Krank macht nur ein
  * Fehler, den der Deckel zählt.
  *
@@ -34,13 +33,17 @@ import { stageIsOver } from "./lifespan";
 import { neglect } from "./mistakes";
 import { CHANNELS } from "./random";
 import { isBedtime, isSleepTime } from "./sleep";
-import type { Catalog, Level, Pet, PetState, PoopCount } from "./types";
+import { isPresent, isStayingUp } from "./state";
+import type { Catalog, Level, PetState, PoopCount, Who } from "./types";
 import { resume, vacationIsOver } from "./vacation";
 import { metabolized } from "./weight";
 import { whine } from "./whining";
 
 /** Eine wache Minute zählt 100 Hundertstel. */
 const AWAKE = 100;
+
+/** Der Weg bis zum nächsten Abbau eines Füllstands, in Hundertstel Minuten. */
+export const wayOf = (everyMinutes: number): number => everyMinutes * AWAKE;
 
 /** Baut einen Füllstand ab, sobald der Weg dahin voll ist. */
 function wearDown(
@@ -52,7 +55,7 @@ function wearDown(
 	// Kein Abbau in dieser Stufe, oder schon leer: Der Weg beginnt später von vorn.
 	if (everyMinutes === null || level === 0) return { level, progress: 0 };
 	const next = progress + step;
-	const full = everyMinutes * AWAKE;
+	const full = wayOf(everyMinutes);
 	return next >= full
 		? { level: (level - 1) as Level, progress: next - full }
 		: { level, progress: next };
@@ -60,7 +63,7 @@ function wearDown(
 
 export function tick(
 	state: PetState,
-	pet: Pick<Pet, "createdAt" | "seed">,
+	pet: Who,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): PetState {
@@ -74,9 +77,9 @@ export function tick(
 
 	// 1. Die vergangene Minute
 	const stage = stageOf(state.stage, catalog);
-	// Ohne Besuch ruhiger (M2.15 c): da schneller, weg langsamer; im Schlaf wie bisher gedämpft
+	// Ohne Besuch ruhiger: da schneller, weg langsamer; im Schlaf dazu gedämpft
 	const base = state.asleep ? balance.sleep.decayPercent : AWAKE;
-	const present = minute <= state.presentUntil;
+	const present = isPresent(state, minute);
 	const step =
 		(base *
 			(present
@@ -97,9 +100,9 @@ export function tick(
 	);
 
 	// Häufchen erscheinen nur, während jemand da ist; sonst warten sie auf den nächsten
-	// Besuch (AE3 a) – Abwesenheit kostet nichts, und beim Öffnen gibt es etwas zu tun.
+	// Besuch – Abwesenheit kostet nichts, und beim Öffnen gibt es etwas zu tun.
 	// Während niemand da ist, läuft nur die Zeit bis zum ersten; die übrigen behalten ihren
-	// Abstand und kommen verteilt über den Besuch, nicht alle beim Öffnen (Philipp, 2026-12-19)
+	// Abstand und kommen verteilt über den Besuch, nicht alle beim Öffnen
 	let { digestion, poops } = state;
 	if (digestion.length > 0) {
 		const waiting = digestion.map((minutes) => Math.max(0, minutes - 1));
@@ -118,10 +121,10 @@ export function tick(
 		neglected.timers.criticalMinutes +
 		(awake && state.health === "critical" ? 1 : 0);
 
-	// 3. Der neue Moment – hier schon bestimmt, damit der Zustand in einem Stück entsteht
-	// Schlafzeit, oder ins Bett gebracht: in der Zubettgehzeit bei ausgeschaltetem Licht (AE1 a)
-	// Nach dem Nachgeben bleibt Mochipo noch wach, auch in der Schlafzeit (M3.15, BD)
-	const stayingUp = state.stayUpUntil !== null && minute < state.stayUpUntil;
+	// 2. Der neue Moment: Schlafzeit, oder ins Bett gebracht (in der Zubettgehzeit bei
+	// ausgeschaltetem Licht). Nach dem Nachgeben bleibt Mochipo noch wach, auch in der
+	// Schlafzeit
+	const stayingUp = isStayingUp(state, minute);
 	const sleepTime = isSleepTime(state, pet, minute, catalog);
 	// Ist das Aufbleiben vorbei, geht das Licht aus: Mochipo schläft im Dunkeln ein, ohne
 	// Pflegefehler „Licht“ – die Folge des Nachgebens ist die zu kurze Nacht, nicht mehr
@@ -138,7 +141,7 @@ export function tick(
 			(!lightOn && isBedtime(state, pet, catalog, balance, minute)));
 	const fallsAsleep = asleep && !state.asleep;
 	const wakesUp = !asleep && state.asleep;
-	// Die Nacht war zu kurz: morgens müde und schlechter gelaunt (M3.15, BD)
+	// Die Nacht war zu kurz: morgens müde und schlechter gelaunt
 	const shortNight = wakesUp && state.stayUpUntil !== null;
 	const { groggyMood, groggyMinutes } = balance.whining;
 
@@ -152,7 +155,7 @@ export function tick(
 			: mood.level,
 		stayUpUntil: shortNight ? null : state.stayUpUntil,
 		groggyUntil: shortNight ? minute + groggyMinutes : state.groggyUntil,
-		// Stoffwechsel (M2.18, AS1): wach zurück zum Normalgewicht, bei Hunger darunter
+		// Stoffwechsel: wach zurück zum Normalgewicht, bei Hunger darunter
 		weight: metabolized(
 			{ ...state, fullness: fullness.level },
 			catalog,
@@ -176,7 +179,7 @@ export function tick(
 		},
 	};
 
-	// 2. Folgen – erst der Tod, dann die Würfe: Wer stirbt, wird nicht noch krank.
+	// 3. Folgen – erst der Tod, dann die Würfe: Wer stirbt, wird nicht noch krank.
 	const { sickness, critical } = balance;
 	if (criticalMinutes >= critical.deathAfterMinutes)
 		next = { ...next, death: { cause: causeOfDeath(next, balance), minute } };

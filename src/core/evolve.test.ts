@@ -1,18 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, DAY } from "./balance";
-
-/** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
-const EMPTY = BALANCE.careMistakes.emptyMinutes;
-
+import { checkCatalog } from "./catalog-check";
 import { affinityOf, chooseForm, enterNextStage, grow, holds } from "./evolve";
-import {
-	CATALOG,
-	checkCatalog,
-	formsOf,
-	PREFERENCE_IDS,
-	TRAIT_IDS,
-} from "./forms";
+import { CATALOG, formsOf, PREFERENCE_IDS, TRAIT_IDS } from "./forms";
 import { initialState } from "./state";
 import { tick } from "./tick";
 import { traitsOf } from "./traits";
@@ -24,6 +15,9 @@ import type {
 	StageTally,
 	TraitId,
 } from "./types";
+
+/** Frist für einen Pflegefehler bei leerer Anzeige, aus den echten Zahlen. */
+const EMPTY = BALANCE.careMistakes.emptyMinutes;
 
 /** Das Ei erscheint um 12 Uhr mittags Ortszeit (11 Uhr UTC, Abstand 60 Minuten). */
 const pet = { createdAt: Date.UTC(2027, 0, 10, 11, 0), seed: 1 };
@@ -37,7 +31,7 @@ type Style = Partial<Record<PreferenceId, number>> & {
 };
 
 /**
- * Vorlieben, die genau diese Züge ergeben (M3.13): Anteil = Zug · `shareForFull`, die
+ * Vorlieben, die genau diese Züge ergeben: Anteil = Zug · `shareForFull`, die
  * Dämpfung `prior` zählt mit. Geht nur, solange die Anteile zusammen unter 1 bleiben.
  */
 function likesFor(style: Style): PetState["likes"] {
@@ -219,7 +213,7 @@ describe("Kind", () => {
 		expect(pick("child", { gourmet: 1, nimble: 0.5 })).toBe("child-gentle");
 	});
 
-	it("wird zur Wasserratte, wenn Wasserratte oder fleißig am stärksten ist (M3.13)", () => {
+	it("wird zur Wasserratte, wenn Wasserratte oder fleißig am stärksten ist", () => {
 		expect(pick("child", { waterbaby: 0.9 })).toBe("child-splashy");
 		expect(pick("child", { diligent: 0.9, nimble: 0.3 })).toBe("child-splashy");
 	});
@@ -230,7 +224,7 @@ describe("Kind", () => {
 });
 
 describe("Jugend", () => {
-	it("wird wild, wenn verspielt oder frech am stärksten ist", () => {
+	it("wird wild, wenn flink oder frech am stärksten ist", () => {
 		expect(pick("teen", { nimble: 0.9 })).toBe("teen-wild");
 		expect(pick("teen", { discipline: 0 })).toBe("teen-wild");
 	});
@@ -240,11 +234,11 @@ describe("Jugend", () => {
 		expect(pick("teen", { discipline: 100 })).toBe("teen-gentle");
 	});
 
-	it("wird rund, wenn verfressen am stärksten ist", () => {
+	it("wird rund, wenn Genießer am stärksten ist", () => {
 		expect(pick("teen", { gourmet: 1 })).toBe("teen-round");
 	});
 
-	it("wird ausgeglichen, wenn kein Zug heraussticht (BB, M3.14)", () => {
+	it("wird ausgeglichen, wenn kein Zug heraussticht", () => {
 		expect(pick("teen", { nimble: 0.2, cuddly: 0.2, gourmet: 0.1 })).toBe(
 			"teen-balanced",
 		);
@@ -257,7 +251,7 @@ describe("Erwachsen", () => {
 	/** Ein Pflegefehler in der Jugend: Sonst würde volle Erziehung zur Geheimform mit dem Stern. */
 	const slip = { teen: { careMistakes: 1, affectionDays: 0, strokes: 0 } };
 
-	it("wird rundlich eher zur runden Form, auch ohne Kuchen (M2.18, AS4 b)", () => {
+	it("wird rundlich eher zur runden Form, auch ohne Kuchen", () => {
 		const teen = BALANCE.stages.teen.normalWeight;
 		const heavy = (percent: number) =>
 			chooseForm(
@@ -293,7 +287,7 @@ describe("Erwachsen", () => {
 	});
 
 	it("zählt brav und frech schwächer als das, was man mit Mochipo tut", () => {
-		// Voll erzogen (0,7) gegen deutlich verspielt (0,85): verspielt gewinnt.
+		// Voll erzogen (0,7) gegen deutlich flink (0,85): flink gewinnt.
 		expect(
 			pick("adult", { discipline: 100, nimble: 0.85, tallies: slip }),
 		).toBe("adult-playful");
@@ -306,7 +300,7 @@ describe("Geheimformen", () => {
 		teen: { careMistakes: 0, affectionDays: 7, strokes: 30 },
 	};
 
-	/** Der Stil, der den Stern verdient: vielseitig, nichts versäumt (seit M3.13). */
+	/** Der Stil, der den Stern verdient: vielseitig, nichts versäumt. */
 	const star = {
 		discipline: 100,
 		nimble: 0.5,
@@ -462,9 +456,9 @@ describe("Jede Form ist erreichbar", () => {
 				waterbaby: 0.5,
 				tallies: perfect,
 			}),
-			// Nichts Besonderes: auf jeder Stufe ausgeglichen (BB, M3.14)
+			// Nichts Besonderes: auf jeder Stufe ausgeglichen
 			life({}, {}, {}, {}),
-			// Neu in M3.13: neugierig, Wasserratte, fleißig
+			// Neugierig, Wasserratte, fleißig
 			life({}, { curious: 1 }, { curious: 1 }, { curious: 1 }),
 			life({}, { waterbaby: 1 }, { waterbaby: 1 }, { waterbaby: 1 }),
 			life(
@@ -656,7 +650,7 @@ describe("Stufenwechsel", () => {
 		});
 	});
 
-	it("behält beim Stufenwechsel den Anteil am Normalgewicht (M2.18)", () => {
+	it("behält beim Stufenwechsel den Anteil am Normalgewicht", () => {
 		const child = played(
 			{},
 			{ stage: "child", form: "child-lively", weight: 13 },
@@ -731,7 +725,7 @@ describe("Ein Leben im Minutentakt", () => {
 			["child", 10 + 1 * DAY],
 			["teen", 10 + 4 * DAY],
 			["adult", 10 + 11 * DAY],
-			// Keine Fehler, keine Zuwendung: 21 Tage erwachsen (seit M3.23, BO).
+			// Keine Fehler, keine Zuwendung: 21 Tage erwachsen.
 			["senior", 10 + 32 * DAY],
 		]);
 		expect(current.death).toEqual({

@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BACKDROPS } from "../src/scene/layout";
-import { CSS, OUT, renderAll, withEdgeColors } from "./backdrops";
+import { BACKDROPS } from "../src/scene/layout.ts";
+import { CSS, OUT, renderAll, withEdgeColors } from "./backdrops.ts";
 
-describe("Hintergründe (M3.20)", () => {
+describe("Hintergründe", () => {
 	const all = renderAll();
 
 	it("gibt es für jeden Ort der Szene, mit und ohne Licht", () => {

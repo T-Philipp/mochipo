@@ -52,7 +52,7 @@ describe("Charakterzüge", () => {
 		}
 	});
 
-	it("messen Vorlieben am Anteil, nicht an der Menge (M3.13)", () => {
+	it("messen Vorlieben am Anteil, nicht an der Menge", () => {
 		// Viel und wenig gespielt, aber derselbe Geschmack: dieselben Züge (bis auf die Dämpfung)
 		const taste = (scale: number) =>
 			traitsOf(
@@ -110,7 +110,7 @@ describe("Charakterzüge", () => {
 			...BALANCE,
 			likes: { ...BALANCE.likes, prior: 0, shareForFull: 0 },
 		};
-		const traits = traitsOf(state(), broken);
+		const traits = traitsOf(state(), undefined, broken);
 		expect(traits.nimble).toBe(0);
 		expect(traits.gourmet).toBe(0);
 	});
@@ -121,7 +121,7 @@ describe("Charakterzüge", () => {
 			likes: { ...BALANCE.likes, prior: 0, shareForFull: 0.5 },
 		};
 		const half = state({}, { likes: { nimble: 1, cuddly: 3 } });
-		expect(traitsOf(half, eager).nimble).toBe(0.5);
+		expect(traitsOf(half, undefined, eager).nimble).toBe(0.5);
 	});
 });
 

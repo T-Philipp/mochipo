@@ -4,15 +4,15 @@ import { BALANCE } from "../../core/balance";
 import { localDay } from "../../core/time";
 import type { Level, PetState } from "../../core/types";
 import { fmt, formName, formReason, t } from "../../i18n";
+import { moodFor } from "../../scene/expression";
 import {
 	FAVORITE,
 	FOUND,
-	moodFor,
 	PUSH,
 	REACTIONS,
+	TIDY,
 	TRICK_SHOWS,
-} from "../../scene/expression";
-import { TIDY } from "../../scene/quirks";
+} from "../../scene/reactions";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";

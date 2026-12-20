@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
+import type { Place } from "./eyes";
 import {
 	buildMouth,
 	MOUTHS,
 	mixMouth,
 	mouthAnchorFromBox,
 	mouthCurves,
-	type Transform,
 } from "./face";
 
 const anchor = mouthAnchorFromBox([0.46, 0.41, 0.54, 0.45]);
-const identity: Transform = (x, y, out, offset) => {
+const identity: Place = (x, y, out, offset = 0) => {
 	out[offset] = x;
 	out[offset + 1] = y;
 };
@@ -104,7 +104,7 @@ describe("buildMouth", () => {
 	});
 
 	it("schickt jeden Punkt durch die Verformung", () => {
-		const shifted: Transform = (x, y, out, offset) => {
+		const shifted: Place = (x, y, out, offset = 0) => {
 			out[offset] = x + 1;
 			out[offset + 1] = y;
 		};

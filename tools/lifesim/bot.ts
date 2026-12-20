@@ -1,32 +1,39 @@
 /**
- * Was ein Bot bei einem Besuch als Nächstes tut (M1.11). Reine Funktion.
+ * Was ein Bot bei einem Besuch als Nächstes tut. `nextAction` schreibt dabei in das
+ * Gedächtnis des Besuchs (`VisitMemory`) und verbraucht Würfe.
  *
  * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: im Schlaf Licht aus und
- * Saubermachen; wach Schimpfen beim Quengeln, Loben im stolzen Moment, Trösten nach einem
- * verlorenen Spiel (wenn das Profil streichelt, M3.22), Medizin, Saubermachen,
+ * Saubermachen; wach Nein oder Nachgeben beim Quengeln, Loben im stolzen Moment, Trösten
+ * nach einem verlorenen Spiel (wenn das Profil streichelt), Medizin, Saubermachen,
  * Waschen, Füttern und Spielen bis voll, einmal Streicheln, zuletzt ab der Zubettgehzeit
  * ins Bett bringen (Licht aus).
  * Wie oft er spielt und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Seine Pflege prägt den Charakter.
  *
- * Seit M3.13 (AX5) wählt er, womit er spielt, aus dem Katalog der Beschäftigungen: Spiele,
- * Spielzeug, Übungen, je nach seinem Liebling öfter das, was darauf einzahlt. Ein neues
- * Spiel im Katalog spielt er also von selbst, ab der Stufe, ab der es das Spiel gibt. Das
- * Gericht wählt er zufällig.
+ * Womit er spielt, wählt er aus dem Katalog der Beschäftigungen: Spiele, Spielzeug,
+ * Übungen, je nach seinem Liebling öfter das, was darauf einzahlt. Ein Spiel, das im
+ * Katalog dazukommt, spielt er also von selbst, ab der Stufe, ab der es das Spiel gibt.
+ * Das Gericht wählt er zufällig.
  */
-import { isProud, wantsComfort } from "../../src/core/actions";
 import { BALANCE } from "../../src/core/balance";
-import { CATALOG, offeredAt, PREFERENCE_IDS } from "../../src/core/forms";
-import { isBedtime, isSleepTime } from "../../src/core/sleep";
+import {
+	CATALOG,
+	hasNeeds,
+	offeredAt,
+	PREFERENCE_IDS,
+	stageOf,
+} from "../../src/core/forms";
+import { mayGoToBed } from "../../src/core/sleep";
+import { holdsOut, isProud, wantsComfort } from "../../src/core/state";
 import type {
 	ActivityDef,
+	Born,
 	CareAction,
-	Pet,
+	Draft,
 	PetState,
 	PreferenceId,
 } from "../../src/core/types";
-import { holdsOut } from "../../src/core/whining";
-import { MAX_PLAYS, type Profile } from "./profiles";
+import type { Profile } from "./profiles";
 
 /** So viel öfter wählt ein Bot, was auf seinen Liebling einzahlt. */
 const FAVOURITE = 4;
@@ -66,11 +73,11 @@ function pick<T>(
 }
 
 /** Was sich der Bot während eines Besuchs merkt. */
-export interface VisitMemory {
+interface VisitMemory {
 	plays: number;
 	stroked: boolean;
 	eggStrokes: number;
-	/** Für dieses Quengeln (Minute) ist entschieden, ob geschimpft wird. */
+	/** Für dieses Quengeln (Minute) ist entschieden, ob der Bot Nein sagt. */
 	whiningDecided: number | null;
 	/** Für diesen stolzen Moment (Ende) ist entschieden, ob gelobt wird. */
 	proudDecided: number | null;
@@ -89,42 +96,35 @@ export const newMemory = (): VisitMemory => ({
 	toy: undefined,
 });
 
-export { MAX_PLAYS };
-/** Beim Ei streichelt er höchstens so oft; das Ei braucht zehn. */
+/**
+ * Beim Ei streichelt er höchstens so oft: mehr, als es zum Schlüpfen braucht
+ * (`stages.egg` in `balance.ts`).
+ */
 export const MAX_EGG_STROKES = 15;
-const FULL = 4;
-
-type Who = Pick<Pet, "createdAt">;
-
-/** Ein Handgriff ohne Zeitpunkt; den setzt der Simulator. */
-export type CareDraft = CareAction extends infer A
-	? A extends CareAction
-		? Omit<A, "at">
-		: never
-	: never;
 
 /** Die nächste Handlung oder `null`, wenn gerade nichts zu tun ist. */
 export function nextAction(
 	state: PetState,
-	pet: Who,
+	pet: Born,
 	profile: Profile,
 	memory: VisitMemory,
 	roll: () => number,
 	taste: PreferenceId | null = null,
-): CareDraft | null {
+): Draft<CareAction> | null {
 	if (state.death || state.vacation) return null;
-	if (state.stage === "egg") {
+	// Das Ei: Es nimmt nur Hilfe beim Schlüpfen an
+	if (!hasNeeds(stageOf(state.stage))) {
 		if (memory.eggStrokes >= MAX_EGG_STROKES) return null;
 		memory.eggStrokes++;
 		return { kind: "stroke" };
 	}
 	if (state.asleep) {
 		if (state.lightOn) return { kind: "light-off" };
-		// Saubermachen geht auch im Schlaf (W4): das Häufchen nach dem Abendessen
+		// Saubermachen geht auch im Schlaf: das Häufchen nach dem Abendessen
 		return state.poops > 0 ? { kind: "clean" } : null;
 	}
 
-	// Quengeln (M3.15): Nein sagen oder nachgeben, je nach Profil
+	// Quengeln: Nein sagen oder nachgeben, je nach Profil
 	if (state.whining && memory.whiningDecided !== state.whining.since) {
 		memory.whiningDecided = state.whining.since;
 		return { kind: roll() < profile.discipline ? "scold" : "give-in" };
@@ -135,13 +135,13 @@ export function nextAction(
 		if (roll() < profile.discipline) return { kind: "praise" };
 		memory.proudDecided = state.proudUntil;
 	}
-	// Nach einem verlorenen Spiel tröstet, wer streichelt (M3.22)
+	// Nach einem verlorenen Spiel tröstet, wer streichelt
 	if (profile.strokes && wantsComfort(state)) return { kind: "stroke" };
-	// Nach dem Nachgeben lässt Mochipo Medizin und Waschen eine Weile nicht zu (M3.15)
+	// Nach dem Nachgeben lässt Mochipo Medizin und Waschen eine Weile nicht zu
 	if (state.illness && !holdsOut(state, "medicine"))
 		return { kind: "medicine" };
 	if (state.poops > 0) return { kind: "clean" };
-	// Flecken einzeln abwaschen (M2.15 f, AE2)
+	// Flecken einzeln abwaschen
 	if (state.spots > 0 && !holdsOut(state, "wash")) return { kind: "wash" };
 	// Ballspielen dauert ein paar Treffer, bis die Laune einen Punkt steigt
 	if (memory.toyLeft > 0) {
@@ -152,7 +152,7 @@ export function nextAction(
 		taste === "gourmet"
 			? Math.max(profile.snackShare, GOURMET_SNACKS)
 			: profile.snackShare;
-	if (state.fullness < FULL) {
+	if (state.fullness < BALANCE.maxLevel) {
 		if (roll() < snackShare) return { kind: "snack" };
 		const dish = pick(DISHES, () => 1, roll());
 		return { kind: "meal", ...named(dish?.id) };
@@ -161,10 +161,10 @@ export function nextAction(
 		taste === "cuddly"
 			? Math.min(profile.maxPlays, CUDDLY_PLAYS)
 			: profile.maxPlays;
-	if (state.mood < FULL && memory.plays < maxPlays) {
+	if (state.mood < BALANCE.maxLevel && memory.plays < maxPlays) {
 		memory.plays++;
-		// Was es auf dieser Stufe schon gibt (M3.23, BO): Übungen ab dem Kind, das Küchenspiel
-		// ab der Jugend
+		// Was es auf dieser Stufe schon gibt: Übungen ab dem Kind, das Küchenspiel ab der
+		// Jugend
 		const offered = JOYS.filter((activity) => offeredAt(activity, state.stage));
 		// Erst die Vorliebe, dann eine Beschäftigung dazu: Mehr Einträge im Katalog für eine
 		// Vorliebe heißen nicht, dass sie öfter gewählt wird
@@ -195,11 +195,9 @@ export function nextAction(
 		memory.stroked = true;
 		return { kind: "stroke" };
 	}
-	// Ab der Zubettgehzeit bringt der Bot Mochipo ins Bett (M2.15 f, AE1 a). Die Nachteule
-	// macht das Licht erst aus, wenn Mochipo schon schläft (oben) – sie will noch spielen
-	if (profile.earlyBed === false) return null;
-	const bedtime =
-		isBedtime(state, pet) || isSleepTime(state, pet, state.minute);
-	if (state.lightOn && bedtime) return { kind: "light-off" };
+	// Ab der Zubettgehzeit bringt der Bot Mochipo ins Bett. Die Nachteule macht das Licht
+	// erst aus, wenn Mochipo schon schläft (oben) – sie will noch spielen
+	if (!profile.earlyBed) return null;
+	if (state.lightOn && mayGoToBed(state, pet)) return { kind: "light-off" };
 	return null;
 }

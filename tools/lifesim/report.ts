@@ -1,8 +1,10 @@
 /**
- * Bericht des Lebenslauf-Simulators (M1.11): fasst die Leben je Profil zu Tabellen in
- * Markdown zusammen. Reine Funktionen; die Ausgabe hängt nur von den Ergebnissen ab.
+ * Bericht des Lebenslauf-Simulators: fasst die Leben je Profil zu Tabellen in Markdown
+ * zusammen. Reine Funktionen; die Ausgabe hängt nur von den Ergebnissen ab.
  */
+import { HOUR } from "../../src/core/balance";
 import { CATALOG } from "../../src/core/forms";
+import { CARE_MISTAKE_KINDS } from "../../src/core/mistakes";
 import type {
 	CareMistakeKind,
 	Catalog,
@@ -12,6 +14,7 @@ import type {
 import {
 	ACTION_SECONDS,
 	type LifeResult,
+	noVisits,
 	STAY_MINUTES,
 	type StageVisits,
 	UPBRINGING_DAYS,
@@ -39,8 +42,9 @@ export const num = (value: number, digits = 0) =>
 	Number.isNaN(value) ? "–" : value.toFixed(digits).replace(".", ",");
 const percent = (part: number, whole: number) =>
 	whole === 0 ? "–" : `${num((100 * part) / whole)} %`;
-const clock = (minutes: number) =>
-	`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+/** Uhrzeit (Minuten seit Mitternacht) als „H:MM“. */
+const clockText = (minutes: number) =>
+	`${Math.floor(minutes / HOUR)}:${String(minutes % HOUR).padStart(2, "0")}`;
 
 const table = (head: readonly string[], rows: readonly (readonly string[])[]) =>
 	[
@@ -55,12 +59,12 @@ const CAUSES: readonly [DeathCause | null, string][] = [
 	["sickness", "Krankheit"],
 	[null, "lebt noch"],
 ];
-const MISTAKES: readonly [CareMistakeKind, string][] = [
-	["hunger", "Hunger"],
-	["mood", "Laune"],
-	["poop", "Häufchen"],
-	["light", "Licht"],
-];
+const MISTAKES: Readonly<Record<CareMistakeKind, string>> = {
+	hunger: "Hunger",
+	mood: "Laune",
+	poop: "Häufchen",
+	light: "Licht",
+};
 const SOURCES: Readonly<Record<UpbringingSource, string>> = {
 	no: "Nein",
 	praise: "Loben",
@@ -79,26 +83,14 @@ const STAGES: readonly [StageId, string][] = [
 	["senior", "Senior"],
 ];
 
+/** Die Besuche aller Leben zusammen, in einer Stufe oder in allen. */
 function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
-	const sum: StageVisits = {
-		visits: 0,
-		useful: 0,
-		empty: 0,
-		busyMinutes: 0,
-		weightPercent: 0,
-		round: 0,
-		light: 0,
-	};
+	const sum = noVisits();
+	const fields = Object.keys(sum) as (keyof StageVisits)[];
 	for (const life of lives)
 		for (const [id, tally] of Object.entries(life.visits)) {
 			if (!tally || (stage && id !== stage)) continue;
-			sum.visits += tally.visits;
-			sum.useful += tally.useful;
-			sum.empty += tally.empty;
-			sum.busyMinutes += tally.busyMinutes;
-			sum.weightPercent += tally.weightPercent;
-			sum.round += tally.round;
-			sum.light += tally.light;
+			for (const field of fields) sum[field] += tally[field];
 		}
 	return sum;
 }
@@ -158,10 +150,10 @@ export function report(
 			],
 			profiles.map((profile) => [
 				profile.label,
-				profile.weekday.map(clock).join(", "),
+				profile.weekday.map(clockText).join(", "),
 				profile.weekendPause
 					? "Pause Fr abends bis So abends"
-					: profile.weekend.map(clock).join(", "),
+					: profile.weekend.map(clockText).join(", "),
 				profile.skipVisit || profile.skipDay
 					? `${percent(profile.skipVisit, 1)} der Besuche, ${percent(profile.skipDay, 1)} der Tage`
 					: "nie",
@@ -217,10 +209,10 @@ export function report(
 		"## Pflegefehler nach Art (Mittel je Leben)",
 		"",
 		table(
-			["Profil", ...MISTAKES.map(([, label]) => label)],
+			["Profil", ...CARE_MISTAKE_KINDS.map((kind) => MISTAKES[kind])],
 			profiles.map((profile) => [
 				profile.label,
-				...MISTAKES.map(([kind]) =>
+				...CARE_MISTAKE_KINDS.map((kind) =>
 					num(mean(of(profile).map((life) => life.mistakes[kind])), 1),
 				),
 			]),

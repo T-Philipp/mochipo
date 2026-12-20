@@ -5,8 +5,8 @@
  */
 import type { PetState } from "../../core/types";
 import { holdsOut } from "../../core/whining";
-import { UNWILLING } from "../../scene/expression";
 import type { MoodName } from "../../scene/moods";
+import { UNWILLING } from "../../scene/reactions";
 import type { ScreenPoint } from "../../scene/stage";
 import type { Game } from "./game";
 import type { PlaceName } from "./places";

@@ -1,18 +1,19 @@
 /**
- * Eigenheiten (M3.16, BN): Wie sich die Charakterzüge zeigen, ohne starre Charaktere. Die
+ * Eigenheiten: Wie sich die Charakterzüge zeigen, ohne starre Charaktere. Die
  * drei Bewegungs-Charaktere (`character.ts`) bleiben; dazu bringt jede Vorliebe eigene
  * Einfälle und kleine optische Merkmale mit, je stärker, desto deutlicher. Züge mischen
  * sich: Ein Mochipo kann neugierig und Genießer zugleich sein. Dazu wird der Senior mit
  * jedem Tag ruhiger, und ein braves Mochipo zeigt kleine gute Gewohnheiten.
  *
  * Reine Daten und Funktionen. Alle Zahlen hier sind Darstellung, keine Spielregeln, und
- * Platzhalter: Philipp sieht sie in der Werkbank und im Spiel an.
+ * Platzhalter bis nach der Testwoche.
  */
-import { DAY } from "../core/balance";
+import { BALANCE, DAY } from "../core/balance";
 import { PREFERENCE_IDS } from "../core/forms";
+import { clamp } from "../core/math";
 import type { PetState, PreferenceId, Traits } from "../core/types";
-import type { Reaction } from "./character";
 import type { EffectName } from "./effects";
+import type { Reaction } from "./reactions";
 
 /** Was die Bühne aus den Eigenheiten macht. 1 heißt bei Faktoren: wie sonst. */
 export interface StageQuirks {
@@ -49,20 +50,6 @@ export const NO_QUIRKS: StageQuirks = {
 	idleEvery: 1,
 	effects: {},
 	acts: [],
-};
-
-/** Alle Züge bei 0: zum Ansehen in der Werkbank und für Tests. */
-export const NO_TRAITS: Traits = {
-	nimble: 0,
-	curious: 0,
-	waterbaby: 0,
-	diligent: 0,
-	cuddly: 0,
-	gourmet: 0,
-	obedient: 0,
-	cheeky: 0,
-	"night-owl": 0,
-	round: 0,
 };
 
 /** Ab dieser Stärke zeigt sich eine Vorliebe; bei 1 voll. */
@@ -104,14 +91,17 @@ export const LIKE_ACTS: Readonly<Record<PreferenceId, Reaction>> = {
 
 /** Wie deutlich sich eine Vorliebe zeigt, 0..1. */
 export const showing = (strength: number) =>
-	Math.max(0, Math.min(1, (strength - SHOWS_FROM) / (1 - SHOWS_FROM)));
+	clamp((strength - SHOWS_FROM) / (1 - SHOWS_FROM), 0, 1);
+
+/** So viel ruhiger wird der Senior je Tag. */
+const VIGOR_PER_DAY = 0.08;
+/** Ruhiger als so wird er nicht. */
+export const VIGOR_LEAST = 0.6;
 
 /**
- * Lebenskraft (M3.16, Ablauf „Abschied“ in `docs/design.md`): Der Senior wird mit jedem Tag
+ * Lebenskraft (Ablauf „Abschied“ in `docs/design.md`): Der Senior wird mit jedem Tag
  * ruhiger, bis auf `VIGOR_LEAST`. Sonst 1.
  */
-const VIGOR_PER_DAY = 0.08;
-export const VIGOR_LEAST = 0.6;
 export function vigorOf(
 	state: Pick<PetState, "stage" | "livedMinutes" | "stageEnteredAt">,
 ): number {
@@ -153,45 +143,23 @@ export function quirksOf(traits: Traits, vigor = 1): StageQuirks {
 	};
 }
 
-/**
- * Brave Gewohnheiten (BH, BN): ab `HABITS_FROM` Erziehung, mit steigender öfter, bis
- * `HABITS_AT_FULL` bei 100 %. Darunter nie.
- */
-const HABITS_FROM = 50;
+/** Ab diesem Anteil der vollen Erziehung zeigen sich brave Gewohnheiten. */
+const HABITS_FROM = 0.5;
+/** So oft zeigt sich eine Gewohnheit bei voller Erziehung. */
 const HABITS_AT_FULL = 0.7;
+
+/**
+ * Brave Gewohnheiten (`BOW`, `GOOD_NIGHT`, `TIDY` in `reactions.ts`): ab `HABITS_FROM`
+ * Erziehung, mit steigender öfter, bis `HABITS_AT_FULL` bei voller Erziehung. Darunter nie.
+ */
 export function habitChance(discipline: number): number {
-	if (discipline < HABITS_FROM) return 0;
+	const full = BALANCE.discipline.max;
+	const from = HABITS_FROM * full;
+	if (discipline < from) return 0;
 	return (
-		(HABITS_AT_FULL * Math.min(100 - HABITS_FROM, discipline - HABITS_FROM)) /
-		(100 - HABITS_FROM)
+		(HABITS_AT_FULL * Math.min(full - from, discipline - from)) / (full - from)
 	);
 }
-
-/** Bedankt sich nach dem Essen mit einer kleinen Verbeugung. */
-export const BOW: Reaction = {
-	seconds: 1.5,
-	eyes: "happy",
-	mouth: "smile",
-	clip: "bow",
-	sound: "hum",
-};
-
-/** Wiegt sich beim Licht aus zum „gute Nacht“, das Blättchen schwingt mit. */
-export const GOOD_NIGHT: Reaction = {
-	seconds: 2.4,
-	eyes: "happy",
-	mouth: "smile",
-	clip: "sway",
-	sound: "coo",
-};
-
-/** Räumt den Ball nach dem Spielen zur Seite: ein kleiner Stups. */
-export const TIDY: Reaction = {
-	seconds: 0.8,
-	eyes: "happy",
-	mouth: "smile",
-	clip: "hop",
-};
 
 /** Wählt einen Einfall der Vorlieben nach ihren Gewichten; `undefined`: einen eigenen. */
 export function pickQuirkAct(

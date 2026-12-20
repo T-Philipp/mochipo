@@ -1,8 +1,9 @@
 /**
- * Augen der Figur (M2.3, aus der Bühne der Werkbank herausgezogen): Wechsel zwischen
- * Zuständen, Öffnung der Lider und Lage eines Auges auf dem verformten Körper.
- * Reine Funktionen, ohne Browser.
+ * Augen der Figur: Wechsel zwischen Zuständen, Öffnung der Lider und Lage eines Auges auf
+ * dem verformten Körper. Reine Funktionen, ohne Browser.
  */
+import { clamp } from "../core/math";
+import type { EyeState } from "./face";
 
 /** Dauer des Wechsels zwischen zwei Augenzuständen in Sekunden: zu, tauschen, auf. */
 export const EYE_SWAP = 0.16;
@@ -11,7 +12,7 @@ export const EYE_SLIT = 0.06;
 
 export interface EyeMotion {
 	/** Der Zustand, dessen Bild gerade zu sehen ist. */
-	readonly shown: string;
+	readonly shown: EyeState;
 	/** Rest des laufenden Wechsels in Sekunden; 0 = kein Wechsel. */
 	readonly swap: number;
 }
@@ -22,7 +23,7 @@ export interface EyeMotion {
  */
 export function stepEyes(
 	eyes: EyeMotion,
-	wanted: string,
+	wanted: EyeState,
 	seconds: number,
 ): EyeMotion {
 	if (eyes.swap > 0) {
@@ -51,14 +52,18 @@ export function eyeOpening(
 	return Math.max(EYE_SLIT, lid * swap);
 }
 
-/** Ein Auge in Ruhe: Mitte und Ecken seines Bildausschnitts relativ zur Mitte. */
-export interface EyeRest {
-	readonly x: number;
-	readonly y: number;
+/** Umriss eines Auges relativ zu seiner Mitte (aus `outlines` der Figur). */
+export interface Outline {
 	readonly left: number;
 	readonly right: number;
 	readonly bottom: number;
 	readonly top: number;
+}
+
+/** Ein Auge in Ruhe: Mitte und Ecken seines Bildausschnitts relativ zur Mitte. */
+export interface EyeRest extends Outline {
+	readonly x: number;
+	readonly y: number;
 }
 
 /** Bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur. */
@@ -71,10 +76,11 @@ export type Place = (
 
 /** So stark folgen die Augen der Verzerrung des Gelees: Sie sitzen darauf, zerfließen aber nicht ganz mit. */
 const FOLLOW = 0.6;
+/** Abstand der Messpunkte, mit denen `eyeFrame` die Verformung abliest. */
 const STEP = 0.01;
-const here = [0, 0];
-const right = [0, 0];
-const above = [0, 0];
+const probe = [0, 0];
+const probeRight = [0, 0];
+const probeAbove = [0, 0];
 
 /**
  * Lage eines Auges auf dem verformten Körper: Mitte samt Blick (`x`, `y`) und wie der Körper
@@ -96,23 +102,23 @@ export function eyeFrame(
 	gazeX: number,
 	gazeY: number,
 ): EyeFrame {
-	place(eye.x, eye.y, here);
-	place(eye.x + STEP, eye.y, right);
-	place(eye.x, eye.y + STEP, above);
-	const [cx = 0, cy = 0] = here;
+	place(eye.x, eye.y, probe);
+	place(eye.x + STEP, eye.y, probeRight);
+	place(eye.x, eye.y + STEP, probeAbove);
+	const [cx = 0, cy = 0] = probe;
 	return {
 		x: cx + gazeX,
 		y: cy + gazeY,
-		ax: 1 + (((right[0] ?? 0) - cx) / STEP - 1) * FOLLOW,
-		ay: (((right[1] ?? 0) - cy) / STEP) * FOLLOW,
-		bx: (((above[0] ?? 0) - cx) / STEP) * FOLLOW,
-		by: 1 + (((above[1] ?? 0) - cy) / STEP - 1) * FOLLOW,
+		ax: 1 + (((probeRight[0] ?? 0) - cx) / STEP - 1) * FOLLOW,
+		ay: (((probeRight[1] ?? 0) - cy) / STEP) * FOLLOW,
+		bx: (((probeAbove[0] ?? 0) - cx) / STEP) * FOLLOW,
+		by: 1 + (((probeAbove[1] ?? 0) - cy) / STEP - 1) * FOLLOW,
 	};
 }
 
 /**
  * Derselbe Rahmen ohne Strecken und Scheren, nur gleichmäßig so groß wie das Auge: für die
- * Glanzpunkte (M3.17), die beim Verformen nicht mitverzerren sollen.
+ * Glanzpunkte, die beim Verformen nicht mitverzerren sollen.
  */
 export function rigidFrame(frame: EyeFrame): EyeFrame {
 	const scale = Math.sqrt(
@@ -151,38 +157,6 @@ export function frameQuad(
 	framePoint(frame, right, top, out, 6);
 }
 
-/**
- * Ecken eines Auges auf dem verformten Körper: unten links, unten rechts, oben links,
- * oben rechts – je x und y nach `out`. Die Mitte wandert ganz mit, die Form nur zum Teil.
- * `open` staucht das Auge um seine Mitte, `gazeX` und `gazeY` verschieben den Blick.
- * So wechseln die Zustände ohne Lid (Lachen, zu, Spirale, zusammengekniffen).
- */
-export function eyeQuad(
-	place: Place,
-	eye: EyeRest,
-	open: number,
-	gazeX: number,
-	gazeY: number,
-	out: Float32Array | number[],
-): void {
-	frameQuad(
-		eyeFrame(place, eye, gazeX, gazeY),
-		eye.left,
-		eye.right,
-		eye.bottom * open,
-		eye.top * open,
-		out,
-	);
-}
-
-/** Umriss eines Auges relativ zu seiner Mitte (aus `outlines` der Figur). */
-export interface Outline {
-	readonly left: number;
-	readonly right: number;
-	readonly bottom: number;
-	readonly top: number;
-}
-
 /** Ab dieser Öffnung ist das Lid ganz oben und nicht mehr zu sehen. */
 export const LID_HIDDEN = 0.98;
 
@@ -199,7 +173,7 @@ export interface Lid {
 }
 
 /**
- * Das Lid (M3.17, BT): Statt das Auge zu stauchen, deckt es das Auge von oben ab. `open` 1
+ * Das Lid: Statt das Auge zu stauchen, deckt es das Auge von oben ab. `open` 1
  * zeigt alles, kleiner fällt das Lid über den Umriss. Der Lidstrich ist so breit wie das
  * Auge auf seiner Höhe; `thickness` ist seine Stärke, damit er die Schnittkante deckt.
  */
@@ -216,7 +190,7 @@ export function lidOf(
 	const halfWidth = (outline.right - outline.left) / 2;
 	const t = halfHeight > 0 ? (y - middleY) / halfHeight : 0;
 	return {
-		top: Math.max(eye.bottom, Math.min(eye.top, y + thickness / 2)),
+		top: clamp(y + thickness / 2, eye.bottom, eye.top),
 		line: {
 			x: (outline.left + outline.right) / 2,
 			y,
@@ -246,7 +220,7 @@ export function cutUvs(
 }
 
 /**
- * Zittern der Glanzpunkte bei feuchten Augen (M3.17, BT): ein kleiner Versatz relativ zur
+ * Zittern der Glanzpunkte bei feuchten Augen: ein kleiner Versatz relativ zur
  * Augenmitte, `amount` in Bildkoordinaten. Beide Augen zittern etwas verschieden.
  */
 export function shimmer(

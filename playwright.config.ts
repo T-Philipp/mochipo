@@ -1,10 +1,10 @@
 /**
- * End-to-End-Test (M2.11): Playwright spielt ganze Leben im echten Spiel und spult dabei die
- * Uhr des Browsers vor (`page.clock`), ohne Testcode in der App (Philipp, 2026-12-17, AK).
+ * End-to-End-Test: Playwright spielt ganze Leben im echten Spiel und spult dabei die Uhr des
+ * Browsers vor (`page.clock`), ohne Testcode in der App.
  *
  * Läuft nicht in `npm run check` und nicht bei jedem Push, sondern auf Knopfdruck: lokal mit
  * `npm run e2e`, in GitHub über „Actions → End-to-End-Test → Run workflow“ – etwa beim
- * Abschluss eines Meilensteins (AK4).
+ * Abschluss eines Meilensteins.
  *
  * Geprüft wird der Build, wie er ausgeliefert wird (`vite preview`). Der Service Worker ist
  * abgeschaltet: Er gehört nicht zu dem, was hier geprüft wird, und hielte sonst alte
@@ -28,7 +28,7 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		browserName: "chromium",
-		// Ein Handy hochkant, wie in den bisherigen Prüfungen
+		// Ein Handy hochkant
 		viewport: { width: 384, height: 824 },
 		deviceScaleFactor: 1,
 		locale: "de-DE",
@@ -39,7 +39,7 @@ export default defineConfig({
 		actionTimeout: 10_000,
 	},
 	webServer: {
-		command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+		command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
 		url: `http://localhost:${PORT}`,
 		reuseExistingServer: false,
 		timeout: 180_000,

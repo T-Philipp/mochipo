@@ -1,15 +1,14 @@
-"""Grundfigur und Look (M3.1): baut die Szene „Mochi“ im Look von Testrender 04.
+"""Grundfigur und Look: baut die Szene „Mochi“.
 
 Körper, Augen mit Glanzpunkten, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera,
-Welt, Render-Einstellungen und die Freestyle-Kontur. Entstanden in der Planungssitzung vom
-2026-12-15 als `entwurf_testrender04.py`, seit M3.1 (2026-12-18, AV) `base.py`: Jede Form
-(`formen.py`) und das Ei (`ei.py`, bis M3.19 `entwurf_ei.py`) bauen darauf auf.
-Geprüft am 2026-12-15 in Blender 5.3.1: reproduziert Testrender 04 (docs/bilder/testrender-04-transparent.png).
-Aufruf in Blender 5.3:  blender -b -P blender/base.py -- /pfad/ausgabe.png
-Ohne Pfad wird nur die Szene „Mochi“ gebaut.
+Welt, Render-Einstellungen und die Freestyle-Kontur. Jede Form (`formen.py`), das Ei (`ei.py`)
+und das Icon (`icon.py`) bauen darauf auf: Sie laden die Datei mit `runpy.run_path` und wandeln
+die Form über die globale Variable `FORM` ab (siehe `DEFAULTS`).
 
-Andere Skripte können die Form über die globale Variable `FORM` abwandeln (siehe `DEFAULTS`).
-Ohne `FORM` entsteht genau Testrender 04.
+Ohne `FORM` entsteht genau Testrender 04 (`docs/bilder/testrender-04-transparent.png`).
+Direkt aufgerufen rendert die Datei dieses Bild, wenn ein Pfad nach „--“ steht:
+    blender -b -P blender/base.py -- /pfad/ausgabe.png
+Als Bibliothek geladen rendert sie nie.
 """
 
 import math
@@ -31,7 +30,7 @@ DEFAULTS = {
     "eye_size": 1.0,
     "blush": (0.6, -0.06),
     "mouth_z": -0.03,
-    # Seit M3.12: Silhouette und Gesicht je Form. Die Vorgaben ändern nichts.
+    # Silhouette und Gesicht je Form. Die Vorgaben ändern nichts.
     "pinch": 0.0,  # nach oben schmaler (positiv) oder breiter (negativ)
     # Ausbuchtungen für Zipfel, Öhrchen, Herzform, Tropfrand: Richtung (x, y, z) vom Mittelpunkt,
     # Höhe in Radien (negativ = Delle), Breite in Grad, Spitze (1 = Kegel, 2 = rund)
@@ -149,7 +148,7 @@ for sx in (-1, 1):
     ew, eh = F["eye_shape"]
     place(f"Eye{sx}", ex, ez, (0.165 * E * ew, 0.185 * E * eh, 0.07 * E), eye_m, 0.01 * S)
     for dx, dz, r in ((0.05, 0.06, 0.05), (-0.045, -0.055, 0.024)):
-        # Je Auge benannt: Die Glanzpunkte sind im Spiel eine eigene Ebene (M3.17)
+        # Je Auge benannt: Die Glanzpunkte sind im Spiel eine eigene Ebene
         place(f"Glint{sx}", ex + dx * E, ez + dz * E, (r * E, r * E, r * 0.4 * E), glint_m, 0.085 * E, noline)
     place(f"Blush{sx}", F["blush"][0] * S * sx, F["blush"][1] * S, (0.13 * S * F["blush_size"], 0.075 * S * F["blush_size"], 0.015 * S), blush_m, 0.005 * S, noline)
 
@@ -233,8 +232,11 @@ ls.collection = noline
 ls.collection_negation = "EXCLUSIVE"
 ls.linestyle.color = F["line"]
 
-argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-if argv:
-    r.filepath = argv[0]
-    r.image_settings.file_format = "PNG"
-    bpy.ops.render.render(write_still=True, scene=sc.name)
+# Nur der direkte Aufruf rendert. Wer die Datei mit `runpy.run_path` lädt, bekommt die Szene und
+# die Helfer, auch wenn sein eigener Aufruf Argumente nach „--“ trägt
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    if argv:
+        r.filepath = argv[0]
+        r.image_settings.file_format = "PNG"
+        bpy.ops.render.render(write_still=True, scene=sc.name)

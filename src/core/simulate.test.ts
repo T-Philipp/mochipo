@@ -60,7 +60,7 @@ const tickTo = (from: PetState, minute: number) =>
 const applied = (state: PetState, action: CareAction) => {
 	const result = applyAction(state, action, pet);
 	const next = result.ok ? result.state : state;
-	// Wie der Kern: Wer etwas einträgt, ist für ein paar Minuten da (M2.15 f, AE3 a)
+	// Wie der Kern: Wer etwas einträgt, ist für ein paar Minuten da
 	return {
 		...next,
 		presentUntil: Math.max(
@@ -514,7 +514,7 @@ describe("Einträge der Oberfläche", () => {
 		});
 	});
 
-	it("Ein Besuch nach einer Weile: Ein sattes Mochipo will manchmal naschen (M3.22, BK)", () => {
+	it("Ein Besuch nach einer Weile: Ein sattes Mochipo will manchmal naschen", () => {
 		const sure = {
 			...BALANCE,
 			whining: { ...BALANCE.whining, onArrivalAtNone: 1, onArrivalAtFull: 1 },
@@ -750,7 +750,7 @@ describe("Regelversion", () => {
 		);
 	});
 
-	it("ergänzt auch bei einer alten Regelversion die fehlenden Felder und setzt das Gewicht (AT2)", () => {
+	it("ergänzt auch bei einer alten Regelversion die fehlenden Felder und setzt das Gewicht", () => {
 		const {
 			temperament: _t,
 			stageCredit: _c,
@@ -767,7 +767,7 @@ describe("Regelversion", () => {
 		expect(result.state).toEqual(tickTo(migrated, rest.minute + 5));
 	});
 
-	it("setzt das Gewicht beim Wechsel von einer Regelversion vor 9 einmalig aufs Normalgewicht (M2.18, AT2)", () => {
+	it("setzt das Gewicht beim Wechsel von einer Regelversion vor 9 einmalig aufs Normalgewicht", () => {
 		const round = child({ weight: 25 });
 		const normal = BALANCE.stages.child.normalWeight;
 		expect(migrate(round, pet, CATALOG, BALANCE, 8).weight).toBe(normal);
@@ -777,7 +777,7 @@ describe("Regelversion", () => {
 		expect(later.snapshot.rules).toBe(RULES_VERSION);
 	});
 
-	it("übernimmt beim Wechsel auf Regelversion 10 die alten Zähler als Vorlieben (M3.13, AX8)", () => {
+	it("übernimmt beim Wechsel auf Regelversion 10 die alten Zähler als Vorlieben", () => {
 		const old = {
 			...child(),
 			style: { ...child().style, plays: 40, strokes: 30, snacks: 6 },
@@ -789,7 +789,7 @@ describe("Regelversion", () => {
 			nimble: 20,
 			curious: 20,
 			cuddly: 30 * BALANCE.likes.stroke,
-			// Mit dem Gewicht, das der Katalog dem Kuchen heute gibt (seit M3.23 halb)
+			// Mit dem Gewicht, das der Katalog dem Kuchen gibt (halb)
 			gourmet: 6 * BALANCE.likes.some,
 		});
 		expect(migrated.likesAt).toBe(old.livedMinutes);

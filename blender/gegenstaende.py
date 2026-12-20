@@ -1,16 +1,14 @@
-"""Effekt-Elemente und Gegenstände (M0.6, M2.4 und folgende): einmal für alle Formen gerendert.
+"""Effekt-Elemente und Gegenstände: einmal für alle Formen gerendert.
 
-Seit M3.1 (2026-12-18, AV) eine eigene Datei; vorher stand alles in `durchstich.py`, das sie
-lädt: `runpy.run_path(…/gegenstaende.py, init_globals=…)` mit der Szene der zuletzt gerenderten
-Form (`entwurf`), dem Ausgabeordner, dem Ei (`ei`, `EGG`) und den Helfern aus `ebenen.py`.
+Kein eigener Aufruf: `figuren.py` lädt die Datei mit `runpy.run_path(…, init_globals=…)` und
+reicht herein, was sie braucht (siehe „Von außen“).
 
-- Effekt-Elemente (Herz, Tropfen, Funkeln, Bläschen, Wölkchen; seit M3.20 Lobestern, Schweißtropfen,
-  Schaum und Bissen) mit je 256 px und `effekte.json`
-- Gegenstände (`ITEM_SHEETS`) mit je 256 px in vier Bildern nach Anlass (seit M3.21, CM4) und
-  `gegenstaende.json`
+- Effekt-Elemente (`EFFECTS`: Herz, Tropfen, Funkeln, Bläschen, Wölkchen, Lobestern,
+  Schweißtropfen, Schaum und Bissen) mit je 256 px und `effekte.json`
+- Gegenstände (`ITEM_SHEETS`) mit je 256 px in vier Bildern nach Anlass, die Symbole für die
+  Oberfläche (`ITEM_SYMBOLS`) und `gegenstaende.json`
 """
 
-import json
 import math
 import os
 import shutil
@@ -20,15 +18,26 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Quaternion, Vector
 
+# --- Von außen: Diese Namen reicht `figuren.py` herein ---
+_given = globals()
+out_dir = _given["out_dir"]  # Ausgabeordner
+look = _given["look"]  # die Szene aus `base.py` samt Helfern, in der zuletzt eine Figur stand
+ei = _given["ei"]  # Bauplan des Eis (`ei.py`)
+ebenen = _given["ebenen"]  # Helfer für die Ebenen (`ebenen.py`)
+EGG = ei["EGG"]
+render, image_box = ebenen["render"], ebenen["image_box"]
+thick_curve, write_json = ebenen["thick_curve"], ebenen["write_json"]
+
 # --- Effekt-Elemente im selben Look, einmal für alle Formen ---
 sc = bpy.data.scenes["Mochi"]
 layer = sc.view_layers[0]
 cam = sc.camera
 r = sc.render
-link, mat, noline = entwurf["link"], entwurf["mat"], entwurf["noline"]
-glint_m, tgt = entwurf["glint_m"], entwurf["tgt"]
-# Die Kontur der Effekte ist für alle Formen gleich: das Blau aus Testrender 04
-sc.view_layers[0].freestyle_settings.linesets[0].linestyle.color = (0.12, 0.26, 0.40)
+link, mat, noline = look["link"], look["mat"], look["noline"]
+glint_m, tgt = look["glint_m"], look["tgt"]
+# Kontur der Effekte und der meisten Gegenstände, für alle Formen gleich: das Blau der Grundfigur
+LINE_COLOR = look["DEFAULTS"]["line"]
+layer.freestyle_settings.linesets[0].linestyle.color = LINE_COLOR
 
 
 def new_mesh(name, build, material, modifiers=()):
@@ -79,10 +88,15 @@ def clear(material):
     return material
 
 
-def glint(name, at, radius):
-    o = new_mesh(name, ball(radius), glint_m)
+def no_line(o):
+    """Nimmt ein Objekt aus der Kontur: Es zieht in die Sammlung `NoLine` um."""
     noline.objects.link(o)
     sc.collection.objects.unlink(o)
+
+
+def glint(name, at, radius):
+    o = new_mesh(name, ball(radius), glint_m)
+    no_line(o)
     o.location = (tgt.location.x + at[0], tgt.location.y + at[1], tgt.location.z + at[2])
     return o
 
@@ -132,7 +146,8 @@ def sweat_shape(co):
     co.z *= 1 + 0.55 * t
     return co
 
-flat = (("SOLIDIFY", {"thickness": 0.12, "offset": 0}), ("BEVEL", {"width": 0.03, "segments": 3}))
+
+sparkle_flat = (("SOLIDIFY", {"thickness": 0.12, "offset": 0}), ("BEVEL", {"width": 0.03, "segments": 3}))
 
 EFFECTS = {
     "heart": [
@@ -147,7 +162,7 @@ EFFECTS = {
         ),
         glint("FxDropGlint", (-0.1, -0.3, -0.1), 0.05),
     ],
-    "sparkle": [new_mesh("FxSparkle", outline(star_points), mat("FxSparkle", (1.0, 0.84, 0.28), rough=0.3, emit=1.1), flat)],
+    "sparkle": [new_mesh("FxSparkle", outline(star_points), mat("FxSparkle", (1.0, 0.84, 0.28), rough=0.3, emit=1.1), sparkle_flat)],
     "bubble": [
         new_mesh(
             "FxBubble",
@@ -157,11 +172,10 @@ EFFECTS = {
         glint("FxBubbleGlint", (-0.14, -0.36, 0.15), 0.06),
     ],
     "puff": [
-        new_mesh("FxPuffA", ball(0.22, (-0.19, 0, -0.06)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
-        new_mesh("FxPuffB", ball(0.24, (0.16, 0, -0.08)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
-        new_mesh("FxPuffC", ball(0.27, (0, 0, 0.1)), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35)),
+        new_mesh(f"FxPuff{key}", ball(radius, at), mat("FxPuff", (1, 1, 1), rough=0.7, emit=0.35))
+        for key, radius, at in (("A", 0.22, (-0.19, 0, -0.06)), ("B", 0.24, (0.16, 0, -0.08)), ("C", 0.27, (0, 0, 0.1)))
     ],
-    # Seit M3.20 (CG7): eigener Stern beim Loben statt des Funkelns, rund und weich wie ein Sticker
+    # Stern beim Loben: rund und weich wie ein Sticker, damit er sich vom Funkeln abhebt
     "star": [
         new_mesh("FxStar", outline(fx_star), mat("FxStar", (1.0, 0.8, 0.22), rough=0.2, coat=1.0, emit=0.25), puffy),
         glint("FxStarGlint", (-0.1, -0.3, 0.12), 0.045),
@@ -175,7 +189,7 @@ EFFECTS = {
         ),
         glint("FxSweatGlint", (-0.08, -0.26, -0.04), 0.045),
     ],
-    # Schaum beim Rubbeln (CG5): ein Häufchen Seifenbläschen, durchscheinend wie die Seifenblase,
+    # Schaum beim Rubbeln: ein Häufchen Seifenbläschen, durchscheinend wie die Seifenblase,
     # damit es nicht wie das Dampfwölkchen aussieht
     "foam": [
         part
@@ -191,7 +205,7 @@ EFFECTS = {
             glint(f"FxFoamGlint{i}", (x - radius * 0.35, -radius - 0.02, z + radius * 0.4), radius * 0.22),
         )
     ],
-    # Bissen im Gelee (CG5): ein weicher Klumpen, hell, damit die Bühne ihn je Essen einfärben kann
+    # Bissen im Gelee: ein weicher Klumpen, hell, damit die Bühne ihn je Essen einfärben kann
     "bite": [
         new_mesh("FxBite", ball(0.3, (0, 0, 0), lambda co: Vector((co.x * 1.1, co.y * 0.8, co.z * 0.85))), mat("FxBite", (1.0, 0.97, 0.92), rough=0.5, coat=0.3, emit=0.1)),
     ],
@@ -205,19 +219,17 @@ os.makedirs(os.path.join(out_dir, "effekte"), exist_ok=True)
 for i, (name, objects) in enumerate(EFFECTS.items()):
     render(sc, os.path.join(out_dir, "effekte", f"{i}-{name}.png"), objects)
 
-with open(os.path.join(out_dir, "effekte.json"), "w", encoding="utf-8") as f:
-    json.dump({"version": 1, "image": "effekte.webp", "sprites": list(EFFECTS)}, f, indent="\t")
-    f.write("\n")
+write_json(os.path.join(out_dir, "effekte.json"), {"version": 1, "image": "effekte.webp", "sprites": list(EFFECTS)})
 
-# --- Gegenstände (M2.4, aus M3.7 vorgezogen): je ein quadratisches Bild, im selben Blickwinkel wie
-# Mochipo. Die Bühne zeichnet sie mit Schwerkraft, Drehung und Kontaktschatten (`src/scene/props.ts`).
+# --- Gegenstände: je ein quadratisches Bild, im selben Blickwinkel wie Mochipo ---
+# Die Bühne zeichnet sie mit Schwerkraft, Drehung und Kontaktschatten (`src/scene/props.ts`).
 # Maße in Metern wie die Figur: Mochipo ist rund 1,25 m breit, das Bild der Figur zeigt 2,9 m
 FIGURE_ORTHO = 2.9
 ITEM_TILE = 256
 ITEM_COLUMNS = 4
-# Kontur feiner als bei der Figur (3 px bei 768 px auf 2,9 m): Die Bühne zeigt Gegenstände
+# Kontur feiner als bei der Figur (`LINE_PX` bei `LINE_AT` auf 2,9 m): Die Bühne zeigt Gegenstände
 # um PROP_SCALE (src/scene/layout.ts) größer, dann ist die Kontur etwas feiner als Mochipos
-FIGURE_LINE = 0.55 * 3.0 / 768
+FIGURE_LINE = 0.55 * ebenen["LINE_PX"] / ebenen["LINE_AT"]
 towards_camera = (cam.matrix_world.translation - tgt.matrix_world.translation).normalized()
 face_camera = Vector((0, 0, 1)).rotation_difference(towards_camera).to_matrix()
 
@@ -328,13 +340,15 @@ def item(name, parts, frame, height, radius=None, glints=(), line=1.0):
     items[name] = {"objects": objects, "frame": frame, "height": height, "radius": radius, "line": line}
 
 
+# Schale der Mahlzeiten als Profil (Radius, Höhe): Reis und Suppe stehen in derselben
+BOWL = [(0, 0), (0.12, 0), (0.13, 0.025), (0.21, 0.07), (0.275, 0.15), (0.3, 0.2), (0.3, 0.215), (0, 0.215)]
 bowl = soft("ItemBowl", (0.42, 0.66, 0.93), rough=0.25, coat=0.8)
 bowl_inside = soft("ItemBowlInside", (0.93, 0.96, 1.0), rough=0.3, coat=0.6)
 rice = soft("ItemRice", (0.99, 0.96, 0.88), rough=0.7, coat=0.0, emit=0.08)
 item(
     "meal",
     [
-        (lathe([(0, 0), (0.12, 0), (0.13, 0.025), (0.21, 0.07), (0.275, 0.15), (0.3, 0.2), (0.3, 0.215), (0, 0.215)]), bowl),
+        (lathe(BOWL), bowl),
         (lathe([(0, 0.18), (0.27, 0.18), (0.285, 0.21), (0, 0.21)]), bowl_inside),
         (ball(0.235, (0, 0, 0.19), lambda co: Vector((co.x, co.y, co.z * 0.5))), rice),
         (
@@ -352,15 +366,15 @@ naruto = items["meal"]["objects"][3]
 naruto.rotation_euler = (math.radians(-35), 0, 0)
 naruto.location += Vector((0.08, -0.1, 0.27))
 
-# --- Abwechslung beim Füttern (M2.15 f): Suppe und Obstteller neben der Reisschale. Gleiche
-# Schale, damit alle drei gleich groß wirken und gleich in der Küche stehen
+# --- Abwechslung beim Füttern: Suppe und Obstteller neben der Reisschale ---
+# Gleiche Schale, damit alle drei gleich groß wirken und gleich in der Küche stehen
 soup = soft("ItemSoup", (1.0, 0.72, 0.38), rough=0.25, coat=0.6, emit=0.06)
 carrot = soft("ItemCarrot", (1.0, 0.55, 0.22), rough=0.4, coat=0.4)
 herb = soft("ItemHerb", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)
 item(
     "meal-soup",
     [
-        (lathe([(0, 0), (0.12, 0), (0.13, 0.025), (0.21, 0.07), (0.275, 0.15), (0.3, 0.2), (0.3, 0.215), (0, 0.215)]), bowl),
+        (lathe(BOWL), bowl),
         (lathe([(0, 0.2), (0.27, 0.2), (0.28, 0.222), (0, 0.226)]), soup),
         (ball(0.04, (-0.08, -0.06, 0.232), lambda co: Vector((co.x, co.y, co.z * 0.5))), carrot),
         (ball(0.036, (0.09, -0.04, 0.232), lambda co: Vector((co.x, co.y, co.z * 0.5))), carrot),
@@ -446,8 +460,7 @@ item(
 )
 for k, (x, z) in enumerate(pores):
     o = new_mesh(f"Item-sponge-pore-{k}", ball(0.016, (x, -0.112, z), lambda co: Vector((co.x, co.y * 0.35, co.z))), sponge_pore)
-    noline.objects.link(o)
-    sc.collection.objects.unlink(o)
+    no_line(o)
     o.location.z -= items["sponge"]["height"] / 2
     items["sponge"]["objects"].append(o)
 
@@ -481,8 +494,7 @@ item(
 )
 # Tupfen ohne Kontur, sonst zerfällt die Kugel in Flecken
 for o in items["toy"]["objects"][1:]:
-    noline.objects.link(o)
-    sc.collection.objects.unlink(o)
+    no_line(o)
 
 # Glanz der Bälle als eigenes Bild: Er dreht sich nicht mit, das Licht bleibt, wo es ist
 shine = clear(mat("ItemShine", (1, 1, 1), rough=0.05, alpha=0.05, coat=1.0, method="BLENDED"))
@@ -492,8 +504,7 @@ item("shine", [(ball(0.2, (0, 0, 0.2)), shine)], frame=0.48, height=0.4, radius=
      glints=[((spot.x, spot.y, spot.z + 0.2), 0.026)])
 for o in items["shine"]["objects"]:
     if o.name not in noline.objects:
-        noline.objects.link(o)
-        sc.collection.objects.unlink(o)
+        no_line(o)
 
 poo = soft("ItemPoop", (0.56, 0.37, 0.25), rough=0.35, coat=0.6)
 item(
@@ -507,7 +518,7 @@ item(
     height=0.36,
 )
 
-# --- Minispiel „Blüten fangen“ (M2.6): Blüte, die vom Himmel trudelt, und der Blütenbaum
+# --- Minispiel „Blüten fangen“: Blüte, die vom Himmel trudelt, und der Blütenbaum ---
 petal_pink = soft("ItemPetal", (1.0, 0.66, 0.78), rough=0.35, coat=0.5, emit=0.12)
 petal_heart = soft("ItemPetalHeart", (1.0, 0.8, 0.25), rough=0.4, coat=0.3, emit=0.1)
 PETAL_LIFT = 0.07
@@ -536,9 +547,7 @@ item(
     line=0.45,
 )
 # Die Mitte ohne Kontur, sonst sitzt ein Ring darum
-heart = items["petal"]["objects"][-1]
-noline.objects.link(heart)
-sc.collection.objects.unlink(heart)
+no_line(items["petal"]["objects"][-1])
 
 bark = soft("ItemBark", (0.6, 0.42, 0.3), rough=0.7, coat=0.0)
 crown_back = soft("ItemCrown", (1.0, 0.72, 0.82), rough=0.45, coat=0.3, emit=0.1)
@@ -557,20 +566,19 @@ item(
     height=1.2,
 )
 
-# --- Verstecken auf der Wiese (M2.15 a2): Busch aus Gelee-Kugeln, groß genug, dass Mochipo
-# dahinter verschwindet; ein einzelnes Blatt für den Blätterregen, der die Sicht kurz verdeckt
+# --- Verstecken auf der Wiese: Busch und Blatt ---
+# Ein Busch aus Gelee-Kugeln, groß genug, dass Mochipo dahinter verschwindet; ein einzelnes Blatt
+# für den Blätterregen, der die Sicht kurz verdeckt
 bush_back = soft("ItemBush", (0.42, 0.78, 0.46), rough=0.4, coat=0.45, emit=0.06)
 bush_front = soft("ItemBushFront", (0.55, 0.87, 0.52), rough=0.4, coat=0.45, emit=0.1)
 bush_bloom = soft("ItemBushBloom", (1.0, 0.7, 0.82), rough=0.35, coat=0.5, emit=0.15)
-BUSH = 0.74  # Maßstab: groß genug für ein Baby, drei passen nebeneinander aufs Handy
-
-
+BUSH_SCALE = 0.74  # Maßstab: groß genug für ein Baby, drei passen nebeneinander aufs Handy
 BUSH_TALL = 1.45  # höher als breit: Mochipo duckt sich dahinter, nur das Blättchen lugt hervor
 
 
 def bush_ball(r, at):
     x, y, z = at
-    return ball(r * BUSH, (x * BUSH, y * BUSH, z * BUSH * BUSH_TALL))
+    return ball(r * BUSH_SCALE, (x * BUSH_SCALE, y * BUSH_SCALE, z * BUSH_SCALE * BUSH_TALL))
 
 
 item(
@@ -588,8 +596,8 @@ item(
         (bush_ball(0.04, (0.27, -0.35, 0.36)), bush_bloom),
         (bush_ball(0.038, (0.05, -0.27, 0.72)), bush_bloom),
     ],
-    frame=1.5 * BUSH * 1.15,
-    height=0.86 * BUSH * BUSH_TALL,
+    frame=1.5 * BUSH_SCALE * 1.15,
+    height=0.86 * BUSH_SCALE * BUSH_TALL,
 )
 
 leaf_green = soft("ItemLeaf", (0.48, 0.82, 0.45), rough=0.4, coat=0.4, emit=0.1)
@@ -601,8 +609,8 @@ item(
     line=0.45,
 )
 
-# --- Flecken auf dem Gelee (M2.15 f, AE2): flach zur Kamera wie die Blütenblätter. Matsch
-# (vom Spielen auf der Wiese), Grasfleck, Krümel (vom Naschen). Die Bühne setzt sie auf den
+# --- Flecken auf dem Gelee: flach zur Kamera wie die Blütenblätter ---
+# Matsch (vom Spielen auf der Wiese), Grasfleck, Krümel (vom Naschen). Die Bühne setzt sie auf den
 # Körper und lässt sie mitwackeln.
 def splat(radius, at, stretch=(1.0, 1.0)):
     """Ein flacher Klecks in der Ebene zur Kamera, um `at` (x, y in der Bildebene) versetzt."""
@@ -654,90 +662,97 @@ item(
     line=0.4,
 )
 
-# --- Seifenblase (M2.15 a3): zarte, hellblaue Kugel mit Glanz, steigt im Bad auf
+# --- Seifenblase: zarte, hellblaue Kugel mit Glanz, steigt im Bad auf ---
 bubble_skin = soft("ItemBubble", (0.72, 0.88, 1.0), rough=0.05, coat=1.0, emit=0.14)
-bubble_r = 0.135
-bubble_spot = towards_camera * bubble_r + Vector((-0.035, 0, 0.035))
+BUBBLE_RADIUS = 0.135
+bubble_spot = towards_camera * BUBBLE_RADIUS + Vector((-0.035, 0, 0.035))
 item(
     "bubble",
-    [(ball(bubble_r, (0, 0, bubble_r)), bubble_skin)],
+    [(ball(BUBBLE_RADIUS, (0, 0, BUBBLE_RADIUS)), bubble_skin)],
     frame=0.36,
-    height=2 * bubble_r,
-    radius=bubble_r,
-    glints=[((bubble_spot.x, bubble_spot.y, bubble_spot.z + bubble_r), 0.022)],
+    height=2 * BUBBLE_RADIUS,
+    radius=BUBBLE_RADIUS,
+    glints=[((bubble_spot.x, bubble_spot.y, bubble_spot.z + BUBBLE_RADIUS), 0.022)],
     line=0.5,
 )
 
-# --- Fundstücke (M2.15 e): Kleinigkeiten, die Mochipo nach einer gewonnenen Runde manchmal
-# findet; sie liegen danach im Zimmer an der Wand. Klein und schlicht, im Gelee-Look
-FIND = 2.3  # so groß, dass man die Funde an der Wand erkennt
+# --- Fundstücke: Kleinigkeiten, die Mochipo nach einer gewonnenen Runde manchmal findet ---
+# Sie liegen danach im Zimmer an der Wand. Klein und schlicht, im Gelee-Look
+FIND_SCALE = 2.3  # Maßstab: so groß, dass man die Funde an der Wand erkennt
 
 
-def flat(radius, at, scale):
-    sx, sy, sz = scale
-    at = tuple(v * FIND for v in at)
-    return ball(radius * FIND, at, lambda co: Vector((co.x * sx, co.y * sy, co.z * sz)))
+def scaled_blobs(factor):
+    """Aufbau gestauchter Kugeln im Maßstab `factor`: Radius, Ort und Stauchung je Achse."""
+
+    def blob(radius, at, scale):
+        sx, sy, sz = scale
+        at = tuple(v * factor for v in at)
+        return ball(radius * factor, at, lambda co: Vector((co.x * sx, co.y * sy, co.z * sz)))
+
+    return blob
 
 
-def fball(radius, at):
-    return ball(radius * FIND, tuple(v * FIND for v in at))
+find_blob = scaled_blobs(FIND_SCALE)
+
+
+def find_ball(radius, at):
+    return ball(radius * FIND_SCALE, tuple(v * FIND_SCALE for v in at))
 
 
 shell_m = soft("ItemFindShell", (1.0, 0.82, 0.74), rough=0.3, coat=0.7, emit=0.05)
 item(
     "find-shell",
-    [(flat(0.05, (dx, 0, 0.03 + abs(dx) * -0.3), (0.45, 0.8, 0.5)), shell_m) for dx in (-0.06, -0.03, 0, 0.03, 0.06)]
-    + [(flat(0.03, (0, 0.02, 0.015), (1.2, 0.6, 0.5)), shell_m)],
-    frame=0.26 * FIND,
-    height=0.08 * FIND,
+    [(find_blob(0.05, (dx, 0, 0.03 + abs(dx) * -0.3), (0.45, 0.8, 0.5)), shell_m) for dx in (-0.06, -0.03, 0, 0.03, 0.06)]
+    + [(find_blob(0.03, (0, 0.02, 0.015), (1.2, 0.6, 0.5)), shell_m)],
+    frame=0.26 * FIND_SCALE,
+    height=0.08 * FIND_SCALE,
     line=0.5,
 )
 item(
     "find-pebble",
-    [(flat(0.06, (0, 0, 0.028), (1.2, 0.9, 0.45)), soft("ItemFindPebble", (0.55, 0.68, 0.82), rough=0.25, coat=0.8))],
-    frame=0.26 * FIND,
-    height=0.06 * FIND,
+    [(find_blob(0.06, (0, 0, 0.028), (1.2, 0.9, 0.45)), soft("ItemFindPebble", (0.55, 0.68, 0.82), rough=0.25, coat=0.8))],
+    frame=0.26 * FIND_SCALE,
+    height=0.06 * FIND_SCALE,
     line=0.5,
 )
 feather_m = soft("ItemFindFeather", (0.98, 0.96, 1.0), rough=0.5, coat=0.2, emit=0.05)
 item(
     "find-feather",
-    [(flat(0.07, (0, 0, 0.02), (0.38, 1.4, 0.15)), feather_m),
-     (flat(0.006, (0, 0.0, 0.03), (1, 18, 1)), soft("ItemFindQuill", (0.75, 0.7, 0.85), rough=0.4))],
-    frame=0.3 * FIND,
-    height=0.05 * FIND,
+    [(find_blob(0.07, (0, 0, 0.02), (0.38, 1.4, 0.15)), feather_m),
+     (find_blob(0.006, (0, 0.0, 0.03), (1, 18, 1)), soft("ItemFindQuill", (0.75, 0.7, 0.85), rough=0.4))],
+    frame=0.3 * FIND_SCALE,
+    height=0.05 * FIND_SCALE,
     line=0.45,
 )
 clover_m = soft("ItemFindClover", (0.4, 0.78, 0.38), rough=0.35, coat=0.5, emit=0.06)
 item(
     "find-clover",
-    [(flat(0.035, (0.03 * math.cos(a), 0.03 * math.sin(a), 0.03), (1, 1, 0.4)), clover_m) for a in (math.pi / 2, math.pi / 2 + 2.1, math.pi / 2 + 4.2)]
-    + [(flat(0.006, (0, -0.04, 0.02), (1, 6, 1)), clover_m)],
-    frame=0.26 * FIND,
-    height=0.06 * FIND,
+    [(find_blob(0.035, (0.03 * math.cos(a), 0.03 * math.sin(a), 0.03), (1, 1, 0.4)), clover_m) for a in (math.pi / 2, math.pi / 2 + 2.1, math.pi / 2 + 4.2)]
+    + [(find_blob(0.006, (0, -0.04, 0.02), (1, 6, 1)), clover_m)],
+    frame=0.26 * FIND_SCALE,
+    height=0.06 * FIND_SCALE,
     line=0.5,
 )
 item(
     "find-marble",
-    [(fball(0.04, (0, 0, 0.04)), soft("ItemFindMarble", (0.55, 0.85, 0.95), rough=0.05, coat=1.0, emit=0.1)),
-     (flat(0.025, (0.01, -0.02, 0.045), (1, 0.4, 0.4)), soft("ItemFindSwirl", (1.0, 0.55, 0.7), rough=0.1, coat=1.0))],
-    frame=0.22 * FIND,
-    height=0.08 * FIND,
-    radius=0.04 * FIND,
+    [(find_ball(0.04, (0, 0, 0.04)), soft("ItemFindMarble", (0.55, 0.85, 0.95), rough=0.05, coat=1.0, emit=0.1)),
+     (find_blob(0.025, (0.01, -0.02, 0.045), (1, 0.4, 0.4)), soft("ItemFindSwirl", (1.0, 0.55, 0.7), rough=0.1, coat=1.0))],
+    frame=0.22 * FIND_SCALE,
+    height=0.08 * FIND_SCALE,
+    radius=0.04 * FIND_SCALE,
     line=0.5,
 )
 star_m = soft("ItemFindStar", (1.0, 0.85, 0.35), rough=0.3, coat=0.6, emit=0.15)
 item(
     "find-star",
-    [(flat(0.03, (0.035 * math.cos(math.pi / 2 + k * 2 * math.pi / 5), 0, 0.04 + 0.035 * math.sin(math.pi / 2 + k * 2 * math.pi / 5)), (0.8, 0.35, 0.8)), star_m) for k in range(5)]
-    + [(flat(0.03, (0, 0, 0.04), (1, 0.4, 1)), star_m)],
-    frame=0.26 * FIND,
-    height=0.12 * FIND,
+    [(find_blob(0.03, (0.035 * math.cos(math.pi / 2 + k * 2 * math.pi / 5), 0, 0.04 + 0.035 * math.sin(math.pi / 2 + k * 2 * math.pi / 5)), (0.8, 0.35, 0.8)), star_m) for k in range(5)]
+    + [(find_blob(0.03, (0, 0, 0.04), (1, 0.4, 1)), star_m)],
+    frame=0.26 * FIND_SCALE,
+    height=0.12 * FIND_SCALE,
     line=0.5,
 )
 
-# --- Lampe im Zimmer (seit 2026-12-17 ein Gegenstand der Bühne statt eines Bildes im Dokument):
-# Stehlampe mit runder Glocke, einmal leuchtend, einmal aus
+# --- Lampe im Zimmer: Stehlampe mit runder Glocke, einmal leuchtend, einmal aus ---
 lamp_wood = soft("ItemLampWood", (0.6, 0.45, 0.34), rough=0.55, coat=0.2)
 LAMP_BASE = lathe([(0, 0), (0.17, 0), (0.185, 0.025), (0.16, 0.06), (0, 0.06)])
 LAMP_STEM = lathe([(0, 0.05), (0.024, 0.05), (0.024, 0.68), (0, 0.68)])
@@ -768,9 +783,9 @@ for name, shade, bulb in [
         height=0.98,
     )
 
-# --- Turnmatte im Zimmer: Mochipo übt daneben Kunststücke. Flach auf dem Boden, drei weiche
-# Polster nebeneinander wie bei einer Faltmatte; die Fugen dazwischen sind die Querrillen. Auf
-# jedem Polster ein hellerer Spiegel, sein Rand wirkt wie eine Naht
+# --- Turnmatte im Zimmer: Mochipo übt daneben Kunststücke ---
+# Flach auf dem Boden, drei weiche Polster nebeneinander wie bei einer Faltmatte; die Fugen
+# dazwischen sind die Querrillen. Auf jedem Polster ein hellerer Spiegel, sein Rand wirkt wie eine Naht
 MAT_WIDTH, MAT_DEPTH, MAT_HEIGHT = 0.8, 0.46, 0.05
 MAT_PADS, MAT_GAP = 3, 0.008
 # Etwas zur Kamera gekippt: Im flachen Blickwinkel der Figur sähe man die Liegefläche sonst kaum
@@ -815,20 +830,17 @@ for k, o in enumerate(items["mat"]["objects"]):
     o.rotation_euler.x = MAT_TILT
     # Die Spiegel ohne Kontur, sonst trägt jedes Polster einen zweiten Umriss
     if k >= MAT_PADS:
-        noline.objects.link(o)
-        sc.collection.objects.unlink(o)
+        no_line(o)
 
 
-# --- Ereignisse (M2.17, AQ5): der Vogel am Fenster (sitzend und fliegend, drei Farben), der
-# Schmetterling (Flügel offen und fast zu, im Wechsel flattert er; zwei Farben) und die
-# Schneeflocke. Sitzen und Fliegen, offen und zu haben je denselben Ausschnitt und Standpunkt:
-# Wechselt die Bühne das Bild, springt nichts
+# --- Ereignisse: Vogel, Schmetterling, Schneeflocke ---
+# Der Vogel am Fenster (sitzend und fliegend, drei Farben), der Schmetterling (Flügel offen und
+# fast zu, im Wechsel flattert er; zwei Farben) und die Schneeflocke. Sitzen und Fliegen, offen
+# und zu haben je denselben Ausschnitt und Standpunkt: Wechselt die Bühne das Bild, springt nichts
 def quiet(name, indices):
     """Teile eines Gegenstands ohne Kontur (Augen, Bäckchen, Tupfen), sonst trägt jedes einen Ring."""
     for k in indices:
-        o = items[name]["objects"][k]
-        noline.objects.link(o)
-        sc.collection.objects.unlink(o)
+        no_line(items[name]["objects"][k])
 
 
 def posed(build, move):
@@ -1010,12 +1022,12 @@ for pose in ("sit", "fly"):
         bird(f"bird-{pose}-{color}", values, pose == "fly")
 
 # Schmetterling von vorn, etwas von oben: Flügel flach zur Kamera, zu heißt fast zusammengeklappt
-# (beide Flügel um BF_FOLD von der Kamera weg). Etwa halb so groß wie der Vogel
-BF_LIFT = 0.09
-BF_TILT = math.radians(-12)
-BF_FOLD = math.radians(62)
-BF_FRAME = 0.26
-bf_body = soft("ItemButterflyBody", (0.36, 0.26, 0.42), rough=0.3, coat=0.6)
+# (beide Flügel um BUTTERFLY_FOLD von der Kamera weg). Etwa halb so groß wie der Vogel
+BUTTERFLY_LIFT = 0.09
+BUTTERFLY_TILT = math.radians(-12)
+BUTTERFLY_FOLD = math.radians(62)
+BUTTERFLY_FRAME = 0.26
+butterfly_body = soft("ItemButterflyBody", (0.36, 0.26, 0.42), rough=0.3, coat=0.6)
 # Vorderflügel, Hinterflügel, Tupfen
 BUTTERFLY_COLORS = {
     "a": ((1.0, 0.86, 0.18), (1.0, 0.74, 0.2), (1.0, 0.42, 0.1), 0.0),
@@ -1023,21 +1035,21 @@ BUTTERFLY_COLORS = {
 }
 
 
-def bf_view(co):
+def butterfly_view(co):
     """Aus der Bildebene (x rechts, y oben, z zur Kamera) in die Welt, etwas von oben gesehen."""
-    v = face_camera @ (Quaternion((1, 0, 0), BF_TILT) @ co)
-    v.z += BF_LIFT
+    v = face_camera @ (Quaternion((1, 0, 0), BUTTERFLY_TILT) @ co)
+    v.z += BUTTERFLY_LIFT
     return v
 
 
-def bf_wing(side, size, angle, root, taper, fold, spots):
+def butterfly_wing(side, size, angle, root, taper, fold, spots):
     """Ein Flügel samt Tupfen (u, v auf dem Flügel, -1..1; Radius); `side` -1 links, 1 rechts."""
     sx, sy, sz = size
 
     def to_view(p):
         p = Quaternion((0, 0, 1), angle) @ Vector((p.x + sx * 0.85, p.y, p.z))
         p = Vector((side * (p.x + root[0]), p.y + root[1], p.z - 0.004))
-        return bf_view(Quaternion((0, 1, 0), side * fold) @ p)
+        return butterfly_view(Quaternion((0, 1, 0), side * fold) @ p)
 
     def on_wing(u, v, out=0.0):
         k = 1 - taper * max(0.0, -u)
@@ -1064,46 +1076,43 @@ def butterfly(name, colors, fold):
             ((0.036, 0.029, 0.005), -0.6, (0.004, -0.01), 0.45, hind_m, [(0.3, 0.0, 0.008)]),
             ((0.05, 0.036, 0.0055), 0.5, (0.004, 0.008), 0.5, fore_m, [(0.38, 0.12, 0.011), (-0.2, -0.25, 0.0065)]),
         ):
-            wing, dots = bf_wing(side, size, angle, root, taper, fold, spots)
+            wing, dots = butterfly_wing(side, size, angle, root, taper, fold, spots)
             parts.append((wing, m))
             for d in dots:
                 spotted.append(len(parts))
                 parts.append((d, dot_m))
     parts += [
-        (ball(1.0, (0, 0, 0), lambda co: bf_view(Vector((co.x * 0.011, co.y * 0.034 - 0.01, co.z * 0.011 + 0.002)))), bf_body),
-        (ball(0.015, (0, 0, 0), lambda co: bf_view(co + Vector((0, 0.03, 0.003)))), bf_body),
+        (ball(1.0, (0, 0, 0), lambda co: butterfly_view(Vector((co.x * 0.011, co.y * 0.034 - 0.01, co.z * 0.011 + 0.002)))), butterfly_body),
+        (ball(0.015, (0, 0, 0), lambda co: butterfly_view(co + Vector((0, 0.03, 0.003)))), butterfly_body),
     ]
     item(
         name,
         parts,
-        frame=BF_FRAME,
-        height=2 * BF_LIFT,
-        glints=[(bf_view(Vector((side * 0.0062, 0.033, 0.0165))), 0.0032) for side in (-1, 1)],
+        frame=BUTTERFLY_FRAME,
+        height=2 * BUTTERFLY_LIFT,
+        glints=[(butterfly_view(Vector((side * 0.0062, 0.033, 0.0165))), 0.0032) for side in (-1, 1)],
         line=0.5,
     )
     quiet(name, spotted)
     # Fühler: dünne Bögen mit Knöpfchen, ohne Kontur
     for side in (-1, 1):
-        points = [bf_view(Vector((side * x, y, 0.004))) for x, y in ((0.005, 0.042), (0.01, 0.06), (0.02, 0.072))]
-        feeler = thick_curve(f"Item-{name}-feeler{side}", points, 0.0016, bf_body, link)
-        knob = new_mesh(f"Item-{name}-knob{side}", ball(0.0045, points[-1]), bf_body)
+        points = [butterfly_view(Vector((side * x, y, 0.004))) for x, y in ((0.005, 0.042), (0.01, 0.06), (0.02, 0.072))]
+        feeler = thick_curve(f"Item-{name}-feeler{side}", points, 0.0016, butterfly_body, link)
+        knob = new_mesh(f"Item-{name}-knob{side}", ball(0.0045, points[-1]), butterfly_body)
         for o in (feeler, knob):
             o.location = tgt.location.copy()
-            o.location.z -= BF_LIFT
-            noline.objects.link(o)
-            sc.collection.objects.unlink(o)
+            o.location.z -= BUTTERFLY_LIFT
+            no_line(o)
             items[name]["objects"].append(o)
 
 
 for variant, values in BUTTERFLY_COLORS.items():
     butterfly(f"butterfly-open-{variant}", values, 0.0)
-    butterfly(f"butterfly-closed-{variant}", values, BF_FOLD)
+    butterfly(f"butterfly-closed-{variant}", values, BUTTERFLY_FOLD)
 
 # Schneeflocke: sechs pummelige Strahlen mit runden Enden, als Metaball verschmolzen (ein Umriss
 # ohne Nähte), dann flach gedrückt und zur Kamera gedreht
 SNOW_LIFT = 0.05
-
-
 SNOW_META = 10  # Metaballs zehnfach groß bauen: Blender lässt keine feinere Auflösung als 5 mm zu
 
 
@@ -1151,8 +1160,7 @@ item(
     line=0.45,
 )
 
-# --- Mehr für die Erwachsenenzeit und die Küche (M3.23, BO, BP) -------------------------------
-# Wandbrett im Zimmer für die späten Funde: ein helles Holzbrett auf zwei Konsolen
+# --- Wandbrett im Zimmer für die späten Funde: ein helles Holzbrett auf zwei Konsolen ---
 shelf_wood = soft("ItemShelf", (0.86, 0.68, 0.5), rough=0.55, coat=0.2)
 shelf_dark = soft("ItemShelfBracket", (0.7, 0.52, 0.38), rough=0.55, coat=0.2)
 item(
@@ -1166,68 +1174,62 @@ item(
     height=0.14,
 )
 
-# Späte Funde (M3.23): nur Erwachsene finden sie, sie stehen auf dem Wandbrett. Kleiner als die
-# frühen (die liegen vorn am Boden), damit vier nebeneinander aufs Brett passen
-SF = 1.8
-
-
-def sflat(radius, at, scale):
-    sx, sy, sz = scale
-    at = tuple(v * SF for v in at)
-    return ball(radius * SF, at, lambda co: Vector((co.x * sx, co.y * sy, co.z * sz)))
-
+# --- Späte Funde: Nur Erwachsene finden sie, sie stehen auf dem Wandbrett ---
+# Kleiner als die frühen (die liegen vorn am Boden), damit vier nebeneinander aufs Brett passen
+LATE_FIND_SCALE = 1.8
+late_find_blob = scaled_blobs(LATE_FIND_SCALE)
 
 acorn_m = soft("ItemFindAcorn", (0.78, 0.52, 0.3), rough=0.3, coat=0.6, emit=0.04)
 acorn_cap = soft("ItemFindAcornCap", (0.55, 0.38, 0.26), rough=0.7, coat=0.1)
 item(
     "find-acorn",
     [
-        (sflat(0.035, (0, 0, 0.038), (1, 1, 1.25)), acorn_m),
-        (sflat(0.04, (0, 0, 0.075), (1, 1, 0.5)), acorn_cap),
-        (sflat(0.008, (0, 0, 0.1), (1, 1, 1.8)), acorn_cap),
+        (late_find_blob(0.035, (0, 0, 0.038), (1, 1, 1.25)), acorn_m),
+        (late_find_blob(0.04, (0, 0, 0.075), (1, 1, 0.5)), acorn_cap),
+        (late_find_blob(0.008, (0, 0, 0.1), (1, 1, 1.8)), acorn_cap),
     ],
-    frame=0.22 * SF,
-    height=0.11 * SF,
+    frame=0.22 * LATE_FIND_SCALE,
+    height=0.11 * LATE_FIND_SCALE,
     line=0.5,
 )
 button_m = soft("ItemFindButton", (0.98, 0.5, 0.6), rough=0.25, coat=0.8, emit=0.05)
 button_hole = soft("ItemFindButtonHole", (0.72, 0.3, 0.4), rough=0.4)
 item(
     "find-button",
-    [(sflat(0.05, (0, 0, 0.05), (1, 0.3, 1)), button_m)]
-    + [(sflat(0.009, (dx, -0.014, 0.05 + dz), (1, 0.4, 1)), button_hole) for dx, dz in ((-0.014, 0.014), (0.014, 0.014), (-0.014, -0.014), (0.014, -0.014))],
-    frame=0.24 * SF,
-    height=0.1 * SF,
+    [(late_find_blob(0.05, (0, 0, 0.05), (1, 0.3, 1)), button_m)]
+    + [(late_find_blob(0.009, (dx, -0.014, 0.05 + dz), (1, 0.4, 1)), button_hole) for dx, dz in ((-0.014, 0.014), (0.014, 0.014), (-0.014, -0.014), (0.014, -0.014))],
+    frame=0.24 * LATE_FIND_SCALE,
+    height=0.1 * LATE_FIND_SCALE,
     line=0.5,
 )
 key_m = soft("ItemFindKey", (1.0, 0.8, 0.36), rough=0.2, coat=0.9, emit=0.08)
 item(
     "find-key",
     [
-        (lambda bm: torus(0.032 * SF, 0.011 * SF, 0)(bm), key_m),
-        (box((0.085 * SF, 0.016 * SF, 0.014 * SF), (0.07 * SF, 0, 0)), key_m),
-        (box((0.016 * SF, 0.03 * SF, 0.014 * SF), (0.1 * SF, -0.018 * SF, 0)), key_m),
-        (box((0.016 * SF, 0.022 * SF, 0.014 * SF), (0.075 * SF, -0.014 * SF, 0)), key_m),
+        (torus(0.032 * LATE_FIND_SCALE, 0.011 * LATE_FIND_SCALE, 0), key_m),
+        (box((0.085 * LATE_FIND_SCALE, 0.016 * LATE_FIND_SCALE, 0.014 * LATE_FIND_SCALE), (0.07 * LATE_FIND_SCALE, 0, 0)), key_m),
+        (box((0.016 * LATE_FIND_SCALE, 0.03 * LATE_FIND_SCALE, 0.014 * LATE_FIND_SCALE), (0.1 * LATE_FIND_SCALE, -0.018 * LATE_FIND_SCALE, 0)), key_m),
+        (box((0.016 * LATE_FIND_SCALE, 0.022 * LATE_FIND_SCALE, 0.014 * LATE_FIND_SCALE), (0.075 * LATE_FIND_SCALE, -0.014 * LATE_FIND_SCALE, 0)), key_m),
     ],
-    frame=0.3 * SF,
-    height=0.09 * SF,
+    frame=0.3 * LATE_FIND_SCALE,
+    height=0.09 * LATE_FIND_SCALE,
     line=0.5,
 )
 # Der Schlüssel steht zur Kamera gedreht wie ein Bild, nicht flach am Boden
 for o in items["find-key"]["objects"]:
     o.rotation_euler = face_camera.to_euler()
-    o.location.z += 0.045 * SF
-    o.location.x -= 0.04 * SF
+    o.location.z += 0.045 * LATE_FIND_SCALE
+    o.location.x -= 0.04 * LATE_FIND_SCALE
 seaglass_m = soft("ItemFindSeaglass", (0.55, 0.9, 0.78), rough=0.15, coat=1.0, emit=0.12)
 item(
     "find-seaglass",
-    [(sflat(0.05, (0, 0, 0.03), (1.15, 0.8, 0.6)), seaglass_m)],
-    frame=0.26 * SF,
-    height=0.07 * SF,
+    [(late_find_blob(0.05, (0, 0, 0.03), (1.15, 0.8, 0.6)), seaglass_m)],
+    frame=0.26 * LATE_FIND_SCALE,
+    height=0.07 * LATE_FIND_SCALE,
     line=0.5,
 )
 
-# Küchenspiel „Rezept“ (M3.23): ein Kochtopf und vier Zutaten
+# --- Küchenspiel „Rezept“: ein Kochtopf und vier Zutaten ---
 pot_m = soft("ItemPot", (0.95, 0.42, 0.36), rough=0.3, coat=0.7)
 pot_rim = soft("ItemPotRim", (0.98, 0.9, 0.86), rough=0.3, coat=0.6)
 pot_inside = soft("ItemPotInside", (0.5, 0.2, 0.2), rough=0.5)
@@ -1244,13 +1246,13 @@ item(
     height=0.31,
 )
 # Zutaten doppelt so groß gebaut wie gezeichnet: Kinder tippen sie an, mindestens 44 px
-ING = 2.0
+INGREDIENT_SCALE = 2.0
 
 
 def grown(name):
-    """Vergrößert einen eben gebauten Gegenstand um ING, mit dem Boden als Bezug."""
+    """Vergrößert einen eben gebauten Gegenstand um INGREDIENT_SCALE, mit dem Boden als Bezug."""
     for o in items[name]["objects"]:
-        o.scale = (ING, ING, ING)
+        o.scale = (INGREDIENT_SCALE, INGREDIENT_SCALE, INGREDIENT_SCALE)
 
 
 carrot_green = soft("ItemCarrotGreen", (0.42, 0.76, 0.36), rough=0.35, coat=0.5)
@@ -1261,8 +1263,8 @@ item(
         (ball(0.02, (-0.015, 0, 0.2), lambda co: Vector((co.x * 0.6, co.y * 0.4, co.z * 1.8))), carrot_green),
         (ball(0.02, (0.015, 0, 0.2), lambda co: Vector((co.x * 0.6, co.y * 0.4, co.z * 1.8))), carrot_green),
     ],
-    frame=0.34 * ING,
-    height=0.24 * ING,
+    frame=0.34 * INGREDIENT_SCALE,
+    height=0.24 * INGREDIENT_SCALE,
     line=0.6,
 )
 grown("ing-carrot")
@@ -1275,24 +1277,23 @@ item(
         (ball(0.075, (0, 0, 0.09), lambda co: Vector((co.x, co.y, max(co.z, -0.01) * 0.8))), shroom_cap),
     ]
     + [(build, shroom_stem) for build in front_dots(0.075, [(0.9, 0.45), (2.3, 0.5), (4.6, 0.25)], 0.01)],
-    frame=0.3 * ING,
-    height=0.16 * ING,
+    frame=0.3 * INGREDIENT_SCALE,
+    height=0.16 * INGREDIENT_SCALE,
     line=0.6,
 )
 grown("ing-mushroom")
 # Die Tupfen sitzen auf der Kappe, nicht auf einer Kugel am Boden; ohne Kontur, sonst Ringe
 for o in items["ing-mushroom"]["objects"][2:]:
-    o.location.z += (0.09 - 0.075) * ING
-    noline.objects.link(o)
-    sc.collection.objects.unlink(o)
+    o.location.z += (0.09 - 0.075) * INGREDIENT_SCALE
+    no_line(o)
 tomato_m = soft("ItemTomato", (0.98, 0.3, 0.28), rough=0.2, coat=0.9, emit=0.04)
 item(
     "ing-tomato",
     [(ball(0.075, (0, 0, 0.068), lambda co: Vector((co.x, co.y, co.z * 0.9))), tomato_m)]
     + [(ball(0.01, (0.016 * math.cos(a), 0.016 * math.sin(a), 0.132), lambda co: Vector((co.x * 1.6, co.y * 0.7, co.z * 0.6))), carrot_green) for a in (0.3, 1.55, 2.8, 4.05, 5.3)]
     + [(ball(0.007, (0, 0, 0.145), lambda co: Vector((co.x, co.y, co.z * 1.8))), carrot_green)],
-    frame=0.26 * ING,
-    height=0.15 * ING,
+    frame=0.26 * INGREDIENT_SCALE,
+    height=0.15 * INGREDIENT_SCALE,
     line=0.6,
 )
 grown("ing-tomato")
@@ -1302,30 +1303,29 @@ item(
     "ing-broccoli",
     [(lathe([(0, 0), (0.03, 0), (0.025, 0.09), (0, 0.09)]), broc_stem)]
     + [(ball(r, at), broc_m) for r, at in ((0.05, (0, 0, 0.14)), (0.042, (-0.05, 0, 0.11)), (0.042, (0.05, 0, 0.11)), (0.038, (-0.03, -0.03, 0.17)), (0.038, (0.03, -0.03, 0.17)))],
-    frame=0.3 * ING,
-    height=0.2 * ING,
+    frame=0.3 * INGREDIENT_SCALE,
+    height=0.2 * INGREDIENT_SCALE,
     line=0.6,
 )
 grown("ing-broccoli")
 
-# Ereignisse (M3.23): Marienkäfer, Herbstblätter, Regentropfen, Pfütze
+# --- Ereignisse: Marienkäfer, Herbstblätter, Regentropfen, Pfütze ---
 bug_red = soft("ItemLadybug", (0.95, 0.22, 0.2), rough=0.2, coat=0.9, emit=0.05)
 bug_black = soft("ItemLadybugDots", (0.15, 0.13, 0.16), rough=0.4, coat=0.5)
-BUG = 0.035
+LADYBUG_RADIUS = 0.035
 item(
     "ladybug",
     [
-        (ball(BUG, (0, 0, BUG)), bug_red),
-        (ball(BUG * 0.45, (BUG * 0.95, 0, BUG * 0.7)), bug_black),
+        (ball(LADYBUG_RADIUS, (0, 0, LADYBUG_RADIUS)), bug_red),
+        (ball(LADYBUG_RADIUS * 0.45, (LADYBUG_RADIUS * 0.95, 0, LADYBUG_RADIUS * 0.7)), bug_black),
     ]
-    + [(build, bug_black) for build in front_dots(BUG, [(0.8, 0.5), (2.4, 0.5), (4.4, 0.45)], BUG * 0.14)],
+    + [(build, bug_black) for build in front_dots(LADYBUG_RADIUS, [(0.8, 0.5), (2.4, 0.5), (4.4, 0.45)], LADYBUG_RADIUS * 0.14)],
     frame=0.12,
-    height=BUG * 2,
+    height=LADYBUG_RADIUS * 2,
     line=0.4,
 )
 for o in items["ladybug"]["objects"][2:]:
-    noline.objects.link(o)
-    sc.collection.objects.unlink(o)
+    no_line(o)
 for name, color in (("leaf-orange", (1.0, 0.6, 0.22)), ("leaf-red", (0.9, 0.3, 0.22))):
     item(
         name,
@@ -1352,9 +1352,9 @@ item(
     line=0.5,
 )
 
-# --- Schalenhälften (M2.7): Beim Schlüpfen springt die Schale an der Bruchlinie auf. In echter
-# Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen; `seat`: so
-# hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
+# --- Schalenhälften: Beim Schlüpfen springt die Schale an der Bruchlinie auf ---
+# In echter Größe (`trueSize`: die Bühne vergrößert sie nicht), damit sie genau zum Ei passen;
+# `seat`: so hoch über dem Boden sitzt die Hälfte am ganzen Ei, im Maß der Figur
 egg_r = EGG["radius"]
 egg_middle = ei["GROUND"] - ei["egg_floor"](EGG) * egg_r
 egg_top = egg_middle + EGG["top"] * egg_r
@@ -1384,8 +1384,8 @@ for part, anchor_z, height in (
         "seat": (anchor_z - ei["GROUND"]) / FIGURE_ORTHO,
     }
 
-# --- Splitter (M3.19, CA3): Zeigt sich ein neuer Riss, rieseln zwei, drei davon herab. Gewölbte
-# Scherben in der Farbe der Schale, eine mit Tupfen, mit der Kontur des Eis
+# --- Splitter: Zeigt sich ein neuer Riss, rieseln zwei, drei davon herab ---
+# Gewölbte Scherben in der Farbe der Schale, eine mit Tupfen, mit der Kontur des Eis
 shard_m = clear(mat("ItemShard", EGG["color"], rough=EGG["rough"], emit=EGG["glow"], alpha=0.85, coat=1.0, method="BLENDED"))
 shard_dot = soft("ItemShardDot", EGG["pattern_colors"][0], rough=0.35, coat=0.5)
 shard_flat = (("SOLIDIFY", {"thickness": 0.012, "offset": 0}), ("BEVEL", {"width": 0.004, "segments": 2}))
@@ -1399,10 +1399,9 @@ for shard_name, corners, dot in (
     item(shard_name, shard_parts, frame=0.16, height=0.06, line=0.45)
     items[shard_name]["line_color"] = EGG["line"]
 
-# --- Andenken (M3.18, BV): kleine Anhängsel an Mochipo, je Vorliebe eins, wie Haarspangen. Sie
-# kleben an Wangen und Kopf und bleiben durch alle Stufen (Platzhalter-Ideen aus BU3; Muschel statt
-# Tröpfchen nach der Prüfung)
-KEEP = 0.2  # Bildausschnitt in Metern; die Bühne zeigt sie etwa so groß wie ein Bäckchen
+# --- Andenken: kleine Anhängsel an Mochipo, je Vorliebe eins, wie Haarspangen ---
+# Sie kleben an Wangen und Kopf und bleiben durch alle Stufen
+KEEPSAKE_FRAME = 0.2  # Bildausschnitt in Metern; die Bühne zeigt sie etwa so groß wie ein Bäckchen
 keep_flat = (("SOLIDIFY", {"thickness": 0.022, "offset": 0}), ("BEVEL", {"width": 0.008, "segments": 3}))
 
 
@@ -1418,7 +1417,7 @@ item(
         (ball(0.034, (0.042, 0, 0.05), lambda co: Vector((co.x * 1.25, co.y * 0.45, co.z * 0.85))), bow_m),
         (ball(0.018, (0, -0.012, 0.05)), soft("ItemKeepKnot", (0.8, 0.14, 0.26), rough=0.3, coat=0.7)),
     ],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
@@ -1430,7 +1429,7 @@ item(
         for a in (math.pi / 2, math.pi / 2 + 2.1, math.pi / 2 + 4.2)
     ]
     + [(ball(0.006, (0.01, 0, 0.018), lambda co: Vector((co.x, co.y, co.z * 5))), leaf_m)],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
@@ -1446,7 +1445,7 @@ item(
         (ball(0.03, (0, 0, 0.05), lambda co: Vector((co.x * 1.1, co.y * 0.45, co.z))), shell_keep),
         (ball(0.012, (0, 0, 0.022), lambda co: Vector((co.x * 1.4, co.y * 0.5, co.z * 0.6))), soft("ItemKeepShellFoot", (0.95, 0.66, 0.6), rough=0.3, coat=0.6)),
     ],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
@@ -1454,14 +1453,14 @@ star5 = [((0.5 if i % 2 == 0 else 0.22) * math.sin(i * math.pi / 5), (0.5 if i %
 item(
     "keep-diligent",
     [(keep_outline(star5, 0.13), soft("ItemKeepStar", (1.0, 0.82, 0.25), rough=0.3, coat=0.6, emit=0.15), keep_flat)],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
 item(
     "keep-cuddly",
     [(keep_outline(heart_points, 0.14, 0.045), soft("ItemKeepHeart", (1.0, 0.32, 0.48), rough=0.2, coat=0.9), keep_flat)],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
@@ -1471,12 +1470,14 @@ item(
     [(ball(0.04, (0, 0, 0.05), lambda co: Vector((co.x, co.y * 0.35, co.z))), soft("ItemKeepCookie", (0.86, 0.6, 0.32), rough=0.6, coat=0.1))]
     # Unregelmäßig verteilt: zwei Stückchen nebeneinander lesen sich sonst als Augen
     + [(ball(r, (x, -0.013, 0.05 + z)), chip_m) for x, z, r in ((-0.02, 0.004, 0.008), (0.006, 0.021, 0.007), (0.019, -0.004, 0.009), (-0.004, -0.019, 0.006), (0.0, 0.002, 0.005))],
-    frame=KEEP,
+    frame=KEEPSAKE_FRAME,
     height=0.1,
     line=0.45,
 )
-# --- Decke im Urlaubs-Modus (M3.20, CG6): Patchwork in Pastell, nach vorn gewölbt. Die Bühne legt
-# sie über die untere Körperhälfte und lässt sie mit dem Atem gehen; Breite etwa wie Mochipo (1,25 m)
+
+# --- Decke im Urlaubs-Modus: Patchwork in Pastell, nach vorn gewölbt ---
+# Die Bühne legt sie über die untere Körperhälfte und lässt sie mit dem Atem gehen; Breite etwa
+# wie Mochipo (1,25 m)
 QUILT_COLUMNS, QUILT_ROWS, QUILT_PATCH = 5, 2, 0.27
 quilt_colors = [
     soft("ItemQuiltPink", (1.0, 0.55, 0.68), rough=0.5, coat=0.25, emit=0.22),
@@ -1526,9 +1527,10 @@ item(
 
 KEEPSAKES = ["keep-nimble", "keep-curious", "keep-waterbaby", "keep-diligent", "keep-cuddly", "keep-gourmet"]
 
-# Vier Bilder nach Anlass (M3.21, CM4): In den Grafikspeicher kommt ein Bild erst, wenn etwas
-# darauf gezeigt wird. Die Grundausstattung ist immer da; Andenken trägt Mochipo ab dem Kind am
-# Körper, deshalb gehören sie dazu. Ein neuer Gegenstand kommt in die Gruppe seines Anlasses.
+# --- Vier Bilder nach Anlass ---
+# In den Grafikspeicher kommt ein Bild erst, wenn etwas darauf gezeigt wird. Die Grundausstattung
+# ist immer da; Andenken trägt Mochipo ab dem Kind am Körper, deshalb gehören sie dazu. Ein neuer
+# Gegenstand kommt in die Gruppe seines Anlasses.
 ITEM_SHEETS = {
     "basic": ("grund", ["meal", "meal-soup", "meal-fruit", "snack", "medicine", "sponge", "ball", "toy", "shine", "poop", "petal", "tree", "lamp-on", "lamp-off", "bush", "leaf", "spot-mud", "spot-grass", "spot-crumbs", "bubble", "mat", "blanket", *KEEPSAKES]),
     "events": ("ereignisse", ["bird-sit-blue", "bird-sit-yellow", "bird-sit-pink", "bird-fly-blue", "bird-fly-yellow", "bird-fly-pink", "butterfly-open-a", "butterfly-closed-a", "butterfly-open-b", "butterfly-closed-b", "snowflake", "ladybug", "leaf-orange", "leaf-red", "raindrop", "puddle"]),
@@ -1537,8 +1539,8 @@ ITEM_SHEETS = {
 }
 ITEM_NAMES = [name for _, names in ITEM_SHEETS.values() for name in names]
 assert sorted(ITEM_NAMES) == sorted(items), "Jeder Gegenstand braucht genau einen Platz in einem Bild"
-# Symbole für die Oberfläche (M3.21, CM1): Gedankenblasen, Wünsche und Zähler zeigen diese
-# Gegenstände klein, in einem eigenen Bild mit 160 px je Feld (verkleinert in `durchstich.sh`).
+# Symbole für die Oberfläche: Gedankenblasen, Wünsche und Zähler zeigen diese Gegenstände
+# klein, in einem eigenen Bild mit 160 px je Feld (verkleinert in `figuren.sh`).
 # So dekodiert der Browser für eine Blase nicht die großen Bilder der Bühne.
 ITEM_SYMBOLS = ["ball", "snack", "petal", "bush", "bubble", "mat", "pot", "ing-carrot", "ing-mushroom", "ing-tomato", "ing-broccoli"]
 assert set(ITEM_SYMBOLS) <= set(ITEM_NAMES), "Ein Symbol braucht einen Gegenstand"
@@ -1559,7 +1561,7 @@ for sheet, (stem, names) in ITEM_SHEETS.items():
         # Kontur so dick wie bei der Figur, gemessen an der Welt
         r.line_thickness = FIGURE_LINE * FIGURE_ORTHO / frame * ITEM_TILE * spec["line"]
         # Kontur in der Farbe des Gegenstands, sonst im Blau der Effekte
-        layer.freestyle_settings.linesets[0].linestyle.color = spec.get("line_color", (0.12, 0.26, 0.40))
+        layer.freestyle_settings.linesets[0].linestyle.color = spec.get("line_color", LINE_COLOR)
         layer.update()
         # Zweistellig, damit die Bilder in der Shell in dieser Reihenfolge kommen
         render(sc, os.path.join(folder, f"{cell:02d}-{name}.png"), spec["objects"])
@@ -1580,7 +1582,6 @@ for sheet, (stem, names) in ITEM_SHEETS.items():
         blank.filepath_raw = os.path.join(folder, f"{cell:02d}-leer.png")
         blank.save()
     sheets.append({"id": sheet, "image": f"gegenstaende-{stem}.webp", "rows": rows})
-cam.data.ortho_scale = 1.2
 
 # Die Symbole: Kopien der fertigen Bilder, aufgefüllt bis zur vollen Zeile
 paths = {name: os.path.join(out_dir, f"gegenstaende-{stem}", f"{names.index(name):02d}-{name}.png") for stem, names in ITEM_SHEETS.values() for name in names}
@@ -1593,6 +1594,7 @@ for cell in range(len(ITEM_SYMBOLS), math.ceil(len(ITEM_SYMBOLS) / ITEM_COLUMNS)
     blank.save()
 symbols = {"image": "gegenstaende-symbole.webp", "columns": ITEM_COLUMNS, "rows": math.ceil(len(ITEM_SYMBOLS) / ITEM_COLUMNS), "ids": ITEM_SYMBOLS}
 
-with open(os.path.join(out_dir, "gegenstaende.json"), "w", encoding="utf-8") as f:
-    json.dump({"version": 2, "columns": ITEM_COLUMNS, "sheets": sheets, "symbols": symbols, "sprites": sprites}, f, indent="\t")
-    f.write("\n")
+write_json(
+    os.path.join(out_dir, "gegenstaende.json"),
+    {"version": 2, "columns": ITEM_COLUMNS, "sheets": sheets, "symbols": symbols, "sprites": sprites},
+)

@@ -1,5 +1,5 @@
 /**
- * Typen des Spielkerns (M1.1).
+ * Typen des Spielkerns.
  *
  * Der Kern kennt keine Darstellung: keine Animationen, Augenzustände, Effekte oder
  * Laute. Er liefert Zustand und Charakterzüge, die Szene macht daraus einen Ausdruck.
@@ -36,11 +36,7 @@ export type DeathCause = "old-age" | "hunger" | "sickness";
 export type CareMistakeKind = "hunger" | "mood" | "poop" | "light";
 
 /**
- * Charakterzüge. „Brav oder frech“ ist ein Zug mit zwei Polen; beide stehen hier
- * einzeln, damit die Regeln der Formen jeden Pol für sich nennen können.
- */
-/**
- * Vorlieben (M3.13, AX2): womit man Mochipo freiwillig Freude macht. Gezählt als Anteil,
+ * Vorlieben: womit man Mochipo freiwillig Freude macht. Gezählt als Anteil,
  * nicht als Menge; jede Beschäftigung im Katalog (`ActivityDef`) zahlt auf eine oder
  * mehrere ein.
  */
@@ -49,8 +45,8 @@ export type PreferenceId =
 
 /**
  * Charakterzüge: die Vorlieben, dazu brav und frech (Erziehung), Nachteule (Uhrzeit) und
- * rundlich (Gewicht). Seit M3.13 ersetzen flink und neugierig „verspielt“, Genießer
- * ersetzt „verfressen“.
+ * rundlich (Gewicht). „Brav oder frech“ ist ein Zug mit zwei Polen; beide stehen hier
+ * einzeln, damit die Regeln der Formen jeden Pol für sich nennen können.
  */
 export type TraitId =
 	PreferenceId | "obedient" | "cheeky" | "night-owl" | "round";
@@ -71,39 +67,46 @@ export interface Pet {
 	/** Den Namen gibt es erst beim Schlüpfen. Der Kern benutzt ihn nicht. */
 	readonly name: string | null;
 	/**
-	 * Was der Spieler zuletzt gesehen hat (M2.7). Weicht der Zustand davon ab, spielt beim
-	 * nächsten Hinsehen der Moment dazwischen (Schlüpfen, Entwicklung). Fehlt bei Tieren
-	 * von vor M2.7: dann gilt das Jetzt als gesehen. Der Kern benutzt es nicht.
+	 * Was der Spieler zuletzt gesehen hat. Weicht der Zustand davon ab, spielt beim
+	 * nächsten Hinsehen der Moment dazwischen (Schlüpfen, Entwicklung). Fehlt es, gilt das
+	 * Jetzt als gesehen. Der Kern benutzt es nicht.
 	 */
 	readonly shown?: Shown | undefined;
 	/**
-	 * Zuletzt hingesehen (M2.8): Daran misst die Begrüßung die Pause. Gesetzt, wenn der
-	 * Spieler die App verlässt. Fehlt bei Tieren von vor M2.8 und bei einem frischen Ei:
-	 * dann keine Begrüßung. Der Kern benutzt es nicht.
+	 * Zuletzt hingesehen: Daran misst die Begrüßung die Pause. Gesetzt, wenn der
+	 * Spieler die App verlässt. Fehlt es, etwa bei einem frischen Ei, gibt es keine
+	 * Begrüßung. Der Kern benutzt es nicht.
 	 */
 	readonly seen?: Seen | undefined;
-	/** Fundstücke dieses Mochipo (M2.15 e), Namen der Bilder. Der Kern benutzt sie nicht. */
+	/** Fundstücke dieses Mochipo, Namen der Bilder. Der Kern benutzt sie nicht. */
 	readonly finds?: readonly string[] | undefined;
 	/**
-	 * Ortstag des letzten späten Funds (M3.23, BO): Erwachsene finden höchstens alle paar Tage
+	 * Ortstag des letzten späten Funds: Erwachsene finden höchstens alle paar Tage
 	 * einen. Der Kern benutzt ihn nicht.
 	 */
 	readonly lateFindDay?: number | undefined;
-	/** Rekord in „Blüten fangen“ (AB2): die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
+	/** Rekord in „Blüten fangen“: die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
 	readonly bestBlossoms?: number | undefined;
-	/** Kunststücke dieses Mochipo und wie weit sie geübt sind (M2.17). Der Kern benutzt sie nicht. */
+	/** Kunststücke dieses Mochipo und wie weit sie geübt sind. Der Kern benutzt sie nicht. */
 	readonly tricks?: Readonly<Record<string, TrickProgress>> | undefined;
 }
 
-/** Wie weit ein Kunststück geübt ist (M2.17). */
+/** Was Regeln vom Tier brauchen, die nach der Ortszeit fragen: den Zeitpunkt des Eis. */
+export type Born = Pick<Pet, "createdAt">;
+/** Was Regeln vom Tier brauchen, die würfeln: den Startwert. */
+export type Seeded = Pick<Pet, "seed">;
+/** Beides: für Regeln, die nach der Ortszeit fragen und würfeln. */
+export type Who = Born & Seeded;
+
+/** Wie weit ein Kunststück geübt ist. */
 export interface TrickProgress {
 	/** An so vielen Tagen geübt. */
 	readonly days: number;
 	/** Der zuletzt gezählte Tag (`localDay`). */
 	readonly lastDay: number;
 	/**
-	 * Seit M3.15: Sitzt es? Wie viele Übungstage es braucht, hängt an der Erziehung (K2); was
-	 * einmal sitzt, bleibt. Fehlt bei älteren Einträgen – dann zählen die Tage.
+	 * Sitzt es? Wie viele Übungstage es braucht, hängt an der Erziehung; was einmal sitzt,
+	 * bleibt. Fehlt es, zählen die Tage.
 	 */
 	readonly learned?: boolean | undefined;
 }
@@ -119,10 +122,10 @@ export interface Seen {
 /** Form, Stufe und Reifungen, so wie sie zu sehen waren. */
 export interface Shown {
 	readonly form: FormId;
-	/** Seit M2.7 (b), für das Altwerden: Der Senior behält seine Form. Fehlt in älteren Einträgen. */
+	/** Für das Altwerden: Der Senior behält seine Form. Kann fehlen. */
 	readonly stage?: StageId | undefined;
 	readonly growths: readonly GrowthId[];
-	/** Seit M2.7 (c): Der Abschied ist gesehen; beim Öffnen gleich die Erinnerungskarte. */
+	/** Der Abschied ist gesehen; beim Öffnen gleich die Erinnerungskarte. */
 	readonly gone?: boolean | undefined;
 }
 
@@ -135,21 +138,21 @@ export type SimpleCareKind =
 	| "light-off"
 	| "light-on"
 	| "praise"
-	/** Nein beim Quengeln (M3.15, BD): das ✕. Holt den verweigerten Handgriff nach. */
+	/** Nein beim Quengeln: das ✕. Holt den verweigerten Handgriff nach. */
 	| "scold"
-	/** Nachgeben beim Quengeln (M3.15, BD): Tipp auf die Quengelblase. */
+	/** Nachgeben beim Quengeln: Tipp auf die Quengelblase. */
 	| "give-in"
 	| "stroke"
 	/**
 	 * Ein Treffer beim Ballspielen außerhalb eines Minispiels: kleine Belohnung, ein paar
-	 * Treffer heben die Laune (`care.toy.hitsPerMood`, M2.15 AH).
+	 * Treffer heben die Laune (`care.toy.hitsPerMood`).
 	 */
 	| "toy"
-	/** Einen Fleck abwaschen, im Bad mit dem Schwamm (M2.15 f, AE2). */
+	/** Einen Fleck abwaschen, im Bad mit dem Schwamm. */
 	| "wash"
 	/**
-	 * Eine gelungene Übung auf der Turnmatte (M2.18, AU1; seit M3.13 auch Zuwendung): nimmt
-	 * ab wie ein Spiel und hebt die Laune wie ein Streicheln.
+	 * Eine gelungene Übung auf der Turnmatte: nimmt ab wie ein Spiel, hebt die Laune wie
+	 * ein Streicheln und ist Zuwendung.
 	 */
 	| "exercise";
 
@@ -159,7 +162,7 @@ export type CareAction =
 			readonly at: number;
 			readonly kind: SimpleCareKind;
 			/**
-			 * Was genau (M3.13, AX1): eine ID aus dem Katalog der Beschäftigungen, etwa das
+			 * Was genau: eine ID aus dem Katalog der Beschäftigungen, etwa das
 			 * Gericht oder das Spielzeug. Fehlt sie oder ist sie unbekannt, zählt die
 			 * allgemeine Beschäftigung dieser Art.
 			 */
@@ -170,11 +173,16 @@ export type CareAction =
 			readonly at: number;
 			readonly kind: "play";
 			readonly result: "won" | "lost";
-			/** Welches Spiel (M3.13, AX1), eine ID aus dem Katalog der Beschäftigungen. */
+			/** Welches Spiel, eine ID aus dem Katalog der Beschäftigungen. */
 			readonly activity?: string;
 	  };
 
 export type CareKind = CareAction["kind"];
+
+/** Ein Eintrag ohne Zeitpunkt; den setzt, wer ihn ins Log schreibt. */
+export type Draft<E extends { readonly at: number }> = E extends unknown
+	? Omit<E, "at">
+	: never;
 
 /** Was die Oberfläche dem Kern außer der Pflege mitteilt. */
 export type SystemEntry =
@@ -229,7 +237,7 @@ export interface Companion {
 	readonly cause: DeathCause;
 	/** Unix-Zeit in ms. */
 	readonly diedAt: number;
-	/** Gelernte Kunststücke (M2.17); fehlt bei Gefährten von vorher. */
+	/** Gelernte Kunststücke; kann fehlen. */
 	readonly tricks?: readonly string[] | undefined;
 }
 
@@ -267,8 +275,8 @@ export interface Timers {
 	readonly criticalMinutes: number;
 }
 
-/** Ein Kalendertag am Ort (fortlaufend gezählt) und die Pflegefehler einer Art an ihm. */
-export interface MistakeDay {
+/** Ein Kalendertag am Ort (fortlaufend gezählt) und wie oft an ihm etwas gezählt hat. */
+export interface DayCount {
 	readonly day: number;
 	readonly count: number;
 }
@@ -302,7 +310,7 @@ export interface StyleCounters {
 }
 
 /**
- * Was Mochipo etwas beibringt (M3.22, BG): Grenzen (Nein), Routinen (rechtzeitig ins Bett,
+ * Was Mochipo etwas beibringt: Grenzen (Nein), Routinen (rechtzeitig ins Bett,
  * erst die Mahlzeit), Ermutigung (Kunststück üben, Trost nach einem verlorenen Spiel).
  */
 export type LessonKind = "no" | DailyLesson;
@@ -310,7 +318,7 @@ export type LessonKind = "no" | DailyLesson;
 export type DailyLesson = "bedtime" | "trick" | "comfort" | "meal";
 
 /**
- * Quengel-Lagen (M3.15, BD): Mochipo will etwas, das gerade nicht gut ist – naschen, obwohl
+ * Quengel-Lagen: Mochipo will etwas, das gerade nicht gut ist – naschen, obwohl
  * es satt ist; zur Schlafenszeit weiterspielen; nicht baden; keine Medizin.
  */
 export type WhineWish = "snack" | "stay-up" | "no-bath" | "no-medicine";
@@ -351,7 +359,7 @@ export interface PetState {
 	/** Erziehung in Prozent, 0 bis 100. */
 	readonly discipline: number;
 	/**
-	 * Zusammenfassung für die Oberfläche; die Regeln (M1.6) halten sie stimmig:
+	 * Zusammenfassung für die Oberfläche; die Regeln halten sie stimmig:
 	 * `dead` genau dann, wenn `death` gesetzt ist. `sick` heißt krank (`illness`) und
 	 * noch nicht kritisch. `critical` kann von Hunger oder Krankheit kommen – woher,
 	 * sagen `illness` und die Zähler in `timers`.
@@ -359,7 +367,7 @@ export interface PetState {
 	readonly health: Health;
 	readonly asleep: boolean;
 	readonly lightOn: boolean;
-	/** Quengeln (M1.7, seit M3.15 mit Lage); `null` = quengelt nicht. */
+	/** Quengeln; `null` = quengelt nicht. */
 	readonly whining: {
 		/** Was Mochipo will, obwohl es gerade nicht gut ist. */
 		readonly wants: WhineWish;
@@ -367,28 +375,28 @@ export interface PetState {
 		readonly since: number;
 		/** Uhr-Minute, in der der Spieler es zum ersten Mal sah; `null` = noch nicht. */
 		readonly seenAt: number | null;
-		/** Wache Minuten seit dem Sehen – so lange läuft die Frist zum Schimpfen schon. */
+		/** Wache Minuten seit dem Sehen – so lange läuft die Frist zum Nein schon. */
 		readonly seenFor: number;
 	} | null;
 	/** Uhr-Minute, mit der ein „stolzer Moment“ endet; davor zählt Loben. */
 	readonly proudUntil: number | null;
-	/** Uhr-Minute, in der das letzte Quengeln begann (M3.15): danach eine Weile keins. */
+	/** Uhr-Minute, in der das letzte Quengeln begann: danach eine Weile keins. */
 	readonly lastWhineAt: number | null;
-	/** Uhr-Minute des letzten Lobs, das gezählt hat (M3.15). */
+	/** Uhr-Minute des letzten Lobs, das gezählt hat. */
 	readonly lastPraiseAt: number | null;
-	/** Wie oft Loben an diesem Ortstag gezählt hat (M3.22, BI). */
-	readonly praisesOn: { readonly day: number; readonly count: number } | null;
+	/** Wie oft Loben an diesem Ortstag gezählt hat. */
+	readonly praisesOn: DayCount | null;
 	/**
-	 * Nach einem verlorenen Spiel will Mochipo getröstet werden (M3.22, BI): bis zu dieser
+	 * Nach einem verlorenen Spiel will Mochipo getröstet werden: bis zu dieser
 	 * Uhr-Minute hält es den Kopf hin, Streicheln tröstet. `null` = nicht.
 	 */
 	readonly comfortUntil: number | null;
-	/** Je Faktor, der höchstens einmal am Tag zählt (M3.22): der Ortstag, an dem er zuletzt zählte. */
+	/** Je Faktor, der höchstens einmal am Tag zählt: der Ortstag, an dem er zuletzt zählte. */
 	readonly lessonDays: Readonly<Partial<Record<DailyLesson, number>>>;
-	/** Ortstag, an dem Mochipo zuletzt etwas gegessen hat, Mahlzeit oder Snack (M3.22). */
+	/** Ortstag, an dem Mochipo zuletzt etwas gegessen hat, Mahlzeit oder Snack. */
 	readonly lastEatenDay: number | null;
 	/**
-	 * Der zuletzt gezählte Faktor der Erziehung (M3.22): Die Szene zeigt dazu ein Sternchen.
+	 * Der zuletzt gezählte Faktor der Erziehung: Die Szene zeigt dazu ein Sternchen.
 	 * Loben gehört nicht dazu, es hat eigene Sterne.
 	 */
 	readonly lesson: {
@@ -396,13 +404,13 @@ export interface PetState {
 		readonly minute: number;
 	} | null;
 	/**
-	 * Nachgegeben beim Weiterspielen (M3.15): bis zu dieser Uhr-Minute bleibt Mochipo wach.
+	 * Nachgegeben beim Weiterspielen: bis zu dieser Uhr-Minute bleibt Mochipo wach.
 	 * Bleibt bis zum Aufwachen stehen – dann folgt die zu kurze Nacht.
 	 */
 	readonly stayUpUntil: number | null;
-	/** Nach einer zu kurzen Nacht sieht Mochipo bis zu dieser Uhr-Minute müde aus (M3.15). */
+	/** Nach einer zu kurzen Nacht sieht Mochipo bis zu dieser Uhr-Minute müde aus. */
 	readonly groggyUntil: number | null;
-	/** Nachgegeben beim Baden oder bei der Medizin (M3.15): bis zu dieser Uhr-Minute nicht. */
+	/** Nachgegeben beim Baden oder bei der Medizin: bis zu dieser Uhr-Minute nicht. */
 	readonly holdout: Readonly<Partial<Record<HoldoutKind, number>>>;
 	/** Urlaubs-Modus; `null` = läuft normal. */
 	readonly vacation: { readonly since: number } | null;
@@ -419,7 +427,7 @@ export interface PetState {
 	/** Je durchlebter Stufe die Pflegefehler und Tage mit Zuwendung. */
 	readonly tallies: Readonly<Record<StageId, StageTally>>;
 	/** Je Art: der Ortstag des letzten Pflegefehlers und wie viele es an ihm waren – für den Deckel. */
-	readonly mistakeDays: Readonly<Partial<Record<CareMistakeKind, MistakeDay>>>;
+	readonly mistakeDays: Readonly<Partial<Record<CareMistakeKind, DayCount>>>;
 	/** Ortstag der letzten Zuwendung, damit jeder Tag nur einmal zählt. */
 	readonly lastAffectionDay: number | null;
 	readonly style: StyleCounters;
@@ -429,27 +437,30 @@ export interface PetState {
 	readonly digestion: readonly number[];
 	/** Uhr-Minute des letzten Streichelns, das gezählt hat. */
 	readonly lastStrokeAt: number | null;
-	/** Treffer mit dem Ball seit dem letzten Punkt Laune (M2.15, AH). */
+	/** Treffer mit dem Ball seit dem letzten Punkt Laune. */
 	readonly toyHits: number;
 	/**
-	 * Vorlieben (M3.13, AX2): je Vorliebe eine Summe, die mit der Zeit verblasst (jüngere
+	 * Vorlieben: je Vorliebe eine Summe, die mit der Zeit verblasst (jüngere
 	 * Tage zählen mehr), Stand bei `likesAt` (gelebte Minuten). Gelesen als Anteil.
 	 */
 	readonly likes: Readonly<Partial<Record<PreferenceId, number>>>;
 	readonly likesAt: number;
-	/** Wie oft welches Gericht gewählt wurde (M3.13, AX3), für spätere Lieblingsgerichte. */
+	/**
+	 * Wie oft welches Gericht gewählt wurde. Wird nur gezählt; gelesen wird es noch
+	 * nirgends (gedacht für Lieblingsgerichte).
+	 */
 	readonly dishes: Readonly<Record<string, number>>;
 	/**
-	 * Andenken (M3.13, AX6): beim Verlassen einer Stufe die stärkste Vorliebe, wenn eine
-	 * deutlich hervorsticht. Die Bilder dazu entstehen in Phase 3.
+	 * Andenken: beim Verlassen einer Stufe die stärkste Vorliebe, wenn eine deutlich
+	 * hervorsticht.
 	 */
 	readonly keepsakes: readonly Keepsake[];
 	/**
-	 * Bis zu dieser Uhr-Minute ist jemand da (M2.15 f, AE3 a): Jeder Eintrag des Spielers im
+	 * Bis zu dieser Uhr-Minute ist jemand da: Jeder Eintrag des Spielers im
 	 * Log (Pflege, Besuch) zählt für `presenceMinutes`. 0: noch nie.
 	 */
 	readonly presentUntil: number;
-	/** Flecken auf dem Gelee, vom Spielen und Naschen (M2.15 f, AE2); 0 bis `dirt.maxSpots`. */
+	/** Flecken auf dem Gelee, vom Spielen und Naschen; 0 bis `dirt.maxSpots`. */
 	readonly spots: number;
 	/** Laufende Nummer der Würfe für Flecken: Mehrere in einer Minute würfeln je für sich. */
 	readonly dirtRolls: number;
@@ -526,7 +537,7 @@ export type Condition =
 	  }
 	| { readonly kind: "discipline-at-least"; readonly value: number }
 	/**
-	 * Vielseitig (M3.13): mindestens `count` Vorlieben sind mindestens `value` stark. Hängt
+	 * Vielseitig: mindestens `count` Vorlieben sind mindestens `value` stark. Hängt
 	 * an keinem bestimmten Geschmack; neue Vorlieben zählen von selbst mit.
 	 */
 	| {
@@ -579,7 +590,7 @@ export interface FormDef {
 	readonly requires?: readonly Condition[];
 	readonly affinity?: Affinity;
 	/**
-	 * Form der Erziehung (M3.13): steht nur zur Wahl, wenn keine Vorliebe heraussticht. Dann
+	 * Form der Erziehung: steht nur zur Wahl, wenn keine Vorliebe heraussticht. Dann
 	 * entscheidet ihre Neigung (brav, frech) vor dem Ersatz.
 	 */
 	readonly upbringing?: true;
@@ -596,14 +607,14 @@ export interface GrowthDef {
 	readonly requires: readonly Condition[];
 }
 
-/** Ein Andenken an eine Stufe (M3.13, AX6). */
+/** Ein Andenken an eine Stufe. */
 export interface Keepsake {
 	readonly stage: StageId;
 	readonly preference: PreferenceId;
 }
 
 /**
- * Eine Beschäftigung im Katalog (M3.13, AX1). Neues im Spiel (ein Spiel, ein Gericht, ein
+ * Eine Beschäftigung im Katalog. Neues im Spiel (ein Spiel, ein Gericht, ein
  * Spielzeug) ist ein neuer Eintrag; die Regeln bleiben, wie sie sind.
  */
 export interface ActivityDef {
@@ -616,11 +627,11 @@ export interface ActivityDef {
 	/** Worauf sie einzahlt, mit Gewicht. Leer: zählt nicht als Vorliebe (etwa Essen). */
 	readonly feeds: Readonly<Partial<Record<PreferenceId, number>>>;
 	/**
-	 * Erst ab dieser Stufe zu haben (M3.23, BO): Neues verteilt sich über das Leben. Ohne
+	 * Erst ab dieser Stufe zu haben: Neues verteilt sich über das Leben. Ohne
 	 * Angabe ab dem Schlüpfen. Die Oberfläche und die Bots im Simulator richten sich danach.
 	 */
 	readonly from?: StageId;
-	/** Ändert das Gewicht nicht, anders als ihre Art sonst (das Küchenspiel, M3.23, BO). */
+	/** Ändert das Gewicht nicht, anders als ihre Art sonst (das Küchenspiel). */
 	readonly keepsWeight?: boolean;
 }
 
@@ -634,6 +645,6 @@ export interface Catalog {
 	/** In dieser Reihenfolge wird geprüft; bei Gleichstand gewinnt der frühere Eintrag. */
 	readonly forms: readonly FormDef[];
 	readonly growths: readonly GrowthDef[];
-	/** Beschäftigungen und worauf sie einzahlen (M3.13, AX1). */
+	/** Beschäftigungen und worauf sie einzahlen. */
 	readonly activities: readonly ActivityDef[];
 }

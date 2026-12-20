@@ -1,25 +1,28 @@
 /**
- * Service Worker (M2.9, Philipp 2026-12-17, T1 bis T3). Klein und selbst geschrieben:
+ * Service Worker. Klein und selbst geschrieben:
  *
- * - Die App selbst (Seite, Skripte, Stile, Manifest, Icons) liegt je Version im Speicher;
- *   damit startet Mochipo offline nach dem ersten Besuch.
+ * - Die App selbst (Seite, Skripte, Stile, Manifest, Icons, Schrift) liegt je Version im
+ *   Speicher; damit startet Mochipo offline nach dem ersten Besuch.
  * - Bilder werden erst gespeichert, wenn sie gebraucht werden. Welche Figuren bleiben,
  *   sagt die App (`keep`); ältere Fassungen fliegen raus, sobald eine frische
  *   Beschreibung kommt.
  * - Eine neue Version wartet, bis die App sie aktiviert (`activate`): Das tut sie beim
- *   nächsten Wegsehen und lädt dann still neu (T2).
+ *   nächsten Wegsehen und lädt dann still neu.
  *
  * Die Liste der App-Dateien und die Version setzt der Build ein (`vite.config.ts`).
  */
 import {
+	type FromWorker,
 	folderOf,
 	isChallenge,
 	ownerOf,
+	PAGE,
 	referencedImages,
 	type Strategy,
 	staleImages,
 	storable,
 	strategyFor,
+	type ToWorker,
 	unusedFigures,
 } from "./rules";
 
@@ -28,20 +31,16 @@ declare const __SHELL__: readonly string[];
 declare const __VERSION__: string;
 declare const __ENTRY__: string;
 
-const SHELL_CACHE = `mochipo-app-${__VERSION__}`;
+/** Die App liegt je Version in einem eigenen Speicher; die der anderen Versionen fliegen raus. */
+const SHELL_PREFIX = "mochipo-app-";
+const SHELL_CACHE = `${SHELL_PREFIX}${__VERSION__}`;
+const IMAGE_CACHE = "mochipo-bilder";
 /** Merkt sich über einen Neustart des Workers hinweg, dass die Firewall eine Challenge stellt. */
 const STATE_CACHE = "mochipo-zustand";
 const CHALLENGE_KEY = "/__challenge";
 /** Eine Challenge meldet der Worker den Fenstern höchstens so oft (eine Stunde). */
 const NOTICE_EVERY_MS = 60 * 60_000;
-const IMAGE_CACHE = "mochipo-bilder";
 const SHELL = new Set(__SHELL__);
-const PAGE = "/";
-
-/** Nachrichten der App an den Worker. */
-type Message =
-	| { readonly kind: "activate" }
-	| { readonly kind: "keep"; readonly figures: readonly string[] };
 
 self.addEventListener("install", (event) => {
 	// Erst wenn alles da ist, gilt die Version als installiert; scheitert eine Datei, beim nächsten Mal neu
@@ -70,7 +69,7 @@ self.addEventListener("activate", (event) => {
 	event.waitUntil(
 		(async () => {
 			for (const name of await caches.keys())
-				if (name.startsWith("mochipo-app-") && name !== SHELL_CACHE)
+				if (name.startsWith(SHELL_PREFIX) && name !== SHELL_CACHE)
 					await caches.delete(name);
 			await self.clients.claim();
 		})(),
@@ -78,7 +77,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-	const message = event.data as Message | undefined;
+	const message = event.data as ToWorker | undefined;
 	if (message?.kind === "activate") void self.skipWaiting();
 	if (message?.kind === "keep") {
 		const source = event.source;
@@ -94,7 +93,7 @@ self.addEventListener("message", (event) => {
  */
 const wanted = new Map<string, readonly string[]>();
 
-/** Nur die Figuren, die ein offenes Fenster braucht, bleiben gespeichert (T3). */
+/** Nur die Figuren, die ein offenes Fenster braucht, bleiben gespeichert. */
 async function keep(id: string, figures: readonly string[]): Promise<void> {
 	wanted.set(id, figures);
 	const open = new Set(
@@ -102,10 +101,10 @@ async function keep(id: string, figures: readonly string[]): Promise<void> {
 	);
 	for (const known of wanted.keys()) if (!open.has(known)) wanted.delete(known);
 	const cache = await caches.open(IMAGE_CACHE);
-	const paths = (await cache.keys()).map(
-		(request) => new URL(request.url).pathname,
-	);
-	for (const path of unusedFigures(paths, [...wanted.values()].flat()))
+	for (const path of unusedFigures(
+		await pathsIn(cache),
+		[...wanted.values()].flat(),
+	))
 		await cache.delete(path);
 }
 
@@ -129,8 +128,7 @@ self.addEventListener("fetch", (event) => {
  * die Seite durchkommt, lädt die App sonst bei jedem Wegsehen vergeblich neu.
  */
 async function noteChallenge(response: Response): Promise<void> {
-	if (!isChallenge(response.status, response.headers.get("x-vercel-mitigated")))
-		return;
+	if (!challenged(response)) return;
 	const state = await caches.open(STATE_CACHE);
 	const before = Number(await (await state.match(CHALLENGE_KEY))?.text());
 	const now = Date.now();
@@ -140,7 +138,7 @@ async function noteChallenge(response: Response): Promise<void> {
 	for (const client of await self.clients.matchAll({
 		includeUncontrolled: true,
 	}))
-		client.postMessage({ kind: "challenge" });
+		client.postMessage({ kind: "challenge" } satisfies FromWorker);
 }
 
 /**
@@ -159,10 +157,7 @@ async function pageAfterChallenge(
 			await state.delete(CHALLENGE_KEY);
 			return response;
 		}
-		if (
-			isChallenge(response.status, response.headers.get("x-vercel-mitigated"))
-		)
-			return response;
+		if (challenged(response)) return response;
 		return undefined;
 	} catch {
 		return undefined;
@@ -218,15 +213,19 @@ const fits = (response: Response, strategy: Strategy) =>
 		strategy,
 	);
 
+const challenged = (response: Response) =>
+	isChallenge(response.status, response.headers.get("x-vercel-mitigated"));
+
+/** Die Pfade aller Antworten in einem Speicher. */
+const pathsIn = async (cache: Cache): Promise<string[]> =>
+	(await cache.keys()).map((request) => new URL(request.url).pathname);
+
 /** Ältere Fassungen im Ordner der Beschreibung entfernen. */
 async function prune(cache: Cache, path: string, response: Response) {
 	try {
 		const referenced = referencedImages(await response.json());
-		const paths = (await cache.keys()).map(
-			(request) => new URL(request.url).pathname,
-		);
 		for (const stale of staleImages(
-			paths,
+			await pathsIn(cache),
 			folderOf(path),
 			referenced,
 			ownerOf(path),

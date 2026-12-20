@@ -1,17 +1,17 @@
 /**
- * Animationen als Daten (Grafik-Durchstich M0.8). Reine Funktionen, ohne Browser.
+ * Animationen als Daten. Reine Funktionen, ohne Browser.
  *
  * Eine Animation ist eine Liste von Stützpunkten je Größe. Sie gilt für jede Form,
  * weil sie nur die Haltung beschreibt und nicht das Bild.
  */
+import { clamp } from "../core/math";
 
-export type Channel =
-	"squash" | "lean" | "melt" | "puff" | "jump" | "spin" | "eyes";
+type Channel = "squash" | "lean" | "melt" | "puff" | "jump" | "spin" | "eyes";
 
 /** Zielwerte aller Größen. `eyes` ist die Öffnung der Augen, 0..1; `spin` in Umdrehungen. */
 export type Targets = Readonly<Record<Channel, number>>;
 
-export type Ease = "linear" | "sine" | "out" | "in";
+type Ease = "linear" | "sine" | "out" | "in";
 
 export interface Key {
 	/** Zeitpunkt in Sekunden. */
@@ -76,7 +76,7 @@ function sampleChannel(clip: Clip, channel: Channel, time: number): number {
 export function sampleClip(clip: Clip, time: number): Targets {
 	const local = clip.loop
 		? ((time % clip.duration) + clip.duration) % clip.duration
-		: Math.min(Math.max(time, 0), clip.duration);
+		: clamp(time, 0, clip.duration);
 	const result = { ...REST_TARGETS };
 	for (const channel of CHANNELS)
 		result[channel] = sampleChannel(clip, channel, local);
@@ -97,6 +97,12 @@ export function overlayClip(base: Targets, clip: Clip, time: number): Targets {
 	}
 	return result;
 }
+
+/**
+ * Stauchung am Ende von `charge`: Mochipo hat Schwung geholt. Hier setzen `flop` und jedes
+ * Kunststück an, damit der Übergang ohne Ruck ist.
+ */
+const CHARGED = 0.76;
 
 /** Zittern: schnelle kleine Ausschläge nach links und rechts. */
 const jitter = (amount: number): Key[] =>
@@ -185,7 +191,7 @@ export const CLIPS = {
 		],
 	},
 	/**
-	 * Hält den Kopf hin (M3.15, c): neigt sich zur Seite, duckt sich etwas und wartet – der
+	 * Hält den Kopf hin: neigt sich zur Seite, duckt sich etwas und wartet – der
 	 * stolze Moment, in dem ein Antippen lobt.
 	 */
 	offer: {
@@ -197,7 +203,7 @@ export const CLIPS = {
 			{ at: 2.2, ease: "sine", values: { lean: 0.09, squash: 0.95 } },
 		],
 	},
-	/** Späht neugierig nach links und nach rechts (M3.16, Einfall „neugierig“). */
+	/** Späht neugierig nach links und nach rechts (Einfall „neugierig“). */
 	peek: {
 		duration: 2.2,
 		loop: false,
@@ -210,7 +216,7 @@ export const CLIPS = {
 			{ at: 2.2, ease: "sine", values: { lean: 0, squash: 1 } },
 		],
 	},
-	/** Kleine Verbeugung: duckt sich, hält kurz und richtet sich wieder auf (M3.16, brav). */
+	/** Kleine Verbeugung: duckt sich, hält kurz und richtet sich wieder auf (brav). */
 	bow: {
 		duration: 1.5,
 		loop: false,
@@ -222,7 +228,7 @@ export const CLIPS = {
 			{ at: 1.5, ease: "sine", values: { squash: 1 } },
 		],
 	},
-	/** Kritisch (M3.16): kraftlos, kaum Bewegung, die Augen halb zu. */
+	/** Kritisch: kraftlos, kaum Bewegung, die Augen halb zu. */
 	faint: {
 		duration: 5,
 		loop: true,
@@ -236,7 +242,7 @@ export const CLIPS = {
 			{ at: 5, ease: "sine", values: { squash: 0.9, melt: 0.22, eyes: 0.45 } },
 		],
 	},
-	/** Beleidigt (M3.16): dreht sich weg und plustert sich ab und zu auf. */
+	/** Beleidigt: dreht sich weg und plustert sich ab und zu auf. */
 	sulk: {
 		duration: 3.2,
 		loop: true,
@@ -299,7 +305,7 @@ export const CLIPS = {
 		],
 	},
 	/**
-	 * Schnaufen nach dem Spielen (M2.18, AS3): drei tiefe Atemzüge, die ruhiger werden. Ein
+	 * Schnaufen nach dem Spielen: drei tiefe Atemzüge, die ruhiger werden. Ein
 	 * rundliches Mochipo ist außer Puste, gemütlich und zufrieden.
 	 */
 	pant: {
@@ -340,7 +346,7 @@ export const CLIPS = {
 			{ at: 5, ease: "sine", values: { melt: 0.3, squash: 0.97 } },
 		],
 	},
-	// ── Kunststücke (M2.17): je drei Stufen – wackelig, fast, sitzt ─────────────
+	// --- Kunststücke: je drei Stufen – wackelig, fast, sitzt ---
 	/** Schwung holen fürs Kunststück: sinkt tief ein, zittert vor Spannung und bleibt unten, bis man tippt. */
 	charge: {
 		duration: 2.3,
@@ -354,8 +360,8 @@ export const CLIPS = {
 			{ at: 1.32, values: { lean: -0.012 } },
 			{ at: 1.5, ease: "sine", values: { squash: 0.77, lean: 0 } },
 			{ at: 1.9, ease: "sine", values: { squash: 0.74 } },
-			{ at: 2.2, ease: "sine", values: { squash: 0.76 } },
-			{ at: 2.3, values: { squash: 0.76 } },
+			{ at: 2.2, ease: "sine", values: { squash: CHARGED } },
+			{ at: 2.3, values: { squash: CHARGED } },
 		],
 	},
 	/** Moment verpasst: der Schwung verpufft, Mochipo plumpst zur Seite und rappelt sich auf. */
@@ -363,7 +369,7 @@ export const CLIPS = {
 		duration: 1.4,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0, melt: 0 } },
 			{ at: 0.18, ease: "out", values: { squash: 1.08, jump: 0.08 } },
 			{ at: 0.36, ease: "in", values: { squash: 0.86, jump: 0, lean: 0.09 } },
 			{ at: 0.5, ease: "out", values: { melt: 0.35, squash: 0.9 } },
@@ -376,7 +382,7 @@ export const CLIPS = {
 		duration: 1.9,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0, melt: 0 } },
 			{ at: 0.14, ease: "out", values: { squash: 1.14, jump: 0.18 } },
 			{ at: 0.5, ease: "out", values: { squash: 1, jump: 0.24, spin: 0.3 } },
 			{ at: 0.78, ease: "in", values: { jump: 0, spin: 0.22, squash: 0.92 } },
@@ -390,7 +396,7 @@ export const CLIPS = {
 		duration: 1.9,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0, lean: 0 } },
 			{ at: 0.14, ease: "out", values: { squash: 1.15, jump: 0.26 } },
 			{
 				at: 0.48,
@@ -409,7 +415,7 @@ export const CLIPS = {
 		duration: 1.7,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0 } },
 			{ at: 0.14, ease: "out", values: { squash: 1.18, jump: 0.3 } },
 			{ at: 0.48, ease: "out", values: { squash: 0.94, jump: 0.5, spin: 0.5 } },
 			{ at: 0.82, ease: "in", values: { squash: 1.1, jump: 0, spin: 1 } },
@@ -423,7 +429,7 @@ export const CLIPS = {
 		duration: 2.2,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, melt: 0 } },
 			{ at: 0.3, ease: "out", values: { squash: 0.6, melt: 0.55 } },
 			{ at: 1.2, ease: "sine", values: { squash: 0.64, melt: 0.5 } },
 			{ at: 2.2, ease: "sine", values: { squash: 1, melt: 0 } },
@@ -434,7 +440,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, melt: 0, jump: 0 } },
+			{ at: 0, values: { squash: CHARGED, melt: 0, jump: 0 } },
 			{ at: 0.26, ease: "out", values: { squash: 0.48, melt: 0.85 } },
 			{ at: 0.8, ease: "sine", values: { squash: 0.46, melt: 0.85 } },
 			{ at: 0.96, ease: "out", values: { squash: 1.2, melt: 0, jump: 0.12 } },
@@ -447,7 +453,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, melt: 0, jump: 0 } },
+			{ at: 0, values: { squash: CHARGED, melt: 0, jump: 0 } },
 			{ at: 0.22, ease: "out", values: { squash: 0.4, melt: 1 } },
 			{ at: 0.8, ease: "sine", values: { squash: 0.38, melt: 1 } },
 			{ at: 0.92, ease: "out", values: { squash: 1.3, melt: 0, jump: 0.28 } },
@@ -461,7 +467,7 @@ export const CLIPS = {
 		duration: 1.6,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, puff: 0, lean: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.12, jump: 0.2, puff: 0.3 } },
 			{ at: 0.44, ease: "in", values: { jump: 0, lean: 0.07, puff: 0 } },
 			{ at: 0.54, ease: "out", values: { squash: 0.84 } },
@@ -474,7 +480,7 @@ export const CLIPS = {
 		duration: 1.8,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, puff: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.2, jump: 0.4, puff: 0.6 } },
 			{ at: 0.5, ease: "out", values: { squash: 1.1, jump: 0.55, puff: 0.8 } },
 			{ at: 0.82, ease: "in", values: { squash: 1.12, jump: 0, puff: 0 } },
@@ -488,7 +494,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, puff: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, puff: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.26, jump: 0.5, puff: 0.8 } },
 			{ at: 0.56, ease: "out", values: { squash: 1.12, jump: 0.85, puff: 1 } },
 			{ at: 0.76, ease: "sine", values: { jump: 0.8 } },
@@ -498,13 +504,13 @@ export const CLIPS = {
 			{ at: 2.0, ease: "sine", values: { squash: 1 } },
 		],
 	},
-	// ── Kunststücke für Erwachsene (M3.23, BO) ───────────────────────────────────
+	// --- Kunststücke für Erwachsene ---
 	/** Turm, wackelig: reckt sich in die Höhe, schwankt und sackt in sich zusammen. */
 	"tower-0": {
 		duration: 2.2,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0, melt: 0 } },
 			{ at: 0.4, ease: "out", values: { squash: 1.24 } },
 			{ at: 0.65, ease: "sine", values: { lean: 0.07 } },
 			{ at: 0.9, ease: "sine", values: { lean: -0.08 } },
@@ -522,7 +528,7 @@ export const CLIPS = {
 		duration: 2.2,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0 } },
 			{ at: 0.45, ease: "out", values: { squash: 1.4 } },
 			{ at: 0.75, ease: "sine", values: { lean: 0.04 } },
 			{ at: 1.05, ease: "sine", values: { lean: -0.04 } },
@@ -536,7 +542,7 @@ export const CLIPS = {
 		duration: 2.4,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0 } },
 			{ at: 0.5, ease: "out", values: { squash: 1.55 } },
 			{ at: 0.8, ease: "sine", values: { squash: 1.5 } },
 			{ at: 1.3, ease: "sine", values: { squash: 1.53 } },
@@ -550,7 +556,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0, melt: 0 } },
 			{ at: 0.3, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
 			{ at: 0.6, ease: "sine", values: { squash: 0.94, lean: -0.07 } },
 			{ at: 0.95, ease: "sine", values: { squash: 1.02, lean: 0.12 } },
@@ -567,7 +573,7 @@ export const CLIPS = {
 		duration: 2.2,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0 } },
 			{ at: 0.3, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
 			{ at: 0.6, ease: "sine", values: { squash: 0.94, lean: -0.07 } },
 			{ at: 0.9, ease: "sine", values: { squash: 1.06, lean: 0.07 } },
@@ -581,7 +587,7 @@ export const CLIPS = {
 		duration: 2.6,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, lean: 0, jump: 0 } },
+			{ at: 0, values: { squash: CHARGED, lean: 0, jump: 0 } },
 			{
 				at: 0.3,
 				ease: "sine",
@@ -610,7 +616,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, melt: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0, melt: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.16, jump: 0.34 } },
 			{ at: 0.5, ease: "out", values: { squash: 1, jump: 0.5, spin: 0.6 } },
 			{ at: 0.86, ease: "in", values: { jump: 0, spin: 1, squash: 0.9 } },
@@ -623,7 +629,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0, lean: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0, lean: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.2, jump: 0.45 } },
 			{ at: 0.55, ease: "out", values: { squash: 0.96, jump: 0.7, spin: 1.1 } },
 			{ at: 0.95, ease: "in", values: { squash: 1.1, jump: 0, spin: 2 } },
@@ -637,7 +643,7 @@ export const CLIPS = {
 		duration: 2.0,
 		loop: false,
 		keys: [
-			{ at: 0, values: { squash: 0.76, jump: 0, spin: 0 } },
+			{ at: 0, values: { squash: CHARGED, jump: 0, spin: 0 } },
 			{ at: 0.16, ease: "out", values: { squash: 1.24, jump: 0.55 } },
 			{ at: 0.58, ease: "out", values: { squash: 0.94, jump: 0.95, spin: 1 } },
 			{ at: 1.0, ease: "in", values: { squash: 1.1, jump: 0, spin: 2 } },

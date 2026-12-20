@@ -27,7 +27,7 @@ describe("stageDone", () => {
 	});
 });
 
-describe("stageMinutesLeft (M3.19)", () => {
+describe("stageMinutesLeft", () => {
 	const baby = {
 		...initialState(60, null),
 		stage: "baby" as const,

@@ -68,10 +68,8 @@ describe("Angeborenes Temperament", () => {
 			}),
 		);
 		expect([...leaders].sort()).toEqual([...TEMPERED].sort());
-		expect(temperamentChannel("playful")).toBe("temperament-playful");
-		expect(temperamentChannel("playful")).toBe(
-			`${CHANNELS.temperament}-playful`,
-		);
+		expect(temperamentChannel("nimble")).toBe("temperament-nimble");
+		expect(temperamentChannel("nimble")).toBe(`${CHANNELS.temperament}-nimble`);
 	});
 
 	it("gibt jedem eine eigene Erziehung zu Beginn, in Schritten", () => {

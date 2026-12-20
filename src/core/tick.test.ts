@@ -21,11 +21,12 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	mood: 4,
 	...change,
 });
+/** Unter diesem Namen bleibt der Helfer erreichbar, wo ein Abschnitt `state` überdeckt. */
 const base = state;
 
 /**
  * Die Grundregel des Abbaus prüfen diese Tests mit gleicher Geschwindigkeit, ob jemand da
- * ist oder nicht; was die Anwesenheit ändert, prüft „Ohne Besuch ruhiger“ (M2.15 c).
+ * ist oder nicht; was die Anwesenheit ändert, prüft „Ohne Besuch ruhiger“.
  */
 const NEUTRAL: Balance = {
 	...BALANCE,
@@ -415,7 +416,7 @@ describe("Robustheit", () => {
 	});
 });
 
-describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
+describe("Häufchen warten auf den Besuch", () => {
 	it("erscheinen nur, während jemand da ist, und sonst beim nächsten Besuch", () => {
 		const fed = state({ digestion: [30] });
 		// Niemand da: Das fällige Häufchen wartet
@@ -426,7 +427,7 @@ describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
 		expect(back).toMatchObject({ poops: 1, digestion: [] });
 	});
 
-	it("kommen nach langer Abwesenheit verteilt, nicht alle beim Öffnen (2026-12-19)", () => {
+	it("kommen nach langer Abwesenheit verteilt, nicht alle beim Öffnen", () => {
 		// Drei Häufchen aus Fütterungen vor dem Gehen, im Abstand von 30 Minuten
 		const fed = state({ digestion: [10, 40, 70] });
 		const away = advance(fed, 6 * 60);
@@ -448,7 +449,7 @@ describe("Häufchen warten auf den Besuch (M2.15 f, AE3 a)", () => {
 	});
 });
 
-describe("Ohne Besuch ruhiger (M2.15 c)", () => {
+describe("Ohne Besuch ruhiger", () => {
 	// Mittags, wach (das Tier ist um 11 Uhr UTC entstanden, eine Stunde Abstand zu UTC)
 	const child = (presentUntil: number) =>
 		state({ minute: 2 * DAY, presentUntil });

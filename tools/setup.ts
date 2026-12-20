@@ -3,7 +3,7 @@
  * Ziel: Auf jedem Rechner reicht `npm install` – nichts muss von Hand nachinstalliert werden.
  *
  * - aktiviert den Doku-Wächter als Git-Hook (core.hooksPath = .githooks)
- * - lädt Chromium für Playwright herunter (für Ende-zu-Ende-Tests)
+ * - lädt Chromium für Playwright herunter (für den End-to-End-Test)
  *
  * In CI und auf Vercel wird beides übersprungen. Ein Fehler hier bricht `npm install` nie ab,
  * sondern meldet nur, was fehlt und wie man es nachholt.
@@ -24,15 +24,16 @@ function step(name: string, fix: string, action: () => void) {
 		action();
 		console.log(`Einrichtung: ${name} – ok`);
 	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
 		console.warn(
-			`Einrichtung: ${name} – fehlgeschlagen (${(error as Error).message.split("\n")[0]})`,
+			`Einrichtung: ${name} – fehlgeschlagen (${message.split("\n")[0]})`,
 		);
 		console.warn(`  Nachholen mit: ${fix}`);
 	}
 }
 
 if (existsSync(join(root, ".git"))) {
-	step("Git-Hook (Doku-Wächter)", "npm run hooks:install", () => {
+	step("Git-Hook (Doku-Wächter)", "git config core.hooksPath .githooks", () => {
 		execFileSync("git", ["config", "core.hooksPath", ".githooks"], {
 			cwd: root,
 		});

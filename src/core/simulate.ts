@@ -1,5 +1,5 @@
 /**
- * Simulation mit Snapshots (M1.9): rechnet vom letzten Snapshot bis jetzt und spielt
+ * Simulation mit Snapshots: rechnet vom letzten Snapshot bis jetzt und spielt
  * dabei die neuen Log-Einträge der Reihe nach ein. Reine Funktion.
  *
  * Der Snapshot ist die Wahrheit: Das Log wird nie über ihn hinaus neu gerechnet. Er
@@ -11,7 +11,7 @@
  * Minuten. Ein Eintrag wirkt in der Uhr-Minute seines Zeitpunkts, nachdem bis dorthin
  * getaktet ist. Einträge in derselben Minute wirken in der Reihenfolge des Logs.
  *
- * Regeln für Uhren, die nicht stimmen (Platzhalter, mit Philipp am 2026-12-16 abgestimmt):
+ * Regeln für Uhren, die nicht stimmen:
  * - Ein Eintrag mit einem Zeitpunkt vor dem bisher Gerechneten wirkt „jetzt“, in der
  *   Minute, in der der Zustand steht, statt verloren zu gehen.
  * - Liegt `now` vor dem bisher Gerechneten (Uhr zurückgestellt), wartet die Simulation:
@@ -38,8 +38,17 @@ import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
 import { MS_PER_MINUTE } from "./time";
-import type { Catalog, LogEntry, Pet, PetState, Snapshot } from "./types";
-import { endVacation, startVacation } from "./vacation";
+import type {
+	Born,
+	Catalog,
+	LogEntry,
+	Pet,
+	PetState,
+	Seeded,
+	Snapshot,
+	Who,
+} from "./types";
+import { endVacation, startVacation, vacationEnd } from "./vacation";
 import { normalWeightOf } from "./weight";
 import { arrive, noticeWhining } from "./whining";
 
@@ -48,21 +57,38 @@ const OFFSET_RANGE = { min: -12 * HOUR, max: 14 * HOUR } as const;
 
 export type { SimulationEvent } from "./events";
 
-export type SimulationResult =
-	| {
-			readonly kind: "ok";
-			readonly state: PetState;
-			readonly snapshot: Snapshot;
-			readonly events: readonly SimulationEvent[];
-	  }
-	/** Der Snapshot stammt von neueren Regeln: Die Oberfläche lädt die neue Version. */
-	| { readonly kind: "needs-update"; readonly rules: number };
+/** Gerechnet: der Zustand und was auf dem Weg dorthin geschah. */
+interface Computed {
+	readonly kind: "ok";
+	readonly state: PetState;
+	readonly events: readonly SimulationEvent[];
+}
 
-type Who = Pick<Pet, "createdAt" | "seed">;
+/** Der Snapshot stammt von neueren Regeln: Die Oberfläche lädt die neue Version. */
+interface NeedsUpdate {
+	readonly kind: "needs-update";
+	readonly rules: number;
+}
+
+export type SimulationResult =
+	(Computed & { readonly snapshot: Snapshot }) | NeedsUpdate;
 
 /** Uhr-Minute des Tiers, in die ein Zeitpunkt (Unix-Zeit in ms) fällt. */
-export const clockMinute = (pet: Pick<Pet, "createdAt">, at: number): number =>
+export const clockMinute = (pet: Born, at: number): number =>
 	Math.floor((at - pet.createdAt) / MS_PER_MINUTE);
+
+/** Ein Snapshot dieses Zustands, nach den Regeln von jetzt. */
+const snapshotOf = (
+	pet: Pick<Pet, "id">,
+	state: PetState,
+	appliedEntries: number,
+): Snapshot => ({
+	schema: 1,
+	rules: RULES_VERSION,
+	petId: pet.id,
+	state,
+	appliedEntries,
+});
 
 /** Der erste Snapshot eines frisch gelegten Eis. */
 export function firstSnapshot(
@@ -71,24 +97,23 @@ export function firstSnapshot(
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 ): Snapshot {
-	return {
-		schema: 1,
-		rules: RULES_VERSION,
-		petId: pet.id,
-		state: initialState(utcOffsetMinutes, pet.seed, catalog, balance),
-		appliedEntries: 0,
-	};
+	return snapshotOf(
+		pet,
+		initialState(utcOffsetMinutes, pet.seed, catalog, balance),
+		0,
+	);
 }
 
-/** Ab dieser Regelversion hat das Gewicht einen Stoffwechsel (M2.18). */
+/** Ab dieser Regelversion hat das Gewicht einen Stoffwechsel. */
 const WEIGHT_WITH_METABOLISM = 9;
-/** Ab dieser Regelversion zählen Vorlieben statt Mengen (M3.13). */
+/** Ab dieser Regelversion zählen Vorlieben statt Mengen. */
 const LIKES = 10;
 
 /**
- * Vorlieben aus den Zählern von früher (M3.13, AX8): Ein Spiel zahlte auf „verspielt“ ein,
- * das heute flink und neugierig heißt; Streicheln auf verschmust, Kuchen auf Genießer.
- * Das angeborene Temperament wandert mit.
+ * Vorlieben für einen Zustand, der noch Mengen zählte, aus seinen Zählern: Ein Spiel
+ * zahlte dort auf „verspielt“ ein, das als flink und neugierig weiterlebt; Streicheln auf
+ * verschmust, Kuchen auf „verfressen“, den Genießer. Das angeborene Temperament wandert
+ * mit.
  */
 function likesFromStyle(
 	state: PetState,
@@ -96,7 +121,7 @@ function likesFromStyle(
 	balance: Balance,
 ): Pick<PetState, "likes" | "likesAt" | "temperament"> {
 	const { plays, strokes, snacks } = state.style;
-	// Wie die allgemeinen Beschäftigungen heute einzahlen (Streicheln etwa nur halb)
+	// So, wie die allgemeinen Beschäftigungen laut Katalog einzahlen (Streicheln etwa schwächer)
 	const likes: Record<string, number> = {};
 	for (const [kind, count] of [
 		["play", plays],
@@ -107,7 +132,7 @@ function likesFromStyle(
 			activityOf(kind, undefined, catalog)?.feeds ?? {},
 		))
 			likes[id] = (likes[id] ?? 0) + count * (weight ?? 0);
-	// Das Angeborene: alte Namen auf die neuen, höchstens so stark wie heute gewürfelt
+	// Das Angeborene: die alten Namen auf die gültigen, höchstens so stark, wie gewürfelt wird
 	const old = state.temperament as Readonly<Record<string, number | undefined>>;
 	const most = balance.temperament.maxTrait;
 	const temperament: Record<string, number> = {};
@@ -128,11 +153,11 @@ function likesFromStyle(
  *
  * `rules` ist die Regelversion, mit der der Zustand berechnet wurde. Vor Version 9 sagte
  * das Gewicht nichts über die Pflege (jedes Mochipo wurde rundlich); beim Wechsel gilt
- * einmalig das Normalgewicht der Stufe (M2.18, AT2).
+ * einmalig das Normalgewicht der Stufe.
  */
 export function migrate(
 	state: PetState,
-	pet: Pick<Pet, "seed">,
+	pet: Seeded,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
 	rules: number = RULES_VERSION,
@@ -147,7 +172,7 @@ export function migrate(
 	const completed: PetState = {
 		...fresh,
 		...state,
-		// Seit M3.15 hat Quengeln eine Lage; vorher war es immer grundlos, also naschen
+		// Ein Quengeln ohne Lage stammt aus einem älteren Zustand: Es war grundlos, also naschen
 		whining: old.whining
 			? { ...old.whining, wants: old.whining.wants ?? "snack" }
 			: null,
@@ -155,7 +180,7 @@ export function migrate(
 		temperament: old.temperament ?? inbornOf(pet.seed, balance).temperament,
 		timers: { ...fresh.timers, ...old.timers },
 		style: { ...fresh.style, ...old.style },
-		// Zähler je Stufe: Felder, die später dazukamen (etwa `strokes`), mit 0
+		// Zähler je Stufe: Felder, die ein älterer Zustand nicht kennt (etwa `strokes`), mit 0
 		tallies: Object.fromEntries(
 			Object.entries(old.tallies ?? {}).map(([stage, tally]) => [
 				stage,
@@ -186,8 +211,7 @@ function advance(
 		if (current.death) return { ...current, minute: to };
 		// In der Pause auch – bis zu ihrem Ende, das der Takt selbst einläutet.
 		if (current.vacation) {
-			const ends = current.vacation.since + balance.vacation.maxMinutes;
-			const skipTo = Math.min(to, ends - 1);
+			const skipTo = Math.min(to, vacationEnd(current.vacation, balance) - 1);
 			if (skipTo > current.minute) current = { ...current, minute: skipTo };
 			if (current.minute >= to) return current;
 		}
@@ -226,7 +250,7 @@ function enter(
 			};
 		case "visit":
 			// Ein laufendes Quengeln sieht der Spieler jetzt; sonst will es beim Ankommen
-			// manchmal naschen (M3.22, BK)
+			// manchmal naschen
 			return {
 				ok: true,
 				state: arrive(noticeWhining(state), pet, catalog, balance),
@@ -260,7 +284,7 @@ export function simulate(
 	if (!Number.isFinite(now)) throw new Error(`Ungültige Zeit: ${now}`);
 
 	// Immer ergänzen, auch bei gleicher Regelversion: Das kostet fast nichts und fängt
-	// Felder ab, die während der Entwicklung dazukamen.
+	// Felder ab, die ein Zustand derselben Regelversion noch nicht kennt.
 	let state = migrate(snapshot.state, pet, catalog, balance, snapshot.rules);
 	const until = clockMinute(pet, now);
 	let applied = snapshot.appliedEntries;
@@ -284,7 +308,7 @@ export function simulate(
 				action: entry.kind,
 				reason: result.reason,
 			});
-		// Wer etwas ins Log schreibt, ist da (AE3 a); der Abstand zu UTC zählt nicht
+		// Wer etwas ins Log schreibt, ist da; der Abstand zu UTC zählt nicht
 		if (!state.death && entry.kind !== "utc-offset")
 			state = {
 				...state,
@@ -300,21 +324,16 @@ export function simulate(
 	return {
 		kind: "ok",
 		state,
-		snapshot: {
-			schema: 1,
-			rules: RULES_VERSION,
-			petId: pet.id,
-			state,
-			appliedEntries: applied,
-		},
+		snapshot: snapshotOf(pet, state, applied),
 		events,
 	};
 }
 
 /**
- * Vorausschau (M1.10): Was geschieht bis `from + horizon` (ms), wenn niemand etwas tut?
+ * Vorausschau: Was geschieht bis `from + horizon` (ms), wenn niemand etwas tut?
  * Rechnet erst bis `from` wie `simulate`, dann ohne weitere Einträge weiter; Einträge
- * nach `from` bleiben unbeachtet. Grundlage für spätere Push-Nachrichten (M5.2).
+ * nach `from` bleiben unbeachtet. Grundlage für Push-Nachrichten; das Spiel selbst ruft
+ * sie noch nicht auf.
  *
  * Liefert den Zustand am Ende und nur die Ereignisse nach `from`. Der Snapshot des
  * Aufrufers bleibt unberührt: Eine Vorausschau ist nie die Wahrheit.
@@ -327,13 +346,7 @@ export function predict(
 	horizon: number,
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
-):
-	| {
-			readonly kind: "ok";
-			readonly state: PetState;
-			readonly events: readonly SimulationEvent[];
-	  }
-	| { readonly kind: "needs-update"; readonly rules: number } {
+): Computed | NeedsUpdate {
 	const now = simulate(pet, log, snapshot, from, catalog, balance);
 	if (now.kind !== "ok") return now;
 	const ahead = simulate(

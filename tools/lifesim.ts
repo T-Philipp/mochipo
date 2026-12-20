@@ -1,5 +1,5 @@
 /**
- * Lebenslauf-Simulator (M1.11): spielt jedes Profil aus `tools/lifesim/profiles.ts` mit
+ * Lebenslauf-Simulator: spielt jedes Profil aus `tools/lifesim/profiles.ts` mit
  * vielen Startwerten über ein ganzes Leben und schreibt den Bericht nach
  * `docs/balancing.md`.
  *

@@ -1,5 +1,5 @@
-# End-to-End-Test (M2.11): nur auf Knopfdruck, etwa beim Abschluss eines Meilensteins
-# (Philipp, 2026-12-17, AK4). Nicht bei jedem Push und nicht nächtlich.
+# End-to-End-Test: nur auf Knopfdruck, etwa beim Abschluss eines Meilensteins. Nicht bei jedem
+# Push und nicht nächtlich, denn er dauert rund 20 Minuten.
 # Starten: GitHub → Actions → End-to-End-Test → Run workflow.
 name: End-to-End-Test
 

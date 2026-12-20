@@ -81,6 +81,20 @@ const unstorable = (snapshot: Snapshot): Snapshot =>
 
 const PET_2: Pet = { ...PET, id: "pet-2", seed: 7, createdAt: T0 + 1 };
 
+function companion(petId: string, diedAt: number): Companion {
+	return {
+		schema: 1,
+		petId,
+		name: "Mochi",
+		stage: "senior",
+		form: "adult-playful",
+		growths: [],
+		livedMinutes: 50 * 24 * 60,
+		cause: "old-age",
+		diedAt,
+	};
+}
+
 describe("Spielstand", () => {
 	it("ist am Anfang leer", async () => {
 		const store = await open();
@@ -375,20 +389,6 @@ describe("zwei Fenster", () => {
 	});
 });
 
-function companion(petId: string, diedAt: number): Companion {
-	return {
-		schema: 1,
-		petId,
-		name: "Mochi",
-		stage: "senior",
-		form: "adult-playful",
-		growths: [],
-		livedMinutes: 50 * 24 * 60,
-		cause: "old-age",
-		diedAt,
-	};
-}
-
 describe("Abschied und Galerie", () => {
 	it("behält die Erinnerung und entfernt Tier, Log und Snapshot", async () => {
 		const store = await open();
@@ -448,7 +448,7 @@ describe("Einstellungen", () => {
 		});
 	});
 
-	it("merken sich, dass der Hinweis aufs Installieren beantwortet ist (CO)", async () => {
+	it("merken sich, dass der Hinweis aufs Installieren beantwortet ist", async () => {
 		const store = await open();
 		expect((await store.settings()).installHinted).toBe(false);
 		await store.saveSettings({ installHinted: true });
@@ -456,7 +456,7 @@ describe("Einstellungen", () => {
 		expect((await (await open()).settings()).installHinted).toBe(true);
 	});
 
-	it("halten die Lautstärke zwischen 0 und 1 (M2.10)", async () => {
+	it("halten die Lautstärke zwischen 0 und 1", async () => {
 		const store = await open();
 		await store.saveSettings({ volume: 3 });
 		expect((await store.settings()).volume).toBe(1);

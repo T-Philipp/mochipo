@@ -1,16 +1,18 @@
 /**
- * Ein Leben im Lebenslauf-Simulator (M1.11): ein Bot besucht Mochipo nach seinem
+ * Ein Leben im Lebenslauf-Simulator: ein Bot besucht Mochipo nach seinem
  * Profil, schreibt Pflege ins Log und lässt den echten Kern rechnen (`simulate`), so wie
- * es später das Spiel tut. Ausgewertet wird über die Ereignisse des Kerns.
+ * es das Spiel tut (`src/ui/game/session.ts`). Ausgewertet wird über die Ereignisse des
+ * Kerns.
  */
-import { BALANCE, DAY } from "../../src/core/balance";
-import {
-	firstSnapshot,
-	type SimulationEvent,
-	simulate,
-} from "../../src/core/simulate";
+import { BALANCE, DAY, HOUR } from "../../src/core/balance";
+import type { SimulationEvent } from "../../src/core/events";
+import { hasNeeds, stageOf } from "../../src/core/forms";
+import { CARE_MISTAKE_KINDS } from "../../src/core/mistakes";
+import { hashText } from "../../src/core/random";
+import { firstSnapshot, simulate } from "../../src/core/simulate";
+import { MS_PER_MINUTE } from "../../src/core/time";
 import type {
-	CareAction,
+	CareKind,
 	CareMistakeKind,
 	DeathCause,
 	FormId,
@@ -25,12 +27,12 @@ import { weightBand, weightPercent } from "../../src/core/weight";
 import { newMemory, nextAction } from "./bot";
 import { dice, type Profile, tasteOf, visits } from "./profiles";
 
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
+const MS_PER_SECOND = 1000;
+const MS_PER_DAY = DAY * MS_PER_MINUTE;
 /** Abstand zu UTC der simulierten Spieler (Winterzeit in Deutschland). */
-const UTC_OFFSET = 60;
+const UTC_OFFSET = HOUR;
 /** Montag, 4. Januar 2027, 0 Uhr Ortszeit: Tag 0 der Besuche. */
-const MONDAY = Date.UTC(2027, 0, 4) - UTC_OFFSET * MINUTE;
+const MONDAY = Date.UTC(2027, 0, 4) - UTC_OFFSET * MS_PER_MINUTE;
 /** Zwischen zwei Handgriffen vergehen so viele Sekunden – auch nach einem Spiel. */
 export const ACTION_SECONDS = 10;
 /** Nach dem letzten Handgriff bleibt der Bot noch so lange (das Häufchen nach dem Essen). */
@@ -38,10 +40,10 @@ export const STAY_MINUTES = 3;
 /** Höchstens so viele Handgriffe je Besuch, damit ein Fehler nicht endlos läuft. */
 const MAX_STEPS = 60;
 /** Lebt Mochipo nach so vielen Tagen noch, endet die Rechnung. */
-export const MAX_DAYS = 200;
+const MAX_DAYS = 200;
 
 /** Handgriffe, die als „etwas zu tun“ zählen. Streicheln geht immer und zählt nicht. */
-const USEFUL: ReadonlySet<CareAction["kind"]> = new Set([
+const USEFUL: ReadonlySet<CareKind> = new Set([
 	"meal",
 	"snack",
 	"play",
@@ -63,12 +65,23 @@ export interface StageVisits {
 	empty: number;
 	/** Summe der Minuten vom Ankommen bis zum letzten solchen Handgriff. */
 	busyMinutes: number;
-	/** Summe des Gewichts beim Ankommen, in Prozent vom Normalgewicht (M2.18). */
+	/** Summe des Gewichts beim Ankommen, in Prozent vom Normalgewicht. */
 	weightPercent: number;
 	/** Wache Besuche, bei denen Mochipo beim Ankommen rundlich oder leicht war. */
 	round: number;
 	light: number;
 }
+
+/** Ein Zähler, in dem noch kein Besuch steht. */
+export const noVisits = (): StageVisits => ({
+	visits: 0,
+	useful: 0,
+	empty: 0,
+	busyMinutes: 0,
+	weightPercent: 0,
+	round: 0,
+	light: 0,
+});
 
 export interface LifeResult {
 	readonly profile: string;
@@ -92,10 +105,14 @@ export interface LifeResult {
 	readonly upbringing: Upbringing;
 }
 
-/** Gelebte Tage, an denen die Erziehung gemessen wird (M3.22): beim ersten Besuch ab diesem Tag. */
+/**
+ * Gelebte Tage, an denen die Erziehung gemessen wird: beim ersten Besuch ab diesem Tag.
+ * Sie folgen den Stufendauern in `balance.ts`: Kind ab Tag 1, Jugend ab Tag 4, erwachsen
+ * ab Tag 11.
+ */
 export const UPBRINGING_DAYS = [2, 5, 8, 11, 20] as const;
 
-/** Woher die Erziehung kam (M3.22): die Faktoren, das Loben und das Nachgeben. */
+/** Woher die Erziehung kam: die Faktoren, das Loben und das Nachgeben. */
 export type UpbringingSource = LessonKind | "praise" | "give-in";
 export const UPBRINGING_SOURCES: readonly UpbringingSource[] = [
 	"no",
@@ -107,8 +124,8 @@ export const UPBRINGING_SOURCES: readonly UpbringingSource[] = [
 	"give-in",
 ];
 
-/** Erziehung im Lauf eines Lebens (M3.22), gemessen beim Ankommen. */
-export interface Upbringing {
+/** Erziehung im Lauf eines Lebens, gemessen beim Ankommen. */
+interface Upbringing {
 	/** Angeboren, beim Anlegen des Eis. */
 	readonly start: number;
 	/** Je Tag aus `UPBRINGING_DAYS`; fehlt, wenn Mochipo den Tag nicht erlebt. */
@@ -122,7 +139,7 @@ export interface Upbringing {
 }
 
 /** Was die Ereignisse eines Lebens ergeben. */
-export interface EventTally {
+interface EventTally {
 	readonly adultForm: FormId | null;
 	readonly forms: readonly FormId[];
 	readonly bloom: boolean;
@@ -132,12 +149,9 @@ export interface EventTally {
 
 /** Wertet die Ereignisse des Kerns aus: Pflegefehler nach Art, Krankheiten, Formen. */
 export function tally(events: readonly SimulationEvent[]): EventTally {
-	const mistakes: Record<CareMistakeKind, number> = {
-		hunger: 0,
-		mood: 0,
-		poop: 0,
-		light: 0,
-	};
+	const mistakes = Object.fromEntries(
+		CARE_MISTAKE_KINDS.map((kind) => [kind, 0]),
+	) as Record<CareMistakeKind, number>;
 	let adultForm: FormId | null = null;
 	const forms: FormId[] = [];
 	let bloom = false;
@@ -154,19 +168,16 @@ export function tally(events: readonly SimulationEvent[]): EventTally {
 	return { adultForm, forms, bloom, mistakes, sick };
 }
 
-/** FNV-1a über die ID: Jedes Profil würfelt für sich, auch bei gleich langen IDs. */
-function hashOf(text: string): number {
-	let hash = 0x811c9dc5;
-	for (let i = 0; i < text.length; i++) {
-		hash ^= text.charCodeAt(i);
-		hash = Math.imul(hash, 0x01000193) >>> 0;
-	}
-	return hash;
-}
+/** Eine Primzahl: Sie streut die Startwerte der Tiere über die Würfel der Bots. */
+const SEED_SPREAD = 7919;
 
-/** Startwert für den Würfel eines Bots: eigener je Profil und Startwert des Tiers. */
+/**
+ * Startwert für den Würfel eines Bots: eigener je Profil und Startwert des Tiers. Die ID
+ * des Profils geht als Zahl ein, damit jedes Profil für sich würfelt, auch bei gleich
+ * langen IDs.
+ */
 export const diceSeed = (profile: Pick<Profile, "id">, seed: number) =>
-	(Math.imul(seed, 7919) + hashOf(profile.id)) >>> 0;
+	(Math.imul(seed, SEED_SPREAD) + hashText(profile.id)) >>> 0;
 
 /**
  * Spielt ein Leben. `inspect` bekommt Tier und Log, wie sie am Ende stehen – für Tests,
@@ -183,7 +194,7 @@ export function live(
 	const first = schedule.next().value;
 	if (!first) throw new Error("Profil ohne Besuche");
 	const visitAt = (day: number, time: number) =>
-		MONDAY + day * DAY * MINUTE + time * MINUTE;
+		MONDAY + day * MS_PER_DAY + time * MS_PER_MINUTE;
 
 	const pet: Pet = {
 		schema: 1,
@@ -237,9 +248,9 @@ export function live(
 	};
 
 	let now = pet.createdAt;
-	const end = pet.createdAt + MAX_DAYS * DAY * MINUTE;
+	const end = pet.createdAt + MAX_DAYS * MS_PER_DAY;
 	for (let visit = first; ; ) {
-		now = Math.max(visitAt(visit.day, visit.time), now + MINUTE);
+		now = Math.max(visitAt(visit.day, visit.time), now + MS_PER_MINUTE);
 		if (now > end) break;
 		step(now);
 		if (state.death) break;
@@ -251,15 +262,17 @@ export function live(
 		write({ at: now, kind: "visit" });
 		if (visit.pause === "end") write({ at: now, kind: "vacation-end" });
 		const stage = state.stage;
-		const awake = !state.asleep && stage !== "egg" && !state.vacation;
+		// Gezählt wird nach dem Schlüpfen und außerhalb der Pause
+		const counts = hasNeeds(stageOf(stage)) && !state.vacation;
+		const awake = counts && !state.asleep;
 		const weighed = { percent: weightPercent(state), band: weightBand(state) };
-		if (state.asleep && stage !== "egg" && !state.vacation) asleepVisits++;
+		if (counts && state.asleep) asleepVisits++;
 		const memory = newMemory();
 		let useful = 0;
 		const arrived = now;
 		let busyUntil = now;
-		let leaveAt = now + STAY_MINUTES * MINUTE;
-		now += ACTION_SECONDS * SECOND;
+		let leaveAt = now + STAY_MINUTES * MS_PER_MINUTE;
+		now += ACTION_SECONDS * MS_PER_SECOND;
 		for (let n = 0; n < MAX_STEPS && !state.death; n++) {
 			const action = nextAction(state, pet, profile, memory, roll, taste);
 			if (action) {
@@ -267,12 +280,12 @@ export function live(
 					useful++;
 					busyUntil = now;
 				}
-				leaveAt = now + STAY_MINUTES * MINUTE;
-				now += ACTION_SECONDS * SECOND;
+				leaveAt = now + STAY_MINUTES * MS_PER_MINUTE;
+				now += ACTION_SECONDS * MS_PER_SECOND;
 				continue;
 			}
 			// Nichts zu tun: noch kurz bleiben, ob etwas kommt
-			now += MINUTE;
+			now += MS_PER_MINUTE;
 			if (now > leaveAt) break;
 			step(now);
 		}
@@ -281,19 +294,11 @@ export function live(
 		if (fullDay === null && state.discipline >= BALANCE.discipline.max)
 			fullDay = state.livedMinutes / DAY;
 		if (awake) {
-			const tally = stageVisits[stage] ?? {
-				visits: 0,
-				useful: 0,
-				empty: 0,
-				busyMinutes: 0,
-				weightPercent: 0,
-				round: 0,
-				light: 0,
-			};
+			const tally = stageVisits[stage] ?? noVisits();
 			stageVisits[stage] = tally;
 			tally.visits++;
 			tally.useful += useful;
-			tally.busyMinutes += (busyUntil - arrived) / MINUTE;
+			tally.busyMinutes += (busyUntil - arrived) / MS_PER_MINUTE;
 			if (useful === 0) tally.empty++;
 			tally.weightPercent += weighed.percent;
 			if (weighed.band === "round") tally.round++;

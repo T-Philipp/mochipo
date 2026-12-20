@@ -7,8 +7,7 @@
  */
 import { effect, type ReadonlySignal } from "@preact/signals";
 import { BALANCE } from "../../core/balance";
-import type { Reaction } from "../../scene/character";
-import { TRICK_SHOWS } from "../../scene/expression";
+import { type Reaction, TRICK_SHOWS } from "../../scene/reactions";
 import type { Game } from "./game";
 import { ITEMS, PLACES, type PlaceName } from "./places";
 import { learned, pickShow } from "./tricks";

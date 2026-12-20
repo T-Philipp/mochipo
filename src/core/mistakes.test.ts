@@ -33,9 +33,9 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 const TEST: Balance = {
 	...BALANCE,
 	careMistakes: { ...BALANCE.careMistakes, emptyMinutes: 3 * 60 },
-	// Ohne Zubettgehzeit: Licht aus am Abend lässt Mochipo nicht früher einschlafen (M2.15 f)
+	// Ohne Zubettgehzeit: Licht aus am Abend lässt Mochipo nicht früher einschlafen
 	sleep: { ...BALANCE.sleep, bedtimeBeforeMinutes: 0 },
-	// Abbau gleich schnell, ob jemand da ist oder nicht (M2.15 c prüft `tick.test.ts`)
+	// Abbau gleich schnell, ob jemand da ist oder nicht (den Unterschied prüft `tick.test.ts`)
 	decayWhilePresentPercent: 100,
 	decayWhileAwayPercent: 100,
 };

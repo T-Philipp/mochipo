@@ -13,7 +13,6 @@ import {
 	mouthLevel,
 	type Note,
 	phraseOf,
-	pickVariant,
 	resolveCue,
 	talksOver,
 	type Voice,
@@ -36,7 +35,7 @@ describe("voiceFor", () => {
 		expect(baby.pitch / adult.pitch).toBeLessThan(1.45);
 	});
 
-	it("gibt den Beispiel-Charakteren hörbar verschiedene Stimmen", () => {
+	it("gibt den Bewegungs-Charakteren hörbar verschiedene Stimmen", () => {
 		const pitch = (name: keyof typeof CHARACTERS) => {
 			const character = CHARACTERS[name];
 			const print = fingerprint(character.seed);
@@ -92,22 +91,7 @@ describe("resolveCue", () => {
 	});
 
 	it("bleibt für alle Laute, Formen und Charaktere im angenehmen Bereich", () => {
-		for (const size of [1, 0.62]) {
-			for (const character of Object.values(CHARACTERS)) {
-				const each = voiceFor(size, character.voice, character.tempo, 1);
-				for (const [name, cue] of Object.entries(CUES)) {
-					for (const event of resolveCue(cue, each, 0, () => 1)) {
-						for (const hertz of [event.fromHz, event.toHz]) {
-							expect(hertz, name).toBeGreaterThan(110);
-							// Philipps Rückmeldung zur ersten Fassung: zu piepsig. Kein Grundton über 1,2 kHz
-							expect(hertz, name).toBeLessThan(1200);
-						}
-						expect(event.length, name).toBeGreaterThan(0.04);
-						expect(event.gain, name).toBeLessThanOrEqual(1);
-					}
-				}
-			}
-		}
+		for (const [name, cue] of Object.entries(CUES)) expectPleasant(name, cue);
 	});
 });
 
@@ -142,7 +126,7 @@ describe("phraseOf und talksOver", () => {
 	it("erkennt einen Laut, der kurz danach in denselben hineinredet", () => {
 		const second = phraseOf(resolveCue(CUES.giggle, voice, 1.07, middle));
 		if (!giggle || !second) throw new Error("Laut ohne Silben");
-		// Genau der Fall aus dem Spiel-Entwurf: derselbe Laut, 70 ms versetzt
+		// Derselbe Laut, 70 ms versetzt
 		expect(talksOver(second, [giggle])).toBe(true);
 		// Auch in der Pause zwischen zwei Silben
 		expect(talksOver({ start: 1.115, end: 1.13 }, [giggle])).toBe(true);
@@ -200,7 +184,10 @@ describe("Vogelruf", () => {
 	});
 });
 
-/** Alle Töne eines Lauts für kleine und große Figuren und jeden Charakter im angenehmen Bereich? */
+/**
+ * Alle Töne eines Lauts für kleine und große Figuren und jeden Charakter im angenehmen
+ * Bereich? Kein Grundton über 1,2 kHz: Höher klingt es piepsig.
+ */
 function expectPleasant(name: string, notes: readonly Note[]) {
 	for (const size of [1, 0.62]) {
 		for (const character of Object.values(CHARACTERS)) {
@@ -211,16 +198,17 @@ function expectPleasant(name: string, notes: readonly Note[]) {
 					expect(hertz, name).toBeLessThan(1200);
 				}
 				expect(event.length, name).toBeGreaterThan(0.04);
+				expect(event.gain, name).toBeLessThanOrEqual(1);
 			}
 		}
 	}
 }
 
-describe("Fassungen häufiger Laute (M4.1, CP5)", () => {
+describe("Fassungen häufiger Laute", () => {
 	it("gibt es für Kichern, „hm-hm“, „mh“ und Gurren, je mindestens zwei weitere", () => {
 		for (const name of ["giggle", "hmhm", "hum", "coo"] as const)
 			expect(variantsOf(name).length, name).toBeGreaterThanOrEqual(3);
-		// Die erste Fassung ist die ursprüngliche; ein Laut ohne weitere hat nur sie
+		// Die erste Fassung ist die aus CUES; ein Laut ohne weitere hat nur sie
 		expect(variantsOf("giggle")[0]).toBe(CUES.giggle);
 		expect(variantsOf("praise")).toEqual([CUES.praise]);
 	});
@@ -237,32 +225,13 @@ describe("Fassungen häufiger Laute (M4.1, CP5)", () => {
 			}
 		}
 	});
-
-	it("wählt zufällig, aber nie zweimal hintereinander dieselbe Fassung", () => {
-		expect(pickVariant(1, undefined, 0.7)).toBe(0);
-		expect(pickVariant(1, 0, 0.7)).toBe(0);
-		expect([0, 0.5, 0.99].map((r) => pickVariant(3, undefined, r))).toEqual([
-			0, 1, 2,
-		]);
-		for (const last of [0, 1, 2])
-			for (const random of [0, 0.25, 0.5, 0.75, 0.999]) {
-				const next = pickVariant(3, last, random);
-				expect(next).not.toBe(last);
-				expect(next).toBeGreaterThanOrEqual(0);
-				expect(next).toBeLessThan(3);
-			}
-		// Jede andere Fassung ist erreichbar
-		expect(new Set([0, 0.999].map((r) => pickVariant(3, 1, r)))).toEqual(
-			new Set([0, 2]),
-		);
-	});
 });
 
-describe("Rufe (M4.1, CP3)", () => {
+describe("Rufe", () => {
 	it("klingen mit Mochipos Stimme, kurz und nie piepsig, in beiden Fassungen", () => {
 		for (const name of ["ask", "ugh"] as const) {
 			const variants = variantsOf(name);
-			// Philipp fand je beide gut (CR): Sie wechseln sich ab
+			// Beide Fassungen wechseln sich ab
 			expect(variants.length, name).toBe(2);
 			for (const notes of variants) {
 				expect(
