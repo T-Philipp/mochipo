@@ -785,9 +785,9 @@ Neu am 2026-12-18 (Philipp, AM1). Steht nach M4.1 und M4.2 und vor der Testwoche
 Bis 2026-12-18 P2 (Neuordnung). Seit 2026-12-17 nach Phase 3 (Philipp: „Ich will kein unfertiges Spiel testen lassen. Für Alpha-Tests haben wir die Bots“).
 
 - [ ] Vorher: Abgleich, ob alles Offene nachgehalten ist (CLAUDE.md)
-- [ ] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-- [ ] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku)
-- [ ] Vorher von Philipp im Vercel-Dashboard geprüft: Nutzung der Inhalte zum Trainieren von KI-Modellen abgewählt (Hobby-Tarif erlaubt sie, passt nicht zu „nur für Menschen“) (Abgleich P3, 2026-12-19)
+- [x] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie (AM2) (nachgetragen am 2026-12-18, Abgleich mit der Doku) – 2026-12-20: weiter mit jedem Push auf `main`; Pull Requests mit CI-Kette stehen unter „Spätere Versionen“ in `docs/konzept.md`
+- [x] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt (E) (nachgetragen am 2026-12-18, Abgleich mit der Doku) – 2026-12-20: Der Text unter „Info und Datenschutz“ genügt, kein Impressum
+- [ ] Vorher von Philipp im Vercel-Dashboard geprüft: Nutzung der Inhalte zum Trainieren von KI-Modellen abgewählt (Hobby-Tarif erlaubt sie, passt nicht zu „nur für Menschen“) (Abgleich P3, 2026-12-19). Wo: Team Settings (nicht Account Settings) → Data Preferences, von Opt-In auf Opt-Out; je Projekt auch unter Project Settings (Changelog von Vercel vom März 2026, nachgelesen am 2026-12-20; wirkt nur ab dem Zeitpunkt der Wahl)
 - [ ] Vorher geprüft: Der Service Worker hilft sich nach einer Challenge der Firewall live selbst, und was bei Bedarf nachlädt (Bilder der Gegenstände, Figuren), bricht bei einem veralteten Worker nicht still ab (aus der Prüfung von M2.17) (Abgleich P3, 2026-12-19)
 - [ ] Vorher am Gerät geprüft: Speicher auf dem iPhone (Safari löscht nach sieben Tagen ohne Besuch, getrennte Speicher für Tab und installierte App, Zusage von `persist()`) und in Firefox (Abgleich P3, 2026-12-19)
 - [ ] Eine Woche Test in der Familie
@@ -826,7 +826,7 @@ Steht nach M5.1.
 
 - [ ] Rückmeldungen aus der Testwoche zum Vergessen ausgewertet
 - [ ] Philipp entscheidet: Push vor oder nach Version 1.0
-- [ ] Falls davor: neue Aufgaben für den Fahrplan-Dienst (siehe `docs/konzept.md`, „Spätere Versionen“)
+- [ ] Falls davor: neue Aufgaben für den Fahrplan-Dienst (siehe `docs/konzept.md`, „Spätere Versionen“); dazu den Text unter „Info und Datenschutz“ ergänzen, weil dann erstmals etwas auf einem Server liegt (E, 2026-12-20)
 
 ### M5.3 Abschlusstest
 

@@ -494,3 +494,4 @@ Regeln: Tippflächen ≥ 48 × 48 px, nicht mögliche Aktionen ausgegraut; ohne 
 - Ein Kunststück je Vorliebe, etwa eine Fontäne für die Wasserratte, sodass jedes Leben andere Kunststücke zeigt (BO, 2026-12-18)
 - weitere Sprachen per KI-Übersetzung, mindestens Englisch, Französisch und Spanisch (Philipp, 2026-12-18, BZ); vorbereitet nach `docs/i18n.md`, „Übersetzen mit KI“. Dazu gehört dann eine Sprachwahl in den Einstellungen (bisher nur aus dem Browser) und ein Blick, ob längere Texte überall Platz haben
 - Play Store prüfen (Philipp, 2026-12-17: „ob eine googlePlay Store Einbindung möglich ist“), etwa als TWA; dann muss `/.well-known/assetlinks.json` an der Challenge der Firewall vorbei
+- Auslieferung über Pull Requests mit ausführlicher CI-Kette und allen Tests vor dem Merge statt Push auf `main`, falls der Nutzerkreis wächst und Fehler mehr Schaden anrichten (Philipp, 2026-12-20, AM2)

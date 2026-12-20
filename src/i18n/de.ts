@@ -41,7 +41,7 @@ export const de = {
 		},
 		info: "Info und Datenschutz",
 		back: "Zurück zu den Einstellungen",
-		// Info-Seite (M2.10). Entwurf, keine Rechtsberatung; Philipp prüft. Die Adresse für Menschen, nicht für Bots (Y4)
+		// Info-Seite (M2.10). Von Philipp am 2026-12-20 für ausreichend befunden (E), keine Rechtsberatung. Die Adresse für Menschen, nicht für Bots (Y4)
 		about: {
 			title: "Info und Datenschutz",
 			game: "Mochipo ist ein kleines Spiel für Familie und Freunde, ohne Werbung und ohne Konto.",
