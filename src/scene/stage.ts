@@ -2907,7 +2907,9 @@ export function createStage(options: StageOptions): Stage {
 			sparks !== undefined ||
 			bite !== undefined ||
 			ripples.length > 0 ||
-			foams.length > 0 ||
+			time < lookUntil ||
+			// Schaum, solange er wächst oder zerplatzt; steht er still, genügt der ruhige Takt
+			foams.some((foam) => foam.age < FOAM.grow || foam.rinse !== undefined) ||
 			Math.abs(standTarget - standX) > 0.002
 		)
 			return true;

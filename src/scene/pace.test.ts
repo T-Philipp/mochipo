@@ -16,7 +16,12 @@ describe("Takt der Bühne", () => {
 		expect(drawnPerSecond(60, () => false)).toBe(30);
 		expect(drawnPerSecond(90, () => false)).toBe(30);
 		expect(drawnPerSecond(120, () => false)).toBe(30);
-		expect(drawnPerSecond(144, () => false)).toBeLessThanOrEqual(REST_FPS);
+		for (const hertz of [100, 144, 165, 240])
+			expect(
+				drawnPerSecond(hertz, () => false),
+				`${hertz} Hz`,
+			).toBeLessThanOrEqual(REST_FPS);
+		expect(drawnPerSecond(165, () => false)).toBeGreaterThanOrEqual(28);
 		// Wer schon langsamer ist, wird nicht noch gebremst
 		expect(drawnPerSecond(30, () => false)).toBe(30);
 		expect(drawnPerSecond(24, () => false)).toBe(24);
