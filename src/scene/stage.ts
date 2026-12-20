@@ -2655,6 +2655,25 @@ export function createStage(options: StageOptions): Stage {
 		return undefined;
 	}
 
+	/** Ein Fleck auf dem Körper, verblasst, so weit er abgeschrubbt ist. */
+	function drawSpot(index: number, place: Place, rig: Rig) {
+		const spot = SPOTS[index];
+		const level = spotLevels[index] ?? 0;
+		if (!spot || level < 0.01) return;
+		const texture = propTexture(spot.sprite);
+		const mesh = propMeshes.get(spot.sprite);
+		if (!texture || !mesh) return;
+		bodyQuad(
+			place,
+			rig.groundX + spot.x * rig.width,
+			rig.groundY + spot.y * rig.height,
+			(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
+			spot.angle,
+		);
+		const worn = 1 - (1 - SPOT_WORN) * (spotWear[index] ?? 0);
+		painter.draw(mesh, quadPositions, texture, level * 0.92 * worn);
+	}
+
 	function draw({ figure, rig, unit }: Loaded, layers: readonly Part[]) {
 		const pose: Pose = {
 			squash: squash.value,
@@ -2775,23 +2794,14 @@ export function createStage(options: StageOptions): Stage {
 			}
 		}
 
-		// Flecken: sitzen auf dem Körper und wackeln mit (AE2)
-		for (const [index, spot] of SPOTS.entries()) {
-			const level = spotLevels[index] ?? 0;
-			if (level < 0.01) continue;
-			const texture = propTexture(spot.sprite);
-			const mesh = propMeshes.get(spot.sprite);
-			if (!texture || !mesh) continue;
-			bodyQuad(
-				place,
-				rig.groundX + spot.x * rig.width,
-				rig.groundY + spot.y * rig.height,
-				(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
-				spot.angle,
-			);
-			const worn = 1 - (1 - SPOT_WORN) * (spotWear[index] ?? 0);
-			painter.draw(mesh, quadPositions, texture, level * 0.92 * worn);
-		}
+		// Flecken: sitzen auf dem Körper und wackeln mit. Der, an dem geschrubbt wird, liegt über
+		// dem Schaum: Sonst deckte der Schaum zu, wie er verblasst
+		const scrubbing =
+			spotTarget !== undefined && (spotWear[spotTarget] ?? 0) > 0.01
+				? spotTarget
+				: undefined;
+		for (const index of SPOTS.keys())
+			if (index !== scrubbing) drawSpot(index, place, rig);
 
 		drawBlanket(place, rig);
 
@@ -2816,6 +2826,7 @@ export function createStage(options: StageOptions): Stage {
 				painter.draw(effectMesh, quadPositions, effectsTexture, alpha);
 			}
 		}
+		if (scrubbing !== undefined) drawSpot(scrubbing, place, rig);
 
 		// Andenken (M3.18): an ihren Plätzen, wandern, neigen und drehen sich mit dem Körper
 		for (const [index, preference] of keepsakes.entries()) {
@@ -3352,7 +3363,8 @@ export function createStage(options: StageOptions): Stage {
 			scrubbed = Math.max(0, Math.min(1, progress));
 			if (scrubbed === 0 || !shown) return;
 			stirred = true;
-			if (spotTarget !== undefined && spotsOn[spotTarget]) return;
+			// Gemeint ist der Fleck, der dem Schwamm jetzt am nächsten ist; ohne Ort der bisherige
+			if (!at && spotTarget !== undefined && spotsOn[spotTarget]) return;
 			const { rig } = shown;
 			const point = at && toFigure({ clientX: at.x, clientY: at.y }, rig);
 			spotTarget = point

@@ -78,7 +78,7 @@ export function bathingOf(state: PetState): Bathing {
 const EASY_MOODS: readonly MoodName[] = ["content", "happy", "awkward"];
 
 /**
- * Im Bad, solange Mochipo sich nicht waschen lässt: trotzig statt zufrieden. So sieht man es,
+ * Im Bad, solange Mochipo sich nicht waschen lässt: es schmollt, statt zufrieden zu sein. So sieht man es,
  * ohne den Schwamm anzufassen. Was dringender ist (Hunger, krank, müde), geht vor.
  */
 export const bathMood = (
@@ -89,7 +89,7 @@ export const bathMood = (
 	place === BATH &&
 	EASY_MOODS.includes(mood) &&
 	bathingOf(state) === "unwilling"
-		? "whiny"
+		? "sulky"
 		: mood;
 
 /**

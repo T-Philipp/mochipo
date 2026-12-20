@@ -233,7 +233,7 @@ export const SOAPED: Reaction = { seconds: 0.8, eyes: "squint", mouth: "tiny" };
  */
 export const UNWILLING: Reaction = {
 	seconds: 1.8,
-	eyes: "squint",
+	eyes: "closed",
 	mouth: "frown",
 	effects: ["steam"],
 	clip: "wiggle",

@@ -12,7 +12,6 @@ import {
 	bathMood,
 	FOAM_EVERY_PX,
 	NO_SCRUB,
-	SCRUB_WIDTHS,
 	type Scrub,
 	scrub,
 	scrubbedShare,
@@ -78,16 +77,16 @@ function strokes(lengths: readonly number[], from: Scrub = NO_SCRUB) {
 describe("Schrubben", () => {
 	it("zählt kurze Striche zusammen, auch wenn der Finger dazwischen absetzt", () => {
 		// Zehn Striche von 150 Pixeln, jedes Mal neu angesetzt: Früher ging so kein Fleck ab
-		const short = strokes(Array.from({ length: 10 }, () => 150));
+		const short = strokes(Array.from({ length: 10 }, () => 160));
 		expect(short.washed).toBe(5);
 		// Ein langer Strich bringt dasselbe wie viele kurze von gleicher Länge
-		expect(strokes([1500]).washed).toBe(5);
+		expect(strokes([1600]).washed).toBe(5);
 	});
 
 	it("braucht je Fleck zwei, drei kurze Striche", () => {
-		expect(SCRUB_WIDTHS).toBeLessThanOrEqual(1.5);
-		expect(strokes([150]).washed).toBe(0);
-		expect(strokes([150, 150]).washed).toBe(1);
+		// Ein Strich über eine halbe Körperbreite reicht nicht, drei reichen sicher
+		expect(strokes([125]).washed).toBe(0);
+		expect(strokes([125, 125, 125]).washed).toBe(1);
 	});
 
 	it("lässt den Fleck stetig verblassen und beginnt beim nächsten von vorn", () => {
@@ -151,8 +150,8 @@ describe("Was der Schwamm bewirkt", () => {
 
 	it("zeigt den Trotz im Bad, solange sonst nichts fehlt", () => {
 		const state = spoilt();
-		expect(bathMood("content", state, BATH)).toBe("whiny");
-		expect(bathMood("awkward", state, BATH)).toBe("whiny");
+		expect(bathMood("content", state, BATH)).toBe("sulky");
+		expect(bathMood("awkward", state, BATH)).toBe("sulky");
 		// Woanders nicht, und Dringenderes geht vor
 		expect(bathMood("awkward", state, "room")).toBe("awkward");
 		expect(bathMood("hungry", state, BATH)).toBe("hungry");

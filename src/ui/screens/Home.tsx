@@ -643,8 +643,9 @@ export function Home({
 	/** Den Ort wechselt nur, wer es will: Nach der Pflege bleibt man da (Philipp, 2026-12-17). */
 	function goTo(next: PlaceName) {
 		place.value = next;
-		// Die Stimmung kann am Ort hängen (im Bad trotzig, solange es sich nicht waschen lässt)
-		director.sync();
+		// Die Stimmung kann am Ort hängen (im Bad schmollt es, solange es sich nicht waschen lässt);
+		// ein Ortswechsel bringt dafür keinen Laut
+		director.sync(true);
 		life.current?.touch();
 		game.stage.value?.moveTo(0);
 		game.stage.value?.attend();

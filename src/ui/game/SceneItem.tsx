@@ -272,15 +272,21 @@ export function SceneItem(props: SceneItemProps) {
 		if (item.gesture !== "rub") return;
 		const located = stage.locate();
 		const onBody = located !== undefined && inside(at, located.body);
-		const arrived = onBody && !current.onBody;
+		const wasOnBody = current.onBody;
 		current.onBody = onBody;
 		if (!located || !onBody) return;
 		const now = bathing();
-		if (now === "unwilling" || now === "asleep") {
-			// Kein Schaum, kein Fortschritt: Mochipo wehrt sich, sobald der Schwamm es berührt
-			if (arrived && game.director.idle()) game.director.react(NO_BATH[now]);
+		if (now === "unwilling") {
+			// Kein Schaum, kein Fortschritt: Mochipo schiebt den Schwamm weg, sobald er es berührt
+			pushAway(stage, current, at, located);
 			return;
 		}
+		if (now === "asleep") {
+			if (!wasOnBody && game.director.idle()) game.director.react(ROUSED);
+			return;
+		}
+		// Es zählt nur, was über den Körper gerieben wird, nicht der Weg dorthin
+		if (!wasOnBody) return;
 		const width = located.body.right - located.body.left;
 		const next = scrub(scrubbing.current, step, width);
 		scrubbing.current = next.scrub;
@@ -300,6 +306,26 @@ export function SceneItem(props: SceneItemProps) {
 			element.releasePointerCapture(current.pointer);
 		stage.holdProp(name, undefined);
 		washed(stage);
+	}
+
+	/**
+	 * Mochipo will nicht gewaschen werden: Es wehrt sich, und der Schwamm springt aus der Hand,
+	 * weg von ihm. So ist das Nein auch ohne Ton deutlich.
+	 */
+	function pushAway(
+		stage: Stage,
+		current: Drag,
+		at: ScreenPoint,
+		located: Located,
+	) {
+		drag.current = undefined;
+		const element = button.current;
+		if (element?.hasPointerCapture(current.pointer))
+			element.releasePointerCapture(current.pointer);
+		stage.holdProp(name, undefined);
+		const middle = (located.body.left + located.body.right) / 2;
+		stage.nudgeProp(name, at.x < middle ? -1 : 1);
+		game.director.react(UNWILLING);
 	}
 
 	function onPointerUp(event: PointerEvent) {

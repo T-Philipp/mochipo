@@ -141,8 +141,11 @@ export interface Director {
 	endDemo(): void;
 	/** Die Bühne ist da (oder weg, `undefined`). */
 	setStage(stage: Stage | undefined): void;
-	/** Bringt Figur, Charakter und Stimmung auf den Stand des Kerns. */
-	sync(): void;
+	/**
+	 * Bringt Figur, Charakter und Stimmung auf den Stand des Kerns. `quiet`: ohne den Laut der
+	 * neuen Stimmung (etwa beim Ortswechsel).
+	 */
+	sync(quiet?: boolean): void;
 	/**
 	 * Pflege: ins Log schreiben, rechnen, Mochipo reagieren lassen. Liefert das Ergebnis
 	 * und wie lange die Reaktion dauert (Sekunden).
@@ -1021,7 +1024,7 @@ export function createDirector(
 			next.setAnticipation(anticipation);
 			sync();
 		},
-		sync: () => sync(),
+		sync: (quiet = false) => sync(quiet),
 		perform,
 		demo(moment) {
 			if (!stage || playing) return;
