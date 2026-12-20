@@ -1,5 +1,5 @@
 /**
- * Effekt-Elemente im Ausdrucks-Baukasten (M0.6): kleine Bilder mit eigener Bewegung.
+ * Effekt-Elemente im Ausdrucks-Baukasten: kleine Bilder mit eigener Bewegung.
  * Reine Funktionen, ohne Browser. Jedes Teilchen ergibt sich allein aus der Zeit –
  * ohne gespeicherten Zustand und ohne Zufallsgenerator.
  */
@@ -29,10 +29,10 @@ export interface EffectDef {
 	/**
 	 * Benannter Ankerpunkt der Figur (etwa „tear“ unter dem Auge). Kennt die Figur ihn,
 	 * gilt er statt `anchor` – so sitzt die Träne bei jeder Form am Auge. Mehrere Namen
-	 * wechseln sich reihum je Teilchen ab (Tränen an beiden Augen, M3.17).
+	 * wechseln sich reihum je Teilchen ab (Tränen an beiden Augen).
 	 */
 	readonly anchorName?: string | readonly string[];
-	/** Versatz zum benannten Ankerpunkt, in Körpermaßen; bei `mirror` gespiegelt (M3.17). */
+	/** Versatz zum benannten Ankerpunkt, in Körpermaßen; bei `mirror` gespiegelt. */
 	readonly offset?: { readonly x: number; readonly y: number };
 	/** Jedes zweite Teilchen entsteht gespiegelt auf der anderen Seite. */
 	readonly mirror?: boolean;
@@ -59,7 +59,7 @@ export interface EffectDef {
 }
 
 export const EFFECTS = {
-	/** Schlaf-Bläschen steigen vom Kopf auf, neben dem Blättchen (M3.17: am Ankerpunkt `crown`). */
+	/** Schlaf-Bläschen steigen vom Kopf auf, neben dem Blättchen (am Ankerpunkt `crown`). */
 	sleep: {
 		sprite: "bubble",
 		anchor: { x: 0.26, y: 0.96 },
@@ -72,7 +72,7 @@ export const EFFECTS = {
 		sway: { amount: 0.035, speed: 2.4 },
 		fade: { in: 0.15, out: 0.3 },
 	},
-	/** Schweißtropfen rutscht an der Stirn herunter (M3.17: am Ankerpunkt `brow`; seit M3.20 eigenes Bild). */
+	/** Schweißtropfen rutscht an der Stirn herunter (am Ankerpunkt `brow`). */
 	sweat: {
 		sprite: "sweat",
 		anchor: { x: 0.33, y: 0.86 },
@@ -83,7 +83,7 @@ export const EFFECTS = {
 		velocity: { x: 0.02, y: -0.1 },
 		fade: { in: 0.15, out: 0.25 },
 	},
-	/** Träne wächst unter dem Auge und kullert herunter, abwechselnd links und rechts (M3.17). */
+	/** Träne wächst unter dem Auge und kullert herunter, abwechselnd links und rechts. */
 	tear: {
 		sprite: "drop",
 		anchor: { x: -0.24, y: 0.33 },
@@ -96,7 +96,7 @@ export const EFFECTS = {
 		gravity: -0.12,
 		fade: { in: 0.2, out: 0.2 },
 	},
-	/** Herzen steigen über dem Kopf auf, über dem Blättchen (M3.17: `crown`). */
+	/** Herzen steigen über dem Kopf auf, über dem Blättchen (`crown`). */
 	hearts: {
 		sprite: "heart",
 		anchor: { x: 0, y: 1.02 },
@@ -109,7 +109,7 @@ export const EFFECTS = {
 		spread: { x: 0.6, y: 0.06 },
 		fade: { in: 0.15, out: 0.35 },
 	},
-	/** Sterne steigen beim Loben über dem Kopf auf (M3.15, c; seit M3.20 der Lobestern). */
+	/** Lobesterne steigen beim Loben über dem Kopf auf. */
 	stars: {
 		sprite: "star",
 		anchor: { x: 0, y: 1.05 },
@@ -124,8 +124,8 @@ export const EFFECTS = {
 		spin: 1.4,
 	},
 	/**
-	 * Einzelne Sternchen steigen neben dem Kopf auf (M3.22): Ein Faktor der Erziehung hat
-	 * gezählt. Weniger und ruhiger als die Sterne beim Loben; seit M3.20 der Lobestern.
+	 * Einzelne Lobesterne steigen neben dem Kopf auf: Ein Faktor der Erziehung hat gezählt.
+	 * Weniger und ruhiger als die Sterne beim Loben.
 	 * Die Uhr der Effekte läuft durch, darum kommen während einer Reaktion zwei, drei davon.
 	 */
 	star: {
@@ -140,7 +140,7 @@ export const EFFECTS = {
 		fade: { in: 0.15, out: 0.4 },
 		spin: 0.9,
 	},
-	/** Nasser Glanz (M3.16, Wasserratte): vereinzelt blitzt ein Lichtpunkt auf dem Gelee auf. */
+	/** Nasser Glanz (Wasserratte): vereinzelt blitzt ein Lichtpunkt auf dem Gelee auf. */
 	glisten: {
 		sprite: "sparkle",
 		anchor: { x: 0, y: 0.55 },
@@ -153,7 +153,7 @@ export const EFFECTS = {
 		fade: { in: 0.2, out: 0.3 },
 		spin: 0.6,
 	},
-	/** Ein Tröpfchen rinnt am Gelee herab (M3.16, Wasserratte). */
+	/** Ein Tröpfchen rinnt am Gelee herab (Wasserratte). */
 	drip: {
 		sprite: "drop",
 		anchor: { x: 0.36, y: 0.5 },
@@ -179,7 +179,7 @@ export const EFFECTS = {
 		fade: { in: 0.2, out: 0.3 },
 		spin: 0.8,
 	},
-	/** Dampfwölkchen puffen links und rechts aus dem Kopf, neben dem Blättchen (M3.17: `crown`). */
+	/** Dampfwölkchen puffen links und rechts aus dem Kopf, neben dem Blättchen (`crown`). */
 	steam: {
 		sprite: "puff",
 		anchor: { x: 0.3, y: 0.97 },

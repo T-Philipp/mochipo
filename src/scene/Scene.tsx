@@ -9,7 +9,8 @@ import meadowDark from "./backdrops/meadow-dark.svg";
 import room from "./backdrops/room.svg";
 import roomDark from "./backdrops/room-dark.svg";
 import type { TouchZone } from "./character";
-import { BACKDROPS, type BackdropName, GROUND_SHADE } from "./layout";
+import { BACKDROPS, type BackdropName, GROUND_SHADE, isDark } from "./layout";
+import { FIGURES_BASE } from "./load";
 import type { Look } from "./looks";
 import { createStage, type ScreenPoint, type Stage } from "./stage";
 import "./scene.css";
@@ -32,10 +33,9 @@ export interface SceneProps {
 	readonly look: Look | undefined;
 	/** Name der Szene für Vorlesehilfen. */
 	readonly label: string;
-	/** Ein großer Moment dimmt den Raum (M3.19, CC2); Mochipo bleibt hell. */
+	/** Ein großer Moment dimmt den Raum; Mochipo bleibt hell. */
 	readonly dimmed?: boolean | undefined;
-	/** Ohne Angabe bleibt die Szene stumm. */
-	readonly sound?: Sound | undefined;
+	readonly sound: Sound;
 	/** Die Bühne, sobald die erste Figur geladen ist; `undefined`, wenn sie endet. */
 	readonly onStage?: ((stage: Stage | undefined) => void) | undefined;
 	/** Die Szene lässt sich nicht zeigen (kein WebGL 2, Bilder fehlen). */
@@ -47,19 +47,19 @@ export interface SceneProps {
 	/** Ein Ball hat Mochipo getroffen. */
 	readonly onPropHit?: ((name: string) => void) | undefined;
 	/**
-	 * Eine Blüte ist gefangen oder gelandet (Minispiel, M2.6); `caught: false` meldet auch
-	 * eine Seifenblase, die oben entwischt ist (M2.15 a3).
+	 * Eine Blüte ist gefangen oder gelandet (Minispiel); `caught: false` meldet auch eine
+	 * Seifenblase, die oben entwischt ist.
 	 */
 	readonly onPetal?: ((name: string, caught: boolean) => void) | undefined;
 }
 
 /**
- * Die Szene (M2.3): Hintergründe als Bilder im Dokument, darüber eine durchsichtige
- * Zeichenfläche mit Schatten, Mochipo und Effekten (`stage.ts`). Füllt ihr Elternelement.
+ * Die Szene: Hintergründe als Bilder im Dokument, darüber eine durchsichtige Zeichenfläche
+ * mit Schatten, Mochipo und Effekten (`stage.ts`). Füllt ihr Elternelement.
  *
  * Hintergründe laden nicht nach: Sie liegen von Anfang an übereinander. Von den Figuren
- * (eine je Form, seit M3.12) lädt zuerst die gezeigte; eine weitere lädt, sobald sie gebraucht
- * wird, und bis dahin bleibt die bisherige stehen.
+ * (eine je Form) lädt zuerst die gezeigte; eine weitere lädt, sobald sie gebraucht wird, und
+ * bis dahin bleibt die bisherige stehen.
  */
 export function Scene(props: SceneProps) {
 	const canvas = useRef<HTMLCanvasElement>(null);
@@ -75,7 +75,7 @@ export function Scene(props: SceneProps) {
 		try {
 			created = createStage({
 				canvas: canvas.current,
-				base: `${import.meta.env.BASE_URL}figuren/`,
+				base: FIGURES_BASE,
 				sound: props.sound,
 				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
 				onSpot: (at) => latest.current.onSpot?.(at) ?? false,
@@ -95,10 +95,15 @@ export function Scene(props: SceneProps) {
 		applyMotion();
 		calm.addEventListener("change", applyMotion);
 
-		created.setLook(latest.current.look);
-		created.setDark(latest.current.backdrop.endsWith("-dark"));
-		created.setDimmed(latest.current.dimmed ?? false);
-		created.setGround(GROUND_SHADE[latest.current.backdrop]);
+		// Figur, Licht, Dimmen und Boden, wie die Szene sie gerade will
+		const apply = () => {
+			const { look, backdrop, dimmed } = latest.current;
+			created.setLook(look);
+			created.setDark(isDark(backdrop));
+			created.setDimmed(dimmed ?? false);
+			created.setGround(GROUND_SHADE[backdrop]);
+		};
+		apply();
 		// Geladen wird die gezeigte Figur; jede weitere, sobald sie gebraucht wird
 		const first = latest.current.look?.figure;
 		created
@@ -106,10 +111,7 @@ export function Scene(props: SceneProps) {
 			.then(() => {
 				if (ended) return;
 				// Figur, Licht und Dimmen können sich während des Ladens geändert haben; bis hier kam das nicht an
-				created.setLook(latest.current.look);
-				created.setDark(latest.current.backdrop.endsWith("-dark"));
-				created.setDimmed(latest.current.dimmed ?? false);
-				created.setGround(GROUND_SHADE[latest.current.backdrop]);
+				apply();
 				stage.current = created;
 				latest.current.onStage?.(created);
 			})
@@ -125,7 +127,7 @@ export function Scene(props: SceneProps) {
 		};
 	}, []);
 
-	const dark = props.backdrop.endsWith("-dark");
+	const dark = isDark(props.backdrop);
 	useEffect(() => {
 		stage.current?.setDark(dark);
 		stage.current?.setGround(GROUND_SHADE[props.backdrop]);
@@ -154,7 +156,7 @@ export function Scene(props: SceneProps) {
 					alt=""
 				/>
 			))}
-			<div class="scene-dim" data-on={props.dimmed ?? false} />
+			<div class="scene-dim" data-on={dimmed} />
 			<canvas
 				ref={canvas}
 				class="scene-canvas"

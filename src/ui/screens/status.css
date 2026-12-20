@@ -1,7 +1,6 @@
 /*
- * Status (M2.5, seit M3.20 nach CI): Weg der Stufen mit Ring um die aktuelle, darunter Alter,
- * Gewicht und Erziehung als Kacheln in Mulden der Karte (Kartensprache, app.css). Größen sind
- * Platzhalter.
+ * Status: Weg der Stufen mit Ring um die aktuelle, darunter Alter, Gewicht und Erziehung als
+ * Kacheln in Mulden der Karte (Kartensprache, app.css). Größen sind Platzhalter.
  */
 
 .status {
@@ -96,18 +95,6 @@
 	padding: 8px 12px 8px 8px;
 	border-radius: var(--well-radius);
 	background: var(--well);
-}
-
-.tile[data-tone="age"] {
-	--tile: var(--tone-orange);
-}
-
-.tile[data-tone="weight"] {
-	--tile: var(--tone-mint);
-}
-
-.tile[data-tone="discipline"] {
-	--tile: var(--tone-yellow);
 }
 
 .status-value {

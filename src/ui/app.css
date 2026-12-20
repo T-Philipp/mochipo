@@ -1,5 +1,5 @@
 /*
- * Schrift (M3.20, CL): Nunito, rund und gut lesbar, als eigene Datei auf dem eigenen Server
+ * Schrift: Nunito, rund und gut lesbar, als eigene Datei auf dem eigenen Server
  * (Lizenz OFL 1.1 in `public/fonts/nunito-OFL.txt`, aus @fontsource-variable/nunito 5.3.1). Nur die
  * lateinischen Zeichen samt Umlauten und Anführungszeichen; eine Datei für alle Stärken.
  */
@@ -38,7 +38,7 @@ body {
 	background: var(--frame-bg);
 	/*
 	 * Keine Antipp-Markierung des Browsers (auf Android ein hellblauer Kasten über Ball, Blase
-	 * oder Szene, Philipp, 2026-12-19): Sie reißt aus dem Spiel. Jede Bedienung antwortet selbst
+	 * oder Szene): Sie reißt aus dem Spiel. Jede Bedienung antwortet selbst
 	 * (Bühne, Wackeln, Eindrücken); für die Tastatur bleiben die Fokusrahmen.
 	 */
 	-webkit-tap-highlight-color: transparent;
@@ -48,7 +48,7 @@ body {
 	height: 100%;
 }
 
-/* App-Shell (M2.1). Dahinter liegt die Szene (src/scene/scene.css), sie füllt die ganze Fläche. */
+/* App-Shell. Dahinter liegt die Szene (src/scene/scene.css), sie füllt die ganze Fläche. */
 .shell {
 	position: fixed;
 	inset: 0;
@@ -56,8 +56,9 @@ body {
 	color-scheme: light;
 	color: var(--ink);
 	/*
-	 * Kartensprache (M3.20, CK5): eine Tinte, ein Papier, eine Art Karte und Kachel für
-	 * Status, Album und Einstellungen. Beschrieben in docs/design.md, „Gestaltung der Bedienung“.
+	 * Kartensprache: eine Tinte, ein Papier, eine Art Karte für Status, Album und Einstellungen,
+	 * eine Kachel für Status und Einstellungen. Beschrieben in docs/design.md, „Gestaltung der
+	 * Bedienung“.
 	 */
 	--ink: rgb(31 66 102);
 	--paper: rgb(255 255 255 / 0.86);
@@ -82,7 +83,7 @@ body {
 			rgb(255 255 255 / 0.55),
 			rgb(255 255 255 / 0) 58%
 		);
-	/* Farben der Bereiche, wie die Bedürfnis-Blasen */
+	/* Farben der Bereiche, wie die Bedürfnis-Blasen; ein Element wählt seine mit `data-tone` */
 	--tone-pink: rgb(247 163 192);
 	--tone-yellow: rgb(255 210 110);
 	--tone-orange: rgb(255 191 115);
@@ -90,11 +91,13 @@ body {
 	--tone-lilac: rgb(181 169 245);
 	--tone-mint: rgb(160 222 170);
 	--tone-plain: rgb(236 242 250);
+	/* Über Mochipos Kopf: Wunschblasen, Zeilen über Mochipo, auf breitem Bildschirm der Status */
+	--overhead: calc(var(--ground) - var(--unit) * 0.62);
 }
 
 /*
  * Mittlere Spalte für die Bedienung, eine Szenen-Einheit breit. Im Querformat auf dem Handy
- * wäre das zu schmal für Text, darum mindestens 320 px (Platzhalter, siehe M2.4).
+ * wäre das zu schmal für Text, darum mindestens 320 px.
  */
 .column {
 	position: absolute;
@@ -121,8 +124,8 @@ body {
 }
 
 /*
- * Runder Knopf als Gelee-Knopf (M3.20, CK1): wie die Bedürfnis-Blasen glänzend, mit Kontur in
- * der Tinte und einer Farbe je Bereich (`data-tone`). Tippfläche mindestens 48 px.
+ * Runder Knopf als Gelee-Knopf: wie die Bedürfnis-Blasen glänzend, mit Kontur in der Tinte und
+ * einer Farbe je Bereich (`data-tone`), ohne sie hell. Tippfläche mindestens 48 px.
  */
 .round {
 	--tone: var(--tone-plain);
@@ -145,23 +148,31 @@ body {
 	scale: 0.92;
 }
 
-.round[data-tone="pink"] {
+/*
+ * Farbe des Bereichs für Knopf, Kachel, Schalter und Regler. Am Element selbst oder geerbt:
+ * Eine Zeile der Einstellungen gibt ihre Farbe an alles darin weiter.
+ */
+[data-tone="pink"] {
 	--tone: var(--tone-pink);
 }
 
-.round[data-tone="yellow"] {
+[data-tone="yellow"] {
 	--tone: var(--tone-yellow);
 }
 
-.round[data-tone="cyan"] {
+[data-tone="orange"] {
+	--tone: var(--tone-orange);
+}
+
+[data-tone="cyan"] {
 	--tone: var(--tone-cyan);
 }
 
-.round[data-tone="lilac"] {
+[data-tone="lilac"] {
 	--tone: var(--tone-lilac);
 }
 
-.round[data-tone="mint"] {
+[data-tone="mint"] {
 	--tone: var(--tone-mint);
 }
 
@@ -187,8 +198,8 @@ body {
 }
 
 /*
- * Einstellungen (M2.10). Je Zeile eine Kachel in der Farbe einer Blase, Text, rechts der
- * Schalter. Ruhig, weich, mit kleinen Bewegungen – „Liebe zum Detail“ (Philipp, 2026-12-17).
+ * Einstellungen. Je Zeile eine Kachel in der Farbe eines Bereichs, Text, rechts der Schalter.
+ * Ruhig, weich, mit kleinen Bewegungen: Liebe zum Detail.
  */
 .settings {
 	display: grid;
@@ -199,30 +210,9 @@ body {
 }
 
 .setting {
-	--tile: rgb(181 169 245);
 	padding: 12px 14px;
 	border-radius: var(--well-radius);
 	background: var(--well);
-}
-
-.setting[data-tone="sound"] {
-	--tile: rgb(247 163 192);
-}
-
-.setting[data-tone="vibrate"] {
-	--tile: rgb(255 191 115);
-}
-
-.setting[data-tone="vacation"] {
-	--tile: rgb(143 216 234);
-}
-
-.setting[data-tone="install"] {
-	--tile: rgb(160 222 170);
-}
-
-.setting[data-tone="info"] {
-	--tile: rgb(181 169 245);
 }
 
 .setting-line {
@@ -245,10 +235,9 @@ button.setting-line {
 }
 
 /*
- * Kachel (CK5): ein Symbol auf einem kleinen Stück Gelee, in der Farbe des Bereichs
- * (`--tile`). Dieselbe in Einstellungen, Status und Album.
+ * Kachel: ein Symbol auf einem kleinen Stück Gelee, in der Farbe des Bereichs (`--tone`).
+ * Dieselbe in Einstellungen und Status.
  */
-.setting-tile,
 .tile {
 	display: grid;
 	flex: none;
@@ -257,11 +246,10 @@ button.setting-line {
 	height: 48px;
 	border: 2px solid rgb(31 66 102 / 0.55);
 	border-radius: 15px;
-	background: var(--gloss), var(--tile);
+	background: var(--gloss), var(--tone);
 	box-shadow: inset 0 -3px 0 rgb(31 66 102 / 0.12);
 }
 
-.setting-tile svg,
 .tile svg {
 	width: 28px;
 	height: 28px;
@@ -284,7 +272,7 @@ button.setting-line {
 	opacity: 0.72;
 }
 
-.setting[data-disabled] .setting-tile,
+.setting[data-disabled] .tile,
 .setting[data-disabled] .setting-text {
 	opacity: 0.45;
 }
@@ -297,7 +285,7 @@ button.setting-line {
 
 /*
  * Knopf mit Text in einer Zeile (Installieren): eine Pille aus Gelee in der Farbe der Zeile
- * (`--tile`), wie die Kachel daneben. Mit `button` davor, sonst gewinnt `.shell button`.
+ * (`--tone`), wie die Kachel daneben. Mit `button` davor, sonst gewinnt `.shell button`.
  */
 button.setting-action {
 	flex: none;
@@ -317,7 +305,7 @@ button.setting-action {
 			rgb(255 255 255 / 0.55),
 			rgb(255 255 255 / 0) 58%
 		),
-		var(--tile);
+		var(--tone);
 	box-shadow:
 		inset 0 -3px 0 rgb(31 66 102 / 0.13),
 		0 3px 8px -5px rgb(31 66 102 / 0.6);
@@ -338,29 +326,29 @@ button.setting-action:active {
 	}
 }
 
-button.setting-tile {
+button.tile {
 	padding: 0;
 	color: inherit;
 	cursor: pointer;
 	transition: scale 0.15s ease;
 }
 
-button.setting-tile:active {
+button.tile:active {
 	scale: 0.92;
 }
 
-button.setting-tile:focus-visible {
+button.tile:focus-visible {
 	outline: 3px solid var(--ink);
 	outline-offset: 3px;
 }
 
 /* Stumm: die Kachel wird blass, der Lautsprecher ist durchgestrichen */
-button.setting-tile[aria-pressed="true"] {
+button.tile[aria-pressed="true"] {
 	background: rgb(231 236 242);
 }
 
 /*
- * Schalter wie Gelee (CL): aus eine leere Rinne mit Schatten innen, an gefüllt mit Gelee in der
+ * Schalter wie Gelee: aus eine leere Rinne mit Schatten innen, an gefüllt mit Gelee in der
  * Farbe der Zeile samt Schein; der Knopf ein heller Tropfen mit Lichtpunkt, der beim Drücken
  * nachgibt und beim Umschalten nachschwingt.
  */
@@ -396,7 +384,7 @@ button.setting-tile[aria-pressed="true"] {
 			rgb(255 255 255 / 0.55),
 			rgb(255 255 255 / 0) 58%
 		),
-		var(--tile);
+		var(--tone);
 	box-shadow: inset 0 -3px 0 rgb(31 66 102 / 0.13);
 }
 
@@ -438,7 +426,7 @@ button.setting-tile[aria-pressed="true"] {
 		linear-gradient(rgb(255 255 255 / 0.5) 0 30%, transparent 75%),
 		linear-gradient(
 			90deg,
-			var(--tile) 0 var(--value),
+			var(--tone) 0 var(--value),
 			rgb(231 236 242) var(--value) 100%
 		),
 		linear-gradient(rgb(31 66 102 / 0.1), transparent 55%);
@@ -489,7 +477,7 @@ button.setting-tile[aria-pressed="true"] {
 			rgb(255 255 255),
 			rgb(255 255 255 / 0) 60%
 		),
-		var(--tile);
+		var(--tone);
 	box-shadow: 0 3px 6px rgb(31 66 102 / 0.3);
 	appearance: none;
 	transition: scale 0.15s ease;
@@ -506,7 +494,7 @@ button.setting-tile[aria-pressed="true"] {
 			rgb(255 255 255),
 			rgb(255 255 255 / 0) 60%
 		),
-		var(--tile);
+		var(--tone);
 	box-shadow: 0 3px 6px rgb(31 66 102 / 0.3);
 }
 
@@ -543,7 +531,7 @@ button.setting-tile[aria-pressed="true"] {
 	line-height: 1.45;
 }
 
-/* Installation in den Einstellungen (M2.9): auf dem iPhone der Weg über „Teilen“ */
+/* Installation in den Einstellungen: auf dem iPhone der Weg über „Teilen“ */
 .install-steps {
 	display: flex;
 	align-items: center;
@@ -581,23 +569,14 @@ button.setting-tile[aria-pressed="true"] {
 
 /*
  * --- Alle anderen Screens ---
- * Darstellung laut SCREENS in nav.ts: `full` füllt die ganze Fläche, `overlay` ist eine
- * Karte über dem Hauptbildschirm.
+ * Darstellung laut SCREENS in nav.ts: `overlay` ist eine Karte über dem Hauptbildschirm,
+ * `popover` eine schmale Karte unter ihrem Knopf.
  */
 .screen {
 	display: grid;
 	grid-template-rows: auto 1fr;
 	gap: 16px;
 	pointer-events: auto;
-}
-
-/* Ganze Fläche: Die Szene bleibt dahinter sichtbar, kein Kasten (Philipp, 2026-12-16) */
-.screen[data-look="full"] {
-	position: absolute;
-	inset: 0;
-	padding: max(16px, env(safe-area-inset-top))
-		max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
-		max(16px, env(safe-area-inset-left));
 }
 
 /* Overlay: Der Hauptbildschirm dahinter ist abgedunkelt und nicht bedienbar */
@@ -657,7 +636,7 @@ button.setting-tile[aria-pressed="true"] {
 }
 
 /*
- * Popover (Status, M2.5): eine schmale Karte unter dem Knopf in der obersten Leiste. Nichts
+ * Popover (Status): eine schmale Karte unter dem Knopf in der obersten Leiste. Nichts
  * wird abgedunkelt, der Hauptbildschirm bleibt bedienbar; die Schicht selbst fängt keinen Finger.
  */
 .popover-layer {
@@ -726,7 +705,7 @@ button.setting-tile[aria-pressed="true"] {
 
 	.screen[data-look="popover"] {
 		position: absolute;
-		top: calc(var(--ground) - var(--unit) * 0.62);
+		top: var(--overhead);
 		right: calc(50% + var(--unit) * 0.3);
 		transform-origin: 100% 50%;
 	}

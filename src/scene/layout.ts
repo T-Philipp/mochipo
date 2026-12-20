@@ -1,5 +1,5 @@
 /**
- * Maße der Szene (M2.3), geteilt von der Bühne (WebGL) und dem Dokument (CSS): Beide
+ * Maße der Szene, geteilt von der Bühne (WebGL) und dem Dokument (CSS): Beide
  * müssen sich einig sein, wo der Boden liegt und wie groß die Figur ist.
  *
  * Eine Szenen-Einheit ist so breit wie ein Handy im Hochformat: die Breite der Fläche,
@@ -18,14 +18,13 @@ export const FIGURE_SCALE = 0.72;
 
 /**
  * Gegenstände (Schale, Ball …) in Blender-Größe wirken neben Mochipo zu klein, besonders
- * neben dem Baby; die Bühne zeigt sie um so viel größer (Platzhalter, 2026-12-17).
+ * neben dem Baby; die Bühne zeigt sie um so viel größer (Platzhalter).
  */
 export const PROP_SCALE = 1.6;
 
 /**
  * Hintergründe: je einer als Vektorbild unter `backdrops/`. Jeder Ort hat eine Fassung mit
- * Licht und eine ohne (`-dark`, Philipp, 2026-12-17); welcher Ort welche zeigt, steht in
- * `src/ui/game/places.ts`.
+ * Licht und eine ohne (`-dark`); welcher Ort welche zeigt, steht in `src/ui/game/places.ts`.
  */
 export const BACKDROPS = [
 	"room",
@@ -39,8 +38,11 @@ export const BACKDROPS = [
 ] as const;
 export type BackdropName = (typeof BACKDROPS)[number];
 
+/** Zeigt der Hintergrund den Ort ohne Licht? */
+export const isDark = (backdrop: BackdropName) => backdrop.endsWith("-dark");
+
 /**
- * Farbe von Mochipos Schatten je Hintergrund (M3.20, CG4), 0..1: dunkler Ton dessen, worauf es
+ * Farbe von Mochipos Schatten je Hintergrund, 0..1: dunkler Ton dessen, worauf es
  * steht – mint auf dem Teppich im Zimmer, warm auf der Matte der Küche, kühl im Bad, grün auf
  * der Wiese, im Dunkeln nachtblau. Platzhalter.
  */

@@ -6,7 +6,7 @@ const NORMAL = BALANCE.stages.adult.normalWeight;
 const at = (percent: number) =>
 	heftOf({ stage: "adult", weight: (NORMAL * percent) / 100 });
 
-describe("Gewicht in der Szene (M2.18)", () => {
+describe("Gewicht in der Szene", () => {
 	it("läuft stufenlos von leicht über normal bis rundlich", () => {
 		const { minPercent, maxPercent } = BALANCE.weight;
 		expect(at(100)).toBe(0);

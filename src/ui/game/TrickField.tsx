@@ -1,6 +1,5 @@
 /**
- * Kunststücke üben auf der Turnmatte im Zimmer (M2.17, Philipp 2026-12-18, AO). Regeln in
- * `tricks.ts`.
+ * Kunststücke üben auf der Turnmatte im Zimmer. Regeln in `tricks.ts`.
  *
  * Ein Tipp auf die Matte: Mochipo hüpft hin und versucht das Kunststück, das gerade dran
  * ist, dreimal. Jedes Mal holt es Schwung und sinkt tief ein; ein Ring um Mochipo zieht sich
@@ -8,46 +7,56 @@
  * gelingt so gut, wie Mochipo es schon kann (wackelig, fast, sitzt). Zu früh oder zu spät:
  * Mochipo plumpst kichernd zur Seite. Bei zwei Treffern zählt die Übung für heute.
  *
- * Je Tag zählt eine Übung; danach geht es weiter, nur zum Spaß. Gezählt ist sie auch
- * Zuwendung (ein Streicheln im Log, AO2). Wer abbricht (Ort verlassen, einschlafen, krank),
+ * Je Tag zählt eine Übung; danach geht es weiter, nur zum Spaß. Eine gezählte Übung ist auch
+ * Zuwendung (der Eintrag `exercise`). Wer abbricht (Ort verlassen, einschlafen, krank),
  * schreibt nichts. Ist alles gelernt, zeigt Mochipo auf der Matte eins zum Spaß.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
-import { localDay } from "../../core/time";
+import { dayOf } from "../../core/time";
 import { t } from "../../i18n";
 import { heftOf, slowness } from "../../scene/heft";
 import {
 	CHARGE,
 	MISSED,
 	PRACTISED,
+	type Reaction,
 	TRICK_LEARNED,
 	TRICK_SHOWS,
 } from "../../scene/reactions";
-import { canPlay } from "./blossoms";
 import type { Game } from "./game";
 import { ITEMS } from "./places";
+import { useRound } from "./rounds";
 import {
 	counts,
 	currentTrick,
 	daysToLearnAt,
 	inTime,
 	learned,
-	levelOf,
 	pickShow,
 	practisedOn,
 	type TrickId,
 	type TrickLevel,
+	trickLevel,
 } from "./tricks";
 
 /** So lange hüpft Mochipo zur Matte, bevor es Schwung holt (ms). */
 const TO_MAT_MS = 900;
 /** Nach dem Kunststück oder dem Plumps: so lange bis zum nächsten Versuch (ms). */
 const BETWEEN_MS = 350;
-/** Nach dem Ende: so lange, bis ein rundliches Mochipo schnauft (ms, M2.18). */
+/** Etwas Spielraum, bevor ein ausgebliebener Tipp als verpasst gilt (ms). */
+const MISS_GRACE_MS = 50;
+/** Nach dem Ende: so lange, bis ein rundliches Mochipo schnauft (ms). */
 const PANT_AFTER_MS = 2100;
 /** Nach dem Ende: so lange steht die Zeile da, dann hüpft Mochipo zurück (ms). */
 const AFTER_MS = 2600;
+/** Fast geschafft: Mochipo freut sich trotzdem. */
+const ALMOST: Reaction = {
+	seconds: 1.2,
+	eyes: "happy",
+	mouth: "smile",
+	sound: "hmhm",
+};
 const { attempts, moment } = BALANCE.tricks;
 
 type Phase = "move" | "charge" | "trick" | "done";
@@ -60,7 +69,7 @@ export interface TrickRound {
 	readonly hits: readonly boolean[];
 	/** Heute schon gezählt: Diese Übung ist nur zum Spaß. */
 	readonly fun: boolean;
-	/** So viel länger holt Mochipo Schwung (M2.18): 1 bei Normalgewicht. */
+	/** So viel länger holt Mochipo Schwung: 1 bei Normalgewicht. */
 	readonly slow: number;
 	/** Der richtige Moment ist da: Der Ring leuchtet. */
 	readonly ripe: boolean;
@@ -71,7 +80,6 @@ export interface TrickRound {
 export interface Tricks {
 	readonly round: TrickRound | undefined;
 	start(): void;
-	stop(): void;
 	/** Tipp im richtigen Moment, oder eben nicht. */
 	tap(): void;
 }
@@ -80,78 +88,49 @@ const MAT_X = ITEMS.mat.x;
 
 /** Übungen auf der Matte; `active`: man ist im Zimmer und Mochipo kann. */
 export function useTricks(game: Game, active: boolean): Tricks {
-	const [round, setRound] = useState<TrickRound | undefined>(undefined);
-	const current = useRef<TrickRound | undefined>(undefined);
+	const play = useRound<TrickRound>(game, active, {
+		leads: true,
+		onStop: () => game.stage.value?.moveTo(0),
+	});
+	const { round, timers } = play;
 	const chargedAt = useRef(0);
-	/** Wie viel länger Mochipo gerade Schwung holt (M2.18): 1 bei Normalgewicht. */
-	const slow = useRef(1);
-	const timers = useRef(new Set<number>());
 	const missTimer = useRef<number | undefined>(undefined);
-
-	function update(next: TrickRound | undefined) {
-		current.current = next;
-		setRound(next);
-	}
-
-	function later(action: () => void, milliseconds: number) {
-		const id = window.setTimeout(() => {
-			timers.current.delete(id);
-			action();
-		}, milliseconds);
-		timers.current.add(id);
-		return id;
-	}
-
-	function clear() {
-		for (const id of timers.current) window.clearTimeout(id);
-		timers.current.clear();
-		missTimer.current = undefined;
-	}
-
-	function stop() {
-		clear();
-		update(undefined);
-		game.stage.value?.moveTo(0);
-	}
 
 	/** Ein Versuch: Schwung holen, der Ring zieht sich zusammen. */
 	function attempt() {
-		const now = current.current;
+		const now = play.current();
 		if (!now) return;
-		// Rundlich holt Mochipo länger Schwung (M2.18, AS3); die Bühne spielt im selben
-		// Maß langsamer, der richtige Moment kommt entsprechend später
+		// Rundlich holt Mochipo länger Schwung; die Bühne spielt im selben Maß langsamer, der
+		// richtige Moment kommt entsprechend später
 		const state = game.session.state.value;
-		slow.current = state ? slowness(heftOf(state)) : 1;
-		update({ ...now, phase: "charge", ripe: false, slow: slow.current });
+		const slow = state ? slowness(heftOf(state)) : 1;
+		play.set({ ...now, phase: "charge", ripe: false, slow });
 		chargedAt.current = performance.now();
-		game.director.react({ ...CHARGE, seconds: CHARGE.seconds * slow.current });
-		later(
+		game.director.react({ ...CHARGE, seconds: CHARGE.seconds * slow });
+		timers.later(
 			() => {
-				const on = current.current;
-				if (on?.phase === "charge") update({ ...on, ripe: true });
+				const on = play.current();
+				if (on?.phase === "charge") play.set({ ...on, ripe: true });
 			},
-			moment[0] * 1000 * slow.current,
+			moment[0] * 1000 * slow,
 		);
-		missTimer.current = later(
+		missTimer.current = timers.later(
 			() => resolve(false),
-			moment[1] * 1000 * slow.current + 50,
+			moment[1] * 1000 * slow + MISS_GRACE_MS,
 		);
 	}
 
 	/** Getroffen oder nicht: Kunststück oder Plumps, dann der nächste Versuch oder das Ende. */
 	function resolve(hit: boolean) {
-		const now = current.current;
+		const now = play.current();
 		if (now?.phase !== "charge") return;
-		if (missTimer.current !== undefined) {
-			window.clearTimeout(missTimer.current);
-			timers.current.delete(missTimer.current);
-			missTimer.current = undefined;
-		}
+		timers.cancel(missTimer.current);
+		missTimer.current = undefined;
 		const hits = [...now.hits, hit];
 		const reaction = hit ? TRICK_SHOWS[now.trick][now.level] : MISSED;
-		update({ ...now, phase: "trick", ripe: false, hits });
+		play.set({ ...now, phase: "trick", ripe: false, hits });
 		game.director.react(reaction);
-		later(
+		timers.later(
 			() => {
 				if (hits.length < attempts) attempt();
 				else finish(hits);
@@ -161,20 +140,19 @@ export function useTricks(game: Game, active: boolean): Tricks {
 	}
 
 	function finish(hits: readonly boolean[]) {
-		const now = current.current;
+		const now = play.current();
 		if (!now) return;
 		const { session, director } = game;
-		const hitCount = hits.filter(Boolean).length;
+		const counted = counts(hits.filter(Boolean).length);
 		let line: string | undefined;
-		// Eine gelungene Übung nimmt ab wie ein Spiel, auch die zum Spaß (M2.18, AU1); danach
-		// ist ein rundliches Mochipo außer Puste (AU2)
-		if (counts(hitCount)) {
+		// Eine gelungene Übung nimmt ab wie ein Spiel, auch die zum Spaß; danach ist ein
+		// rundliches Mochipo außer Puste
+		if (counted) {
 			session.write({ kind: "exercise", activity: now.trick });
 			director.breathless(PANT_AFTER_MS);
 		}
-		if (counts(hitCount) && !now.fun) {
+		if (counted && !now.fun) {
 			const result = session.practise(now.trick);
-			// Die Zuwendung (AO2) steckt seit M3.13 in der Übung selbst (`exercise` oben)
 			director.sync();
 			const name = t(`trick.${now.trick}`);
 			if (result === "learned") {
@@ -197,92 +175,83 @@ export function useTricks(game: Game, active: boolean): Tricks {
 			director.joy();
 			line = t("home.tricks.again");
 		} else {
-			director.react({
-				seconds: 1.2,
-				eyes: "happy",
-				mouth: "smile",
-				sound: "hmhm",
-			});
+			director.react(ALMOST);
 			line = t("home.tricks.almost");
 		}
-		update({ ...now, phase: "done", line });
-		later(() => {
-			update(undefined);
+		play.set({ ...now, phase: "done", line });
+		timers.later(() => {
+			play.set(undefined);
 			game.stage.value?.moveTo(0);
 		}, AFTER_MS);
 	}
 
 	function start() {
-		const stage = game.stage.value;
-		const state = game.session.state.value;
+		const ready = play.ready();
 		const pet = game.session.pet.value;
-		if (!stage || !state || !pet || current.current || !canPlay(state)) return;
+		if (!ready || !pet) return;
+		const { stage, state } = ready;
 		const trick = currentTrick(pet.tricks, state);
 		if (!trick) {
-			// Alles gelernt: Mochipo zeigt eins zum Spaß
-			// Erst wenn das vorige zu Ende ist, sonst bräche es mitten in der Drehung ab
+			// Alles gelernt: Mochipo zeigt eins zum Spaß, aber erst, wenn das vorige zu Ende
+			// ist, sonst bräche es mitten in der Drehung ab
 			const show = pickShow(learned(pet.tricks), Math.random());
 			if (show && game.director.idle())
 				game.director.react(TRICK_SHOWS[show][2]);
 			return;
 		}
-		clear();
+		timers.clear();
 		// Sonst bliebe der Fokusrahmen der Matte über Mochipo stehen
 		if (document.activeElement instanceof HTMLElement)
 			document.activeElement.blur();
 		stage.attend();
 		stage.moveTo(MAT_X);
-		const day = localDay(pet, state.minute, state.utcOffsetMinutes);
-		update({
+		play.set({
 			trick,
-			level: levelOf(pet.tricks, trick, daysToLearnAt(state.discipline)),
+			level: trickLevel(pet.tricks, trick, daysToLearnAt(state.discipline)),
 			phase: "move",
 			hits: [],
-			fun: practisedOn(pet.tricks, trick, day),
+			fun: practisedOn(pet.tricks, trick, dayOf(state, pet)),
 			slow: 1,
 			ripe: false,
 			line: undefined,
 		});
-		later(attempt, TO_MAT_MS);
+		timers.later(attempt, TO_MAT_MS);
 	}
 
 	function tap() {
-		const now = current.current;
+		const now = play.current();
 		if (now?.phase !== "charge") return;
 		const seconds = (performance.now() - chargedAt.current) / 1000;
-		resolve(inTime(seconds / slow.current));
+		resolve(inTime(seconds / now.slow));
 	}
 
-	// Ort verlassen, einschlafen, krank: Abbruch ohne Eintrag
-	useEffect(() => {
-		if (!active && round) stop();
-	}, [active, round !== undefined]);
-	useEffect(() => () => clear(), []);
-
-	return { round, start, stop, tap };
+	return { round, start, tap };
 }
 
 /** Während einer Übung: oben die Versuche, um Mochipo der Ring, darüber ein Feld für den Tipp. */
 export function TrickField(props: { game: Game; tricks: Tricks }) {
 	const { game, tricks } = props;
 	const round = tricks.round;
+	const latest = useRef(tricks);
+	latest.current = tricks;
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
 			if (event.key !== " " && event.key !== "Enter") return;
-			if (event.repeat || tricks.round?.phase !== "charge") return;
+			if (event.repeat || latest.current.round?.phase !== "charge") return;
 			// Ein Knopf mit Fokus bleibt bedienbar (Zurück, Einstellungen)
 			const target = event.target;
 			if (target instanceof HTMLElement && target.closest("button, a, input"))
 				return;
 			event.preventDefault();
-			tricks.tap();
+			latest.current.tap();
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [tricks]);
+	}, []);
 
 	if (!round) return null;
+	const line = round.line ?? (round.fun ? t("home.tricks.fun") : undefined);
 	const body = game.stage.value?.locate()?.body;
 	const ring = body && round.phase === "charge" && (
 		<div
@@ -300,9 +269,7 @@ export function TrickField(props: { game: Game; tricks: Tricks }) {
 						<li key={i} data-found={round.hits[i]} />
 					))}
 				</ol>
-				{(round.line ?? (round.fun ? t("home.tricks.fun") : undefined)) && (
-					<p class="trick-line">{round.line ?? t("home.tricks.fun")}</p>
-				)}
+				{line && <p class="trick-line">{line}</p>}
 			</div>
 			{ring}
 			<div

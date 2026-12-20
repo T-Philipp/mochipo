@@ -130,7 +130,7 @@ describe("formName", () => {
 	});
 });
 
-describe("formReason (BZ)", () => {
+describe("formReason", () => {
 	it("nennt für jede Form, zu der man sich entwickelt, einen Grund", () => {
 		const grown = CATALOG.forms.filter(
 			(form) => form.stage !== "egg" && form.stage !== "baby",

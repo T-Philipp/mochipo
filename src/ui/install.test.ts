@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fateOf, hintFor } from "./install";
 
-describe("Einmaliger Hinweis aufs Installieren (CO)", () => {
+describe("Einmaliger Hinweis aufs Installieren", () => {
 	it("kommt auf iPhone und iPad nur, solange das Ei daliegt", () => {
 		expect(hintFor("ios", false, true)).toBe("ios");
 		// Wer später installiert, beginnt in der App neu: dann lieber kein Hinweis
@@ -24,7 +24,7 @@ describe("Einmaliger Hinweis aufs Installieren (CO)", () => {
 	});
 });
 
-describe("Offene Karte, wenn sich die Lage ändert (CO)", () => {
+describe("Offene Karte, wenn sich die Lage ändert", () => {
 	it("bleibt, solange der Hinweis noch passt", () => {
 		expect(fateOf("ios", "ios")).toBe("stays");
 		expect(fateOf("prompt", "prompt")).toBe("stays");

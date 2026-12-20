@@ -1,16 +1,19 @@
 /**
- * Offline und Aktualisierung (M2.9), die Seite der App zum Service Worker (`src/sw/`).
+ * Offline und Aktualisierung, die Seite der App zum Service Worker (`src/sw/`).
  *
  * - Anmelden nur im gebauten Spiel, nicht beim Entwickeln (`npm run dev`).
  * - Eine neue Version wartet, bis die App unsichtbar ist; dann wird sie aktiv, und die
- *   Seite lädt still neu (Philipp, 2026-12-17, T2). Beim Zurückkommen läuft sie schon.
- *   Neu geladen wird nie vor den Augen des Spielers: Aktiviert ein anderes Fenster die
- *   Version, wartet dieses bis zu seinem eigenen Wegsehen.
+ *   Seite lädt still neu. Beim Zurückkommen läuft sie schon. Neu geladen wird nie vor den
+ *   Augen des Spielers: Aktiviert ein anderes Fenster die Version, wartet dieses bis zu
+ *   seinem eigenen Wegsehen.
  * - Nach einem Wechsel der Figur sagt die App, welche Figur sie braucht; der Worker wirft
- *   die anderen aus dem Speicher (T3).
+ *   die anderen aus dem Speicher.
  * - Meldet der Worker eine Challenge der Firewall, lädt die Seite beim nächsten Wegsehen
- *   neu; den Seitenaufruf holt der Worker dann übers Netz, und der Browser löst sie (M2.17).
+ *   neu; den Seitenaufruf holt der Worker dann übers Netz, und der Browser löst sie.
+ *
+ * Die Nachrichten sind in `src/sw/rules.ts` beschrieben; von dort kommen nur Typen.
  */
+import type { FromWorker, ToWorker } from "../sw/rules";
 
 let registration: ServiceWorkerRegistration | undefined;
 /** Zuletzt nach einer neuen Version gefragt (ms). */
@@ -29,6 +32,16 @@ function reload() {
 	if (reloading) return;
 	reloading = true;
 	location.reload();
+}
+
+/** Neu laden, wenn die Seite unsichtbar ist; sonst beim nächsten Wegsehen. */
+function reloadWhenHidden() {
+	if (document.visibilityState === "hidden") reload();
+	else reloadPending = true;
+}
+
+function post(worker: ServiceWorker | null | undefined, message: ToWorker) {
+	worker?.postMessage(message);
 }
 
 /**
@@ -55,13 +68,11 @@ export function registerWorker(): void {
 	if (!supported()) return;
 	// Beim allerersten Besuch übernimmt der Worker die Seite, ohne dass sich etwas ändert
 	let hadController = Boolean(navigator.serviceWorker.controller);
-	// Die Firewall stellt eine Challenge (M2.17): beim nächsten Wegsehen übers Netz neu laden,
-	// dann löst der Browser sie, und Bilder kommen wieder an
+	// Die Firewall stellt eine Challenge: beim nächsten Wegsehen übers Netz neu laden, dann
+	// löst der Browser sie, und Bilder kommen wieder an
 	navigator.serviceWorker.addEventListener("message", (event) => {
-		const data = event.data as { kind?: string } | undefined;
-		if (data?.kind !== "challenge") return;
-		if (document.visibilityState === "hidden") reload();
-		else reloadPending = true;
+		const data = event.data as Partial<FromWorker> | undefined;
+		if (data?.kind === "challenge") reloadWhenHidden();
 	});
 	navigator.serviceWorker.addEventListener("controllerchange", () => {
 		if (!hadController) {
@@ -69,8 +80,7 @@ export function registerWorker(): void {
 			storeLoadedImages();
 			return;
 		}
-		if (document.visibilityState === "hidden") reload();
-		else reloadPending = true;
+		reloadWhenHidden();
 	});
 	navigator.serviceWorker
 		.register("/sw.js")
@@ -78,7 +88,7 @@ export function registerWorker(): void {
 			registration = ready;
 			lastCheck = Date.now();
 		})
-		.catch((error: unknown) => console.error(error));
+		.catch(console.error);
 }
 
 /**
@@ -92,7 +102,7 @@ export function whenHidden(): void {
 		reload();
 		return;
 	}
-	registration?.waiting?.postMessage({ kind: "activate" });
+	post(registration?.waiting, { kind: "activate" });
 }
 
 /** Die App wird wieder sichtbar: ab und zu nach einer neuen Version fragen. */
@@ -104,8 +114,8 @@ export function checkForUpdate(): void {
 	});
 }
 
-/** Nur diese Figuren bleiben gespeichert (T3). */
+/** Nur diese Figuren bleiben gespeichert. */
 export function keepFigures(figures: readonly string[]): void {
 	if (!supported()) return;
-	navigator.serviceWorker.controller?.postMessage({ kind: "keep", figures });
+	post(navigator.serviceWorker.controller, { kind: "keep", figures });
 }

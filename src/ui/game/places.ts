@@ -1,5 +1,5 @@
 /**
- * Orte als Daten (M2.4, `docs/design.md`, „Pflege am Ort“). Reine Daten und Funktionen.
+ * Orte als Daten (`docs/design.md`, „Pflege am Ort“). Reine Daten und Funktionen.
  *
  * Jede Bedürfnis-Blase führt an einen Ort; dort liegen Gegenstände, und jeder Gegenstand
  * hat einen Handgriff. Ein neuer Ort ist ein Eintrag in `PLACES` mit Hintergrund
@@ -47,10 +47,10 @@ export interface Item {
 	readonly y: number;
 	/**
 	 * Bild auf der Bühne (`gegenstaende.json` aus Blender) und wie es sich bewegt; `dark`:
-	 * Bild bei ausgeschaltetem Licht (die Lampe). Ohne Bild bliebe der Gegenstand ein
-	 * Element im Dokument.
+	 * Bild bei ausgeschaltetem Licht (die Lampe). Die Bühne zeichnet den Gegenstand, der Knopf
+	 * darüber bleibt unsichtbar, bis das Bild da ist.
 	 */
-	readonly prop?: {
+	readonly prop: {
 		readonly sprite: string;
 		readonly dark?: string;
 		readonly kind: PropKind;
@@ -65,7 +65,7 @@ export const ITEMS = {
 		y: 0.04,
 		prop: { sprite: "meal", kind: "thing" },
 	},
-	// Das zweite Gericht zur Wahl, links von Mochipo (M3.13, AX3)
+	// Das zweite Gericht zur Wahl, links von Mochipo
 	"meal-2": {
 		gesture: "feed",
 		care: "meal",
@@ -87,7 +87,7 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "medicine", kind: "thing" },
 	},
-	/** Im Bad: Flecken einzeln abwaschen (M2.15 f, AE2); die Häufchen macht man im Zimmer weg. */
+	/** Im Bad: Flecken einzeln abwaschen; die Häufchen macht man im Zimmer weg. */
 	sponge: {
 		gesture: "rub",
 		care: "wash",
@@ -97,7 +97,7 @@ export const ITEMS = {
 	},
 	/**
 	 * Auf der Wiese: Ballspielen, wenn der Ball Mochipo trifft – ein bisschen Laune, weniger
-	 * als das Minispiel (Philipp, 2026-12-17, O1).
+	 * als das Minispiel.
 	 */
 	ball: {
 		gesture: "toss",
@@ -106,7 +106,7 @@ export const ITEMS = {
 		y: 0.12,
 		prop: { sprite: "ball", kind: "ball" },
 	},
-	/** Im Zimmer: ein Ball zum Werfen; seit M2.15 (AH) bringt jeder Treffer ein wenig Laune wie auf der Wiese. */
+	/** Im Zimmer: ein Ball zum Werfen; jeder Treffer bringt ein wenig Laune wie auf der Wiese. */
 	toy: {
 		gesture: "toss",
 		care: "toy",
@@ -114,7 +114,7 @@ export const ITEMS = {
 		y: 0.2,
 		prop: { sprite: "toy", kind: "ball" },
 	},
-	/** Auf der Wiese: Antippen startet das Minispiel „Blüten fangen“ (M2.6, O2). Steht hinter Mochipo. */
+	/** Auf der Wiese: Antippen startet das Minispiel „Blüten fangen“. Steht hinter Mochipo. */
 	tree: {
 		gesture: "press",
 		care: undefined,
@@ -123,7 +123,7 @@ export const ITEMS = {
 		prop: { sprite: "tree", kind: "thing" },
 	},
 	/**
-	 * Im Zimmer ab der Kind-Stufe: Antippen startet das Üben eines Kunststücks (M2.17). Liegt
+	 * Im Zimmer ab der Kind-Stufe: Antippen startet das Üben eines Kunststücks. Liegt
 	 * hinten links flach am Boden; zum Üben hüpft Mochipo hin.
 	 */
 	mat: {
@@ -133,7 +133,7 @@ export const ITEMS = {
 		y: -0.1,
 		prop: { sprite: "mat", kind: "thing" },
 	},
-	/** Seit 2026-12-17 ein Gegenstand der Bühne: steht knapp hinter Mochipo und dem Ball. */
+	/** Die Lampe: steht knapp hinter Mochipo und dem Ball. */
 	lamp: {
 		gesture: "press",
 		care: "light",
@@ -145,7 +145,7 @@ export const ITEMS = {
 
 export type ItemName = keyof typeof ITEMS;
 
-export interface Place {
+interface Place {
 	/** Hintergrund des Orts, mit und ohne Licht. */
 	readonly setting: Setting;
 	/** Blase, die hierher führt. */
@@ -182,12 +182,18 @@ export type PlaceName = keyof typeof PLACES;
 /** Der Ort, an dem man ist, wenn man nirgends hingeht. */
 export const HOME: PlaceName = "room";
 
+/** Die vordere Reihe am Boden (z ≥ 0 liegt vor Mochipo): Funde im Zimmer, Zutaten in der Küche. */
+export const FRONT_Z = 0.34;
+
+/** Halbe Breite der Bühne (Szenen-Einheiten), solange die Bühne sie noch nicht kennt. */
+export const REACH = 0.6;
+
 /** Ort zu einer Blase. */
 export function placeOf(
 	need: Need,
 	state?: Pick<PetState, "poops">,
 ): PlaceName {
-	// Sauberkeit hat zwei Ursachen (AE2): Häufchen im Zimmer, Flecken im Bad – erst die Häufchen
+	// Sauberkeit hat zwei Ursachen: Häufchen im Zimmer, Flecken im Bad – erst die Häufchen
 	if (need === "clean" && state && state.poops > 0) return HOME;
 	const found = (Object.keys(PLACES) as PlaceName[]).find(
 		(name) => PLACES[name].need === need,
@@ -227,14 +233,14 @@ export function callsOf(
 		: isLow(levelOf(need, state, pet));
 }
 
-/** Was beim Kochen (M3.23) in der Küche weggeräumt ist: Platz für Topf und Zutaten. */
-const CLEARED_FOR_COOKING: readonly ItemName[] = ["meal", "meal-2", "snack"];
+/** Was beim Kochen in der Küche weggeräumt ist: Platz für Topf und Zutaten. */
+const CLEARED_FOR_COOKING: readonly ItemName[] = PLACES.kitchen.items;
 
 /**
  * Gegenstände, die gerade zu sehen sind: die des Orts, dazu Medizin bei Krankheit. Im
  * Minispiel (`playing`) bleibt der Ball weg, er stieße sonst mit Mochipo zusammen, und in
  * der Küche stehen dann nur Topf und Zutaten. Die Turnmatte liegt erst da, wenn Mochipo
- * etwas lernen kann (M2.17).
+ * etwas lernen kann.
  */
 export function itemsAt(
 	place: PlaceName,

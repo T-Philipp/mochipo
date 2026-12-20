@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Place } from "./eyes";
+import type { Place } from "./deform";
 import {
 	buildMouth,
 	MOUTHS,

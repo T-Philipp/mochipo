@@ -1,5 +1,5 @@
 /**
- * Begrüßung beim Öffnen (M2.8, Philipp 2026-12-17, R1 b): Statt einer Karte „Während du
+ * Begrüßung beim Öffnen: Statt einer Karte „Während du
  * weg warst …“ freut sich Mochipo in der Szene, dass du da bist – je länger die Pause,
  * desto größer. Dazu eine kleine Zeile, die nur Schönes sagt. Reine Funktionen.
  *
@@ -29,7 +29,7 @@ export function greetSize(minutes: number): GreetSize | undefined {
 	return undefined;
 }
 
-/** Was die kleine Zeile sagt. Nur Schönes, keine Versäumnisse (R1 b). */
+/** Was die kleine Zeile sagt. Nur Schönes, keine Versäumnisse. */
 export type AwayLine =
 	/** Hat in der Pause geschlafen, zusammen so viele Stunden. */
 	| { readonly kind: "slept"; readonly hours: number }
@@ -93,8 +93,8 @@ export interface GreetingPlan {
 }
 
 /**
- * Plant die Begrüßung beim Hinsehen. Keine, wenn nie weggesehen wurde (frisches Ei,
- * Tier von vor M2.8), als Ei, nach dem Abschied, wenn ein Moment ansteht (R4) oder die
+ * Plant die Begrüßung beim Hinsehen. Keine, wenn nie weggesehen wurde (frisches Ei, ein
+ * älterer Spielstand ohne `seen`), als Ei, nach dem Abschied, wenn ein Moment ansteht oder die
  * Pause zu kurz war. Im Urlaub keine Zeile.
  */
 export function planGreeting(

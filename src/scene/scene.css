@@ -1,4 +1,4 @@
-/* Szene (M2.3): Hintergründe als Bilder im Dokument, darüber die Zeichenfläche mit Mochipo. */
+/* Szene: Hintergründe als Bilder im Dokument, darüber die Zeichenfläche mit Mochipo. */
 
 :root {
 	/* Eine Einheit der Szene: so breit wie ein Handy im Hochformat, auch auf breiten Bildschirmen */
@@ -111,7 +111,7 @@
 	}
 }
 
-/* Großer Moment (M3.19, CC2): Der Raum dimmt, Mochipo und die Lichtpünktchen leuchten davor */
+/* Großer Moment: Der Raum dimmt, Mochipo und die Lichtpünktchen leuchten davor */
 .scene-dim {
 	position: absolute;
 	inset: 0;

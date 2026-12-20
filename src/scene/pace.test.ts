@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { createPace, isDue, REST_FPS, SETTLE_MS } from "./pace";
+import {
+	createPace,
+	isDue,
+	lively,
+	REST_FPS,
+	SETTLE_MS,
+	type Stirring,
+} from "./pace";
 
 /** Zählt die gezeichneten Bilder einer Sekunde bei dieser Bildrate des Bildschirms. */
-function drawnPerSecond(hertz: number, lively: (now: number) => boolean) {
+function drawnPerSecond(hertz: number, busy: (now: number) => boolean) {
 	const pace = createPace();
 	let drawn = 0;
 	for (let frame = 0; frame < hertz; frame++)
-		if (isDue(pace, (frame * 1000) / hertz, lively((frame * 1000) / hertz)))
+		if (isDue(pace, (frame * 1000) / hertz, busy((frame * 1000) / hertz)))
 			drawn++;
 	return drawn;
 }
@@ -78,5 +85,27 @@ describe("Takt der Bühne", () => {
 		// Dann wieder jedes zweite
 		const after = [1, 2, 3, 4].map((n) => isDue(pace, now + n * step, false));
 		expect(after.filter(Boolean)).toHaveLength(2);
+	});
+});
+
+describe("lively", () => {
+	const still: Stirring = {
+		touch: false,
+		acting: false,
+		glancing: false,
+		walking: false,
+		moment: false,
+		body: false,
+		egg: false,
+		props: false,
+	};
+
+	it("lässt die Haltung allein im ruhigen Takt", () => {
+		expect(lively(still)).toBe(false);
+	});
+
+	it("braucht jedes Bild, sobald ein Anlass vorliegt", () => {
+		for (const reason of Object.keys(still))
+			expect(lively({ ...still, [reason]: true }), reason).toBe(true);
 	});
 });

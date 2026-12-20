@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
+import { BALANCE } from "../../core/balance";
+import { pickOther } from "../../scene/math";
 import {
 	firstSeek,
 	guess,
 	nextHide,
-	nextSkill,
-	nextSpot,
 	resultOf,
 	rustleSeconds,
 	switches,
 } from "./hide";
+import { nextSkill } from "./rounds";
 
-describe("Verstecken (M2.15 a2)", () => {
+describe("Verstecken", () => {
 	it("wählt nie zweimal hintereinander denselben Busch und erreicht jeden", () => {
 		const seen = new Set<number>();
 		let previous: number | undefined;
 		for (let i = 0; i < 100; i++) {
-			const spot = nextSpot((i * 0.41) % 1, previous);
+			const spot = pickOther(
+				BALANCE.hideAndSeek.spots,
+				previous,
+				(i * 0.41) % 1,
+			);
 			expect(spot).not.toBe(previous);
 			expect(spot).toBeGreaterThanOrEqual(0);
 			expect(spot).toBeLessThan(3);

@@ -1,5 +1,5 @@
 /**
- * Das ✕ neben jeder Wunschblase (M3.15, BA): rund, weich, in der Farbe der Blase, ohne Text.
+ * Das ✕ neben jeder Wunschblase: rund, weich, in der Farbe der Blase, ohne Text.
  * Beim freundlichen Wunsch heißt es „nicht jetzt“ und hat keine Folgen; beim Quengeln ist es
  * das Nein, das erzieht. Mindestens 44 px groß; für Vorlesehilfen beschriftet.
  */

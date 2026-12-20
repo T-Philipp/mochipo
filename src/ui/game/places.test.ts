@@ -53,9 +53,9 @@ describe("Orte", () => {
 		const cares = new Set(Object.values(ITEMS).map((item) => item.care));
 		for (const care of ["meal", "snack", "medicine", "wash", "toy", "light"])
 			expect(cares).toContain(care);
-		// Häufchen macht man direkt im Zimmer weg (eigene Knöpfe), Flecken im Bad (AE2)
+		// Häufchen macht man direkt im Zimmer weg (eigene Knöpfe), Flecken im Bad
 		expect(PLACES.room.poops).toBe(true);
-		// Spielen ist das Minispiel: Der Blütenbaum auf der Wiese startet es (M2.6)
+		// Spielen ist das Minispiel: Der Blütenbaum auf der Wiese startet es
 		expect(PLACES.meadow.items).toContain("tree");
 	});
 
@@ -87,7 +87,7 @@ describe("Orte", () => {
 		const state = baby();
 		expect(itemsAt("meadow", state)).toContain("ball");
 		expect(itemsAt("meadow", state, true)).not.toContain("ball");
-		// Beim Kochen (M3.23) stehen in der Küche nur Topf und Zutaten
+		// Beim Kochen stehen in der Küche nur Topf und Zutaten
 		expect(itemsAt("kitchen", state)).toContain("meal");
 		expect(itemsAt("kitchen", state, true)).toEqual([]);
 		expect(itemsAt("meadow", state, true)).toContain("tree");
@@ -126,7 +126,7 @@ describe("Rufen der Blasen", () => {
 	});
 });
 
-describe("Sauberkeit mit zwei Ursachen (M2.15 f, AE2)", () => {
+describe("Sauberkeit mit zwei Ursachen", () => {
 	it("führt zu den Häufchen ins Zimmer, sonst ins Bad", () => {
 		expect(placeOf("clean", { poops: 1 })).toBe(HOME);
 		expect(placeOf("clean", { poops: 0 })).toBe("bath");
@@ -134,7 +134,7 @@ describe("Sauberkeit mit zwei Ursachen (M2.15 f, AE2)", () => {
 	});
 });
 
-describe("Andenken (M3.18)", () => {
+describe("Andenken", () => {
 	it("haben je Vorliebe ein Bild unter den Gegenständen", () => {
 		const ids = new Set(atlas.sprites.map((sprite) => sprite.id));
 		for (const preference of PREFERENCE_IDS)

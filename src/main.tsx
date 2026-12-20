@@ -13,7 +13,7 @@ effect(() => {
 	document.title = t("app.name");
 });
 
-// Offline und installierbar (M2.9)
+// Offline und installierbar: Das Angebot zum Installieren kommt früh, darum gleich zuhören
 registerWorker();
 listenForInstall();
 

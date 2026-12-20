@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE, DAY, HOUR } from "../../core/balance";
-import { CATALOG } from "../../core/forms";
+import { CATALOG, stageOrder } from "../../core/forms";
 import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import {
@@ -8,7 +8,6 @@ import {
 	disciplineParts,
 	livedDays,
 	seenState,
-	stagePath,
 	stageProgress,
 	vacationDaysLeft,
 	weightOf,
@@ -58,8 +57,8 @@ describe("Gelebte Tage", () => {
 });
 
 describe("Stufen", () => {
-	it("folgt dem Katalog vom Ei bis zum Senior", () => {
-		expect(stagePath()).toEqual([
+	it("zeigt den Weg vom Ei bis zum Senior in der Reihenfolge des Katalogs", () => {
+		expect(stageOrder()).toEqual([
 			"egg",
 			"baby",
 			"child",
@@ -69,14 +68,14 @@ describe("Stufen", () => {
 		]);
 	});
 
-	it("bricht bei einem Kreis im Katalog ab", () => {
+	it("bricht den Weg bei einem Kreis im Katalog ab", () => {
 		const looped = {
 			...CATALOG,
 			stages: CATALOG.stages.map((stage) =>
 				stage.id === "child" ? { ...stage, next: "baby" } : stage,
 			),
 		};
-		expect(stagePath(looped)).toEqual(["egg", "baby", "child"]);
+		expect(stageOrder(looped)).toEqual(["egg", "baby", "child"]);
 	});
 
 	it("zeigt bei fester Dauer, wie weit die Stufe ist, mit der Hilfe beim Schlüpfen", () => {
@@ -154,7 +153,7 @@ describe("Erziehung", () => {
 	});
 });
 
-describe("Gesehener Zustand (M2.9, V2)", () => {
+describe("Gesehener Zustand", () => {
 	const child = {
 		...initialState(60, null),
 		stage: "child",
@@ -187,7 +186,7 @@ describe("Gesehener Zustand (M2.9, V2)", () => {
 	});
 });
 
-describe("Urlaubs-Modus (M2.10)", () => {
+describe("Urlaubs-Modus", () => {
 	it("zählt die restlichen Tage aufgerundet, am letzten Tag 1", () => {
 		expect(vacationDaysLeft({ vacation: null, minute: 0 })).toBeNull();
 		expect(vacationDaysLeft({ vacation: { since: 0 }, minute: 0 })).toBe(14);

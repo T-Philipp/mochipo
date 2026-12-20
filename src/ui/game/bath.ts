@@ -3,8 +3,10 @@
  * einen Fleck. Die Regeln selbst stehen im Kern (`wash` in `src/core/actions.ts`); hier steht,
  * was der Spieler davon sieht, bevor er sich abmüht.
  */
+
+import { clamp } from "../../core/math";
+import { holdsOut } from "../../core/state";
 import type { PetState } from "../../core/types";
-import { holdsOut } from "../../core/whining";
 import type { MoodName } from "../../scene/moods";
 import { UNWILLING } from "../../scene/reactions";
 import type { ScreenPoint } from "../../scene/stage";
@@ -34,7 +36,7 @@ export const NO_SCRUB: Scrub = { rubbed: 0, sinceFoam: 0 };
 
 /** Wie weit der Fleck abgeschrubbt ist, 0 bis 1. */
 export const scrubbedShare = (scrub: Scrub) =>
-	Math.max(0, Math.min(1, scrub.rubbed / SCRUB_WIDTHS));
+	clamp(scrub.rubbed / SCRUB_WIDTHS, 0, 1);
 
 /**
  * Ein Stück über den Körper gerieben: `pixels` weit, bei einem Körper von `bodyWidth` Pixeln.
@@ -78,8 +80,8 @@ export function bathingOf(state: PetState): Bathing {
 const EASY_MOODS: readonly MoodName[] = ["content", "happy", "awkward"];
 
 /**
- * Im Bad, solange Mochipo sich nicht waschen lässt: es schmollt, statt zufrieden zu sein. So sieht man es,
- * ohne den Schwamm anzufassen. Was dringender ist (Hunger, krank, müde), geht vor.
+ * Im Bad, solange Mochipo sich nicht waschen lässt: Es schmollt, statt zufrieden zu sein. So
+ * sieht man es, ohne den Schwamm anzufassen. Was dringender ist (Hunger, krank, müde), geht vor.
  */
 export const bathMood = (
 	mood: MoodName,

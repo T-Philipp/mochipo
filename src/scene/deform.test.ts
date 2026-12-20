@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+	bodyBox,
 	deformPoint,
 	GIRTH,
 	girthScale,
+	halt,
+	type Place,
 	REST_POSE,
 	rigFromBox,
 	rigidQuad,
 	type Spring,
 	spinPoint,
 	stepSpring,
+	touches,
 } from "./deform";
 
 const rig = rigFromBox([0.2, 0.3, 0.8, 0.8]);
@@ -154,7 +158,7 @@ describe("stepSpring", () => {
 describe("rigidQuad", () => {
 	const box = [0.4, 0.7, 0.6, 0.8] as const;
 	const anchor = [0.5, 0.7] as const;
-	const quad = (place: (x: number, y: number, out: number[]) => void) => {
+	const quad = (place: Place) => {
 		const out = new Array<number>(8).fill(0);
 		rigidQuad(place, anchor, box, out);
 		return out;
@@ -217,7 +221,7 @@ describe("rigidQuad", () => {
 	});
 });
 
-describe("Drehung (M2.17, Purzelbaum)", () => {
+describe("Drehung (Purzelbaum)", () => {
 	const rig = { groundX: 0.5, groundY: 0.1, width: 0.6, height: 0.6 };
 	const at = (spin: number, x: number, y: number) => {
 		const out = [0, 0];
@@ -252,7 +256,7 @@ describe("Drehung (M2.17, Purzelbaum)", () => {
 		expect(upright[1]).toBeCloseTo(direct[1] ?? 0);
 	});
 
-	it("kippelt auf der Unterseite (M3.19): die Spitze zur Seite, der Boden bleibt am Boden", () => {
+	it("kippelt auf der Unterseite: die Spitze zur Seite, der Boden bleibt am Boden", () => {
 		const rocking = { ...REST_POSE, rock: 0.2 };
 		const top = [0, 0];
 		deformPoint(rig, rocking, undefined, [], 0.5, 0.7, top);
@@ -282,7 +286,7 @@ describe("Drehung (M2.17, Purzelbaum)", () => {
 	});
 });
 
-describe("Gestalt nach Gewicht (M2.18, AS2)", () => {
+describe("Gestalt nach Gewicht", () => {
 	const at = (girth: number, x: number, y: number) =>
 		deform(x, y, { ...REST_POSE, girth });
 
@@ -312,5 +316,37 @@ describe("Gestalt nach Gewicht (M2.18, AS2)", () => {
 	it("lässt den Boden, wo er ist", () => {
 		expect(at(1, 0.5, rig.groundY).y).toBeCloseTo(rig.groundY);
 		expect(at(-1, 0.5, rig.groundY).y).toBeCloseTo(rig.groundY);
+	});
+});
+
+describe("Tippfläche und Umriss", () => {
+	const rig = rigFromBox([0.3, 0.1, 0.7, 0.45]);
+
+	it("trifft den Körper in der Mitte, nicht daneben und nicht darüber", () => {
+		expect(touches(rig, 0, 0.5, 0.25)).toBe(true);
+		expect(touches(rig, 0, 0.3, 0.25)).toBe(true);
+		expect(touches(rig, 0, 0.75, 0.25)).toBe(false);
+		expect(touches(rig, 0, 0.5, 0.5)).toBe(false);
+	});
+
+	it("wird rundlich breiter und niedriger", () => {
+		expect(touches(rig, 0, 0.715, 0.2)).toBe(false);
+		expect(touches(rig, 1, 0.715, 0.2)).toBe(true);
+		const plain = bodyBox(rig, 0);
+		const round = bodyBox(rig, 1);
+		expect(plain.left).toBeCloseTo(0.3);
+		expect(plain.right).toBeCloseTo(0.7);
+		expect(plain.bottom).toBeCloseTo(0.1);
+		expect(plain.top).toBeCloseTo(0.45);
+		expect(round.right - round.left).toBeGreaterThan(0.4);
+		expect(round.top).toBeLessThan(plain.top);
+	});
+
+	it("hält eine Feder an", () => {
+		const spring: Spring = { value: 0.3, velocity: 2 };
+		halt(spring);
+		expect(spring).toEqual({ value: 0, velocity: 0 });
+		halt(spring, 0.5);
+		expect(spring.value).toBe(0.5);
 	});
 });

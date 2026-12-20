@@ -1,11 +1,13 @@
 /**
- * Galerie „Bisherige Gefährten“ (M2.7 c): Vorschaubilder der Formen und die Hinweise auf
+ * Galerie „Bisherige Gefährten“: Vorschaubilder der Formen und die Hinweise auf
  * ungesehene. Die Bilder rendert Blender je Form mit (`preview` in `figur.json`); die
  * Silhouette einer ungesehenen Form macht CSS aus demselben Bild.
  */
+
 import { CATALOG } from "../../core/forms";
 import type { FormId, StageId } from "../../core/types";
 import { FIGURES } from "../../scene/figure";
+import { FIGURES_BASE } from "../../scene/load";
 
 /** Formen der Galerie in der Reihenfolge des Katalogs, ohne das Ei. */
 export const GALLERY_FORMS: readonly FormId[] = CATALOG.forms
@@ -23,23 +25,27 @@ export function hintFor(form: FormId): Hint {
 	return { kind: "stage", stage: stage ?? "adult" };
 }
 
-const base = () => `${import.meta.env.BASE_URL}figuren/`;
 let loading: Promise<ReadonlyMap<FormId, string>> | undefined;
+
+/** Adresse des Vorschaubilds aus `figur.json` der Form; ohne Bild "". */
+const previewUrl = (form: FormId, data: { preview?: unknown }) =>
+	typeof data.preview === "string"
+		? `${FIGURES_BASE}${form}/${data.preview}`
+		: "";
 
 /**
  * Adresse des Vorschaubilds je Form. Einmal geladen und gemerkt. Geladen wird erst beim
- * Öffnen der Galerie, nicht vorab (Philipp, 2026-12-17, M2.9 T3).
+ * Öffnen der Galerie, nicht vorab.
  */
 export function previews(): Promise<ReadonlyMap<FormId, string>> {
 	loading ??= Promise.all(
 		GALLERY_FORMS.map(async (form) => {
-			const response = await fetch(`${base()}${form}/figur.json`);
+			const response = await fetch(`${FIGURES_BASE}${form}/figur.json`);
 			if (!response.ok) throw new Error(`Vorschau für ${form} fehlt`);
-			const data = (await response.json()) as { preview?: unknown };
-			const image =
-				typeof data.preview === "string"
-					? `${base()}${form}/${data.preview}`
-					: "";
+			const image = previewUrl(
+				form,
+				(await response.json()) as { preview?: unknown },
+			);
 			if (image) {
 				// Das Bild gleich mitladen
 				const element = new Image();
@@ -60,18 +66,14 @@ const single = new Map<FormId, Promise<string>>();
 
 /**
  * Adresse des Vorschaubilds einer einzigen Form, etwa für den Zeiger der Gewichtsskala im
- * Status (M3.20, CI). Lädt nur ihre `figur.json`, nicht die der ganzen Galerie; ohne Bild "".
+ * Status. Lädt nur ihre `figur.json`, nicht die der ganzen Galerie; ohne Bild "".
  */
 export function previewOf(form: FormId): Promise<string> {
 	let found = single.get(form);
 	if (!found) {
-		found = fetch(`${base()}${form}/figur.json`)
+		found = fetch(`${FIGURES_BASE}${form}/figur.json`)
 			.then((response) => (response.ok ? response.json() : {}))
-			.then((data: { preview?: unknown }) =>
-				typeof data.preview === "string"
-					? `${base()}${form}/${data.preview}`
-					: "",
-			)
+			.then((data: { preview?: unknown }) => previewUrl(form, data))
 			.catch(() => "");
 		single.set(form, found);
 		// Ohne Bild (offline, Firewall) beim nächsten Mal neu fragen statt den Fehler zu merken

@@ -9,13 +9,13 @@ import {
 	inTime,
 	isLearned,
 	learned,
-	levelOf,
 	matHere,
 	pickShow,
 	practise,
 	practisedOn,
 	TRICK_IDS,
 	type TrickId,
+	trickLevel,
 } from "./tricks";
 
 const DAY = 24 * 60;
@@ -33,7 +33,7 @@ function practisedDays(id: TrickId, days: readonly number[]) {
 	return tricks;
 }
 
-describe("Kunststücke (M2.17)", () => {
+describe("Kunststücke", () => {
 	it("lernt ein Baby noch nichts, ab der Kind-Stufe gibt es die Matte", () => {
 		expect(matHere("egg")).toBe(false);
 		expect(matHere("baby")).toBe(false);
@@ -52,7 +52,7 @@ describe("Kunststücke (M2.17)", () => {
 		expect(currentTrick(both, at("teen"))).toBe("star");
 	});
 
-	it("bringt als Erwachsener je Woche ein neues Kunststück, als Senior sind alle offen (M3.23, BO)", () => {
+	it("bringt als Erwachsener je Woche ein neues Kunststück, als Senior sind alle offen", () => {
 		const young = {
 			...practisedDays("roll", [1, 2, 3]),
 			...practisedDays("pancake", [4, 5, 6]),
@@ -80,7 +80,7 @@ describe("Kunststücke (M2.17)", () => {
 		let tricks = practise(undefined, "roll", 10);
 		expect(tricks?.roll).toEqual({ days: 1, lastDay: 10, learned: false });
 		expect(practisedOn(tricks, "roll", 10)).toBe(true);
-		// Am selben Tag zählt dieses Kunststück nicht noch einmal, ein anderes schon (AO1)
+		// Am selben Tag zählt dieses Kunststück nicht noch einmal, ein anderes schon
 		expect(practise(tricks, "roll", 10)).toBeUndefined();
 		expect(practisedOn(tricks, "pancake", 10)).toBe(false);
 		expect(practise(tricks, "pancake", 10)?.pancake?.days).toBe(1);
@@ -96,13 +96,13 @@ describe("Kunststücke (M2.17)", () => {
 	});
 
 	it("gelingt am ersten Tag wackelig, dann fast, dann sitzt es", () => {
-		expect(levelOf(undefined, "roll")).toBe(0);
-		expect(levelOf(practisedDays("roll", [1]), "roll")).toBe(1);
-		expect(levelOf(practisedDays("roll", [1, 2]), "roll")).toBe(2);
-		expect(levelOf(practisedDays("roll", [1, 2, 3]), "roll")).toBe(2);
+		expect(trickLevel(undefined, "roll")).toBe(0);
+		expect(trickLevel(practisedDays("roll", [1]), "roll")).toBe(1);
+		expect(trickLevel(practisedDays("roll", [1, 2]), "roll")).toBe(2);
+		expect(trickLevel(practisedDays("roll", [1, 2, 3]), "roll")).toBe(2);
 		// Mit mehr Übungstagen verteilen sich die Stufen
 		const tricks = { roll: { days: 2, lastDay: 2 } };
-		expect(levelOf(tricks, "roll", 6)).toBe(1);
+		expect(trickLevel(tricks, "roll", 6)).toBe(1);
 	});
 
 	it("zählt ab zwei Treffern und erkennt den richtigen Moment", () => {
@@ -138,7 +138,7 @@ describe("Kunststücke (M2.17)", () => {
 		}
 	});
 
-	it("lernt frech langsamer und brav schneller; was sitzt, bleibt (M3.15, K2)", () => {
+	it("lernt frech langsamer und brav schneller; was sitzt, bleibt", () => {
 		expect(daysToLearnAt(0)).toBe(4);
 		expect(daysToLearnAt(24)).toBe(4);
 		expect(daysToLearnAt(25)).toBe(3);

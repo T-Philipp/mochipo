@@ -1,5 +1,5 @@
 /**
- * Spielsitzung (M2.4): ein Leben am echten Kern, gespeichert in IndexedDB.
+ * Spielsitzung: ein Leben am echten Kern, gespeichert in IndexedDB.
  *
  * Jede Aktion kommt mit Zeitpunkt ins Log, dann rechnet `simulate` vom letzten Snapshot bis jetzt, dann
  * werden die neuen Einträge samt Snapshot gespeichert (`saveProgress`). Ohne neue
@@ -15,14 +15,12 @@
 import { batch, type ReadonlySignal, signal } from "@preact/signals";
 import type { Refusal } from "../../core/actions";
 import { BALANCE } from "../../core/balance";
-import {
-	firstSnapshot,
-	type SimulationEvent,
-	simulate,
-} from "../../core/simulate";
-import { localDay, MS_PER_MINUTE } from "../../core/time";
+import type { SimulationEvent } from "../../core/events";
+import { firstSnapshot, simulate } from "../../core/simulate";
+import { dayOf, MS_PER_MINUTE } from "../../core/time";
 import type {
 	Companion,
+	Draft,
 	FormId,
 	LogEntry,
 	Pet,
@@ -44,20 +42,17 @@ import {
 	type TrickId,
 } from "./tricks";
 
-/** Ein Eintrag ohne Zeitpunkt; den setzt die Sitzung. */
-export type Draft = LogEntry extends infer E
-	? E extends LogEntry
-		? Omit<E, "at">
-		: never
-	: never;
-
 /** Ohne neue Einträge wird höchstens so oft gespeichert (Platzhalter). */
 export const IDLE_SAVE_MS = 60_000;
 /**
- * So oft wird „zuletzt gesehen“ mitgeschrieben, solange der Spieler hinsieht (BR): genauer
- * als gespeichert wird, aber nicht bei jedem Rechnen ein neues Tier.
+ * So oft wird „zuletzt gesehen“ mitgeschrieben, solange der Spieler hinsieht: genauer als
+ * gespeichert wird, aber nicht bei jedem Rechnen ein neues Tier.
  */
-export const SEEN_EVERY_MS = 15_000;
+const SEEN_EVERY_MS = 15_000;
+/** So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms). */
+const PRESENCE_EVERY_MS = BALANCE.presenceEveryMinutes * MS_PER_MINUTE;
+/** So viele Ereignisse hält die Sitzung, bis die Szene sie abholt; reicht für Tage ohne Besuch. */
+const EVENTS_MAX = 200;
 
 /** Wie die Sitzung steht. */
 export type Phase =
@@ -69,7 +64,7 @@ export type Phase =
 	| "unsaved"
 	/**
 	 * Der gespeicherte Stand lässt sich nicht lesen. Nichts wird gelöscht und nichts
-	 * gespielt, bis der Spieler neu anfängt (`startOver`, M2.13).
+	 * gespielt, bis der Spieler neu anfängt (`startOver`).
 	 */
 	| "broken";
 
@@ -86,7 +81,7 @@ export interface SessionOptions {
 	readonly newId: () => string;
 	/**
 	 * Ein anderes Fenster ist weiter, oder die Daten stammen von einer neueren App:
-	 * Die Oberfläche lädt neu (Platzhalter G3: still).
+	 * Die Oberfläche lädt still neu.
 	 */
 	readonly reload: () => void;
 }
@@ -100,7 +95,7 @@ export interface Session {
 	/** Rechnet bis jetzt. `present`: Der Spieler sieht hin, Quengeln gilt als gesehen. */
 	refresh(present: boolean): void;
 	/** Schreibt einen Eintrag ins Log und rechnet. Liefert den Grund, falls abgelehnt. */
-	write(draft: Draft): Refusal | undefined;
+	write(draft: Draft<LogEntry>): Refusal | undefined;
 	/** Ereignisse, die seit dem letzten Aufruf dazukamen (für die Szene). */
 	takeEvents(): readonly SimulationEvent[];
 	/** Nach dem Abschied: Erinnerung ablegen und ein neues Ei legen. */
@@ -112,27 +107,27 @@ export interface Session {
 	/** Merkt sich, was der Spieler gesehen hat (Form, Stufe, Reifungen, Abschied), und speichert es. */
 	markShown(shown: Shown): void;
 	/**
-	 * Ein neues Fundstück (M2.15 e); es bleibt bei diesem Mochipo. `lateDay`: ein später Fund
-	 * (M3.23) an diesem Ortstag, der nächste kommt erst nach ein paar Tagen.
+	 * Ein neues Fundstück; es bleibt bei diesem Mochipo. `lateDay`: ein später Fund an diesem
+	 * Ortstag, der nächste kommt erst nach ein paar Tagen.
 	 */
 	addFind(find: string, lateDay?: number): void;
 	/** Eine Runde „Blüten fangen“ mit so vielen gefangenen Blüten; ein neuer Rekord bleibt bei diesem Mochipo. */
 	noteBlossoms(caught: number): void;
 	/**
-	 * Eine gelungene Übung (M2.17): zählt höchstens einmal am Tag (am Ort des Tiers). Sagt,
-	 * ob sie gezählt hat und ob das Kunststück damit sitzt.
+	 * Eine gelungene Übung: zählt höchstens einmal am Tag (am Ort des Tiers). Sagt, ob sie
+	 * gezählt hat und ob das Kunststück damit sitzt.
 	 */
 	practise(trick: TrickId): "counted" | "learned" | undefined;
 	/**
-	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei
-	 * (M2.13). Erinnerungen, entdeckte Formen und Einstellungen bleiben.
+	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei.
+	 * Erinnerungen, entdeckte Formen und Einstellungen bleiben.
 	 */
 	startOver(): Promise<void>;
-	/** Einstellungen (M2.10); ohne Speicher die Vorgaben. */
+	/** Einstellungen; ohne Speicher die Vorgaben. */
 	settings(): Promise<Settings>;
 	/** Speichert geänderte Einstellungen; ohne Speicher gelten sie nur bis zum Neuladen. */
 	saveSettings(changes: Partial<Settings>): Promise<void>;
-	/** Für die Galerie (M2.7 c): Erinnerungen, die jüngste zuerst, und gesehene Formen. */
+	/** Für die Galerie: Erinnerungen, die jüngste zuerst, und gesehene Formen. */
 	memories(): Promise<{
 		readonly companions: readonly Companion[];
 		readonly seen: readonly FormId[];
@@ -146,11 +141,6 @@ interface Life {
 	/** So viele Einträge des Logs stehen schon im Speicher. */
 	readonly saved: number;
 }
-
-/** So viele Ereignisse hält die Sitzung, bis die Szene sie abholt; reicht für Tage ohne Besuch. */
-const EVENTS_MAX = 200;
-/** So oft vermerkt die Sitzung einen Besuch, solange die App sichtbar ist (Spielzeit, ms). */
-export const PRESENCE_EVERY_MS = BALANCE.presenceEveryMinutes * MS_PER_MINUTE;
 
 export function createSession(options: SessionOptions): Session {
 	const phase = signal<Phase>("loading");
@@ -171,25 +161,41 @@ export function createSession(options: SessionOptions): Session {
 	/** Zuletzt etwas ins Log geschrieben (Spielzeit, ms): Davon hängt der nächste Besuch ab. */
 	let lastEntry = Number.NEGATIVE_INFINITY;
 	/**
-	 * Der Spieler sah schon beim vorigen Rechnen hin (BR). Erst dann wird „zuletzt gesehen“
+	 * Der Spieler sah schon beim vorigen Rechnen hin. Erst dann wird „zuletzt gesehen“
 	 * mitgeschrieben: Beim Öffnen und beim Zurückkommen liest die Begrüßung den alten Wert
 	 * gleich nach dem ersten Rechnen, er darf dort noch nicht „jetzt“ sein.
 	 */
 	let watching = false;
 
+	/** Was „zuletzt gesehen“ jetzt festhält: Zeit und ob Mochipo schläft. */
+	const seenNow = () => ({
+		at: options.now(),
+		asleep: state.value?.asleep ?? false,
+	});
+
 	/**
-	 * „Zuletzt gesehen“ laufend mitschreiben, solange der Spieler hinsieht (BR, 2026-12-18):
-	 * Wer die App hart schließt, verliert so höchstens den Weg bis zum nächsten Speichern
-	 * (`IDLE_SAVE_MS`). Gespeichert wird mit dem nächsten fälligen Speichern. Das Signal `pet`
-	 * bleibt unberührt: Es soll nicht jede Sekunde neu zeichnen, und die Begrüßung liest es.
+	 * Ändert das Tier selbst (nicht sein Log) und merkt vor, es mitzuspeichern. `quiet`: ohne
+	 * neues Zeichnen und ohne sofortiges Speichern.
+	 */
+	function changePet(changes: Partial<Pet>, quiet = false): Promise<void> {
+		if (!life) return saving;
+		life = { ...life, pet: { ...life.pet, ...changes } };
+		petChanged = true;
+		if (quiet) return saving;
+		pet.value = life.pet;
+		return save(true);
+	}
+
+	/**
+	 * „Zuletzt gesehen“ laufend mitschreiben, solange der Spieler hinsieht: Wer die App hart
+	 * schließt, verliert so höchstens den Weg bis zum nächsten Speichern (`IDLE_SAVE_MS`).
+	 * Gespeichert wird mit dem nächsten fälligen Speichern. Das Signal `pet` bleibt unberührt:
+	 * Es soll nicht jede Sekunde neu zeichnen, und die Begrüßung liest es.
 	 */
 	function noteSeen() {
-		if (!life) return;
-		const at = life.pet.seen?.at;
+		const at = life?.pet.seen?.at;
 		if (at !== undefined && options.now() - at < SEEN_EVERY_MS) return;
-		const seen = { at: options.now(), asleep: state.value?.asleep ?? false };
-		life = { ...life, pet: { ...life.pet, seen } };
-		petChanged = true;
+		void changePet({ seen: seenNow() }, true);
 	}
 
 	function reload() {
@@ -242,7 +248,7 @@ export function createSession(options: SessionOptions): Session {
 			pet.value = current.pet;
 			state.value = result.state;
 		});
-		// Frei in der Galerie wird eine Form erst, wenn ihr Moment gespielt ist (M2.9, V2)
+		// Frei in der Galerie wird eine Form erst, wenn ihr Moment gespielt ist
 		const seen = current.pet.shown?.form ?? result.state.form;
 		if (seen !== seenForm) {
 			seenForm = seen;
@@ -296,8 +302,9 @@ export function createSession(options: SessionOptions): Session {
 		return saving;
 	}
 
-	async function begin(fresh: Life, replaces: string | null): Promise<void> {
-		life = fresh;
+	/** Legt ein neues Ei und beginnt damit ein neues Spiel im Speicher. */
+	async function layEgg(): Promise<void> {
+		life = egg(options.now());
 		lastOffset = undefined;
 		pending = [];
 		seenForm = undefined;
@@ -308,7 +315,7 @@ export function createSession(options: SessionOptions): Session {
 		// Der Snapshot nach dem ersten Rechnen hat schon den Abstand zu UTC
 		const result = await store.startGame(
 			{ pet: current.pet, log: current.log, snapshot: current.snapshot },
-			replaces,
+			null,
 		);
 		if (result === "stale") {
 			reload();
@@ -328,9 +335,9 @@ export function createSession(options: SessionOptions): Session {
 				reload();
 				return;
 			}
-			// Kein Speicher: spielen ohne Speichern (Platzhalter G4)
+			// Kein Speicher: spielen ohne Speichern
 			phase.value = "unsaved";
-			await begin(egg(options.now()), null);
+			await layEgg();
 			return;
 		}
 		store = opened.store;
@@ -345,7 +352,7 @@ export function createSession(options: SessionOptions): Session {
 				return;
 			case "none":
 				phase.value = "ready";
-				await begin(egg(options.now()), null);
+				await layEgg();
 				return;
 			case "game":
 				phase.value = "ready";
@@ -361,7 +368,7 @@ export function createSession(options: SessionOptions): Session {
 		phase.value = "unsaved";
 	});
 
-	function write(draft: Draft): Refusal | undefined {
+	function write(draft: Draft<LogEntry>): Refusal | undefined {
 		if (!life) return "unknown";
 		const at = options.now();
 		lastEntry = at;
@@ -387,7 +394,7 @@ export function createSession(options: SessionOptions): Session {
 			const current = state.value;
 			const unseenWhining =
 				current?.whining && current.whining.seenAt === null && !current.asleep;
-			// Wer hinsieht, ist da (M2.15 f, AE3 a): beim Öffnen und alle paar Minuten ein Besuch
+			// Wer hinsieht, ist da: beim Öffnen und alle paar Minuten ein Besuch
 			const due =
 				!current?.death && options.now() - lastEntry >= PRESENCE_EVERY_MS;
 			if (present && (unseenWhining || due)) write({ kind: "visit" });
@@ -423,28 +430,19 @@ export function createSession(options: SessionOptions): Session {
 					return;
 				}
 			}
-			await begin(egg(options.now()), null);
+			await layEgg();
 		},
 		persist: () => save(true),
 		leave() {
 			watching = false;
-			if (life) {
-				const seen = {
-					at: options.now(),
-					asleep: state.value?.asleep ?? false,
-				};
-				life = { ...life, pet: { ...life.pet, seen } };
-				pet.value = life.pet;
-				petChanged = true;
-			}
-			return save(true);
+			return life ? changePet({ seen: seenNow() }) : save(true);
 		},
 		async startOver() {
 			await ready;
 			if (phase.value !== "broken" || !store) return;
 			await store.discardGame();
 			phase.value = "ready";
-			await begin(egg(options.now()), null);
+			await layEgg();
 		},
 		async settings() {
 			await ready;
@@ -469,50 +467,31 @@ export function createSession(options: SessionOptions): Session {
 		},
 		addFind(find, lateDay) {
 			if (!life || life.pet.finds?.includes(find)) return;
-			const finds = [...(life.pet.finds ?? []), find];
-			life = {
-				...life,
-				pet: {
-					...life.pet,
-					finds,
-					...(lateDay === undefined ? {} : { lateFindDay: lateDay }),
-				},
-			};
-			pet.value = life.pet;
-			petChanged = true;
-			void save(true);
+			void changePet({
+				finds: [...(life.pet.finds ?? []), find],
+				...(lateDay === undefined ? {} : { lateFindDay: lateDay }),
+			});
 		},
 		noteBlossoms(caught) {
 			if (!life || caught <= (life.pet.bestBlossoms ?? -1)) return;
-			life = { ...life, pet: { ...life.pet, bestBlossoms: caught } };
-			pet.value = life.pet;
-			petChanged = true;
-			void save(true);
+			void changePet({ bestBlossoms: caught });
 		},
 		practise(trick) {
 			const now = state.value;
 			if (!life || !now) return undefined;
-			const day = localDay(life.pet, now.minute, now.utcOffsetMinutes);
-			// Wie schnell es lernt, hängt an der Erziehung (M3.15, K2)
+			// Wie schnell es lernt, hängt an der Erziehung
 			const tricks = practise(
 				life.pet.tricks,
 				trick,
-				day,
+				dayOf(now, life.pet),
 				daysToLearnAt(now.discipline),
 			);
 			if (!tricks) return undefined;
-			life = { ...life, pet: { ...life.pet, tricks } };
-			pet.value = life.pet;
-			petChanged = true;
-			void save(true);
+			void changePet({ tricks });
 			return isLearned(tricks, trick) ? "learned" : "counted";
 		},
 		markShown(shown) {
-			if (!life) return;
-			life = { ...life, pet: { ...life.pet, shown } };
-			pet.value = life.pet;
-			petChanged = true;
-			void save(true);
+			void changePet({ shown });
 		},
 	};
 }

@@ -1,190 +1,32 @@
 /**
- * Gegenstände auf der Bühne (M2.4, Philipp 2026-12-17): Schale, Snack, Medizin, Schwamm,
- * Bälle und Häufchen fallen, prallen auf, rollen und werfen einen Schatten. Rein: keine
- * Zeichnung, kein Dokument, keine Uhr – die Bühne ruft `stepProp` je Bild.
+ * Gegenstände auf der Bühne: wie sie sich bewegen. Schale, Snack, Medizin, Schwamm, Bälle
+ * und Häufchen fallen, prallen auf und rollen. Blüten trudeln, Seifenblasen steigen auf,
+ * Fliegende schweben und fliegen im Bogen, Festes hängt an seinem Platz. Rein: keine
+ * Zeichnung, kein Dokument, keine Uhr – die Bühne ruft `stepProp` je Bild. Das Format der
+ * Bilder steht in `prop-atlas.ts`.
  *
  * Maß ist die Welt der Figur: 1 = so breit wie das Bild einer Figur in Originalgröße
- * (Blender: 2,9 m; Mochipo ist rund 0,43 breit). `x` von der Mitte der Szene nach rechts,
- * `z` vom Boden unter Mochipo nach vorn (im Bild nach unten), `h` die Höhe über dem Boden.
- * Gezeichnet wird ein Gegenstand bei (`x`, `h − z`).
+ * (Blender: 2,9 m). Der Körper des Babys ist darin rund 0,43 breit, die größten Formen bis
+ * 0,69. `x` von der Mitte der Szene nach rechts, `z` vom Boden unter Mochipo nach vorn (im
+ * Bild nach unten), `h` die Höhe über dem Boden. Gezeichnet wird ein Gegenstand bei
+ * (`x`, `h − z`).
  *
- * Blüten (M2.6, Minispiel „Blüten fangen“) fallen nicht, sie trudeln: langsam, pendelnd,
- * ohne Schwerkraft. Berühren sie die Kuppel, sind sie gefangen; am Boden sind sie verloren.
- * Beides meldet `stepProp`, danach verschwindet die Blüte. Seifenblasen (M2.15 a3) steigen
- * ebenso schaukelnd auf; oben entwischen sie.
+ * Blüten (Minispiel „Blüten fangen“) fallen nicht, sie trudeln: langsam, pendelnd, ohne
+ * Schwerkraft. Berühren sie die Kuppel, sind sie gefangen; am Boden sind sie verloren. Beides
+ * meldet `stepProp`, danach verschwindet die Blüte. Seifenblasen steigen ebenso schaukelnd
+ * auf; oben entwischen sie.
  *
  * Mochipo selbst ist für Bälle eine Kuppel: die obere Hälfte einer Ellipse, die auf dem
  * Boden steht. Dass ein Ball weiter vorn liegt (`z`), zählt beim Zusammenstoß nicht – so
  * trifft ein rollender Ball, statt vorbeizurollen.
  */
+import { clamp } from "../core/math";
 import { type Spring, stepSpring } from "./deform";
-
-/** Ein Gegenstand in einem der Bilder der Gegenstände (`gegenstaende.json` aus Blender). */
-export interface PropSprite {
-	readonly id: string;
-	/** In welchem Bild er liegt (`PropSheet.id`) und in welchem Feld, zeilenweise ab 0. */
-	readonly sheet: string;
-	readonly cell: number;
-	/** Kantenlänge des quadratischen Bildes in der Welt. */
-	readonly size: number;
-	/** Standpunkt im Bild (Mitte der Standfläche, bei Bällen die Mitte), 0..1, Ursprung unten links. */
-	readonly anchor: readonly [number, number];
-	/** Was der Gegenstand im Bild einnimmt: links, unten, rechts, oben, 0..1. */
-	readonly box: readonly [number, number, number, number];
-	/** Nur Bälle: Radius in der Welt. */
-	readonly radius?: number | undefined;
-	/**
-	 * In echter Größe zeigen, nicht vergrößert wie die übrigen Gegenstände (Schalenhälften,
-	 * die genau zum Ei passen müssen).
-	 */
-	readonly trueSize?: boolean | undefined;
-	/** Höhe über dem Boden, auf der das Teil im Ganzen sitzt (obere Schalenhälfte). */
-	readonly seat?: number | undefined;
-}
-
-/**
- * Ein Bild der Gegenstände (seit M3.21 vier nach Anlass, CM4): `basic` ist immer da, die
- * übrigen kommen erst in den Grafikspeicher, wenn etwas darauf gezeigt wird.
- */
-export interface PropSheet {
-	readonly id: string;
-	readonly image: string;
-	readonly rows: number;
-}
-
-/** Das Bild, das immer gebraucht wird. */
-export const BASIC_SHEET = "basic";
-
-/**
- * Kleine Bilder einiger Gegenstände für die Oberfläche (M3.21, CM1): Gedankenblasen, Wünsche
- * und Zähler. Ein eigenes Bild mit 160 px je Feld, zeilenweise in der Reihenfolge von `ids`.
- */
-export interface PropSymbols {
-	readonly image: string;
-	readonly columns: number;
-	readonly rows: number;
-	readonly ids: readonly string[];
-}
-
-export interface PropAtlas {
-	readonly columns: number;
-	readonly sheets: readonly PropSheet[];
-	readonly symbols?: PropSymbols | undefined;
-	readonly sprites: readonly PropSprite[];
-}
-
-/** Liest die Symbole aus `gegenstaende.json`; fehlen sie oder sind kaputt, `undefined`. */
-export function parseSymbols(input: unknown): PropSymbols | undefined {
-	if (typeof input !== "object" || input === null) return undefined;
-	const { image, columns, rows, ids } = input as Record<string, unknown>;
-	if (
-		typeof image !== "string" ||
-		!isNumber(columns) ||
-		!isNumber(rows) ||
-		columns < 1 ||
-		!Array.isArray(ids) ||
-		!ids.every((id) => typeof id === "string") ||
-		ids.length > columns * rows
-	)
-		return undefined;
-	return { image, columns, rows, ids: ids as string[] };
-}
-
-/** Ausschnitt eines Symbols als CSS-Hintergrund: Größe und Lage in Prozent, oder `undefined`. */
-export function symbolBackground(
-	symbols: PropSymbols,
-	id: string,
-): { readonly size: string; readonly position: string } | undefined {
-	const cell = symbols.ids.indexOf(id);
-	if (cell < 0) return undefined;
-	const column = cell % symbols.columns;
-	const row = Math.floor(cell / symbols.columns);
-	// Bei `background-position` in Prozent liegt 0 % am Anfang und 100 % am Ende
-	const at = (index: number, count: number) =>
-		count > 1 ? `${(index / (count - 1)) * 100}%` : "0%";
-	return {
-		size: `${symbols.columns * 100}% ${symbols.rows * 100}%`,
-		position: `${at(column, symbols.columns)} ${at(row, symbols.rows)}`,
-	};
-}
-
-const isNumber = (value: unknown): value is number =>
-	typeof value === "number" && Number.isFinite(value);
-const numbers = (value: unknown, length: number): number[] | undefined =>
-	Array.isArray(value) && value.length === length && value.every(isNumber)
-		? (value as number[])
-		: undefined;
-
-/** Liest `gegenstaende.json`; unbekannte Felder stören nicht, kaputte Bilder fallen weg. */
-export function parseProps(input: unknown): PropAtlas {
-	if (typeof input !== "object" || input === null)
-		throw new Error("Gegenstände: keine Beschreibung");
-	const raw = input as Record<string, unknown>;
-	if (raw.version !== 2) throw new Error("Gegenstände: unbekannte Version");
-	const { columns } = raw;
-	if (!isNumber(columns) || columns < 1)
-		throw new Error("Gegenstände: Raster fehlt");
-	const sheets: PropSheet[] = [];
-	for (const entry of Array.isArray(raw.sheets) ? raw.sheets : []) {
-		if (typeof entry !== "object" || entry === null) continue;
-		const { id, image, rows } = entry as Record<string, unknown>;
-		if (typeof id !== "string" || typeof image !== "string" || !isNumber(rows))
-			continue;
-		sheets.push({ id, image, rows });
-	}
-	if (sheets.length === 0) throw new Error("Gegenstände: Bilder fehlen");
-	const rowsOf = new Map(sheets.map((sheet) => [sheet.id, sheet.rows]));
-	const sprites: PropSprite[] = [];
-	for (const entry of Array.isArray(raw.sprites) ? raw.sprites : []) {
-		if (typeof entry !== "object" || entry === null) continue;
-		const sprite = entry as Record<string, unknown>;
-		const anchor = numbers(sprite.anchor, 2);
-		const box = numbers(sprite.box, 4);
-		const rows =
-			typeof sprite.sheet === "string" ? rowsOf.get(sprite.sheet) : undefined;
-		if (
-			typeof sprite.id !== "string" ||
-			rows === undefined ||
-			!isNumber(sprite.cell) ||
-			sprite.cell < 0 ||
-			sprite.cell >= rows * columns ||
-			!isNumber(sprite.size) ||
-			!anchor ||
-			!box
-		)
-			continue;
-		sprites.push({
-			id: sprite.id,
-			sheet: sprite.sheet as string,
-			cell: sprite.cell,
-			size: sprite.size,
-			anchor: anchor as [number, number],
-			box: box as [number, number, number, number],
-			radius: isNumber(sprite.radius) ? sprite.radius : undefined,
-			trueSize: sprite.trueSize === true ? true : undefined,
-			seat: isNumber(sprite.seat) ? sprite.seat : undefined,
-		});
-	}
-	return { columns, sheets, symbols: parseSymbols(raw.symbols), sprites };
-}
-
-/** Bildausschnitt eines Felds im Raster eines Bilds: links, unten, rechts, oben (Ursprung unten links). */
-export function spriteUvs(
-	atlas: { readonly columns: number; readonly rows: number },
-	index: number,
-): [number, number, number, number] {
-	const column = index % atlas.columns;
-	const row = Math.floor(index / atlas.columns);
-	return [
-		column / atlas.columns,
-		1 - (row + 1) / atlas.rows,
-		(column + 1) / atlas.columns,
-		1 - row / atlas.rows,
-	];
-}
+import { catchUp } from "./math";
+import type { PropSprite } from "./prop-atlas";
 
 /** Wie sich ein Gegenstand bewegt (Platzhalter, nach Gefühl). */
-export interface Material {
+interface Material {
 	/** Anteil der Geschwindigkeit, der beim Aufprall zurückkommt. */
 	readonly bounce: number;
 	/** Bremsen am Boden je Sekunde (Rollen bei Bällen, Rutschen bei allem anderen). */
@@ -193,18 +35,18 @@ export interface Material {
 	readonly squash: number;
 }
 
-export const MATERIALS = {
+const MATERIALS = {
 	ball: { bounce: 0.62, friction: 0.7, squash: 0.35 },
 	thing: { bounce: 0.22, friction: 9, squash: 0.25 },
 	petal: { bounce: 0, friction: 20, squash: 0 },
-	/** Seifenblase (M2.15 a3): steigt schaukelnd auf, berührt nichts. */
+	/** Seifenblase: steigt schaukelnd auf, berührt nichts. */
 	bubble: { bounce: 0, friction: 0, squash: 0 },
 	/**
-	 * Vogel, Schmetterling (M2.17): schwebt ohne Schwerkraft an seinem Platz und fliegt auf
-	 * Anweisung (`glideTo`) im Bogen an einen anderen.
+	 * Vogel, Schmetterling: schwebt ohne Schwerkraft an seinem Platz und fliegt auf Anweisung
+	 * (`glideTo`) im Bogen an einen anderen.
 	 */
 	flyer: { bounce: 0, friction: 0, squash: 0 },
-	/** Hängt fest an seinem Platz in der Höhe (M3.23): das Wandbrett und was darauf steht. */
+	/** Hängt fest an seinem Platz in der Höhe: das Wandbrett und was darauf steht. */
 	fixed: { bounce: 0, friction: 0, squash: 0 },
 } as const satisfies Record<string, Material>;
 
@@ -234,7 +76,7 @@ export const PHYSICS = {
 	/** Seifenblasen: wie weit und wie oft sie zur Seite schaukeln. */
 	bubbleSway: 0.06,
 	bubbleSwayHz: 0.7,
-	/** Fliegende (M2.17): Bogen nach oben unterwegs, Flattern unterwegs, Wippen am Platz (Welt). */
+	/** Fliegende: Bogen nach oben unterwegs, Flattern unterwegs, Wippen am Platz (Welt). */
 	flyerArc: 0.08,
 	flyerFlutter: 0.012,
 	flyerBob: 0.004,
@@ -279,7 +121,10 @@ export interface Prop {
 	leaving: boolean;
 	/** Ruht am Boden. */
 	resting: boolean;
-	/** Blüten: Sekunden seit dem Erscheinen, für das Pendeln. */
+	/**
+	 * Blüten, Seifenblasen, Fliegende: Sekunden seit dem Erscheinen, für das Pendeln, das Wippen
+	 * und den Flügelschlag.
+	 */
 	age: number;
 	/** Blüten: Sinken in Welt je Sekunde; Seifenblasen: Steigen (negativ). */
 	sink: number;
@@ -287,10 +132,10 @@ export interface Prop {
 	top: number;
 	/**
 	 * Lag beim Loslassen in Mochipo (vor ihm abgelegt): fällt einfach auf den Boden davor und
-	 * stößt erst wieder an, wenn er draußen ist. Sonst würde er herausgeschleudert (M2.17).
+	 * stößt erst wieder an, wenn er draußen ist. Sonst würde er herausgeschleudert.
 	 */
 	passing: boolean;
-	/** Fliegende (M2.17): Höhe des Platzes, an dem sie schweben. */
+	/** Fliegende: Höhe des Platzes, an dem sie schweben. */
 	perch: number;
 	/** Fliegende: unterwegs von einem Platz zum anderen. */
 	glide:
@@ -306,7 +151,7 @@ export interface Prop {
 }
 
 /**
- * Klingt dieser Aufprall (M4.1)? Ein liegender oder rollender Ball meldet bei langen Bildern in
+ * Klingt dieser Aufprall? Ein liegender oder rollender Ball meldet bei langen Bildern in
  * jedem Bild ein Aufkommen, weil ihm die Schwerkraft je Bild mehr Tempo gibt, als das
  * Liegenbleiben erlaubt (ab rund 23 ms). Zu hören ist deshalb nur, was deutlich schneller ist als
  * dieser Zuwachs und als ein kleiner Hüpfer.
@@ -413,8 +258,90 @@ export function glideTo(
 	};
 }
 
-/** Mitte eines Balls über dem Boden; Dinge zählen ab der Standfläche. */
-const lift = (sprite: Pick<PropSprite, "radius">) => sprite.radius ?? 0;
+/** Höhe des Standpunkts im Bild (`h − z`, bei Bällen ihre Mitte): Dort wird der Gegenstand verankert. */
+export const standY = (prop: Prop, sprite: Pick<PropSprite, "radius">) =>
+	prop.h - prop.z + (sprite.radius ?? 0);
+
+/** Waagrechte Mitte dessen, was man vom Gegenstand sieht, in der Welt. */
+const middleX = (
+	prop: Prop,
+	sprite: Pick<PropSprite, "anchor" | "box" | "size">,
+) =>
+	prop.x +
+	((sprite.box[0] + sprite.box[2]) / 2 - sprite.anchor[0]) * sprite.size;
+
+/** Mitte dessen, was man vom Gegenstand sieht, in der Welt. */
+export function centerOf(
+	prop: Prop,
+	sprite: Pick<PropSprite, "anchor" | "box" | "size" | "radius">,
+): { x: number; y: number } {
+	const [, bottom, , top] = sprite.box;
+	return {
+		x: middleX(prop, sprite),
+		y:
+			standY(prop, sprite) +
+			((bottom + top) / 2 - sprite.anchor[1]) * sprite.size,
+	};
+}
+
+/** Mitte der Oberkante des Gegenstands in der Welt (etwa der Lampenschirm, auf dem ein Vogel landet). */
+export function topOf(
+	prop: Prop,
+	sprite: Pick<PropSprite, "anchor" | "box" | "size">,
+): { x: number; y: number } {
+	return {
+		x: middleX(prop, sprite),
+		y: prop.h - prop.z + (sprite.box[3] - sprite.anchor[1]) * sprite.size,
+	};
+}
+
+/**
+ * Wie schnell ein Gegenstand gerade unterwegs ist, damit Mochipo ihm nachschaut: Gehaltenes und
+ * Fliegende auf ihrem Weg zählen immer, alles andere nach seinem Tempo.
+ */
+export function speedOf(prop: Prop): number {
+	if (prop.grip) return 1;
+	if (prop.glide) return 0.8;
+	return Math.hypot(prop.vx, prop.vh);
+}
+
+/** Bilder eines Gegenstands: in Ruhe, unterwegs (der Vogel im Flug) und im Wechsel (Flügelschlag). */
+export interface PropLooks {
+	readonly spriteId: string;
+	readonly flying?: string | undefined;
+	readonly flap?: string | undefined;
+}
+
+/** Flügelschläge je Sekunde: unterwegs und am Platz, bei voller und bei ruhiger Bewegung. */
+const FLAPS = {
+	moving: 11,
+	resting: 1.2,
+	calmMoving: 2,
+	calmResting: 0.5,
+} as const;
+
+/**
+ * Welches Bild ein Gegenstand gerade zeigt: Fliegende unterwegs ihr Bild im Flug und im Wechsel
+ * mit dem zweiten Bild. `calm`: Bei „Bewegung reduzieren“ schlagen die Flügel ruhig.
+ */
+export function shownSpriteOf(
+	prop: Prop,
+	looks: PropLooks,
+	calm: boolean,
+): string {
+	if (prop.kind !== "flyer") return looks.spriteId;
+	const moving = prop.glide !== undefined;
+	const still = moving && looks.flying ? looks.flying : looks.spriteId;
+	if (!looks.flap) return still;
+	const beats = calm
+		? moving
+			? FLAPS.calmMoving
+			: FLAPS.calmResting
+		: moving
+			? FLAPS.moving
+			: FLAPS.resting;
+	return Math.floor(prop.age * beats * 2) % 2 === 1 ? looks.flap : still;
+}
 
 /**
  * Wirft einen Gegenstand so, dass er nach `seconds` den Punkt (`x`, Bildhöhe `y`) erreicht –
@@ -428,7 +355,7 @@ export function launch(
 ): void {
 	const t = Math.max(0.1, seconds);
 	// Gezielt wird mit der Mitte des Gegenstands; gezeichnet bei h − z
-	const fromY = prop.h - prop.z + lift(sprite);
+	const fromY = standY(prop, sprite);
 	prop.grip = undefined;
 	prop.vx = (target.x - prop.x) / t;
 	prop.vh = (target.y - fromY) / t + 0.5 * PHYSICS.gravity * t;
@@ -492,11 +419,11 @@ export function stepProp(
 
 	if (prop.grip) {
 		// Gehalten: folgt dem Finger straff; die Geschwindigkeit bleibt für den Wurf
-		const follow = 1 - Math.exp(-PHYSICS.follow * seconds);
+		const follow = catchUp(PHYSICS.follow, seconds);
 		const nextX = prop.x + (prop.grip.x - prop.x) * follow;
 		const nextH = Math.max(0, prop.h + (prop.grip.h - prop.h) * follow);
 		if (seconds > 0) {
-			const blend = 1 - Math.exp(-20 * seconds);
+			const blend = catchUp(20, seconds);
 			prop.vx += ((nextX - prop.x) / seconds - prop.vx) * blend;
 			prop.vh += ((nextH - prop.h) / seconds - prop.vh) * blend;
 		}
@@ -506,8 +433,8 @@ export function stepProp(
 		prop.flight = undefined;
 		if (prop.kind === "thing") {
 			// Neigt sich in die Bewegung, wie etwas, das man am Rand hält
-			const target = Math.max(-0.45, Math.min(0.45, -prop.vx * 0.12));
-			prop.angle += (target - prop.angle) * (1 - Math.exp(-10 * seconds));
+			const target = clamp(-prop.vx * 0.12, -0.45, 0.45);
+			prop.angle += (target - prop.angle) * catchUp(10, seconds);
 		} else prop.angle += prop.spin * seconds;
 		return events;
 	}
@@ -618,10 +545,9 @@ function hover(prop: Prop, seconds: number, events: PropEvent[]): PropEvent[] {
 			(glide.toH - glide.fromH) * eased +
 			arc +
 			Math.sin(prop.age * 9) * PHYSICS.flyerFlutter * Math.sin(Math.PI * p);
-		const lean = Math.max(-0.3, Math.min(0.3, (glide.fromX - glide.toX) * 0.6));
+		const lean = clamp((glide.fromX - glide.toX) * 0.6, -0.3, 0.3);
 		prop.angle +=
-			(lean * Math.sin(Math.PI * p) - prop.angle) *
-			(1 - Math.exp(-8 * seconds));
+			(lean * Math.sin(Math.PI * p) - prop.angle) * catchUp(8, seconds);
 		if (p >= 1) {
 			prop.glide = undefined;
 			prop.homeX = glide.toX;
@@ -647,12 +573,10 @@ function trundle(
 	prop.age += seconds;
 	const swing = Math.sin(prop.age * PHYSICS.petalSwayHz * 2 * Math.PI);
 	prop.h = Math.max(0, prop.h - prop.sink * seconds);
-	prop.x = Math.min(
+	prop.x = clamp(
+		prop.homeX + swing * PHYSICS.petalSway,
+		world.left + PHYSICS.petalRadius,
 		world.right - PHYSICS.petalRadius,
-		Math.max(
-			world.left + PHYSICS.petalRadius,
-			prop.homeX + swing * PHYSICS.petalSway,
-		),
 	);
 	prop.angle = swing * 0.6;
 	const { dome } = world;
@@ -675,7 +599,7 @@ function trundle(
 }
 
 /**
- * Eine Seifenblase steigt schaukelnd auf (M2.15 a3). Oben entwischt sie (`missed`); wer
+ * Eine Seifenblase steigt schaukelnd auf. Oben entwischt sie (`missed`); wer
  * sie vorher antippt, lässt sie platzen – das nimmt das Spiel aus der Liste.
  */
 function float(
@@ -689,12 +613,10 @@ function float(
 	const swing = Math.sin(prop.age * PHYSICS.bubbleSwayHz * 2 * Math.PI);
 	prop.h -= prop.sink * seconds;
 	prop.resting = false;
-	prop.x = Math.min(
+	prop.x = clamp(
+		prop.homeX + swing * PHYSICS.bubbleSway,
+		world.left + PHYSICS.petalRadius,
 		world.right - PHYSICS.petalRadius,
-		Math.max(
-			world.left + PHYSICS.petalRadius,
-			prop.homeX + swing * PHYSICS.bubbleSway,
-		),
 	);
 	prop.angle = swing * 0.2;
 	if (prop.h >= prop.top) {

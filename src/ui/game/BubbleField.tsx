@@ -1,5 +1,5 @@
 /**
- * Spiel „Seifenblasen“ im Bad (M2.15 a3, Philipp 2026-12-17). Regeln in `bubbles.ts`.
+ * Spiel „Seifenblasen“ im Bad. Regeln in `bubbles.ts`.
  *
  * Mochipo wünscht es sich (Gedankenblase, `FriendlyWish.tsx`); ein Tipp startet die Runde.
  * Blasen aus Blender steigen schaukelnd vom Boden auf (`bubble` in `props.ts`). Wer eine
@@ -9,21 +9,23 @@
  * oder kurze Enttäuschung; wer abbricht (Ort verlassen, einschlafen, krank), schreibt
  * nichts. Wer gewinnt, bekommt beim nächsten Mal schnellere Blasen.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
+import type { Reaction } from "../../scene/reactions";
 import type { PropPlacement } from "../../scene/stage";
-import { canPlay } from "./blossoms";
 import { type Bubble, planBubbles, resultOf, riseSeconds } from "./bubbles";
-import type { Game } from "./game";
-import { nextSkill, type Skill } from "./hide";
+import { type Game, useLanded } from "./game";
 import { ItemSymbol } from "./ItemSymbol";
-import { useBoundProp } from "./SceneItem";
+import { nextSkill, type Result, type Skill, useRound } from "./rounds";
+import { PropButton } from "./SceneItem";
 
 /** Nach dem Ende: so lange freut sich Mochipo, bevor das Spielfeld geht (ms). */
 const AFTER_MS = 1600;
 /** Platzen: ein kurzer Laut, ohne Mochipos Gesicht zu ändern. */
-const POP = { seconds: 0.25, sound: "blub" } as const;
+const POP: Reaction = { seconds: 0.25, sound: "blub" };
+/** Die Blasen steigen ein wenig vor der Mitte auf. */
+const BUBBLE_Z = 0.02;
 
 export interface BubbleRound {
 	readonly bubbles: readonly Bubble[];
@@ -31,56 +33,58 @@ export interface BubbleRound {
 	readonly rising: readonly Bubble[];
 	readonly popped: number;
 	readonly escaped: number;
-	readonly result: "won" | "lost" | undefined;
+	readonly result: Result | undefined;
+}
+
+/**
+ * Die Blase `name` ist weg, geplatzt oder oben entwischt. Steht das Ergebnis damit fest,
+ * verschwinden die übrigen samt Knöpfen. Ohne aufsteigende Blase dieses Namens bleibt alles.
+ */
+function without(
+	round: BubbleRound,
+	name: string,
+	popped: boolean,
+): BubbleRound {
+	if (round.result || !round.rising.some((bubble) => bubble.name === name))
+		return round;
+	const counts = {
+		popped: round.popped + (popped ? 1 : 0),
+		escaped: round.escaped + (popped ? 0 : 1),
+	};
+	const result = resultOf(counts.popped, counts.escaped);
+	return {
+		...round,
+		...counts,
+		rising: result ? [] : round.rising.filter((bubble) => bubble.name !== name),
+		result,
+	};
 }
 
 export interface Bubbles {
 	readonly round: BubbleRound | undefined;
 	readonly props: readonly PropPlacement[];
 	start(): void;
-	stop(): void;
 	pop(name: string): void;
 }
 
 /** Eine Runde im Bad; `active`: man ist im Bad und Mochipo kann spielen. */
 export function useBubbles(game: Game, active: boolean): Bubbles {
-	const [round, setRound] = useState<BubbleRound | undefined>(undefined);
-	const roundRef = useRef(round);
-	roundRef.current = round;
-	const timers = useRef(new Set<number>());
+	const play = useRound<BubbleRound>(game, active);
+	const { round, timers } = play;
 	const rounds = useRef(0);
 	const skill = useRef<Skill>(0);
 	const settled = useRef(false);
 	const rise = useRef(riseSeconds(0));
 
-	function later(action: () => void, milliseconds: number) {
-		const id = window.setTimeout(() => {
-			timers.current.delete(id);
-			action();
-		}, milliseconds);
-		timers.current.add(id);
-	}
-
-	function clear() {
-		for (const id of timers.current) window.clearTimeout(id);
-		timers.current.clear();
-	}
-
-	function stop() {
-		clear();
-		setRound(undefined);
-	}
-
 	function start() {
-		const stage = game.stage.value;
-		const state = game.session.state.value;
-		if (!stage || !state || round || !canPlay(state)) return;
-		clear();
+		const stage = play.ready()?.stage;
+		if (!stage) return;
+		timers.clear();
 		settled.current = false;
 		stage.attend();
 		rise.current = riseSeconds(skill.current);
 		const bubbles = planBubbles(stage.reach(), Math.random, rounds.current++);
-		setRound({
+		play.set({
 			bubbles,
 			rising: [],
 			popped: 0,
@@ -88,70 +92,30 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 			result: undefined,
 		});
 		for (const bubble of bubbles)
-			later(
+			timers.later(
 				() =>
-					setRound((current) =>
-						current?.bubbles.includes(bubble) && !current.result
-							? { ...current, rising: [...current.rising, bubble] }
-							: current,
+					play.update((now) =>
+						now.bubbles.includes(bubble) && !now.result
+							? { ...now, rising: [...now.rising, bubble] }
+							: now,
 					),
 				bubble.at,
 			);
 	}
 
 	function pop(name: string) {
-		const current = roundRef.current;
-		if (
-			current?.result ||
-			!current?.rising.some((bubble) => bubble.name === name)
-		)
-			return;
-		setRound((now) => {
-			if (now?.result || !now?.rising.some((bubble) => bubble.name === name))
-				return now;
-			const popped = now.popped + 1;
-			const result = resultOf(popped, now.escaped);
-			return {
-				...now,
-				// Steht das Ergebnis fest, verschwinden die übrigen Blasen samt Knöpfen
-				rising: result
-					? []
-					: now.rising.filter((bubble) => bubble.name !== name),
-				popped,
-				result,
-			};
-		});
+		const now = play.current();
+		if (!now) return;
+		const next = without(now, name, true);
+		if (next === now) return;
+		play.set(next);
 		game.director.react(POP);
 	}
 
 	// Oben entwischt: Die Bühne meldet es wie eine verlorene Blüte
-	useEffect(() => {
-		const listener = (name: string) => {
-			if (!name.startsWith("bubble")) return;
-			setRound((current) => {
-				if (
-					current?.result ||
-					!current?.rising.some((bubble) => bubble.name === name)
-				)
-					return current;
-				const escaped = current.escaped + 1;
-				const result = resultOf(current.popped, escaped);
-				return {
-					...current,
-					rising: result
-						? []
-						: current.rising.filter((bubble) => bubble.name !== name),
-					escaped,
-					result,
-				};
-			});
-		};
-		game.petalListeners.add(listener);
-		return () => {
-			game.petalListeners.delete(listener);
-			clear();
-		};
-	}, []);
+	useLanded(game, "bubble", (name) => {
+		play.update((now) => without(now, name, false));
+	});
 
 	// Ende der Runde: Eintrag (wenn die Laune nicht voll ist), Freude oder Enttäuschung
 	const result = round?.result;
@@ -160,25 +124,20 @@ export function useBubbles(game: Game, active: boolean): Bubbles {
 		settled.current = true;
 		game.director.endRound(result, "bubbles");
 		skill.current = nextSkill(skill.current, result);
-		later(() => setRound(undefined), AFTER_MS);
+		// Im selben Bild abgebrochen (`useRound`): Dann gilt nur, was schon geschah
+		if (play.current() === undefined) return;
+		timers.later(() => play.set(undefined), AFTER_MS);
 	}, [result]);
 
-	// Ort verlassen, einschlafen, krank: Abbruch ohne Eintrag
-	useEffect(() => {
-		if (!active && round) stop();
-	}, [active, round !== undefined]);
-
-	const props: PropPlacement[] = (
-		round?.result ? [] : (round?.rising ?? [])
-	).map((bubble) => ({
+	const props: PropPlacement[] = (round?.rising ?? []).map((bubble) => ({
 		name: bubble.name,
 		sprite: "bubble",
 		kind: "bubble",
 		x: bubble.x,
-		z: 0.02,
+		z: BUBBLE_Z,
 		rise: rise.current,
 	}));
-	return { round, props, start, stop, pop };
+	return { round, props, start, pop };
 }
 
 /** Während einer Runde: oben der Zähler, über jeder Blase ein Knopf zum Platzenlassen. */
@@ -208,34 +167,15 @@ export function BubbleField(props: { game: Game; bubbles: Bubbles }) {
 				</span>
 			</p>
 			{round.rising.map((bubble) => (
-				<BubbleButton
+				<PropButton
 					key={bubble.name}
 					game={game}
 					name={bubble.name}
-					onPop={() => bubbles.pop(bubble.name)}
+					label={t("home.bubbles.pop")}
+					instant
+					onPress={() => bubbles.pop(bubble.name)}
 				/>
 			))}
 		</>
-	);
-}
-
-function BubbleButton(props: { game: Game; name: string; onPop: () => void }) {
-	const button = useRef<HTMLButtonElement>(null);
-	useBoundProp(props.game, props.name, button);
-	return (
-		<button
-			ref={button}
-			type="button"
-			class="scene-item bubble"
-			aria-label={t("home.bubbles.pop")}
-			onPointerDown={(event) => {
-				event.preventDefault();
-				props.onPop();
-			}}
-			onClick={(event) => {
-				// Tastatur: Enter oder Leertaste
-				if (event.detail === 0) props.onPop();
-			}}
-		/>
 	);
 }

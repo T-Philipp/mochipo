@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState } from "../../core/state";
 import type { Shown } from "../../core/types";
-import { evolvesSoon, momentOf } from "./director";
+import { evolvesSoon, momentOf } from "./moments";
 
 const seen = (
 	form: string,
@@ -55,7 +55,7 @@ describe("momentOf", () => {
 	});
 });
 
-describe("evolvesSoon (M3.19, CC1)", () => {
+describe("evolvesSoon", () => {
 	const baby = {
 		...initialState(60, null),
 		stage: "baby" as const,

@@ -2,7 +2,7 @@
  * Gesicht im Ausdrucks-Baukasten: Augenzustände und der gezeichnete Mund.
  * Reine Funktionen, ohne Browser.
  */
-import type { Place } from "./eyes";
+import type { Place } from "./deform";
 import { mix, smoothstep } from "./math";
 
 /**

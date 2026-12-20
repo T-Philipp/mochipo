@@ -15,6 +15,21 @@ export const mix = (from: number, to: number, amount: number): number =>
 	from + (to - from) * amount;
 
 /**
+ * Anteil, den ein sanftes Nachlaufen in `seconds` aufholt: `rate` je Sekunde, unabhängig
+ * davon, wie lang ein Bild dauert.
+ */
+export const catchUp = (rate: number, seconds: number): number =>
+	1 - Math.exp(-rate * seconds);
+
+/** Läuft von `from` sanft auf `to` zu, mit `rate` je Sekunde (siehe `catchUp`). */
+export const smooth = (
+	from: number,
+	to: number,
+	rate: number,
+	seconds: number,
+): number => mix(from, to, catchUp(rate, seconds));
+
+/**
  * Wählt eine Stelle aus `count`: zufällig, aber nie zweimal hintereinander dieselbe.
  * `previous`: die zuletzt gewählte Stelle, `roll`: eine Zahl von 0 bis unter 1.
  */

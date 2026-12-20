@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../core/forms";
 import { FIGURES } from "./figure";
-import { cracksFor, lookFor, plainLook, tintColor, tintMatrix } from "./looks";
+import { cracksFor, type Look, lookFor } from "./looks";
+
+/** Die Figur, wie sie gerendert wurde. */
+const plain = (figure: string): Look => ({
+	figure,
+	hue: 0,
+	saturation: 1,
+	scale: 1,
+	choices: {},
+});
 
 describe("lookFor", () => {
 	it("gibt jeder Form des Kerns ihre eigene Figur, auch dem Ei", () => {
@@ -30,7 +39,7 @@ describe("lookFor", () => {
 			["teen-wild", "teen"],
 			["adult-cuddly", "adult"],
 		] as const)
-			expect(lookFor(form, stage)).toEqual(plainLook(form));
+			expect(lookFor(form, stage)).toEqual(plain(form));
 	});
 
 	it("lässt die Knospe der Reifeform aufblühen", () => {
@@ -52,52 +61,7 @@ describe("lookFor", () => {
 	});
 
 	it("fällt bei unbekannter Form auf die ausgeglichene Figur zurück", () => {
-		expect(lookFor("gibt-es-nicht", "adult")).toEqual(
-			plainLook("adult-balanced"),
-		);
+		expect(lookFor("gibt-es-nicht", "adult")).toEqual(plain("adult-balanced"));
 		expect(FIGURES).toContain(lookFor("gibt-es-nicht", "adult")?.figure);
-	});
-});
-
-describe("tintMatrix", () => {
-	const apply = (
-		hue: number,
-		saturation: number,
-		color: [number, number, number],
-	) => tintColor(tintMatrix(hue, saturation), color);
-
-	it("lässt ohne Drehung alles, wie es ist", () => {
-		const [r, g, b] = apply(0, 1, [120, 180, 240]);
-		expect(r).toBeCloseTo(120);
-		expect(g).toBeCloseTo(180);
-		expect(b).toBeCloseTo(240);
-	});
-
-	it("lässt Grau bei jeder Drehung Grau", () => {
-		for (const hue of [-175, -45, 65, 125]) {
-			const [r, g, b] = apply(hue, 1, [128, 128, 128]);
-			expect(r).toBeCloseTo(128, 0);
-			expect(g).toBeCloseTo(128, 0);
-			expect(b).toBeCloseTo(128, 0);
-		}
-	});
-
-	it("macht aus Blau mit einer Drittel-Drehung eine andere Grundfarbe", () => {
-		const [r, g, b] = apply(120, 1, [40, 60, 220]);
-		expect(r).toBeGreaterThan(b);
-		expect(r).toBeGreaterThan(g);
-	});
-
-	it("nimmt ohne Sättigung alle Farbe", () => {
-		const [r, g, b] = apply(0, 0, [40, 60, 220]);
-		expect(r).toBeCloseTo(g);
-		expect(g).toBeCloseTo(b);
-	});
-
-	it("bleibt im gültigen Bereich", () => {
-		for (const channel of apply(125, 1, [255, 0, 255])) {
-			expect(channel).toBeGreaterThanOrEqual(0);
-			expect(channel).toBeLessThanOrEqual(255);
-		}
 	});
 });

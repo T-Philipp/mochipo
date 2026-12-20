@@ -7,7 +7,7 @@ const dice = (seed: number) => () => {
 	return (seed - 1) / 2147483646;
 };
 
-describe("Seifenblasen (M2.15 a3)", () => {
+describe("Seifenblasen", () => {
 	it("plant zwölf Blasen über die Runde verteilt, alle auf der Bühne", () => {
 		const bubbles = planBubbles(1, dice(7));
 		expect(bubbles).toHaveLength(BALANCE.bubbles.bubbles);

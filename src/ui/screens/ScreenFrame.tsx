@@ -1,24 +1,23 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../i18n";
-import { type Nav, SCREENS, type Screen } from "../nav";
+import { type Nav, type ROOT, SCREENS, type Screen } from "../nav";
 import { TITLES } from "./titles";
 
 /** So lange nach dem Öffnen schließt ein Tipp neben die Karte noch nicht (Doppeltipp auf den Einstieg). */
 const OPEN_GUARD_MS = 400;
 
 /**
- * Rahmen für alle Screens außer dem Hauptbildschirm (M2.1): Überschrift und der Weg hinaus.
- * Ein Ort hat oben den Weg zurück (auch über Escape). Momente sind seit M2.7 keine Screens mehr.
+ * Rahmen für alle Screens außer dem Hauptbildschirm: Überschrift und der Weg hinaus, über den
+ * Knopf oben (das Popover blendet ihn aus) oder Escape.
  *
- * Darstellung laut `SCREENS`: `full` füllt die ganze Fläche, `overlay` ist eine Karte über
- * dem abgedunkelten Hauptbildschirm; ein Tipp daneben schließt sie. `popover` ist eine
- * schmale Karte unter ihrem Knopf, ohne Abdunkeln: Der Hauptbildschirm bleibt bedienbar.
- * Ein Tipp ins Leere schließt sie, ein Tipp auf einen Knopf oder auf Mochipo nicht
- * (`keepOpen`).
+ * Darstellung laut `SCREENS`: `overlay` ist eine Karte über dem abgedunkelten
+ * Hauptbildschirm; ein Tipp daneben schließt sie. `popover` ist eine schmale Karte unter
+ * ihrem Knopf, ohne Abdunkeln: Der Hauptbildschirm bleibt bedienbar. Ein Tipp ins Leere
+ * schließt sie, ein Tipp auf einen Knopf oder auf Mochipo nicht (`keepOpen`).
  */
 export function ScreenFrame(props: {
-	id: Screen;
+	id: Exclude<Screen, typeof ROOT>;
 	nav: Nav;
 	/** Überschrift statt des Namens des Screens, etwa der Name von Mochipo. */
 	title?: string;
@@ -27,11 +26,10 @@ export function ScreenFrame(props: {
 	children?: ComponentChildren;
 }) {
 	const { id, nav, keepOpen } = props;
-	const { kind, look } = SCREENS[id];
+	const { look } = SCREENS[id];
 	const headingId = `screen-${id}`;
 
 	useEffect(() => {
-		if (kind !== "place") return;
 		const onKey = (event: KeyboardEvent) => {
 			// Hat ein Feld oder eine Liste im Screen Escape schon verbraucht, bleibt der Screen offen
 			if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -42,7 +40,7 @@ export function ScreenFrame(props: {
 		// In der Einfangphase, damit der bedienbare Hauptbildschirm darunter Escape nicht zuerst bekommt
 		window.addEventListener("keydown", onKey, true);
 		return () => window.removeEventListener("keydown", onKey, true);
-	}, [kind, nav]);
+	}, [nav]);
 
 	const card = useRef<HTMLElement>(null);
 	const keepOpenNow = useRef(keepOpen);
@@ -73,16 +71,14 @@ export function ScreenFrame(props: {
 				<h1 id={headingId} tabIndex={-1}>
 					{props.title ?? TITLES[id]()}
 				</h1>
-				{kind === "place" && (
-					<button
-						type="button"
-						class="round"
-						aria-label={t("nav.back")}
-						onClick={nav.home}
-					>
-						<BackIcon />
-					</button>
-				)}
+				<button
+					type="button"
+					class="round"
+					aria-label={t("nav.back")}
+					onClick={nav.home}
+				>
+					<BackIcon />
+				</button>
 			</header>
 			<div class="screen-body">{props.children}</div>
 		</>
@@ -94,7 +90,6 @@ export function ScreenFrame(props: {
 				<section
 					ref={card}
 					class="screen"
-					data-kind={kind}
 					data-look="popover"
 					role="dialog"
 					aria-labelledby={headingId}
@@ -105,18 +100,6 @@ export function ScreenFrame(props: {
 		);
 	}
 
-	if (look === "full") {
-		return (
-			<section
-				class="screen"
-				data-kind={kind}
-				data-look="full"
-				aria-labelledby={headingId}
-			>
-				{content}
-			</section>
-		);
-	}
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: Ein Tipp neben die Karte schließt sie; für die Tastatur gibt es „Zurück“ und Escape
 		// biome-ignore lint/a11y/useKeyWithClickEvents: wie oben
@@ -135,7 +118,6 @@ export function ScreenFrame(props: {
 		>
 			<div
 				class="screen"
-				data-kind={kind}
 				data-look="overlay"
 				role="dialog"
 				aria-modal="true"

@@ -15,7 +15,7 @@ const sequence = (...values: number[]) => {
 	return () => values[index++ % values.length] ?? 0;
 };
 
-describe("Küchenspiel „Rezept“ (M3.23)", () => {
+describe("Küchenspiel „Rezept“", () => {
 	it("wird länger, wer gewinnt: zwei, drei, vier Zutaten", () => {
 		expect([0, 1, 2].map((skill) => recipeLength(skill as 0 | 1 | 2))).toEqual(
 			BALANCE.recipe.length,

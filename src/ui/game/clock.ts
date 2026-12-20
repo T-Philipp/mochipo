@@ -1,6 +1,5 @@
 /**
- * Spieluhr mit Zeitraffer (M1.12 für die Werkbank, seit M2.4 für `/?zeitraffer`).
- * Reine Funktionen.
+ * Spieluhr mit Zeitraffer für `/?zeitraffer`. Reine Funktionen.
  *
  * Gerechnet wird mit einer eigenen Spielzeit, die schneller laufen kann.
  * Gemerkt wird ein Anker: welche Spielzeit zu welcher echten Zeit galt und wie schnell sie

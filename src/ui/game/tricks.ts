@@ -1,5 +1,5 @@
 /**
- * Kunststücke (M2.17, Philipp 2026-12-18, AO): Mochipo lernt sie über Tage. Man übt auf der
+ * Kunststücke: Mochipo lernt sie über Tage. Man übt auf der
  * Turnmatte im Zimmer: Mochipo holt Schwung, und wer im richtigen Moment tippt, hilft ihm.
  * Je Kunststück zählt eine Übung am Tag; ein verpasster Tag kostet nichts, Gelerntes geht nie
  * verloren.
@@ -9,13 +9,16 @@
 import { BALANCE, DAY } from "../../core/balance";
 import { activityOf, offeredAt } from "../../core/forms";
 import type { Pet, PetState, StageId, TrickProgress } from "../../core/types";
+import { pickAt } from "./pick";
+
+const RULES = BALANCE.tricks;
 
 /**
  * Alle Kunststücke in der Reihenfolge, in der Mochipo sie lernt. Ab welcher Stufe, sagt der
- * Katalog der Beschäftigungen im Kern (`from`, M3.23): Purzelbaum und Pfannkuchen ab dem
+ * Katalog der Beschäftigungen im Kern (`from`): Purzelbaum und Pfannkuchen ab dem
  * Kind, der Sternsprung ab der Jugend, Turm, Wackeltanz und Doppelsalto erst für Erwachsene.
  * `week`: Die Erwachsenen-Kunststücke kommen gestaffelt, je Woche der Erwachsenenzeit eins
- * (BO, `adultEveryDays`), damit die lange Zeit immer wieder etwas Neues bringt; als Senior
+ * (`adultEveryDays`), damit die lange Zeit immer wieder etwas Neues bringt; als Senior
  * sind alle offen. Gezählt wird gelebte Zeit: Ein Urlaub schaltet nichts frei.
  * Ein neues Kunststück ist ein neuer Eintrag hier und im Katalog, drei Animationen in
  * `clips.ts` (`<id>-0` bis `<id>-2`) und ein Name unter `tricks` in `de.ts`.
@@ -41,14 +44,14 @@ export type TrickTime = Pick<
 >;
 
 /** Die wievielte Woche der Stufe (ab 0), in gelebter Zeit. */
-const weekOf = (state: TrickTime, balance = BALANCE): number =>
+const weekOf = (state: TrickTime): number =>
 	Math.floor(
 		Math.max(0, state.livedMinutes - state.stageEnteredAt) /
-			(balance.tricks.adultEveryDays * DAY),
+			(RULES.adultEveryDays * DAY),
 	);
 
 /** Ist dieses Kunststück jetzt dran: Stufe erreicht und, als Erwachsener, seine Woche? */
-export function trickOpen(id: TrickId, state: TrickTime): boolean {
+function trickOpen(id: TrickId, state: TrickTime): boolean {
 	const trick = TRICKS.find((candidate) => candidate.id === id);
 	const activity = activityOf("exercise", id);
 	if (!trick || activity?.id !== id || !offeredAt(activity, state.stage))
@@ -69,28 +72,20 @@ type Tricks = Pet["tricks"];
 const progressOf = (tricks: Tricks, id: TrickId): TrickProgress =>
 	tricks?.[id] ?? { days: 0, lastDay: -Infinity };
 
-export const isLearned = (
-	tricks: Tricks,
-	id: TrickId,
-	days = BALANCE.tricks.daysToLearn,
-): boolean => {
+/** Sitzt das Kunststück? Das Üben merkt es sich; fehlt der Merker, zählen die Übungstage. */
+export const isLearned = (tricks: Tricks, id: TrickId): boolean => {
 	const progress = progressOf(tricks, id);
-	return progress.learned ?? progress.days >= days;
+	return progress.learned ?? progress.days >= RULES.daysToLearn;
 };
 
 /**
- * K2 (M3.15, BD): So viele Übungstage braucht ein Kunststück bei dieser Erziehung – ein
- * freches Mochipo hört schlechter zu, ein braves lernt schneller.
+ * So viele Übungstage braucht ein Kunststück bei dieser Erziehung: Ein freches Mochipo hört
+ * schlechter zu, ein braves lernt schneller.
  */
-export function daysToLearnAt(
-	discipline: number,
-	balance: typeof BALANCE = BALANCE,
-): number {
-	const { daysToLearn, daysToLearnCheeky, daysToLearnObedient } =
-		balance.tricks;
-	if (discipline < balance.tricks.cheekyBelow) return daysToLearnCheeky;
-	if (discipline >= balance.tricks.obedientFrom) return daysToLearnObedient;
-	return daysToLearn;
+export function daysToLearnAt(discipline: number): number {
+	if (discipline < RULES.cheekyBelow) return RULES.daysToLearnCheeky;
+	if (discipline >= RULES.obedientFrom) return RULES.daysToLearnObedient;
+	return RULES.daysToLearn;
 }
 
 /** Gelernte Kunststücke, in der Reihenfolge von `TRICKS`. */
@@ -118,10 +113,10 @@ export function currentTrick(
  * Wie gut es beim Üben gelingt: am ersten Tag wackelig, dann fast, dann sitzt es. Gelernt
  * immer sauber.
  */
-export function levelOf(
+export function trickLevel(
 	tricks: Tricks,
 	id: TrickId,
-	days = BALANCE.tricks.daysToLearn,
+	days: number = RULES.daysToLearn,
 ): TrickLevel {
 	const done = progressOf(tricks, id).days;
 	if (done >= days) return 2;
@@ -130,7 +125,7 @@ export function levelOf(
 	return Math.min(2, step) as TrickLevel;
 }
 
-/** Ist für dieses Kunststück heute schon eine Übung gezählt worden? Deckel: eine je Kunststück und Tag (AO1). */
+/** Ist für dieses Kunststück heute schon eine Übung gezählt worden? Deckel: eine je Kunststück und Tag. */
 export const practisedOn = (
 	tricks: Tricks,
 	id: TrickId,
@@ -145,7 +140,7 @@ export function practise(
 	tricks: Tricks,
 	id: TrickId,
 	day: number,
-	need = BALANCE.tricks.daysToLearn,
+	need: number = RULES.daysToLearn,
 ): NonNullable<Tricks> | undefined {
 	if (practisedOn(tricks, id, day) || isLearned(tricks, id)) return undefined;
 	const days = progressOf(tricks, id).days + 1;
@@ -153,21 +148,14 @@ export function practise(
 }
 
 /** Zählt die Übung? Ab so vielen Treffern (`hitsToCount`). */
-export const counts = (hits: number, need = BALANCE.tricks.hitsToCount) =>
-	hits >= need;
+export const counts = (hits: number) => hits >= RULES.hitsToCount;
 
 /** Liegt ein Tipp, so viele Sekunden nach Beginn des Schwungholens, im richtigen Moment? */
-export function inTime(
-	seconds: number,
-	window: readonly [number, number] = BALANCE.tricks.moment,
-): boolean {
-	return seconds >= window[0] && seconds <= window[1];
-}
+export const inTime = (seconds: number): boolean =>
+	seconds >= RULES.moment[0] && seconds <= RULES.moment[1];
 
 /** Ein gelerntes Kunststück zum Vorzeigen, `roll` von 0 bis unter 1. */
-export function pickShow(
+export const pickShow = (
 	known: readonly TrickId[],
 	roll: number,
-): TrickId | undefined {
-	return known[Math.min(known.length - 1, Math.floor(roll * known.length))];
-}
+): TrickId | undefined => pickAt(known, roll);

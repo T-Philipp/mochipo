@@ -1,12 +1,13 @@
 /**
- * Minispiel „Blüten fangen“ (M2.6): Planung einer Runde und ihr Ergebnis. Rein, damit es
- * sich prüfen lässt; Zufall kommt als Funktion herein. Ablauf und Bühne: `BlossomField.tsx`.
+ * Minispiel „Blüten fangen“: Planung einer Runde und ihr Ergebnis. Rein, damit es sich prüfen
+ * lässt; Zufall kommt als Funktion herein. Ablauf und Bühne: `BlossomField.tsx`.
  */
-import { BALANCE, type Balance } from "../../core/balance";
-import type { PetState } from "../../core/types";
-import type { Skill } from "./hide";
 
-/** Regeln einer Runde, je nach Stufe des Könnens aus `BALANCE.minigame` (AB2). */
+import { BALANCE } from "../../core/balance";
+import { clamp } from "../../core/math";
+import type { Result, Skill } from "./rounds";
+
+/** Regeln einer Runde, je nach Stufe des Könnens aus `BALANCE.minigame`. */
 export interface Rules {
 	readonly blossoms: number;
 	readonly seconds: number;
@@ -15,8 +16,8 @@ export interface Rules {
 }
 
 /** Die Regeln für diese Stufe des Könnens: mehr und schnellere Blüten, wer gut ist. */
-export function rulesFor(skill: Skill, balance: Balance = BALANCE): Rules {
-	const game = balance.minigame;
+export function rulesFor(skill: Skill): Rules {
+	const game = BALANCE.minigame;
 	return {
 		blossoms: game.blossoms[skill],
 		seconds: game.seconds,
@@ -57,8 +58,7 @@ export function planDrops(
 	for (let i = 0; i < count; i++) {
 		const jitter = (random() - 0.5) * 0.4 * spacing;
 		const at =
-			FIRST_DROP_MS +
-			Math.min(span, Math.max(0, i * spacing + (i > 0 ? jitter : 0)));
+			FIRST_DROP_MS + clamp(i * spacing + (i > 0 ? jitter : 0), 0, span);
 		let x = (random() * 2 - 1) * SPREAD * reach;
 		// Nicht zweimal an dieselbe Stelle: Mochipo soll hüpfen
 		if (previous !== undefined && Math.abs(x - previous) < APART * reach)
@@ -66,7 +66,7 @@ export function planDrops(
 				Math.abs(previous) < APART * reach
 					? previous + Math.sign(x || 1) * APART * reach * 1.5
 					: -x;
-		x = Math.max(-SPREAD * reach, Math.min(SPREAD * reach, x));
+		x = clamp(x, -SPREAD * reach, SPREAD * reach);
 		previous = x;
 		drops.push({ name: `petal-${round}-${i}`, at, x });
 	}
@@ -78,31 +78,19 @@ export interface Tally {
 	readonly missed: number;
 }
 
+/** So viele Blüten sind gefangen. */
+export const caughtOf = (marks: readonly (string | undefined)[]): number =>
+	marks.filter((mark) => mark === "caught").length;
+
 /** Ergebnis, sobald alle Blüten unten sind; davor `undefined`. */
-export function resultOf(
-	tally: Tally,
-	rules: Rules,
-): "won" | "lost" | undefined {
+export function resultOf(tally: Tally, rules: Rules): Result | undefined {
 	if (tally.caught + tally.missed < rules.blossoms) return undefined;
 	return tally.caught >= rules.toWin ? "won" : "lost";
 }
 
 /**
- * Fällt der Rekord dieses Mochipo? Die erste Runde setzt ihn nur, gefeiert wird erst,
- * wenn eine spätere ihn übertrifft (AB2).
+ * Fällt der Rekord dieses Mochipo? Die erste Runde setzt ihn nur, gefeiert wird erst, wenn
+ * eine spätere ihn übertrifft.
  */
 export const beatsRecord = (caught: number, best: number | undefined) =>
 	best !== undefined && caught > best;
-
-/**
- * Zählt die Runde im Spiel? Ist die Laune voll, spielt Mochipo nur zum Spaß: kein Eintrag
- * (Philipp, 2026-12-17, O6). Krank fällt nichts vom Baum (O7). Beides gilt für alle Spiele
- * (Blüten fangen, Verstecken, Seifenblasen).
- */
-export const counts = (state: PetState) => state.mood < BALANCE.maxLevel;
-export const canPlay = (state: PetState) =>
-	!state.death &&
-	!state.asleep &&
-	!state.vacation &&
-	!state.illness &&
-	state.stage !== "egg";

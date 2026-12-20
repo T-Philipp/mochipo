@@ -1,9 +1,11 @@
 /**
- * Verformung der Figur (M0.8, seit M2.3 in der Szene). Reine Funktionen, ohne Browser.
+ * Verformung der Figur. Reine Funktionen, ohne Browser.
  *
  * Alle Koordinaten sind Bildkoordinaten der Ebenen: 0..1, Ursprung unten links.
  * Derselbe Code verformt das Gitter des Körpers und setzt die Augen an ihre Stelle.
  */
+import { clamp } from "../core/math";
+import { smoothstep } from "./math";
 
 /** Haltung der Figur. Ruhe: squash 1, alles andere 0. */
 export interface Pose {
@@ -19,20 +21,20 @@ export interface Pose {
 	readonly jump: number;
 	/**
 	 * Drehung um die Mitte des Körpers, in Umdrehungen: positiv im Uhrzeigersinn, also nach
-	 * rechts rollend (M2.17, Purzelbaum). Augen, Mund und Merkmale drehen mit.
+	 * rechts rollend (Purzelbaum). Augen, Mund und Merkmale drehen mit.
 	 */
 	readonly spin: number;
 	/**
-	 * Gewicht (M2.18, AS2), von −1 bis 1: rundlich breiter, vor allem unten, und mit
+	 * Gewicht, von −1 bis 1: rundlich breiter, vor allem unten, und mit
 	 * niedrigerer Kuppe; leicht schmaler und höher. 0 bei Normalgewicht. Keine Animation,
 	 * sondern die Gestalt; `heft.ts` rechnet sie aus dem Kern.
 	 */
 	readonly girth: number;
 	/**
-	 * Kippeln (M3.19, CA2): Die Figur rollt auf ihrer runden Unterseite zur Seite, in Bogenmaß;
-	 * positiv kippt die Spitze nach rechts. Fürs Ei; ohne Angabe 0. Augen und Merkmale kippen mit.
+	 * Kippeln: Die Figur rollt auf ihrer runden Unterseite zur Seite, in Bogenmaß; positiv kippt
+	 * die Spitze nach rechts. Fürs Ei, sonst 0. Augen und Merkmale kippen mit.
 	 */
-	readonly rock?: number;
+	readonly rock: number;
 }
 
 /** Wie stark das Gewicht die Gestalt ändert, bei `girth` 1 und −1 (Platzhalter). */
@@ -102,10 +104,56 @@ export const REST_POSE: Pose = {
 	rock: 0,
 };
 
-/** Körperbreite der Figur aus Testrender 04: Maß für Größen, die mit der Figur wachsen. */
+/**
+ * Körperbreite der ausgeglichenen Erwachsenen (`adult-balanced`) im Bild: Maß für Größen, die
+ * mit der Figur wachsen.
+ */
 export const REFERENCE_WIDTH = 0.6925;
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+/**
+ * Bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur: schreibt x und y
+ * nach `out[offset]` und `out[offset + 1]`.
+ */
+export type Place = (
+	x: number,
+	y: number,
+	out: Float32Array | number[],
+	offset?: number,
+) => void;
+
+/**
+ * Tippfläche: eine Ellipse um den Körper, halbe Breite und halbe Höhe in Körpermaßen. Rundlich
+ * ist Mochipo breiter und niedriger; die Fläche geht mit, gemessen in dieser Höhe des Körpers.
+ */
+const TAP_AREA = { width: 0.52, height: 0.55, girthAt: 0.4 } as const;
+
+/** Trifft ein Tipp an dieser Stelle (Bildkoordinaten) den Körper in Ruhe? `heft`: Gewicht, −1 bis 1. */
+export function touches(rig: Rig, heft: number, x: number, y: number): boolean {
+	const girth = girthScale(heft, TAP_AREA.girthAt);
+	const height = rig.height * girth.height;
+	const dx = (x - rig.groundX) / (rig.width * TAP_AREA.width * girth.width);
+	const dy = (y - (rig.groundY + height / 2)) / (height * TAP_AREA.height);
+	return dx * dx + dy * dy <= 1;
+}
+
+/**
+ * Umriss des Körpers in Ruhe mit der Gestalt nach Gewicht, in Bildkoordinaten. Die Breite gilt
+ * etwas unter der Mitte, wo der Bauch am breitesten ist. `tall`: Faktor auf die Höhe.
+ */
+export function bodyBox(
+	rig: Rig,
+	heft: number,
+): { left: number; right: number; bottom: number; top: number; tall: number } {
+	const girth = girthScale(heft, 0.3);
+	const tall = girthScale(heft, 1).height;
+	return {
+		left: rig.groundX - (rig.width / 2) * girth.width,
+		right: rig.groundX + (rig.width / 2) * girth.width,
+		bottom: rig.groundY,
+		top: rig.groundY + rig.height * tall,
+		tall,
+	};
+}
 
 /** Lage des Körpers aus seinem Umriss [links, unten, rechts, oben]. */
 export function rigFromBox(box: readonly number[]): Rig {
@@ -135,9 +183,9 @@ export function deformPoint(
 	const relX = x - rig.groundX;
 	const relY = y - rig.groundY;
 	// Höhe im Körper: 0 am Boden, 1 an der Kuppe
-	const h = clamp01(relY / rig.height);
+	const h = clamp(relY / rig.height, 0, 1);
 	// Der Boden haftet: Dellen und Wellen wirken dort nicht
-	const planted = h * h * (3 - 2 * h);
+	const planted = smoothstep(h);
 
 	// Stauchen und Dehnen: Die Breite gleicht die Höhe aus, in der Mitte am stärksten
 	const widen = 1 / Math.sqrt(Math.max(0.2, pose.squash));
@@ -190,8 +238,8 @@ export function deformPoint(
 /**
  * Dreht einen schon verformten Punkt um die Mitte des Körpers, wie er gerade steht
  * (gestaucht, zerflossen, in der Luft), um `pose.spin` Umdrehungen; vorher kippelt er um
- * `pose.rock` (M3.19). `deformPoint` tut das
- * selbst; für die Augen, die sich nur zum Teil mitverformen, aber ganz mitdrehen, einzeln.
+ * `pose.rock`. `deformPoint` tut das selbst; für die Augen, die sich nur zum Teil
+ * mitverformen, aber ganz mitdrehen, einzeln.
  */
 export function spinPoint(
 	rig: Rig,
@@ -199,7 +247,7 @@ export function spinPoint(
 	out: Float32Array | number[],
 	offset = 0,
 ): void {
-	rockPoint(rig, pose.rock ?? 0, out, offset);
+	rockPoint(rig, pose.rock, out, offset);
 	if (pose.spin === 0) return;
 	const meltHeight = 1 - 0.38 * pose.melt;
 	const puffScale = 1 + 0.1 * pose.puff;
@@ -218,11 +266,11 @@ export function spinPoint(
 }
 
 /**
- * Kippeln (M3.19): rollt einen Punkt auf der runden Unterseite um `angle` (Bogenmaß, positiv
- * nach rechts). Gedreht wird um den Mittelpunkt der Rundung, eine halbe Körperbreite über dem
+ * Kippeln: rollt einen Punkt auf der runden Unterseite um `angle` (Bogenmaß, positiv nach
+ * rechts). Gedreht wird um den Mittelpunkt der Rundung, eine halbe Körperbreite über dem
  * Boden; er wandert dabei so weit zur Seite, wie die Unterseite abrollt.
  */
-export function rockPoint(
+function rockPoint(
 	rig: Rig,
 	angle: number,
 	out: Float32Array | number[],
@@ -243,6 +291,12 @@ export function rockPoint(
 export interface Spring {
 	value: number;
 	velocity: number;
+}
+
+/** Hält eine Feder an: Wert setzen, Tempo null. */
+export function halt(spring: Spring, value = 0): void {
+	spring.value = value;
+	spring.velocity = 0;
 }
 
 export function stepSpring(
@@ -272,10 +326,9 @@ const beside = [0, 0];
  * Ecken einer starren Ebene (etwa ein Hut): unten links, unten rechts, oben links, oben
  * rechts – je x und y nach `out`. Das Bild behält Form und Größe; es wandert mit seinem
  * Ankerpunkt und neigt sich so, wie sich der Körper dort neigt.
- * `place` bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur.
  */
 export function rigidQuad(
-	place: (x: number, y: number, out: number[]) => void,
+	place: Place,
 	anchor: readonly [number, number],
 	box: readonly [number, number, number, number],
 	out: Float32Array | number[],

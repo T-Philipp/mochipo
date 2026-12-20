@@ -32,7 +32,7 @@ type DeepReadonly<T> = T extends object
  */
 const POOP_AFTER_MINUTES = 2;
 
-/** Ein Wert je Stufe des Könnens in den Spielen (0 bis 2, `Skill` in `src/ui/game/hide.ts`). */
+/** Ein Wert je Stufe des Könnens in den Spielen (0 bis 2, `Skill` in `src/ui/game/rounds.ts`). */
 type PerSkill = [number, number, number];
 
 /** Abbau ab der Stufe Kind (Konzept, „Startwerte“). */

@@ -1,9 +1,9 @@
 /**
- * Installation (M2.9, Philipp 2026-12-17, T4): freiwillig, dauerhaft nur in den Einstellungen.
- * Dazu ein einmaliger Hinweis auf dem Hauptbildschirm (Philipp 2026-12-20, CO): `hintFor`,
- * die Karte dazu in `game/InstallHint.tsx`.
- * Android und andere Chromium-Browser bieten einen eigenen Dialog an (`beforeinstallprompt`);
- * Safari auf iPhone und iPad nicht – dort zeigt die App den Weg über „Teilen“.
+ * Installation: freiwillig, dauerhaft angeboten nur in den Einstellungen. Dazu ein einmaliger
+ * Hinweis auf dem Hauptbildschirm: wer ihn bekommt, regelt `hintFor`, die Karte steht in
+ * `game/InstallHint.tsx`. Android und andere Chromium-Browser bieten einen eigenen Dialog an
+ * (`beforeinstallprompt`); Safari auf iPhone und iPad nicht, dort zeigt die App den Weg über
+ * „Teilen“.
  *
  * Das Ereignis kommt früh, deshalb hört dieses Modul schon beim Start zu (`main.tsx`).
  */
@@ -31,7 +31,10 @@ function standalone(): boolean {
 	);
 }
 
-/** iPhone oder iPad (auch iPad mit Desktop-Kennung), gleich in welchem Browser: Alle laufen dort auf Safaris Unterbau. */
+/**
+ * iPhone oder iPad (auch iPad mit Desktop-Kennung), gleich in welchem Browser: Alle laufen
+ * dort auf Safaris Unterbau.
+ */
 function appleMobile(): boolean {
 	const agent = navigator.userAgent;
 	return (
@@ -40,13 +43,16 @@ function appleMobile(): boolean {
 	);
 }
 
-/** Android: Dort bieten Chrome und seine Verwandten den Dialog an, und die App teilt den Speicher mit dem Browser. */
+/**
+ * Android: Dort bieten Chrome und seine Verwandten den Dialog an, und die App teilt den
+ * Speicher mit dem Browser.
+ */
 function android(): boolean {
 	return /Android/.test(navigator.userAgent);
 }
 
 /**
- * Wer den einmaligen Hinweis bekommt (CO). Auf iPhone und iPad, in jedem Browser, nur solange
+ * Wer den einmaligen Hinweis bekommt. Auf iPhone und iPad, in jedem Browser, nur solange
  * das Ei noch daliegt: Safari löscht im Tab den Spielstand nach sieben Tagen ohne Besuch
  * (für andere Browser dort nicht belegt, die Karte sagt deshalb „kann“), die App auf
  * dem Home-Bildschirm hat aber einen eigenen Speicher – wer später installiert, beginnt
@@ -85,7 +91,7 @@ export function installHint(egg: boolean): InstallHint {
 export function listenForInstall(): void {
 	installed.value = standalone();
 	window.addEventListener("beforeinstallprompt", (event) => {
-		// Kein Angebot des Browsers von selbst: Das Spiel bietet es an (T4, CO)
+		// Kein Angebot des Browsers von selbst: Das Spiel bietet es an
 		event.preventDefault();
 		deferred.value = event as InstallPromptEvent;
 	});

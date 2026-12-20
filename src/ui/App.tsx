@@ -4,35 +4,30 @@ import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
 import { requestPersistence } from "../store/persist";
 import { washSpot } from "./game/bath";
-import type { Game } from "./game/game";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
 import { checkForUpdate, keepFigures, whenHidden } from "./offline";
 import { VIEWS } from "./screens";
 import { Home } from "./screens/Home";
 
-/** So lange muss eine Figur stehen, bis die anderen aus dem Speicher fliegen (M2.9, Platzhalter). */
+/** So lange muss eine Figur stehen, bis die anderen aus dem Speicher fliegen (ms, Platzhalter). */
 const KEEP_AFTER_MS = 10_000;
 
 /**
- * App-Shell (M2.1): Die Szene (`src/scene/`, M2.3) füllt die ganze Fläche, auf dem Handy
- * wie auf dem Desktop. Darüber liegt der Hauptbildschirm mit der Bedienung in einer
- * mittleren Spalte (docs/design.md, „Layout auf dem Desktop und im Querformat“). Die Szene
- * bleibt unter jedem Screen stehen: Ein Wechsel lädt nichts nach.
+ * App-Shell: Die Szene (`src/scene/`) füllt die ganze Fläche, auf dem Handy wie auf dem
+ * Desktop, und zeigt Mochipo am Ort, an dem man gerade ist, hell oder dunkel je nach Licht.
+ * Darüber liegt der Hauptbildschirm mit der Bedienung in einer mittleren Spalte
+ * (docs/design.md, „Layout auf dem Desktop und im Querformat“). Die Szene bleibt unter jedem
+ * Screen stehen: Ein Wechsel lädt nichts nach.
  *
- * Ein Screen mit der Darstellung `full` tritt an die Stelle des Hauptbildschirms und füllt
- * die ganze Fläche; ein `overlay` legt sich als Karte darüber und macht ihn unbedienbar,
- * ein `popover` klappt als schmale Karte auf und lässt ihn bedienbar (`SCREENS` in nav.ts).
- * Alle sichtbaren Texte kommen über t() aus src/i18n.
- *
- * Seit M2.4 läuft das Spiel (`game/`): Die Szene zeigt Mochipo am Ort, an dem man gerade
- * ist, hell oder dunkel je nach Licht. Seit M2.10 mit Ton, sobald der Browser ihn nach der
- * ersten Berührung zulässt; Lautstärke in den Einstellungen.
+ * Jeder andere Screen liegt über dem Hauptbildschirm: Ein `overlay` legt sich als Karte
+ * darüber und macht ihn unbedienbar, ein `popover` klappt als schmale Karte auf und lässt
+ * ihn bedienbar (`SCREENS` in nav.ts). Ton gibt es, sobald der Browser ihn nach der ersten
+ * Berührung zulässt. Alle sichtbaren Texte kommen über t() aus src/i18n.
  */
-export function App({ nav, game }: ScreenProps & { game: Game }) {
+export function App({ nav, game }: ScreenProps) {
 	const id = nav.screen.value;
-	const atHome = id === ROOT;
-	const View = id === "home" ? undefined : VIEWS[id];
+	const View = id === ROOT ? undefined : VIEWS[id];
 	const shell = useRef<HTMLElement>(null);
 	const loaded = useRef(false);
 	/** Der Knopf, der den offenen Screen geöffnet hat. */
@@ -41,12 +36,9 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 	const { session, director } = game;
 	const state = session.state.value;
 
-	// Nach jedem Wechsel landen Vorlesehilfen und Tastatur auf der Überschrift des neuen
-	// Screens – auch auf dem Weg zurück zum Hauptbildschirm, aber nicht beim Laden der Seite.
-	// Unter einem Overlay steht der Hauptbildschirm im Dokument davor: Es gilt die letzte Überschrift
-	// Zurück auf dem Hauptbildschirm landet der Fokus wieder auf dem Knopf, der den Screen geöffnet
-	// hat (M4.2). Gemerkt wird der zuletzt benutzte Knopf: Ein Overlay macht den Hauptbildschirm
-	// unbedienbar, und der Browser nimmt dem Knopf den Fokus, bevor hier jemand nachsehen kann
+	// Merkt den zuletzt benutzten Knopf: Öffnet er einen Screen, kehrt der Fokus beim Schließen
+	// dorthin zurück. Erst beim Wechsel nachzusehen, ginge nicht: Ein Overlay macht den
+	// Hauptbildschirm unbedienbar, und der Browser nimmt dem Knopf dabei den Fokus
 	useEffect(() => {
 		const root = shell.current;
 		if (!root) return;
@@ -67,6 +59,10 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 			root.removeEventListener("click", remember, true);
 		};
 	}, []);
+	// Nach jedem Wechsel, aber nicht beim Laden der Seite: Zurück auf dem Hauptbildschirm landet
+	// der Fokus wieder auf dem Knopf, der den Screen geöffnet hat; sonst landen Vorlesehilfen und
+	// Tastatur auf der Überschrift des neuen Screens. Unter einem Screen steht der
+	// Hauptbildschirm im Dokument davor: Es gilt die letzte Überschrift
 	useEffect(() => {
 		if (loaded.current) {
 			const from = opener.current;
@@ -84,15 +80,15 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 	// Das Spiel rechnet regelmäßig bis jetzt; wer hinsieht, hat ein Quengeln gesehen
 	useEffect(() => {
 		// `arriving`: Der Spieler kommt gerade (Laden, Rückkehr). Wer wieder hinsieht, wird nach einer
-		// Pause begrüßt (M2.8) – die Regie plant das, bevor die Stimmung wechselt, damit sie weiß, ob
-		// deren Laut der Begrüßung Platz machen soll (M4.1, CP2 b)
+		// Pause begrüßt. Die Regie plant das, bevor die Stimmung wechselt, damit sie weiß, ob
+		// deren Laut der Begrüßung Platz machen soll
 		const update = (arriving = false) => {
 			const visible = document.visibilityState === "visible";
 			session.refresh(visible);
 			if (arriving && visible) director.greet();
 			director.sync();
 		};
-		// Wer wegsieht, bekommt eine wartende neue Version, sobald der Stand gespeichert ist (M2.9, T2)
+		// Wer wegsieht, bekommt eine wartende neue Version, sobald der Stand gespeichert ist
 		const onVisibility = () => {
 			update(true);
 			if (document.visibilityState === "hidden")
@@ -100,15 +96,15 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 			else checkForUpdate();
 		};
 		const onLeave = () => void session.leave();
-		// Wieder online: Ein Moment, dessen Bild fehlte, spielt jetzt (M2.9, T3 a)
+		// Wieder online: Ein Moment, dessen Bild fehlte, spielt jetzt
 		const onOnline = () => director.retry();
 		void session.ready.then(() => update(true));
 		const timer = window.setInterval(() => update(), game.refreshMs);
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
 		window.addEventListener("online", onOnline);
-		// Der Browser lässt Ton erst nach einer Berührung zu (M2.10) – oder nach einem Tastendruck:
-		// Wer nur die Tastatur nutzt, bliebe sonst ohne Ton (M4.2)
+		// Der Browser lässt Ton erst nach einer Berührung zu oder nach einem Tastendruck: Wer nur
+		// die Tastatur nutzt, bliebe sonst ohne Ton
 		const unlock = () => game.sound.unlock();
 		window.addEventListener("pointerdown", unlock);
 		window.addEventListener("keydown", unlock);
@@ -123,10 +119,10 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		};
 	}, []);
 
-	// Steht eine Figur eine Weile, braucht niemand mehr die anderen (M2.9, T3)
+	// Steht eine Figur eine Weile, braucht niemand mehr die anderen
 	const figure = director.look.value?.figure;
-	// Der Browser soll den Spielstand nicht von sich aus löschen (M2.2). Gefragt wird erst,
-	// wenn ein Mochipo geschlüpft ist: Firefox fragt mit einem eigenen Fenster (W6)
+	// Der Browser soll den Spielstand nicht von sich aus löschen. Gefragt wird erst, wenn ein
+	// Mochipo geschlüpft ist: Firefox fragt mit einem eigenen Fenster
 	const asked = useRef(false);
 	useEffect(() => {
 		if (asked.current || !figure || figure === "egg") return;
@@ -139,7 +135,7 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		const timer = window.setTimeout(() => {
 			if (!director.settled()) return;
 			keepFigures([figure]);
-			// Ebenso im Grafikspeicher (M3.21, CM2): nur die gezeigte Figur bleibt
+			// Ebenso im Grafikspeicher: nur die gezeigte Figur bleibt
 			game.stage.value?.keepFigures([figure]);
 		}, KEEP_AFTER_MS);
 		return () => window.clearTimeout(timer);
@@ -147,15 +143,15 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 
 	const setting = PLACES[game.place.value].setting;
 	return (
-		<main class="shell" data-screen={id} ref={shell}>
+		<main class="shell" ref={shell}>
 			<Scene
 				backdrop={backdropFor(
-					// Während eines großen Moments bleibt das Licht an (M3.19)
+					// Während eines großen Moments bleibt das Licht an
 					!state || director.staged.value ? { lightOn: true } : state,
 					setting,
 				)}
 				look={director.look.value}
-				// Für Vorlesehilfen: wo Mochipo gerade ist, und ob es dunkel ist (M4.2)
+				// Für Vorlesehilfen: wo Mochipo gerade ist, und ob es dunkel ist
 				label={
 					state && !state.lightOn && !director.staged.value
 						? t("scene.dark", { place: t(`scene.place.${game.place.value}`) })
@@ -163,6 +159,8 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 				}
 				dimmed={director.dimmed.value}
 				sound={game.sound}
+				// Ohne WebGL 2 oder ohne Bild bleibt die Szene leer; wenigstens die Konsole sagt es
+				onError={console.error}
 				onStage={(stage) => {
 					game.stage.value = stage;
 					director.setStage(stage);
@@ -174,9 +172,11 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 					for (const listener of game.petalListeners) listener(name, caught);
 				}}
 			/>
-			{(atHome || SCREENS[id].look !== "full") && (
-				<Home nav={nav} game={game} inert={SCREENS[id].look === "overlay"} />
-			)}
+			<Home
+				nav={nav}
+				game={game}
+				inert={id !== ROOT && SCREENS[id].look === "overlay"}
+			/>
 			{View && <View key={id} nav={nav} game={game} />}
 		</main>
 	);

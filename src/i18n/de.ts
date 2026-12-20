@@ -6,7 +6,7 @@ export const de = {
 	app: {
 		name: "Mochipo",
 	},
-	// Beschreibung der Szene für Vorlesehilfen (M4.2): der Ort, dazu der Zusatz, wenn das Licht aus ist
+	// Beschreibung der Szene für Vorlesehilfen: der Ort, dazu der Zusatz, wenn das Licht aus ist
 	scene: {
 		place: {
 			room: "Mochipos Zimmer",
@@ -16,7 +16,7 @@ export const de = {
 		},
 		dark: "{place} im Dunkeln",
 	},
-	// Namen der Screens (M2.1). Vorläufig: Die endgültigen Texte entstehen mit dem Inhalt (M2.4 bis M2.10).
+	// Namen der Screens
 	screen: {
 		home: "Zuhause",
 		status: "Status",
@@ -26,7 +26,7 @@ export const de = {
 	nav: {
 		back: "Zurück",
 	},
-	// Einstellungen. Installation seit M2.9: freiwillig, fast ohne Text (T4)
+	// Einstellungen. Die Installation ist freiwillig und kommt fast ohne Text aus
 	settings: {
 		volume: {
 			label: "Lautstärke",
@@ -48,7 +48,7 @@ export const de = {
 		},
 		info: "Info und Datenschutz",
 		back: "Zurück zu den Einstellungen",
-		// Info-Seite (M2.10). Von Philipp am 2026-12-20 für ausreichend befunden (E), keine Rechtsberatung. Die Adresse für Menschen, nicht für Bots (Y4)
+		// Info-Seite, keine Rechtsberatung. Die E-Mail-Adresse ist für Menschen ausgeschrieben, nicht für Bots
 		about: {
 			title: "Info und Datenschutz",
 			game: "Mochipo ist ein kleines Spiel für Familie und Freunde, ohne Werbung und ohne Konto.",
@@ -70,8 +70,7 @@ export const de = {
 		},
 	},
 	/*
-	 * Namen der Formen (M2.7 b, seit 2026-12-18 BZ: Spitznamen, die den Grund verraten).
-	 * Für die Übersetzung: Das sind Wortspiele für Kinder. Nicht wörtlich übersetzen, sondern
+	 * Namen der Formen: Spitznamen, die den Grund verraten. Für die Übersetzung: Das sind Wortspiele für Kinder. Nicht wörtlich übersetzen, sondern
 	 * in der Zielsprache einen eigenen, kurzen, lustigen Spitznamen mit derselben Idee finden.
 	 * Die Idee steht je Name im Kommentar dahinter; der Grund steht in `formReason`.
 	 */
@@ -102,7 +101,7 @@ export const de = {
 		"secret-moon": "Nachteule", // seltene Form für Abendbesuche
 	},
 	/*
-	 * Warum Mochipo diese Form bekommen hat (BZ): klein unter dem Namen, bei der Entwicklung und
+	 * Warum Mochipo diese Form bekommen hat: klein unter dem Namen, bei der Entwicklung und
 	 * in der Galerie. Ein Kind soll verstehen, was es beim nächsten Mal anders machen kann. Sprich
 	 * den Spieler mit „du“ an (in Sprachen mit Höflichkeitsform die vertraute Form), Mochipo mit „es“.
 	 * Freundlich, nie tadelnd. Was gemeint ist: toben = Ball und „Blüten fangen“, Verstecken,
@@ -138,9 +137,9 @@ export const de = {
 			"Weil es als Jugendliches ganz besonders viel gestreichelt wurde.",
 		"secret-moon": "Weil du dich oft abends um es gekümmert hast.",
 	},
-	// Hauptbildschirm mit Pflege am Ort (M2.4). Vorläufige Texte, nur für Vorlesehilfen und Hinweise.
+	// Hauptbildschirm mit Pflege am Ort: Blasen, Gegenstände, Spiele, Zeilen über Mochipo und Karten
 	home: {
-		// Nach einer Entwicklung, kurz über Mochipo (M2.7 b)
+		// Nach einer Entwicklung, kurz über Mochipo
 		moment: {
 			evolved: "Neue Form: {form}",
 			matured: "Erblüht!",
@@ -149,7 +148,7 @@ export const de = {
 		asleep: "Mochipo schläft",
 		// Leiste der Bedürfnis-Blasen, für Vorlesehilfen
 		needs: "Bedürfnisse",
-		// Urlaubs-Modus (M2.10): Koffer mit den restlichen Tagen
+		// Urlaubs-Modus: Koffer mit den restlichen Tagen
 		vacation: {
 			one: "Urlaubs-Modus, noch {count} Tag",
 			other: "Urlaubs-Modus, noch {count} Tage",
@@ -166,6 +165,8 @@ export const de = {
 			clean: "Sauberkeit {level} von 4",
 			sleep: "Kraft {level} von 4",
 		},
+		// Füllstand der Blase mit einem Zusatz, für Vorlesehilfen: „Kraft 2 von 4. Mochipo schläft“
+		levelNote: "{level}. {note}",
 		lightStillOn: "Mochipo schläft, das Licht ist noch an",
 		back: "Zurück ins Zimmer",
 		status: "Wie geht es Mochipo?",
@@ -185,7 +186,7 @@ export const de = {
 		poop: "Häufchen wegmachen",
 		blossoms: {
 			count: "{caught} von {total} Blüten gefangen",
-			// Rekord je Mochipo (AB2): beim Start klein, gefeiert, wenn er fällt
+			// Rekord je Mochipo: beim Start klein, gefeiert, wenn er fällt
 			best: "Rekord: {count}",
 			record: {
 				one: "Neuer Rekord: {count} Blüte!",
@@ -195,12 +196,12 @@ export const de = {
 				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
-		// Unsichtbarer Knopf für Tastatur und Vorlesehilfe (M4.2): wirkt wie ein Tipp auf Mochipo
+		// Unsichtbarer Knopf für Tastatur und Vorlesehilfe: wirkt wie ein Tipp auf Mochipo
 		pet: "Mochipo streicheln",
 		// Nach dem Nachgeben beim Baden: Der Schwamm trägt ein ✕, das hier hören Vorlesehilfen dazu
 		unwilling:
 			"Mochipo will gerade nicht gewaschen werden. Später geht es wieder.",
-		// Quengeln (M3.15, BD): Antippen heißt nachgeben, das ✕ daneben heißt Nein
+		// Quengeln: Antippen heißt nachgeben, das ✕ daneben heißt Nein
 		whine: {
 			snack:
 				"Mochipo quengelt: Es will naschen, obwohl es satt ist. Antippen heißt nachgeben.",
@@ -213,7 +214,7 @@ export const de = {
 		},
 		no: "Nein",
 		notNow: "Nicht jetzt",
-		// Fundstücke (M2.15 e): kurz über Mochipo, danach liegen sie im Zimmer vorn am Boden
+		// Fundstücke: kurz über Mochipo, danach liegen sie im Zimmer
 		found: "Mochipo hat {find} gefunden!",
 		finds: {
 			"find-shell": "eine Muschel",
@@ -222,20 +223,20 @@ export const de = {
 			"find-clover": "ein Kleeblatt",
 			"find-marble": "eine Murmel",
 			"find-star": "ein Sternchen",
-			// Späte Funde, nur für Erwachsene (M3.23)
+			// Späte Funde, nur für Erwachsene; sie stehen auf dem Wandbrett
 			"find-acorn": "eine Eichel",
 			"find-button": "einen Knopf",
 			"find-key": "einen kleinen Schlüssel",
 			"find-seaglass": "ein Stück Meerglas",
 		},
-		// Seifenblasen im Bad (M2.15 a3)
+		// Seifenblasen im Bad
 		bubbles: {
 			count: "{popped} von {total}",
 			label: "{popped} von {total} Seifenblasen geplatzt",
 			goal: { one: "Ab {count} gewonnen", other: "Ab {count} gewonnen" },
 			pop: "Seifenblase: antippen, und sie platzt",
 		},
-		// Mochipos Wünsche (M2.15 b): Spiel-Wünsche per Tipp, die anderen durch Tun
+		// Mochipos Wünsche: Spiel-Wünsche per Tipp, die anderen durch Tun
 		wishes: {
 			pet: "Mochipo möchte gekrault werden. Tipp es an!",
 			ball: "Mochipo möchte, dass du den Ball wirfst.",
@@ -246,7 +247,7 @@ export const de = {
 			practice: "Mochipo möchte ein Kunststück üben. Antippen und los!",
 			recipe: "Mochipo möchte kochen. Antippen und los!",
 		},
-		// Küchenspiel „Rezept“ (M3.23)
+		// Küchenspiel „Rezept“
 		recipe: {
 			thinking: "Mochipo denkt an: {ingredient}",
 			watch: "Gut aufpassen: Mochipo zeigt dir das Rezept",
@@ -261,7 +262,7 @@ export const de = {
 				broccoli: "Brokkoli",
 			},
 		},
-		// Kleine Ereignisse (M2.17 Schritt 2)
+		// Kleine Ereignisse; Wetter wie Schnee, Blätter und Regen kommt ohne Text aus
 		events: {
 			bird: "Ein Vogel sitzt auf der Lampe. Antippen!",
 			butterfly: "Ein Schmetterling flattert um Mochipo. Antippen!",
@@ -269,7 +270,7 @@ export const de = {
 			ladybug: "Ein Marienkäfer sitzt auf Mochipo. Antippen!",
 			jubilee: "Tag {day}! Mochipo feiert.",
 		},
-		// Kunststücke auf der Turnmatte (M2.17): im richtigen Moment tippen
+		// Kunststücke auf der Turnmatte: im richtigen Moment tippen
 		tricks: {
 			field:
 				"Kunststück üben: tippen, wenn Mochipo ganz tief eingesunken ist, auch mit der Leertaste",
@@ -283,7 +284,7 @@ export const de = {
 			almost: "Fast geschafft! Gleich noch mal?",
 			fun: "Nur zum Spaß",
 		},
-		// Verstecken auf der Wiese (M2.15 a2): Mochipos Wunsch und die drei Büsche
+		// Verstecken auf der Wiese: die drei Büsche
 		hide: {
 			count: "Verstecke dieser Runde",
 			left: "Busch links",
@@ -291,14 +292,14 @@ export const de = {
 			right: "Busch rechts",
 		},
 		unsaved: "Dieser Browser speichert das Spiel nicht.",
-		// Einmaliger Hinweis aufs Installieren (CO, Philipp 2026-12-20). Ehrlich und sehr kurz (die Karte soll
-		// das Ei nicht verdecken), ohne zu drängen:
-		// „Im Browser spielen“ ist gleichwertig. „Teilen“ und „Zum Home-Bildschirm“ heißen so, wie Safari sie nennt
+		// Einmaliger Hinweis aufs Installieren. Ehrlich und sehr kurz (die Karte soll das Ei nicht
+		// verdecken), ohne zu drängen: „Im Browser spielen“ ist gleichwertig. „Teilen“ und
+		// „Zum Home-Bildschirm“ heißen so, wie Safari sie nennt
 		install: {
 			ios: {
 				title: "Mochipo als App",
-				// Ohne „Safari“ und ohne Versprechen (Philipp, 2026-12-20): Die Karte kommt in jedem Browser auf
-				// iPhone und iPad; belegt ist das Löschen nur für Safari
+				// Ohne „Safari“ und ohne Versprechen: Die Karte kommt in jedem Browser auf iPhone und
+				// iPad; belegt ist das Löschen nur für Safari
 				text: "Im Browser kann dein Spielstand nach einer Woche ohne Besuch verloren gehen. Besser als App:",
 				share: "Teilen",
 				add: "Zum Home-Bildschirm",
@@ -312,7 +313,7 @@ export const de = {
 			},
 			browser: "Im Browser spielen",
 		},
-		// Unlesbarer Spielstand (M2.13): nichts ist gelöscht, neu anfangen nur nach Rückfrage
+		// Unlesbarer Spielstand: nichts ist gelöscht, neu anfangen nur nach Rückfrage
 		broken: {
 			title: "Etwas ist durcheinander",
 			text: "Der Spielstand lässt sich nicht lesen. Es wurde nichts gelöscht.",
@@ -321,7 +322,7 @@ export const de = {
 			cancel: "Abbrechen",
 			confirm: "Neues Ei",
 		},
-		// Erinnerungskarte nach dem Abschied (M2.7 c). Platzhalter, die Ursache sanft gesagt
+		// Erinnerungskarte nach dem Abschied, die Ursache sanft gesagt
 		farewell: {
 			title: "In Erinnerung",
 			days: {
@@ -340,23 +341,23 @@ export const de = {
 		timelapse: {
 			label: "Zeitraffer",
 			speed: "×{speed}",
-			// Vorführung ohne Folgen für den Spielstand (M2.7, Q8)
+			// Vorführung ohne Folgen für den Spielstand
 			moments: "Moment zeigen",
 			hatch: "Schlüpfen",
 			evolve: "Entwicklung",
 			mature: "Erblühen",
 			age: "Altwerden",
 			farewell: "Abschied",
-			// Die beiden Karten des einmaligen Hinweises aufs Installieren zum Ansehen (CO)
+			// Die beiden Karten des einmaligen Hinweises aufs Installieren zum Ansehen
 			hintIos: "Hinweis iPhone",
 			hintAndroid: "Hinweis Android",
 			clock: "Spielzeit:",
-			// Löscht Spielstand und Uhr des Zeitraffers, neues Ei (Frage N, Variante b)
+			// Löscht Spielstand und Uhr des Zeitraffers, neues Ei
 			restart: "Neu beginnen",
 			restartSure: "Wirklich neu?",
 		},
 	},
-	// Namen der Kunststücke (M2.17), in der Reihenfolge von `TRICKS`
+	// Namen der Kunststücke, in der Reihenfolge von `TRICKS`
 	trick: {
 		roll: "Purzelbaum",
 		pancake: "Pfannkuchen",
@@ -365,13 +366,15 @@ export const de = {
 		wobble: "Wackeltanz",
 		double: "Doppelsalto",
 	},
-	// Bisherige Gefährten (M2.7 c). Platzhalter
+	// Bisherige Gefährten: das Fotoalbum
 	companions: {
 		memories: "Erinnerungen",
 		none: "Noch keine. Hier erscheint jedes Mochipo, wenn es sich verabschiedet hat.",
 		days: { one: "{count} Tag", other: "{count} Tage" },
+		// Zeile unter dem Namen einer Erinnerung: wie lange es da war und wann es ging
+		line: "{days} · {date}",
 		forms: "Formen: {seen} von {all} entdeckt",
-		// Fotoalbum (M3.20, CK4): Seiten je Stufe, oben als Reiter mit Symbol und Fortschritt
+		// Seiten je Stufe, oben als Reiter mit Symbol und Fortschritt
 		pages: "Seiten des Albums",
 		secrets: "Geheim",
 		progress: "{seen}/{all}",
@@ -389,7 +392,7 @@ export const de = {
 			"secret-star": "etwas mit einem Stern",
 		},
 	},
-	// Status (M2.5): zu sehen sind Symbole und Zahlen, die Wörter sind für Vorlesehilfen
+	// Status: zu sehen sind Symbole, Zahlen und das Alter; die übrigen Wörter sind für Vorlesehilfen
 	status: {
 		unnamed: "Mochipo",
 		stages: "Stufe: {stage}",
@@ -404,7 +407,7 @@ export const de = {
 			senior: "Senior",
 		},
 		age: {
-			label: "Alter",
+			spoken: "Alter: {age}",
 			egg: "Noch im Ei",
 			hours: {
 				zero: "Frisch geschlüpft",
@@ -414,18 +417,17 @@ export const de = {
 			days: { one: "{count} Tag", other: "{count} Tage" },
 		},
 		weight: {
-			label: "Gewicht",
+			spoken: "Gewicht: {weight}, {band}",
 			grams: "{grams} g",
 			light: "leicht",
 			fine: "gut",
 			round: "rundlich",
 		},
 		discipline: {
-			label: "Erziehung",
-			value: "{percent} %",
+			spoken: "Erziehung: {percent} %",
 		},
 	},
-	// Kleine Zeile nach der Begrüßung (M2.8): nur Schönes, keine Versäumnisse. Platzhalter
+	// Kleine Zeile nach der Begrüßung: nur Schönes, keine Versäumnisse
 	away: {
 		slept: {
 			one: "Mochipo hat eine Stunde geschlafen.",

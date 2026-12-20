@@ -6,9 +6,9 @@ import {
 	pickEvent,
 	possible,
 	secondComes,
-	variantOf,
 	weatherHere,
 } from "./events";
+import { pickAt } from "./pick";
 
 const DECEMBER = 11;
 const JULY = 6;
@@ -21,7 +21,7 @@ const base: EventContext = {
 	last: undefined,
 };
 
-describe("Kleine Ereignisse (M2.17 Schritt 2)", () => {
+describe("Kleine Ereignisse", () => {
 	it("bringt nach einer Nacht zuerst den Traum, sonst nie", () => {
 		expect(pickEvent({ ...base, slept: true }, 0.9)).toBe("dream");
 		expect(possible("dream", { ...base, arrival: false, slept: true })).toBe(
@@ -45,7 +45,7 @@ describe("Kleine Ereignisse (M2.17 Schritt 2)", () => {
 
 	it("zeigt nie zweimal hintereinander dasselbe", () => {
 		expect(pickEvent({ ...base, last: "bird" }, 0)).toBe("butterfly");
-		// Seit M3.23 kommt im Zimmer auch der Marienkäfer
+		// Im Zimmer kommt auch der Marienkäfer
 		expect(pickEvent({ ...base, last: "butterfly" }, 0)).toBe("bird");
 		expect(pickEvent({ ...base, last: "butterfly" }, 0.99)).toBe("ladybug");
 		// In der Küche gibt es nur den Schmetterling: nach ihm kommt dort nichts
@@ -69,7 +69,7 @@ describe("Kleine Ereignisse (M2.17 Schritt 2)", () => {
 			);
 	});
 
-	it("bringt manchmal einen Schauer, nie im Winter, und im Herbst sonst Blätter (M3.23)", () => {
+	it("bringt manchmal einen Schauer, nie im Winter, und im Herbst sonst Blätter", () => {
 		const chance = BALANCE.events.rainChance;
 		expect(weatherHere("meadow", JULY, false, chance - 0.01)).toBe("rain");
 		expect(weatherHere("meadow", JULY, false, chance)).toBeUndefined();
@@ -80,13 +80,13 @@ describe("Kleine Ereignisse (M2.17 Schritt 2)", () => {
 		expect(weatherHere("meadow", JULY, true, 0)).toBeUndefined();
 	});
 
-	it("setzt den Marienkäfer ins Zimmer und auf die Wiese (M3.23)", () => {
+	it("setzt den Marienkäfer ins Zimmer und auf die Wiese", () => {
 		expect(possible("ladybug", base)).toBe(true);
 		expect(possible("ladybug", { ...base, place: "meadow" })).toBe(true);
 		expect(possible("ladybug", { ...base, place: "bath" })).toBe(false);
 	});
 
-	it("jubelt an runden Lebenstagen zuerst, sonst nie (M3.23)", () => {
+	it("jubelt an runden Lebenstagen zuerst, sonst nie", () => {
 		expect(BALANCE.events.jubileeDays.every((day) => jubileeOn(day))).toBe(
 			true,
 		);
@@ -108,8 +108,8 @@ describe("Kleine Ereignisse (M2.17 Schritt 2)", () => {
 	it("bringt selten ein zweites Ereignis und wählt Fassungen gleichmäßig", () => {
 		expect(secondComes(0.1)).toBe(true);
 		expect(secondComes(0.5)).toBe(false);
-		expect(variantOf(["a", "b", "c"], 0)).toBe("a");
-		expect(variantOf(["a", "b", "c"], 0.5)).toBe("b");
-		expect(variantOf(["a", "b", "c"], 0.999)).toBe("c");
+		expect(pickAt(["a", "b", "c"], 0)).toBe("a");
+		expect(pickAt(["a", "b", "c"], 0.5)).toBe("b");
+		expect(pickAt(["a", "b", "c"], 0.999)).toBe("c");
 	});
 });

@@ -1,6 +1,5 @@
 /**
- * Mochipos Wünsche (M2.15 b, Philipp 2026-12-17: „wie bei Sims“): eine freundliche
- * Gedankenblase mit Symbol. Ein Spiel-Wunsch startet per Tipp; einen Handlungs-Wunsch
+ * Mochipos Wünsche, wie bei den Sims: eine freundliche Gedankenblase mit Symbol. Ein Spiel-Wunsch startet per Tipp; einen Handlungs-Wunsch
  * erfüllt man, indem man es tut – ein Tipp auf die Blase lässt sie nur wackeln. Erfüllt:
  * Mochipo freut sich mit Herzen. Regeln in `wishes.ts`.
  */
@@ -13,7 +12,7 @@ import type { Game } from "./game";
 import { ItemSymbol } from "./ItemSymbol";
 import { NoButton } from "./NoButton";
 import type { PlaceName } from "./places";
-import { wobble } from "./Wish";
+import { useTimers } from "./timers";
 import {
 	fulfills,
 	type MiniGame,
@@ -32,7 +31,7 @@ export interface Wishes {
 	readonly wish: Wish | undefined;
 	/** Tipp auf die Blase: Spiel starten (Handlungs-Wünsche erfüllt man durch Tun). */
 	accept(): void;
-	/** Das ✕ (M3.15, BA): nicht jetzt – ohne Folgen. */
+	/** Das ✕: nicht jetzt – ohne Folgen. */
 	dismiss(): void;
 }
 
@@ -64,7 +63,7 @@ export function useWishes(
 				const offered = WISHES.filter(
 					(candidate) => !candidate.game || startable.current[candidate.game],
 				);
-				// Rundlich wünscht sich Mochipo öfter Bewegung, und früher (M2.18, AT1)
+				// Rundlich wünscht sich Mochipo öfter Bewegung, und früher
 				const state = game.session.state.value;
 				const round = state ? weightBand(state) === "round" : false;
 				const again = WISH_TIMES.again * (round ? ROUND_WISHES.againShare : 1);
@@ -95,16 +94,14 @@ export function useWishes(
 		return () => window.clearTimeout(timer);
 	}, [ready, place, dismissed]);
 
-	// Erfüllt durch die passende Handlung: Freude mit Herzen
+	// Erfüllt durch die passende Handlung: Freude mit Herzen. Der Zeitgeber hängt nicht an der
+	// Handlung: Eine weitere gleich danach (zweimal streicheln) nimmt die Freude nicht weg
+	const timers = useTimers();
 	const acted = game.director.acted.value;
 	useEffect(() => {
 		if (!wish || !acted || !fulfills(wish, acted.act)) return;
 		setWish(undefined);
-		const timer = window.setTimeout(
-			() => game.director.react(WISH_GRANTED),
-			GRANTED_AFTER_MS,
-		);
-		return () => window.clearTimeout(timer);
+		timers.later(() => game.director.react(WISH_GRANTED), GRANTED_AFTER_MS);
 	}, [acted]);
 
 	return {
@@ -121,6 +118,13 @@ export function useWishes(
 			setDismissed((count) => count + 1);
 		},
 	};
+}
+
+/** Die Blase wackelt seitwärts; startet neu, auch wenn sie gerade wackelt. */
+function wobble(bubble: HTMLElement) {
+	bubble.classList.remove("wish-hint");
+	void bubble.offsetWidth;
+	bubble.classList.add("wish-hint");
 }
 
 const ICONS: Readonly<Record<WishId, () => preact.JSX.Element>> = {

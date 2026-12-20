@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nearestSpot, placeSpots, SPOTS, spotAt } from "./spots";
+import { nearestSpot, placeSpots, SPOTS, spotAt, spotMark } from "./spots";
 
 const ALL = [true, true, true];
 /** Ein Baby ist breiter als hoch. */
@@ -90,5 +90,21 @@ describe("Flecken: schrubben", () => {
 		// Ist er schon ab, den nächsten, der noch da ist – egal wie weit weg
 		expect(nearestSpot(mud.x, mud.y, [false, true, false], ASPECT)).toBe(1);
 		expect(nearestSpot(0, 0, [], ASPECT)).toBeUndefined();
+	});
+});
+
+describe("Flecken: wie sie aussehen", () => {
+	const rig = { groundX: 0.5, groundY: 0.1, width: 0.4, height: 0.3 };
+
+	it("wachsen beim Einblenden und verblassen beim Schrubben, ohne ganz zu verschwinden", () => {
+		const half = spotMark(0, 0.5, 0, rig);
+		const full = spotMark(0, 1, 0, rig);
+		const worn = spotMark(0, 1, 1, rig);
+		expect(full?.sprite).toBe(SPOTS[0].sprite);
+		expect(full?.x).toBeCloseTo(rig.groundX + SPOTS[0].x * rig.width);
+		expect(half?.half).toBeLessThan(full?.half ?? 0);
+		expect(worn?.alpha).toBeLessThan((full?.alpha ?? 0) / 2);
+		expect(worn?.alpha).toBeGreaterThan(0);
+		expect(spotMark(SPOTS.length, 1, 0, rig)).toBeUndefined();
 	});
 });

@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Companion, FormId } from "../../core/types";
 import { fmt, formName, formReason, t } from "../../i18n";
 import { GALLERY_FORMS, hintFor, previews } from "../game/gallery";
-import type { Game } from "../game/game";
 import { livedDays } from "../game/status";
-import { isTrick } from "../game/tricks";
+import { TrickLine } from "../game/TrickLine";
 import {
 	IconHeart,
 	IconStar,
@@ -24,7 +23,7 @@ interface Loaded {
 	readonly images: ReadonlyMap<FormId, string>;
 }
 
-/** Seiten des Albums (M3.20, CK4): vorn die Erinnerungen, dann eine Seite je Stufe, zuletzt die Geheimen. */
+/** Seiten des Albums: vorn die Erinnerungen, dann eine Seite je Stufe, zuletzt die Geheimen. */
 const PAGES = ["memories", "baby", "child", "teen", "adult", "secret"] as const;
 type Page = (typeof PAGES)[number];
 type FormPage = Exclude<Page, "memories">;
@@ -56,11 +55,11 @@ function pageName(page: Page): string {
 }
 
 /**
- * Bisherige Gefährten als Fotoalbum (M2.7 c, seit M3.20 nach CK4): eine Seite mit den
- * Erinnerungen an verabschiedete Mochipos und je Stufe eine Seite mit allen Formen. Entdeckte
- * stehen als kleines Foto mit Spitznamen da, ungesehene als Silhouette mit Hinweis (Q7).
+ * Bisherige Gefährten als Fotoalbum: eine Seite mit den Erinnerungen an verabschiedete
+ * Mochipos und je Stufe eine Seite mit allen Formen. Entdeckte stehen als kleines Foto mit
+ * Spitznamen da, ungesehene als Silhouette mit Hinweis.
  */
-export function Companions({ nav, game }: ScreenProps & { game: Game }) {
+export function Companions({ nav, game }: ScreenProps) {
 	const [loaded, setLoaded] = useState<Loaded | undefined>(undefined);
 	const [page, setPage] = useState<Page | undefined>(undefined);
 	const tabs = useRef<HTMLDivElement>(null);
@@ -82,7 +81,7 @@ export function Companions({ nav, game }: ScreenProps & { game: Game }) {
 				});
 			})
 			// Lässt sich der Speicher nicht lesen, bleibt die Karte leer, statt Falsches zu zeigen
-			.catch((error: unknown) => console.error(error));
+			.catch(console.error);
 		return () => {
 			ended = true;
 		};
@@ -219,14 +218,15 @@ function Memories(props: { loaded: Loaded }) {
 					<div>
 						<p class="album-name">{formName(companion.form)}</p>
 						<p>
-							{t("companions.days", {
-								count: livedDays(companion.livedMinutes),
-							})}
-							{" · "}
-							{fmt.date(companion.diedAt, {
-								day: "numeric",
-								month: "long",
-								year: "numeric",
+							{t("companions.line", {
+								days: t("companions.days", {
+									count: livedDays(companion.livedMinutes),
+								}),
+								date: fmt.date(companion.diedAt, {
+									day: "numeric",
+									month: "long",
+									year: "numeric",
+								}),
 							})}
 						</p>
 						<TrickLine tricks={companion.tricks} />
@@ -262,7 +262,7 @@ function Photo(props: {
 					</>
 				)}
 			</p>
-			{/* Warum es diese Form gibt (BZ): nur bei gesehenen, sonst verriete es den Weg */}
+			{/* Warum es diese Form gibt: nur bei gesehenen, sonst verriete es den Weg */}
 			{seen && formReason(form) && <p class="album-why">{formReason(form)}</p>}
 		</li>
 	);
@@ -273,17 +273,4 @@ type SecretForm = "secret-star" | "secret-heart" | "secret-moon";
 function Preview(props: { src: string | undefined }) {
 	if (!props.src) return <span class="album-image" aria-hidden="true" />;
 	return <img class="album-image" src={props.src} alt="" />;
-}
-
-/** Gelernte Kunststücke eines früheren Mochipo (M2.17); unbekannte Namen fallen heraus. */
-function TrickLine(props: { tricks: readonly string[] | undefined }) {
-	const known = (props.tricks ?? []).filter(isTrick);
-	if (known.length === 0) return null;
-	return (
-		<p>
-			{t("home.farewell.tricks", {
-				list: fmt.list(known.map((trick) => t(`trick.${trick}`))),
-			})}
-		</p>
-	);
 }

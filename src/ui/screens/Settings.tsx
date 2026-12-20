@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { BALANCE, DAY } from "../../core/balance";
 import { fmt, t } from "../../i18n";
+import { CALL_VIBRATION } from "../game/calls";
 import type { Game } from "../game/game";
 import { vacationDaysLeft } from "../game/status";
 import {
@@ -22,18 +23,23 @@ import { ScreenFrame } from "./ScreenFrame";
 /** Mochipo summt kurz, wenn der Regler losgelassen wird: So hört man die neue Lautstärke. */
 const PREVIEW = { seconds: 0.8, mouth: "tiny", sound: "hmhm" } as const;
 
-/** Kann das Gerät vibrieren? Nur dann gibt es den Schalter. Chrome am Rechner kennt die Funktion auch, vibriert aber nicht. */
+/**
+ * Kann das Gerät vibrieren? Nur dann gibt es den Schalter. Chrome am Rechner kennt die
+ * Funktion auch, vibriert aber nicht.
+ */
 const canVibrate = () =>
 	typeof navigator.vibrate === "function" &&
 	matchMedia("(pointer: coarse)").matches;
 
+/** Farbe einer Zeile: eine der Farben der Bereiche (`--tone-…` in app.css). */
+type Tone = "pink" | "orange" | "cyan" | "mint" | "lilac";
+
 /**
- * Einstellungen (M2.10): Lautstärke, Vibration, Urlaubs-Modus, Installation (seit M2.9),
- * Info und Datenschutz. Jede Zeile mit Symbol in einer farbigen Kachel, Text und einem
- * eigenen Schalter (Philipp, 2026-12-17: „Liebe zum Detail ist Kern des Spiels“). Export und
- * Import gibt es nicht (M2.13, AA).
+ * Einstellungen: Lautstärke, Vibration, Urlaubs-Modus, Installation, Info und Datenschutz.
+ * Jede Zeile mit Symbol in einer farbigen Kachel, Text und einem eigenen Schalter, mit Liebe
+ * zum Detail. Export und Import gibt es nicht.
  */
-export function Settings({ nav, game }: ScreenProps & { game: Game }) {
+export function Settings({ nav, game }: ScreenProps) {
 	const [about, setAbout] = useState(false);
 	if (about)
 		return (
@@ -50,7 +56,7 @@ export function Settings({ nav, game }: ScreenProps & { game: Game }) {
 				<Vacation game={game} />
 				{way !== "none" && <Install way={way} />}
 				<Row
-					tone="info"
+					tone="lilac"
 					icon={<IconInfo />}
 					label={t("settings.info")}
 					onClick={() => setAbout(true)}
@@ -70,7 +76,7 @@ export function Settings({ nav, game }: ScreenProps & { game: Game }) {
  * Mit `onClick` ist die ganze Zeile ein Knopf (Info).
  */
 function Row(props: {
-	tone: string;
+	tone: Tone;
 	icon: ComponentChildren;
 	label: string;
 	hint?: string | undefined;
@@ -88,7 +94,7 @@ function Row(props: {
 	const tile = props.tile ? (
 		<button
 			type="button"
-			class="setting-tile"
+			class="tile"
 			aria-label={props.tile.label}
 			aria-pressed={props.tile.pressed}
 			onClick={props.tile.onClick}
@@ -96,7 +102,7 @@ function Row(props: {
 			{props.icon}
 		</button>
 	) : (
-		<span class="setting-tile" aria-hidden="true">
+		<span class="tile" aria-hidden="true">
 			{props.icon}
 		</span>
 	);
@@ -156,7 +162,7 @@ function Volume({ game }: { game: Game }) {
 	const audible = sound && volume > 0;
 	return (
 		<Row
-			tone="sound"
+			tone="pink"
 			icon={audible ? <IconSound /> : <IconMute />}
 			label={t("settings.volume.label")}
 			hint={
@@ -201,7 +207,7 @@ function Vibration({ game }: { game: Game }) {
 	const on = game.settings.value.vibration;
 	return (
 		<Row
-			tone="vibrate"
+			tone="orange"
 			icon={<IconVibrate />}
 			label={t("settings.vibration.label")}
 			hint={t("settings.vibration.hint")}
@@ -212,7 +218,7 @@ function Vibration({ game }: { game: Game }) {
 					onChange={(next) => {
 						game.setSettings({ vibration: next });
 						// Zum Spüren, wie es sich anfühlt
-						if (next) navigator.vibrate?.([40, 60, 40]);
+						if (next) navigator.vibrate?.(CALL_VIBRATION);
 					}}
 				/>
 			}
@@ -237,7 +243,7 @@ function Vacation({ game }: { game: Game }) {
 					});
 	return (
 		<Row
-			tone="vacation"
+			tone="cyan"
 			icon={<IconSuitcase />}
 			label={t("settings.vacation.label")}
 			hint={hint}
@@ -264,7 +270,7 @@ function Install(props: { way: "prompt" | "ios" }) {
 	if (props.way === "prompt")
 		return (
 			<Row
-				tone="install"
+				tone="mint"
 				icon={<IconInstall />}
 				label={t("settings.install.label")}
 				hint={t("settings.install.hint")}
@@ -281,7 +287,7 @@ function Install(props: { way: "prompt" | "ios" }) {
 		);
 	return (
 		<Row
-			tone="install"
+			tone="mint"
 			icon={<IconInstall />}
 			label={t("settings.install.label")}
 			below={
@@ -300,7 +306,7 @@ function Install(props: { way: "prompt" | "ios" }) {
 	);
 }
 
-/** Info und Datenschutz (M2.10, Y4): der einzige längere Text des Spiels. */
+/** Info und Datenschutz: der einzige längere Text des Spiels. */
 function About(props: { onBack: () => void }) {
 	return (
 		<div class="about">

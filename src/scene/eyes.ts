@@ -3,6 +3,7 @@
  * dem verformten Körper. Reine Funktionen, ohne Browser.
  */
 import { clamp } from "../core/math";
+import type { Place } from "./deform";
 import type { EyeState } from "./face";
 
 /** Dauer des Wechsels zwischen zwei Augenzuständen in Sekunden: zu, tauschen, auf. */
@@ -65,14 +66,6 @@ export interface EyeRest extends Outline {
 	readonly x: number;
 	readonly y: number;
 }
-
-/** Bringt einen Punkt der Ruheform an seine Stelle in der verformten Figur. */
-export type Place = (
-	x: number,
-	y: number,
-	out: Float32Array | number[],
-	offset?: number,
-) => void;
 
 /** So stark folgen die Augen der Verzerrung des Gelees: Sie sitzen darauf, zerfließen aber nicht ganz mit. */
 const FOLLOW = 0.6;

@@ -1,5 +1,5 @@
 /**
- * Wächter für die Eigenart (M3.13, AX7): Was die Oberfläche anbietet, steht im Katalog der
+ * Wächter für die Eigenart: Was die Oberfläche anbietet, steht im Katalog der
  * Beschäftigungen des Kerns – mit genau dieser ID und der richtigen Art. Kommt ein Spiel,
  * Gericht oder Spielzeug dazu, schlägt dieser Test an, bis es im Katalog steht und sagt,
  * worauf es einzahlt. Dann wirkt es wie alles andere, ohne Änderung an den Regeln.
@@ -23,7 +23,7 @@ const feeds = (kind: CareKind, id: string) =>
 		(weight) => (weight ?? 0) > 0,
 	);
 
-describe("Katalog der Beschäftigungen (M3.13)", () => {
+describe("Katalog der Beschäftigungen", () => {
 	it("ist in sich stimmig", () => {
 		expect(checkCatalog()).toEqual([]);
 	});
@@ -66,7 +66,7 @@ describe("Katalog der Beschäftigungen (M3.13)", () => {
 		}
 	});
 
-	it("kennt jedes Gericht, und jedes prägt die Form ein wenig (AZ1)", () => {
+	it("kennt jedes Gericht, und jedes prägt die Form ein wenig", () => {
 		for (const dish of MEALS) {
 			expect(listed("meal", dish), dish).toBe(true);
 			expect(feeds("meal", dish), dish).toBe(true);

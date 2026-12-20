@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Place } from "./deform";
 import {
 	cutUvs,
 	EYE_SLIT,
@@ -11,7 +12,6 @@ import {
 	LID_HIDDEN,
 	lidOf,
 	type Outline,
-	type Place,
 	rigidFrame,
 	shimmer,
 	stepEyes,

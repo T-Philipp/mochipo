@@ -9,7 +9,6 @@ import {
 	CUE_VARIANTS,
 	CUES,
 	type CueName,
-	MOOD_CUES,
 	mouthLevel,
 	type Note,
 	phraseOf,
@@ -141,14 +140,6 @@ describe("phraseOf und talksOver", () => {
 });
 
 describe("Zuordnungen", () => {
-	it("geben jeder Stimmung einen Laut mit Stimme", () => {
-		for (const [mood, { cue }] of Object.entries(MOOD_CUES))
-			expect(
-				CUES[cue].some((note) => note.kind === "voice"),
-				mood,
-			).toBe(true);
-	});
-
 	it("legen Laute nur in einmalige Animationen und innerhalb ihrer Dauer", () => {
 		for (const [clip, cues] of Object.entries(CLIP_CUES)) {
 			const { loop, duration } = CLIPS[clip as keyof typeof CLIPS];

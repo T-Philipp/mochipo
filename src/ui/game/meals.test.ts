@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { favoriteOf, MEALS, mealOf } from "./meals";
 
-describe("Füttern mit Abwechslung (M2.15 f)", () => {
+describe("Füttern mit Abwechslung", () => {
 	it("stellt nach jeder Mahlzeit ein anderes Essen bereit, im Kreis", () => {
 		expect([0, 1, 2, 3].map(mealOf)).toEqual([
 			"meal",

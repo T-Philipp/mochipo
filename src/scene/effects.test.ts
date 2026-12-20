@@ -69,7 +69,7 @@ describe("sampleEffect", () => {
 		expect(sampleEffect(EFFECTS.sparkles, 1)[0]?.anchorName).toBeUndefined();
 	});
 
-	it("wechselt mehrere benannte Ankerpunkte reihum und spiegelt den Versatz (M3.17)", () => {
+	it("wechselt mehrere benannte Ankerpunkte reihum und spiegelt den Versatz", () => {
 		// Tränen: abwechselnd am linken und am rechten Auge
 		const tears = [1, 3, 5, 7].map(
 			(time) => sampleEffect(EFFECTS.tear, time).at(-1)?.anchorName,

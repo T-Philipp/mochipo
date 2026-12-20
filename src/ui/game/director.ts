@@ -1,21 +1,19 @@
 /**
- * Regie (M2.4): bringt den Zustand des Kerns auf die Bühne und lässt Mochipo auf jede
- * Pflege reagieren. Das Muster stammt aus der früheren Werkbank:
+ * Regie: bringt den Zustand des Kerns auf die Bühne und lässt Mochipo auf jede Pflege
+ * reagieren.
  *
  * - erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
  * - ein Stimmungswechsel wartet, bis eine laufende Reaktion vorbei ist
- * - Schlüpfen, neue Form und Reifung werden gefeiert, sobald die Figur da ist
- * - seit M2.7 am Vergleich mit dem, was der Spieler zuletzt gesehen hat (`Pet.shown`):
- *   Geschah es bei geschlossener App, spielt der Moment beim nächsten Öffnen
- * - seit M2.8 die Begrüßung nach einer Pause; ein Moment ersetzt sie (R4)
+ * - Schlüpfen, Entwicklung, Reifung und Altwerden spielen am Vergleich mit dem, was der
+ *   Spieler zuletzt gesehen hat (`Pet.shown`, `moments.ts`): Geschah es bei geschlossener
+ *   App, spielt der Moment beim nächsten Öffnen
+ * - nach einer Pause die Begrüßung; ein Moment ersetzt sie
  *
- * Kennt kein DOM; Zeitgeber und Uhr des Browsers kommen über `performance` und
- * `setTimeout`.
+ * Kennt kein DOM. Von außen kommen Zeitgeber und Uhren des Browsers (`setTimeout`,
+ * `performance`, `Date.now` für das Beleidigtsein) und `Math.random` für Freude und Gewohnheiten.
  */
 import { type ReadonlySignal, signal } from "@preact/signals";
-import { isProud, wantsComfort } from "../../core/actions";
-import { formOf, stageOf } from "../../core/forms";
-import { stageDone, stageMinutesLeft } from "../../core/lifespan";
+import { isProud, wantsComfort } from "../../core/state";
 import { traitsOf } from "../../core/traits";
 import type {
 	CareKind,
@@ -23,7 +21,6 @@ import type {
 	FormId,
 	Pet,
 	PetState,
-	Shown,
 } from "../../core/types";
 import { DEFERRED } from "../../core/whining";
 import type { CharacterName, TouchZone } from "../../scene/character";
@@ -31,13 +28,13 @@ import { HATCHED_STEPS } from "../../scene/egg";
 import {
 	characterFor,
 	greetingFor,
+	lookOf,
 	moodFor,
 	type Outcome,
 	outcomeOf,
 } from "../../scene/expression";
 import { HEFT, heftOf, pants, slowness } from "../../scene/heft";
 import { type Look, lookFor } from "../../scene/looks";
-import type { ChangeStyle } from "../../scene/moments";
 import type { MoodName } from "../../scene/moods";
 import {
 	habitChance,
@@ -69,7 +66,6 @@ import {
 } from "../../scene/reactions";
 import type { Stage } from "../../scene/stage";
 import { bathMood } from "./bath";
-import { counts } from "./blossoms";
 import {
 	type AwayEvent,
 	type AwayLine,
@@ -77,22 +73,23 @@ import {
 	isAwayEvent,
 	planGreeting,
 } from "./greeting";
+import {
+	type Change,
+	evolvesSoon,
+	lookOfShown,
+	momentOf,
+	pendingMoment,
+	STYLES,
+	shownOf,
+} from "./moments";
+import { pickAt } from "./pick";
 import type { Need, PlaceName } from "./places";
+import { countsForMood, type Result } from "./rounds";
 import type { Session } from "./session";
+import { createSulk } from "./sulk";
+import { createTimers } from "./timers";
 import { learned, type TrickId } from "./tricks";
-import type { Act, MiniGame } from "./wishes";
-
-const ACTS: readonly string[] = [
-	"stroke",
-	"toy",
-	"meal",
-	"snack",
-	"wash",
-	"clean",
-	"play",
-	"medicine",
-];
-const isAct = (care: string): care is Act => ACTS.includes(care);
+import { type Act, isCareAct, type MiniGame } from "./wishes";
 
 export interface Director {
 	/** Figur und Fassung für die Szene; `undefined`, bis der Spielstand da ist. */
@@ -101,41 +98,41 @@ export interface Director {
 	readonly hatchedAt: ReadonlySignal<number>;
 	/** Zuletzt gespielte Entwicklung, für den Namen der Form (`at`: `performance.now()`). */
 	readonly announced: ReadonlySignal<Announcement | undefined>;
-	/** Ein großer Moment dimmt den Raum (M3.19, CC2): Schlüpfen und Entwicklung bis zum Höhepunkt. */
+	/** Ein großer Moment dimmt den Raum: Schlüpfen und Entwicklung bis zum Höhepunkt. */
 	readonly dimmed: ReadonlySignal<boolean>;
 	/**
-	 * Ein Schlüpfen oder eine Entwicklung läuft (M3.19): Bis die Freude vorbei ist, bleibt das
-	 * Licht an, auch wenn das Baby gleich schlafen will.
+	 * Ein Schlüpfen oder eine Entwicklung läuft: Bis die Freude vorbei ist, bleibt das Licht an,
+	 * auch wenn das Baby gleich schlafen will.
 	 */
 	readonly staged: ReadonlySignal<boolean>;
-	/** Nach dem Abschied: was die Erinnerungskarte zeigt (M2.7 c). */
+	/** Nach dem Abschied: was die Erinnerungskarte zeigt. */
 	readonly memory: ReadonlySignal<Memory | undefined>;
-	/** Zuletzt gespielte Begrüßung (M2.8), für die kleine Zeile und den Fingerzeig danach. */
+	/** Zuletzt gespielte Begrüßung, für die kleine Zeile und den Fingerzeig danach. */
 	readonly greeted: ReadonlySignal<Greeted | undefined>;
 	/**
-	 * Der Spieler ist da (Laden oder Rückkehr aus dem Hintergrund): Nach einer Pause
-	 * begrüßt Mochipo ihn, sobald die Bühne bereit ist. Steht ein Moment an, nicht (R4).
-	 */
-	greet(): void;
-	/**
-	 * Eine Bedürfnis-Blase ruft neu (M4.1, CP3): Mochipo meldet sich mit seinem Laut dazu. Nicht
-	 * im Schlaf, nicht als Ei und nicht, während es gerade reagiert.
-	 */
-	call(need: Need): void;
-	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
-	retry(): void;
-	/**
-	 * Zuletzt getane Handlung (Kraulen, Ball, Füttern, gewonnene Runde …): für die Wünsche
-	 * (M2.15 b), Mochipos Einfälle (d) und die Fundstücke (e).
+	 * Zuletzt getane Handlung (Kraulen, Ball, Füttern, gewonnene Runde …): für die Wünsche,
+	 * Mochipos Einfälle und die Fundstücke.
 	 */
 	readonly acted: ReadonlySignal<
 		{ readonly act: Act; readonly at: number } | undefined
 	>;
+	/**
+	 * Der Spieler ist da (Laden oder Rückkehr aus dem Hintergrund): Nach einer Pause
+	 * begrüßt Mochipo ihn, sobald die Bühne bereit ist. Steht ein Moment an, nicht.
+	 */
+	greet(): void;
+	/**
+	 * Eine Bedürfnis-Blase ruft neu: Mochipo meldet sich mit seinem Laut dazu. Nicht im Schlaf,
+	 * nicht als Ei und nicht, während es gerade reagiert.
+	 */
+	call(need: Need): void;
+	/** Das Netz ist zurück: Ein Moment, dessen Bild fehlte, versucht es gleich wieder. */
+	retry(): void;
 	/** Meldet eine Handlung, die nicht über `perform` lief (Ball, gewonnene Runde). */
 	note(act: Act): void;
-	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns (M2.9, Aufräumen). */
+	/** Kein Moment läuft oder steht an: Die gezeigte Figur ist die des Kerns. */
 	settled(): boolean;
-	/** Keine Reaktion läuft gerade (für Mochipos eigene Einfälle, M2.15 d). */
+	/** Keine Reaktion läuft gerade (für Mochipos eigene Einfälle). */
 	idle(): boolean;
 	/** Beendet die Vorführung des Abschieds. */
 	endDemo(): void;
@@ -152,7 +149,7 @@ export interface Director {
 	 */
 	perform(
 		care: CareKind,
-		result?: "won" | "lost",
+		result?: Result,
 		activity?: string,
 	): { readonly outcome: Outcome; readonly seconds: number };
 	/** Antippen von Mochipo. Im stolzen Moment ist das Loben. */
@@ -160,32 +157,28 @@ export interface Director {
 	/** Eine kurze Reaktion ohne Pflege (Spiele, Wünsche, Mochipos Einfälle). */
 	react(reaction: Reaction): void;
 	/**
-	 * Freude beim Spielen ohne Eintrag (M2.15 a): jedes Mal etwas anders, je Charakter.
-	 * Sagt, wie lange sie dauert und ob Mochipo den Ball zurückschubsen will.
+	 * Freude beim Spielen ohne Eintrag: jedes Mal etwas anders, je Charakter. Sagt, wie lange
+	 * sie dauert und ob Mochipo den Ball zurückschubsen will.
 	 */
 	joy(): {
 		readonly seconds: number;
 		readonly returnsBall: boolean;
-		/** Brav (M3.16, BN): Statt zurückzuschubsen räumt Mochipo den Ball zur Seite. */
+		/** Brav: Statt zurückzuschubsen räumt Mochipo den Ball zur Seite. */
 		readonly tidiesBall: boolean;
 	};
 	/**
-	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen): ins Log nur, wenn die
-	 * Laune nicht voll ist (O6), sonst Freude oder kurze Enttäuschung. Ein Sieg wird zuletzt
-	 * gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke, M2.15 e).
+	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen, Rezept): ins Log nur,
+	 * wenn die Laune nicht voll ist, sonst Freude oder kurze Enttäuschung. Ein Sieg wird
+	 * zuletzt gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke).
 	 */
-	endRound(result: "won" | "lost", game: Exclude<MiniGame, "tricks">): void;
-	/** Nach Bewegung (etwa einer Übungsrunde): rundlich schnauft Mochipo nach `after` ms (M2.18, AU2). */
+	endRound(result: Result, game: Exclude<MiniGame, "tricks">): void;
+	/** Nach Bewegung (etwa einer Übungsrunde): Rundlich schnauft Mochipo nach `after` ms. */
 	breathless(after: number): void;
-	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer, Q8). */
+	/** Spielt einen Moment vor, ohne den Spielstand zu ändern (Zeitraffer). */
 	demo(moment: DemoMoment): void;
 	stop(): void;
 }
 
-/** Was zwischen dem Gesehenen und dem Jetzt liegt. */
-export type Moment = "none" | "hatch" | Change;
-/** Neue Form oder Stufe, eine Reifung, das Altwerden. */
-export type Change = "evolved" | "matured" | "aged";
 export type DemoMoment = "hatch" | "evolve" | "mature" | "age" | "farewell";
 
 export interface Memory {
@@ -196,7 +189,7 @@ export interface Memory {
 	readonly fresh: boolean;
 	/** Vorführung: Der Knopf beendet sie, statt ein Ei zu legen. */
 	readonly demo: boolean;
-	/** Gelernte Kunststücke (M2.17). */
+	/** Gelernte Kunststücke. */
 	readonly tricks: readonly TrickId[];
 }
 
@@ -205,7 +198,7 @@ export interface Greeted {
 	readonly at: number;
 	/** Dauer der Begrüßung in Sekunden: Danach hüpft die Blase dessen, was Mochipo braucht. */
 	readonly seconds: number;
-	/** Die kleine Zeile, falls es Schönes zu sagen gibt (R1 b). */
+	/** Die kleine Zeile, falls es Schönes zu sagen gibt. */
 	readonly line: AwayLine | undefined;
 }
 
@@ -215,68 +208,11 @@ export interface Announcement {
 	readonly at: number;
 }
 
-/**
- * Der Moment zwischen dem, was der Spieler zuletzt gesehen hat, und dem Jetzt. Lagen
- * mehrere Stufen dazwischen, spielt einer: von dort nach hier (Q2). Ohne gemerkte Stufe
- * (Einträge von vor M2.7 b) zählen nur Form und Reifungen.
- */
-export function momentOf(seen: Shown, now: Shown): Moment {
-	const staged = seen.stage !== undefined && seen.stage !== now.stage;
-	if (seen.form === now.form && !staged) {
-		return seen.growths.join() === now.growths.join() ? "none" : "matured";
-	}
-	if (seen.form === "egg") return "hatch";
-	if (now.stage === "senior" && seen.form === now.form) return "aged";
-	return "evolved";
-}
-
-/** Aussehen zu Form und Reifungen, mit dem Fortschritt der Stufe (Risse des Eis). */
-function lookOf(state: PetState): Look {
-	return lookFor(
-		state.form,
-		state.stage,
-		state.growths,
-		stageDone(stageOf(state.stage), state),
-	);
-}
-
-/** Aussehen dessen, was der Spieler zuletzt gesehen hat. Das Ei kurz vor dem Schlüpfen. */
-function lookOfShown(shown: Shown, state: PetState): Look {
-	const stage = shown.stage ?? formOf(shown.form, state.stage).stage;
-	return lookFor(shown.form, stage, shown.growths, 1);
-}
-
-/**
- * Vorboten (M3.19, CC1): So viele Minuten vor einer Entwicklung schimmert das Blättchen und
- * Mochipo ist zappelig. Platzhalter.
- */
-const FOREWARN_MINUTES = 6 * 60;
-/** Stufen, nach denen eine neue Form kommt; das Ei schlüpft, der Senior altert nicht weiter. */
-const EVOLVING: readonly string[] = ["baby", "child", "teen"];
-
-/**
- * Steht eine Entwicklung bald an (CC1)? Auch, wenn ihre Zeit schon um ist und sie nur noch
- * wartet, bis Mochipo aufwacht (der Kern wechselt die Stufe nur wach).
- */
-export function evolvesSoon(
-	state: PetState,
-	minutes = FOREWARN_MINUTES,
-): boolean {
-	if (state.death || !EVOLVING.includes(state.stage)) return false;
-	return stageMinutesLeft(stageOf(state.stage), state) <= minutes;
-}
-
-/** Art des Ablaufs je Wechsel (CC5): neue Form, Reifeform mit Blüten, Altwerden ruhig. */
-const STYLES: Readonly<Record<Change, ChangeStyle>> = {
-	evolved: "evolve",
-	matured: "bloom",
-	aged: "age",
-};
 /** So lange nach dem Erscheinen der Figur beginnt die Begrüßung (Platzhalter). */
 const GREET_DELAY_MS = 500;
 /**
- * Ruft eine Blase neu, meldet sich Mochipo selbst (M4.1, CP3) – kein Ton der Bedienung. Hunger
- * und Müdigkeit klingen wie die Stimmung dazu; Laune und Schmutz haben eigene Laute.
+ * Ruft eine Blase neu, meldet sich Mochipo selbst, kein Ton der Bedienung. Hunger und
+ * Müdigkeit klingen wie die Stimmung dazu; Laune und Schmutz haben eigene Laute.
  */
 const CALLS: Readonly<Record<Need, Reaction>> = {
 	hunger: { seconds: 0.8, sound: "hmhm" },
@@ -296,17 +232,8 @@ const LET_DOWN: Reaction = { seconds: 1.2, eyes: "closed", mouth: "frown" };
 const HEFT_STEP = 0.005;
 /** Nach der Serie von Balltreffern so lange bis zum Schnaufen (ms): erst die Freude. */
 const BALL_PANT_DELAY_MS = 1600;
-
-/**
- * Beleidigt (M3.16, BN, Platzhalter): So lange muss Hunger oder Traurigkeit zu sehen sein,
- * und so kurz darf das, was der Spieler derweil tat, zurückliegen. War die Stimmung so lange
- * nicht zu sehen, fängt es neu an (eine Rückkehr).
- */
-const SULK_AFTER_MS = 60_000;
-/** Brav (BN): Nach so einem Anteil der Treffer kommt die Gewohnheit „Ball wegräumen“ in Frage. */
+/** Brav: Nach so einem Anteil der Treffer kommt die Gewohnheit „Ball wegräumen“ in Frage. */
 const TIDY_SHARE = 0.3;
-const SULK_ACT_MS = 120_000;
-const NEEDY_GAP_MS = 5 * 60_000;
 
 /** Schlüssel der Eigenheiten, gerundet: Kleine Schwankungen melden nichts Neues. */
 const quirkKey = (quirks: StageQuirks) =>
@@ -317,50 +244,89 @@ const quirkKey = (quirks: StageQuirks) =>
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
+/** Was die Erinnerungskarte zeigt. */
+const memoryOf = (
+	state: PetState,
+	tricks: Pet["tricks"],
+	cause: DeathCause,
+	fresh: boolean,
+	demo: boolean,
+): Memory => ({
+	form: state.form,
+	livedMinutes: state.livedMinutes,
+	cause,
+	fresh,
+	demo,
+	tricks: learned(tricks),
+});
+
 export function createDirector(
 	session: Session,
 	place: ReadonlySignal<PlaceName>,
 ): Director {
-	/** Eine Begrüßung ist angesetzt und beginnt gleich. */
-	let greetingSoon = false;
 	const look = signal<Look | undefined>(undefined);
-	let stage: Stage | undefined;
-	let character: CharacterName | undefined;
-	/** Zuletzt an die Bühne gemeldete Eigenheiten (M3.16) und ihr Schlüssel. */
-	let quirks: StageQuirks | undefined;
-	let quirksKey: string | undefined;
-	/** Andenken (M3.18): die Vorlieben je Stufe, wie die Bühne sie zeigt. */
-	let keepsakes: readonly string[] = [];
-	let keepsakesKey: string | undefined;
-	/**
-	 * Beleidigt (M3.16, BN): seit wann Hunger oder Traurigkeit zu sehen ist, wann zuletzt
-	 * (um eine Rückkehr zu erkennen) und wann der Spieler zuletzt etwas anderes tat.
-	 */
-	let needySince: number | undefined;
-	let needySeen = 0;
-	let needyActAt: number | undefined;
-	/** Zuletzt an die Bühne gemeldetes Gewicht (M2.18), −1 bis 1, und von welchem Tier. */
-	let heft: number | undefined;
-	let heftPet: string | undefined;
-	let shownMood: MoodName | undefined;
-	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
-	let busyUntil = 0;
-	/** Ein Moment läuft (Schlüpfen): Bis er vorbei ist, bleibt die Figur, wie sie ist. */
-	let playing = false;
 	const hatchedAt = signal(0);
 	const announced = signal<Announcement | undefined>(undefined);
 	const dimmed = signal(false);
 	const staged = signal(false);
+	const memory = signal<Memory | undefined>(undefined);
+	const greeted = signal<Greeted | undefined>(undefined);
+	const acted = signal<{ readonly act: Act; readonly at: number } | undefined>(
+		undefined,
+	);
+	const timers = createTimers();
+	const { later } = timers;
+	const sulk = createSulk(() => Date.now());
+
+	let stage: Stage | undefined;
+	let character: CharacterName | undefined;
+	/** Zuletzt an die Bühne gemeldete Eigenheiten und ihr Schlüssel. */
+	let quirks: StageQuirks | undefined;
+	let quirksKey: string | undefined;
+	/** Andenken: die Vorlieben je Stufe, wie die Bühne sie zeigt. */
+	let keepsakes: readonly string[] = [];
+	let keepsakesKey: string | undefined;
+	/** Zuletzt an die Bühne gemeldetes Gewicht, −1 bis 1, und von welchem Tier. */
+	let heft: number | undefined;
+	let heftPet: string | undefined;
+	/** Zuletzt an die Bühne gemeldete Vorboten einer Entwicklung. */
+	let anticipation = false;
+	let shownMood: MoodName | undefined;
+	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
+	let busyUntil = 0;
+	/** Ein Moment läuft: Bis er vorbei ist, bleibt die Figur, wie sie ist. */
+	let playing = false;
 	/**
 	 * Laufende Nummer des großen Moments: Ein Zeitgeber setzt `dimmed` und `staged` nur für
 	 * seinen eigenen Moment zurück, nie für einen neueren.
 	 */
 	let momentRun = 0;
-	/** Ein großer Moment beginnt: Licht bleibt an, der Raum dimmt (`dim`). */
-	function beginMoment(dim: boolean): number {
+	/** Schlafen, Aufwachen und Ende einer Pause der letzten Zeit, für die kleine Zeile; nur vom Tier `awayOf`. */
+	let away: AwayEvent[] = [];
+	let awayOf: string | undefined;
+	/** Eine Begrüßung wartet auf die Bühne. */
+	let dueGreeting: GreetingPlan | undefined;
+	/** Eine Begrüßung ist angesetzt und beginnt gleich. */
+	let greetingSoon = false;
+	/** Für dieses „zuletzt hingesehen“ ist schon begrüßt: Laden und Sichtbarwerden melden sich beide. */
+	let greetedFor: number | undefined;
+	/** Vorher kein neuer Versuch, einen Moment zu spielen, dessen Bild fehlte (`performance.now()`). */
+	let retryAt = 0;
+	/** Balltreffer hintereinander und wann der letzte war. */
+	let hits = 0;
+	let lastHitAt = Number.NEGATIVE_INFINITY;
+	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
+	let lastJoy: number | undefined;
+	/** Nächster müder Einfall (`performance.now()`). */
+	let nextTiredAt = 0;
+	/** Der zuletzt mit einem Sternchen gezeigte Faktor der Erziehung, als Schlüssel. */
+	let shownLesson: string | undefined;
+
+	/** Ein großer Moment beginnt: Das Licht bleibt an, der Raum dimmt. */
+	function beginMoment(): number {
 		momentRun++;
 		staged.value = true;
-		dimmed.value = dim;
+		dimmed.value = true;
 		return momentRun;
 	}
 	/** Höhepunkt des Moments `run`: Das Licht im Raum kommt zurück. */
@@ -373,27 +339,11 @@ export function createDirector(
 		staged.value = false;
 		dimmed.value = false;
 	}
-	/** Zuletzt an die Bühne gemeldete Vorboten (CC1). */
-	let anticipation = false;
-	const memory = signal<Memory | undefined>(undefined);
-	const greeted = signal<Greeted | undefined>(undefined);
-	/** Schlafen, Aufwachen und Ende einer Pause der letzten Zeit, für die kleine Zeile; nur vom Tier `awayOf`. */
-	let away: AwayEvent[] = [];
-	let awayOf: string | undefined;
-	/** Eine Begrüßung wartet auf die Bühne. */
-	let dueGreeting: GreetingPlan | undefined;
-	/** Für dieses „zuletzt hingesehen“ ist schon begrüßt: Laden und Sichtbarwerden melden sich beide. */
-	let greetedFor: number | undefined;
-	/** Vorher kein neuer Versuch, einen Moment zu spielen, dessen Bild fehlte (`performance.now()`). */
-	let retryAt = 0;
-	/** Zuletzt getane Handlung, für die Wünsche (M2.15 b). */
-	const acted = signal<{ readonly act: Act; readonly at: number } | undefined>(
-		undefined,
-	);
+
 	function note(act: Act) {
 		const now = performance.now();
 		acted.value = { act, at: now };
-		// Eine Serie von Balltreffern macht ein rundliches Mochipo außer Puste (M2.18, AU2)
+		// Eine Serie von Balltreffern macht ein rundliches Mochipo außer Puste
 		if (act !== "toy") return;
 		hits = now - lastHitAt <= HEFT.hitGapSeconds * 1000 ? hits + 1 : 1;
 		lastHitAt = now;
@@ -402,13 +352,10 @@ export function createDirector(
 			breathless(BALL_PANT_DELAY_MS);
 		}
 	}
-	/** Balltreffer hintereinander und wann der letzte war (M2.18, AU2). */
-	let hits = 0;
-	let lastHitAt = Number.NEGATIVE_INFINITY;
 
 	/**
-	 * Rundlich ist Mochipo nach dem Spielen außer Puste (M2.18, AS3, AU2): schnauft nach
-	 * `after` ms, so lange, wie seine Bewegung im Takt der Trägheit dauert.
+	 * Rundlich ist Mochipo nach dem Spielen außer Puste: schnauft nach `after` ms, so lange, wie
+	 * seine Bewegung im Takt der Trägheit dauert.
 	 */
 	function breathless(after: number) {
 		if (heft === undefined || !pants(heft)) return;
@@ -419,27 +366,11 @@ export function createDirector(
 				react({ ...PANTING, seconds: PANTING.seconds * slow });
 		}, after);
 	}
-	/** Zuletzt gezeigte Freude, damit sie sich nicht direkt wiederholt. */
-	let lastJoy: number | undefined;
-	/** Nächster müder Einfall (`performance.now()`), AE1 c. */
-	let nextTiredAt = 0;
-	const timers = new Set<number>();
-
-	function later(action: () => void, milliseconds: number) {
-		const id = window.setTimeout(() => {
-			timers.delete(id);
-			action();
-		}, milliseconds);
-		timers.add(id);
-	}
-
-	/** Der zuletzt mit einem Sternchen gezeigte Faktor der Erziehung (M3.22), als Schlüssel. */
-	let shownLesson: string | undefined;
 
 	/**
-	 * Hat eben ein Faktor der Erziehung gezählt (M3.22), bekommt die Reaktion darauf ein
-	 * Sternchen. Beim Nein kommt es erst nach dem Schmollen, wenn Mochipo den Kopf hinhält.
-	 * Nur in der Minute, in der er zählte – ein alter Eintrag zeigt nichts mehr.
+	 * Hat eben ein Faktor der Erziehung gezählt, bekommt die Reaktion darauf ein Sternchen. Beim
+	 * Nein kommt es erst nach dem Schmollen, wenn Mochipo den Kopf hinhält. Nur in der Minute,
+	 * in der er zählte – ein alter Eintrag zeigt nichts mehr.
 	 */
 	function starred(reaction: Reaction): Reaction {
 		const state = session.state.value;
@@ -469,7 +400,7 @@ export function createDirector(
 		}
 	}
 
-	/** Eine brave Gewohnheit (BH, BN): ab 50 % Erziehung, mit steigender öfter. */
+	/** Eine brave Gewohnheit: ab halber Erziehung, mit steigender öfter. */
 	const habit = () =>
 		Math.random() < habitChance(session.state.value?.discipline ?? 0);
 
@@ -480,6 +411,12 @@ export function createDirector(
 
 	function show(next: Look) {
 		if (!sameLook(look.value, next)) look.value = next;
+	}
+
+	/** Zeigt `next` sofort, auf der Bühne `on` und für die Szene. */
+	function put(on: Stage, next: Look) {
+		look.value = next;
+		on.setLook(next);
 	}
 
 	/**
@@ -497,13 +434,11 @@ export function createDirector(
 	}
 
 	/**
-	 * Figur und Charakter passend zum Zustand. Weicht er von dem ab, was der Spieler
-	 * zuletzt gesehen hat, spielt der Moment dazwischen: Schlüpfen, Entwicklung, Reifung
-	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
+	 * Meldet der Bühne, was sich geändert hat: Vorboten einer Entwicklung, Charakter,
+	 * Eigenheiten (Vorlieben und Lebenskraft), Andenken je Stufe und das Gewicht. Nur, was neu
+	 * ist; vom Gewicht nur, was man sehen kann, und ein neues Tier gleich richtig.
 	 */
-	function follow(state: PetState, pet: Pet) {
-		gather(pet);
-		// Vorboten einer Entwicklung (CC1): nur melden, wenn es sich ändert
+	function report(state: PetState, pet: Pet) {
 		const soon = evolvesSoon(state);
 		if (soon !== anticipation) {
 			anticipation = soon;
@@ -515,7 +450,6 @@ export function createDirector(
 			character = next;
 			stage?.setCharacter(next);
 		}
-		// Eigenheiten (M3.16): Vorlieben und Lebenskraft; nur melden, wenn sich etwas ändert
 		const nextQuirks = quirksOf(traits, vigorOf(state));
 		const key = quirkKey(nextQuirks);
 		if (key !== quirksKey) {
@@ -523,7 +457,6 @@ export function createDirector(
 			quirks = nextQuirks;
 			stage?.setQuirks(nextQuirks);
 		}
-		// Andenken (M3.18): je Stufe eins; nur melden, wenn ein neues dazukommt
 		const nextKeepsakes = state.keepsakes.map((each) => each.preference);
 		const keepsakeKey = nextKeepsakes.join(",");
 		if (keepsakeKey !== keepsakesKey) {
@@ -531,7 +464,6 @@ export function createDirector(
 			keepsakes = nextKeepsakes;
 			stage?.setKeepsakes(nextKeepsakes);
 		}
-		// Gewicht (M2.18): nur melden, was man sehen kann; ein neues Tier gleich richtig
 		const nextHeft = heftOf(state);
 		const newPet = heftPet !== pet.id;
 		heftPet = pet.id;
@@ -539,6 +471,16 @@ export function createDirector(
 			heft = nextHeft;
 			stage?.setHeft(nextHeft, newPet);
 		}
+	}
+
+	/**
+	 * Figur und Charakter passend zum Zustand. Weicht er von dem ab, was der Spieler
+	 * zuletzt gesehen hat, spielt der Moment dazwischen: Schlüpfen, Entwicklung, Reifung
+	 * oder Altwerden. Erst danach gilt das Jetzt als gesehen.
+	 */
+	function follow(state: PetState, pet: Pet) {
+		gather(pet);
+		report(state, pet);
 		if (playing) return;
 		if (state.death) {
 			dueGreeting = undefined;
@@ -546,28 +488,24 @@ export function createDirector(
 			return;
 		}
 		// Ein neues Ei nach dem Abschied. Die Bühne holt die alte Figur nicht zurück: Sie bleibt fort, bis
-		// das Ei erscheint – sonst spräche das Ei einen Augenblick mit ihrer Stimme (M4.1)
+		// das Ei erscheint – sonst spräche das Ei einen Augenblick mit ihrer Stimme
 		if (memory.value) memory.value = undefined;
-		const now: Shown = {
-			form: state.form,
-			stage: state.stage,
-			growths: state.growths,
-		};
+		const now = shownOf(state);
 		const seen = pet.shown ?? now;
 		const moment = momentOf(seen, now);
 		if (moment === "none") {
 			show(lookOf(state));
-			// Auch ohne Moment: die Stufe nachtragen, die ältere Einträge nicht kennen
+			// Auch ohne Moment: die Stufe nachtragen, die ältere Spielstände nicht kennen
 			if (!pet.shown || seen.stage === undefined) session.markShown(now);
 			return;
 		}
-		// Ein Moment ist die Begrüßung (R4): Eine wartende verfällt
+		// Ein Moment ist die Begrüßung: Eine wartende verfällt
 		dueGreeting = undefined;
 		// Bis die Bühne da ist, steht das Gesehene (das Ei mit allen Rissen)
 		const from = lookOfShown(seen, state);
 		show(from);
 		if (!stage) return;
-		// Fehlte eben ein Bild, wartet der Moment noch (T3 a)
+		// Fehlte eben ein Bild, wartet der Moment noch
 		if (performance.now() < retryAt) return;
 		retryAt = 0;
 		const seenNow = () => session.markShown(now);
@@ -577,28 +515,22 @@ export function createDirector(
 	}
 
 	/**
-	 * Abschied (M2.7 c): Mochipo schläft ein, wird hell und steigt als Licht auf; danach die
+	 * Abschied: Mochipo schläft ein, wird hell und steigt als Licht auf; danach die
 	 * Erinnerungskarte. War er schon zu sehen (`shown.gone`), gleich die Karte.
 	 */
 	function farewell(state: PetState, pet: Pet) {
-		show(lookOf(state));
+		const last = lookOf(state);
+		show(last);
 		const death = state.death;
 		if (!death || !stage || memory.value) return;
-		const card = (fresh: boolean): Memory => ({
-			form: state.form,
-			livedMinutes: state.livedMinutes,
-			cause: death.cause,
-			fresh,
-			demo: false,
-			tricks: learned(pet.tricks),
-		});
+		const card = (fresh: boolean) =>
+			memoryOf(state, pet.tricks, death.cause, fresh, false);
 		if (pet.shown?.gone) {
 			void stage.fadeAway(false);
 			memory.value = card(false);
 			return;
 		}
 		const on = stage;
-		const last = lookOf(state);
 		playing = true;
 		// Erst muss die Figur zu sehen sein, dann schläft sie ein und wird zum Licht
 		void on
@@ -612,20 +544,15 @@ export function createDirector(
 			.then(() => {
 				playing = false;
 				if (stage !== on) return;
-				session.markShown({
-					form: state.form,
-					stage: state.stage,
-					growths: state.growths,
-					gone: true,
-				});
+				session.markShown({ ...shownOf(state), gone: true });
 				memory.value = card(true);
 			});
 	}
 
 	/**
-	 * Entwicklung (M2.7 b): Mochipo hellt zur Silhouette auf, die Form wechselt auf dem
-	 * hellsten Punkt, dann Freudenhüpfer und der Name der Form. Reifung und Altwerden in
-	 * der kurzen Fassung. Ohne `onSwap` ist es eine Vorführung.
+	 * Entwicklung: Mochipo hellt zur Silhouette auf, die Form wechselt auf dem hellsten Punkt,
+	 * dann Freudenhüpfer und der Name der Form. Reifung und Altwerden in der kurzen Fassung.
+	 * Ohne `onSwap` ist es eine Vorführung.
 	 */
 	async function change(
 		on: Stage,
@@ -640,7 +567,7 @@ export function createDirector(
 			await on.prepare([...new Set([from.figure, to.figure])]);
 		} catch (error) {
 			console.error(error);
-			// Fehlt das Bild der neuen Form (offline), bleibt die alte stehen (T3 a)
+			// Fehlt das Bild der neuen Form (offline), bleibt die alte stehen
 			if (onSwap) {
 				waitForImages(on, from);
 				return;
@@ -650,17 +577,14 @@ export function createDirector(
 			playing = false;
 			return;
 		}
-		look.value = from;
-		on.setLook(from);
-		// Groß (CC2): Der Raum dimmt bis zum Höhepunkt; das Altwerden bleibt ruhig (CC5)
-		// Das Altwerden bleibt ruhig: kein Dimmen, das Licht bleibt, wie es ist (CC5)
+		put(on, from);
+		// Groß: Der Raum dimmt bis zum Höhepunkt. Das Altwerden bleibt ruhig, das Licht bleibt, wie es ist
 		const style = STYLES[kind];
-		const run = style === "age" ? undefined : beginMoment(true);
+		const run = style === "age" ? undefined : beginMoment();
 		// Der Raum hellt auf dem Höhepunkt auf, den die Bühne bestimmt (nicht die Wanduhr)
 		await on.transform(() => {
 			if (run !== undefined) brighten(run);
-			look.value = to;
-			on.setLook(to);
+			put(on, to);
 			onSwap?.();
 		}, style);
 		const demo = onSwap === undefined;
@@ -685,19 +609,21 @@ export function createDirector(
 	}
 
 	/**
-	 * Schlüpfen (M2.7, seit M3.19 groß, CC3): Das Ei rüttelt, leuchtet und springt auf; das Baby
-	 * blinzelt, schaut sich um und gibt seinen ersten Laut. Immer der ganze Ablauf, ob es vor den
-	 * Augen des Spielers schlüpft oder beim Öffnen.
+	 * Schlüpfen: Das Ei rüttelt, leuchtet und springt auf; das Baby blinzelt, schaut sich um und
+	 * gibt seinen ersten Laut. Immer der ganze Ablauf, ob es vor den Augen des Spielers schlüpft
+	 * oder beim Öffnen.
 	 */
 	async function hatch(on: Stage, baby: Look, onBurst?: () => void) {
 		playing = true;
+		// Das Ei kurz vor dem Schlüpfen, mit allen Rissen
+		const egg = lookFor("egg", "egg", [], 1);
 		try {
 			await on.prepare(["egg", baby.figure]);
 		} catch (error) {
 			console.error(error);
-			// Fehlt das Bild des Babys (offline), bleibt das Ei stehen (T3 a)
+			// Fehlt das Bild des Babys (offline), bleibt das Ei stehen
 			if (onBurst) {
-				waitForImages(on, lookFor("egg", "egg", [], 1));
+				waitForImages(on, egg);
 				return;
 			}
 		}
@@ -705,20 +631,20 @@ export function createDirector(
 			playing = false;
 			return;
 		}
-		const egg = lookFor("egg", "egg", [], 1);
-		look.value = egg;
-		on.setLook(egg);
-		// Groß (CC3): Das Ei rüttelt, leuchtet, ist still und springt auf; der Raum dimmt bis dahin
-		const run = beginMoment(true);
+		put(on, egg);
+		// Das Ei rüttelt, leuchtet, ist still und springt auf; der Raum dimmt bis dahin
+		const run = beginMoment();
+		const done = () => {
+			playing = false;
+			endMoment(run);
+		};
 		await on.hatch(() => {
 			brighten(run);
-			look.value = baby;
-			on.setLook(baby);
+			put(on, baby);
 			onBurst?.();
 		});
 		if (stage !== on) {
-			playing = false;
-			endMoment(run);
+			done();
 			return;
 		}
 		// Erst die Freude, dann die Stimmung des Kerns (auch wenn es gleich schlafen will)
@@ -731,47 +657,17 @@ export function createDirector(
 		later(() => on.glance(1, glance), (eyesClosed + glance) * 1000);
 		later(() => {
 			if (stage !== on) {
-				playing = false;
-				endMoment(run);
+				done();
 				return;
 			}
 			// Die Freude spielt zu Ende, dann zeigt die Bühne, was ist; danach der Fingerzeig
 			react(HATCHED);
 			later(() => {
-				playing = false;
-				endMoment(run);
+				done();
 				hatchedAt.value = performance.now();
 				sync();
 			}, HATCHED.seconds * 1000);
 		}, joy * 1000);
-	}
-
-	/**
-	 * Beleidigt (M3.16, BN): Ist Hunger oder Traurigkeit eine Weile zu sehen und der Spieler
-	 * tut derweil etwas anderes, dreht Mochipo sich weg. Nie wegen Abwesenheit (R3): Wer
-	 * zurückkommt, fängt neu an, und es zählt nur, was er eben getan hat.
-	 */
-	function sulked(mood: MoodName, state: PetState): MoodName {
-		// Die Wanduhr: Sie läuft auch, während das Gerät schläft – eine Rückkehr ist dann alt
-		const now = Date.now();
-		// Wer nicht da ist (kein Besuch in den letzten Minuten, `presentUntil` im Kern), fängt
-		// beim nächsten Mal neu an (R3)
-		const present = state.minute <= state.presentUntil;
-		if ((mood !== "hungry" && mood !== "sad") || !present) {
-			needySince = undefined;
-			needyActAt = undefined;
-			return mood;
-		}
-		if (needySince === undefined || now - needySeen > NEEDY_GAP_MS) {
-			needySince = now;
-			needyActAt = undefined;
-		}
-		needySeen = now;
-		const ignored =
-			needyActAt !== undefined &&
-			now - needyActAt <= SULK_ACT_MS &&
-			now - needySince >= SULK_AFTER_MS;
-		return ignored ? "sulky" : mood;
 	}
 
 	/**
@@ -785,7 +681,7 @@ export function createDirector(
 		follow(state, pet);
 		if (!stage || playing) return;
 		const next = bathMood(
-			sulked(moodFor(state, pet), state),
+			sulk.mood(moodFor(state, pet), state),
 			state,
 			place.value,
 		);
@@ -800,29 +696,28 @@ export function createDirector(
 			return;
 		}
 		shownMood = next;
-		// Steht eine Begrüßung an, wechselt die Stimmung leise (M4.1, CP2 b): Nie sprechen zwei Laute
-		// zugleich, und sonst bliebe die Begrüßung stumm
+		// Steht eine Begrüßung an, wechselt die Stimmung leise: Nie sprechen zwei Laute zugleich,
+		// und sonst bliebe die Begrüßung stumm
 		stage.setMood(next, quiet || dueGreeting !== undefined || greetingSoon);
 		welcome();
 	}
 
 	/**
-	 * Ein Moment konnte nicht spielen, weil ein Bild fehlt (offline, M2.9 T3 a): Das
-	 * Gesehene bleibt stehen und gilt nicht als vorbei. Neuer Versuch nach `RETRY_MS` oder
-	 * sobald das Netz zurück ist (`retry`).
+	 * Ein Moment konnte nicht spielen, weil ein Bild fehlt (offline): Das Gesehene bleibt
+	 * stehen und gilt nicht als vorbei. Neuer Versuch nach `RETRY_MS` oder sobald das Netz
+	 * zurück ist (`retry`).
 	 */
 	function waitForImages(on: Stage, seen: Look) {
 		playing = false;
 		retryAt = performance.now() + RETRY_MS;
 		if (stage !== on) return;
-		look.value = seen;
-		on.setLook(seen);
+		put(on, seen);
 	}
 
-	/** Müde, aber lebendig (AE1 c): ab und zu ein Gähnen, Augenreiben oder Einnicken. */
+	/** Müde, aber lebendig: ab und zu ein Gähnen, Augenreiben oder Einnicken. */
 	function tiredAct() {
 		if (shownMood !== "tired" || !stage || playing) return;
-		// Nicht in die halbe Sekunde vor einer Begrüßung: Ihr Laut entfiele sonst (M4.1)
+		// Nicht in die halbe Sekunde vor einer Begrüßung: Ihr Laut entfiele sonst
 		if (greetingSoon || dueGreeting) return;
 		const now = performance.now();
 		if (now < busyUntil) return;
@@ -830,9 +725,7 @@ export function createDirector(
 			if (nextTiredAt === 0) nextTiredAt = now + TIRED_EVERY_MS[0];
 			return;
 		}
-		const act =
-			TIRED_ACTS[Math.floor(Math.random() * TIRED_ACTS.length)] ??
-			TIRED_ACTS[0];
+		const act = pickAt(TIRED_ACTS, Math.random());
 		if (act) react(act);
 		const [from, to] = TIRED_EVERY_MS;
 		nextTiredAt = now + from + Math.random() * (to - from);
@@ -865,8 +758,8 @@ export function createDirector(
 		}, GREET_DELAY_MS);
 	}
 
-	function perform(care: CareKind, result?: "won" | "lost", activity?: string) {
-		// Was genau (M3.13, AX1): Spiel, Gericht, Spielzeug – eine ID aus dem Katalog
+	function perform(care: CareKind, result?: Result, activity?: string) {
+		// Was genau: Spiel, Gericht, Spielzeug – eine ID aus dem Katalog
 		const named = activity === undefined ? {} : { activity };
 		const before = session.state.value;
 		const refused =
@@ -877,7 +770,7 @@ export function createDirector(
 						...named,
 					});
 		const now = session.state.value;
-		// Verweigert Mochipo den Handgriff, quengelt es jetzt (M3.15): nichts ist geschehen
+		// Verweigert Mochipo den Handgriff, quengelt es jetzt: nichts ist geschehen
 		const balked =
 			refused === undefined &&
 			!before?.whining &&
@@ -887,30 +780,29 @@ export function createDirector(
 		const outcome = balked
 			? "balked"
 			: outcomeOf(care, refused !== undefined, result);
-		if (refused === undefined && !balked && isAct(care)) note(care);
-		// Im Schlaf macht nur das Saubermachen etwas, und das leise (W4); Licht aus zur
-		// Zubettgehzeit bringt Mochipo ins Bett (AE1 a)
-		// Wieder gesund (M3.16): Aufpäppeln macht Freude. Wer gegessen hat, kaut erst
+		if (refused === undefined && !balked && isCareAct(care)) note(care);
+		// Wieder gesund: Aufpäppeln macht Freude. Wer gegessen hat, kaut erst
 		const recovered =
 			before !== undefined &&
 			before.health !== "healthy" &&
 			now?.health === "healthy";
 		const eating = outcome === "ate" || outcome === "snacked";
 		const tuckedIn = outcome === "sleeps" && now && !now.asleep;
+		// Im Schlaf macht nur das Saubermachen etwas, und das leise; Licht aus zur Zubettgehzeit
+		// bringt Mochipo ins Bett, ein braves mit einem „gute Nacht“-Wiegen statt nur zu gähnen
 		const reaction =
 			recovered && !eating
 				? RECOVERED
 				: outcome === "cleaned" && now?.asleep
 					? CLEANED_ASLEEP
 					: tuckedIn
-						? // Brav (BN): ein „gute Nacht“-Wiegen statt nur zu gähnen
-							habit()
+						? habit()
 							? GOOD_NIGHT
 							: TUCKED_IN
 						: REACTIONS[outcome];
 		if (recovered && eating && reaction)
 			later(() => whenFree(RECOVERED), reaction.seconds * 1000);
-		// Brav (BN): nach dem Essen eine kleine Verbeugung
+		// Brav: nach dem Essen eine kleine Verbeugung
 		else if (outcome === "ate" && reaction && habit())
 			later(() => whenFree(BOW), reaction.seconds * 1000);
 		// Der letzte Fleck ist ab: Mochipo freut sich frisch gewaschen
@@ -921,13 +813,7 @@ export function createDirector(
 			reaction
 		)
 			later(() => react(FRESH), reaction.seconds * 600);
-		// Beleidigt (BN): Was Sattheit oder Laune hebt, ist Kümmern und fängt neu an; wer
-		// derweil etwas anderes tut, zählt
-		if (needySince !== undefined && refused === undefined && before && now) {
-			const cared = now.fullness > before.fullness || now.mood > before.mood;
-			if (cared) needySince = undefined;
-			else needyActAt = Date.now();
-		}
+		if (refused === undefined && before && now) sulk.acted(before, now);
 		// Erst die Stimmung, dann die Reaktion darüber – und nie zwei Laute zugleich
 		sync(speaks(reaction), true);
 		if (reaction) react(reaction);
@@ -948,6 +834,81 @@ export function createDirector(
 			tidiesBall:
 				awake && !returnsBall && Math.random() < TIDY_SHARE && habit(),
 		};
+	}
+
+	/** Streicheln ins Log; angenommen zählt es als Handlung. Danach die Stimmung nachziehen. */
+	function pat(): boolean {
+		const refused = session.write({ kind: "stroke" });
+		if (refused === undefined) note("stroke");
+		sync();
+		return refused === undefined;
+	}
+
+	/** Vorführung ohne Folgen für den Spielstand. */
+	function demo(moment: DemoMoment) {
+		if (!stage || playing) return;
+		const state = session.state.value;
+		if (moment === "hatch") {
+			// Im Ei schlüpft ein Baby
+			const target =
+				state && state.stage !== "egg" && !state.death
+					? lookOf(state)
+					: lookFor("baby", "baby");
+			void hatch(stage, target);
+			return;
+		}
+		if (moment === "farewell") {
+			if (!state || state.death) return;
+			const on = stage;
+			playing = true;
+			on.setMood("asleep", true);
+			void on.fadeAway(true).then(() => {
+				if (stage !== on) {
+					playing = false;
+					return;
+				}
+				memory.value = memoryOf(
+					state,
+					session.pet.value?.tricks,
+					"old-age",
+					true,
+					true,
+				);
+			});
+			return;
+		}
+		if (moment === "evolve") {
+			const form = "child-lively";
+			void change(
+				stage,
+				lookFor("baby", "baby"),
+				lookFor(form, "child"),
+				"evolved",
+				form,
+			);
+			return;
+		}
+		// Reifung und Altwerden an der eigenen Erwachsenenform, sonst an der ausgeglichenen
+		const form =
+			state && (state.stage === "adult" || state.stage === "senior")
+				? state.form
+				: "adult-balanced";
+		if (moment === "mature")
+			void change(
+				stage,
+				lookFor(form, "adult"),
+				lookFor(form, "adult", ["bloom"]),
+				"matured",
+				form,
+			);
+		else
+			void change(
+				stage,
+				lookFor(form, "adult", ["bloom"]),
+				lookFor(form, "senior", ["bloom"]),
+				"aged",
+				form,
+			);
 	}
 
 	return {
@@ -981,19 +942,14 @@ export function createDirector(
 			if (!state || !pet || seenAt === undefined || seenAt === greetedFor)
 				return;
 			greetedFor = seenAt;
-			// Ein Moment ist die Begrüßung (R4)
-			const now: Shown = {
-				form: state.form,
-				stage: state.stage,
-				growths: state.growths,
-			};
-			const moment = momentOf(pet.shown ?? now, now) !== "none";
-			// Erst einsammeln, was in der Abwesenheit geschah: Seit M4.1 plant die Regie, bevor `sync`
-			// läuft, und der Zeile zur Nacht fehlten sonst die Ereignisse (gefunden vom End-to-End-Test)
+			// Ein Moment ist die Begrüßung
+			const moment = pendingMoment(state, pet) !== "none";
+			// Erst einsammeln, was in der Abwesenheit geschah: Die Regie plant, bevor `sync` läuft,
+			// und der Zeile zur Nacht fehlten sonst die Ereignisse
 			gather(pet);
 			// Jede Rückkehr plant neu: Eine liegengebliebene Begrüßung verfällt
 			dueGreeting = planGreeting(state, pet, away, moment);
-			// Erst die Stimmung, dann die Begrüßung: `sync` weiß jetzt, dass eine ansteht (M4.1, CP2 b)
+			// Erst die Stimmung, dann die Begrüßung: `sync` weiß jetzt, dass eine ansteht
 			sync();
 		},
 		call(need) {
@@ -1026,108 +982,35 @@ export function createDirector(
 		},
 		sync: (quiet = false) => sync(quiet),
 		perform,
-		demo(moment) {
-			if (!stage || playing) return;
-			const state = session.state.value;
-			// Vorführung (Q8): ohne Folgen für den Spielstand
-			if (moment === "hatch") {
-				// Im Ei schlüpft ein Baby
-				const target =
-					state && state.stage !== "egg" && !state.death
-						? lookOf(state)
-						: lookFor("baby", "baby");
-				void hatch(stage, target);
-				return;
-			}
-			if (moment === "farewell") {
-				if (!state || state.death) return;
-				const on = stage;
-				playing = true;
-				on.setMood("asleep", true);
-				void on.fadeAway(true).then(() => {
-					if (stage !== on) {
-						playing = false;
-						return;
-					}
-					memory.value = {
-						form: state.form,
-						livedMinutes: state.livedMinutes,
-						cause: "old-age",
-						fresh: true,
-						demo: true,
-						tricks: learned(session.pet.value?.tricks),
-					};
-				});
-				return;
-			}
-			if (moment === "evolve") {
-				const form = "child-lively";
-				void change(
-					stage,
-					lookFor("baby", "baby"),
-					lookFor(form, "child"),
-					"evolved",
-					form,
-				);
-				return;
-			}
-			// Reifung und Altwerden an der eigenen Erwachsenenform, sonst an der ausgeglichenen
-			const form =
-				state && (state.stage === "adult" || state.stage === "senior")
-					? state.form
-					: "adult-balanced";
-			if (moment === "mature")
-				void change(
-					stage,
-					lookFor(form, "adult"),
-					lookFor(form, "adult", ["bloom"]),
-					"matured",
-					form,
-				);
-			else
-				void change(
-					stage,
-					lookFor(form, "adult", ["bloom"]),
-					lookFor(form, "senior", ["bloom"]),
-					"aged",
-					form,
-				);
-		},
+		demo,
 		stroke(zone) {
 			if (playing) return false;
 			const state = session.state.value;
-			// Im Schlaf: wachrütteln, ohne Folgen im Kern (R2 a); eine laufende Reaktion spielt zu Ende
+			// Im Schlaf: wachrütteln, ohne Folgen im Kern; eine laufende Reaktion spielt zu Ende
 			if (state?.asleep && !state.death) {
 				if (performance.now() >= busyUntil) react(ROUSED);
 				return false;
 			}
-			// Müde: Es kuschelt sich in die Hand (AE1 c); gestreichelt ist es trotzdem
+			// Müde: Es kuschelt sich in die Hand; gestreichelt ist es trotzdem
 			if (shownMood === "tired") {
-				if (session.write({ kind: "stroke" }) === undefined) note("stroke");
-				sync();
+				pat();
 				react(SLEEPY_PET);
 				return false;
 			}
-			// Stolzer Moment: Streicheln ist Loben (Philipp, 2026-12-17, I1)
+			// Stolzer Moment: Streicheln ist Loben
 			if (state && isProud(state) && !state.asleep) {
 				perform("praise");
 				return false;
 			}
-			// Nach einem verlorenen Spiel: Streicheln tröstet (M3.22, BI); quengelt es, nicht
+			// Nach einem verlorenen Spiel: Streicheln tröstet; quengelt es, nicht
 			if (state && wantsComfort(state) && !state.asleep && !state.whining) {
-				const refused = session.write({ kind: "stroke" });
-				sync();
-				if (refused !== undefined) return zone !== "head";
-				note("stroke");
+				if (!pat()) return zone !== "head";
 				react(COMFORTED);
 				return false;
 			}
-			// Einen Wunsch erfüllt nur ein angenommenes Streicheln, wie bei jeder Pflege
-			const refused = session.write({ kind: "stroke" });
-			if (refused === undefined) note("stroke");
-			sync();
-			// Am Bauch und an der Seite reagiert Mochipo auch, wenn es nicht als Streicheln zählt
-			return refused === undefined || zone !== "head";
+			// Einen Wunsch erfüllt nur ein angenommenes Streicheln, wie bei jeder Pflege. Am Bauch und
+			// an der Seite reagiert Mochipo auch, wenn es nicht als Streicheln zählt
+			return pat() || zone !== "head";
 		},
 		react,
 		joy,
@@ -1135,16 +1018,15 @@ export function createDirector(
 		endRound(result, game) {
 			const state = session.state.value;
 			let seconds = LET_DOWN.seconds;
-			if (state && counts(state))
+			if (state && countsForMood(state))
 				seconds = perform("play", result, game).seconds;
 			else if (result === "won") seconds = joy().seconds;
 			else react(LET_DOWN);
 			if (result === "won") note("won");
-			// Rundlich ist Mochipo danach außer Puste (M2.18, AS3); Kochen ist keine Bewegung (M3.23)
+			// Rundlich ist Mochipo danach außer Puste; Kochen ist keine Bewegung
 			if (game !== "recipe") breathless(seconds * 1000);
 		},
 		stop() {
-			for (const id of timers) window.clearTimeout(id);
 			timers.clear();
 			greetingSoon = false;
 			// Ohne seine Zeitgeber endet auch ein laufender großer Moment

@@ -2,16 +2,19 @@ import { describe, expect, it } from "vitest";
 import {
 	crackStage,
 	EGG,
+	eggStirring,
 	HATCH,
 	HATCH_BURST,
 	hatchFrame,
 	insideOf,
 	rockDelay,
 	rockKick,
+	SHELL,
+	shardThrow,
 	tapKick,
 } from "./egg";
 
-describe("Das Ei (M3.19)", () => {
+describe("Das Ei", () => {
 	it("liest die Rissstufe aus der Wahl der Ebene", () => {
 		expect(crackStage(undefined)).toBe(0);
 		expect(crackStage("none")).toBe(0);
@@ -19,7 +22,7 @@ describe("Das Ei (M3.19)", () => {
 		expect(crackStage("3")).toBe(3);
 	});
 
-	it("kippelt mit mehr Rissen öfter und kräftiger (CA2)", () => {
+	it("kippelt mit mehr Rissen öfter und kräftiger", () => {
 		expect(rockDelay(3, 0.5)).toBeLessThan(rockDelay(0, 0.5));
 		expect(Math.abs(rockKick(3, 0.9))).toBeGreaterThan(
 			Math.abs(rockKick(0, 0.9)),
@@ -35,7 +38,7 @@ describe("Das Ei (M3.19)", () => {
 		expect(tapKick(0.1)).toBeLessThan(0);
 	});
 
-	it("lässt das Baby schlafen, kurz herausschauen und ab dem zweiten Riss wach sein (CA1)", () => {
+	it("lässt das Baby schlafen, kurz herausschauen und ab dem zweiten Riss wach sein", () => {
 		expect(insideOf(0, 10, 0, 0)).toBe("asleep");
 		expect(insideOf(1, 10, 11, 0)).toBe("awake");
 		expect(insideOf(EGG.awakeFrom, 10, 0, 0)).toBe("awake");
@@ -43,7 +46,7 @@ describe("Das Ei (M3.19)", () => {
 	});
 });
 
-describe("Schlüpfen (M3.19, CC3)", () => {
+describe("Schlüpfen", () => {
 	it("rüttelt immer heftiger und leuchtet dabei auf", () => {
 		const peak = (from: number, to: number) => {
 			let most = 0;
@@ -86,5 +89,40 @@ describe("Schlüpfen (M3.19, CC3)", () => {
 			last = now;
 		}
 		expect(turns / 2).toBeLessThanOrEqual(2);
+	});
+});
+
+describe("Regt sich das Ei?", () => {
+	const still = { value: 0, velocity: 0 };
+
+	it("steht still, solange es nicht kippelt und das Baby ruht", () => {
+		expect(eggStirring(still, 5, 0, 0)).toBe(false);
+		expect(eggStirring({ value: 0.002, velocity: 0.01 }, 5, 0, 0)).toBe(false);
+	});
+
+	it("regt sich, wenn es kippelt oder das Baby schaut oder drückt", () => {
+		expect(eggStirring({ value: 0.05, velocity: 0 }, 5, 0, 0)).toBe(true);
+		expect(eggStirring({ value: 0, velocity: -0.5 }, 5, 0, 0)).toBe(true);
+		expect(eggStirring(still, 5, 6, 0)).toBe(true);
+		expect(eggStirring(still, 5, 0, 6)).toBe(true);
+	});
+});
+
+describe("Splitter und Schale", () => {
+	it("werfen Splitter zur Seite des Würfels, ruhig halb so kräftig", () => {
+		const left = shardThrow(-1, 0.5, 0.5, 0.5, 1);
+		const right = shardThrow(1, 0.5, 0.5, 0.5, 1);
+		expect(left.vx).toBeLessThan(0);
+		expect(right.vx).toBeCloseTo(-left.vx);
+		expect(left.spin).toBeCloseTo(-right.spin);
+		expect(right.vh).toBeGreaterThan(0);
+		const calm = shardThrow(1, 0.5, 0.5, 0.5, 0);
+		expect(calm.vh).toBeCloseTo(right.vh / 2);
+	});
+
+	it("lassen die Hälften der Schale auseinanderfliegen, die obere höher", () => {
+		const [top, bottom] = SHELL.halves;
+		expect(Math.sign(top.vx)).toBe(-Math.sign(bottom.vx));
+		expect(top.vh).toBeGreaterThan(bottom.vh);
 	});
 });

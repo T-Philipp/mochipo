@@ -1,10 +1,11 @@
 /**
- * Kleine WebGL-2-Hilfen der Szene (M0.8, M2.3): ein Programm, Texturen, Gitter.
+ * Kleine WebGL-2-Hilfen der Szene: ein Programm, Texturen, Gitter.
  *
  * Alles, was der Grafik-Kontext hält (Programm, Puffer, Texturen), geht mit ihm verloren.
  * `reset()` legt Programm und Grundzustand neu an; Gitter und Texturen baut die Bühne
  * danach aus ihren Bildern neu auf.
  */
+import { type Color, NO_TINT, type Tint } from "./color";
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -21,8 +22,9 @@ void main() {
 }`;
 
 /*
- * uTint färbt um (Verblassen im Alter, später Skins). Die Farben sind mit Alpha
- * vormultipliziert: Nach dem Umfärben darf kein Kanal über dem Alpha liegen.
+ * uTint färbt um: Verblassen im Alter und Blässe, Gegenstände bei Nacht und im Dimmen, der
+ * Schatten nach dem Boden, die Lichtpünktchen. Die Farben sind mit Alpha vormultipliziert:
+ * Nach dem Umfärben darf kein Kanal über dem Alpha liegen.
  *
  * vEdge glättet die Kanten gezeichneter Flächen (Mund): 0 in der Fläche, ±1 an ihrem
  * Rand. Die Deckkraft fällt über den letzten Bildpunkt vor dem Rand ab – unabhängig
@@ -69,28 +71,26 @@ export interface Mesh {
 	readonly count: number;
 }
 
-/** Farbmatrix, zeilenweise (3 × 3). */
-export type Tint = readonly number[];
-const NO_TINT: Tint = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-
 export interface Painter {
-	readonly gl: WebGL2RenderingContext;
 	/** Nach einem wiederhergestellten Kontext: Programm und Grundzustand neu anlegen. */
 	reset(): void;
+	/** Gibt den Grafikspeicher sofort frei, nicht erst beim Aufräumen des Browsers; danach nicht mehr zeichnen. */
+	release(): void;
 	createMesh(uvs: Float32Array, indices: Uint16Array): Mesh;
 	setUvs(mesh: Mesh, uvs: Float32Array): void;
 	/** Bild als Textur (Alpha vormultipliziert, Ursprung unten links). */
 	createTexture(source: TexImageSource): WebGLTexture;
-	/** Gibt eine Textur im Grafikspeicher frei (M3.21); danach nicht mehr zeichnen. */
+	/** Gibt eine Textur im Grafikspeicher frei; danach nicht mehr zeichnen. */
 	deleteTexture(texture: WebGLTexture): void;
-	/** Gibt ein Gitter samt seinen Puffern frei (M3.21). */
+	/** Gibt ein Gitter samt seinen Puffern frei. */
 	deleteMesh(mesh: Mesh): void;
 	begin(scaleX: number, scaleY: number, offsetX: number, offsetY: number): void;
-	/** Verschiebt alles, was danach gezeichnet wird (Mochipo an seinem Platz, M2.6). */
+	/** Verschiebt alles, was danach gezeichnet wird (Mochipo an seinem Platz). */
 	shift(offsetX: number, offsetY: number): void;
 	/**
-	 * Hellt alles, was danach gezeichnet wird, zu Weiß auf (0 bis 1, Deckkraft bleibt):
-	 * die helle Silhouette bei der Entwicklung (M2.7). `begin` setzt es zurück.
+	 * Hellt alles, was danach gezeichnet wird, zu Weiß auf (0 bis 1, Deckkraft bleibt): die helle
+	 * Silhouette bei Entwicklung, Schlüpfen und Abschied, der Schimmer des Blättchens. `begin`
+	 * setzt es zurück.
 	 */
 	brighten(amount: number): void;
 	draw(
@@ -101,15 +101,14 @@ export interface Painter {
 		tint?: Tint,
 	): void;
 	/**
-	 * Zeichnet einfarbige Dreiecke: `positions` sind x und y je Ecke, Farbe als 0..255.
+	 * Zeichnet einfarbige, deckende Dreiecke: `positions` sind x und y je Ecke, Farbe als 0..255.
 	 * `edges`: je Ecke ein Randwert für die Kantenglättung (0 in der Fläche, ±1 am Rand);
 	 * ohne Angabe bleibt die Kante hart.
 	 */
 	fill(
 		positions: readonly number[],
 		edges: readonly number[] | undefined,
-		color: readonly [number, number, number],
-		alpha: number,
+		color: Color,
 	): void;
 }
 
@@ -199,8 +198,10 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 	reset();
 
 	return {
-		gl,
 		reset,
+		release() {
+			gl.getExtension("WEBGL_lose_context")?.loseContext();
+		},
 		createMesh(uvs, indices) {
 			const vao = must(gl.createVertexArray(), "Gitter anlegen");
 			gl.bindVertexArray(vao);
@@ -292,7 +293,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 			gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
 			gl.bindVertexArray(null);
 		},
-		fill(positions, edges, color, alpha) {
+		fill(positions, edges, color) {
 			const corners = positions.length / 2;
 			if (corners === 0) return;
 			if (corners * 3 > fillData.length)
@@ -310,14 +311,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 				gl.DYNAMIC_DRAW,
 			);
 			gl.bindTexture(gl.TEXTURE_2D, white);
-			// Vormultipliziert: Farbe mal Deckkraft
-			gl.uniform4f(
-				uColor,
-				(color[0] / 255) * alpha,
-				(color[1] / 255) * alpha,
-				(color[2] / 255) * alpha,
-				alpha,
-			);
+			gl.uniform4f(uColor, color[0] / 255, color[1] / 255, color[2] / 255, 1);
 			setTint(NO_TINT);
 			gl.drawArrays(gl.TRIANGLES, 0, corners);
 			gl.bindVertexArray(null);
@@ -325,18 +319,10 @@ export function createPainter(canvas: HTMLCanvasElement): Painter {
 	};
 }
 
-/** Lädt ein Bild. Es bleibt im Speicher, damit die Textur nach einem verlorenen Kontext neu entstehen kann. */
-export async function loadImage(url: string): Promise<HTMLImageElement> {
-	const image = new Image();
-	image.src = url;
-	await image.decode();
-	return image;
-}
-
 /** Regelmäßiges Gitter: UV-Koordinaten (0..1) und Dreiecke. */
 export function gridGeometry(
 	columns: number,
-	rows: number = columns,
+	rows: number,
 ): {
 	uvs: Float32Array;
 	indices: Uint16Array;

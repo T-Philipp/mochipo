@@ -3,18 +3,22 @@ import { createNav, ROOT, SCREENS, type Screen } from "./nav";
 import { VIEWS } from "./screens";
 import { TITLES } from "./screens/titles";
 
-const ALL = Object.keys(SCREENS) as Screen[];
+const ALL: Screen[] = [
+	ROOT,
+	...(Object.keys(SCREENS) as (keyof typeof SCREENS)[]),
+];
 
 describe("Screens", () => {
-	it("gibt es vier, genau einer ist der Hauptbildschirm", () => {
-		// Das Minispiel ist seit M2.6 kein Screen mehr, es läuft auf der Wiese; Schlüpfen,
-		// Entwicklung und Abschied seit M2.7 in der Szene
+	it("gibt es vier, einer davon ist der Hauptbildschirm", () => {
+		// Minispiele laufen auf der Bühne; Schlüpfen, Entwicklung und Abschied in der Szene
 		expect(ALL).toHaveLength(4);
-		expect(ALL.filter((id) => SCREENS[id].kind === "root")).toEqual([ROOT]);
+		expect(ROOT).toBe("home");
 	});
 
-	it("füllen die Fläche oder liegen als Karte über dem Hauptbildschirm", () => {
-		const overlays = ALL.filter((id) => SCREENS[id].look === "overlay");
+	it("liegen als Karte über dem Hauptbildschirm", () => {
+		const overlays = ALL.filter(
+			(id) => id !== ROOT && SCREENS[id].look === "overlay",
+		);
 		expect(overlays).toEqual(["companions", "settings"]);
 		// Der Status klappt unter dem Herz auf, Mochipo bleibt anfassbar
 		expect(SCREENS.status.look).toBe("popover");
@@ -23,7 +27,7 @@ describe("Screens", () => {
 	it("haben alle eine Ansicht und einen Namen", () => {
 		for (const id of ALL) {
 			// Den Hauptbildschirm zeigt die App selbst, mit dem Spiel
-			if (id !== "home") expect(VIEWS[id], id).toBeTypeOf("function");
+			if (id !== ROOT) expect(VIEWS[id], id).toBeTypeOf("function");
 			expect(TITLES[id]().trim(), id).not.toBe("");
 			// Ein fehlender Text käme als Schlüssel zurück
 			expect(TITLES[id](), id).not.toContain("screen.");

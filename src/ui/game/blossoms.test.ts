@@ -4,13 +4,12 @@ import { initialState } from "../../core/state";
 import type { PetState } from "../../core/types";
 import {
 	beatsRecord,
-	canPlay,
-	counts,
 	FIRST_DROP_MS,
 	planDrops,
 	resultOf,
 	rulesFor,
 } from "./blossoms";
+import { canPlay, countsForMood } from "./rounds";
 
 const rules = rulesFor(0);
 const state = (change: Partial<PetState> = {}): PetState => ({
@@ -63,7 +62,7 @@ describe("Blüten fangen: Planung", () => {
 	});
 });
 
-describe("Blüten fangen: Stufe des Könnens (AB2)", () => {
+describe("Blüten fangen: Stufe des Könnens", () => {
 	it("bringt mit jeder Stufe mehr Blüten, die schneller fallen", () => {
 		const [easy, middle, hard] = ([0, 1, 2] as const).map((skill) =>
 			rulesFor(skill),
@@ -87,7 +86,7 @@ describe("Blüten fangen: Stufe des Könnens (AB2)", () => {
 	});
 });
 
-describe("Blüten fangen: Rekord (AB2)", () => {
+describe("Blüten fangen: Rekord", () => {
 	it("feiert erst, wenn eine spätere Runde den Rekord übertrifft", () => {
 		expect(beatsRecord(6, undefined)).toBe(false);
 		expect(beatsRecord(6, 6)).toBe(false);
@@ -116,8 +115,8 @@ describe("Blüten fangen: Ergebnis", () => {
 	});
 
 	it("zählt nur, solange die Laune nicht voll ist", () => {
-		expect(counts(state({ mood: 3 }))).toBe(true);
-		expect(counts(state({ mood: 4 }))).toBe(false);
+		expect(countsForMood(state({ mood: 3 }))).toBe(true);
+		expect(countsForMood(state({ mood: 4 }))).toBe(false);
 	});
 
 	it("startet nicht, wenn Mochipo krank ist, schläft oder noch ein Ei ist", () => {

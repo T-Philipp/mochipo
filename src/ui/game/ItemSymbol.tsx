@@ -1,23 +1,24 @@
 /**
- * Ein Gegenstand klein in der Oberfläche (M3.21, CM1): in Gedankenblasen, Wünschen und
+ * Ein Gegenstand klein in der Oberfläche: in Gedankenblasen, Wünschen und
  * Zählern dasselbe Bild aus Blender wie auf der Bühne, statt einer eigenen Zeichnung. Die
  * Bilder liegen als Symbole in `gegenstaende-symbole.webp` (`symbols` in `gegenstaende.json`).
  * Solange die Beschreibung lädt, bleibt der Platz leer, wie bei den Gegenständen der Bühne.
  */
+
 import { signal } from "@preact/signals";
+import { FIGURES_BASE } from "../../scene/load";
 import {
 	type PropSymbols,
 	parseSymbols,
 	symbolBackground,
-} from "../../scene/props";
+} from "../../scene/prop-atlas";
 
-const base = () => `${import.meta.env.BASE_URL}figuren/`;
 const symbols = signal<PropSymbols | undefined>(undefined);
 let loading: Promise<void> | undefined;
 
 /** Lädt die Beschreibung einmal; scheitert das, versucht es der nächste Bedarf neu. */
 function load(): Promise<void> {
-	loading ??= fetch(`${base()}gegenstaende.json`)
+	loading ??= fetch(`${FIGURES_BASE}gegenstaende.json`)
 		.then((response) => {
 			if (!response.ok) throw new Error("Gegenstände fehlen");
 			return response.json() as Promise<{ symbols?: unknown }>;
@@ -43,7 +44,7 @@ export function ItemSymbol(props: { id: string }) {
 			style={
 				known && cut
 					? {
-							backgroundImage: `url(${base()}${known.image})`,
+							backgroundImage: `url(${FIGURES_BASE}${known.image})`,
 							backgroundSize: cut.size,
 							backgroundPosition: cut.position,
 						}

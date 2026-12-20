@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mix, pickOther, smoothstep } from "./math";
+import { catchUp, mix, pickOther, smooth, smoothstep } from "./math";
 
 describe("smoothstep", () => {
 	it("geht weich von 0 nach 1 und bleibt außerhalb begrenzt", () => {
@@ -17,6 +17,17 @@ describe("mix", () => {
 		expect(mix(2, 4, 0)).toBe(2);
 		expect(mix(2, 4, 0.25)).toBe(2.5);
 		expect(mix(2, 4, 1)).toBe(4);
+	});
+});
+
+describe("smooth", () => {
+	it("holt je Sekunde denselben Anteil auf, wie lang die Bilder auch sind", () => {
+		expect(smooth(0, 1, 3, 0)).toBe(0);
+		expect(catchUp(3, 1)).toBeCloseTo(1 - Math.exp(-3));
+		// Zwei halbe Sekunden ergeben dasselbe wie eine ganze
+		const halves = smooth(smooth(0, 1, 3, 0.5), 1, 3, 0.5);
+		expect(halves).toBeCloseTo(smooth(0, 1, 3, 1));
+		expect(smooth(2, 4, 100, 10)).toBeCloseTo(4);
 	});
 });
 

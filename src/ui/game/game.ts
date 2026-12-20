@@ -1,9 +1,10 @@
 /**
- * Das laufende Spiel (M2.4): Sitzung, Regie, Bühne, Ort und – nur unter `/?zeitraffer` –
- * der Zeitraffer. Entsteht einmal in `main.tsx` und wird an App und Hauptbildschirm gereicht.
+ * Das laufende Spiel: Sitzung, Regie, Bühne, Ort und – nur unter `/?zeitraffer` – der
+ * Zeitraffer. Entsteht einmal in `main.tsx` und wird an App und Hauptbildschirm gereicht.
  */
 import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
 import { deleteDB } from "idb";
+import { useEffect, useRef } from "preact/hooks";
 import { createSound, type Sound } from "../../scene/audio";
 import type { Stage } from "../../scene/stage";
 import { DB_NAME } from "../../store/schema";
@@ -14,8 +15,8 @@ import { HOME, type PlaceName } from "./places";
 import { createSession, type Session } from "./session";
 
 /** Eigene Datenbank für den Zeitraffer: Der echte Spielstand bekommt nie Zeiten aus der Zukunft. */
-export const TIMELAPSE_DB = `${DB_NAME}-zeitraffer`;
-/** Geschwindigkeiten des Zeitraffers (Philipp, 2026-12-17, I4). */
+const TIMELAPSE_DB = `${DB_NAME}-zeitraffer`;
+/** Geschwindigkeiten des Zeitraffers. */
 export const TIMELAPSE_SPEEDS = [1, 60, 600] as const;
 
 export interface Timelapse {
@@ -24,9 +25,8 @@ export interface Timelapse {
 	/** Spielzeit jetzt (ms). Sie läuft dem echten Tag voraus und steht sonst nirgends. */
 	now(): number;
 	/**
-	 * Beginnt den Zeitraffer neu (Frage N, Philipp 2026-12-18: Variante b): Spielstand und
-	 * Uhr des Zeitraffers werden beim Neuladen gelöscht, es gibt ein neues Ei. Das echte
-	 * Spiel bleibt unberührt.
+	 * Beginnt den Zeitraffer neu: Spielstand und Uhr des Zeitraffers werden beim Neuladen
+	 * gelöscht, es gibt ein neues Ei. Das echte Spiel bleibt unberührt.
 	 */
 	restart(): void;
 }
@@ -46,17 +46,45 @@ export interface Game {
 	readonly propHit: Signal<{ name: string; at: number } | undefined>;
 	/**
 	 * Wer hören will, wenn etwas Fallendes oder Steigendes die Bühne verlässt: eine Blüte
-	 * gefangen oder gelandet (M2.6), ein Blatt beim Verstecken, eine Seifenblase oben
-	 * entwischt (M2.15 a). Ein Satz statt eines Signals: Zwei im selben Bild gehen sonst
-	 * eines verloren.
+	 * gefangen oder gelandet, ein Blatt beim Verstecken, eine Seifenblase oben entwischt,
+	 * Flocken, Herbstblätter und Tropfen des Wetters (`caught`: auf Mochipo gelandet). Ein Satz
+	 * statt eines Signals: Zwei im selben Bild gehen sonst eines verloren. Anmelden mit
+	 * `useLanded`.
 	 */
 	readonly petalListeners: Set<(name: string, caught: boolean) => void>;
-	/** Der Klang der Szene (M2.10). Zu hören erst nach der ersten Berührung. */
+	/**
+	 * Ein Spiel stellt Mochipo gerade selbst hin (Blüten fangen, Verstecken, Turnmatte):
+	 * Mochipos eigene Einfälle holen es dann nicht in die Mitte zurück (`life.ts`).
+	 */
+	readonly led: Signal<boolean>;
+	/** Der Klang der Szene. Zu hören erst nach der ersten Berührung. */
 	readonly sound: Sound;
 	/** Die Einstellungen, wie sie gerade gelten (Vorgaben, bis der Speicher geantwortet hat). */
 	readonly settings: ReadonlySignal<Settings>;
 	/** Ändert Einstellungen, wendet sie an und merkt sie sich. */
 	setSettings(changes: Partial<Settings>): void;
+}
+
+/**
+ * Hört, solange die Komponente da ist, auf alles, was mit `prefix` beginnt und die Bühne
+ * verlässt (`Game.petalListeners`).
+ */
+export function useLanded(
+	game: Game,
+	prefix: string,
+	handler: (name: string, caught: boolean) => void,
+) {
+	const latest = useRef(handler);
+	latest.current = handler;
+	useEffect(() => {
+		const listener = (name: string, caught: boolean) => {
+			if (name.startsWith(prefix)) latest.current(name, caught);
+		};
+		game.petalListeners.add(listener);
+		return () => {
+			game.petalListeners.delete(listener);
+		};
+	}, []);
 }
 
 /** Hier merkt sich der Zeitraffer seine Spielzeit über ein Neuladen hinweg. */
@@ -151,7 +179,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		offsetAt,
 		seed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
 		newId: () => crypto.randomUUID(),
-		// Zwei Fenster oder eine neuere App: still neu laden (Platzhalter G3)
+		// Zwei Fenster oder eine neuere App: still neu laden
 		reload: () => location.reload(),
 	});
 	const speed = signal(1);
@@ -178,6 +206,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		refreshMs: options.timelapse ? 250 : 1000,
 		propHit: signal(undefined),
 		petalListeners: new Set(),
+		led: signal(false),
 		timelapse: options.timelapse
 			? {
 					speed,

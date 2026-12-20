@@ -1,3 +1,9 @@
+/**
+ * Gegenstand mit Handgriff: zum Mund ziehen, rubbeln, werfen, antippen; Antippen und Tastatur
+ * tun dasselbe wie die Geste. Die Bühne zeichnet und bewegt den Gegenstand (`props.ts`), der
+ * Knopf liegt unsichtbar darüber und wandert mit. Dazu `PropButton`: derselbe unsichtbare Knopf
+ * über Dingen der Spiele und Ereignisse.
+ */
 import { useEffect, useRef } from "preact/hooks";
 import {
 	type Reaction,
@@ -20,7 +26,7 @@ import { ITEMS, type Item, type ItemName } from "./places";
 import { useTimers } from "./timers";
 
 /** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
-const TAP_PX = 10;
+export const TAP_PX = 10;
 /** Flugzeit beim Antippen (Sekunden, Platzhalter). */
 const FEED_FLIGHT = 0.55;
 const TOSS_FLIGHT = 0.5;
@@ -34,7 +40,7 @@ export interface SceneItemProps {
 	readonly label: string;
 	/** Der Handgriff ist getan. */
 	readonly onUse: (name: ItemName) => void;
-	/** Hier wartet heute noch etwas: ein Funkeln über dem Gegenstand (M2.17, AO4). */
+	/** Hier wartet heute noch etwas: ein Funkeln über dem Gegenstand. */
 	readonly sparkle?: boolean;
 	/** Der Handgriff geht gerade nicht: ein Zeichen am Gegenstand, mit diesem Text für Vorlesehilfen. */
 	readonly refused?: string | undefined;
@@ -69,7 +75,10 @@ const middleOf = (body: Located["body"]): ScreenPoint => ({
 	y: body.top + (body.bottom - body.top) * 0.45,
 });
 
-/** Knopf über einem Gegenstand der Bühne: bindet sich an ihn, solange er da ist. */
+/**
+ * Knopf über einem Ding der Bühne: bindet sich an es, solange es da ist. Die Bühne setzt Lage
+ * und Größe; ohne Bild bleibt der Knopf unsichtbar (`data-drawn`).
+ */
 export function useBoundProp(
 	game: Game,
 	name: string,
@@ -77,10 +86,48 @@ export function useBoundProp(
 ) {
 	const stage = game.stage.value;
 	useEffect(() => {
-		if (!stage || !button.current || !name) return;
+		if (!stage || !button.current) return;
 		stage.bindProp(name, button.current);
 		return () => stage.bindProp(name, undefined);
 	}, [stage, name]);
+}
+
+/**
+ * Unsichtbarer Knopf über einem Ding der Bühne (Busch, Gast, Seifenblase, Zutat), wandert mit
+ * ihm. `instant`: zählt schon beim Aufsetzen des Fingers, für Dinge, die gleich weg sind.
+ */
+export function PropButton(props: {
+	readonly game: Game;
+	readonly name: string;
+	readonly label: string;
+	readonly disabled?: boolean;
+	readonly instant?: boolean;
+	readonly onPress: () => void;
+}) {
+	const { disabled, instant, onPress } = props;
+	const button = useRef<HTMLButtonElement>(null);
+	useBoundProp(props.game, props.name, button);
+	return (
+		<button
+			ref={button}
+			type="button"
+			class="scene-item"
+			aria-label={props.label}
+			aria-disabled={disabled}
+			onPointerDown={
+				instant
+					? (event) => {
+							event.preventDefault();
+							onPress();
+						}
+					: undefined
+			}
+			onClick={(event) => {
+				// Mit `instant` ist der Finger schon behandelt; hier kommt nur die Tastatur an
+				if (instant ? event.detail === 0 : !disabled) onPress();
+			}}
+		/>
+	);
 }
 
 export function SceneItem(props: SceneItemProps) {
@@ -95,8 +142,7 @@ export function SceneItem(props: SceneItemProps) {
 	const frame = useRef<number | undefined>(undefined);
 	/** Wie weit der nächste Fleck abgeschrubbt ist; bleibt, wenn der Finger absetzt. */
 	const scrubbing = useRef(NO_SCRUB);
-	const onStage = item.prop !== undefined;
-	useBoundProp(game, onStage ? name : "", button);
+	useBoundProp(game, name, button);
 
 	useEffect(
 		() => () => {
@@ -267,7 +313,7 @@ export function SceneItem(props: SceneItemProps) {
 		);
 		if (current.moved < TAP_PX || item.gesture === "press") return;
 		const at = pointOf(event);
-		if (onStage) stage.holdProp(name, at);
+		stage.holdProp(name, at);
 		if (item.gesture === "feed") stage.watch(at);
 		if (item.gesture !== "rub") return;
 		const located = stage.locate();
@@ -354,7 +400,7 @@ export function SceneItem(props: SceneItemProps) {
 			}
 		}
 		// Losgelassen: Es fällt, fliegt oder rollt mit dem Schwung des Fingers weiter
-		if (onStage) stage.holdProp(name, undefined);
+		stage.holdProp(name, undefined);
 	}
 
 	return (
@@ -362,11 +408,8 @@ export function SceneItem(props: SceneItemProps) {
 			ref={button}
 			type="button"
 			class="scene-item"
-			data-item={name}
-			data-gesture={item.gesture}
 			data-sparkle={props.sparkle || undefined}
 			data-refused={props.refused === undefined ? undefined : ""}
-			style={`--x:${item.x};--y:${item.y}`}
 			aria-label={props.label}
 			aria-description={props.refused}
 			onPointerDown={onPointerDown}
@@ -377,6 +420,6 @@ export function SceneItem(props: SceneItemProps) {
 				// Tipps mit dem Finger sind schon behandelt; hier kommt nur die Tastatur an
 				if (event.detail === 0) auto();
 			}}
-		></button>
+		/>
 	);
 }

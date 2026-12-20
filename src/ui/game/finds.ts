@@ -1,6 +1,5 @@
 /**
- * Sammeln, bewusst leicht (M2.15 e, Philipp 2026-12-17: „sonst wird das noch zu einem
- * Rollenspiel“): Nach einer gewonnenen Runde findet Mochipo manchmal ein Fundstück, das es
+ * Sammeln, bewusst leicht, damit es kein Rollenspiel wird: Nach einer gewonnenen Runde findet Mochipo manchmal ein Fundstück, das es
  * noch nicht hat. Es liegt danach im Zimmer vorn am Boden. Keine Währung, kein Tausch, nichts
  * zu kaufen; die Funde gehören zum jeweiligen Mochipo (`Pet.finds`). Reine Daten und
  * Funktionen; Bilder aus Blender.
@@ -8,6 +7,8 @@
 import { BALANCE } from "../../core/balance";
 import { offeredAt } from "../../core/forms";
 import type { StageId } from "../../core/types";
+import { pickAt } from "./pick";
+import { FRONT_Z } from "./places";
 
 /** Die frühen Funde, in der Reihenfolge ihrer Plätze vorn am Boden des Zimmers (`findSpot`). */
 export const EARLY_FINDS = [
@@ -20,7 +21,7 @@ export const EARLY_FINDS = [
 ] as const;
 
 /**
- * Späte Funde (M3.23, BO): nur Erwachsene finden sie, höchstens alle `lateEveryDays` Tage
+ * Späte Funde: nur Erwachsene finden sie, höchstens alle `lateEveryDays` Tage
  * einen. Sie stehen auf dem Wandbrett im Zimmer (`shelfSpot`), in dieser Reihenfolge.
  */
 export const LATE_FINDS = [
@@ -31,7 +32,7 @@ export const LATE_FINDS = [
 ] as const;
 
 /** Ab dieser Stufe gibt es die späten Funde und das Wandbrett. */
-export const LATE_FROM: StageId = "adult";
+const LATE_FROM: StageId = "adult";
 
 export const FINDS = [...EARLY_FINDS, ...LATE_FINDS] as const;
 export type Find = (typeof FINDS)[number];
@@ -62,8 +63,8 @@ export function pickFind(
 	roll: number,
 	pick: number,
 	time?: FindTime,
-	finds: typeof BALANCE.finds = BALANCE.finds,
 ): Find | undefined {
+	const { finds } = BALANCE;
 	if (roll >= finds.chance) return undefined;
 	const lateOpen =
 		time !== undefined &&
@@ -73,7 +74,7 @@ export function pickFind(
 	const left = FINDS.filter(
 		(find) => !found.includes(find) && (!isLate(find) || lateOpen),
 	);
-	return left[Math.min(left.length - 1, Math.floor(pick * left.length))];
+	return pickAt(left, pick);
 }
 
 /** Plätze vorn am Boden, Anteil der halben Bühnenbreite: links und rechts, nie vor Mochipo. */
@@ -89,11 +90,14 @@ export function findSpot(
 	reach: number,
 ): { readonly x: number; readonly z: number } {
 	const index = (EARLY_FINDS as readonly string[]).indexOf(find);
-	return { x: (SPOTS[index] ?? 0) * reach, z: 0.34 };
+	return { x: (SPOTS[index] ?? 0) * reach, z: FRONT_Z };
 }
 
+/** Die späten Funde stehen so weit über dem Brett. */
+const ON_SHELF = 0.03;
+
 /**
- * Das Wandbrett im Zimmer (M3.23, Platzhalter): links oben an der Wand, Szenen-Einheiten wie
+ * Das Wandbrett im Zimmer (Platzhalter): links oben an der Wand, Szenen-Einheiten wie
  * `findSpot`, `h` über dem Boden. Die späten Funde stehen nebeneinander darauf.
  */
 export const SHELF = { x: -0.49, z: -0.3, h: 0.45, width: 0.3 } as const;
@@ -107,6 +111,6 @@ export function shelfSpot(
 	return {
 		x: SHELF.x * reach - SHELF.width / 2 + index * step,
 		z: SHELF.z,
-		h: SHELF.h + 0.03,
+		h: SHELF.h + ON_SHELF,
 	};
 }

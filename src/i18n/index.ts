@@ -42,7 +42,7 @@ export function t<K extends Key>(
 }
 
 /**
- * Name einer Form (M2.7 b). Formen sind im Kern nur Zeichenketten; eine unbekannte zeigt
+ * Name einer Form. Formen sind im Kern nur Zeichenketten; eine unbekannte zeigt
  * ihre ID, damit nichts leer bleibt.
  */
 export function formName(id: string): string {
@@ -50,7 +50,7 @@ export function formName(id: string): string {
 }
 
 /**
- * Warum Mochipo diese Form bekommen hat (BZ), klein unter dem Namen; `undefined` für Formen
+ * Warum Mochipo diese Form bekommen hat, klein unter dem Namen; `undefined` für Formen
  * ohne Grund (Ei, Baby) und unbekannte.
  */
 export function formReason(id: string): string | undefined {

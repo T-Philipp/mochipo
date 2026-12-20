@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BACKDROPS, FIGURE_PER_HEIGHT, GROUND } from "./layout";
+import { BACKDROPS, FIGURE_PER_HEIGHT, GROUND, isDark } from "./layout";
 
 const css = readFileSync(join(import.meta.dirname, "scene.css"), "utf8");
 
@@ -19,5 +19,16 @@ describe("Maße der Szene", () => {
 				readFileSync(join(import.meta.dirname, `backdrops/${name}.svg`)),
 			).not.toThrow();
 		}
+	});
+});
+
+describe("Hintergründe", () => {
+	it("erkennen den Ort ohne Licht an seinem Namen", () => {
+		expect(BACKDROPS.filter(isDark)).toEqual([
+			"room-dark",
+			"kitchen-dark",
+			"bath-dark",
+			"meadow-dark",
+		]);
 	});
 });

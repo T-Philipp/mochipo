@@ -1,5 +1,5 @@
 /**
- * Gewicht in der Szene (M2.18, AS2, AS3): wie rundlich oder leicht Mochipo aussieht und
+ * Gewicht in der Szene: wie rundlich oder leicht Mochipo aussieht und
  * wie träge es sich bewegt. Reine Daten und Funktionen; die Regeln zum Gewicht stehen im
  * Kern (`src/core/weight.ts`).
  *
@@ -7,7 +7,7 @@
  * rundlich wie möglich). Schon kleine Abweichungen sind ein wenig zu sehen, die Grenzen
  * „leicht“ und „rundlich“ der Karte liegen dazwischen.
  *
- * Ohne Spott (AS, Kinder spielen mit): rundlich heißt gemütlich und schwer, nicht
+ * Ohne Spott, denn Kinder spielen mit: rundlich heißt gemütlich und schwer, nicht
  * ungeschickt.
  */
 import { BALANCE, type Balance } from "../core/balance";
@@ -25,7 +25,7 @@ export const HEFT = {
 	heavierWobble: 0.3,
 	/** Ab so viel `heft` schnauft Mochipo nach einem Spiel. */
 	pantsFrom: 0.25,
-	/** … und nach so vielen Balltreffern hintereinander (AU2) … */
+	/** … und nach so vielen Balltreffern hintereinander … */
 	pantsAfterHits: 8,
 	/** … wenn zwischen zwei Treffern höchstens so viele Sekunden liegen. */
 	hitGapSeconds: 20,

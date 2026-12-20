@@ -1,6 +1,5 @@
 /**
- * Format der Ebenen (festgelegt in M2.3): beschreibt eine Figur als Liste von Ebenen
- * plus Ankerpunkten. Reine Funktionen, ohne Browser. Ausführlich in docs/konzept.md,
+ * Format der Ebenen: beschreibt eine Figur als Liste von Ebenen plus Ankerpunkten. Reine Funktionen, ohne Browser. Ausführlich in docs/konzept.md,
  * „Format der Ebenen“.
  *
  * Das Format ist auf Erweiterung angelegt (docs/konzept.md, „Erweiterbarkeit“).
@@ -12,12 +11,16 @@
  * Alle Koordinaten sind Bildkoordinaten der Figur: 0..1, Ursprung unten links.
  */
 
-export const FIGURE_VERSION = 1;
+import type { Color } from "./color";
+
+const FIGURE_VERSION = 1;
 
 /** Umriss im Bild: links, unten, rechts, oben. */
 export type Box = readonly [number, number, number, number];
 export type Point = readonly [number, number];
-export type Color = readonly [number, number, number];
+
+/** Wahl einer Auswahl-Ebene, die keine Fassung zeigt (das Ei ohne Risse, kein Licht darin). */
+export const NONE = "none";
 
 interface LayerBase {
 	/** Stabiler Name der Ebene, etwa „body“. Ein Skin tauscht ihr Bild, die ID bleibt. */
@@ -42,22 +45,19 @@ export interface RigidLayer extends LayerBase {
 	readonly anchor: string;
 }
 
-export interface EyeStateInfo {
+interface EyeStateInfo {
 	readonly id: string;
 	/** Dieser Zustand hat Lider: Er blinzelt und fällt zu, wenn die Haltung es verlangt. */
 	readonly blinks: boolean;
-	/**
-	 * Je Auge der Umriss des Auges in diesem Zustand (M3.17): Über ihn fällt das Lid. Fehlt er,
-	 * gilt der Ausschnitt des Auges.
-	 */
+	/** Je Auge der Umriss des Auges in diesem Zustand: Über ihn fällt das Lid. Fehlt er, gilt der Ausschnitt des Auges. */
 	readonly outlines?: readonly Box[];
 }
 
 /**
- * Glanzpunkte als eigenes Bild (M3.17): dieselben Ausschnitte wie die Augen, eine Zeile je
- * genanntem Zustand mit Lid. Sie liegen über den Augen, werden weder gestaucht noch mitverzerrt.
+ * Glanzpunkte als eigenes Bild: dieselben Ausschnitte wie die Augen, eine Zeile je genanntem
+ * Zustand mit Lid. Sie liegen über den Augen, werden weder gestaucht noch mitverzerrt.
  */
-export interface EyeGlints {
+interface EyeGlints {
 	readonly image: string;
 	/** Augenzustände mit Glanz, in der Reihenfolge der Zeilen. */
 	readonly states: readonly string[];
@@ -95,7 +95,7 @@ export interface ChoiceOption {
 
 /**
  * Mehrere Fassungen einer Ebene, von denen die Szene genau eine zeigt – etwa das Blättchen:
- * Knospe, Blüte, Pusteblume (seit M3.12). Welche, sagt das Aussehen (`Look.choices`); ohne
+ * Knospe, Blüte, Pusteblume. Welche, sagt das Aussehen (`Look.choices`); ohne
  * Angabe oder bei einer unbekannten Fassung gilt die erste.
  */
 export interface ChoiceLayer extends LayerBase {
@@ -105,16 +105,6 @@ export interface ChoiceLayer extends LayerBase {
 
 export type FigureLayer =
 	GridLayer | RigidLayer | EyesLayer | MouthLayer | ChoiceLayer;
-
-/** Arten von Ebenen, die diese Version zeichnen kann. */
-export const LAYER_KINDS = [
-	"grid",
-	"rigid",
-	"eyes",
-	"mouth",
-	"choice",
-] as const;
-export type LayerKind = (typeof LAYER_KINDS)[number];
 
 export interface Figure {
 	readonly id: string;
@@ -402,8 +392,8 @@ export function glintRow(eyes: EyesLayer, state: string): number {
 }
 
 /**
- * Figuren unter `public/figuren/`: je Form des Kerns eine (seit M3.12), erzeugt mit
- * `sh blender/figuren.sh`. Der Ordner heißt wie die Form; seit M2.7 auch das Ei.
+ * Figuren unter `public/figuren/`: je Form des Kerns eine, erzeugt mit `sh blender/figuren.sh`.
+ * Der Ordner heißt wie die Form, auch beim Ei.
  */
 export const FIGURES = [
 	"egg",
@@ -431,10 +421,9 @@ export const FIGURES = [
 	"secret-heart",
 	"secret-moon",
 ] as const;
-export type FigureName = (typeof FIGURES)[number];
 
 /**
- * Welche geladenen Figuren die Bühne freigeben darf (M3.21, CM2): alle außer den behaltenen,
+ * Welche geladenen Figuren die Bühne freigeben darf: alle außer den behaltenen,
  * der gewünschten und der gezeigten. Das Ei bleibt nicht eigens: Das Schlüpfen lädt es ohnehin
  * zusammen mit dem Baby.
  */

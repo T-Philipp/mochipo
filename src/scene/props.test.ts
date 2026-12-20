@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	centerOf,
 	createProp,
 	glideTo,
 	insideDome,
@@ -9,12 +10,12 @@ import {
 	PHYSICS,
 	type Prop,
 	type PropEvent,
-	parseProps,
-	parseSymbols,
-	spriteUvs,
+	shownSpriteOf,
+	speedOf,
+	standY,
 	stepProp,
-	symbolBackground,
 	thuds,
+	topOf,
 	type World,
 } from "./props";
 
@@ -45,112 +46,6 @@ function run(
 		events.push(...stepProp(prop, sprite, world, 1 / 120));
 	return events;
 }
-
-describe("Beschreibung aus Blender", () => {
-	it("liest Bilder und Gegenstände und lässt kaputte weg", () => {
-		const atlas = parseProps({
-			version: 2,
-			columns: 4,
-			sheets: [
-				{ id: "basic", image: "gegenstaende-grund.abc.webp", rows: 2 },
-				{ id: "events", image: "gegenstaende-ereignisse.def.webp", rows: 1 },
-				{ id: "kaputt", rows: 1 },
-			],
-			sprites: [
-				{
-					id: "meal",
-					sheet: "basic",
-					cell: 0,
-					size: 0.25,
-					anchor: [0.5, 0.3],
-					box: [0.1, 0.2, 0.9, 0.7],
-				},
-				{
-					id: "ball",
-					sheet: "basic",
-					cell: 5,
-					size: 0.16,
-					anchor: [0.5, 0.5],
-					box: [0, 0, 1, 1],
-					radius: 0.07,
-				},
-				{
-					id: "bird",
-					sheet: "events",
-					cell: 3,
-					size: 0.2,
-					anchor: [0.5, 0.5],
-					box: [0, 0, 1, 1],
-				},
-				{ id: "kaputt", size: "groß" },
-				// Feld außerhalb des Bildes, Bild unbekannt
-				{
-					id: "zu-weit",
-					sheet: "events",
-					cell: 4,
-					size: 0.2,
-					anchor: [0.5, 0.5],
-					box: [0, 0, 1, 1],
-				},
-				{
-					id: "ohne-bild",
-					sheet: "fehlt",
-					cell: 0,
-					size: 0.2,
-					anchor: [0.5, 0.5],
-					box: [0, 0, 1, 1],
-				},
-			],
-		});
-		expect(atlas.sheets.map((sheet) => sheet.id)).toEqual(["basic", "events"]);
-		expect(atlas.sprites.map((sprite) => sprite.id)).toEqual([
-			"meal",
-			"ball",
-			"bird",
-		]);
-		expect(atlas.sprites[1]).toMatchObject({
-			sheet: "basic",
-			cell: 5,
-			radius: 0.07,
-		});
-		expect(() => parseProps({ version: 1, columns: 4, sheets: [] })).toThrow();
-		expect(() => parseProps({ version: 2, columns: 4, sheets: [] })).toThrow();
-	});
-
-	it("liest die Symbole und findet ihren Ausschnitt als CSS-Hintergrund", () => {
-		const symbols = parseSymbols({
-			image: "gegenstaende-symbole.abc.webp",
-			columns: 4,
-			rows: 3,
-			ids: ["ball", "snack", "petal", "bush", "bubble"],
-		});
-		expect(symbols?.ids).toHaveLength(5);
-		if (!symbols) return;
-		expect(symbolBackground(symbols, "ball")).toEqual({
-			size: "400% 300%",
-			position: "0% 0%",
-		});
-		expect(symbolBackground(symbols, "bush")).toEqual({
-			size: "400% 300%",
-			position: "100% 0%",
-		});
-		expect(symbolBackground(symbols, "bubble")?.position).toBe("0% 50%");
-		expect(symbolBackground(symbols, "unbekannt")).toBeUndefined();
-		expect(
-			parseSymbols({
-				image: "x.webp",
-				columns: 4,
-				rows: 1,
-				ids: ["a", "b", "c", "d", "e"],
-			}),
-		).toBeUndefined();
-	});
-
-	it("findet jedes Bild im Raster, die erste Zeile oben", () => {
-		expect(spriteUvs({ columns: 4, rows: 2 }, 0)).toEqual([0, 0.5, 0.25, 1]);
-		expect(spriteUvs({ columns: 4, rows: 2 }, 5)).toEqual([0.25, 0, 0.5, 0.5]);
-	});
-});
 
 describe("Schwerkraft", () => {
 	it("Losgelassen fällt eine Schale, prallt kaum auf und bleibt liegen", () => {
@@ -326,7 +221,7 @@ describe("Blüten", () => {
 	});
 });
 
-describe("Fliegende (M2.17: Vogel, Schmetterling)", () => {
+describe("Fliegende (Vogel, Schmetterling)", () => {
 	it("schweben ohne Schwerkraft an ihrem Platz und wippen nur sacht", () => {
 		const bird = createProp("flyer", 0.3, -0.02, 0.5);
 		run(bird, bowl, open, 3);
@@ -351,7 +246,7 @@ describe("Fliegende (M2.17: Vogel, Schmetterling)", () => {
 	});
 });
 
-describe("Ball vor Mochipo abgelegt (M2.17)", () => {
+describe("Ball vor Mochipo abgelegt", () => {
 	it("fällt vor ihm auf den Boden, statt herausgeschleudert zu werden", () => {
 		const dome = withMochipo.dome;
 		if (!dome) throw new Error("Kuppel fehlt");
@@ -382,7 +277,7 @@ describe("Ball vor Mochipo abgelegt (M2.17)", () => {
 	});
 });
 
-describe("Aufprall zu hören (M4.1)", () => {
+describe("Aufprall zu hören", () => {
 	it("ist ein echter Aufprall, kein Liegen oder Rollen", () => {
 		// Ein Wurf kommt mit ein bis drei Welt je Sekunde auf
 		expect(thuds(1.2, 1 / 60)).toBe(true);
@@ -456,5 +351,59 @@ describe("Bewegt sich etwas? (Takt der Bühne)", () => {
 		expect(isMoving(prop)).toBe(true);
 		run(prop, ball, open, 8);
 		expect(isMoving(prop)).toBe(false);
+	});
+});
+
+describe("Lage und Bild eines Gegenstands", () => {
+	const lamp = {
+		size: 0.4,
+		anchor: [0.5, 0.1] as const,
+		box: [0.2, 0.1, 0.6, 0.9] as const,
+		radius: undefined,
+	};
+
+	it("findet Standpunkt, sichtbare Mitte und Oberkante in der Welt", () => {
+		const prop = createProp("thing", 1, 0.1, 0.3);
+		expect(standY(prop, lamp)).toBeCloseTo(0.2);
+		expect(standY(prop, ball)).toBeCloseTo(0.27);
+		// Der Ausschnitt liegt links vom Standpunkt: Die Mitte rückt mit
+		expect(centerOf(prop, lamp).x).toBeCloseTo(1 - 0.04);
+		expect(centerOf(prop, lamp).y).toBeCloseTo(0.2 + 0.4 * 0.4);
+		expect(topOf(prop, lamp)).toEqual(
+			expect.objectContaining({ x: centerOf(prop, lamp).x }),
+		);
+		expect(topOf(prop, lamp).y).toBeCloseTo(0.2 + 0.8 * 0.4);
+	});
+
+	it("zählt Gehaltenes und Fliegende auf dem Weg immer als unterwegs", () => {
+		const prop = createProp("ball", 0, 0);
+		expect(speedOf(prop)).toBe(0);
+		prop.vx = 3;
+		prop.vh = 4;
+		expect(speedOf(prop)).toBe(5);
+		prop.grip = { x: 0, h: 0 };
+		expect(speedOf(prop)).toBe(1);
+		const bird = createProp("flyer", 0, 0, 0.5);
+		glideTo(bird, { x: 1, h: 0.5 }, 1);
+		expect(speedOf(bird)).toBe(0.8);
+	});
+
+	it("zeigt Fliegende unterwegs im Flug und mit Flügelschlag, sonst ihr Bild", () => {
+		const looks = {
+			spriteId: "bird",
+			flying: "bird-flying",
+			flap: "bird-flap",
+		};
+		expect(shownSpriteOf(createProp("ball", 0, 0), looks, false)).toBe("bird");
+		const bird = createProp("flyer", 0, 0, 0.5);
+		expect(shownSpriteOf(bird, looks, false)).toBe("bird");
+		glideTo(bird, { x: 1, h: 0.5 }, 1);
+		expect(shownSpriteOf(bird, looks, false)).toBe("bird-flying");
+		// Unterwegs elf Schläge je Sekunde: Jeder halbe Schlag wechselt das Bild
+		bird.age = 1.5 / 22;
+		expect(shownSpriteOf(bird, looks, false)).toBe("bird-flap");
+		// Ruhig schlagen die Flügel langsamer
+		expect(shownSpriteOf(bird, looks, true)).toBe("bird-flying");
+		expect(shownSpriteOf(bird, { spriteId: "bird" }, false)).toBe("bird");
 	});
 });

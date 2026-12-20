@@ -11,7 +11,7 @@ import {
 	shelfSpot,
 } from "./finds";
 
-describe("Fundstücke (M2.15 e)", () => {
+describe("Fundstücke", () => {
 	it("findet manchmal etwas, nur Neues, und nichts mehr, wenn alles da ist", () => {
 		expect(pickFind([], BALANCE.finds.chance, 0)).toBeUndefined();
 		expect(pickFind([], 0, 0)).toBe(FINDS[0]);
@@ -19,7 +19,7 @@ describe("Fundstücke (M2.15 e)", () => {
 		expect(pickFind([...EARLY_FINDS], 0, 0.5)).toBeUndefined();
 	});
 
-	it("bringt späte Funde erst als Erwachsener, höchstens alle paar Tage einen (M3.23, BO)", () => {
+	it("bringt späte Funde erst als Erwachsener, höchstens alle paar Tage einen", () => {
 		const every = BALANCE.finds.lateEveryDays;
 		const early = [...EARLY_FINDS];
 		// Ohne Zeit, als Kind oder Jugend: nur frühe

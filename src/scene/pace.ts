@@ -54,3 +54,30 @@ export function isDue(pace: Pace, now: number, lively: boolean): boolean {
 	pace.nextAt = onPlan ? pace.nextAt + INTERVAL_MS : now + INTERVAL_MS;
 	return true;
 }
+
+/** Was die Bühne gerade tut, so weit es für den Takt zählt: Jeder Eintrag ist ein Anlass. */
+export interface Stirring {
+	/** Ein Finger liegt auf Mochipo, oder etwas wird herangetragen. */
+	readonly touch: boolean;
+	/** Eine einmalige Animation oder eine Reaktion läuft. */
+	readonly acting: boolean;
+	/** Mochipo schaut gerade zur Seite. */
+	readonly glancing: boolean;
+	/** Mochipo hüpft über die Bühne. */
+	readonly walking: boolean;
+	/** Ein großer Moment läuft oder klingt nach: Schlüpfen, Entwicklung, Abschied, Schein, Funken. */
+	readonly moment: boolean;
+	/** Auf dem Körper tut sich etwas: Wellen, ein Bissen, Schaum, der wächst oder zerplatzt. */
+	readonly body: boolean;
+	/** Das Ei kippelt, oder das Baby darin regt sich. */
+	readonly egg: boolean;
+	/** Ein Gegenstand bewegt sich (`isMoving` in `props.ts`). */
+	readonly props: boolean;
+}
+
+/**
+ * Braucht gerade etwas jedes Bild des Bildschirms? Für die Haltung der Stimmung allein genügt der
+ * ruhige Takt; jeder Anlass in `Stirring` braucht die volle Bildrate.
+ */
+export const lively = (stirring: Stirring): boolean =>
+	Object.values(stirring).includes(true);

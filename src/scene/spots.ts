@@ -21,6 +21,16 @@ export const SPOTS = [
  */
 const TAP_REACH = 0.75;
 
+/** Ein Tipp auf einen Fleck zählt mindestens so weit neben seiner Mitte (CSS-Pixel): eine Fingerkuppe. */
+export const SPOT_TAP_PX = 26;
+
+/**
+ * Wie ein Fleck zu sehen ist: Er wächst beim Einblenden von `grow` auf seine volle Größe, deckt
+ * höchstens so stark und wird ganz abgeschrubbt so blass (Anteil seiner Deckkraft), bevor er
+ * verschwindet.
+ */
+const LOOK = { grow: 0.6, alpha: 0.92, worn: 0.15 } as const;
+
 /** Abstand eines Punkts zur Mitte eines Flecks, in Körperbreiten. `aspect`: Höhe durch Breite des Körpers. */
 const distanceTo = (
 	spot: (typeof SPOTS)[number],
@@ -97,4 +107,36 @@ export function placeSpots(
 		have++;
 	}
 	return next;
+}
+
+/**
+ * Wo und wie Fleck `index` auf dem Körper in Ruhe zu sehen ist. `level`: wie weit er
+ * eingeblendet ist, `wear`: wie weit abgeschrubbt, je 0 bis 1.
+ */
+export function spotMark(
+	index: number,
+	level: number,
+	wear: number,
+	rig: { groundX: number; groundY: number; width: number; height: number },
+):
+	| {
+			readonly sprite: string;
+			readonly x: number;
+			readonly y: number;
+			readonly half: number;
+			readonly angle: number;
+			readonly alpha: number;
+	  }
+	| undefined {
+	const spot = SPOTS[index];
+	if (!spot) return undefined;
+	const worn = 1 - (1 - LOOK.worn) * wear;
+	return {
+		sprite: spot.sprite,
+		x: rig.groundX + spot.x * rig.width,
+		y: rig.groundY + spot.y * rig.height,
+		half: (spot.size * rig.width * (LOOK.grow + (1 - LOOK.grow) * level)) / 2,
+		angle: spot.angle,
+		alpha: level * LOOK.alpha * worn,
+	};
 }

@@ -1,5 +1,5 @@
 /**
- * Minispiel „Blüten fangen“ auf der Wiese (M2.6, Philipp 2026-12-17, O1 bis O7).
+ * Minispiel „Blüten fangen“ auf der Wiese.
  *
  * Der Blütenbaum startet eine Runde: Er schüttelt sich, die Blüten trudeln einzeln vom
  * Himmel (die Bühne zeichnet sie, `props.ts`). Mochipo hüpft zur Seite – mit dem Finger
@@ -7,31 +7,30 @@
  * gefangen, sonst landet sie im Gras. Oben zählt eine Reihe aus Blüten mit.
  *
  * Ende: Mochipo freut sich oder ist kurz enttäuscht, hüpft zurück in die Mitte, der Baum
- * wackelt einladend. Ins Log kommt die Runde nur, wenn die Laune nicht schon voll ist
- * (O6); wer abbricht (Ort verlassen, einschlafen, krank), schreibt nichts (O7).
+ * wackelt einladend. Ins Log kommt die Runde nur, wenn die Laune nicht schon voll ist; wer
+ * abbricht (Ort verlassen, einschlafen, krank), schreibt nichts.
  *
- * Wer gewinnt, bekommt mehr und schnellere Blüten, wer verliert, wieder weniger (Stufe des
- * Könnens wie bei Verstecken). Der Rekord gilt je Mochipo; fällt er, zeigt eine Zeile ihn
- * an (AB2, Philipp 2026-12-17).
+ * Wer gewinnt, bekommt mehr und schnellere Blüten, wer verliert, wieder weniger. Der Rekord
+ * gilt je Mochipo; fällt er, zeigt eine Zeile ihn an.
  */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../i18n";
+import type { Reaction } from "../../scene/reactions";
 import type { PropPlacement } from "../../scene/stage";
 import {
 	beatsRecord,
-	canPlay,
+	caughtOf,
 	type Drop,
 	planDrops,
 	type Rules,
 	resultOf,
 	rulesFor,
 } from "./blossoms";
-import type { Game } from "./game";
-import { nextSkill, type Skill } from "./hide";
+import { type Game, useLanded } from "./game";
 import { ItemSymbol } from "./ItemSymbol";
+import { nextSkill, type Result, type Skill, useRound } from "./rounds";
+import { TAP_PX } from "./SceneItem";
 
-/** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
-const TAP_PX = 10;
 /** Ein Tipp neben Mochipo oder eine Pfeiltaste: so weit hüpft es (Szenen-Einheiten, Platzhalter). */
 const STEP = 0.3;
 /** Nach dem Ende: so lange freut sich Mochipo, bevor es zurück in die Mitte hüpft (ms). */
@@ -40,10 +39,12 @@ const AFTER_MS = 1800;
 const RECORD_AFTER_MS = 2800;
 /** Danach wackelt der Baum zweimal einladend (ms nach dem Zurückhüpfen). */
 const INVITE_MS = [400, 2600] as const;
+/** Eine Blüte gefangen. */
+const CAUGHT: Reaction = { seconds: 0.6, eyes: "happy", mouth: "grin" };
 
 type Mark = "caught" | "missed" | undefined;
 
-export interface Round {
+export interface BlossomRound {
 	/** Regeln dieser Runde, nach der Stufe des Könnens. */
 	readonly rules: Rules;
 	/** Rekord dieses Mochipo vor der Runde; `undefined` vor der ersten. */
@@ -55,50 +56,31 @@ export interface Round {
 	readonly falling: readonly Drop[];
 	/** Je Blüte, wie sie gelandet ist. */
 	readonly marks: readonly Mark[];
-	readonly result: "won" | "lost" | undefined;
+	readonly result: Result | undefined;
 }
 
 export interface Blossoms {
-	readonly round: Round | undefined;
+	readonly round: BlossomRound | undefined;
 	/** Die Blüten, die die Bühne gerade zeigen soll. */
 	readonly petals: readonly PropPlacement[];
 	start(): void;
-	/** Abbrechen: ohne Eintrag, Mochipo hüpft zurück. */
-	stop(): void;
 }
 
 /** Eine Runde auf der Wiese; `active`: man ist auf der Wiese und Mochipo kann spielen. */
 export function useBlossoms(game: Game, active: boolean): Blossoms {
-	const [round, setRound] = useState<Round | undefined>(undefined);
-	const timers = useRef(new Set<number>());
+	const play = useRound<BlossomRound>(game, active, {
+		leads: true,
+		onStop: () => game.stage.value?.moveTo(0),
+	});
+	const { round, timers } = play;
 	const rounds = useRef(0);
 	const skill = useRef<Skill>(0);
 	const settled = useRef(false);
 
-	function later(action: () => void, milliseconds: number) {
-		const id = window.setTimeout(() => {
-			timers.current.delete(id);
-			action();
-		}, milliseconds);
-		timers.current.add(id);
-	}
-
-	function clear() {
-		for (const id of timers.current) window.clearTimeout(id);
-		timers.current.clear();
-	}
-
-	function stop() {
-		clear();
-		setRound(undefined);
-		game.stage.value?.moveTo(0);
-	}
-
 	function start() {
-		const stage = game.stage.value;
-		const state = game.session.state.value;
-		if (!stage || !state || round || !canPlay(state)) return;
-		clear();
+		const stage = play.ready()?.stage;
+		if (!stage) return;
+		timers.clear();
 		settled.current = false;
 		stage.wiggleProp("tree");
 		stage.attend();
@@ -109,7 +91,7 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 			Math.random,
 			rounds.current++,
 		);
-		setRound({
+		play.set({
 			rules,
 			best: game.session.pet.value?.bestBlossoms,
 			record: false,
@@ -119,47 +101,36 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 			result: undefined,
 		});
 		for (const drop of drops)
-			later(
+			timers.later(
 				() =>
-					setRound((current) =>
-						current?.drops.includes(drop)
-							? { ...current, falling: [...current.falling, drop] }
-							: current,
+					play.update((now) =>
+						now.drops.includes(drop)
+							? { ...now, falling: [...now.falling, drop] }
+							: now,
 					),
 				drop.at,
 			);
 	}
 
-	// Gefangen oder gelandet: Die Blüte zählt und verlässt die Bühne
-	useEffect(() => {
-		const listener = (name: string, caught: boolean) => {
-			// Nur Blüten dieses Spiels; Blätter beim Verstecken fallen auch (M2.15 a2)
-			if (!name.startsWith("petal")) return;
-			if (caught)
-				game.director.react({ seconds: 0.6, eyes: "happy", mouth: "grin" });
-			setRound((current) => {
-				if (!current) return current;
-				const index = current.drops.findIndex((drop) => drop.name === name);
-				if (index < 0 || current.marks[index]) return current;
-				const marks = current.marks.map((mark, at) =>
-					at === index ? (caught ? "caught" : "missed") : mark,
-				);
-				const caughtCount = marks.filter((mark) => mark === "caught").length;
-				const missed = marks.filter((mark) => mark === "missed").length;
-				return {
-					...current,
-					falling: current.falling.filter((drop) => drop.name !== name),
-					marks,
-					result: resultOf({ caught: caughtCount, missed }, current.rules),
-				};
-			});
-		};
-		game.petalListeners.add(listener);
-		return () => {
-			game.petalListeners.delete(listener);
-			clear();
-		};
-	}, []);
+	// Gefangen oder gelandet: Die Blüte zählt und verlässt die Bühne. Nur Blüten dieses
+	// Spiels; Blätter beim Verstecken fallen auch
+	useLanded(game, "petal", (name, caught) => {
+		if (caught) game.director.react(CAUGHT);
+		play.update((now) => {
+			const index = now.drops.findIndex((drop) => drop.name === name);
+			if (index < 0 || now.marks[index]) return now;
+			const marks = now.marks.map((mark, at) =>
+				at === index ? (caught ? "caught" : "missed") : mark,
+			);
+			const missed = marks.filter((mark) => mark === "missed").length;
+			return {
+				...now,
+				falling: now.falling.filter((drop) => drop.name !== name),
+				marks,
+				result: resultOf({ caught: caughtOf(marks), missed }, now.rules),
+			};
+		});
+	});
 
 	// Ende der Runde: Eintrag (wenn die Laune nicht voll ist), Freude oder Enttäuschung
 	const result = round?.result;
@@ -167,27 +138,24 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		if (!round || !result || settled.current) return;
 		settled.current = true;
 		skill.current = nextSkill(skill.current, result);
-		const caught = round.marks.filter((mark) => mark === "caught").length;
+		const caught = caughtOf(round.marks);
 		const record = beatsRecord(caught, round.best);
 		game.session.noteBlossoms(caught);
 		game.director.endRound(result, "blossoms");
+		// Im selben Bild abgebrochen (`useRound`): Dann gilt nur, was schon geschah
+		if (play.current() === undefined) return;
 		// Gefeiert wird mit der Zeile; Mochipo reagiert wie sonst auf Sieg oder Niederlage
-		if (record) setRound((current) => current && { ...current, record: true });
-		later(
+		if (record) play.update((now) => ({ ...now, record: true }));
+		timers.later(
 			() => {
-				setRound(undefined);
+				play.set(undefined);
 				game.stage.value?.moveTo(0);
 				for (const wait of INVITE_MS)
-					later(() => game.stage.value?.wiggleProp("tree"), wait);
+					timers.later(() => game.stage.value?.wiggleProp("tree"), wait);
 			},
 			record ? RECORD_AFTER_MS : AFTER_MS,
 		);
 	}, [result]);
-
-	// Abbruch: Ort verlassen, eingeschlafen, krank geworden
-	useEffect(() => {
-		if (!active && round) stop();
-	}, [active, round !== undefined]);
 
 	const fall = round?.rules.fallSeconds ?? 0;
 	const petals: PropPlacement[] = (round?.falling ?? []).map((drop) => ({
@@ -198,19 +166,19 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		z: 0,
 		fall,
 	}));
-	return { round, petals, start, stop };
+	return { round, petals, start };
 }
 
 /**
  * Während einer Runde: oben der Zähler, darunter das Spielfeld für Finger und Tastatur.
  * Das Feld liegt über der Szene, damit kein Tipp Mochipo streichelt.
  */
-export function BlossomField(props: { game: Game; round: Round }) {
+export function BlossomField(props: { game: Game; round: BlossomRound }) {
 	const { game, round } = props;
 	const drag = useRef<
 		{ pointer: number; startX: number; moved: boolean } | undefined
 	>(undefined);
-	const caught = round.marks.filter((mark) => mark === "caught").length;
+	const caught = caughtOf(round.marks);
 
 	function hopTo(clientX: number) {
 		const stage = game.stage.value;

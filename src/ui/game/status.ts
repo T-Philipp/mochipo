@@ -1,19 +1,18 @@
 /**
- * Was der Status zeigt (M2.5), als reine Umrechnungen aus dem Zustand des Kerns. Der
- * Status rechnet keine Regeln nach, er liest nur, was die Sitzung schon hat.
- *
- * Entschieden am 2026-12-17 (K in docs/stand.md): Stufe als Weg aus Blättchen mit
- * Füllstrich nur bei fester Dauer, Alter in Tagen (am ersten Tag in Stunden), Gewicht
- * am Normalgewicht der Stufe gemessen, Erziehung in vier Abschnitten.
+ * Was der Status zeigt, als reine Umrechnungen aus dem Zustand des Kerns. Der Status rechnet
+ * keine Regeln nach, er liest nur, was die Sitzung schon hat: Stufe als Weg aus Blättchen
+ * (`stageOrder` im Kern) mit Füllstrich nur bei fester Dauer, Alter in Tagen (am ersten Tag in
+ * Stunden), Gewicht am Normalgewicht der Stufe gemessen, Erziehung in vier Abschnitten.
  */
-import { BALANCE, type Balance, DAY, HOUR } from "../../core/balance";
+import { BALANCE, DAY, HOUR } from "../../core/balance";
 import { CATALOG, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
-import type { Catalog, PetState, Shown, StageId } from "../../core/types";
+import { clamp } from "../../core/math";
+import type { PetState, Shown } from "../../core/types";
 import { type WeightBand, weightBand, weightPercent } from "../../core/weight";
 
 /**
- * Der Zustand, wie der Spieler ihn gesehen hat (M2.9, V2): Wartet ein Moment offline auf
+ * Der Zustand, wie der Spieler ihn gesehen hat: Wartet ein Moment offline auf
  * sein Bild, zeigt der Status noch die gesehene Stufe und Form, nicht die neue des Kerns.
  * `waiting`: Der Moment steht noch aus.
  */
@@ -40,11 +39,8 @@ export type Age =
 	| { readonly unit: "hours"; readonly count: number }
 	| { readonly unit: "days"; readonly count: number };
 
-export function ageOf(
-	state: Pick<PetState, "stage" | "livedMinutes">,
-	catalog: Catalog = CATALOG,
-): Age {
-	if (state.stage === catalog.start) return { unit: "egg" };
+export function ageOf(state: Pick<PetState, "stage" | "livedMinutes">): Age {
+	if (state.stage === CATALOG.start) return { unit: "egg" };
 	const lived = Math.max(0, state.livedMinutes);
 	if (lived < DAY) return { unit: "hours", count: Math.floor(lived / HOUR) };
 	return { unit: "days", count: Math.floor(lived / DAY) };
@@ -57,37 +53,22 @@ export function ageOf(
 export const livedDays = (livedMinutes: number): number =>
 	Math.max(1, Math.ceil(livedMinutes / DAY));
 
-/** Die Stufen in der Reihenfolge eines Lebens, vom Start bis zur letzten. */
-export function stagePath(catalog: Catalog = CATALOG): readonly StageId[] {
-	const path: StageId[] = [];
-	for (
-		let id: StageId | null = catalog.start;
-		id !== null && !path.includes(id);
-		id = catalog.stages.find((stage) => stage.id === id)?.next ?? null
-	)
-		path.push(id);
-	return path;
-}
-
 /**
  * Wie weit die aktuelle Stufe ist, von 0 bis 1 – nur bei fester Dauer. Bei den
  * Erwachsenen hängt die Dauer an Fehlern und Zuwendung; dort `null`, damit der Strich
  * nicht zurückspringt und nichts Verborgenes verrät. In der letzten Stufe (Senior) auch
- * `null`: Der Strich zeigte, wie nah der Abschied ist (Philipp, 2026-12-17).
+ * `null`: Der Strich zeigte, wie nah der Abschied ist.
  */
 export function stageProgress(
 	state: Pick<
 		PetState,
 		"stage" | "tallies" | "livedMinutes" | "stageEnteredAt" | "stageCredit"
 	>,
-	catalog: Catalog = CATALOG,
 ): number | null {
-	const stage = stageOf(state.stage, catalog);
+	const stage = stageOf(state.stage);
 	if (stage.duration.kind !== "fixed" || stage.next === null) return null;
 	return stageDone(stage, state);
 }
-
-export type { WeightBand };
 
 export interface Weight {
 	/** Gewicht in Gramm, gerundet: ganz, unter 10 g auf eine Stelle nach dem Komma. */
@@ -95,26 +76,22 @@ export interface Weight {
 	readonly band: WeightBand;
 	/**
 	 * Lage des Zeigers auf der Skala, von 0 bis 1: Jeder Bereich nimmt ein Drittel ein,
-	 * von der Untergrenze des Gewichts bis zur Obergrenze (`balance.weight`).
+	 * von der Untergrenze des Gewichts bis zur Obergrenze (`BALANCE.weight`).
 	 */
 	readonly scale: number;
 }
 
-export function weightOf(
-	state: Pick<PetState, "stage" | "weight">,
-	catalog: Catalog = CATALOG,
-	balance: Balance = BALANCE,
-): Weight {
-	const percent = weightPercent(state, catalog);
+export function weightOf(state: Pick<PetState, "stage" | "weight">): Weight {
+	const percent = weightPercent(state);
 	const {
 		minPercent,
 		maxPercent,
 		lightBelowPercent: light,
 		roundAbovePercent: round,
-	} = balance.weight;
-	const band = weightBand(state, catalog, balance);
+	} = BALANCE.weight;
+	const band = weightBand(state);
 	const within = (value: number, from: number, to: number) =>
-		Math.min(1, Math.max(0, (value - from) / (to - from)));
+		clamp((value - from) / (to - from), 0, 1);
 	const part =
 		band === "light"
 			? within(percent, minPercent, light)
@@ -131,25 +108,28 @@ export function weightOf(
 	return { grams, band, scale: (offset + part) / 3 };
 }
 
+/** So viele Abschnitte hat die Erziehung im Status. */
+const DISCIPLINE_PARTS = 4;
+
 /** Erziehung als Abschnitte, jeder von 0 bis 1 gefüllt. Ein richtiges Loben füllt einen. */
-export function disciplineParts(discipline: number, parts = 4): number[] {
-	const per = 100 / parts;
-	const clamped = Math.min(100, Math.max(0, discipline));
-	return Array.from({ length: parts }, (_, index) =>
-		Math.min(1, Math.max(0, (clamped - index * per) / per)),
+export function disciplineParts(discipline: number): number[] {
+	const { max } = BALANCE.discipline;
+	const per = max / DISCIPLINE_PARTS;
+	const clamped = clamp(discipline, 0, max);
+	return Array.from({ length: DISCIPLINE_PARTS }, (_, index) =>
+		clamp((clamped - index * per) / per, 0, 1),
 	);
 }
 
 /**
- * Restliche Tage der Pause (Urlaubs-Modus, M2.10), aufgerundet: am ersten Tag 14, am
- * letzten 1. Ohne Pause `null`.
+ * Restliche Tage der Pause (Urlaubs-Modus), aufgerundet: am ersten Tag 14, am letzten 1.
+ * Ohne Pause `null`.
  */
 export function vacationDaysLeft(
 	state: Pick<PetState, "vacation" | "minute">,
-	balance: Balance = BALANCE,
 ): number | null {
 	if (!state.vacation) return null;
 	const left =
-		balance.vacation.maxMinutes - (state.minute - state.vacation.since);
+		BALANCE.vacation.maxMinutes - (state.minute - state.vacation.since);
 	return Math.max(1, Math.ceil(left / DAY));
 }

@@ -1,6 +1,6 @@
 /**
- * Wie viel sich die Szene bewegt (M2.3): volle Bewegung oder die ruhige Fassung für
- * `prefers-reduced-motion`. Reine Daten und Funktionen. Geprüft in M4.2: Es reicht so.
+ * Wie viel sich die Szene bewegt: volle Bewegung oder die ruhige Fassung für
+ * `prefers-reduced-motion`. Reine Daten und Funktionen.
  *
  * Ruhig heißt: kein Springen, halb so viel Stauchen und Neigen, kein Nachwabbeln, keine
  * Welle beim Antippen, kein Funkeln. Atmen, Blinzeln, Mund und die Delle unter dem Finger

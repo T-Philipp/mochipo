@@ -1,42 +1,31 @@
 /**
- * Screen-Navigation als Zustandsautomat (M2.1).
+ * Screen-Navigation als Zustandsautomat.
  *
- * Die Screens hängen nicht am Browser-Verlauf (Philipp, 2026-12-16): Ein Wechsel ist nur
- * ein neuer Wert im Signal, die Adresse bleibt, und die Zurück-Geste des Geräts hat im
- * Spiel keine Aufgabe. Wer neu lädt, beginnt auf dem Hauptbildschirm.
+ * Die Screens hängen nicht am Browser-Verlauf: Ein Wechsel ist nur ein neuer Wert im Signal,
+ * die Adresse bleibt, und die Zurück-Geste des Geräts hat im Spiel keine Aufgabe. Wer neu
+ * lädt, beginnt auf dem Hauptbildschirm.
  *
- * Jeder Screen hat eine Art (`kind`) und eine Darstellung (`look`), beides als Daten.
- *
- * Art:
- * - `root`: der Hauptbildschirm
- * - `place`: ein Ort, den der Spieler aufsucht und selbst wieder verlässt
- * - Momente (Schlüpfen, Entwicklung, Abschied) sind seit M2.7 keine Screens, sie spielen in der Szene
- *
- * Darstellung (Philipp, 2026-12-16: kein Hochformat-Kasten für das Minispiel):
- * - `full`: füllt die ganze Fläche, auf dem Desktop wie auf dem Handy
+ * Der Hauptbildschirm (`ROOT`) liegt immer unter allem. Jeder andere Screen ist ein Ort, den
+ * der Spieler aufsucht und selbst wieder verlässt, mit einer Darstellung (`look`) als Daten:
  * - `overlay`: eine Karte über dem Hauptbildschirm, der dahinter sichtbar bleibt
  * - `popover`: eine schmale Karte unter ihrem Knopf; der Hauptbildschirm bleibt bedienbar,
- *   Mochipo lässt sich weiter anfassen (Status, entschieden am 2026-12-17)
+ *   Mochipo lässt sich weiter anfassen (Status)
  *
- * Die Einteilung ist ein Platzhalter und lässt sich hier ändern.
+ * Momente (Schlüpfen, Entwicklung, Abschied) sind keine Screens, sie spielen in der Szene.
  */
 import { type ReadonlySignal, signal } from "@preact/signals";
-
-export type ScreenInfo = {
-	kind: "root" | "place";
-	look: "full" | "overlay" | "popover";
-};
+import type { Game } from "./game/game";
 
 export const SCREENS = {
-	home: { kind: "root", look: "full" },
-	status: { kind: "place", look: "popover" },
-	companions: { kind: "place", look: "overlay" },
-	settings: { kind: "place", look: "overlay" },
-} as const satisfies Record<string, ScreenInfo>;
+	status: { look: "popover" },
+	companions: { look: "overlay" },
+	settings: { look: "overlay" },
+} as const satisfies Record<string, { look: "overlay" | "popover" }>;
 
-export type Screen = keyof typeof SCREENS;
+/** Der Hauptbildschirm. */
+export const ROOT = "home";
 
-export const ROOT: Screen = "home";
+export type Screen = typeof ROOT | keyof typeof SCREENS;
 
 export type Nav = {
 	/** Der Screen, der gerade zu sehen ist. */
@@ -47,11 +36,11 @@ export type Nav = {
 	home(): void;
 };
 
-/** Was jeder Screen bekommt. */
-export type ScreenProps = { nav: Nav };
+/** Was jeder Screen bekommt: die Navigation und das laufende Spiel. */
+export type ScreenProps = { nav: Nav; game: Game };
 
-export function createNav(start: Screen = ROOT): Nav {
-	const screen = signal<Screen>(start);
+export function createNav(): Nav {
+	const screen = signal<Screen>(ROOT);
 	const go = (to: Screen) => {
 		screen.value = to;
 	};

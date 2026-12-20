@@ -7,7 +7,6 @@
  * nur, was erklingen soll.
  */
 import type { ClipName } from "./clips";
-import type { MoodName } from "./moods";
 
 /** Stimme eines Mochipos. */
 export interface Voice {
@@ -186,26 +185,6 @@ export const BIRD_CUE: readonly Note[] = [
 	chirp(0, 0.09, 0, 7),
 	chirp(0.14, 0.11, 2, 8),
 ];
-
-/** Laut je Stimmung. `repeat`: erklingt bei jedem Durchlauf der Haltung erneut. */
-export const MOOD_CUES: Readonly<
-	Record<MoodName, { readonly cue: CueName; readonly repeat?: boolean }>
-> = {
-	content: { cue: "hum" },
-	happy: { cue: "giggle" },
-	awkward: { cue: "eheh" },
-	sad: { cue: "whimper" },
-	downcast: { cue: "whimper" },
-	sulky: { cue: "hmhm" },
-	critical: { cue: "whimper" },
-	tired: { cue: "yawn" },
-	asleep: { cue: "snore", repeat: true },
-	whiny: { cue: "grumble" },
-	begging: { cue: "whimper" },
-	proud: { cue: "eheh" },
-	sick: { cue: "woozy" },
-	hungry: { cue: "hmhm" },
-};
 
 /** Laute zu einmaligen Animationen, mit Zeitpunkt in der Animation. */
 export const CLIP_CUES: Readonly<

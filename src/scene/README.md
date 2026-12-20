@@ -1,30 +1,40 @@
 # src/scene – Szene
 
-Was man von Mochipo sieht und hört (M2.3). Hintergründe sind Bilder im Dokument, darüber liegt eine durchsichtige Zeichenfläche mit WebGL 2: Schatten, Mochipo als Ebenen aus Blender (verformte Gitter, starre Bilder, Augen, gezeichneter Mund) und Effekt-Elemente. Animationen und Ausdrücke sind Daten. Spiel und Werkbank nutzen dieselbe Szene.
+Was man von Mochipo sieht und hört. Hintergründe sind Bilder im Dokument, darüber liegt eine durchsichtige Zeichenfläche mit WebGL 2: Schatten, Mochipo als Ebenen aus Blender (verformte Gitter, starre Bilder, Augen, gezeichneter Mund), was auf dem Körper liegt, Effekte und Gegenstände. Animationen und Ausdrücke sind Daten.
 
 | Datei | Inhalt |
 | --- | --- |
 | `Scene.tsx`, `scene.css` | die Szene als Komponente: alle Hintergründe übereinander, Zeichenfläche, Bühne; achtet auf `prefers-reduced-motion` |
-| `stage.ts` | Bühne: lädt Figuren und gibt sie seit M3.21 wieder frei (`keepFigures`), rechnet und zeichnet je Bild, verarbeitet den Finger (Kopf, Bauch, Seite), stellt sich nach verlorenem Grafik-Kontext wieder her. Seit M2.4: `locate` (Mund und Körper auf dem Bildschirm), `watch` (schaut auf Herangetragenes, öffnet den Mund), `attend` (mehr Einfälle). Seit M2.6: `moveTo`, `standing`, `reach`, `sceneX` (Mochipo hüpft zur Seite). Seit M2.7 (c): `fadeAway` (Abschied: aufhellen, als Licht aufsteigen) und `restore`. Seit M2.15: `setSpots` (Flecken auf dem Gelee), `placeAt` und `setHidden` (Verstecken) |
+| `stage.ts` | Bühne: hält den Zustand, rechnet und zeichnet je Bild, verarbeitet den Finger (Kopf, Bauch, Seite), lädt Figuren bei Bedarf und gibt sie frei, stellt sich nach verlorenem Grafik-Kontext wieder her. Rechnet in festen Schritten je Bild: Raum, Gegenstände, große Momente, dann Mochipo (`update`) und zuletzt das Zeichnen |
+| `stage-api.ts` | Schnittstelle der Bühne für die Oberfläche (`Stage`, `StageOptions`, `PropPlacement`, `ScreenPoint`, `Located`); die Methoden sind dort beschrieben. `stage.ts` gibt die Typen weiter |
+| `view.ts` | Umrechnungen zwischen Fenster, Welt der Gegenstände und Bild der Figur, Ränder und Himmel der Bühne, Mochipo als Kuppel (rein) |
+| `feel.ts` | wie sich Mochipo bewegt und anfühlt: Federn, Raten, Stupse, Wellen, Blick, Blinzeln, Einfälle (reine Daten) |
+| `marks.ts` | was auf und unter dem Körper liegt: Schatten mit Schimmer, Schaum, Bissen, Decke, Andenken (rein) |
+| `spots.ts` | Flecken auf dem Gelee: Plätze, welcher unter Finger oder Schwamm liegt, wie sie aussehen (rein) |
+| `pace.ts` | Takt der Bühne: 30 Bilder je Sekunde in Ruhe, jedes Bild bei einem Anlass (`lively`) (rein) |
+| `load.ts` | Laden aus `public/figuren/` (`FIGURES_BASE`): Figuren, Effekt-Bild, Gegenstände; die Bilder der Gegenstände nach Bedarf, ein fehlendes einmal gemeldet |
+| `parts.ts` | Teile einer Figur, fertig zum Zeichnen: Gitter und Texturen je Ebene, Ausschnitte der Effekt-Bilder |
 | `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |
+| `color.ts` | Farbmatrizen (`tintMatrix`, `diagonal`) und kleine Rechnungen mit Farben (rein) |
 | `figure.ts` | **Format der Ebenen**: liest und prüft `figur.json` (rein). Beschrieben in `docs/konzept.md` |
-| `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens (Blüte, Pusteblume), Verblassen im Alter (rein) |
+| `prop-atlas.ts` | Format von `gegenstaende.json`: Bilder der Gegenstände, ihre Lage darin, Symbole für die Oberfläche (rein) |
+| `props.ts` | wie sich Gegenstände bewegen: Schwerkraft, Würfe, Aufprall, Rollen, Mochipo als Kuppel für Bälle, Essen und Nachschub, trudelnde Blüten, aufsteigende Seifenblasen, Fliegende im Bogen (rein) |
+| `looks.ts` | Aussehen je Form des Kerns: ihre eigene Figur, die Fassung des Blättchens, Verblassen im Alter (rein) |
+| `deform.ts` | Verformung des Körpers, Drehung und Kippeln, Federn, starre Ebenen, Tippfläche (rein) |
+| `egg.ts` | das Ei: Kippeln von selbst und beim Antippen, das Baby darin, Splitter und Schale, der Ablauf des Schlüpfens (rein) |
+| `moments.ts` | große Momente: Ablauf einer Entwicklung je Art (`evolve`, `bloom`, `age`), Lichtpünktchen, Schein, das Licht des Abschieds (rein). Die Regie dimmt den Raum (`dimmed`) und hält das Licht an (`staged`) |
+| `heft.ts` | Gewicht in der Szene: `heftOf` (−1 leicht bis 1 rundlich, stufenlos), Trägheit (`slowness`), Schnaufen (`pants`) (rein) |
+| `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe und Farbe des Schattens je Hintergrund |
+| `motion.ts` | volle oder ruhige Bewegung (rein) |
 | `expression.ts` | Zustand des Kerns → was zu sehen ist: Aussehen (`lookOf`), Stimmung (`moodFor`, `MOOD_RULES`), Bewegungs-Charakter (`characterFor`), Hintergrund zu Ort und Licht, Füllstände für Sauberkeit und Kraft, Ergebnis einer Aktion (`outcomeOf`), Begrüßung zum Zustand (`greetingFor`) (rein) |
 | `reactions.ts` | Reaktionen als Daten (`Reaction`): Antworten auf Pflege (`REACTIONS`), Kunststücke (`TRICK_SHOWS`, Dauer aus `clips.ts`), Freuden (`JOYS`, `pickJoy`), Begrüßungen, müde Einfälle, brave Gewohnheiten (rein) |
 | `quirks.ts` | Eigenheiten aus den Charakterzügen: Einfälle und Merkmale je Vorliebe (`quirksOf`, `LIKE_ACTS`), Lebenskraft des Seniors (`vigorOf`), wie oft brave Gewohnheiten kommen (`habitChance`) (rein) |
-| `math.ts` | Rechen-Helfer der Darstellung: `smoothstep`, `mix`, `pickOther` (zufällig, nie zweimal dieselbe Stelle) (rein); Begrenzen liegt in `src/core/math.ts` |
-| `layout.ts` | Maße der Szene, geteilt mit `scene.css`; Liste der Hintergründe |
-| `deform.ts` | Verformung des Körpers, Federn, starre Ebenen (rein); seit M2.17 auch Drehung um die Körpermitte (`spin`, in Umdrehungen) |
-| `props.ts` | Gegenstände (M2.4): Format von `gegenstaende.json` (seit M3.21 vier Bilder nach Anlass, die Bühne lädt sie bei Bedarf), Schwerkraft, Würfe, Aufprall, Rollen, Mochipo als Kuppel für Bälle, Essen und Nachschub, trudelnde Blüten (M2.6), aufsteigende Seifenblasen (M2.15) und Fliegende (`flyer`, M2.17: Vogel und Schmetterling schweben ohne Schwerkraft und fliegen mit `glideTo` im Bogen) (rein). Gezeichnet und mit ihren Knöpfen verbunden in `stage.ts` (`setProps`, `bindProp`, `holdProp`, `launchProp`, `nudgeProp`, `consumeProp`, `propAt`, seit M2.17 `propTop` und `flyProp`; Fliegende haben ein eigenes Bild im Flug und Flügelschlag, `flying` und `flap` in `PropPlacement`); bei Licht aus dunkeln sie ab (`setDark`), im großen Moment dimmen sie mit dem Raum (`setDimmed`, M3.20), Mochipo nicht. Seit M2.7: `trueSize` (ohne Vergrößerung, die Schalenhälften) und `seat`; seit M3.19 lässt `hatch()` das Ei groß schlüpfen und `transform()` spielt die große Entwicklung (Aufhellen über `brighten` in `gl.ts`, Tausch auf dem Höhepunkt), siehe `egg.ts` und `moments.ts` |
-| `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Animationen, Mund und Augenzustände, Augen auf dem verformten Körper, Effekte, Stimmungen, Bewegungs-Charaktere samt Fingerabdruck (rein) |
-| `motion.ts` | volle oder ruhige Bewegung (rein) |
-| `egg.ts` | Das Ei (M3.19): Kippeln von selbst und beim Antippen, das Baby darin (schläft, schaut, drückt), Splitter bei einem neuen Riss, der Ablauf des Schlüpfens (`hatchFrame`, `HATCH`, `HATCHED_STEPS`) (rein). Die Bühne setzt es um; die Verformung kippelt über `rock` in `deform.ts` |
-| `moments.ts` | Große Momente (M3.19, CC): Ablauf einer Entwicklung mit Ankündigung, Aufbau, Höhepunkt und Enthüllung je Art (`evolve`, `bloom`, `age`), die Lichtpünktchen (`moteAt`) (rein). Die Regie dimmt den Raum (`dimmed`) und hält das Licht an (`staged`) |
-| `heft.ts` | Gewicht in der Szene (M2.18): `heftOf` (−1 leicht bis 1 rundlich, stufenlos), Trägheit (`slowness`), Schnaufen (`pants`); die Bühne nimmt es über `setHeft`, die Verformung als `girth` (rein) |
+| `math.ts` | Rechen-Helfer der Darstellung: `smoothstep`, `mix`, `smooth` und `catchUp` (sanftes Nachlaufen je Sekunde), `pickOther` (zufällig, nie zweimal dieselbe Stelle) (rein); Begrenzen liegt in `src/core/math.ts` |
+| `clips.ts`, `face.ts`, `eyes.ts`, `effects.ts`, `moods.ts`, `character.ts` | Ausdrucks-Baukasten: Animationen, Mund und Augenzustände, Augen auf dem verformten Körper, Effekte, Stimmungen samt ihrem Laut, Bewegungs-Charaktere samt Fingerabdruck (rein) |
 | `sounds.ts`, `audio.ts` | Laute als Daten (rein) und Klangerzeugung mit Web Audio. Häufige Laute haben mehrere Fassungen, die sich abwechseln (`CUE_VARIANTS`, `pickOther`). Nie sprechen zwei Laute zugleich: Der zweite entfällt (`talksOver`) |
 | `music.ts` | Musik der großen Momente als Daten mit festen Tonhöhen: Aufbau, Höhepunkt, Jubel, Willkommen, Altwerden, Knacken und Klopfen am Ei, das Wiegenlied zum Abschied und die Dinge der Welt (Lichtschalter, Ball am Boden, Rubbeln; `world` in `audio.ts`). Gespielt von einer Spieluhr über einem Klangteppich, erzeugt in `audio.ts` (`music`) (rein) |
-| `backdrops/` | Hintergründe als Vektorbilder: Zimmer, Küche, Bad, Wiese, je mit und ohne Licht (`-dark`); seit M3.20 erzeugt von `npm run backdrops` (`tools/backdrops.ts`), nicht von Hand ändern |
+| `backdrops/` | Hintergründe als Vektorbilder: Zimmer, Küche, Bad, Wiese, je mit und ohne Licht (`-dark`); erzeugt von `npm run backdrops` (`tools/backdrops.ts`), nicht von Hand ändern |
 
 Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder und die Gegenstände) und entstehen mit `sh blender/figuren.sh`. Gegenstände zeigt die Bühne um `PROP_SCALE` (`layout.ts`) größer als in Blender-Größe.
 
-Regeln: Der Kern kennt keine Darstellung. Den Zustand des Kerns lesen in der Szene nur `expression.ts`, `quirks.ts` und `heft.ts`. Eine Bühne für alle Figuren; eine Figur lädt, sobald sie gezeigt werden soll, und was geladen ist, bleibt geladen. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.
+Regeln: Der Kern kennt keine Darstellung. Den Zustand des Kerns lesen in der Szene nur `expression.ts`, `quirks.ts` und `heft.ts`. Eine Bühne für alle Figuren; eine Figur lädt, sobald sie gezeigt werden soll, und bleibt, bis die Oberfläche sie freigibt. Was sich ohne Zustand der Bühne rechnen lässt, steht in reinen Modulen mit Tests; `stage.ts` hält den Zustand und zeichnet. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.

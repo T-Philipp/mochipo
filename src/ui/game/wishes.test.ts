@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PLACES, type PlaceName } from "./places";
 import { fulfills, gameAt, pickWish, WISHES } from "./wishes";
 
-describe("Kleine Wünsche (M2.15 b)", () => {
+describe("Kleine Wünsche", () => {
 	it("hat für jeden Ort mindestens einen Wunsch, jeder mit Handlung oder Spiel", () => {
 		for (const place of Object.keys(PLACES) as PlaceName[])
 			expect(pickWish(place, 0)).toBeDefined();
@@ -28,7 +28,7 @@ describe("Kleine Wünsche (M2.15 b)", () => {
 	});
 });
 
-describe("Wunsch „üben?“ (M2.17, AO4)", () => {
+describe("Wunsch „üben?“", () => {
 	it("kommt nur im Zimmer und startet das Üben auf der Matte", () => {
 		const practice = WISHES.find((wish) => wish.id === "practice");
 		expect(practice?.places).toEqual(["room"]);
@@ -36,7 +36,7 @@ describe("Wunsch „üben?“ (M2.17, AO4)", () => {
 		expect(pickWish("kitchen", 0.99, undefined)?.id).not.toBe("practice");
 	});
 
-	it("wünscht sich rundlich nichts zum Naschen, aber öfter Bewegung (M2.18, AT1)", () => {
+	it("wünscht sich rundlich nichts zum Naschen, aber öfter Bewegung", () => {
 		const rolls = Array.from({ length: 200 }, (_, i) => i / 200);
 		const kitchen = rolls.map((roll) =>
 			pickWish("kitchen", roll, undefined, WISHES, true),
@@ -56,7 +56,7 @@ describe("Wunsch „üben?“ (M2.17, AO4)", () => {
 		).toBe(true);
 	});
 
-	it("bietet das Küchenspiel erst ab der Jugend an (M3.23, BP), die anderen Spiele immer", () => {
+	it("bietet das Küchenspiel erst ab der Jugend an, die anderen Spiele immer", () => {
 		expect(gameAt("recipe", "child")).toBe(false);
 		expect(gameAt("recipe", "teen")).toBe(true);
 		expect(gameAt("recipe", "senior")).toBe(true);

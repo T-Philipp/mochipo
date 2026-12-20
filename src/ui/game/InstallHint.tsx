@@ -1,5 +1,5 @@
 /**
- * Einmaliger Hinweis aufs Installieren (Philipp, 2026-12-20, CO): eine Karte unten auf dem
+ * Einmaliger Hinweis aufs Installieren: eine Karte unten auf dem
  * Hauptbildschirm, daneben immer „im Browser spielen“. Auf iPhone und iPad, solange das Ei
  * daliegt (Safari löscht im Tab nach sieben Tagen ohne Besuch), auf Android, sobald der
  * Browser seinen Dialog anbietet (dort ist die App das angenehmste Spielen). Wer geantwortet

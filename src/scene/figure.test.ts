@@ -44,7 +44,7 @@ const eyesOf = (figure: Figure) =>
 	figure.layers.find((layer) => layer.kind === "eyes") as EyesLayer;
 const mouthOf = (figure: Figure) =>
 	figure.layers.find((layer) => layer.kind === "mouth") as MouthLayer;
-/** Figuren mit Gesicht: alle außer dem Ei (seit M2.7). */
+/** Figuren mit Gesicht: alle außer dem Ei. */
 const FACED: readonly string[] = FIGURES.filter((name) => name !== "egg");
 
 describe("Figuren aus Blender", () => {
@@ -85,7 +85,7 @@ describe("Figuren aus Blender", () => {
 			"cracks",
 			"light",
 		]);
-		// Das Baby schläft, schaut und drückt (M3.19); die Bühne wählt die Namen aus `egg.ts`
+		// Das Baby schläft, schaut und drückt; die Bühne wählt die Namen aus `egg.ts`
 		const inside = egg.layers[0] as ChoiceLayer;
 		expect(inside.options.map((option) => option.id)).toEqual([
 			"asleep",
@@ -101,7 +101,7 @@ describe("Figuren aus Blender", () => {
 			expect(option.box[3]).toBeLessThanOrEqual(top);
 			expect(option.box[1]).toBeGreaterThan(bottom + (top - bottom) * 0.45);
 		}
-		// Das Licht liegt in allen Rissen, die Splitter springen an ihnen ab (M3.19)
+		// Das Licht liegt in allen Rissen, die Splitter springen an ihnen ab
 		const light = egg.layers[3] as ChoiceLayer;
 		expect(light.options.map((option) => option.id)).toEqual(["on"]);
 		const crack = egg.anchors.crack;
@@ -135,7 +135,7 @@ describe("Figuren aus Blender", () => {
 		}
 	});
 
-	it("haben die Glanzpunkte als eigenes Bild für offene und feuchte Augen (M3.17)", () => {
+	it("haben die Glanzpunkte als eigenes Bild für offene und feuchte Augen", () => {
 		for (const name of FACED) {
 			const eyes = eyesOf(parseFigure(read(name)));
 			expect(eyes.glints?.states, name).toEqual(["open", "wet"]);
@@ -156,7 +156,7 @@ describe("Figuren aus Blender", () => {
 			expect(tearY, name).toBeGreaterThan(figure.body[1]);
 			expect(figure.anchors.top?.[1]).toBeCloseTo(figure.body[3]);
 
-			// Seit M3.17: rechter Augenwinkel spiegelbildlich, Stirn über dem rechten Auge,
+			// Rechter Augenwinkel spiegelbildlich, Stirn über dem rechten Auge,
 			// Bäckchen unter den Augen, `crown` über Körper und Blättchen
 			const [rightX = 0, rightY = 0] = figure.anchors["tear-right"] ?? [];
 			const [eye2X = 0, eye2Y = 0] = eyesOf(figure).centers[1] ?? [];
@@ -219,7 +219,7 @@ describe("Figuren aus Blender", () => {
 			expect(options(name), name).toEqual(["bud", "bloom", "seed"]);
 	});
 
-	it("halten den roten Faden: Formen einer Vorliebe tragen dieselbe Kontur (M3.18, BV)", () => {
+	it("halten den roten Faden: Formen einer Vorliebe tragen dieselbe Kontur", () => {
 		// Leitfarbe je Vorliebe über die Stufen; die Kontur ist ihr dunkles Gegenstück
 		const lines: readonly (readonly string[])[] = [
 			["child-balanced", "teen-balanced", "adult-balanced"],
@@ -266,7 +266,7 @@ describe("Figuren aus Blender", () => {
 			expect(body.box[1]).toBeLessThan(figure.body[1]);
 			expect(body.box[2]).toBeGreaterThan(figure.body[2]);
 			expect(body.box[3]).toBeGreaterThan(figure.body[3]);
-			// Nichts stößt an den Bildrand: Sonst ist etwas abgeschnitten (Flossen, M3.18)
+			// Nichts stößt an den Bildrand: Sonst ist etwas abgeschnitten (Flossen)
 			expect(body.box[0], name).toBeGreaterThan(0.005);
 			expect(body.box[2], name).toBeLessThan(0.995);
 			expect(body.box[3], name).toBeLessThan(0.995);
@@ -428,7 +428,7 @@ describe("parseFigure", () => {
 		expect(parseFigure(rest).anchors).toEqual({});
 	});
 
-	it("liest Umrisse und Glanzpunkte der Augen und meldet, was nicht passt (M3.17)", () => {
+	it("liest Umrisse und Glanzpunkte der Augen und meldet, was nicht passt", () => {
 		const eyes = layersOf(sample()).find((layer) => layer.kind === "eyes") as {
 			boxes: number[][];
 		};

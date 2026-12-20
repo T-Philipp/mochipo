@@ -96,7 +96,7 @@ describe("Spielsitzung", () => {
 		expect(again.state.value).toEqual(closed.state.value);
 	});
 
-	it("vermerkt einen Besuch, solange jemand hinsieht, alle zwei Minuten (M2.15 f)", async () => {
+	it("vermerkt einen Besuch, solange jemand hinsieht, alle zwei Minuten", async () => {
 		const session = start();
 		await settled(session);
 		const visits = async () => {
@@ -125,7 +125,7 @@ describe("Spielsitzung", () => {
 		expect(session.state.value?.presentUntil).toBeGreaterThan(0);
 	});
 
-	it("merkt sich die Fundstücke beim Mochipo, jedes nur einmal (M2.15 e)", async () => {
+	it("merkt sich die Fundstücke beim Mochipo, jedes nur einmal", async () => {
 		const session = start();
 		await settled(session);
 		session.addFind("find-shell");
@@ -137,14 +137,14 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.finds).toEqual(["find-shell", "find-star"]);
 	});
 
-	it("zählt eine Übung je Tag am Ort und merkt sich gelernte Kunststücke (M2.17)", async () => {
+	it("zählt eine Übung je Tag am Ort und merkt sich gelernte Kunststücke", async () => {
 		const session = start();
 		await settled(session);
 		expect(session.practise("roll")).toBe("counted");
 		expect(session.practise("roll")).toBeUndefined();
 		now += DAY_MS;
 		session.refresh(true);
-		// Wie viele Tage es braucht, hängt an der Erziehung (M3.15, K2)
+		// Wie viele Tage es braucht, hängt an der Erziehung
 		const need = daysToLearnAt(session.state.value?.discipline ?? 0);
 		for (let day = 2; day < need; day++) {
 			expect(session.practise("roll")).toBe("counted");
@@ -161,7 +161,7 @@ describe("Spielsitzung", () => {
 		});
 	});
 
-	it("merkt sich den Rekord in „Blüten fangen“ beim Mochipo, nur wenn er steigt (AB2)", async () => {
+	it("merkt sich den Rekord in „Blüten fangen“ beim Mochipo, nur wenn er steigt", async () => {
 		const session = start();
 		await settled(session);
 		expect(session.pet.value?.bestBlossoms).toBeUndefined();
@@ -203,7 +203,7 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.finds).toEqual(["find-shell"]);
 	});
 
-	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben (M2.10)", async () => {
+	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben", async () => {
 		const session = start();
 		const defaults = {
 			sound: true,
@@ -225,7 +225,7 @@ describe("Spielsitzung", () => {
 		await without.saveSettings({ sound: false });
 	});
 
-	it("merkt sich, wann der Spieler zuletzt hingesehen hat (M2.8)", async () => {
+	it("merkt sich, wann der Spieler zuletzt hingesehen hat", async () => {
 		const session = start();
 		await settled(session);
 		// Ein frisches Ei: noch nie weggesehen, also keine Begrüßung
@@ -240,7 +240,7 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.seen).toEqual({ at: T0 + 3 * HOUR, asleep: false });
 	});
 
-	it("schreibt „zuletzt gesehen“ mit, solange der Spieler hinsieht, auch ohne Wegsehen (BR)", async () => {
+	it("schreibt „zuletzt gesehen“ mit, solange der Spieler hinsieht, auch ohne Wegsehen", async () => {
 		const session = start();
 		await hatched(session);
 		session.leave();
@@ -266,7 +266,7 @@ describe("Spielsitzung", () => {
 		expect(seen).toBeGreaterThan(left ?? 0);
 	});
 
-	it("schreibt „zuletzt gesehen“ nicht mit, solange niemand hinsieht (BR)", async () => {
+	it("schreibt „zuletzt gesehen“ nicht mit, solange niemand hinsieht", async () => {
 		const session = start();
 		await hatched(session);
 		session.leave();
@@ -395,7 +395,7 @@ describe("Spielsitzung", () => {
 		check.close();
 	});
 
-	it("fängt nach einem unlesbaren Stand nur auf Wunsch neu an, Erinnerungen bleiben (M2.13)", async () => {
+	it("fängt nach einem unlesbaren Stand nur auf Wunsch neu an, Erinnerungen bleiben", async () => {
 		const session = start();
 		await settled(session);
 		await session.saveSettings({ volume: 0.3 });
@@ -469,7 +469,7 @@ describe("Spielsitzung", () => {
 		store.store.close();
 	});
 
-	it("schaltet eine Form erst frei, wenn ihr Moment gespielt ist (M2.9, V2)", async () => {
+	it("schaltet eine Form erst frei, wenn ihr Moment gespielt ist", async () => {
 		const session = start();
 		await hatched(session);
 		await settled(session);

@@ -1,9 +1,29 @@
 /*
- * Hauptbildschirm mit Pflege am Ort (M2.4). Größen und Lagen hängen an der Szenen-Einheit
- * --unit und am Boden --ground (src/scene/scene.css): Mochipo steht in der Mitte der Spalte
- * auf dem Boden, Gegenstände stehen daneben.
+ * Hauptbildschirm mit Pflege am Ort. Größen und Lagen hängen an der Szenen-Einheit --unit und
+ * am Boden --ground (src/scene/scene.css): Mochipo steht in der Mitte der Spalte auf dem Boden,
+ * Gegenstände stehen daneben.
+ *
+ * Reihenfolge: Hauptbildschirm, Bedürfnis-Blasen, Gegenstände, Blasen über Mochipo, Texte über
+ * Mochipo, Spiele, Karten und Hinweise, Zeitraffer.
  */
 
+:root {
+	/* Weiß der Blasen über Mochipo und ihrer Ränder */
+	--cloud: rgb(255 255 255 / 0.95);
+	/* Blasen schweben sanft auf und ab */
+	--cloud-float: wish-float 2.4s ease-in-out infinite;
+	/* Etwas taucht mit einem kleinen Hüpfer auf (Wunsch, ✕, neuer Rekord) */
+	--pop-in: invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes invite-pop {
+	from {
+		scale: 0.3;
+		opacity: 0;
+	}
+}
+
+/* --- Hauptbildschirm --- */
 .home {
 	align-content: start;
 }
@@ -21,6 +41,36 @@
 
 .home-gap {
 	flex: 1;
+}
+
+/* Während einer Runde bleiben oben die Leiste und unten die Blasen bedienbar */
+.home[data-playing] .home-top {
+	position: relative;
+	z-index: 6;
+}
+
+/*
+ * Breiter Bildschirm: Die Knöpfe oben stehen in den Ecken des Fensters statt in der schmalen
+ * Mitte über dem Bild an der Wand, und sind größer.
+ */
+@media (min-width: 900px) and (min-aspect-ratio: 5 / 4) {
+	.home-top {
+		position: fixed;
+		top: max(20px, env(safe-area-inset-top));
+		left: max(24px, env(safe-area-inset-left));
+		right: max(24px, env(safe-area-inset-right));
+		gap: 14px;
+	}
+
+	/* Auch im Spiel, wo die Leiste sonst `position: relative` bekommt */
+	.home[data-playing] .home-top {
+		position: fixed;
+	}
+
+	.home-top .round {
+		width: 64px;
+		height: 64px;
+	}
 }
 
 /* --- Bedürfnis-Blasen: unten, im Querformat auf dem Handy rechts untereinander --- */
@@ -56,7 +106,7 @@
 /*
  * Querformat auf dem Handy: am rechten Rand des Bildschirms, nicht der Spalte. Steht hinter der
  * Grundregel von `.need`, sonst griffe die feste Breite nicht; ohne sie fiele die Blase mit
- * `container-type` auf 0 zusammen (Prüfung von M3.20).
+ * `container-type` auf 0 zusammen.
  */
 @media (orientation: landscape) and (max-height: 520px) {
 	.needs {
@@ -74,6 +124,13 @@
 	.need {
 		width: min(62px, (100dvh - 60px) / 4);
 	}
+}
+
+/* Während einer Runde treten die Blasen zurück, bleiben aber bedienbar */
+.home[data-playing] .needs {
+	z-index: 6;
+	opacity: 0.45;
+	transition: opacity 0.3s;
 }
 
 /*
@@ -136,7 +193,7 @@
 
 /* Die Blase des Orts, an dem man ist, ist hervorgehoben */
 .need[aria-current="location"] {
-	outline: 4px solid rgb(255 255 255 / 0.95);
+	outline: 4px solid var(--cloud);
 	outline-offset: 3px;
 	transform: scale(1.06);
 }
@@ -178,13 +235,7 @@
 	height: 70%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.need-liquid[data-slosh] {
-		animation: none;
-	}
-}
-
-/* Mochipo schläft: Nur die Schlaf-Blase führt noch ins Zimmer, die anderen ruhen (J4) */
+/* Mochipo schläft: Nur die Schlaf-Blase führt noch ins Zimmer, die anderen ruhen */
 .need[aria-disabled="true"] {
 	opacity: 0.45;
 	filter: saturate(0.4);
@@ -194,6 +245,11 @@
 /* Fast leer: Die Blase macht mit kleinen Hüpfern auf sich aufmerksam */
 .need[data-low="true"] {
 	animation: need-nudge 1.4s ease-in-out infinite;
+}
+
+/* Eben geschlüpft: Die Hunger-Blase hüpft einmal, als Fingerzeig */
+.need[data-hint] {
+	animation: need-nudge 1.4s ease-in-out 0.4s 1;
 }
 
 @keyframes need-nudge {
@@ -216,44 +272,45 @@
 	}
 }
 
-/* Eben geschlüpft: Die Hunger-Blase hüpft einmal, als Fingerzeig (M2.7) */
-.need[data-hint] {
-	animation: need-nudge 1.4s ease-in-out 0.4s 1;
+@media (prefers-reduced-motion: reduce) {
+	.need-liquid[data-slosh] {
+		animation: none;
+	}
+
+	/* Statt zu hüpfen bekommt die fast leere Blase einen roten Ring */
+	.need[data-low="true"] {
+		animation: none;
+		outline: 4px solid rgb(209 60 64);
+		outline-offset: 2px;
+	}
+
+	.need[data-hint] {
+		animation: none;
+	}
 }
 
 /* --- Gegenstände am Ort --- */
+/*
+ * Knopf über einem Gegenstand der Bühne: Die Bühne zeichnet den Gegenstand und führt den Knopf
+ * mit (Lage und Größe inline, `placeElements` in src/scene/stage.ts). Er bleibt für Finger,
+ * Tastatur und Vorlesehilfe. Solange die Bühne den Gegenstand nicht zeichnet, ist auch der Knopf
+ * unsichtbar.
+ */
 .scene-item {
 	position: absolute;
-	left: calc(50% + var(--unit) * var(--x));
-	top: calc(var(--ground) + var(--unit) * var(--y));
+	left: 0;
+	top: 0;
 	display: grid;
-	place-items: end center;
-	width: max(56px, calc(var(--unit) * 0.17));
-	min-height: 52px;
+	place-items: center;
 	margin: 0;
 	padding: 0;
 	border: 0;
 	background: none;
-	/* Die Unterkante steht auf dem Boden, die Mitte über dem Platz */
-	translate: -50% -100%;
 	touch-action: none;
 	user-select: none;
 	-webkit-user-select: none;
 	-webkit-touch-callout: none;
 	z-index: 2;
-}
-
-/*
- * Gegenstände auf der Bühne (seit 2026-12-17): Die Bühne zeichnet sie und führt den Knopf
- * mit (Lage und Größe inline). Er bleibt für Finger, Tastatur und Vorlesehilfe. Ohne Bild
- * auf der Bühne gibt es auch den Knopf nicht (W2 a).
- */
-.scene-item[data-placed] {
-	left: 0;
-	top: 0;
-	min-height: 0;
-	translate: none;
-	place-items: center;
 }
 
 .scene-item:not([data-drawn="true"]) {
@@ -266,27 +323,105 @@
 	border-radius: 12px;
 }
 
-.scene-item[data-item="snack"],
-.scene-item[data-item="toy"] {
-	width: max(48px, calc(var(--unit) * 0.12));
+/*
+ * Geht gerade nicht (Mochipo will nicht gewaschen werden): ein kleines ✕ am Gegenstand, in der
+ * Art des Nein neben der Wunschblase. So sieht man es, bevor man sich abmüht.
+ */
+.scene-item[data-refused]::after {
+	content: "";
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	width: 28px;
+	height: 28px;
+	border: 3px solid var(--ink);
+	border-radius: 50%;
+	background:
+		linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%)
+		center / 14px 14px no-repeat,
+		linear-gradient(
+			-45deg,
+			transparent 42%,
+			var(--ink) 42% 58%,
+			transparent 58%
+		)
+		center / 14px 14px no-repeat,
+		var(--cloud);
+	pointer-events: none;
 }
 
-/* Die Lampe steht im Zimmer rechts neben Mochipo und ist höher */
-.scene-item[data-item="lamp"] {
-	width: max(48px, calc(var(--unit) * 0.2));
-	height: calc(var(--unit) * 0.42);
+/* Hier wartet heute noch etwas: ein Funkeln über der Turnmatte */
+.scene-item[data-sparkle]::before,
+.scene-item[data-sparkle]::after {
+	content: "";
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	background: rgb(255 226 120);
+	clip-path: polygon(
+		50% 0,
+		61% 39%,
+		100% 50%,
+		61% 61%,
+		50% 100%,
+		39% 61%,
+		0 50%,
+		39% 39%
+	);
+	pointer-events: none;
+	animation: item-sparkle 1.8s ease-in-out infinite;
 }
 
-/* --- Häufchen im Zimmer --- */
-.scene-item.poop {
-	width: max(48px, calc(var(--unit) * 0.13));
+.scene-item[data-sparkle]::before {
+	top: -14px;
+	left: 46%;
+	width: 26px;
+	height: 26px;
 }
 
-/* --- Wunsch beim Quengeln: über Mochipo, zum Wegwischen --- */
+.scene-item[data-sparkle]::after {
+	top: 4px;
+	left: 72%;
+	width: 16px;
+	height: 16px;
+	animation-delay: 0.9s;
+}
+
+@keyframes item-sparkle {
+	0%,
+	100% {
+		opacity: 0;
+		transform: scale(0.4) rotate(0deg);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1) rotate(20deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scene-item[data-sparkle]::before,
+	.scene-item[data-sparkle]::after {
+		animation: none;
+		opacity: 0.9;
+	}
+}
+
+/*
+ * Gegenstand klein in der Oberfläche (Blasen, Zähler): ein Feld aus dem Symbolbild, den
+ * Ausschnitt setzt `ItemSymbol` als Hintergrund. Quadratisch, solange es lädt leer.
+ */
+.item-symbol {
+	display: block;
+	aspect-ratio: 1;
+	background-repeat: no-repeat;
+}
+
+/* --- Blasen über Mochipo: Wunsch, Quengeln, Gedanke beim Kochen, Traum --- */
 .wish {
 	position: absolute;
 	left: 50%;
-	top: calc(var(--ground) - var(--unit) * 0.62);
+	top: var(--overhead);
 	display: grid;
 	place-items: center;
 	width: 92px;
@@ -296,9 +431,19 @@
 	background: none;
 	transform: translateX(-50%);
 	translate: 0 -100%;
-	touch-action: none;
 	user-select: none;
 	z-index: 3;
+}
+
+.wish.invite,
+.wish.whiny {
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+/* Der Gedanke beim Kochen zeigt nur, man tippt nicht drauf */
+.wish.recipe-thought {
+	pointer-events: none;
 }
 
 .wish-cloud {
@@ -308,124 +453,13 @@
 	height: 100%;
 	border: 3px solid var(--ink);
 	border-radius: 46% 54% 48% 52% / 58% 55% 45% 42%;
-	background: rgb(255 255 255 / 0.95);
-	animation: wish-float 2.4s ease-in-out infinite;
+	background: var(--cloud);
+	animation: var(--cloud-float);
 }
 
-/* Mochipos Wunsch (M2.15 a2): dieselbe Gedankenblase, sanft hüpfend statt quengelig */
-.wish.invite {
-	cursor: pointer;
-	touch-action: manipulation;
-}
-
+/* Mochipos Wunsch: dieselbe Gedankenblase, taucht mit einem Hüpfer auf */
 .wish.invite .wish-cloud {
-	animation:
-		wish-float 2.4s ease-in-out infinite,
-		invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes invite-pop {
-	from {
-		scale: 0.3;
-		opacity: 0;
-	}
-}
-
-/* Verstecken: oben drei Punkte für die drei Verstecke, gefunden ist gefüllt */
-.hide-count {
-	position: absolute;
-	top: max(76px, calc(env(safe-area-inset-top) + 76px));
-	left: 50%;
-	display: flex;
-	gap: 10px;
-	margin: 0;
-	padding: 8px 14px;
-	list-style: none;
-	translate: -50% 0;
-	z-index: 3;
-}
-
-.hide-count li {
-	width: 18px;
-	height: 18px;
-	border: 2.5px solid var(--ink);
-	border-radius: 50%;
-	background: rgb(255 255 255);
-	transition: background 0.3s ease;
-}
-
-.hide-count li[data-found="true"] {
-	background: rgb(120 200 120);
-}
-
-.hide-count li[data-found="false"] {
-	background: rgb(231 236 242);
-}
-
-/*
- * Gegenstand klein in der Oberfläche (M3.21, CM1): ein Feld aus dem Symbolbild, den Ausschnitt
- * setzt `ItemSymbol` als Hintergrund. Quadratisch, solange es lädt leer.
- */
-.item-symbol {
-	display: block;
-	aspect-ratio: 1;
-	background-repeat: no-repeat;
-}
-
-/* Seifenblasen: oben die Zahl der geplatzten, die Blasen selbst zeichnet die Bühne */
-.bubble-count {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	white-space: nowrap;
-	position: absolute;
-	top: max(76px, calc(env(safe-area-inset-top) + 76px));
-	left: 50%;
-	margin: 0;
-	padding: 6px 14px;
-	font-weight: 700;
-	translate: -50% 0;
-	z-index: 3;
-}
-
-.bubble-count .item-symbol {
-	width: 30px;
-	height: 30px;
-}
-
-.scene-item.bubble {
-	cursor: pointer;
-	touch-action: none;
-}
-
-/* Küchenspiel (M3.23): Zutaten antippen; die Gedankenblase zeigt nur, man tippt nicht drauf */
-.scene-item.ingredient {
-	cursor: pointer;
-	touch-action: none;
-}
-
-.wish.recipe-thought {
-	pointer-events: none;
-}
-
-/* Jubel an runden Lebenstagen (M3.23): eine kleine Zeile oben, wie der Zähler der Spiele */
-.jubilee {
-	position: absolute;
-	top: max(76px, calc(env(safe-area-inset-top) + 76px));
-	left: 50%;
-	margin: 0;
-	padding: 6px 14px;
-	border-radius: 18px;
-	background: rgb(255 255 255 / 0.85);
-	font-weight: 700;
-	white-space: nowrap;
-	translate: -50% 0;
-	z-index: 3;
-	pointer-events: none;
-}
-
-.scene-item.hide-bush {
-	cursor: pointer;
+	animation: var(--cloud-float), var(--pop-in);
 }
 
 /* Zwei kleine Bläschen zeigen, dass es ein Gedanke ist */
@@ -435,7 +469,7 @@
 	position: absolute;
 	border: 3px solid var(--ink);
 	border-radius: 50%;
-	background: rgb(255 255 255 / 0.95);
+	background: var(--cloud);
 }
 
 .wish-cloud::before {
@@ -456,20 +490,20 @@
 	width: 46%;
 }
 
-/* Gegenstand aus Blender in der Blase (M3.21, CM1): etwas größer, das Bild hat Rand */
+/* Gegenstand aus Blender in der Blase: etwas größer, das Bild hat Rand */
 .wish-cloud .item-symbol {
 	width: 62%;
 }
 
-/*
- * Quengelblase (M3.15, BD): zackig und zitternd, klar anders als ein freundlicher Wunsch.
- * Der Rand ist ein SVG, darum ohne eigenen Rahmen.
- */
-.wish.whiny {
-	cursor: pointer;
-	touch-action: manipulation;
+/* Der Traum nach der Nacht ist fliederfarben */
+.dream-cloud {
+	background: rgb(241 233 255 / 0.95);
 }
 
+/*
+ * Quengelblase: zackig und zitternd, klar anders als ein freundlicher Wunsch. Der Rand ist ein
+ * SVG, darum ohne eigenen Rahmen.
+ */
 .wish-cloud.whiny-cloud {
 	position: relative;
 	isolation: isolate;
@@ -489,7 +523,7 @@
 }
 
 .whiny-edge polygon {
-	fill: rgb(255 255 255 / 0.95);
+	fill: var(--cloud);
 	stroke: var(--ink);
 	stroke-width: 3;
 	stroke-linejoin: round;
@@ -519,12 +553,12 @@
 	}
 }
 
-/* Das ✕ neben jeder Wunschblase (M3.15, BA): rund, weich, in der Farbe der Blase, 44 px */
+/* Das ✕ neben jeder Wunschblase: rund, weich, in der Farbe der Blase, 44 px */
 .wish-no {
 	position: absolute;
 	z-index: 4;
 	left: calc(50% + 40px);
-	top: calc(var(--ground) - var(--unit) * 0.62);
+	top: var(--overhead);
 	display: grid;
 	place-items: center;
 	width: 44px;
@@ -532,11 +566,11 @@
 	padding: 0;
 	border: 3px solid var(--ink);
 	border-radius: 50%;
-	background: rgb(255 255 255 / 0.95);
+	background: var(--cloud);
 	translate: 0 calc(-100% - 44px);
 	cursor: pointer;
 	touch-action: manipulation;
-	animation: invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+	animation: var(--pop-in);
 }
 
 .wish-no svg {
@@ -560,17 +594,12 @@
 }
 
 /*
- * Ein Tipp zeigt, wie es geht: Die Blase wackelt seitwärts (`wobble` in Wish.tsx). Beim
- * Quengeln heißt das „wegwischen“, bei Mochipos Wunsch „tu es“.
+ * Ein Tipp auf Mochipos Wunsch zeigt, wie es geht: Die Blase wackelt seitwärts (`wobble` in
+ * FriendlyWish.tsx), „tu es“, und schwebt danach weiter, ohne die Einblendung zu wiederholen.
  */
-.wish.wish-hint .wish-cloud {
-	animation: wish-hint 0.7s ease-in-out;
-}
-
-/* Mochipos Wunsch schwebt nach dem Wackeln weiter (ohne die Einblendung zu wiederholen) */
 .wish.invite.wish-hint .wish-cloud {
 	animation:
-		wish-float 2.4s ease-in-out infinite,
+		var(--cloud-float),
 		wish-hint 0.7s ease-in-out;
 }
 
@@ -590,13 +619,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.need[data-low="true"] {
-		animation: none;
-		outline: 4px solid rgb(209 60 64);
-		outline-offset: 2px;
-	}
-
-	.need[data-hint],
 	.wish-cloud,
 	.wish-cloud.whiny-cloud,
 	.wish.invite:not(.wish-hint) .wish-cloud,
@@ -610,241 +632,61 @@
 	}
 }
 
-/* --- Hinweise und Abschied --- */
-/* Erinnerungskarte und Hinweise in der Kartensprache (app.css, M3.20) */
-.card {
-	padding: 16px 20px;
-	border: var(--card-line);
-	border-radius: var(--card-radius);
-	background: var(--card);
-	box-shadow: var(--card-shadow);
-	pointer-events: auto;
-}
-
-/* Pause (Urlaubs-Modus, M2.10): Koffer mit den restlichen Tagen */
-.vacation-badge {
-	position: relative;
-}
-
-.vacation-days {
-	position: absolute;
-	right: -4px;
-	bottom: -4px;
-	min-width: 22px;
-	padding: 1px 5px;
-	border-radius: 11px;
-	background: var(--ink);
-	color: rgb(255 255 255);
-	font-size: 0.75rem;
-	font-weight: 700;
-}
-
-.notice-pill {
-	justify-self: center;
-	margin: 10px 0 0;
-	padding: 6px 14px;
-	font-size: 0.875rem;
-}
-
-.farewell {
-	position: absolute;
-	left: 50%;
-	bottom: max(24px, env(safe-area-inset-bottom));
-	width: min(100% - 24px, 360px);
-	text-align: center;
-	transform: translateX(-50%);
-}
-
-.farewell h2 {
-	margin: 0 0 8px;
-	font-size: 1.25rem;
-}
-
-.farewell p {
-	margin: 0 0 12px;
-}
-
-/* --- Zeitraffer, nur unter /?zeitraffer --- */
-.timelapse {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	justify-content: center;
-	min-width: 0;
-	margin: 10px 0 0;
-	padding: 0;
-	border: 0;
-	pointer-events: auto;
-}
-
-.timelapse-clock {
-	align-self: center;
-	padding: 6px 12px;
-	border-radius: 18px;
-	background: var(--ink);
-	color: white;
-	font-size: 0.875rem;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
-.timelapse details[open] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	justify-content: center;
-	width: 100%;
-}
-
-.timelapse summary {
-	list-style: none;
-}
-
-.timelapse summary,
-.chip {
-	min-height: 36px;
-	padding: 6px 12px;
-	border: 2px solid var(--ink);
-	border-radius: 18px;
-	background: rgb(255 255 255 / 0.85);
-	font-size: 0.875rem;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.chip[aria-pressed="true"] {
-	background: var(--ink);
-	color: rgb(255 255 255);
-}
-
 /*
- * Minispiel „Blüten fangen“ (M2.6): Das Spielfeld liegt über der ganzen Szene, damit ein
- * Tipp Mochipo hüpfen lässt statt es zu streicheln. Oben die Leiste und die Blasen bleiben
- * bedienbar, die Blasen treten zurück. Oben zählt eine Reihe aus Blüten mit.
+ * --- Texte über Mochipo ---
+ * Was Mochipo sagt oder was gerade passiert, steht in einer Sprechblase mit Spitze nach unten,
+ * in der Kartensprache (app.css): der Name einer neuen Form, die Zeile nach der Begrüßung.
  */
-.blossom-field {
-	position: fixed;
-	inset: 0;
-	z-index: 4;
-	/* Die Spalte lässt Finger zur Szene durch (app.css); das Feld fängt sie selbst */
-	pointer-events: auto;
-	touch-action: none;
-	user-select: none;
-}
-
-.home[data-playing] .home-top {
-	position: relative;
-	z-index: 6;
-}
-
-/* Der Zeitraffer räumt während der Runde den Platz für den Zähler */
-.home[data-playing] .timelapse {
-	visibility: hidden;
-}
-
-.home[data-playing] .needs {
-	z-index: 6;
-	opacity: 0.45;
-	transition: opacity 0.3s;
-}
-
-.blossom-count {
-	position: fixed;
-	top: calc(max(12px, env(safe-area-inset-top)) + 60px);
-	left: 50%;
-	z-index: 6;
-	display: flex;
-	gap: 4px;
-	padding: 6px 10px;
-	transform: translateX(-50%);
-	pointer-events: none;
-}
-
-/* Noch offen: blass und grau, gefangen in Farbe (seit M3.21 die Blüte aus Blender) */
-.blossom-count > span {
-	display: grid;
-	width: 30px;
-	height: 30px;
-	opacity: 0.75;
-	filter: grayscale(1) brightness(1.25);
-	transition:
-		filter 0.2s,
-		opacity 0.2s,
-		scale 0.2s;
-}
-
-.blossom-count > span[data-mark="caught"] {
-	opacity: 1;
-	filter: none;
-	scale: 1.15;
-}
-
-.blossom-count > span[data-mark="missed"] {
-	opacity: 0.25;
-}
-
-.blossom-best {
-	position: fixed;
-	top: calc(max(12px, env(safe-area-inset-top)) + 106px);
-	left: 50%;
-	z-index: 6;
-	margin: 0;
-	padding: 3px 12px;
-	border-radius: 999px;
-	background: var(--paper);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	white-space: nowrap;
-	transform: translateX(-50%);
-	pointer-events: none;
-}
-
-/* Neuer Rekord: größer und mit kleinem Hüpfer */
-.blossom-best[data-record] {
-	padding: 6px 16px;
-	border: 2.5px solid var(--ink);
-	font-size: 1rem;
-	font-weight: 700;
-	animation: invite-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.blossom-icon {
-	width: 100%;
-	height: 100%;
-}
-
-/* --- Name der neuen Form nach einer Entwicklung (M2.7 b) --- */
 .moment-name {
 	position: absolute;
 	left: 50%;
-	top: calc(var(--ground) - var(--unit) * 0.62);
+	top: var(--overhead);
 	margin: 0;
 	padding: 6px 16px;
-	border: 2.5px solid var(--ink);
-	border-radius: 999px;
-	background: rgb(255 255 255 / 0.92);
+	border: var(--card-line);
+	border-radius: 20px;
+	background: var(--card);
+	box-shadow: var(--card-shadow);
 	color: var(--ink);
 	font-weight: 700;
 	white-space: nowrap;
 	translate: -50% -100%;
 	pointer-events: none;
+	/* Wie lange eine Zeile steht, setzt `Callouts.tsx` je Zeile inline */
 	animation: moment-name 3.5s ease-in-out forwards;
 }
 
-/* Eine neue Form (M3.19, CC2): Der Name ist größer, ein besonderer Moment */
+.moment-name::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: -8.5px;
+	width: 13px;
+	height: 13px;
+	border-right: var(--card-line);
+	border-bottom: var(--card-line);
+	border-bottom-right-radius: 4px;
+	background: var(--card);
+	translate: -50% 0;
+	rotate: 45deg;
+}
+
+/* Eine neue Form: Der Name ist größer, ein besonderer Moment */
 .moment-evolved {
 	padding: 8px 22px;
 	font-size: 1.35rem;
 }
 
-/* Mit dem Grund darunter (BZ): zweizeilig, länger zu sehen (wie `REASON_MS` in `Home.tsx`) */
+.moment-name.moment-evolved {
+	border-width: 3px;
+}
+
+/* Mit dem Grund darunter: zweizeilig, länger zu sehen (`REASON_MS` in `Callouts.tsx`) */
 .moment-reason {
 	width: max-content;
 	max-width: min(86vw, 21rem);
-	border-radius: 20px;
 	text-align: center;
 	white-space: normal;
-	animation-duration: 6.5s;
 }
 
 .moment-why {
@@ -877,20 +719,15 @@
 	}
 }
 
-/* Die kleine Zeile der Begrüßung steht länger als der Name einer Form (LINE_MS in Home.tsx) */
+/* Die kleine Zeile der Begrüßung steht länger als der Name einer Form (`LINE_MS` in `Callouts.tsx`) */
 .greeting-line {
 	width: max-content;
 	max-width: min(88vw, 24em);
 	white-space: normal;
 	text-align: center;
-	animation-duration: 5s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.blossom-best[data-record] {
-		animation: none;
-	}
-
 	.moment-name {
 		animation-name: moment-name-calm;
 	}
@@ -908,7 +745,265 @@
 	}
 }
 
-/* --- Erinnerungskarte (M2.7 c) --- */
+/* --- Spiele --- */
+/*
+ * Spielfeld über der ganzen Szene (Blüten fangen, Kunststücke): Ein Tipp lässt Mochipo hüpfen
+ * oder trifft den richtigen Moment, statt es zu streicheln.
+ */
+.blossom-field,
+.trick-field {
+	position: fixed;
+	inset: 0;
+	z-index: 4;
+	/* Die Spalte lässt Finger zur Szene durch (app.css); das Feld fängt sie selbst */
+	pointer-events: auto;
+	touch-action: none;
+	user-select: none;
+}
+
+.trick-field {
+	cursor: pointer;
+}
+
+/* Zähler und Zeile oben, unter der Leiste */
+.hide-count,
+.bubble-count,
+.jubilee {
+	position: absolute;
+	top: calc(env(safe-area-inset-top) + 76px);
+	left: 50%;
+	margin: 0;
+	translate: -50% 0;
+	z-index: 3;
+}
+
+/* Zähler der Spiele und Hinweise sind Schildchen in der Kartensprache (app.css) */
+.notice-pill,
+.hide-count,
+.bubble-count,
+.blossom-count,
+.trick-line {
+	border: 2px solid rgb(31 66 102 / 0.4);
+	border-radius: 18px;
+	background: var(--card);
+	box-shadow: 0 6px 14px -10px rgb(31 66 102 / 0.6);
+}
+
+/* Blüten fangen: oben eine Reihe aus Blüten, noch offen blass und grau, gefangen in Farbe */
+.blossom-count {
+	position: fixed;
+	top: calc(max(12px, env(safe-area-inset-top)) + 60px);
+	left: 50%;
+	z-index: 6;
+	display: flex;
+	gap: 4px;
+	padding: 6px 10px;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.blossom-count > span {
+	display: grid;
+	width: 30px;
+	height: 30px;
+	opacity: 0.75;
+	filter: grayscale(1) brightness(1.25);
+	transition:
+		filter 0.2s,
+		opacity 0.2s,
+		scale 0.2s;
+}
+
+.blossom-count > span[data-mark="caught"] {
+	opacity: 1;
+	filter: none;
+	scale: 1.15;
+}
+
+.blossom-count > span[data-mark="missed"] {
+	opacity: 0.25;
+}
+
+/* Darunter der Rekord dieses Mochipo */
+.blossom-best {
+	position: fixed;
+	top: calc(max(12px, env(safe-area-inset-top)) + 106px);
+	left: 50%;
+	z-index: 6;
+	margin: 0;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: var(--paper);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+/* Neuer Rekord: größer und mit kleinem Hüpfer */
+.blossom-best[data-record] {
+	padding: 6px 16px;
+	border: 2.5px solid var(--ink);
+	font-size: 1rem;
+	font-weight: 700;
+	animation: var(--pop-in);
+}
+
+/* Verstecken: oben ein Punkt je Versteck, gefunden ist gefüllt; ebenso die Versuche der Kunststücke */
+.hide-count {
+	display: flex;
+	gap: 10px;
+	padding: 8px 14px;
+	list-style: none;
+}
+
+.hide-count li {
+	width: 18px;
+	height: 18px;
+	border: 2.5px solid var(--ink);
+	border-radius: 50%;
+	background: rgb(255 255 255);
+	transition: background 0.3s ease;
+}
+
+.hide-count li[data-found="true"] {
+	background: rgb(120 200 120);
+}
+
+.hide-count li[data-found="false"] {
+	background: rgb(231 236 242);
+}
+
+/* Seifenblasen und Rezept: oben das Symbol und die Zahl */
+.bubble-count {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+	padding: 6px 14px;
+	font-weight: 700;
+}
+
+.bubble-count .item-symbol {
+	width: 30px;
+	height: 30px;
+}
+
+/* Kunststücke üben: oben die Versuche und eine Zeile, um Mochipo der Ring */
+.trick-head {
+	position: fixed;
+	top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+	left: 50%;
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.trick-head .trick-count {
+	position: static;
+	translate: none;
+}
+
+/* Verpasst ist deutlich anders als noch offen */
+.trick-count li[data-found="false"] {
+	border-color: rgb(150 160 178);
+	background: rgb(206 212 222);
+}
+
+.trick-line {
+	margin: 0;
+	padding: 6px 14px;
+	font-weight: 600;
+	text-align: center;
+	max-width: min(86vw, 360px);
+	animation: trick-line-in 0.35s ease-out both;
+}
+
+@keyframes trick-line-in {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+/* Der Ring zieht sich bis zum richtigen Moment um Mochipo zusammen und leuchtet dann */
+.trick-ring {
+	position: fixed;
+	left: var(--x);
+	top: var(--y);
+	z-index: 5;
+	width: calc(var(--size) * 1.15);
+	height: calc(var(--size) * 1.15);
+	border: 4px solid var(--cloud);
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 2.5px var(--ink),
+		inset 0 0 0 2.5px var(--ink);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+	animation: trick-ring-in var(--shrink) cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+
+@keyframes trick-ring-in {
+	from {
+		opacity: 0.2;
+		transform: translate(-50%, -50%) scale(1.9);
+	}
+}
+
+.trick-ring[data-ripe] {
+	border-color: rgb(255 214 102);
+	background: radial-gradient(
+		circle,
+		rgb(255 236 170 / 0) 55%,
+		rgb(255 214 102 / 0.45) 100%
+	);
+	animation: trick-ring-ripe 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes trick-ring-ripe {
+	from {
+		transform: translate(-50%, -50%) scale(1);
+	}
+	to {
+		transform: translate(-50%, -50%) scale(1.05);
+	}
+}
+
+/* Jubel an runden Lebenstagen: eine kleine Zeile oben, an der Stelle der Zähler */
+.jubilee {
+	padding: 6px 14px;
+	border-radius: 18px;
+	background: rgb(255 255 255 / 0.85);
+	font-weight: 700;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.blossom-best[data-record],
+	.trick-ring,
+	.trick-ring[data-ripe],
+	.trick-line {
+		animation: none;
+	}
+}
+
+/* --- Karten und Hinweise in der Kartensprache (app.css) --- */
+.card {
+	padding: 16px 20px;
+	border: var(--card-line);
+	border-radius: var(--card-radius);
+	background: var(--card);
+	box-shadow: var(--card-shadow);
+	pointer-events: auto;
+}
+
 .card-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -921,6 +1016,25 @@
 	background: var(--ink);
 	border-color: var(--ink);
 	color: rgb(255 255 255);
+}
+
+/* Unten auf dem Hauptbildschirm: die Erinnerungskarte, „Neu anfangen“, der Hinweis aufs Installieren */
+.farewell {
+	position: absolute;
+	left: 50%;
+	bottom: max(24px, env(safe-area-inset-bottom));
+	width: min(100% - 24px, 360px);
+	text-align: center;
+	transform: translateX(-50%);
+}
+
+.farewell h2 {
+	margin: 0 0 8px;
+	font-size: 1.25rem;
+}
+
+.farewell p {
+	margin: 0 0 12px;
 }
 
 .farewell-form {
@@ -937,7 +1051,7 @@
 	}
 }
 
-/* Einmaliger Hinweis aufs Installieren (CO): dieselbe Karte, kommt sanft von unten. Knapp gehalten, damit das Ei darüber zu sehen bleibt */
+/* Einmaliger Hinweis aufs Installieren: dieselbe Karte, kommt sanft von unten. Knapp gehalten, damit das Ei darüber zu sehen bleibt */
 .install-hint {
 	bottom: max(12px, env(safe-area-inset-bottom));
 	z-index: 6;
@@ -1042,266 +1156,85 @@
 	}
 }
 
-/* Kunststücke üben (M2.17): oben die Versuche und eine Zeile, um Mochipo der Ring */
-.trick-head {
-	position: fixed;
-	top: calc(max(12px, env(safe-area-inset-top)) + 64px);
-	left: 50%;
-	z-index: 6;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 8px;
-	transform: translateX(-50%);
-	pointer-events: none;
-}
-
-.trick-head .trick-count {
-	position: static;
-	translate: none;
-}
-
-.trick-line {
-	margin: 0;
+.notice-pill {
+	justify-self: center;
+	margin: 10px 0 0;
 	padding: 6px 14px;
-	font-weight: 600;
-	text-align: center;
-	max-width: min(86vw, 360px);
-	animation: trick-line-in 0.35s ease-out both;
+	font-size: 0.875rem;
 }
 
-@keyframes trick-line-in {
-	from {
-		opacity: 0;
-		transform: translateY(-6px);
-	}
+/* Pause (Urlaubs-Modus): Koffer mit den restlichen Tagen */
+.vacation-badge {
+	position: relative;
 }
 
-.trick-field {
-	position: fixed;
-	inset: 0;
-	z-index: 4;
-	/* Die Spalte lässt Finger zur Szene durch (app.css); das Feld fängt sie selbst */
+.vacation-days {
+	position: absolute;
+	right: -4px;
+	bottom: -4px;
+	min-width: 22px;
+	padding: 1px 5px;
+	border-radius: 11px;
+	background: var(--ink);
+	color: rgb(255 255 255);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+/* --- Zeitraffer, nur unter /?zeitraffer --- */
+.timelapse {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: center;
+	min-width: 0;
+	margin: 10px 0 0;
+	padding: 0;
+	border: 0;
 	pointer-events: auto;
-	touch-action: none;
-	user-select: none;
-	cursor: pointer;
 }
 
-/* Der Ring zieht sich bis zum richtigen Moment um Mochipo zusammen und leuchtet dann */
-.trick-ring {
-	position: fixed;
-	left: var(--x);
-	top: var(--y);
-	z-index: 5;
-	width: calc(var(--size) * 1.15);
-	height: calc(var(--size) * 1.15);
-	border: 4px solid rgb(255 255 255 / 0.95);
-	border-radius: 50%;
-	box-shadow:
-		0 0 0 2.5px var(--ink),
-		inset 0 0 0 2.5px var(--ink);
-	transform: translate(-50%, -50%);
-	pointer-events: none;
-	animation: trick-ring-in var(--shrink) cubic-bezier(0.3, 0, 0.6, 1) both;
+/* Während einer Runde räumt der Zeitraffer den Platz für den Zähler */
+.home[data-playing] .timelapse {
+	visibility: hidden;
 }
 
-@keyframes trick-ring-in {
-	from {
-		opacity: 0.2;
-		transform: translate(-50%, -50%) scale(1.9);
-	}
-}
-
-.trick-ring[data-ripe] {
-	border-color: rgb(255 214 102);
-	background: radial-gradient(
-		circle,
-		rgb(255 236 170 / 0) 55%,
-		rgb(255 214 102 / 0.45) 100%
-	);
-	animation: trick-ring-ripe 0.35s ease-in-out infinite alternate;
-}
-
-@keyframes trick-ring-ripe {
-	from {
-		transform: translate(-50%, -50%) scale(1);
-	}
-	to {
-		transform: translate(-50%, -50%) scale(1.05);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.trick-ring,
-	.trick-ring[data-ripe],
-	.trick-line {
-		animation: none;
-	}
-}
-
-/* Verpasst ist deutlich anders als noch offen */
-.trick-count li[data-found="false"] {
-	border-color: rgb(150 160 178);
-	background: rgb(206 212 222);
-}
-
-/* Ereignisse (M2.17): Vogel und Schmetterling sind antippbar, der Traum ist eine fliederfarbene Blase */
-.scene-item.event-guest {
-	cursor: pointer;
-}
-
-.dream-cloud {
-	background: rgb(241 233 255 / 0.95);
-}
-
-/*
- * Geht gerade nicht (Mochipo will nicht gewaschen werden): ein kleines ✕ am Gegenstand, in der
- * Art des Nein neben der Wunschblase. So sieht man es, bevor man sich abmüht.
- */
-.scene-item[data-refused]::after {
-	content: "";
-	position: absolute;
-	top: -6px;
-	right: -6px;
-	width: 28px;
-	height: 28px;
-	border: 3px solid var(--ink);
-	border-radius: 50%;
-	background:
-		linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%)
-		center / 14px 14px no-repeat,
-		linear-gradient(
-			-45deg,
-			transparent 42%,
-			var(--ink) 42% 58%,
-			transparent 58%
-		)
-		center / 14px 14px no-repeat,
-		rgb(255 255 255 / 0.95);
-	pointer-events: none;
-}
-
-/* Hier wartet heute noch etwas (M2.17, AO4): ein Funkeln über der Turnmatte */
-.scene-item[data-sparkle]::before,
-.scene-item[data-sparkle]::after {
-	content: "";
-	position: absolute;
-	width: 18px;
-	height: 18px;
-	background: rgb(255 226 120);
-	clip-path: polygon(
-		50% 0,
-		61% 39%,
-		100% 50%,
-		61% 61%,
-		50% 100%,
-		39% 61%,
-		0 50%,
-		39% 39%
-	);
-	pointer-events: none;
-	animation: item-sparkle 1.8s ease-in-out infinite;
-}
-
-.scene-item[data-sparkle]::before {
-	top: -14px;
-	left: 46%;
-	width: 26px;
-	height: 26px;
-}
-
-.scene-item[data-sparkle]::after {
-	top: 4px;
-	left: 72%;
-	width: 16px;
-	height: 16px;
-	animation-delay: 0.9s;
-}
-
-@keyframes item-sparkle {
-	0%,
-	100% {
-		opacity: 0;
-		transform: scale(0.4) rotate(0deg);
-	}
-	50% {
-		opacity: 1;
-		transform: scale(1) rotate(20deg);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.scene-item[data-sparkle]::before,
-	.scene-item[data-sparkle]::after {
-		animation: none;
-		opacity: 0.9;
-	}
-}
-
-/*
- * --- Texte über Mochipo und Zähler in einem Stil (M3.20, CK7) ---
- * Was Mochipo sagt oder was gerade passiert, steht in einer Sprechblase mit Spitze nach unten:
- * der Name einer neuen Form, die Zeile nach der Begrüßung. Zähler und Hinweise der Spiele sind
- * Schildchen in derselben Kartensprache (app.css).
- */
-.moment-name {
-	border: var(--card-line);
-	border-radius: 20px;
-	background: var(--card);
-	box-shadow: var(--card-shadow);
-}
-
-.moment-name.moment-evolved {
-	border-width: 3px;
-}
-
-.moment-name::after {
-	content: "";
-	position: absolute;
-	left: 50%;
-	bottom: -8.5px;
-	width: 13px;
-	height: 13px;
-	border-right: var(--card-line);
-	border-bottom: var(--card-line);
-	border-bottom-right-radius: 4px;
-	background: var(--card);
-	translate: -50% 0;
-	rotate: 45deg;
-}
-
-.notice-pill,
-.hide-count,
-.bubble-count,
-.blossom-count,
-.trick-line {
-	border: 2px solid rgb(31 66 102 / 0.4);
+.timelapse-clock {
+	align-self: center;
+	padding: 6px 12px;
 	border-radius: 18px;
-	background: var(--card);
-	box-shadow: 0 6px 14px -10px rgb(31 66 102 / 0.6);
+	background: var(--ink);
+	color: white;
+	font-size: 0.875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
-/*
- * Breiter Bildschirm (CK6): Die Knöpfe oben stehen in den Ecken des Fensters statt in der
- * schmalen Mitte über dem Bild an der Wand, und sind größer.
- */
-@media (min-width: 900px) and (min-aspect-ratio: 5 / 4) {
-	.home-top {
-		position: fixed;
-		top: max(20px, env(safe-area-inset-top));
-		left: max(24px, env(safe-area-inset-left));
-		right: max(24px, env(safe-area-inset-right));
-		gap: 14px;
-	}
+.timelapse details[open] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: center;
+	width: 100%;
+}
 
-	/* Auch im Spiel, wo die Leiste sonst `position: relative` bekommt */
-	.home[data-playing] .home-top {
-		position: fixed;
-	}
+.timelapse summary {
+	list-style: none;
+}
 
-	.home-top .round {
-		width: 64px;
-		height: 64px;
-	}
+.timelapse summary,
+.chip {
+	min-height: 36px;
+	padding: 6px 12px;
+	border: 2px solid var(--ink);
+	border-radius: 18px;
+	background: rgb(255 255 255 / 0.85);
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+	background: var(--ink);
+	color: rgb(255 255 255);
 }

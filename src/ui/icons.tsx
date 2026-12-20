@@ -1,7 +1,7 @@
 /**
- * Symbole der Bedienung (seit dem UI-Entwurf in M0.6). Schlichte, selbst gezeichnete Formen
- * ohne Schrift; die Beschriftung für Vorlesehilfen trägt der Knopf, nicht das Symbol.
- * Gegenstände auf der Bühne sind Bilder aus Blender, nicht von hier (W2 a).
+ * Symbole der Bedienung: schlichte, selbst gezeichnete Formen ohne Schrift; die Beschriftung
+ * für Vorlesehilfen trägt der Knopf, nicht das Symbol. Gegenstände zeigt die Oberfläche als
+ * Bilder aus Blender (`game/ItemSymbol.tsx`), nicht von hier.
  */
 import type { ComponentChildren } from "preact";
 
@@ -29,10 +29,7 @@ export const IconFood = () => (
 	</Icon>
 );
 
-/**
- * Mochipo mit Blättchen und Lächeln: Laune und Spielen (seit M3.20, CK3; vorher ein Smiley,
- * davor ein Ball, der dem Schimpfen-Symbol zu ähnlich sah).
- */
+/** Mochipo mit Blättchen und Lächeln: Laune und Spielen. */
 export const IconPlay = () => (
 	<Icon>
 		<path d="M3.5 19a8.5 8.6 0 0 1 17 0z" fill="none" />
@@ -77,7 +74,7 @@ export const IconHeart = () => (
 	</Icon>
 );
 
-/** Lautsprecher: Ton an und aus. */
+/** Lautsprecher: Ton an. */
 export const IconSound = () => (
 	<Icon>
 		<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
@@ -85,7 +82,7 @@ export const IconSound = () => (
 	</Icon>
 );
 
-/** Lautsprecher durchgestrichen: Ton aus (M2.10). */
+/** Lautsprecher durchgestrichen: Ton aus. */
 export const IconMute = () => (
 	<Icon>
 		<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
@@ -93,7 +90,7 @@ export const IconMute = () => (
 	</Icon>
 );
 
-/** Handy mit Schwingungen: Vibration (M2.10). */
+/** Handy mit Schwingungen: Vibration. */
 export const IconVibrate = () => (
 	<Icon>
 		<rect x="8" y="4" width="8" height="16" rx="1.8" fill="none" />
@@ -101,14 +98,14 @@ export const IconVibrate = () => (
 	</Icon>
 );
 
-/** Pfeil nach rechts: Zeile führt weiter (M2.10). */
+/** Pfeil nach rechts: Zeile führt weiter. */
 export const IconChevron = () => (
 	<Icon>
 		<path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" />
 	</Icon>
 );
 
-/** Koffer: Urlaubs-Modus (M2.10). */
+/** Koffer: Urlaubs-Modus. */
 export const IconSuitcase = () => (
 	<Icon>
 		<rect x="3.6" y="7.6" width="16.8" height="11.6" rx="2.4" fill="none" />
@@ -119,7 +116,7 @@ export const IconSuitcase = () => (
 	</Icon>
 );
 
-/** Kleines i im Kreis: Info und Datenschutz (M2.10). */
+/** Kleines i im Kreis: Info und Datenschutz. */
 export const IconInfo = () => (
 	<Icon>
 		<circle cx="12" cy="12" r="8.6" fill="none" />
@@ -128,7 +125,7 @@ export const IconInfo = () => (
 	</Icon>
 );
 
-/** Haus: zurück ins Zimmer (M2.4). */
+/** Haus: zurück ins Zimmer. */
 export const IconHome = () => (
 	<Icon>
 		<path d="M3.5 11.5L12 4l8.5 7.5" fill="none" />
@@ -136,7 +133,7 @@ export const IconHome = () => (
 	</Icon>
 );
 
-/** Zahnrad: Einstellungen (M2.4). */
+/** Zahnrad: Einstellungen. */
 export const IconSettings = () => (
 	<Icon>
 		<circle cx="12" cy="12" r="3" fill="none" />
@@ -148,7 +145,7 @@ export const IconSettings = () => (
 	</Icon>
 );
 
-/** Handy mit Plus: auf den Home-Bildschirm legen (M2.9). */
+/** Handy mit Plus: auf den Home-Bildschirm legen. */
 export const IconInstall = () => (
 	<Icon>
 		<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" fill="none" />
@@ -156,7 +153,7 @@ export const IconInstall = () => (
 	</Icon>
 );
 
-/** Teilen wie in Safari: Kasten mit Pfeil nach oben (M2.9). */
+/** Teilen wie in Safari: Kasten mit Pfeil nach oben. */
 export const IconShare = () => (
 	<Icon>
 		<path
@@ -166,7 +163,7 @@ export const IconShare = () => (
 	</Icon>
 );
 
-/** „Zum Home-Bildschirm“ wie in Safari: Plus im Kasten (M2.9). */
+/** „Zum Home-Bildschirm“ wie in Safari: Plus im Kasten. */
 export const IconAddHome = () => (
 	<Icon>
 		<rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.4" fill="none" />
@@ -175,8 +172,8 @@ export const IconAddHome = () => (
 );
 
 /**
- * Fotoalbum: bisherige Gefährten (seit M3.20, CI; vorher ein Stern, den jetzt die Erziehung
- * trägt). Ein Buch mit Rücken, darauf ein Foto mit einem kleinen Mochipo.
+ * Fotoalbum: bisherige Gefährten. Ein Buch mit Rücken, darauf ein Foto mit einem kleinen
+ * Mochipo in der Farbe des Knopfs (`--tone`).
  */
 export const IconCompanions = () => (
 	<Icon>
@@ -191,19 +188,14 @@ export const IconCompanions = () => (
 	</Icon>
 );
 
-/** Lobestern mit runden Spitzen: Erziehung (M3.20, CI), wie das Bild beim Loben. */
+/** Lobestern mit runden Spitzen: Erziehung, wie das Bild beim Loben. */
 export const IconStar = () => (
 	<Icon>
 		<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" />
 	</Icon>
 );
 
-/*
- * Gegenstände zeigt die Oberfläche seit M3.21 als Bilder aus Blender (`game/ItemSymbol.tsx`),
- * nicht mehr als eigene Zeichnungen.
- */
-
-// ── Status (M2.5): Blättchen der Stufen, Alter, Gewicht, Erziehung ──────────
+// ── Status: Blättchen der Stufen, Alter, Gewicht, Erziehung ─────────────────
 
 /** Stängel mit zwei Blättern unten, für Knospe, Blüte und Pusteblume. */
 const LowLeaves = () => (
@@ -326,7 +318,7 @@ export const IconWeight = () => (
 	</Icon>
 );
 
-/** Mochipo als Umriss: Zeiger der Gewichtsskala, solange sein Bild lädt (M3.20). */
+/** Mochipo als Umriss: Zeiger der Gewichtsskala, solange sein Bild lädt. */
 export const BodyShape = (props: { width: number; height: number }) => (
 	<Icon>
 		<path
