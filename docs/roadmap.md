@@ -756,7 +756,7 @@ Neu gefasst am 2026-12-20 (CQ, aus CP in `docs/stand.md`): Die ersten Punkte sta
 - [ ] Abwechslung (CP5): je zwei bis drei Fassungen für Kichern, „hm-hm“, „mh“ und Gurren, zufällig gewählt; von Philipp angehört
 - [ ] Dinge der Welt (CP6): Lichtschalter, Ball am Boden und Rubbeln als Hörproben in je zwei Fassungen; Philipp wählt, was bleibt. Kein Regen
 - [x] Bedienung ohne Tastentöne (CP7, 2026-12-20): Es klingen Mochipo und seine Welt, nicht die Knöpfe
-- [ ] Am iPhone geprüft (Philipp, CP8): Stummschalter aus und an, Musik im Hintergrund, Ton nach Anruf oder App-Wechsel, je in Safari und in der installierten App; danach entschieden, ob der Code etwas dafür tun muss (Abgleich P3, 2026-12-19)
+- [x] ~~Am iPhone geprüft (Philipp, CP8): Stummschalter aus und an, Musik im Hintergrund, Ton nach Anruf oder App-Wechsel~~ – entfällt (Philipp, 2026-12-20): kein iPhone zur Hand, „wir können doch davon ausgehen, dass es funktioniert“. Keine Prüfung am Gerät oder im Simulator, kein Code dafür; fällt in der Testwoche auf, falls etwas nicht stimmt (P4)
 
 ### M4.2 Barrierearmut
 
@@ -802,7 +802,7 @@ Bis 2026-12-18 P2 (Neuordnung). Seit 2026-12-17 nach Phase 3 (Philipp: „Ich wi
 - [x] Vorher gebaut: einmalige Karte vor dem ersten Ei auf iPhone und iPad (in jedem Browser dort) und auf Android, daneben „im Browser spielen“ (CO) – erledigt · 2026-12-20: Regeln `hintFor` und `fateOf` in `src/ui/install.ts`, Karte in `src/ui/game/InstallHint.tsx`, Merker `installHinted` in den Einstellungen; im Browser für iPhone, kleines iPhone, Android und Desktop nachgestellt; ein frischer Subagent hat geprüft, seine Befunde sind eingearbeitet; Bild `docs/bilder/installationshinweis-p4.png`
 - [ ] Vorher von Philipp angesehen: die beiden Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“) und ihre Texte; dazu am iPhone nachgesehen, ob „Teilen“ in Safari direkt zu sehen ist oder hinter „···“ liegt (Hinweis des Prüfers, nicht geprüft) (CO, 2026-12-20)
 - [ ] Eine Woche Test in der Familie
-- [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren (CM3, 2026-12-19)
+- [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren (CM3, 2026-12-19); dabei darauf achten, ob der Ton auf den iPhones kommt, auch nach einem Anruf oder App-Wechsel – ungeprüft seit M4.1 (2026-12-20)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
