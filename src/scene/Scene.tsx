@@ -11,7 +11,7 @@ import roomDark from "./backdrops/room-dark.svg";
 import type { TouchZone } from "./character";
 import { BACKDROPS, type BackdropName, GROUND_SHADE } from "./layout";
 import type { Look } from "./looks";
-import { createStage, type Stage, type Stats } from "./stage";
+import { createStage, type Stage } from "./stage";
 import "./scene.css";
 
 const BACKDROP_IMAGES: Readonly<Record<BackdropName, string>> = {
@@ -40,7 +40,6 @@ export interface SceneProps {
 	readonly onStage?: ((stage: Stage | undefined) => void) | undefined;
 	/** Die Szene lässt sich nicht zeigen (kein WebGL 2, Bilder fehlen). */
 	readonly onError?: ((error: unknown) => void) | undefined;
-	readonly onStats?: ((stats: Stats) => void) | undefined;
 	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen. */
@@ -76,7 +75,6 @@ export function Scene(props: SceneProps) {
 				canvas: canvas.current,
 				base: `${import.meta.env.BASE_URL}figuren/`,
 				sound: props.sound,
-				onStats: (stats) => latest.current.onStats?.(stats),
 				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
 				onPropHit: (name) => latest.current.onPropHit?.(name),
 				onPetal: (name, caught) => latest.current.onPetal?.(name, caught),

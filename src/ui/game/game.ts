@@ -5,7 +5,6 @@
 import { type ReadonlySignal, type Signal, signal } from "@preact/signals";
 import { deleteDB } from "idb";
 import { createSound, type Sound } from "../../scene/audio";
-import { MUSIC_VARIANTS, type MusicVariant } from "../../scene/music";
 import type { Stage } from "../../scene/stage";
 import { DB_NAME } from "../../store/schema";
 import { DEFAULT_SETTINGS, openStore, type Settings } from "../../store/store";
@@ -157,12 +156,6 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 	});
 	const speed = signal(1);
 	const sound = createSound();
-	// Zum Anhören der Musik großer Momente im Zeitraffer (M3.19, CC4): `/?zeitraffer&klang=harfe`
-	if (options.timelapse) {
-		const wanted = new URLSearchParams(window.location.search).get("klang");
-		if (wanted && Object.hasOwn(MUSIC_VARIANTS, wanted))
-			sound.setMusic(wanted as MusicVariant);
-	}
 	const settings = signal<Settings>(DEFAULT_SETTINGS);
 	const apply = (next: Settings) => {
 		settings.value = next;

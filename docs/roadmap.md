@@ -93,7 +93,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | erledigt · 2026-12-20 · End-to-End-Test grün |
 | M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | erledigt · 2026-12-20 · nur das Nötigste (Philipp) · End-to-End-Test grün |
-| M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
+| M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | in Arbeit · Claude Code · 2026-12-20 |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
 | M5.1 | Balancing aus der Testwoche (bis 2026-12-18 M4.2) | P4 | offen |
 | M5.2 | Push-Nachrichten: Entscheidung nach der Testwoche (bis 2026-12-18 M4.7) | P4 | offen |
@@ -779,7 +779,7 @@ Bis 2026-12-18 M2.16 (Neuordnung).
 Neu am 2026-12-18 (Philipp, AM1). Steht nach M4.1 und M4.2 und vor der Testwoche P4. Ab der Testwoche zählt nur noch die aktuelle Faktenlage: Claude soll alle Fakten und ihre Gründe kennen, aber keinen Kontext mehr mitziehen, der nur für die Umsetzung nötig war. Umfang und Reihenfolge werden zu Beginn der Aufgabe abgestimmt.
 
 - [x] Vorher: Philipp hat sich angesehen, was noch aussteht (nachgetragen am 2026-12-18, Abgleich mit der Doku): M2.13 „Neu anfangen“, Feinschliff von M2.15, AO4 aus M2.17, die Platzhalter fürs Altwerden, Knopf „auf jetzt“ im Zeitraffer (N), Antwort zur ausgebliebenen Entwicklung im Zeitraffer (Beobachtungen in `docs/stand.md`). **Erledigt am 2026-12-18:** alles passt; AO4 bleibt so; nach einem getroffenen Kunststück schaut Mochipo nicht mehr verwirrt; „Neu beginnen“ im Zeitraffer gebaut, die Spielzeit dort läuft sichtbar mit; Feinschliff von M2.15 geht in den laufenden Feinschliff über
-- [ ] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen
+- [x] Die Werkbank ist entfernt: `src/spike/`, die Weiche in `src/main.tsx`, die Texte `spike`. Was das Spiel davon braucht, ist vorher umgezogen – erledigt am 2026-12-20; mit ihr entfielen Messwerte, Würfeln und Hörprobe der Bühne, die Klangbilder außer „Rein“, die Musikfassungen Glocken und Harfe (CF) und zwei Vogelrufe
 - [ ] Alte Assets, toter Code und Überbleibsel der Umsetzung sind weg (mit der Werkbank auch die Klangfassungen Glocken und Harfe aus `src/scene/music.ts`, CF); dabei geklärt, ob `blender/durchstich.*` einen sprechenden Namen bekommt (der Durchstich ist längst die Pipeline)
 - [ ] Doku auf den aktuellen Stand verdichtet: Entscheidungslog nur mit gültigen Entscheidungen samt Gründen, Roadmap, Stand und Konzept ohne Geschichte (was davon bleibt, wird zu Beginn abgestimmt)
 - [ ] Wo es sich lohnt, ein Refactoring, ohne Spielverhalten und Spielstände zu ändern

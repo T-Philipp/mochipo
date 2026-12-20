@@ -2,9 +2,9 @@
  * Stimmungen im Ausdrucks-Baukasten (M0.6): Eine Stimmung ist nur eine Kombination
  * aus Haltung, Augen, Mund und Effekt-Elementen. Reine Daten und Funktionen.
  */
-import { CLIPS, type ClipName } from "./clips";
-import { EFFECTS, type EffectName } from "./effects";
-import { EYE_STATES, type EyeState, MOUTHS, type MouthName } from "./face";
+import type { ClipName } from "./clips";
+import type { EffectName } from "./effects";
+import type { EyeState, MouthName } from "./face";
 
 export interface Mood {
 	readonly clip: ClipName;
@@ -101,20 +101,3 @@ export const MOODS = {
 } as const satisfies Record<string, Mood>;
 
 export type MoodName = keyof typeof MOODS;
-
-const pick = <T>(items: readonly T[], random: () => number): T =>
-	items[Math.min(items.length - 1, Math.floor(random() * items.length))] as T;
-
-/** Würfelt eine beliebige Kombination aus dem Baukasten. `random` liefert Zahlen in 0..1. */
-export function randomMood(random: () => number): Mood {
-	const loops = (Object.keys(CLIPS) as ClipName[]).filter(
-		(name) => CLIPS[name].loop,
-	);
-	const effects = Object.keys(EFFECTS) as EffectName[];
-	return {
-		clip: pick(loops, random),
-		eyes: pick(EYE_STATES, random),
-		mouth: pick(Object.keys(MOUTHS) as MouthName[], random),
-		effects: random() < 0.25 ? [] : [pick(effects, random)],
-	};
-}

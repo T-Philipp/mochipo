@@ -102,7 +102,7 @@ describe("Der Wächter selbst", () => {
 			'import "../ui/app.css";',
 			'const m = await import("../scene/stage");',
 			'import { openDB } from "idb";',
-			'export { x } from "../spike/mock";',
+			'export { x } from "../store/store";',
 		])
 			expect(loads(code), code).not.toEqual([]);
 	});

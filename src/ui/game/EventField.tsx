@@ -25,7 +25,6 @@ import { traitsOf } from "../../core/traits";
 import { t } from "../../i18n";
 import type { Reaction } from "../../scene/character";
 import { showing } from "../../scene/quirks";
-import { BIRD_CHIRP } from "../../scene/sounds";
 import type { PropPlacement, ScreenPoint } from "../../scene/stage";
 import { IconHeart } from "../icons";
 import {
@@ -493,7 +492,7 @@ export function useEvents(
 			leave(900);
 		} else if (on.id === "bird") {
 			// Erst der Ruf, dann winkt Mochipo: zwei Laute nie zugleich
-			game.sound.chirp(BIRD_CHIRP);
+			game.sound.chirp();
 			later(() => game.director.react(WAVE), 350);
 			update({ ...on, phase: "visit" });
 			leave(1100);

@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, fingerprint, pickIdleAct } from "./character";
 import { CLIPS } from "./clips";
 import { EFFECT_SPRITES } from "./effects";
-import { EYE_STATES, MOUTHS } from "./face";
-import { MOODS, randomMood } from "./moods";
+
+import { MOODS } from "./moods";
 
 describe("Bilder aus Blender", () => {
 	it("liefern die Effekt-Bilder in der Reihenfolge, die der Code erwartet", () => {
@@ -23,29 +23,6 @@ describe("MOODS", () => {
 	it("nutzen als Haltung nur Schleifen", () => {
 		for (const [name, mood] of Object.entries(MOODS))
 			expect(CLIPS[mood.clip].loop, name).toBe(true);
-	});
-});
-
-describe("randomMood", () => {
-	it("würfelt gültige Kombinationen, auch an den Rändern des Zufalls", () => {
-		for (const value of [0, 0.3, 0.999999]) {
-			const mood = randomMood(() => value);
-			expect(CLIPS[mood.clip].loop).toBe(true);
-			expect(EYE_STATES).toContain(mood.eyes);
-			expect(MOUTHS[mood.mouth]).toBeDefined();
-			expect(mood.effects.length).toBeLessThanOrEqual(1);
-		}
-	});
-
-	it("erzeugt viele verschiedene Ausdrücke", () => {
-		let seed = 1;
-		const random = () => {
-			seed = (seed * 16807) % 2147483647;
-			return seed / 2147483647;
-		};
-		const seen = new Set<string>();
-		for (let i = 0; i < 300; i++) seen.add(JSON.stringify(randomMood(random)));
-		expect(seen.size).toBeGreaterThan(100);
 	});
 });
 

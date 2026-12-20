@@ -1,6 +1,5 @@
 /**
- * Bühne der Szene (M0.8, M0.6, seit M2.3 für Spiel und Werkbank): lädt Figuren im
- * Ebenen-Format, rechnet je Bild Haltung und Ausdruck aus und zeichnet mit WebGL 2 –
+ * Bühne der Szene: lädt Figuren im Ebenen-Format, rechnet je Bild Haltung und Ausdruck aus und zeichnet mit WebGL 2 –
  * Schatten, die Ebenen der Figur in ihrer Reihenfolge (verformte Gitter, starre Bilder,
  * Augen, gezeichneter Mund) und Effekt-Elemente.
  *
@@ -120,7 +119,7 @@ import {
 	SCATTER_SECONDS,
 	swapAt,
 } from "./moments";
-import { MOODS, type Mood, type MoodName, randomMood } from "./moods";
+import { MOODS, type Mood, type MoodName } from "./moods";
 import {
 	calm,
 	dampingFor,
@@ -146,18 +145,7 @@ import {
 	type World,
 } from "./props";
 import { NO_QUIRKS, pickQuirkAct, type StageQuirks } from "./quirks";
-import { CLIP_CUES, CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
-
-export interface Stats {
-	/** Gezeichnete Bilder pro Sekunde. */
-	readonly fps: number;
-	/** Mittlere Rechenzeit je Bild in Millisekunden (Skript, ohne Grafikkarte). */
-	readonly frameMs: number;
-	/** Geladene Bilddaten in Kilobyte, alle Figuren zusammen. */
-	readonly kilobytes: number;
-	readonly width: number;
-	readonly height: number;
-}
+import { CLIP_CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
 
 export interface StageOptions {
 	readonly canvas: HTMLCanvasElement;
@@ -165,8 +153,6 @@ export interface StageOptions {
 	readonly base: string;
 	/** Ohne Angabe bleibt die Bühne stumm. */
 	readonly sound?: Sound | undefined;
-	/** Messwerte einmal je Sekunde, für die Werkbank. */
-	readonly onStats?: ((stats: Stats) => void) | undefined;
 	/**
 	 * Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. `zone` sagt,
 	 * wo der Finger traf.
@@ -246,8 +232,6 @@ export interface Stage {
 	setLook(look: Look | undefined): void;
 	/** `quiet`: ohne den Laut der Stimmung, wenn gleich eine Reaktion mit eigenem Laut folgt. */
 	setMood(name: MoodName, quiet?: boolean): void;
-	/** Würfelt eine beliebige Kombination aus dem Baukasten. */
-	shuffle(): void;
 	setCharacter(name: CharacterName): void;
 	/**
 	 * Eigenheiten (M3.16, BN): Einfälle und Merkmale der Vorlieben, ruhigerer Senior. Kommen
@@ -376,8 +360,6 @@ export interface Stage {
 	fadeAway(animated: boolean): Promise<void>;
 	/** Nach dem Abschied oder einer Vorführung: Die Figur ist wieder zu sehen. */
 	restore(): void;
-	/** Spielt drei Laute nacheinander, um ein Klangbild zu beurteilen. */
-	demo(): void;
 	destroy(): void;
 }
 
@@ -598,16 +580,6 @@ function glowCanvas(): HTMLCanvasElement {
 	return canvas;
 }
 
-function loadedBytes(url: string): number {
-	const entry = performance
-		.getEntriesByName(new URL(url, location.href).href)
-		.at(-1);
-	// Ältere Browser kennen die Größe nicht: dann 0 statt einer ungültigen Zahl
-	return entry instanceof PerformanceResourceTiming
-		? entry.encodedBodySize || 0
-		: 0;
-}
-
 const quadUvs = (box: readonly number[]) => {
 	const [left = 0, bottom = 0, right = 1, top = 1] = box;
 	return new Float32Array([left, bottom, right, bottom, left, top, right, top]);
@@ -621,7 +593,6 @@ interface Loaded {
 	readonly rig: Rig;
 	/** Größe im Verhältnis zur Figur aus Testrender 04. */
 	readonly unit: number;
-	readonly bytes: number;
 }
 
 /** Ein verformtes Bild, fertig zum Zeichnen. Hängt am Grafik-Kontext. */
@@ -681,7 +652,6 @@ export function createStage(options: StageOptions): Stage {
 	const loading = new Map<string, Promise<Loaded>>();
 	const loaded = new Map<string, Loaded>();
 	let effectsImage: HTMLImageElement | undefined;
-	let effectsBytes = 0;
 	let effectsLoading: Promise<void> | undefined;
 	let propsAtlas: PropAtlas | undefined;
 	/** Gegenstände nach ihrem Namen, aus `propsAtlas`. */
@@ -717,7 +687,6 @@ export function createStage(options: StageOptions): Stage {
 			),
 			rig,
 			unit: rig.width / REFERENCE_WIDTH,
-			bytes: names.reduce((sum, image) => sum + loadedBytes(folder + image), 0),
 		};
 	}
 
@@ -728,7 +697,6 @@ export function createStage(options: StageOptions): Stage {
 		})) as { image?: unknown };
 		if (typeof meta.image !== "string") throw new Error("Effekt-Bilder fehlen");
 		effectsImage = await loadImage(base + meta.image);
-		effectsBytes = loadedBytes(base + meta.image);
 	}
 
 	async function loadProps(): Promise<void> {
@@ -2834,15 +2802,11 @@ export function createStage(options: StageOptions): Stage {
 		}
 	}
 
-	// --- Schleife und Messung ---
+	// --- Schleife ---
 	let handle = 0;
 	let last = performance.now();
-	let windowStart = last;
-	let frames = 0;
-	let scriptMs = 0;
 
 	function frame(now: number) {
-		const started = performance.now();
 		const seconds = Math.min(0.05, Math.max(0, (now - last) / 1000));
 		last = now;
 
@@ -2882,22 +2846,6 @@ export function createStage(options: StageOptions): Stage {
 			drawLight();
 		}
 
-		frames++;
-		scriptMs += performance.now() - started;
-		if (now - windowStart >= 1000) {
-			let bytes = effectsBytes;
-			for (const figure of loaded.values()) bytes += figure.bytes;
-			options.onStats?.({
-				fps: Math.round((frames * 1000) / (now - windowStart)),
-				frameMs: Math.round((scriptMs / frames) * 10) / 10,
-				kilobytes: Math.round(bytes / 1000),
-				width: canvas.width,
-				height: canvas.height,
-			});
-			windowStart = now;
-			frames = 0;
-			scriptMs = 0;
-		}
 		// Endet die Bühne während dieses Bildes (aus einem Rückruf), keine weitere Runde
 		if (!destroyed) handle = requestAnimationFrame(frame);
 	}
@@ -3003,13 +2951,6 @@ export function createStage(options: StageOptions): Stage {
 		setMood(name, quiet = false) {
 			const { cue, repeat } = MOOD_CUES[name];
 			show(MOODS[name], name === "content", cue, repeat, quiet);
-		},
-		shuffle() {
-			const cues = (Object.keys(CUES) as CueName[]).filter((name) =>
-				CUES[name].some((note) => note.kind === "voice"),
-			);
-			const cue = cues[Math.floor(Math.random() * cues.length)] ?? "hum";
-			show(randomMood(Math.random), false, cue);
 		},
 		react,
 		setMotion(name) {
@@ -3355,13 +3296,6 @@ export function createStage(options: StageOptions): Stage {
 				spriteOf(entry.sprite) ?? FALLBACK_SPRITE,
 			);
 			return screenOfWorld(center.x, center.y, canvas.getBoundingClientRect());
-		},
-		demo() {
-			// Altes verstummen lassen, damit sich zwei Hörproben nicht mischen
-			sound.hush();
-			sound.play("hum", voice, 0);
-			sound.play("giggle", voice, 0.55);
-			sound.play("coo", voice, 1.3);
 		},
 		setCharacter(name) {
 			character = CHARACTERS[name];

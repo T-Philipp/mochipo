@@ -3,8 +3,7 @@ import { CHARACTERS, fingerprint } from "./character";
 import { CLIPS } from "./clips";
 import {
 	BASE_PITCH,
-	BIRD_CHIRP,
-	BIRD_CUES,
+	BIRD_CUE,
 	BIRD_VOICE,
 	CLIP_CUES,
 	CUE_VARIANTS,
@@ -66,7 +65,6 @@ describe("resolveCue", () => {
 					length: 0.2,
 					from: 12,
 					to: -12,
-					vowel: "a",
 					gain: 1,
 				},
 			],
@@ -183,23 +181,20 @@ describe("Zuordnungen", () => {
 	});
 });
 
-describe("Vogelrufe (M2.17)", () => {
-	it("bleiben weich und unter 1,2 kHz wie alle Laute", () => {
-		for (const [name, cue] of Object.entries(BIRD_CUES)) {
-			for (const event of resolveCue(cue, BIRD_VOICE, 0, () => 1)) {
-				expect(event.kind, name).toBe("chirp");
-				for (const hertz of [event.fromHz, event.toHz]) {
-					expect(hertz, name).toBeGreaterThan(110);
-					expect(hertz, name).toBeLessThan(1200);
-				}
-				expect(event.gain, name).toBeLessThanOrEqual(1);
+describe("Vogelruf", () => {
+	it("bleibt weich und unter 1,2 kHz wie alle Laute", () => {
+		for (const event of resolveCue(BIRD_CUE, BIRD_VOICE, 0, () => 1)) {
+			expect(event.kind).toBe("chirp");
+			for (const hertz of [event.fromHz, event.toHz]) {
+				expect(hertz).toBeGreaterThan(110);
+				expect(hertz).toBeLessThan(1200);
 			}
+			expect(event.gain).toBeLessThanOrEqual(1);
 		}
-		expect(Object.keys(BIRD_CUES)).toContain(BIRD_CHIRP);
 	});
 
-	it("bewegen den Mund nicht: Ein Vogelruf ist kein gesprochener Laut", () => {
-		const events = resolveCue(BIRD_CUES.tschilp, BIRD_VOICE, 0, () => 0.5);
+	it("bewegt den Mund nicht: Ein Vogelruf ist kein gesprochener Laut", () => {
+		const events = resolveCue(BIRD_CUE, BIRD_VOICE, 0, () => 0.5);
 		expect(phraseOf(events)).toBeUndefined();
 		expect(mouthLevel(events, 0.05)).toBe(0);
 	});
@@ -230,16 +225,12 @@ describe("Fassungen häufiger Laute (M4.1, CP5)", () => {
 		expect(variantsOf("praise")).toEqual([CUES.praise]);
 	});
 
-	it("bleiben derselbe Laut: nur Stimme, keine neuen Vokale, ähnlich lang, nie piepsig", () => {
+	it("bleiben derselbe Laut: nur Stimme, ähnlich lang, nie piepsig", () => {
 		for (const [name, variants] of Object.entries(CUE_VARIANTS)) {
 			const original: readonly Note[] = CUES[name as CueName];
-			const vowels = new Set(original.map((note) => note.vowel));
 			const length = Math.max(...original.map((note) => note.at + note.length));
 			for (const notes of variants) {
-				for (const note of notes) {
-					expect(note.kind, name).toBe("voice");
-					expect(vowels.has(note.vowel), name).toBe(true);
-				}
+				for (const note of notes) expect(note.kind, name).toBe("voice");
 				const end = Math.max(...notes.map((note) => note.at + note.length));
 				expect(Math.abs(end - length), name).toBeLessThanOrEqual(0.15);
 				expectPleasant(name, notes);

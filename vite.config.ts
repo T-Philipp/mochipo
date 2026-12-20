@@ -42,9 +42,8 @@ const PUBLIC_SHELL = [
 /**
  * Service Worker (M2.9): baut `src/sw/worker.ts` als `/sw.js` und setzt die Liste der
  * App-Dateien ein – die Seite, der Einstieg mit allen Bausteinen, die er sofort lädt,
- * dazu Manifest und Icons. Was erst bei Bedarf lädt (die Werkbank), bleibt draußen. Die
- * Version ist eine Prüfsumme über die Liste, die Dateien und die Header aus `vercel.json`:
- * Ändert sich eines davon, ändert sich `sw.js`.
+ * dazu Manifest und Icons. Die Version ist eine Prüfsumme über die Liste, die Dateien und die
+ * Header aus `vercel.json`: Ändert sich eines davon, ändert sich `sw.js`.
  */
 function serviceWorker(): Plugin {
 	return {

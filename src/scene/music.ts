@@ -1,27 +1,32 @@
 /**
- * Musik der großen Momente (M3.19, CC4): Klangteppich für den Aufbau, Akkord mit Glöckchen für
- * den Höhepunkt, kurze Melodien für Willkommen und Enthüllung, dazu Knacken und Klopfen am Ei.
- * Als Daten wie die Laute (`sounds.ts`), aber mit festen Tonhöhen statt der Stimme eines
- * Mochipos. Erzeugt wird der Klang in `audio.ts`, im Klangbild „Rein“: weich, ohne Grelles,
- * Grundtöne unter 1,1 kHz.
+ * Musik der großen Momente: Klangteppich für den Aufbau, Akkord mit Glöckchen für den
+ * Höhepunkt, kurze Melodien für Willkommen, Enthüllung und Abschied, dazu Knacken und Klopfen
+ * am Ei und die Geräusche der Dinge der Welt. Als Daten wie die Laute (`sounds.ts`), aber mit
+ * festen Tonhöhen statt der Stimme eines Mochipos. Erzeugt wird der Klang in `audio.ts`: weich,
+ * ohne Grelles, Grundtöne unter 1,1 kHz.
  *
- * Eigene, schlichte Tonfolgen in C-Dur, keine bekannte Melodie. Drei Fassungen zum Anhören
- * (`MUSIC_VARIANTS`): dieselben Töne, anders gespielt. Philipp hat die Spieluhr gewählt (CF,
- * 2026-12-18); die anderen bleiben zum Vergleich in der Werkbank, bis sie in M4.3 entfällt.
+ * Eigene, schlichte Tonfolgen in C-Dur, keine bekannte Melodie. Gespielt von einer Spieluhr:
+ * zarte, gezupfte Metallzungen über einem leisen Klangteppich.
  */
-
-/** Rollen in einem Stück; die Fassung bestimmt, welches Instrument sie spielt. */
-export type Role = "lead" | "sparkle" | "pad" | "bass";
 
 /**
- * Geräusche mit festem Instrument: „crack“ und „knock“ am Ei, dazu die Dinge der Welt (M4.1, CP6;
- * von Philipp aus je zwei Fassungen gewählt, CR) – der Klick des Lichtschalters, der Gummiball am
- * Boden („bounce“) und das Wischen beim Rubbeln („swish“).
+ * Geräusche mit festem Instrument: „crack“ und „knock“ am Ei, dazu die Dinge der Welt – der
+ * Klick des Lichtschalters, der Gummiball am Boden („bounce“) und das Wischen beim Rubbeln
+ * („swish“).
  */
-export type Noise = "crack" | "knock" | "click" | "bounce" | "swish";
+type Noise = "crack" | "knock" | "click" | "bounce" | "swish";
 
 /** Instrumente der Klangerzeugung. */
-export type Instrument = "bell" | "musicbox" | "harp" | "pad" | Noise;
+export type Instrument = "musicbox" | "pad" | Noise;
+
+/** Rollen in einem Stück und das Instrument, das sie spielt. */
+const ROLES = {
+	lead: "musicbox",
+	sparkle: "musicbox",
+	pad: "pad",
+	bass: "pad",
+} as const satisfies Record<string, Instrument>;
+type Role = keyof typeof ROLES;
 
 export interface MusicNote {
 	/** Eine Rolle oder ein festes Instrument. */
@@ -34,19 +39,6 @@ export interface MusicNote {
 	/** Lautstärke 0..1. */
 	readonly gain: number;
 }
-
-export const MUSIC_VARIANTS = {
-	/** Glockenspiel über einem warmen Klangteppich. */
-	glocken: { lead: "bell", sparkle: "bell", pad: "pad", bass: "pad" },
-	/** Spieluhr: gezupfte Metallzungen, zart. */
-	spieluhr: { lead: "musicbox", sparkle: "musicbox", pad: "pad", bass: "pad" },
-	/** Harfe mit Glöckchen obenauf. */
-	harfe: { lead: "harp", sparkle: "bell", pad: "pad", bass: "harp" },
-} as const satisfies Record<string, Record<Role, Instrument>>;
-
-export type MusicVariant = keyof typeof MUSIC_VARIANTS;
-/** Die Fassung im Spiel: gewählt von Philipp (CF, 2026-12-18). */
-export const MUSIC_VARIANT: MusicVariant = "spieluhr";
 
 const n = (
 	play: MusicNote["play"],
@@ -136,7 +128,7 @@ const WELCOME: readonly MusicNote[] = [
 	n("sparkle", 1.0, 1.0, 19, 0.12),
 ];
 
-/** Altwerden (CC5): kurz und ruhig, zwei fallende Töne über a-Moll nach F. */
+/** Altwerden: kurz und ruhig, zwei fallende Töne über a-Moll nach F. */
 const CALM: readonly MusicNote[] = [
 	n("pad", 0, 1.4, -3, 0.18),
 	n("pad", 0, 1.4, 4, 0.16),
@@ -152,9 +144,9 @@ const CRACK: readonly MusicNote[] = [n("crack", 0, 0.09, 0, 0.6)];
 const KNOCK: readonly MusicNote[] = [n("knock", 0, 0.08, -2, 0.5)];
 
 /**
- * Abschied (M4.1, CP4; von Philipp aus drei Fassungen gewählt, CR): Das Wiegenlied vom Schlüpfen
- * (`WELCOME`) kehrt wieder, halb so schnell und leiser, und endet nicht oben, sondern kommt auf dem
- * Ton an, mit dem es begann. Leise und ruhig, „nichts Gruseliges“ (`docs/design.md`).
+ * Abschied: Das Wiegenlied vom Schlüpfen (`WELCOME`) kehrt wieder, halb so schnell und leiser,
+ * und endet nicht oben, sondern kommt auf dem Ton an, mit dem es begann. Leise und ruhig,
+ * „nichts Gruseliges“ (`docs/design.md`).
  */
 const FAREWELL: readonly MusicNote[] = [
 	n("pad", 0, 4.6, 0, 0.16),
@@ -166,77 +158,43 @@ const FAREWELL: readonly MusicNote[] = [
 	n("lead", 2.3, 2.3, 12, 0.26),
 ];
 
-/** Dinge der Welt (M4.1, CP6): Lichtschalter, Ball am Boden, Rubbeln beim Baden. */
-export type WorldSound = "switch" | "ball" | "rub";
-
-const WORLD: Readonly<Record<WorldSound, readonly MusicNote[]>> = {
+/** Dinge der Welt: Lichtschalter, Ball am Boden, Rubbeln beim Baden. */
+const WORLD = {
 	switch: [n("click", 0, 0.05, 0, 0.4)],
 	// Höher als ein echter Aufprall, damit ihn auch ein Handy-Lautsprecher wiedergibt
 	ball: [n("bounce", 0, 0.16, -5, 0.36)],
 	rub: [n("swish", 0, 0.13, 0, 0.35)],
-};
+} as const satisfies Record<string, readonly MusicNote[]>;
 
-export type PieceName =
-	| "rise"
-	| "climax"
-	| "fanfare"
-	| "welcome"
-	| "calm"
-	| "crack"
-	| "knock"
-	| "farewell"
-	| WorldSound;
+export type WorldSound = keyof typeof WORLD;
 
-/** Jedes Stück einmal: Fehlt hier eines, meldet es die Typprüfung. */
-const EVERY_PIECE: Readonly<Record<PieceName, true>> = {
-	rise: true,
-	climax: true,
-	fanfare: true,
-	welcome: true,
-	calm: true,
-	crack: true,
-	knock: true,
-	farewell: true,
-	switch: true,
-	ball: true,
-	rub: true,
-};
+/** Stücke mit festen Tönen; nur der Aufbau („rise“) richtet sich nach seiner Länge. */
+const FIXED = {
+	climax: CLIMAX,
+	fanfare: FANFARE,
+	welcome: WELCOME,
+	calm: CALM,
+	crack: CRACK,
+	knock: KNOCK,
+	farewell: FAREWELL,
+	...WORLD,
+} as const satisfies Record<string, readonly MusicNote[]>;
+
+export type PieceName = "rise" | keyof typeof FIXED;
+
 /** Alle Stücke, etwa für Tests. */
-export const PIECE_NAMES = Object.keys(EVERY_PIECE) as PieceName[];
+export const PIECE_NAMES: readonly PieceName[] = [
+	"rise",
+	...(Object.keys(FIXED) as (keyof typeof FIXED)[]),
+];
 
 /** Die Töne eines Stücks. `seconds`: Länge des Aufbaus („rise“), sonst ohne Bedeutung. */
-export function piece(name: PieceName, seconds = 4): readonly MusicNote[] {
-	switch (name) {
-		case "rise":
-			return rise(seconds);
-		case "climax":
-			return CLIMAX;
-		case "fanfare":
-			return FANFARE;
-		case "welcome":
-			return WELCOME;
-		case "calm":
-			return CALM;
-		case "crack":
-			return CRACK;
-		case "knock":
-			return KNOCK;
-		case "farewell":
-			return FAREWELL;
-		default:
-			return WORLD[name];
-	}
-}
+export const piece = (name: PieceName, seconds = 4): readonly MusicNote[] =>
+	name === "rise" ? rise(seconds) : FIXED[name];
 
-/** Instrument eines Tons in dieser Fassung. */
-export function instrumentOf(
-	note: MusicNote,
-	variant: MusicVariant,
-): Instrument {
-	if (note.play in MUSIC_VARIANTS[variant])
-		return MUSIC_VARIANTS[variant][note.play as Role];
-	return note.play as Noise;
-}
+/** Instrument eines Tons: das seiner Rolle, sonst das feste des Geräuschs. */
+export const instrumentOf = (note: MusicNote): Instrument =>
+	note.play in ROLES ? ROLES[note.play as Role] : (note.play as Noise);
 
 /** Frequenz in Hertz zu Halbtönen über dem eingestrichenen C. */
 export const frequencyOf = (note: number) => 261.63 * 2 ** (note / 12);

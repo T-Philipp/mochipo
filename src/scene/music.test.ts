@@ -2,17 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
 	frequencyOf,
 	instrumentOf,
-	MUSIC_VARIANT,
-	MUSIC_VARIANTS,
 	PIECE_NAMES,
+	type PieceName,
 	piece,
 } from "./music";
 
-const PIECES = PIECE_NAMES;
-
-describe("Musik der großen Momente (M3.19, CC4)", () => {
-	it("bleibt im Klangbild „Rein“: kein Grundton über 1,1 kHz", () => {
-		for (const name of PIECES)
+describe("Musik der großen Momente", () => {
+	it("bleibt weich: kein Grundton über 1,1 kHz", () => {
+		for (const name of PIECE_NAMES)
 			for (const note of piece(name, 8))
 				expect(frequencyOf(note.note)).toBeLessThanOrEqual(1100);
 	});
@@ -26,18 +23,23 @@ describe("Musik der großen Momente (M3.19, CC4)", () => {
 		expect(end).toBeLessThan(8.6);
 	});
 
-	it("spielt jede Rolle in jeder Fassung mit einem Instrument", () => {
-		for (const variant of Object.keys(MUSIC_VARIANTS) as Array<
-			keyof typeof MUSIC_VARIANTS
-		>)
-			for (const name of PIECES)
-				for (const note of piece(name))
-					expect(instrumentOf(note, variant)).toBeTruthy();
-		expect(MUSIC_VARIANTS).toHaveProperty(MUSIC_VARIANT);
+	it("kennt jedes Stück und spielt jeden Ton mit einem Instrument", () => {
+		expect(PIECE_NAMES).toContain("rise");
+		expect(PIECE_NAMES).toContain("farewell");
+		expect(PIECE_NAMES).toContain("rub");
+		for (const name of PIECE_NAMES) {
+			expect(piece(name).length, name).toBeGreaterThan(0);
+			for (const note of piece(name))
+				expect(instrumentOf(note), name).toBeTruthy();
+		}
+		const instruments = (name: PieceName) =>
+			new Set(piece(name).map(instrumentOf));
+		expect(instruments("welcome")).toEqual(new Set(["pad", "musicbox"]));
+		expect(instruments("crack")).toEqual(new Set(["crack"]));
 	});
 
 	it("klingt leise genug, dass nichts übersteuert", () => {
-		for (const name of PIECES)
+		for (const name of PIECE_NAMES)
 			for (const note of piece(name, 8)) {
 				expect(note.gain).toBeGreaterThan(0);
 				expect(note.gain).toBeLessThanOrEqual(0.6);

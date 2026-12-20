@@ -8,17 +8,14 @@ import {
 	frequencyOf,
 	type Instrument,
 	instrumentOf,
-	MUSIC_VARIANT,
 	type MusicNote,
-	type MusicVariant,
 	type PieceName,
 	piece,
 	type WorldSound,
 } from "./music";
 import {
-	BIRD_CUES,
+	BIRD_CUE,
 	BIRD_VOICE,
-	type ChirpName,
 	CUES,
 	type CueName,
 	mouthLevel,
@@ -36,15 +33,13 @@ export interface Sound {
 	/** Muss aus einer Berührung heraus aufgerufen werden: Vorher lässt der Browser keinen Ton zu. */
 	unlock(): void;
 	play(cue: CueName, voice: Voice, delay?: number): void;
-	/** Ein Vogelruf mit der Stimme des Vogels (M2.17). */
-	chirp(name: ChirpName, delay?: number): void;
+	/** Der Vogelruf, mit der Stimme des Vogels. */
+	chirp(delay?: number): void;
 	/**
 	 * Musik eines großen Moments (M3.19, CC4) in der gewählten Fassung. `seconds`: Länge des
 	 * Aufbaus („rise“). Redet nicht in Laute hinein und wird von ihnen nicht verdrängt.
 	 */
 	music(name: PieceName, seconds?: number, delay?: number): void;
-	/** Fassung der Musik, zum Anhören in der Werkbank und im Zeitraffer (`?klang=…`). */
-	setMusic(variant: MusicVariant): void;
 	/**
 	 * Geräusch eines Dings der Welt (M4.1, CP6): Lichtschalter, Ball am Boden, Rubbeln.
 	 * `strength`: 0..1, etwa wie hart der Ball aufkommt.
@@ -55,12 +50,8 @@ export interface Sound {
 	setMuted(muted: boolean): void;
 	/** Lautstärke 0..1 (M2.10); 0 ist so still wie stumm. */
 	setVolume(volume: number): void;
-	/** Bricht alle laufenden und geplanten Laute ab, etwa vor einer neuen Hörprobe. */
+	/** Bricht alle laufenden und geplanten Laute ab, etwa die Musik eines Moments, der endet. */
 	hush(): void;
-	/** Klangbild der Stimme, zum Vergleichen in der Werkbank. */
-	setTimbre(timbre: Timbre): void;
-	/** Verschiebt alle Stimmen: 1 = wie berechnet, kleiner ist tiefer. */
-	setPitch(factor: number): void;
 }
 
 /**
@@ -69,10 +60,7 @@ export interface Sound {
  * und die klang wie eine zweite, leicht verzögerte Tonspur.
  * Gibt den Eingang zurück, an den die Laute angeschlossen werden.
  */
-export function createChain(
-	context: BaseAudioContext,
-	output: AudioNode,
-): AudioNode {
+function createChain(context: BaseAudioContext, output: AudioNode): AudioNode {
 	// Höhen absenken: nimmt allen Lauten das Grelle
 	const warmth = context.createBiquadFilter();
 	warmth.type = "highshelf";
@@ -116,18 +104,6 @@ function glide(param: AudioParam, event: SoundEvent, factor = 1) {
 	);
 }
 
-/**
- * Klangbilder der Stimme. Entschieden ist „pure“ (Philipp, 2026-12-15); die anderen
- * bleiben zum Vergleich in der Werkbank, solange es sie gibt. Dieselben Laute, anders erzeugt:
- * - soft: zwei weiche Schwingungen mit tiefer Oktave und Vokalfärbung
- * - pure: fast reiner Ton, wie eine Okarina
- * - jelly: blubbrig – jede Silbe schwappt von unten an und wabbelt
- * - pluck: gezupft wie eine Kalimba, klingt aus statt zu singen
- * - vocal: obertonreicher, mit kräftiger Vokalfärbung, näher an einer Stimme
- */
-export const TIMBRES = ["soft", "pure", "jelly", "pluck", "vocal"] as const;
-export type Timbre = (typeof TIMBRES)[number];
-
 /** Schwingung, deren Tonhöhe über die Silbe gleitet. `factor` wählt den Teilton. */
 function tone(
 	context: BaseAudioContext,
@@ -169,60 +145,8 @@ function level(context: BaseAudioContext, value: number): GainNode {
 	return gain;
 }
 
-function filter(
-	context: BaseAudioContext,
-	type: BiquadFilterType,
-	frequency: number,
-	q = 0.7,
-	boost = 0,
-): BiquadFilterNode {
-	const node = context.createBiquadFilter();
-	node.type = type;
-	node.frequency.value = frequency;
-	// Beim Tiefpass ist Q eine Resonanz in Dezibel: -3 ergibt einen glatten Verlauf ohne Überhöhung
-	node.Q.value = type === "lowpass" ? -3 : q;
-	node.gain.value = boost;
-	return node;
-}
-
-/** Weich: gedämpftes Dreieck, tiefe Oktave für Wärme, Vokalfärbung in einer Reihe. */
-function voiceSoft(
-	context: BaseAudioContext,
-	out: AudioNode,
-	event: SoundEvent,
-) {
-	const body = tone(context, event, "triangle");
-	const shine = tone(context, event, "sine", 2);
-	const chest = tone(context, event, "sine", 0.5);
-	addVibrato(context, event, 16, [body, shine, chest]);
-
-	const source = context.createGain();
-	const highest = Math.max(event.fromHz, event.toHz);
-	body
-		.connect(filter(context, "lowpass", Math.min(2600, highest * 2.6)))
-		.connect(source);
-	shine.connect(level(context, 0.08)).connect(source);
-	chest.connect(level(context, 0.3)).connect(source);
-
-	// Filter in Reihe: Parallele Wege löschen sich stellenweise aus und klingen hohl
-	source
-		.connect(filter(context, "lowpass", Math.min(2400, event.formants[0] * 2)))
-		.connect(filter(context, "peaking", event.formants[0], 1.6, 7))
-		.connect(filter(context, "peaking", event.formants[1], 2, 3))
-		.connect(
-			envelope(
-				context,
-				event,
-				event.gain * 0.27,
-				Math.min(0.05, event.length * 0.35),
-				Math.min(0.11, event.length * 0.45),
-			),
-		)
-		.connect(out);
-}
-
-/** Rein: fast nur der Grundton, sehr weicher Einsatz. */
-function voicePure(
+/** Die Stimme: fast nur der Grundton, wie eine Okarina, mit sehr weichem Einsatz. */
+function playVoice(
 	context: BaseAudioContext,
 	out: AudioNode,
 	event: SoundEvent,
@@ -245,137 +169,6 @@ function voicePure(
 		)
 		.connect(out);
 }
-
-/** Gelee: schwappt von unten in den Ton und wabbelt in der Lautstärke aus. */
-function voiceJelly(
-	context: BaseAudioContext,
-	out: AudioNode,
-	event: SoundEvent,
-) {
-	const end = event.start + event.length;
-	const scoop = Math.min(0.06, event.length * 0.3);
-	const oscillators = [1, 0.5].map((factor) => {
-		const oscillator = context.createOscillator();
-		oscillator.type = "sine";
-		oscillator.frequency.setValueAtTime(
-			event.fromHz * factor * 0.8,
-			event.start,
-		);
-		oscillator.frequency.exponentialRampToValueAtTime(
-			event.fromHz * factor,
-			event.start + scoop,
-		);
-		oscillator.frequency.exponentialRampToValueAtTime(
-			Math.max(20, event.toHz * factor),
-			end,
-		);
-		oscillator.start(event.start);
-		oscillator.stop(end + 0.05);
-		return oscillator;
-	});
-	const [body, chest] = oscillators;
-	if (!body || !chest) return;
-	addVibrato(context, event, 10, oscillators);
-
-	const source = context.createGain();
-	body.connect(source);
-	chest.connect(level(context, 0.4)).connect(source);
-
-	// Wabbeln: die Lautstärke schwingt schnell und beruhigt sich zum Ende der Silbe
-	const wobbled = context.createGain();
-	wobbled.gain.value = 1;
-	const wobble = context.createOscillator();
-	wobble.frequency.value = 15;
-	const amount = context.createGain();
-	amount.gain.setValueAtTime(0.38, event.start);
-	amount.gain.linearRampToValueAtTime(0.04, end);
-	wobble.connect(amount).connect(wobbled.gain);
-	wobble.start(event.start);
-	wobble.stop(end + 0.05);
-
-	source
-		.connect(filter(context, "lowpass", 1500))
-		.connect(wobbled)
-		.connect(
-			envelope(
-				context,
-				event,
-				event.gain * 0.4,
-				Math.min(0.03, event.length * 0.3),
-				Math.min(0.1, event.length * 0.45),
-			),
-		)
-		.connect(out);
-}
-
-/** Gezupft: Der Ton wird angeschlagen und klingt aus, statt gesungen zu werden. */
-function voicePluck(
-	context: BaseAudioContext,
-	out: AudioNode,
-	event: SoundEvent,
-) {
-	const ring = Math.max(0.3, event.length * 1.7);
-	const end = event.start + ring;
-	for (const [factor, gain, share] of [
-		[1, 0.62, 1],
-		[3, 0.1, 0.35],
-	] as const) {
-		const oscillator = context.createOscillator();
-		oscillator.type = "sine";
-		// Kein Gleiten: gezupft wird der Ton, auf dem die Silbe ankommt
-		oscillator.frequency.value = event.toHz * factor;
-		const amp = context.createGain();
-		amp.gain.setValueAtTime(0, event.start);
-		amp.gain.linearRampToValueAtTime(event.gain * gain, event.start + 0.005);
-		amp.gain.exponentialRampToValueAtTime(0.0006, event.start + ring * share);
-		oscillator.connect(amp).connect(out);
-		oscillator.start(event.start);
-		oscillator.stop(end + 0.02);
-	}
-}
-
-/** Stimme: obertonreiche Quelle, kräftige Vokalfärbung, etwas tiefer. */
-function voiceVocal(
-	context: BaseAudioContext,
-	out: AudioNode,
-	event: SoundEvent,
-) {
-	const lower = 0.84;
-	const body = tone(context, event, "sawtooth", lower);
-	const chest = tone(context, event, "sine", lower * 0.5);
-	addVibrato(context, event, 18, [body, chest]);
-	const source = context.createGain();
-	body.connect(level(context, 0.5)).connect(source);
-	chest.connect(level(context, 0.35)).connect(source);
-	source
-		.connect(filter(context, "lowpass", 1500, 0.5))
-		.connect(filter(context, "peaking", event.formants[0], 3, 11))
-		.connect(filter(context, "peaking", event.formants[1], 4, 8))
-		.connect(filter(context, "lowpass", 2600, 0.5))
-		.connect(
-			envelope(
-				context,
-				event,
-				event.gain * 0.46,
-				Math.min(0.045, event.length * 0.35),
-				Math.min(0.11, event.length * 0.45),
-			),
-		)
-		.connect(out);
-}
-
-const VOICES: Readonly<
-	Record<
-		Timbre,
-		(context: BaseAudioContext, out: AudioNode, event: SoundEvent) => void
-	>
-> = {
-	soft: voiceSoft,
-	pure: voicePure,
-	jelly: voiceJelly,
-	pluck: voicePluck,
-	vocal: voiceVocal,
-};
 
 /** Wassertropfen: ein Sinus, der schnell nach oben gleitet und sofort ausklingt. */
 function playBlub(
@@ -557,31 +350,6 @@ function run(nodes: readonly OscillatorNode[], tone: Played) {
 	}
 }
 
-/** Glockenspiel: Grundton mit zwei unharmonischen Teiltönen, klingt lang aus. */
-function playBell(context: BaseAudioContext, out: AudioNode, tone: Played) {
-	const partials = [
-		[1, 1],
-		[2.76, 0.28],
-		[5.4, 0.08],
-	] as const;
-	const nodes = partials.map(([ratio, level]) => {
-		const oscillator = sine(context, tone.hz * ratio);
-		// Höhere Teiltöne verklingen schneller: Das macht den Glockenklang weich
-		oscillator
-			.connect(
-				struck(
-					context,
-					tone,
-					tone.gain * level * 0.5,
-					tone.length / (2.5 * ratio),
-				),
-			)
-			.connect(out);
-		return oscillator;
-	});
-	run(nodes, tone);
-}
-
 /** Spieluhr: gezupfte Metallzunge, zwei leicht verstimmte Töne, kurz und zart. */
 function playMusicbox(context: BaseAudioContext, out: AudioNode, tone: Played) {
 	const first = sine(context, tone.hz);
@@ -596,24 +364,6 @@ function playMusicbox(context: BaseAudioContext, out: AudioNode, tone: Played) {
 		.connect(struck(context, tone, tone.gain * 0.1, decay / 3))
 		.connect(out);
 	run([first, second, octave], tone);
-}
-
-/** Harfe: weiche Dreieckswelle, deren Höhen schneller abklingen als der Grundton. */
-function playHarp(context: BaseAudioContext, out: AudioNode, tone: Played) {
-	const string = sine(context, tone.hz, "triangle");
-	const body = sine(context, tone.hz);
-	const soften = context.createBiquadFilter();
-	soften.type = "lowpass";
-	soften.frequency.setValueAtTime(Math.min(4000, tone.hz * 6), tone.start);
-	soften.frequency.setTargetAtTime(tone.hz * 1.5, tone.start, 0.15);
-	string
-		.connect(soften)
-		.connect(struck(context, tone, tone.gain * 0.32, tone.length / 2.5))
-		.connect(out);
-	body
-		.connect(struck(context, tone, tone.gain * 0.25, tone.length / 2))
-		.connect(out);
-	run([string, body], tone);
 }
 
 /**
@@ -754,9 +504,7 @@ const INSTRUMENTS: Readonly<
 		(context: BaseAudioContext, out: AudioNode, tone: Played) => void
 	>
 > = {
-	bell: playBell,
 	musicbox: playMusicbox,
-	harp: playHarp,
 	pad: playPad,
 	crack: playCrack,
 	knock: playKnock,
@@ -766,15 +514,14 @@ const INSTRUMENTS: Readonly<
 };
 
 /** Schließt die Töne eines Stücks an `out` an; `start` in der Uhr des Kontexts. */
-export function renderMusic(
+function renderMusic(
 	context: BaseAudioContext,
 	out: AudioNode,
 	notes: readonly MusicNote[],
-	variant: MusicVariant,
 	start: number,
 ): void {
 	for (const note of notes)
-		INSTRUMENTS[instrumentOf(note, variant)](context, out, {
+		INSTRUMENTS[instrumentOf(note)](context, out, {
 			start: start + note.at,
 			length: note.length,
 			hz: frequencyOf(note.note),
@@ -783,14 +530,13 @@ export function renderMusic(
 }
 
 /** Schließt die Töne eines Lauts an `out` an. Zeiten gelten in der Uhr des Kontexts. */
-export function renderEvents(
+function renderEvents(
 	context: BaseAudioContext,
 	out: AudioNode,
 	events: readonly SoundEvent[],
-	timbre: Timbre = "pure",
 ): void {
 	for (const event of events) {
-		if (event.kind === "voice") VOICES[timbre](context, out, event);
+		if (event.kind === "voice") playVoice(context, out, event);
 		else if (event.kind === "blub") playBlub(context, out, event);
 		else if (event.kind === "boing") playBoing(context, out, event);
 		else if (event.kind === "chirp") playChirp(context, out, event);
@@ -798,7 +544,7 @@ export function renderEvents(
 	}
 }
 
-/** Verstärkung bei voller Lautstärke. */
+/** Verstärkung bei voller Lautstärke: Lauter ist der Klang nie. */
 const MAX_GAIN = 0.8;
 
 export function createSound(): Sound {
@@ -807,9 +553,6 @@ export function createSound(): Sound {
 	let master: GainNode | undefined;
 	let muted = false;
 	let volume = 1;
-	let timbre: Timbre = "pure";
-	let variant: MusicVariant = MUSIC_VARIANT;
-	/** Lauter als 0,8 ist der Klang nie (so klang er in der Werkbank). */
 	const gainNow = () => (muted ? 0 : MAX_GAIN * volume);
 	const silent = () => muted || volume <= 0;
 	/**
@@ -821,7 +564,6 @@ export function createSound(): Sound {
 		!silent() &&
 		context?.state === "running" &&
 		document.visibilityState !== "hidden";
-	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];
 	/** Sprechspannen der laufenden und geplanten Laute. */
@@ -858,7 +600,7 @@ export function createSound(): Sound {
 			);
 			const events = resolveCue(
 				variants[index] ?? CUES[cue],
-				{ ...voice, pitch: voice.pitch * pitch },
+				voice,
 				now + 0.02 + delay,
 				Math.random,
 			);
@@ -870,19 +612,19 @@ export function createSound(): Sound {
 			}
 			// Gemerkt wird nur, was wirklich zu hören war
 			lastVariant.set(cue, index);
-			renderEvents(context, bus, events, timbre);
+			renderEvents(context, bus, events);
 			pending.push(...events);
 		},
-		chirp(name, delay = 0) {
+		chirp(delay = 0) {
 			if (!context || !bus || !audible()) return;
 			const now = context.currentTime;
 			const events = resolveCue(
-				BIRD_CUES[name],
+				BIRD_CUE,
 				BIRD_VOICE,
 				now + 0.02 + delay,
 				Math.random,
 			);
-			renderEvents(context, bus, events, timbre);
+			renderEvents(context, bus, events);
 		},
 		music(name, seconds, delay = 0) {
 			if (!context || !bus || !audible()) return;
@@ -890,12 +632,8 @@ export function createSound(): Sound {
 				context,
 				bus,
 				piece(name, seconds),
-				variant,
 				context.currentTime + 0.02 + delay,
 			);
-		},
-		setMusic(next) {
-			variant = next;
 		},
 		world(name, strength = 1) {
 			if (!context || !bus || !audible()) return;
@@ -904,7 +642,6 @@ export function createSound(): Sound {
 				context,
 				bus,
 				piece(name).map((note) => ({ ...note, gain: note.gain * loud })),
-				variant,
 				context.currentTime + 0.01,
 			);
 		},
@@ -929,12 +666,6 @@ export function createSound(): Sound {
 			bus.connect(chain);
 			pending = [];
 			phrases = [];
-		},
-		setTimbre(next) {
-			timbre = next;
-		},
-		setPitch(factor) {
-			pitch = factor;
 		},
 	};
 }

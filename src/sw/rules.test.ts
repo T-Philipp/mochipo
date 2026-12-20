@@ -20,8 +20,8 @@ describe("strategyFor", () => {
 		expect(strategyFor("/figuren/baby/body.1a2b3c4d.webp", false, shell)).toBe(
 			"image",
 		);
-		// Die Werkbank und alles Unbekannte gehen am Worker vorbei
-		expect(strategyFor("/assets/Spike-xyz.js", false, shell)).toBe("pass");
+		// Alles Unbekannte geht am Worker vorbei
+		expect(strategyFor("/assets/fremd-xyz.js", false, shell)).toBe("pass");
 		expect(strategyFor("/robots.txt", false, shell)).toBe("pass");
 	});
 });
