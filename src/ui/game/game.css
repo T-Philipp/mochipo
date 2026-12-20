@@ -1155,6 +1155,33 @@
 	background: rgb(241 233 255 / 0.95);
 }
 
+/*
+ * Geht gerade nicht (Mochipo will nicht gewaschen werden): ein kleines ✕ am Gegenstand, in der
+ * Art des Nein neben der Wunschblase. So sieht man es, bevor man sich abmüht.
+ */
+.scene-item[data-refused]::after {
+	content: "";
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	width: 28px;
+	height: 28px;
+	border: 3px solid var(--ink);
+	border-radius: 50%;
+	background:
+		linear-gradient(45deg, transparent 42%, var(--ink) 42% 58%, transparent 58%)
+		center / 14px 14px no-repeat,
+		linear-gradient(
+			-45deg,
+			transparent 42%,
+			var(--ink) 42% 58%,
+			transparent 58%
+		)
+		center / 14px 14px no-repeat,
+		rgb(255 255 255 / 0.95);
+	pointer-events: none;
+}
+
 /* Hier wartet heute noch etwas (M2.17, AO4): ein Funkeln über der Turnmatte */
 .scene-item[data-sparkle]::before,
 .scene-item[data-sparkle]::after {

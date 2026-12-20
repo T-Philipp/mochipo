@@ -148,6 +148,7 @@ import {
 } from "./props";
 import { NO_QUIRKS, pickQuirkAct, type StageQuirks } from "./quirks";
 import { CLIP_CUES, type CueName, MOOD_CUES, voiceFor } from "./sounds";
+import { nearestSpot, placeSpots, SPOTS, spotAt } from "./spots";
 
 export interface StageOptions {
 	readonly canvas: HTMLCanvasElement;
@@ -160,6 +161,11 @@ export interface StageOptions {
 	 * wo der Finger traf.
 	 */
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
+	/**
+	 * Ein Fleck wurde angetippt, an dieser Stelle. `true` heißt: Der Tipp ist damit erledigt (er
+	 * wird gewaschen oder Mochipo wehrt sich), sonst zählt er als Streicheln.
+	 */
+	readonly onSpot?: ((at: ScreenPoint) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen (`name` aus `setProps`). */
 	readonly onPropHit?: ((name: string) => void) | undefined;
 	/**
@@ -298,8 +304,16 @@ export interface Stage {
 	 * 2026-12-19), Mochipo, Splitter und Schale bleiben hell.
 	 */
 	setDimmed(dimmed: boolean): void;
-	/** So viele Flecken sitzen auf Mochipo (M2.15 f, AE2); sie blenden weich ein und aus. */
+	/**
+	 * So viele Flecken sitzen auf Mochipo; sie blenden weich ein und aus. Wird es einer weniger,
+	 * geht der, an dem zuletzt geschrubbt oder der angetippt wurde.
+	 */
 	setSpots(count: number): void;
+	/**
+	 * So weit ist ein Fleck abgeschrubbt, 0 bis 1: Er verblasst. `at`: wo der Schwamm reibt –
+	 * gemeint ist der Fleck, der dort am nächsten sitzt. 0 lässt ihn wieder erscheinen.
+	 */
+	scrubSpot(progress: number, at?: ScreenPoint): void;
 	/**
 	 * Farbe des Bodens für Mochipos Schatten (M3.20, CG4), 0..1; darin schimmert Mochipos
 	 * eigene Farbe wie Licht, das durch Gelee fällt.
@@ -520,16 +534,10 @@ const smooth = (from: number, to: number, rate: number, seconds: number) =>
 const clamp = (value: number, limit: number) =>
 	Math.max(-limit, Math.min(limit, value));
 
-/**
- * Wo die Flecken auf dem Körper sitzen (Anteil von Breite und Höhe, vom Boden in der Mitte)
- * und welches Bild (M2.15 f, AE2, Platzhalter): erst Matsch, dann Gras, dann Krümel – unten
- * an den Seiten, weg vom Gesicht.
- */
-const SPOTS = [
-	{ sprite: "spot-mud", x: -0.3, y: 0.16, size: 0.24, angle: 0.3 },
-	{ sprite: "spot-grass", x: 0.31, y: 0.22, size: 0.24, angle: -0.5 },
-	{ sprite: "spot-crumbs", x: -0.02, y: 0.07, size: 0.2, angle: 0 },
-] as const;
+/** So blass wird ein ganz abgeschrubbter Fleck, bevor er verschwindet (Anteil seiner Deckkraft). */
+const SPOT_WORN = 0.15;
+/** Ein Tipp auf einen Fleck zählt noch so weit neben seiner Mitte (CSS-Pixel): eine Fingerkuppe. */
+const SPOT_TAP_PX = 26;
 
 /**
  * Plätze der Andenken (M3.18, BV, Platzhalter), in der Reihenfolge der Stufen: rechts und links
@@ -1140,8 +1148,12 @@ export function createStage(options: StageOptions): Stage {
 	/** Wie stark der Mund mit dem Atem auf- und zugeht; blendet weich ein und aus. */
 	let breathe = 0;
 	const effectLevels = new Map<EffectName, number>();
-	/** Flecken auf dem Gelee: wie viele, und wie weit jeder eingeblendet ist (AE2). */
-	let spotCount = 0;
+	/** Flecken auf dem Gelee: welche Plätze belegt sind (`SPOTS`). */
+	let spotsOn: readonly boolean[] = SPOTS.map(() => false);
+	/** Der Fleck, an dem geschrubbt wird oder der angetippt wurde: Er geht als nächster ab. */
+	let spotTarget: number | undefined;
+	/** So weit ist `spotTarget` abgeschrubbt, 0 bis 1. */
+	let scrubbed = 0;
 	let keepsakes: readonly string[] = [];
 	/**
 	 * Farbe des Schattens nach dem Boden (CG4): Ziel, laufender Wert (blendet wie der Hintergrund
@@ -1174,7 +1186,9 @@ export function createStage(options: StageOptions): Stage {
 	const blanketPositions = new Float32Array(
 		(BLANKET.columns + 1) * (BLANKET.rows + 1) * 2,
 	);
+	/** Wie weit jeder Fleck eingeblendet ist und wie weit abgerieben (er verblasst), je 0 bis 1. */
 	const spotLevels = SPOTS.map(() => 0);
+	const spotWear = SPOTS.map(() => 0);
 
 	const grabX: Spring = { value: 0, velocity: 0 };
 	const grabY: Spring = { value: 0, velocity: 0 };
@@ -1436,6 +1450,11 @@ export function createStage(options: StageOptions): Stage {
 		activePointer = undefined;
 		if (!finger || !grabOrigin || !shown) return;
 		if (event.type === "pointerup" && fingerMoved < 0.02) {
+			// Ein Fleck unter dem Finger: Wer ihn antippt, will ihn weghaben
+			if (tapsSpot({ x: event.clientX, y: event.clientY }, finger, shown.rig)) {
+				finger = undefined;
+				return;
+			}
 			// Antippen = Streicheln: Welle vom Finger aus, ein kleiner Stups, Reaktion nach Charakter
 			if (motion.ripples)
 				ripples.push({
@@ -1452,6 +1471,35 @@ export function createStage(options: StageOptions): Stage {
 			tapped(zone, finger.x - rig.groundX);
 		}
 		finger = undefined;
+	}
+
+	/**
+	 * Liegt unter dem Finger ein Fleck, und nimmt jemand den Tipp an (`onSpot`)? Dann geht dieser
+	 * Fleck als nächster ab. `point`: der Finger in Bildkoordinaten der Figur.
+	 */
+	function tapsSpot(
+		at: ScreenPoint,
+		point: { x: number; y: number },
+		rig: Rig,
+	): boolean {
+		if (!options.onSpot) return false;
+		const bodyPixels = figureSize(cssWidth, cssHeight) * scale * rig.width;
+		const index = spotAt(
+			(point.x - rig.groundX) / rig.width,
+			(point.y - rig.groundY) / rig.height,
+			spotsOn,
+			rig.height / rig.width,
+			SPOT_TAP_PX / bodyPixels,
+		);
+		if (index === undefined) return false;
+		const before = spotTarget;
+		spotTarget = index;
+		if (options.onSpot(at)) {
+			stirred = true;
+			return true;
+		}
+		spotTarget = before;
+		return false;
 	}
 
 	/**
@@ -1715,14 +1763,20 @@ export function createStage(options: StageOptions): Stage {
 		mouth = mixMouth(mouth, wantedMouth, 1 - Math.exp(-12 * seconds));
 		breathe = smooth(breathe, reaction ? 0 : (mood.breathe ?? 0), 6, seconds);
 
-		// Flecken blenden weich ein und aus
+		// Flecken blenden weich ein und aus; der geschrubbte verblasst mit dem Schwamm. Ist er ab,
+		// bleibt er so blass, bis er ganz verschwunden ist
 		SPOTS.forEach((_, index) => {
-			spotLevels[index] = smooth(
-				spotLevels[index] ?? 0,
-				index < spotCount ? 1 : 0,
-				4,
-				seconds,
-			);
+			const there = spotsOn[index] ?? false;
+			const level = smooth(spotLevels[index] ?? 0, there ? 1 : 0, 4, seconds);
+			spotLevels[index] = level;
+			if (there)
+				spotWear[index] = smooth(
+					spotWear[index] ?? 0,
+					index === spotTarget ? scrubbed : 0,
+					14,
+					seconds,
+				);
+			else if (level < 0.01) spotWear[index] = 0;
 		});
 
 		// Effekte blenden weich ein und aus
@@ -2735,7 +2789,8 @@ export function createStage(options: StageOptions): Stage {
 				(spot.size * rig.width * (0.6 + 0.4 * level)) / 2,
 				spot.angle,
 			);
-			painter.draw(mesh, quadPositions, texture, level * 0.92);
+			const worn = 1 - (1 - SPOT_WORN) * (spotWear[index] ?? 0);
+			painter.draw(mesh, quadPositions, texture, level * 0.92 * worn);
 		}
 
 		drawBlanket(place, rig);
@@ -3289,7 +3344,26 @@ export function createStage(options: StageOptions): Stage {
 			dimTarget = dimmed ? 1 : 0;
 		},
 		setSpots(count) {
-			spotCount = Math.max(0, Math.min(SPOTS.length, count));
+			spotsOn = placeSpots(spotsOn, count, spotTarget);
+			if (spotTarget !== undefined && !spotsOn[spotTarget])
+				spotTarget = undefined;
+		},
+		scrubSpot(progress, at) {
+			scrubbed = Math.max(0, Math.min(1, progress));
+			if (scrubbed === 0 || !shown) return;
+			stirred = true;
+			if (spotTarget !== undefined && spotsOn[spotTarget]) return;
+			const { rig } = shown;
+			const point = at && toFigure({ clientX: at.x, clientY: at.y }, rig);
+			spotTarget = point
+				? nearestSpot(
+						(point.x - rig.groundX) / rig.width,
+						(point.y - rig.groundY) / rig.height,
+						spotsOn,
+						rig.height / rig.width,
+					)
+				: spotsOn.lastIndexOf(true);
+			if (spotTarget === -1) spotTarget = undefined;
 		},
 		setGround(shade) {
 			groundTarget = shade;

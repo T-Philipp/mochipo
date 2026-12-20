@@ -11,7 +11,7 @@ import roomDark from "./backdrops/room-dark.svg";
 import type { TouchZone } from "./character";
 import { BACKDROPS, type BackdropName, GROUND_SHADE } from "./layout";
 import type { Look } from "./looks";
-import { createStage, type Stage } from "./stage";
+import { createStage, type ScreenPoint, type Stage } from "./stage";
 import "./scene.css";
 
 const BACKDROP_IMAGES: Readonly<Record<BackdropName, string>> = {
@@ -42,6 +42,8 @@ export interface SceneProps {
 	readonly onError?: ((error: unknown) => void) | undefined;
 	/** Antippen ist Streicheln; `false` heißt abgelehnt, dann keine Freude. */
 	readonly onPet?: ((zone: TouchZone) => boolean) | undefined;
+	/** Ein Fleck wurde angetippt; `true` heißt erledigt, sonst zählt der Tipp als Streicheln. */
+	readonly onSpot?: ((at: ScreenPoint) => boolean) | undefined;
 	/** Ein Ball hat Mochipo getroffen. */
 	readonly onPropHit?: ((name: string) => void) | undefined;
 	/**
@@ -76,6 +78,7 @@ export function Scene(props: SceneProps) {
 				base: `${import.meta.env.BASE_URL}figuren/`,
 				sound: props.sound,
 				onPet: (zone) => latest.current.onPet?.(zone) ?? true,
+				onSpot: (at) => latest.current.onSpot?.(at) ?? false,
 				onPropHit: (name) => latest.current.onPropHit?.(name),
 				onPetal: (name, caught) => latest.current.onPetal?.(name, caught),
 			});

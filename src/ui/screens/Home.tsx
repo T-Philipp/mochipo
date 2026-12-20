@@ -7,7 +7,6 @@ import { fmt, formName, formReason, t } from "../../i18n";
 import {
 	FAVORITE,
 	FOUND,
-	FRESH,
 	moodFor,
 	PUSH,
 	REACTIONS,
@@ -17,6 +16,7 @@ import { TIDY } from "../../scene/quirks";
 import type { PropPlacement } from "../../scene/stage";
 import { BlossomField, useBlossoms } from "../game/BlossomField";
 import { BubbleField, useBubbles } from "../game/BubbleField";
+import { bathingOf } from "../game/bath";
 import { canPlay } from "../game/blossoms";
 import type { DemoMoment, Memory } from "../game/director";
 import { EventField, useEvents } from "../game/EventField";
@@ -643,6 +643,8 @@ export function Home({
 	/** Den Ort wechselt nur, wer es will: Nach der Pflege bleibt man da (Philipp, 2026-12-17). */
 	function goTo(next: PlaceName) {
 		place.value = next;
+		// Die Stimmung kann am Ort hängen (im Bad trotzig, solange es sich nicht waschen lässt)
+		director.sync();
 		life.current?.touch();
 		game.stage.value?.moveTo(0);
 		game.stage.value?.attend();
@@ -737,14 +739,6 @@ export function Home({
 			const { outcome, seconds } = director.perform("meal", undefined, dish);
 			if (outcome === "ate" && pet && dish === favoriteOf(pet.seed))
 				window.setTimeout(() => director.react(FAVORITE), seconds * 900);
-			return;
-		}
-		if (care === "wash") {
-			// Fleck für Fleck (AE2); ist der letzte ab, freut sich Mochipo frisch gewaschen
-			const last = current.spots === 1;
-			const { outcome, seconds } = director.perform("wash");
-			if (last && outcome === "cleaned")
-				window.setTimeout(() => director.react(FRESH), seconds * 600);
 			return;
 		}
 		director.perform(care);
@@ -940,6 +934,11 @@ export function Home({
 					label={itemLabel(name, state)}
 					onUse={use}
 					sparkle={name === "mat" && practiceOpen && !playing}
+					refused={
+						ITEMS[name].care === "wash" && bathingOf(state) === "unwilling"
+							? t("home.unwilling")
+							: undefined
+					}
 				/>
 			))}
 

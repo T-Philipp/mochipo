@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
 import { requestPersistence } from "../store/persist";
+import { washSpot } from "./game/bath";
 import type { Game } from "./game/game";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
@@ -167,6 +168,7 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 					director.setStage(stage);
 				}}
 				onPet={(zone) => director.stroke(zone)}
+				onSpot={(at) => washSpot(game, at)}
 				onPropHit={(name) => (game.propHit.value = { name, at: Date.now() })}
 				onPetal={(name, caught) => {
 					for (const listener of game.petalListeners) listener(name, caught);

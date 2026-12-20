@@ -155,6 +155,7 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 		reload: () => location.reload(),
 	});
 	const speed = signal(1);
+	const place = signal<PlaceName>(HOME);
 	const sound = createSound();
 	const settings = signal<Settings>(DEFAULT_SETTINGS);
 	const apply = (next: Settings) => {
@@ -171,9 +172,9 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 			void session.saveSettings(changes);
 		},
 		session,
-		director: createDirector(session),
+		director: createDirector(session, place),
 		stage: signal(undefined),
-		place: signal(HOME),
+		place,
 		refreshMs: options.timelapse ? 250 : 1000,
 		propHit: signal(undefined),
 		petalListeners: new Set(),

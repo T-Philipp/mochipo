@@ -197,6 +197,9 @@ export const de = {
 		egg: "Ei: Antippen hilft beim Schlüpfen",
 		// Unsichtbarer Knopf für Tastatur und Vorlesehilfe (M4.2): wirkt wie ein Tipp auf Mochipo
 		pet: "Mochipo streicheln",
+		// Nach dem Nachgeben beim Baden: Der Schwamm trägt ein ✕, das hier hören Vorlesehilfen dazu
+		unwilling:
+			"Mochipo will gerade nicht gewaschen werden. Später geht es wieder.",
 		// Quengeln (M3.15, BD): Antippen heißt nachgeben, das ✕ daneben heißt Nein
 		whine: {
 			snack:

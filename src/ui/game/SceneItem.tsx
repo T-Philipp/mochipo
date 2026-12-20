@@ -1,15 +1,21 @@
 import { useEffect, useRef } from "preact/hooks";
-import { SOAPED } from "../../scene/expression";
+import type { Reaction } from "../../scene/character";
+import { ROUSED, SOAPED, SPOTLESS, UNWILLING } from "../../scene/expression";
 import type { Located, ScreenPoint, Stage } from "../../scene/stage";
+import {
+	type Bathing,
+	bathingOf,
+	FOAM_EVERY_PX,
+	NO_SCRUB,
+	scrub,
+	scrubbedShare,
+} from "./bath";
 import type { Game } from "./game";
 import { ITEMS, type Item, type ItemName } from "./places";
+import { useTimers } from "./timers";
 
 /** Unterhalb dieser Strecke in Pixeln ist es ein Tipp, kein Ziehen. */
 const TAP_PX = 10;
-/** So weit muss man rubbeln, in Körperbreiten. */
-const RUB_WIDTHS = 2.4;
-/** Alle so viele Pixel Rubbeln wächst ein Schaumhäufchen auf Mochipo (M3.20, CG5; Platzhalter). */
-const FOAM_EVERY_PX = 28;
 /** Flugzeit beim Antippen (Sekunden, Platzhalter). */
 const FEED_FLIGHT = 0.55;
 const TOSS_FLIGHT = 0.5;
@@ -25,6 +31,8 @@ export interface SceneItemProps {
 	readonly onUse: (name: ItemName) => void;
 	/** Hier wartet heute noch etwas: ein Funkeln über dem Gegenstand (M2.17, AO4). */
 	readonly sparkle?: boolean;
+	/** Der Handgriff geht gerade nicht: ein Zeichen am Gegenstand, mit diesem Text für Vorlesehilfen. */
+	readonly refused?: string | undefined;
 }
 
 interface Drag {
@@ -32,11 +40,18 @@ interface Drag {
 	readonly startX: number;
 	readonly startY: number;
 	moved: number;
-	rubbed: number;
-	sinceFoam: number;
 	lastX: number;
 	lastY: number;
+	/** Der Schwamm liegt gerade auf Mochipo. */
+	onBody: boolean;
 }
+
+/** Mochipos Antwort, wenn der Schwamm gerade nichts bewirkt. */
+const NO_BATH = {
+	unwilling: UNWILLING,
+	asleep: ROUSED,
+	clean: SPOTLESS,
+} as const satisfies Record<Exclude<Bathing, "scrub">, Reaction>;
 
 const inside = (point: ScreenPoint, body: Located["body"]) =>
 	point.x >= body.left &&
@@ -70,31 +85,47 @@ export function SceneItem(props: SceneItemProps) {
 	const drag = useRef<Drag | undefined>(undefined);
 	/** Ein Handgriff läuft (Flug, Essen, Rubbeln): keine zweite Eingabe. */
 	const busy = useRef(false);
-	const timers = useRef(new Set<number>());
+	const { later } = useTimers();
 	/** Rubbeln ohne Finger läuft Bild für Bild (`requestAnimationFrame`). */
 	const frame = useRef<number | undefined>(undefined);
+	/** Wie weit der nächste Fleck abgeschrubbt ist; bleibt, wenn der Finger absetzt. */
+	const scrubbing = useRef(NO_SCRUB);
 	const onStage = item.prop !== undefined;
 	useBoundProp(game, onStage ? name : "", button);
 
 	useEffect(
 		() => () => {
-			for (const id of timers.current) window.clearTimeout(id);
 			if (frame.current !== undefined) cancelAnimationFrame(frame.current);
 			game.stage.value?.watch(undefined);
+			game.stage.value?.scrubSpot(0);
 		},
 		[],
 	);
 
-	function later(action: () => void, milliseconds: number) {
-		const id = window.setTimeout(() => {
-			timers.current.delete(id);
-			action();
-		}, milliseconds);
-		timers.current.add(id);
-	}
-
 	function done() {
 		props.onUse(name);
+	}
+
+	/** Was der Schwamm gerade bewirkt; ohne Spielstand nichts Besonderes. */
+	function bathing(): Bathing {
+		const state = game.session.state.value;
+		return state ? bathingOf(state) : "scrub";
+	}
+
+	/** Ein Schaumhäufchen an dieser Stelle; Mochipo kneift die Augen zusammen. */
+	function lather(stage: Stage, at: ScreenPoint) {
+		stage.addFoam(at);
+		game.sound.world("rub");
+		stage.attend();
+		game.director.react(SOAPED);
+	}
+
+	/** Der Fleck ist ab: abspülen, der Handgriff zählt, der nächste Fleck beginnt von vorn. */
+	function washed(stage: Stage) {
+		scrubbing.current = NO_SCRUB;
+		stage.scrubSpot(0);
+		stage.rinseFoam();
+		done();
 	}
 
 	/** Futter am Mund: hinein damit, Nachschub kommt von selbst. */
@@ -108,19 +139,23 @@ export function SceneItem(props: SceneItemProps) {
 		}, REFILL_MS);
 	}
 
-	/** Rubbeln ohne Finger: Der Schwamm fährt im Zickzack über Mochipo und fällt dann herunter. */
-	function autoRub(stage: Stage, located: Located) {
+	/**
+	 * Rubbeln ohne Finger: Der Schwamm fährt im Zickzack über Mochipo und fällt dann herunter. Der
+	 * Fleck verblasst dabei von dort, wo das Schrubben mit dem Finger stehen geblieben ist. Ohne
+	 * Fleck glänzt Mochipo am Ende nur (`clean`).
+	 */
+	function autoRub(stage: Stage, located: Located, clean: boolean) {
 		busy.current = true;
 		const { body } = located;
+		const width = body.right - body.left;
 		const started = performance.now();
+		const from = scrubbedShare(scrubbing.current);
 		let sinceFoam = 0;
 		let last: ScreenPoint | undefined;
 		const step = (time: number) => {
 			const t = Math.min(1, (time - started) / AUTO_RUB_MS);
 			const at = {
-				x:
-					body.left +
-					(body.right - body.left) * (0.5 + 0.25 * Math.sin(t * Math.PI * 6)),
+				x: body.left + width * (0.5 + 0.25 * Math.sin(t * Math.PI * 6)),
 				y: body.top + (body.bottom - body.top) * (0.35 + 0.35 * t),
 			};
 			stage.holdProp(name, at);
@@ -128,17 +163,17 @@ export function SceneItem(props: SceneItemProps) {
 			last = at;
 			if (sinceFoam > FOAM_EVERY_PX) {
 				sinceFoam = 0;
-				stage.addFoam(at);
-				game.sound.world("rub");
-				// Seife: Mochipo kneift die Augen zusammen (M3.17, BT)
-				game.director.react(SOAPED);
+				lather(stage, at);
 			}
+			if (!clean) stage.scrubSpot(from + (1 - from) * t, at);
 			if (t < 1) frame.current = requestAnimationFrame(step);
 			else {
 				frame.current = undefined;
 				stage.holdProp(name, undefined);
-				stage.rinseFoam();
-				done();
+				if (clean) {
+					stage.rinseFoam();
+					game.director.react(SPOTLESS);
+				} else washed(stage);
 				busy.current = false;
 			}
 		};
@@ -167,9 +202,14 @@ export function SceneItem(props: SceneItemProps) {
 				// Der Wurf trifft Mochipo; was dann passiert, meldet die Bühne
 				stage.launchProp(name, middleOf(located.body), TOSS_FLIGHT);
 				return;
-			case "rub":
-				autoRub(stage, located);
+			case "rub": {
+				const now = bathing();
+				if (now === "scrub" || now === "clean")
+					autoRub(stage, located, now === "clean");
+				// Mit dem Finger hat Mochipo es schon beim Anfassen gezeigt, mit der Tastatur erst hier
+				else if (game.director.idle()) game.director.react(NO_BATH[now]);
 				return;
+			}
 		}
 	}
 
@@ -187,12 +227,18 @@ export function SceneItem(props: SceneItemProps) {
 			startX: event.clientX,
 			startY: event.clientY,
 			moved: 0,
-			rubbed: 0,
-			sinceFoam: 0,
 			lastX: event.clientX,
 			lastY: event.clientY,
+			onBody: false,
 		};
 		game.stage.value?.attend();
+		// Geht der Schwamm gerade nicht, zeigt Mochipo das schon beim Anfassen: Sonst schrubbt
+		// man, und nichts geschieht
+		if (item.gesture === "rub") {
+			const now = bathing();
+			if (now === "unwilling" || now === "asleep")
+				game.director.react(NO_BATH[now]);
+		}
 	}
 
 	function onPointerMove(event: PointerEvent) {
@@ -220,26 +266,35 @@ export function SceneItem(props: SceneItemProps) {
 		if (item.gesture === "feed") stage.watch(at);
 		if (item.gesture !== "rub") return;
 		const located = stage.locate();
-		if (!located || !inside(at, located.body)) return;
-		current.rubbed += step;
-		current.sinceFoam += step;
-		if (current.sinceFoam > FOAM_EVERY_PX) {
-			current.sinceFoam = 0;
-			stage.addFoam(at);
-			game.sound.world("rub");
-			stage.attend();
-			game.director.react(SOAPED);
+		const onBody = located !== undefined && inside(at, located.body);
+		const arrived = onBody && !current.onBody;
+		current.onBody = onBody;
+		if (!located || !onBody) return;
+		const now = bathing();
+		if (now === "unwilling" || now === "asleep") {
+			// Kein Schaum, kein Fortschritt: Mochipo wehrt sich, sobald der Schwamm es berührt
+			if (arrived && game.director.idle()) game.director.react(NO_BATH[now]);
+			return;
 		}
 		const width = located.body.right - located.body.left;
-		if (current.rubbed >= width * RUB_WIDTHS) {
-			// Genug gerubbelt: Der Schwamm fällt aus der Hand, Mochipo ist sauber
-			drag.current = undefined;
-			if (element.hasPointerCapture(current.pointer))
-				element.releasePointerCapture(current.pointer);
-			stage.holdProp(name, undefined);
+		const next = scrub(scrubbing.current, step, width);
+		scrubbing.current = next.scrub;
+		if (next.foam) lather(stage, at);
+		if (now === "clean") {
+			// Ohne Fleck gibt es nur Schaum; nach einer Weile glänzt Mochipo
+			if (!next.washed) return;
 			stage.rinseFoam();
-			done();
+			game.director.react(SPOTLESS);
+			return;
 		}
+		stage.scrubSpot(scrubbedShare(next.scrub), at);
+		if (!next.washed) return;
+		// Der Fleck ist ab: Der Schwamm fällt aus der Hand
+		drag.current = undefined;
+		if (element.hasPointerCapture(current.pointer))
+			element.releasePointerCapture(current.pointer);
+		stage.holdProp(name, undefined);
+		washed(stage);
 	}
 
 	function onPointerUp(event: PointerEvent) {
@@ -279,8 +334,10 @@ export function SceneItem(props: SceneItemProps) {
 			data-item={name}
 			data-gesture={item.gesture}
 			data-sparkle={props.sparkle || undefined}
+			data-refused={props.refused === undefined ? undefined : ""}
 			style={`--x:${item.x};--y:${item.y}`}
 			aria-label={props.label}
+			aria-description={props.refused}
 			onPointerDown={onPointerDown}
 			onPointerMove={onPointerMove}
 			onPointerUp={onPointerUp}

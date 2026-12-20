@@ -33,6 +33,7 @@ import {
 	CLEANED_ASLEEP,
 	COMFORTED,
 	characterFor,
+	FRESH,
 	GROWN,
 	greetingFor,
 	HATCHED,
@@ -64,6 +65,7 @@ import {
 	vigorOf,
 } from "../../scene/quirks";
 import type { Stage } from "../../scene/stage";
+import { bathMood } from "./bath";
 import { counts } from "./blossoms";
 import {
 	type AwayEvent,
@@ -72,7 +74,7 @@ import {
 	isAwayEvent,
 	planGreeting,
 } from "./greeting";
-import type { Need } from "./places";
+import type { Need, PlaceName } from "./places";
 import type { Session } from "./session";
 import { learned, type TrickId } from "./tricks";
 import type { Act, MiniGame } from "./wishes";
@@ -309,7 +311,10 @@ const quirkKey = (quirks: StageQuirks) =>
 const sameLook = (a: Look | undefined, b: Look | undefined) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
-export function createDirector(session: Session): Director {
+export function createDirector(
+	session: Session,
+	place: ReadonlySignal<PlaceName>,
+): Director {
 	/** Eine Begrüßung ist angesetzt und beginnt gleich. */
 	let greetingSoon = false;
 	const look = signal<Look | undefined>(undefined);
@@ -773,7 +778,11 @@ export function createDirector(session: Session): Director {
 		if (!state || !pet) return;
 		follow(state, pet);
 		if (!stage || playing) return;
-		const next = sulked(moodFor(state, pet), state);
+		const next = bathMood(
+			sulked(moodFor(state, pet), state),
+			state,
+			place.value,
+		);
 		if (next === shownMood) {
 			welcome();
 			tiredAct();
@@ -898,6 +907,14 @@ export function createDirector(session: Session): Director {
 		// Brav (BN): nach dem Essen eine kleine Verbeugung
 		else if (outcome === "ate" && reaction && habit())
 			later(() => whenFree(BOW), reaction.seconds * 1000);
+		// Der letzte Fleck ist ab: Mochipo freut sich frisch gewaschen
+		if (
+			care === "wash" &&
+			outcome === "cleaned" &&
+			before?.spots === 1 &&
+			reaction
+		)
+			later(() => react(FRESH), reaction.seconds * 600);
 		// Beleidigt (BN): Was Sattheit oder Laune hebt, ist Kümmern und fängt neu an; wer
 		// derweil etwas anderes tut, zählt
 		if (needySince !== undefined && refused === undefined && before && now) {

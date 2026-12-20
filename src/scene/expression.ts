@@ -530,6 +530,29 @@ export const WISH_GRANTED: Reaction = {
 /** Seife beim Rubbeln (M3.17, BT): kneift die Augen zusammen, solange der Schwamm schäumt. */
 export const SOAPED: Reaction = { seconds: 0.8, eyes: "squint", mouth: "tiny" };
 
+/**
+ * Will gerade nicht gewaschen werden (nach dem Nachgeben, `holdsOut` im Kern): kneift die Augen
+ * zusammen, dampft und grummelt. Ein klares Nein, schon beim Griff zum Schwamm – sonst schrubbt
+ * man, und nichts geschieht.
+ */
+export const UNWILLING: Reaction = {
+	seconds: 1.8,
+	eyes: "squint",
+	mouth: "frown",
+	effects: ["steam"],
+	clip: "wiggle",
+	sound: "grumble",
+};
+
+/** Schon sauber: Wer ein Mochipo ohne Fleck schrubbt, bringt es nur zum Glänzen. */
+export const SPOTLESS: Reaction = {
+	seconds: 1.4,
+	eyes: "happy",
+	mouth: "smile",
+	effects: ["sparkles"],
+	sound: "hum",
+};
+
 /** Frisch gewaschen (AE2): der letzte Fleck ist ab – Seifenblasen und Freude. */
 export const FRESH: Reaction = {
 	seconds: 2.2,
