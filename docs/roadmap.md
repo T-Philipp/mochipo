@@ -91,8 +91,8 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
-| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | erledigt · 2026-12-20 |
-| M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | erledigt · 2026-12-20 · nur das Nötigste (Philipp) |
+| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | erledigt · 2026-12-20 · End-to-End-Test grün |
+| M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | erledigt · 2026-12-20 · nur das Nötigste (Philipp) · End-to-End-Test grün |
 | M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
 | M5.1 | Balancing aus der Testwoche (bis 2026-12-18 M4.2) | P4 | offen |
