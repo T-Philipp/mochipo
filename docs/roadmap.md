@@ -78,7 +78,7 @@ Die Übersicht steht in der Reihenfolge der Abarbeitung. Die Nummern erledigter 
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt |
 | M4.1 | Geräusche | P3 | erledigt |
 | M4.2 | Barrierearmut | P3 | erledigt |
-| M4.3 | Großes Aufräumen vor der Testwoche | M4.1, M4.2 | in Arbeit · Claude Code · 2026-12-20 |
+| M4.3 | Großes Aufräumen vor der Testwoche | M4.1, M4.2 | erledigt |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** | M4.1–M4.3 | offen |
 | M5.1 | Balancing aus der Testwoche | P4 | offen |
 | M5.2 | Push-Nachrichten: Entscheidung nach der Testwoche | P4 | offen |
