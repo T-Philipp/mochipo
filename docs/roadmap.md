@@ -91,7 +91,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.20 | Hintergründe, Requisiten und Effekt-Elemente (bis 2026-12-18 M3.7) | M3.1 | erledigt · Claude Code · 2026-12-19 · alle vier Schritte von Philipp abgenommen, End-to-End-Test grün |
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
-| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | in Arbeit · Claude Code · 2026-12-20 · Plan hinterfragt (CP), wartet auf Philipp |
+| M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | in Arbeit · Claude Code · 2026-12-20 · CP entschieden (CQ), Fehler und Hörproben im Bau |
 | M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
 | M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
@@ -746,11 +746,17 @@ Neu bei der Neuordnung am 2026-12-18 (Philipp): was vor der Testwoche fertig sei
 
 Bis 2026-12-18 M4.1 in Phase „Feinschliff“; vor die Testwoche gezogen: Die Familie testet ein fertiges Spiel (Neuordnung).
 
-Stand 2026-12-20: Die Punkte unten stammen aus der ersten Roadmap vom 2026-12-15. Seither klingt fast alles (Bestandsaufnahme und Vorschläge als CP in `docs/stand.md`); die Checkboxen werden nach Philipps Antwort zu CP neu gefasst.
+Neu gefasst am 2026-12-20 (CQ, aus CP in `docs/stand.md`): Die ersten Punkte stammten aus der Roadmap vom 2026-12-15, seither klingt fast alles. Es geht darum, den Klang fertig zu machen. Hörproben laufen lokal in der Werkbank und im Zeitraffer; gepusht wird erst, wenn Philipp gehört hat.
 
-- [ ] Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank
-- [ ] Laute bei der Rückkehr überlagern sich nicht: Beim Sichtbarwerden spielt die Stimmung ihren Laut, 0,5 s später die Begrüßung ihren (Vermutung aus M2.8) (Abgleich P3, 2026-12-19)
-- [ ] Am iPhone geprüft, ob der Stummschalter auch die Töne im Browser dämpft, und was das für Rufe heißt (Abgleich P3, 2026-12-19)
+- [x] ~~Kurze Töne für Aktionen, Rufe, Entwicklung, Abschied – erzeugt mit Web Audio, Klangbild „Rein“ (Entscheidungen vom 2026-12-15); Feinschliff der Laute aus der Werkbank~~ – ersetzt am 2026-12-20 durch die Punkte unten (CQ): Aktionen und Entwicklung klingen seit Phase 2 und 3
+- [ ] Fehler behoben (CP2): kein Schnarchen nach dem Abschied; ein neues Ei bleibt stumm; kein Laut im verdeckten Tab
+- [ ] Rückkehr (CP2 b): Die Begrüßung ist immer zu hören. Zwei Fassungen zum Anhören – die Begrüßung geht vor und die Stimmung bleibt leise, oder beide nacheinander; Philipp wählt. Ersetzt „Laute bei der Rückkehr überlagern sich nicht“ (Abgleich P3): Die Vermutung traf nicht zu, der zweite Laut entfällt ganz
+- [ ] Rufe (CP3): Mochipo ruft selbst, wenn eine Blase neu ruft, auch bei Laune und Schmutz; kein Ton der Bedienung. Neue Laute von Philipp angehört
+- [ ] Abschied (CP4): Hörproben „zwei fallende Töne der Spieluhr“ und „Wiegenlied vom Schlüpfen kehrt wieder“; Philipp wählt zwischen ihnen und „still wie heute“
+- [ ] Abwechslung (CP5): je zwei bis drei Fassungen für Kichern, „hm-hm“, „mh“ und Gurren, zufällig gewählt; von Philipp angehört
+- [ ] Dinge der Welt (CP6): Lichtschalter, Ball am Boden und Rubbeln als Hörproben in je zwei Fassungen; Philipp wählt, was bleibt. Kein Regen
+- [x] Bedienung ohne Tastentöne (CP7, 2026-12-20): Es klingen Mochipo und seine Welt, nicht die Knöpfe
+- [ ] Am iPhone geprüft (Philipp, CP8): Stummschalter aus und an, Musik im Hintergrund, Ton nach Anruf oder App-Wechsel, je in Safari und in der installierten App; danach entschieden, ob der Code etwas dafür tun muss (Abgleich P3, 2026-12-19)
 
 ### M4.2 Barrierearmut
 
