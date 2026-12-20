@@ -35,7 +35,8 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/clock.ts` | Spieluhr mit Zeitraffer |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
 | `offline.ts` | Seite der App zum Service Worker (M2.9, Worker in `src/sw/`): anmelden (nur im Build), neue Version beim Wegsehen aktivieren und still neu laden, beim Zurückkommen ab und zu nach einer neuen fragen, gebrauchte Figur melden (`keepFigures`) |
-| `install.ts` | Installation (M2.9): merkt sich den Dialog des Systems (`beforeinstallprompt`), erkennt Safari auf iPhone und iPad und die installierte App; angeboten nur in den Einstellungen |
+| `install.ts` | Installation (M2.9): merkt sich den Dialog des Systems (`beforeinstallprompt`), erkennt Safari auf iPhone und iPad, Android und die installierte App; dauerhaft angeboten nur in den Einstellungen. Wer den einmaligen Hinweis bekommt, regelt `hintFor` (CO, 2026-12-20) |
+| `game/InstallHint.tsx` | Einmaliger Hinweis aufs Installieren (CO): Karte unten auf dem Hauptbildschirm mit „Im Browser spielen“, auf dem iPhone beim Ei, auf Android mit dem Dialog des Systems; kommt nur in einem ruhigen Augenblick, gemerkt in den Einstellungen (`installHinted`). Im Zeitraffer nur zum Ansehen unter „Moment zeigen“ |
 | `icons.tsx` | Symbole der Bedienung als SVG, ohne Schrift; dazu kleine Zeichnungen für den Status |
 | `game/ItemSymbol.tsx` | Gegenstand klein in Gedankenblasen, Wünschen und Zählern (M3.21): ein Feld aus dem Symbolbild aus Blender (`symbols` in `gegenstaende.json`) |
 | `screens/Settings.tsx` | Einstellungen (M2.10) als `overlay`: Lautstärke, Vibration, Urlaubs-Modus, Installation (M2.9), Info und Datenschutz |

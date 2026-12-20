@@ -34,6 +34,7 @@ import {
 import { type Game, TIMELAPSE_SPEEDS } from "../game/game";
 import type { AwayLine } from "../game/greeting";
 import { HideField, useHide } from "../game/HideField";
+import { InstallCard, useInstallHint } from "../game/InstallHint";
 import { startLife } from "../game/life";
 import { dishesOf, favoriteOf, mealOf } from "../game/meals";
 import {
@@ -69,7 +70,7 @@ import {
 	IconSleep,
 	IconSuitcase,
 } from "../icons";
-import type { ScreenProps } from "../nav";
+import { ROOT, type ScreenProps } from "../nav";
 import { TITLES } from "./titles";
 import "../game/game.css";
 
@@ -351,6 +352,19 @@ export function Home({
 		bubbles.round !== undefined ||
 		tricks.round !== undefined ||
 		recipe.round !== undefined;
+	// Einmaliger Hinweis aufs Installieren (CO): im Zimmer, ohne Screen darüber, ohne Spiel, ohne großen
+	// Moment oder Abschied, und nur, solange Mochipo lebt
+	const installHint = useInstallHint(
+		game,
+		!inert &&
+			nav.screen.value === ROOT &&
+			here === HOME &&
+			!playing &&
+			state !== undefined &&
+			!state.death &&
+			!director.staged.value &&
+			!director.memory.value,
+	);
 	// Frei für Einfälle und Wünsche: kein Spiel, kein Quengeln, kein Schlaf
 	const free = canPlayNow && !playing && !state.whining && !state.asleep;
 	// Mochipo lebt sichtbar (M2.15 d): Einfälle, wenn man es in Ruhe lässt und es ihm gut geht
@@ -825,7 +839,7 @@ export function Home({
 				</p>
 			)}
 
-			{game.timelapse && <Timelapse game={game} />}
+			{game.timelapse && <Timelapse game={game} onHint={installHint.show} />}
 
 			{/* Das Ei steht auf der Bühne und wird dort angetippt; der Knopf ist für Tastatur und Vorlesehilfe */}
 			{egg && alive && (
@@ -955,6 +969,7 @@ export function Home({
 				</nav>
 			)}
 
+			<InstallCard hint={installHint} />
 			{director.memory.value && (
 				<MemoryCard
 					key={director.memory.value.demo ? "vorfuehrung" : pet.id}
@@ -980,7 +995,10 @@ export function Home({
  * Bildschirm zeichnet sich sonst nur neu, wenn sich im Spiel etwas ändert, und die Uhr
  * stand dazwischen (Philipp, 2026-12-18). „Neu beginnen“ fragt einmal nach (Frage N, b).
  */
-function Timelapse(props: { game: Game }) {
+function Timelapse(props: {
+	game: Game;
+	onHint: (way: "prompt" | "ios") => void;
+}) {
 	const timelapse = props.game.timelapse;
 	const [, setTick] = useState(0);
 	const [sure, setSure] = useState(false);
@@ -1042,6 +1060,16 @@ function Timelapse(props: { game: Game }) {
 						{t(`home.timelapse.${moment}`)}
 					</button>
 				))}
+				<button type="button" class="chip" onClick={() => props.onHint("ios")}>
+					{t("home.timelapse.hintIos")}
+				</button>
+				<button
+					type="button"
+					class="chip"
+					onClick={() => props.onHint("prompt")}
+				>
+					{t("home.timelapse.hintAndroid")}
+				</button>
 			</details>
 		</fieldset>
 	);

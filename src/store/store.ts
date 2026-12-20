@@ -70,12 +70,15 @@ export interface Settings {
 	readonly volume: number;
 	/** Kurze Vibration, wenn Mochipo ruft (Android). */
 	readonly vibration: boolean;
+	/** Der einmalige Hinweis aufs Installieren ist beantwortet (CO, 2026-12-20). */
+	readonly installHinted: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
 	sound: true,
 	volume: 1,
 	vibration: true,
+	installHinted: false,
 };
 
 export interface Store {
@@ -404,6 +407,7 @@ function createStore(db: IDBPDatabase<MochipoDB>): Store {
 					? Math.min(1, Math.max(0, volume))
 					: DEFAULT_SETTINGS.volume,
 				vibration: pick("vibration"),
+				installHinted: pick("installHinted"),
 			};
 		},
 

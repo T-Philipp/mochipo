@@ -448,6 +448,14 @@ describe("Einstellungen", () => {
 		});
 	});
 
+	it("merken sich, dass der Hinweis aufs Installieren beantwortet ist (CO)", async () => {
+		const store = await open();
+		expect((await store.settings()).installHinted).toBe(false);
+		await store.saveSettings({ installHinted: true });
+		store.close();
+		expect((await (await open()).settings()).installHinted).toBe(true);
+	});
+
 	it("halten die Lautstärke zwischen 0 und 1 (M2.10)", async () => {
 		const store = await open();
 		await store.saveSettings({ volume: 3 });

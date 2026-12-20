@@ -409,6 +409,27 @@ export const de = {
 			right: "Busch rechts",
 		},
 		unsaved: "Dieser Browser speichert das Spiel nicht.",
+		// Einmaliger Hinweis aufs Installieren (CO, Philipp 2026-12-20). Ehrlich und sehr kurz (die Karte soll
+		// das Ei nicht verdecken), ohne zu drängen:
+		// „Im Browser spielen“ ist gleichwertig. „Teilen“ und „Zum Home-Bildschirm“ heißen so, wie Safari sie nennt
+		install: {
+			ios: {
+				title: "Mochipo als App",
+				// Ohne „Safari“ und ohne Versprechen (Philipp, 2026-12-20): Die Karte kommt in jedem Browser auf
+				// iPhone und iPad; belegt ist das Löschen nur für Safari
+				text: "Im Browser kann dein Spielstand nach einer Woche ohne Besuch verloren gehen. Besser als App:",
+				share: "Teilen",
+				add: "Zum Home-Bildschirm",
+				// Nur für alle, die schon ein Album haben: Safari und die App haben getrennte Speicher
+				fresh: "Die App beginnt neu, dein Album bleibt im Browser.",
+			},
+			android: {
+				title: "Mochipo als App",
+				// Nur, was die App dem Tab voraushat: „ohne Netz“ geht auch im Tab, „Vollbild“ stimmt nicht ganz
+				text: "Als App spielt es sich am schönsten: ohne Browser-Leiste, direkt vom Startbildschirm.",
+			},
+			browser: "Im Browser spielen",
+		},
 		// Unlesbarer Spielstand (M2.13): nichts ist gelöscht, neu anfangen nur nach Rückfrage
 		broken: {
 			title: "Etwas ist durcheinander",
@@ -444,6 +465,9 @@ export const de = {
 			mature: "Erblühen",
 			age: "Altwerden",
 			farewell: "Abschied",
+			// Die beiden Karten des einmaligen Hinweises aufs Installieren zum Ansehen (CO)
+			hintIos: "Hinweis iPhone",
+			hintAndroid: "Hinweis Android",
 			clock: "Spielzeit:",
 			// Löscht Spielstand und Uhr des Zeitraffers, neues Ei (Frage N, Variante b)
 			restart: "Neu beginnen",

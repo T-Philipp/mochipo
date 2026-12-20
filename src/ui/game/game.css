@@ -909,7 +909,8 @@
 	gap: 10px;
 }
 
-.pill-strong {
+/* Zwei Klassen: sonst gewinnen `.pill` und `.shell button` aus app.css, das später geladen wird */
+.pill.pill-strong {
 	background: var(--ink);
 	border-color: var(--ink);
 	color: rgb(255 255 255);
@@ -926,6 +927,111 @@
 @keyframes farewell-ready {
 	from {
 		opacity: 0;
+	}
+}
+
+/* Einmaliger Hinweis aufs Installieren (CO): dieselbe Karte, kommt sanft von unten. Knapp gehalten, damit das Ei darüber zu sehen bleibt */
+.install-hint {
+	bottom: max(12px, env(safe-area-inset-bottom));
+	z-index: 6;
+	/* Am Fenster gemessen, nicht an der Spalte: In einem niedrigen Fenster ist die Spalte schmal, und der Weg bräche um */
+	width: min(100vw - 24px, 360px);
+	padding: 14px 18px;
+	animation: install-hint-in 0.5s ease-out;
+}
+
+.install-hint h2 {
+	margin-bottom: 4px;
+}
+
+.install-hint p {
+	margin-bottom: 10px;
+}
+
+.install-hint .pill {
+	min-height: 48px;
+	padding: 8px 20px;
+}
+
+/* Der Weg auf dem iPhone in einer Zeile: zwei Schritte mit dem Zeichen aus Safari, dazwischen ein Pfeil */
+.install-way {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px 8px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.install-way li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Der Pfeil gehört nicht zum Text: Vorlesehilfen überspringen ihn */
+.install-way .install-arrow {
+	margin-right: 2px;
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.install-way .install-arrow::before {
+	font-size: inherit;
+}
+
+.install-way .install-step {
+	width: 34px;
+	height: 34px;
+	border-width: 2px;
+	border-radius: 10px;
+}
+
+.install-way .install-step svg {
+	width: 22px;
+	height: 22px;
+}
+
+.farewell .install-note {
+	font-size: 0.875rem;
+	opacity: 0.8;
+}
+
+/* Niedriges Fenster (kleines iPhone samt Leisten von Safari): noch knapper, damit das Ei herausschaut */
+@media (max-height: 600px) {
+	.install-hint {
+		padding: 10px 16px;
+	}
+
+	.install-hint h2 {
+		font-size: 1.125rem;
+	}
+
+	.install-hint p,
+	.install-way {
+		margin-bottom: 8px;
+	}
+
+	.install-hint .pill {
+		min-height: 44px;
+		padding: 6px 18px;
+	}
+}
+
+@keyframes install-hint-in {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 16px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.install-hint {
+		animation: none;
 	}
 }
 
