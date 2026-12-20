@@ -31,7 +31,7 @@ import {
 /** Montag, 4. Januar 2027, Mitternacht in Berlin. */
 const MONDAY = new Date("2027-01-04T00:00:00+01:00").getTime();
 /**
- * Besuchszeiten wie das Schulkind im Lebenslauf-Simulator (`SCHOOL_WEEKDAY` in
+ * Besuchszeiten wie das Schulkind im Lebenslauf-Simulator (`schoolWeekday` in
  * `tools/lifesim/profiles.ts`), jeden Tag gleich.
  */
 const VISITS = [

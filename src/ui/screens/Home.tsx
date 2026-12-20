@@ -473,6 +473,7 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 				found={found}
 				greeted={greeted}
 				top={located?.top}
+				now={performance.now()}
 			/>
 
 			{/* Gezeichnet werden die Gegenstände von der Bühne, mit ihren Bildern aus Blender */}

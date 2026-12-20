@@ -10,11 +10,11 @@
  * steht in `looks.ts`.
  */
 
-import { isProud, wantsComfort } from "../core/actions";
 import { BALANCE, type Balance, DAY } from "../core/balance";
 import { CATALOG, sleepOf, stageOf } from "../core/forms";
 import { stageDone } from "../core/lifespan";
 import { isSleepTime, isTired } from "../core/sleep";
+import { isGroggy, isProud, wantsComfort } from "../core/state";
 import { inSpan, minuteOfDay } from "../core/time";
 import type {
 	CareKind,
@@ -139,9 +139,7 @@ export const MOOD_RULES: readonly {
 	// Müde vor dem Schlafen, und morgens nach einer zu kurzen Nacht
 	{
 		mood: "tired",
-		when: (state, pet) =>
-			isTired(state, pet) ||
-			(state.groggyUntil !== null && state.minute < state.groggyUntil),
+		when: (state, pet) => isTired(state, pet) || isGroggy(state),
 	},
 	// Schmutzig: etwas unzufrieden, ohne Folgen im Kern
 	{

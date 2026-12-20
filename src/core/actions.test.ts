@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { type ActionResult, applyAction, isProud } from "./actions";
+import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, DAY } from "./balance";
 import { CATALOG } from "./forms";
-import { affectionDays, initialState, strokesIn, tallyOf } from "./state";
+import {
+	affectionDays,
+	initialState,
+	isProud,
+	strokesIn,
+	tallyOf,
+} from "./state";
 import { tick } from "./tick";
 import type { CareAction, Catalog, PetState, SimpleCareKind } from "./types";
 import { normalWeightOf } from "./weight";

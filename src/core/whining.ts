@@ -37,9 +37,6 @@ import type {
 	WhineWish,
 } from "./types";
 
-/** Gehört zum Quengeln; steht bei den übrigen Auskünften über den Zustand. */
-export { holdsOut } from "./state";
-
 /**
  * Hebt oder senkt die Erziehung, in den Grenzen von 0 bis zum Höchstwert. Für jeden
  * Faktor der Erziehung, nicht nur für das Quengeln.

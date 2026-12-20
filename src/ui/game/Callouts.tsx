@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
 import { formName, formReason, t } from "../../i18n";
 import type { Announcement, Greeted } from "./director";
 import type { Find } from "./finds";
@@ -19,13 +20,27 @@ export interface Found {
 	readonly at: number;
 }
 
-/** Eine Zeile kurz über Mochipo; sie blendet sich selbst aus, nach `ms`. */
+/**
+ * Eine Zeile kurz über Mochipo; sie blendet sich nach `ms` aus und verschwindet dann aus dem
+ * Dokument, sobald `until` (`performance.now()`) erreicht ist – auch wenn sonst nichts neu
+ * zeichnet. Sonst bliebe ein unsichtbares `role="status"` mit altem Text für Vorlesehilfen stehen.
+ */
 function Callout(props: {
 	class: string;
 	ms: number;
+	until: number;
 	top: number | undefined;
 	children: ComponentChildren;
 }) {
+	const [over, setOver] = useState(false);
+	useEffect(() => {
+		const id = window.setTimeout(
+			() => setOver(true),
+			Math.max(0, props.until - performance.now()),
+		);
+		return () => window.clearTimeout(id);
+	}, [props.until]);
+	if (over) return null;
 	const top = props.top === undefined ? "" : `top:${props.top - ABOVE_PX}px;`;
 	return (
 		<p
@@ -47,20 +62,22 @@ function awayText(line: AwayLine): string {
 
 /**
  * Die Zeilen über Mochipo: der Name einer neuen Form (bei einer Entwicklung mit dem Grund
- * darunter), ein Fund und die kleine Zeile der Begrüßung. Ob sie noch stehen, rechnet die
- * Komponente bei jedem Zeichnen des Hauptbildschirms nach. `top`: Mochipos oberer Rand.
+ * darunter), ein Fund und die kleine Zeile der Begrüßung. `now`: `performance.now()` beim
+ * Zeichnen des Hauptbildschirms; abgelaufene Zeilen erscheinen gar nicht erst. `top`: Mochipos
+ * oberer Rand.
  */
 export function Callouts(props: {
 	news: Announcement | undefined;
 	found: Found | undefined;
 	greeted: Greeted | undefined;
 	top: number | undefined;
+	now: number;
 }) {
-	const { news, found, greeted, top } = props;
+	const { news, found, greeted, top, now } = props;
 	const reason = news?.kind === "evolved" ? formReason(news.form) : undefined;
 	const nameMs = reason ? REASON_MS : NAME_MS;
-	const showName = news && performance.now() - news.at < nameMs;
-	const sinceGreeting = greeted ? performance.now() - greeted.at : Infinity;
+	const showName = news && now - news.at < nameMs;
+	const sinceGreeting = greeted ? now - greeted.at : Infinity;
 	const greetingLine =
 		greeted?.line && sinceGreeting < LINE_MS ? greeted.line : undefined;
 	return (
@@ -76,6 +93,7 @@ export function Callouts(props: {
 						.filter(Boolean)
 						.join(" ")}
 					ms={nameMs}
+					until={news.at + nameMs}
 					top={top}
 				>
 					{news.kind === "evolved"
@@ -85,8 +103,14 @@ export function Callouts(props: {
 					{reason && <span class="moment-why">{reason}</span>}
 				</Callout>
 			)}
-			{found && performance.now() - found.at < NAME_MS && (
-				<Callout key={found.at} class="moment-name" ms={NAME_MS} top={top}>
+			{found && now - found.at < NAME_MS && (
+				<Callout
+					key={found.at}
+					class="moment-name"
+					ms={NAME_MS}
+					until={found.at + NAME_MS}
+					top={top}
+				>
 					{t("home.found", { find: t(`home.finds.${found.find}`) })}
 				</Callout>
 			)}
@@ -96,6 +120,7 @@ export function Callouts(props: {
 					key={greeted.at}
 					class="moment-name greeting-line"
 					ms={LINE_MS}
+					until={greeted.at + LINE_MS}
 					top={top}
 				>
 					{awayText(greetingLine)}

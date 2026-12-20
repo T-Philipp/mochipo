@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
 import { BALANCE, DAY, RULES_VERSION } from "./balance";
+import type { SimulationEvent } from "./events";
 import { CATALOG } from "./forms";
 import {
 	clockMinute,
 	firstSnapshot,
 	migrate,
 	predict,
-	type SimulationEvent,
 	type SimulationResult,
 	simulate,
 } from "./simulate";
-import { initialState } from "./state";
+import { initialState, NO_TALLY } from "./state";
 import { inbornOf } from "./temperament";
 import { tick } from "./tick";
 import type { CareAction, LogEntry, Pet, PetState, Snapshot } from "./types";
@@ -721,6 +721,21 @@ describe("Regelversion", () => {
 	it("weist eine ungültige Zeit zurück, statt einen Snapshot zu schreiben", () => {
 		for (const now of [Number.NaN, Number.POSITIVE_INFINITY])
 			expect(() => simulate(pet, [], start(), now)).toThrow();
+	});
+
+	it("reicht einen vollständigen Zustand unverändert durch, ohne ihn zu kopieren", () => {
+		const complete = child({ fullness: 1 });
+		expect(migrate(complete, pet)).toBe(complete);
+		// Mit einem Zähler je Stufe und einem Quengeln ebenso
+		const busy = child({
+			tallies: { child: { ...NO_TALLY, strokes: 3 } },
+		});
+		expect(migrate(busy, pet)).toBe(busy);
+		// Fehlt auch nur ein Feld in einem Teil, wird ergänzt
+		const { careEvening: _e, ...style } = complete.style;
+		const partial = { ...complete, style } as unknown as PetState;
+		expect(migrate(partial, pet)).not.toBe(partial);
+		expect(migrate(partial, pet)).toEqual(complete);
 	});
 
 	it("ergänzt fehlende Felder eines älteren Zustands; das Temperament kommt aus dem Startwert", () => {

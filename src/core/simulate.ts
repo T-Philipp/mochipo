@@ -55,8 +55,6 @@ import { arrive, noticeWhining } from "./whining";
 /** Größter Abstand zu UTC, den es auf der Erde gibt, in Minuten (−12 bis +14 Stunden). */
 const OFFSET_RANGE = { min: -12 * HOUR, max: 14 * HOUR } as const;
 
-export type { SimulationEvent } from "./events";
-
 /** Gerechnet: der Zustand und was auf dem Weg dorthin geschah. */
 interface Computed {
 	readonly kind: "ok";
@@ -165,6 +163,8 @@ export function migrate(
 	// Ein älterer Zustand kann Felder vermissen, die der Typ verlangt.
 	const old = state as Partial<PetState>;
 	const fresh = initialState(old.utcOffsetMinutes ?? 0, null, catalog, balance);
+	// Fehlt nichts, bleibt der Zustand, wie er ist – der Normalfall bei jedem Aufruf
+	if (rules >= LIKES && isComplete(state, fresh)) return state;
 	const weight =
 		rules < WEIGHT_WITH_METABOLISM && old.stage !== undefined
 			? normalWeightOf(old.stage, catalog)
@@ -191,6 +191,21 @@ export function migrate(
 	return rules < LIKES
 		? { ...completed, ...likesFromStyle(completed, catalog, balance) }
 		: completed;
+}
+
+/** Hat der Zustand alle Felder, die ein neuer hat, auch in seinen Teilen? */
+function isComplete(state: PetState, fresh: PetState): boolean {
+	const has = (whole: object, part: object) =>
+		Object.keys(whole).every((key) => Object.hasOwn(part, key));
+	const old = state as Partial<PetState>;
+	return (
+		has(fresh, state) &&
+		old.temperament !== undefined &&
+		(state.whining === null || state.whining.wants !== undefined) &&
+		has(fresh.timers, state.timers) &&
+		has(fresh.style, state.style) &&
+		Object.values(state.tallies).every((tally) => has(NO_TALLY, tally))
+	);
 }
 
 /**

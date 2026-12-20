@@ -53,9 +53,6 @@ import {
 	trained,
 } from "./whining";
 
-/** Die Szene und die Oberfläche laden diese Auskünfte von hier. */
-export { isProud, wantsComfort } from "./state";
-
 /** Warum Mochipo eine Aktion nicht annimmt. Stabile IDs, die Szene reagiert darauf. */
 export type Refusal =
 	| "dead"
