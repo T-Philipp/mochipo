@@ -230,7 +230,7 @@ describe("Fassungen häufiger Laute (M4.1, CP5)", () => {
 		expect(variantsOf("praise")).toEqual([CUES.praise]);
 	});
 
-	it("bleiben derselbe Laut: nur Stimme, dieselben Vokale, ähnlich lang, nie piepsig", () => {
+	it("bleiben derselbe Laut: nur Stimme, keine neuen Vokale, ähnlich lang, nie piepsig", () => {
 		for (const [name, variants] of Object.entries(CUE_VARIANTS)) {
 			const original: readonly Note[] = CUES[name as CueName];
 			const vowels = new Set(original.map((note) => note.vowel));

@@ -37,8 +37,8 @@ Was Philipp bisher gesagt hat: nicht piepsig, nicht grell, kein MIDI-Gepiepe, ke
 
 **Fertig gemacht in M4.1 (2026-12-20, CQ und CR):**
 
-- **Wer eine Stimme hat:** nur ein Mochipo, das zu sehen ist. Das Ei klopft und knackt; nach dem Abschied und im Versteck schweigt die Stimmung. Ein verdeckter Tab macht keine Stimmungslaute.
-- **Nie zwei Laute zugleich:** Der zweite entfällt ganz. Bei der Rückkehr geht deshalb die Begrüßung vor, die Stimmung wechselt dann leise.
+- **Wer eine Stimme hat:** nur ein Mochipo, das zu sehen ist. Das Ei klopft und knackt; nach dem Abschied und im Versteck schweigt die Stimmung. Ein verdeckter Tab bleibt ganz still: Dort beginnt kein Laut und keine Musik.
+- **Nie zwei Laute zugleich:** Der zweite entfällt ganz. Bei der Rückkehr geht deshalb die Begrüßung vor, die Stimmung wechselt dann leise. Im Schlaf kann das Schnarchen das Murmeln der Begrüßung noch verdecken.
 - **Rufe:** Ruft eine Blase neu, meldet sich Mochipo selbst – Hunger „hm-hm“, Müdigkeit Gähnen, Laune ein fragendes „mh-hm?“ (`ask`), Schmutz ein fallendes „eh-ööh“ (`ugh`), die beiden neuen in je zwei Fassungen im Wechsel. Die Bedienung selbst bleibt stumm, es gibt keine Tastentöne.
 - **Abwechslung:** Kichern, „hm-hm“, „mh“ und Gurren haben je drei Fassungen; nie erklingt zweimal hintereinander dieselbe.
 - **Abschied:** Das Wiegenlied vom Schlüpfen kehrt leise und halb so schnell wieder und kommt auf seinem ersten Ton an (`farewell` in `music.ts`).

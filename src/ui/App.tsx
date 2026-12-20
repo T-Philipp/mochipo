@@ -34,9 +34,8 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 	const View = id === "home" ? undefined : VIEWS[id];
 	const shell = useRef<HTMLElement>(null);
 	const loaded = useRef(false);
-	/** Der Knopf, der den offenen Screen geöffnet hat, und der Screen davor. */
+	/** Der Knopf, der den offenen Screen geöffnet hat. */
 	const opener = useRef<HTMLElement | undefined>(undefined);
-	const seenId = useRef(id);
 	const lastUsed = useRef<HTMLElement | undefined>(undefined);
 	const { session, director } = game;
 	const state = session.state.value;
@@ -59,9 +58,12 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		};
 		root.addEventListener("focusin", remember);
 		root.addEventListener("pointerdown", remember);
+		// Manche Hilfen lösen nur `click` aus, ohne Fokus und ohne Zeiger
+		root.addEventListener("click", remember, true);
 		return () => {
 			root.removeEventListener("focusin", remember);
 			root.removeEventListener("pointerdown", remember);
+			root.removeEventListener("click", remember, true);
 		};
 	}, []);
 	useEffect(() => {
@@ -69,13 +71,12 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 			const from = opener.current;
 			if (id === ROOT && from?.isConnected) from.focus();
 			else {
-				if (id !== ROOT && seenId.current === ROOT)
-					opener.current = lastUsed.current;
+				// Auch beim Wechsel von einem Screen zum nächsten (Status offen, dann das Album)
+				if (id !== ROOT) opener.current = lastUsed.current;
 				const headings = shell.current?.querySelectorAll("h1");
 				headings?.[headings.length - 1]?.focus();
 			}
 		}
-		seenId.current = id;
 		loaded.current = true;
 	}, [id]);
 
@@ -105,15 +106,18 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 		document.addEventListener("visibilitychange", onVisibility);
 		window.addEventListener("pagehide", onLeave);
 		window.addEventListener("online", onOnline);
-		// Der Browser lässt Ton erst nach einer Berührung zu (M2.10)
+		// Der Browser lässt Ton erst nach einer Berührung zu (M2.10) – oder nach einem Tastendruck:
+		// Wer nur die Tastatur nutzt, bliebe sonst ohne Ton (M4.2)
 		const unlock = () => game.sound.unlock();
 		window.addEventListener("pointerdown", unlock);
+		window.addEventListener("keydown", unlock);
 		return () => {
 			window.clearInterval(timer);
 			document.removeEventListener("visibilitychange", onVisibility);
 			window.removeEventListener("pagehide", onLeave);
 			window.removeEventListener("online", onOnline);
 			window.removeEventListener("pointerdown", unlock);
+			window.removeEventListener("keydown", unlock);
 			director.stop();
 		};
 	}, []);
@@ -151,7 +155,11 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 				)}
 				look={director.look.value}
 				// Für Vorlesehilfen: wo Mochipo gerade ist, und ob es dunkel ist (M4.2)
-				label={`${t(`scene.place.${game.place.value}`)}${state && !state.lightOn && !director.staged.value ? ` ${t("scene.dark")}` : ""}`}
+				label={
+					state && !state.lightOn && !director.staged.value
+						? t("scene.dark", { place: t(`scene.place.${game.place.value}`) })
+						: t(`scene.place.${game.place.value}`)
+				}
 				dimmed={director.dimmed.value}
 				sound={game.sound}
 				onStage={(stage) => {

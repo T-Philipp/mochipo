@@ -219,6 +219,8 @@ export const PHYSICS = {
 	follow: 28,
 	/** Darunter gilt ein Aufprall als Liegenbleiben. */
 	restSpeed: 0.12,
+	/** Darunter ist ein Aufprall nicht zu hören (Platzhalter). */
+	thudSpeed: 0.4,
 	/** So lange schrumpft ein gegessener Gegenstand in den Mund. */
 	consumeSeconds: 0.18,
 	/** So lange, bis Nachschub erscheint. */
@@ -301,6 +303,16 @@ export interface Prop {
 				t: number;
 		  }
 		| undefined;
+}
+
+/**
+ * Klingt dieser Aufprall (M4.1)? Ein liegender oder rollender Ball meldet bei langen Bildern in
+ * jedem Bild ein Aufkommen, weil ihm die Schwerkraft je Bild mehr Tempo gibt, als das
+ * Liegenbleiben erlaubt (ab rund 23 ms). Zu hören ist deshalb nur, was deutlich schneller ist als
+ * dieser Zuwachs und als ein kleiner Hüpfer.
+ */
+export function thuds(speed: number, seconds: number): boolean {
+	return speed > Math.max(PHYSICS.thudSpeed, PHYSICS.gravity * seconds * 2);
 }
 
 export type PropEvent =

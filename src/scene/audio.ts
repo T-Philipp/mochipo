@@ -812,6 +812,15 @@ export function createSound(): Sound {
 	/** Lauter als 0,8 ist der Klang nie (so klang er in der Werkbank). */
 	const gainNow = () => (muted ? 0 : MAX_GAIN * volume);
 	const silent = () => muted || volume <= 0;
+	/**
+	 * Darf jetzt etwas erklingen? Nicht stumm, der Browser lässt Ton zu, und die Seite ist zu sehen:
+	 * Ein verdeckter Tab bleibt still (M4.1, CP2 d) – Stimmung, Einfälle und Musik, denn dort sieht
+	 * niemand, wem die Stimme gehört. Was schon klingt, klingt aus.
+	 */
+	const audible = () =>
+		!silent() &&
+		context?.state === "running" &&
+		document.visibilityState !== "hidden";
 	let pitch = 1;
 	/** Geplante und laufende Töne, für die Mundbewegung. */
 	let pending: SoundEvent[] = [];
@@ -836,7 +845,7 @@ export function createSound(): Sound {
 			if (context.state === "suspended") void context.resume();
 		},
 		play(cue, voice, delay = 0) {
-			if (!context || !bus || silent() || context.state !== "running") return;
+			if (!context || !bus || !audible()) return;
 			const now = context.currentTime;
 			pending = pending.filter((event) => event.start + event.length > now);
 			phrases = phrases.filter((phrase) => phrase.end > now);
@@ -847,7 +856,6 @@ export function createSound(): Sound {
 				lastVariant.get(cue),
 				Math.random(),
 			);
-			lastVariant.set(cue, index);
 			const events = resolveCue(
 				variants[index] ?? CUES[cue],
 				{ ...voice, pitch: voice.pitch * pitch },
@@ -860,11 +868,13 @@ export function createSound(): Sound {
 				if (talksOver(phrase, phrases)) return;
 				phrases.push(phrase);
 			}
+			// Gemerkt wird nur, was wirklich zu hören war
+			lastVariant.set(cue, index);
 			renderEvents(context, bus, events, timbre);
 			pending.push(...events);
 		},
 		chirp(name, delay = 0) {
-			if (!context || !bus || silent() || context.state !== "running") return;
+			if (!context || !bus || !audible()) return;
 			const now = context.currentTime;
 			const events = resolveCue(
 				BIRD_CUES[name],
@@ -875,7 +885,7 @@ export function createSound(): Sound {
 			renderEvents(context, bus, events, timbre);
 		},
 		music(name, seconds, delay = 0) {
-			if (!context || !bus || silent() || context.state !== "running") return;
+			if (!context || !bus || !audible()) return;
 			renderMusic(
 				context,
 				bus,
@@ -888,7 +898,7 @@ export function createSound(): Sound {
 			variant = next;
 		},
 		world(name, strength = 1) {
-			if (!context || !bus || silent() || context.state !== "running") return;
+			if (!context || !bus || !audible()) return;
 			const loud = Math.min(1, Math.max(0, strength));
 			renderMusic(
 				context,

@@ -14,7 +14,7 @@ export const de = {
 			bath: "Mochipos Bad",
 			meadow: "Die Wiese vor dem Haus",
 		},
-		dark: "im Dunkeln",
+		dark: "{place} im Dunkeln",
 	},
 	// Namen der Screens (M2.1). Vorläufig: Die endgültigen Texte entstehen mit dem Inhalt (M2.4 bis M2.10).
 	screen: {

@@ -142,6 +142,7 @@ import {
 	putDownBefore,
 	spriteUvs,
 	stepProp,
+	thuds,
 	type World,
 } from "./props";
 import { NO_QUIRKS, pickQuirkAct, type StageQuirks } from "./quirks";
@@ -821,6 +822,12 @@ export function createStage(options: StageOptions): Stage {
 	/** Figur, die nach dem Aufspringen nicht mehr gezeichnet wird, bis die nächste da ist. */
 	let burstFigure: string | undefined;
 	/**
+	 * Nach dem Abschied: welche Figur fort ist (M4.1). `true`, solange ihr Bild noch nicht geladen ist
+	 * – nach einem Neuladen kommt der Abschied vor der Figur. Sie bleibt unsichtbar und stumm, bis
+	 * eine andere erscheint (das neue Ei) oder `restore` sie zurückholt (Vorführung).
+	 */
+	let departed: string | true | undefined;
+	/**
 	 * Laufende Entwicklung; `bright` hellt Mochipo auf (0 bis 1). Sie bleibt, bis die Pünktchen
 	 * verglüht sind; `resolved`: das Versprechen ist schon erfüllt.
 	 */
@@ -857,7 +864,7 @@ export function createStage(options: StageOptions): Stage {
 	let anticipating = false;
 	let anticipateIn = 4;
 	/** Laufender Abschied und das aufsteigende Licht (in der Welt, `age` in Sekunden). */
-	let away: { age: number; done: () => void } | undefined;
+	let away: { age: number; sung: boolean; done: () => void } | undefined;
 	let light: { x: number; y: number; age: number; size: number } | undefined;
 	let effectsTexture: WebGLTexture | undefined;
 	/** Je Bild der Gegenstände seine Textur, sobald etwas darauf gebraucht wird. */
@@ -1270,7 +1277,10 @@ export function createStage(options: StageOptions): Stage {
 		if (shown !== next) {
 			shown = next;
 			shownName = wanted.figure;
-			burstFigure = undefined;
+			// Wer fort ist, bleibt es, auch wenn sein Bild erst jetzt geladen ist
+			if (departed === true) departed = wanted.figure;
+			if (departed !== wanted.figure) departed = undefined;
+			burstFigure = departed;
 			// Die Delle gehört zur alten Figur
 			releaseFinger();
 			ripples = [];
@@ -1463,7 +1473,7 @@ export function createStage(options: StageOptions): Stage {
 	}
 
 	/**
-	 * Ein Tipp auf die Figur an der Stelle `zone`; `aside`: wie weit neben der Mitte (Welt), für die
+	 * Ein Tipp auf die Figur an der Stelle `zone`; `aside`: wie weit neben der Mitte (im Maß der Figur), für die
 	 * Richtung beim Ei und an der Seite. Auch ohne Finger, über `pet` (Tastatur, Vorlesehilfe; M4.2).
 	 */
 	function tapped(zone: TouchZone, aside: number) {
@@ -1848,7 +1858,11 @@ export function createStage(options: StageOptions): Stage {
 					continue;
 				}
 				// Der Ball kommt am Boden auf (M4.1, CP6): je härter, desto lauter
-				if (event.kind === "landed" && entry.prop.kind === "ball")
+				if (
+					event.kind === "landed" &&
+					entry.prop.kind === "ball" &&
+					thuds(event.speed, seconds)
+				)
 					sound.world("ball", event.speed / BALL_LOUD_SPEED);
 				if (event.kind !== "hit" || !shown || !world.dome) continue;
 				// Getroffen: eine Welle an der Stelle, Mochipo wankt vom Ball weg und staucht sich
@@ -2321,6 +2335,12 @@ export function createStage(options: StageOptions): Stage {
 	function stepAway(seconds: number) {
 		if (light) light.age += seconds;
 		if (!away) return;
+		// Das Wiegenlied vom Schlüpfen kehrt leise wieder (M4.1, CP4) – mit dem ersten Bild des
+		// Abschieds, nicht schon, wenn er in einem verdeckten Tab ansteht
+		if (!away.sung) {
+			away.sung = true;
+			sound.music("farewell");
+		}
 		away.age += seconds;
 		if (away.age < AWAY.rise) {
 			const t = away.age / AWAY.rise;
@@ -2329,6 +2349,7 @@ export function createStage(options: StageOptions): Stage {
 		}
 		if (!light) {
 			const dome = worldNow().dome;
+			departed = shownName ?? true;
 			burstFigure = shownName;
 			bright = 0;
 			flash();
@@ -2892,9 +2913,7 @@ export function createStage(options: StageOptions): Stage {
 		mood = next;
 		repeating = repeat ? cue : undefined;
 		loopsHeard = 0;
-		// Auch nicht in einem verdeckten Tab: Dort sieht niemand, wem die Stimme gehört (M4.1, CP2 d)
-		if (!quiet && !voiceless() && document.visibilityState !== "hidden")
-			sound.play(cue, voice, 0.12);
+		if (!quiet && !voiceless()) sound.play(cue, voice, 0.12);
 		isContent = content;
 		clipTime = 0;
 		lookUntil = 0;
@@ -3049,8 +3068,11 @@ export function createStage(options: StageOptions): Stage {
 			attentiveUntil = time + ATTENTION_SECONDS;
 		},
 		pet(zone) {
+			if (!shown) return;
+			// Wie beim Antippen: Eine Weile kommen Einfälle öfter
+			attentiveUntil = time + ATTENTION_SECONDS;
 			// Ein wenig neben der Mitte, damit das Ei in eine Richtung kippelt
-			if (shown) tapped(zone, shown.rig.width * 0.2);
+			tapped(zone, shown.rig.width * 0.2);
 		},
 		moveTo(x) {
 			standTarget = standWithin(x);
@@ -3107,14 +3129,13 @@ export function createStage(options: StageOptions): Stage {
 		},
 		fadeAway(animated) {
 			if (!animated || !shown) {
+				departed = shownName ?? true;
 				burstFigure = shownName;
 				return Promise.resolve();
 			}
 			away?.done();
-			// Das Wiegenlied vom Schlüpfen kehrt leise wieder (M4.1, CP4)
-			sound.music("farewell");
 			return new Promise<void>((resolve) => {
-				away = { age: 0, done: resolve };
+				away = { age: 0, sung: false, done: resolve };
 			});
 		},
 		restore() {
@@ -3122,6 +3143,7 @@ export function createStage(options: StageOptions): Stage {
 			away = undefined;
 			light = undefined;
 			bright = 0;
+			departed = undefined;
 			burstFigure = undefined;
 		},
 		wiggleProp(name) {

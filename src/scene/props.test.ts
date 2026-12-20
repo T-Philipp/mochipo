@@ -13,6 +13,7 @@ import {
 	spriteUvs,
 	stepProp,
 	symbolBackground,
+	thuds,
 	type World,
 } from "./props";
 
@@ -377,5 +378,24 @@ describe("Ball vor Mochipo abgelegt (M2.17)", () => {
 		toy.passing = true;
 		run(toy, ball, withMochipo, 0.05);
 		expect(toy.passing).toBe(false);
+	});
+});
+
+describe("Aufprall zu hören (M4.1)", () => {
+	it("ist ein echter Aufprall, kein Liegen oder Rollen", () => {
+		// Ein Wurf kommt mit ein bis drei Welt je Sekunde auf
+		expect(thuds(1.2, 1 / 60)).toBe(true);
+		expect(thuds(0.45, 1 / 60)).toBe(true);
+		// Der letzte kleine Hüpfer bleibt still
+		expect(thuds(0.3, 1 / 60)).toBe(false);
+	});
+
+	it("bleibt still, wenn ein liegender Ball bei langen Bildern jedes Bild „aufkommt“", () => {
+		for (const seconds of [1 / 30, 1 / 20, 0.05]) {
+			// So viel Tempo gibt die Schwerkraft in einem Bild
+			const resting = PHYSICS.gravity * seconds;
+			expect(resting).toBeGreaterThan(PHYSICS.restSpeed);
+			expect(thuds(resting, seconds), String(seconds)).toBe(false);
+		}
 	});
 });

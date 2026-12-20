@@ -187,20 +187,22 @@ export type PieceName =
 	| "farewell"
 	| WorldSound;
 
+/** Jedes Stück einmal: Fehlt hier eines, meldet es die Typprüfung. */
+const EVERY_PIECE: Readonly<Record<PieceName, true>> = {
+	rise: true,
+	climax: true,
+	fanfare: true,
+	welcome: true,
+	calm: true,
+	crack: true,
+	knock: true,
+	farewell: true,
+	switch: true,
+	ball: true,
+	rub: true,
+};
 /** Alle Stücke, etwa für Tests. */
-export const PIECE_NAMES: readonly PieceName[] = [
-	"rise",
-	"climax",
-	"fanfare",
-	"welcome",
-	"calm",
-	"crack",
-	"knock",
-	"farewell",
-	"switch",
-	"ball",
-	"rub",
-];
+export const PIECE_NAMES = Object.keys(EVERY_PIECE) as PieceName[];
 
 /** Die Töne eines Stücks. `seconds`: Länge des Aufbaus („rise“), sonst ohne Bedeutung. */
 export function piece(name: PieceName, seconds = 4): readonly MusicNote[] {

@@ -497,12 +497,16 @@ export function Home({
 
 	// Ruft eine Blase neu, meldet sich Mochipo selbst mit seinem Laut (M4.1, CP3), und das Handy
 	// vibriert kurz – nur bei offener App und eingeschalteter Vibration (M2.10)
+	// `undefined`, solange der Spielstand lädt: Was beim Laden schon ruft, ist kein neuer Ruf
 	const calling =
-		state && pet && !state.death && !state.vacation
-			? NEEDS.filter((need) => callsOf(need, state, pet)).join(" ")
-			: "";
+		!state || !pet
+			? undefined
+			: !state.death && !state.vacation
+				? NEEDS.filter((need) => callsOf(need, state, pet)).join(" ")
+				: "";
 	const calledBefore = useRef<string | undefined>(undefined);
 	useEffect(() => {
+		if (calling === undefined) return;
 		const before = calledBefore.current;
 		calledBefore.current = calling;
 		if (before === undefined) return;
@@ -852,12 +856,17 @@ export function Home({
 
 			{/* Ei und Mochipo stehen auf der Bühne und werden dort angetippt; der Knopf ist für Tastatur
 			    und Vorlesehilfe und wirkt wie ein Tipp: Das Ei kippelt und klopft, Mochipo wird gestreichelt
-			    oder im stolzen Moment gelobt (M4.2) */}
-			{alive && (
+			    oder im stolzen Moment gelobt (M4.2). Nicht während eines Spiels: Dort zählt auch ein Tipp
+			    auf Mochipo nicht. Lädt die Bühne noch, zählt der Druck trotzdem */}
+			{alive && !playing && (
 				<button
 					type="button"
 					class="visually-hidden"
-					onClick={() => game.stage.value?.pet(egg ? "belly" : "head")}
+					onClick={() => {
+						const zone = egg ? "belly" : "head";
+						if (game.stage.value) game.stage.value.pet(zone);
+						else director.stroke(zone);
+					}}
 				>
 					{egg ? t("home.egg") : t("home.pet")}
 				</button>

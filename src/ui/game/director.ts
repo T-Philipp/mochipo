@@ -534,11 +534,9 @@ export function createDirector(session: Session): Director {
 			farewell(state, pet);
 			return;
 		}
-		// Ein neues Ei nach dem Abschied
-		if (memory.value) {
-			memory.value = undefined;
-			stage?.restore();
-		}
+		// Ein neues Ei nach dem Abschied. Die Bühne holt die alte Figur nicht zurück: Sie bleibt fort, bis
+		// das Ei erscheint – sonst spräche das Ei einen Augenblick mit ihrer Stimme (M4.1)
+		if (memory.value) memory.value = undefined;
 		const now: Shown = {
 			form: state.form,
 			stage: state.stage,
@@ -809,6 +807,8 @@ export function createDirector(session: Session): Director {
 	/** Müde, aber lebendig (AE1 c): ab und zu ein Gähnen, Augenreiben oder Einnicken. */
 	function tiredAct() {
 		if (shownMood !== "tired" || !stage || playing) return;
+		// Nicht in die halbe Sekunde vor einer Begrüßung: Ihr Laut entfiele sonst (M4.1)
+		if (greetingSoon || dueGreeting) return;
 		const now = performance.now();
 		if (now < busyUntil) return;
 		if (nextTiredAt === 0 || now < nextTiredAt) {
@@ -1123,6 +1123,7 @@ export function createDirector(session: Session): Director {
 		stop() {
 			for (const id of timers) window.clearTimeout(id);
 			timers.clear();
+			greetingSoon = false;
 			// Ohne seine Zeitgeber endet auch ein laufender großer Moment
 			endMoment(momentRun);
 		},
