@@ -92,7 +92,7 @@ Jede Aufgabe ist so geschnitten, dass eine Claude-Sitzung sie abschließen kann.
 | M3.21 | Einbau und Performance (bis 2026-12-18 M3.8 und M4.3) | M3.18–M3.20, M2.12 | erledigt · Claude Code · 2026-12-19 |
 | **P3** | **Prüfpunkt: alle Formen im Spiel, läuft flüssig auf Android und iPhone** | M3.1–M3.21 | erledigt · 2026-12-19 · von Philipp abgenommen |
 | M4.1 | Geräusche (bis 2026-12-18 in Phase „Feinschliff“) | P3 | erledigt · 2026-12-20 |
-| M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | offen |
+| M4.2 | Barrierearmut (bis 2026-12-18 M4.4) | P3 | erledigt · 2026-12-20 · nur das Nötigste (Philipp) |
 | M4.3 | Großes Aufräumen vor der Testwoche (bis 2026-12-18 M2.16) | M4.1, M4.2 | offen |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** (bis 2026-12-18 P2) | M4.1–M4.3 | offen |
 | M5.1 | Balancing aus der Testwoche (bis 2026-12-18 M4.2) | P4 | offen |
@@ -762,13 +762,15 @@ Neu gefasst am 2026-12-20 (CQ, aus CP in `docs/stand.md`): Die ersten Punkte sta
 
 Bis 2026-12-18 M4.4; vor die Testwoche gezogen, Kinder spielen mit (Neuordnung).
 
-- [ ] `prefers-reduced-motion`: weniger Hüpfen, keine Funken (Grundlage seit M2.x in `src/scene/motion.ts`; prüfen, ob es reicht). Dazu: Funkelnde Sterne und wandernde Glühwürmchen in den dunklen Hintergründen sind SMIL-Animationen und laufen auch bei „Bewegung reduzieren“ (Prüfung von M3.20, 2026-12-19). Inline-CSS im SVG verbietet die Content-Security-Policy vermutlich auch im Bild; Lösung offen, etwa ruhige Fassungen, die `Scene.tsx` bei reduzierter Bewegung wählt
-- [ ] Bedienelemente mit zugänglichen Namen (über i18n; seit M2.x weitgehend vorhanden, prüfen); die Gerichte in der Küche nennen beim Vorlesen, was es gibt (aus der Prüfung von M3.13)
-- [ ] Ausreichende Kontraste im Rahmen
-- [ ] Mochipo streicheln und loben auch mit Tastatur und Vorlesehilfe; beim geschlüpften Mochipo fehlt dafür ein Knopf (Beobachtung aus M3.15, 2026-12-18)
-- [ ] Ei mit der Tastatur: Der unsichtbare Knopf „Ei“ hilft beim Schlüpfen, das Ei kippelt und klopft dabei aber nicht (aus M3.19) (Abgleich P3, 2026-12-19)
-- [ ] Nach dem Schließen einer Karte landet der Fokus wieder auf dem Knopf, der sie geöffnet hat, nicht auf der unsichtbaren Überschrift (aus der Prüfung von M2.1) (Abgleich P3, 2026-12-19)
-- [ ] Die Hintergründe haben eine Beschreibung für Vorlesehilfen (aus M2.3) (Abgleich P3, 2026-12-19)
+Zuschnitt am 2026-12-20 (Philipp): „nicht viel Arbeit und Zeit, nur das Nötigste“. Erst kurz geprüft, dann nur die Lücken geschlossen; was aufwendiger wäre, steht unter „Spätere Versionen“ in `docs/konzept.md`.
+
+- [x] `prefers-reduced-motion`: weniger Hüpfen, keine Funken – geprüft am 2026-12-20: Die Bühne dämpft über `src/scene/motion.ts`, und in der Bedienung läuft bei „Bewegung reduzieren“ keine Endlos-Animation (im Browser gemessen: Ei, Zimmer, Küche, Bad, Wiese, Status, Album, Einstellungen). Nicht gebaut: ruhige Fassungen der dunklen Hintergründe; Sterne funkeln und Glühwürmchen wandern dort weiter, klein und langsam („Spätere Versionen“)
+- [x] Bedienelemente mit zugänglichen Namen – geprüft am 2026-12-20: An allen Orten und in allen Karten hat jedes Bedienelement einen Namen. Nicht gebaut: Die Gerichte in der Küche heißen weiter „Mahlzeit“ und „Andere Mahlzeit“; je Gericht ein Name wäre ein neuer Satz Texte („Spätere Versionen“)
+- [x] Ausreichende Kontraste im Rahmen – nachgerechnet am 2026-12-20: Tinte auf Karte und Weiß auf Tinte je rund 10 zu 1, Tinte auf den Farben der Bereiche mindestens 4,9 zu 1. Zwei blasse Texte (Hinweis unter ungesehenen Formen im Album, Zähler bei „Blüten fangen“) von 3,4 auf 5 zu 1 angehoben. Blass bleibt nur, was gerade nicht bedienbar ist
+- [x] Mochipo streicheln und loben auch mit Tastatur und Vorlesehilfe: unsichtbarer Knopf „Mochipo streicheln“, wirkt wie ein Tipp auf den Kopf – Tropfen, Reaktion, im stolzen Moment Loben (`pet` in `src/scene/stage.ts`; Beobachtung aus M3.15)
+- [x] Ei mit der Tastatur: Der unsichtbare Knopf „Ei“ wirkt jetzt wie ein Tipp – das Ei kippelt und klopft, das Baby schaut heraus (aus M3.19) (Abgleich P3, 2026-12-19)
+- [x] Nach dem Schließen einer Karte landet der Fokus wieder auf dem Knopf, der sie geöffnet hat, nicht auf der unsichtbaren Überschrift (aus der Prüfung von M2.1) (Abgleich P3, 2026-12-19) – `src/ui/App.tsx` merkt sich den zuletzt benutzten Knopf; für Status, Album und Einstellungen im Browser per Tastatur geprüft
+- [x] Die Hintergründe haben eine Beschreibung für Vorlesehilfen (aus M2.3) (Abgleich P3, 2026-12-19) – die Szene nennt den Ort („Mochipos Küche“) und ob es dunkel ist
 
 ### M4.3 Großes Aufräumen vor der Testwoche
 

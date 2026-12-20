@@ -758,7 +758,7 @@
 	display: grid;
 	width: 30px;
 	height: 30px;
-	opacity: 0.6;
+	opacity: 0.75;
 	filter: grayscale(1) brightness(1.25);
 	transition:
 		filter 0.2s,

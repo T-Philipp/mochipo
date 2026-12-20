@@ -139,7 +139,7 @@ export function Spike() {
 			<Scene
 				backdrop={scene.value}
 				look={shown}
-				label={t("scene.label")}
+				label={t("scene.place.room")}
 				sound={sound}
 				onStage={onStage}
 				onError={onError}

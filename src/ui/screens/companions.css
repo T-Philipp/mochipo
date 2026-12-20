@@ -183,7 +183,7 @@
 
 .album-photo[data-seen="false"] .album-caption {
 	font-weight: 600;
-	opacity: 0.6;
+	opacity: 0.75;
 }
 
 /* --- Erinnerungen: Foto und Zeilen nebeneinander --- */

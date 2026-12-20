@@ -34,17 +34,48 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 	const View = id === "home" ? undefined : VIEWS[id];
 	const shell = useRef<HTMLElement>(null);
 	const loaded = useRef(false);
+	/** Der Knopf, der den offenen Screen geöffnet hat, und der Screen davor. */
+	const opener = useRef<HTMLElement | undefined>(undefined);
+	const seenId = useRef(id);
+	const lastUsed = useRef<HTMLElement | undefined>(undefined);
 	const { session, director } = game;
 	const state = session.state.value;
 
 	// Nach jedem Wechsel landen Vorlesehilfen und Tastatur auf der Überschrift des neuen
 	// Screens – auch auf dem Weg zurück zum Hauptbildschirm, aber nicht beim Laden der Seite.
 	// Unter einem Overlay steht der Hauptbildschirm im Dokument davor: Es gilt die letzte Überschrift
+	// Zurück auf dem Hauptbildschirm landet der Fokus wieder auf dem Knopf, der den Screen geöffnet
+	// hat (M4.2). Gemerkt wird der zuletzt benutzte Knopf: Ein Overlay macht den Hauptbildschirm
+	// unbedienbar, und der Browser nimmt dem Knopf den Fokus, bevor hier jemand nachsehen kann
+	useEffect(() => {
+		const root = shell.current;
+		if (!root) return;
+		const remember = (event: Event) => {
+			const target = event.target;
+			lastUsed.current =
+				target instanceof Element
+					? (target.closest<HTMLElement>("button") ?? undefined)
+					: undefined;
+		};
+		root.addEventListener("focusin", remember);
+		root.addEventListener("pointerdown", remember);
+		return () => {
+			root.removeEventListener("focusin", remember);
+			root.removeEventListener("pointerdown", remember);
+		};
+	}, []);
 	useEffect(() => {
 		if (loaded.current) {
-			const headings = shell.current?.querySelectorAll("h1");
-			headings?.[headings.length - 1]?.focus();
+			const from = opener.current;
+			if (id === ROOT && from?.isConnected) from.focus();
+			else {
+				if (id !== ROOT && seenId.current === ROOT)
+					opener.current = lastUsed.current;
+				const headings = shell.current?.querySelectorAll("h1");
+				headings?.[headings.length - 1]?.focus();
+			}
 		}
+		seenId.current = id;
 		loaded.current = true;
 	}, [id]);
 
@@ -119,7 +150,8 @@ export function App({ nav, game }: ScreenProps & { game: Game }) {
 					setting,
 				)}
 				look={director.look.value}
-				label={t("scene.label")}
+				// Für Vorlesehilfen: wo Mochipo gerade ist, und ob es dunkel ist (M4.2)
+				label={`${t(`scene.place.${game.place.value}`)}${state && !state.lightOn && !director.staged.value ? ` ${t("scene.dark")}` : ""}`}
 				dimmed={director.dimmed.value}
 				sound={game.sound}
 				onStage={(stage) => {

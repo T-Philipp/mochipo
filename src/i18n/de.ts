@@ -6,8 +6,15 @@ export const de = {
 	app: {
 		name: "Mochipo",
 	},
+	// Beschreibung der Szene für Vorlesehilfen (M4.2): der Ort, dazu der Zusatz, wenn das Licht aus ist
 	scene: {
-		label: "Mochipos Zuhause",
+		place: {
+			room: "Mochipos Zimmer",
+			kitchen: "Mochipos Küche",
+			bath: "Mochipos Bad",
+			meadow: "Die Wiese vor dem Haus",
+		},
+		dark: "im Dunkeln",
 	},
 	// Namen der Screens (M2.1). Vorläufig: Die endgültigen Texte entstehen mit dem Inhalt (M2.4 bis M2.10).
 	screen: {
@@ -318,6 +325,8 @@ export const de = {
 				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
 		},
 		egg: "Ei: Antippen hilft beim Schlüpfen",
+		// Unsichtbarer Knopf für Tastatur und Vorlesehilfe (M4.2): wirkt wie ein Tipp auf Mochipo
+		pet: "Mochipo streicheln",
 		// Quengeln (M3.15, BD): Antippen heißt nachgeben, das ✕ daneben heißt Nein
 		whine: {
 			snack:

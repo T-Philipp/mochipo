@@ -273,6 +273,11 @@ export interface Stage {
 	/** Jemand beschäftigt sich mit Mochipo: Eine Weile kommen Einfälle öfter. */
 	attend(): void;
 	/**
+	 * Antippen ohne Finger (Tastatur, Vorlesehilfe; M4.2): wirkt wie ein Tipp an dieser Stelle,
+	 * samt Tropfen, Reaktion und – beim Ei – Kippeln und Klopfen.
+	 */
+	pet(zone: TouchZone): void;
+	/**
 	 * Gegenstände dieses Orts. Neue ploppen auf, fehlende schrumpfen weg; wer bleibt, behält,
 	 * wo er liegt.
 	 */
@@ -1452,26 +1457,32 @@ export function createStage(options: StageOptions): Stage {
 				(finger.x - rig.groundX) / (rig.width / 2),
 				(finger.y - rig.groundY) / rig.height,
 			);
-			// Das Ei (M3.19, CA1, CA2): kippelt weg von der Hand, das Baby schaut kurz heraus
-			if (shownName === EGG_FIGURE) {
-				if (!hatching) {
-					rock.velocity += tapKick(finger.x - rig.groundX) * motion.sway;
-					peekUntil = time + EGG.peekSeconds;
-					sound.music("knock");
-				}
-				options.onPet?.(zone);
-				finger = undefined;
-				return;
-			}
-			squash.velocity -= 1.6 * motion.sway;
-			sound.play("blub", voice);
-			// An der Seite weicht Mochipo vom Finger weg
-			if (zone === "side")
-				lean.velocity -= Math.sign(finger.x - rig.groundX) * 2.2 * motion.sway;
-			if (options.onPet?.(zone) ?? true)
-				react(zone === "head" ? character.onPet : TOUCHES[zone]);
+			tapped(zone, finger.x - rig.groundX);
 		}
 		finger = undefined;
+	}
+
+	/**
+	 * Ein Tipp auf die Figur an der Stelle `zone`; `aside`: wie weit neben der Mitte (Welt), für die
+	 * Richtung beim Ei und an der Seite. Auch ohne Finger, über `pet` (Tastatur, Vorlesehilfe; M4.2).
+	 */
+	function tapped(zone: TouchZone, aside: number) {
+		// Das Ei (M3.19, CA1, CA2): kippelt weg von der Hand, das Baby schaut kurz heraus
+		if (shownName === EGG_FIGURE) {
+			if (!hatching) {
+				rock.velocity += tapKick(aside) * motion.sway;
+				peekUntil = time + EGG.peekSeconds;
+				sound.music("knock");
+			}
+			options.onPet?.(zone);
+			return;
+		}
+		squash.velocity -= 1.6 * motion.sway;
+		sound.play("blub", voice);
+		// An der Seite weicht Mochipo vom Finger weg
+		if (zone === "side") lean.velocity -= Math.sign(aside) * 2.2 * motion.sway;
+		if (options.onPet?.(zone) ?? true)
+			react(zone === "head" ? character.onPet : TOUCHES[zone]);
 	}
 
 	canvas.addEventListener("pointerdown", onPointerDown);
@@ -3036,6 +3047,10 @@ export function createStage(options: StageOptions): Stage {
 		},
 		attend() {
 			attentiveUntil = time + ATTENTION_SECONDS;
+		},
+		pet(zone) {
+			// Ein wenig neben der Mitte, damit das Ei in eine Richtung kippelt
+			if (shown) tapped(zone, shown.rig.width * 0.2);
 		},
 		moveTo(x) {
 			standTarget = standWithin(x);

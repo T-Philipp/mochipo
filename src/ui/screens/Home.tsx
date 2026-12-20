@@ -850,14 +850,16 @@ export function Home({
 
 			{game.timelapse && <Timelapse game={game} onHint={installHint.show} />}
 
-			{/* Das Ei steht auf der Bühne und wird dort angetippt; der Knopf ist für Tastatur und Vorlesehilfe */}
-			{egg && alive && (
+			{/* Ei und Mochipo stehen auf der Bühne und werden dort angetippt; der Knopf ist für Tastatur
+			    und Vorlesehilfe und wirkt wie ein Tipp: Das Ei kippelt und klopft, Mochipo wird gestreichelt
+			    oder im stolzen Moment gelobt (M4.2) */}
+			{alive && (
 				<button
 					type="button"
 					class="visually-hidden"
-					onClick={() => director.stroke("belly")}
+					onClick={() => game.stage.value?.pet(egg ? "belly" : "head")}
 				>
-					{t("home.egg")}
+					{egg ? t("home.egg") : t("home.pet")}
 				</button>
 			)}
 
