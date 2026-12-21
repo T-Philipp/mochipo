@@ -159,7 +159,6 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - **Installationshinweis:** Im Querformat und bei 320 px Breite verdeckt die Karte das Ei weitgehend (Philipp, 2026-12-21: passt so). Antwortet ein Fenster, zeigt ein zweites, schon offenes sie weiter. Die Abläufe im Hook sind nur im Browser nachgestellt, nicht in Vitest; der End-to-End-Test sieht die Karte nie (Desktop-Kennung).
 - **Karten auf dem Hauptbildschirm** (Erinnerungskarte, „Neu anfangen“; Klasse `farewell`) messen ihre Breite an der Spalte. In einem niedrigen Fenster (kleines iPhone mit den Leisten von Safari, 375 × 553) wird die Karte dadurch hoch. Der Installationshinweis misst sich am Fenster.
 - **Querformat auf dem Handy:** Die Karten verdecken den Hauptbildschirm fast ganz.
-
 - **Challenge nur bei Bildern:** Bekämen nur Bilder eine Challenge und die Seite nicht, löscht der Worker den Merker nach dem nächsten echten Seitenaufruf, die Drosselung auf eine Meldung je Stunde beginnt neu, und die App lädt bei jedem Wegsehen neu (`noteChallenge`, `pageAfterChallenge` in `src/sw/worker.ts`). Heute ausgeschlossen, weil die Regel „Bypass assets“ `/figuren/` ausnimmt.
 
 ### Wissenswert
