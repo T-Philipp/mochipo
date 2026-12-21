@@ -137,7 +137,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 ### Prüfpunkt P4: Testwoche mit der Familie
 
 - [x] Vorher: Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`). Ergebnis 2026-12-21 (frischer Subagent über alle Dokumente und READMEs): Es fehlten die Bestätigung zum abgebrochenen Einfall, die Bewertung der Blasen, die Ei-Übersicht und einzelne Prüfungen der Testwoche; alles unten und in M5 nachgetragen
-- [ ] Vorher von Philipp bestätigt: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
+- [x] Vorher von Philipp bestätigt: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche. Ergebnis 2026-12-21: ja
 - [x] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie. Entschieden: weiter mit jedem Push auf `main`; Pull Requests mit CI-Kette stehen unter „Spätere Versionen“ in `docs/konzept.md`
 - [x] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt. Ergebnis: Der Text unter „Info und Datenschutz“ genügt, kein Impressum
 - [x] Vorher von Philipp im Vercel-Dashboard geprüft: Nutzung der Inhalte zum Trainieren von KI-Modellen abgewählt (der Hobby-Tarif erlaubt sie, das passt nicht zu „nur für Menschen“). Wo: Team Settings (nicht Account Settings) → Data Preferences, von Opt-In auf Opt-Out; je Projekt auch unter Project Settings; wirkt nur ab dem Zeitpunkt der Wahl. Ergebnis: Der Schalter „Improve models with my data“ war schon aus
