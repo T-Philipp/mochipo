@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	crackStage,
 	EGG,
-	eggStirring,
 	HATCH,
 	HATCH_BURST,
 	hatchFrame,
@@ -89,22 +88,6 @@ describe("Schlüpfen", () => {
 			last = now;
 		}
 		expect(turns / 2).toBeLessThanOrEqual(2);
-	});
-});
-
-describe("Regt sich das Ei?", () => {
-	const still = { value: 0, velocity: 0 };
-
-	it("steht still, solange es nicht kippelt und das Baby ruht", () => {
-		expect(eggStirring(still, 5, 0, 0)).toBe(false);
-		expect(eggStirring({ value: 0.002, velocity: 0.01 }, 5, 0, 0)).toBe(false);
-	});
-
-	it("regt sich, wenn es kippelt oder das Baby schaut oder drückt", () => {
-		expect(eggStirring({ value: 0.05, velocity: 0 }, 5, 0, 0)).toBe(true);
-		expect(eggStirring({ value: 0, velocity: -0.5 }, 5, 0, 0)).toBe(true);
-		expect(eggStirring(still, 5, 6, 0)).toBe(true);
-		expect(eggStirring(still, 5, 0, 6)).toBe(true);
 	});
 });
 

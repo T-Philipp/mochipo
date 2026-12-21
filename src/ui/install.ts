@@ -35,7 +35,7 @@ function standalone(): boolean {
  * iPhone oder iPad (auch iPad mit Desktop-Kennung), gleich in welchem Browser: Alle laufen
  * dort auf Safaris Unterbau.
  */
-function appleMobile(): boolean {
+export function appleMobile(): boolean {
 	const agent = navigator.userAgent;
 	return (
 		/iPhone|iPad|iPod/.test(agent) ||

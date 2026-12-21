@@ -10,7 +10,6 @@ import {
 	FOAM,
 	type Foam,
 	foamMark,
-	foamMoving,
 	keepsakeMark,
 	shadowOf,
 	spawnFoam,
@@ -70,13 +69,10 @@ describe("Schaum", () => {
 		const foams: Foam[] = [];
 		spawnFoam(foams, 0, 0.5, 0.5);
 		const foam = foams[0] as Foam;
-		expect(foamMoving(foams)).toBe(true);
 		expect(foamMark(foam, rig).half).toBe(0);
 		stepFoams(foams, FOAM.grow);
-		expect(foamMoving(foams)).toBe(false);
 		expect(foamMark(foam, rig).alpha).toBe(1);
 		foam.rinse = 0;
-		expect(foamMoving(foams)).toBe(true);
 		stepFoams(foams, FOAM.pop / 2);
 		expect(foamMark(foam, rig).alpha).toBeCloseTo(0.5);
 		stepFoams(foams, FOAM.pop);

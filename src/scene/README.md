@@ -11,7 +11,6 @@ Was man von Mochipo sieht und hört. Hintergründe sind Bilder im Dokument, dar�
 | `feel.ts` | wie sich Mochipo bewegt und anfühlt: Federn, Raten, Stupse, Wellen, Blick, Blinzeln, Einfälle (reine Daten) |
 | `marks.ts` | was auf und unter dem Körper liegt: Schatten mit Schimmer, Schaum, Bissen, Decke, Andenken (rein) |
 | `spots.ts` | Flecken auf dem Gelee: Plätze, welcher unter Finger oder Schwamm liegt, wie sie aussehen (rein) |
-| `pace.ts` | Takt der Bühne: 30 Bilder je Sekunde in Ruhe, jedes Bild bei einem Anlass (`lively`) (rein) |
 | `load.ts` | Laden aus `public/figuren/` (`FIGURES_BASE`): Figuren, Effekt-Bild, Gegenstände; die Bilder der Gegenstände nach Bedarf, ein fehlendes einmal gemeldet |
 | `parts.ts` | Teile einer Figur, fertig zum Zeichnen: Gitter und Texturen je Ebene, Ausschnitte der Effekt-Bilder |
 | `gl.ts` | WebGL-Hilfen: ein Programm, Umfärben, Kantenglättung für Gezeichnetes |

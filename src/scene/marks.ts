@@ -167,10 +167,6 @@ export function stepFoams(foams: Foam[], seconds: number) {
 	}
 }
 
-/** Bewegt sich Schaum gerade (er wächst oder zerplatzt)? Steht er still, genügt der ruhige Takt. */
-export const foamMoving = (foams: readonly Foam[]) =>
-	foams.some((foam) => foam.age < FOAM.grow || foam.rinse !== undefined);
-
 /** Wo und wie ein Häufchen Schaum zu sehen ist. */
 export function foamMark(foam: Foam, rig: Rig): Mark {
 	const grown = Math.min(1, foam.age / FOAM.grow);

@@ -4,7 +4,6 @@ import {
 	createProp,
 	glideTo,
 	insideDome,
-	isMoving,
 	launch,
 	nudge,
 	PHYSICS,
@@ -293,64 +292,6 @@ describe("Aufprall zu hören", () => {
 			expect(resting).toBeGreaterThan(PHYSICS.restSpeed);
 			expect(thuds(resting, seconds), String(seconds)).toBe(false);
 		}
-	});
-});
-
-describe("Bewegt sich etwas? (Takt der Bühne)", () => {
-	it("ruht, was liegt, hängt oder am Platz sitzt", () => {
-		const lying = createProp("thing", 0, 0);
-		run(lying, bowl, open, 2);
-		expect(isMoving(lying)).toBe(false);
-		const rolled = createProp("ball", 0, 0, 0.5);
-		run(rolled, ball, open, 6);
-		expect(rolled.resting).toBe(true);
-		expect(isMoving(rolled)).toBe(false);
-		const shelf = createProp("fixed", 0, 0, 0.6);
-		run(shelf, bowl, open, 2);
-		expect(isMoving(shelf)).toBe(false);
-		const bird = createProp("flyer", 0, 0, 0.5);
-		run(bird, bowl, open, 2);
-		expect(isMoving(bird)).toBe(false);
-	});
-
-	it("bewegt sich, was erscheint, fällt, rollt, fliegt, gehalten oder gegessen wird", () => {
-		// Eben aufgetaucht: ploppt noch auf
-		expect(isMoving(createProp("thing", 0, 0))).toBe(true);
-		const falling = createProp("ball", 0, 0, 0.5);
-		run(falling, ball, open, 0.1);
-		expect(isMoving(falling)).toBe(true);
-		const held = createProp("thing", 0, 0);
-		run(held, bowl, open, 2);
-		held.grip = { x: 0.2, h: 0.3 };
-		expect(isMoving(held)).toBe(true);
-		const eaten = createProp("thing", 0, 0);
-		run(eaten, bowl, open, 2);
-		eaten.consumed = { x: 0, y: 0.3, age: 0 };
-		expect(isMoving(eaten)).toBe(true);
-		const leaving = createProp("thing", 0, 0);
-		run(leaving, bowl, open, 2);
-		leaving.leaving = true;
-		expect(isMoving(leaving)).toBe(true);
-		const bird = createProp("flyer", 0, 0, 0.5);
-		run(bird, bowl, open, 2);
-		glideTo(bird, { x: 0.4, h: 0.6 }, 1);
-		expect(isMoving(bird)).toBe(true);
-		const blossom = createProp("petal", 0, 0, 1);
-		run(blossom, bowl, open, 1);
-		expect(isMoving(blossom)).toBe(true);
-		const bubble = createProp("bubble", 0, 0);
-		run(bubble, bowl, open, 1);
-		expect(isMoving(bubble)).toBe(true);
-	});
-
-	it("bewegt sich nach einem Stups, bis der Ball wieder liegt", () => {
-		const prop = createProp("ball", 0, 0);
-		run(prop, ball, open, 2);
-		expect(isMoving(prop)).toBe(false);
-		nudge(prop, 1);
-		expect(isMoving(prop)).toBe(true);
-		run(prop, ball, open, 8);
-		expect(isMoving(prop)).toBe(false);
 	});
 });
 

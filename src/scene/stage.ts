@@ -60,7 +60,6 @@ import {
 	crackStage,
 	EGG,
 	EGG_FIGURE,
-	eggStirring,
 	HATCH,
 	HATCH_BURST,
 	HATCHED_STEPS,
@@ -124,7 +123,6 @@ import {
 	causticColor,
 	type Foam,
 	foamMark,
-	foamMoving,
 	KEEPSAKE_SLOTS,
 	keepsakeMark,
 	type Mark,
@@ -156,7 +154,6 @@ import {
 } from "./moments";
 import { MOODS, type Mood } from "./moods";
 import { calm, dampingFor, MOTIONS, type Motion } from "./motion";
-import { createPace, isDue, lively } from "./pace";
 import {
 	buildParts,
 	EFFECT_UVS,
@@ -177,7 +174,6 @@ import {
 	centerOf,
 	createProp,
 	glideTo,
-	isMoving,
 	launch,
 	nudge,
 	type Prop,
@@ -478,11 +474,6 @@ export function createStage(options: StageOptions): Stage {
 	let once: { clip: ClipName; time: number } | undefined;
 	let clipTime = 0;
 	let reaction: (Reaction & { until: number }) | undefined;
-	/**
-	 * Eben hat sich etwas geändert, das ausschwingt, ohne Reaktion zu sein (neue Stimmung, neue
-	 * Figur, ein Stups): Das nächste Bild gilt als lebhaft (`lively`).
-	 */
-	let stirred = false;
 	let idleIn = 4;
 	/** Bis hierhin beschäftigt sich jemand mit Mochipo; dann kommen Einfälle öfter. */
 	let attentiveUntil = 0;
@@ -625,7 +616,6 @@ export function createStage(options: StageOptions): Stage {
 	// --- Schleife ---
 	let handle = 0;
 	let last = performance.now();
-	const pace = createPace();
 
 	// --- Kleine Helfer ---
 	const tempoAt = (weight: number) =>
@@ -977,7 +967,6 @@ export function createStage(options: StageOptions): Stage {
 		if (shown !== next) {
 			shown = next;
 			shownName = wanted.figure;
-			stirred = true;
 			// Wer fort ist, bleibt es, auch wenn sein Bild erst jetzt geladen ist
 			if (departed === true) departed = wanted.figure;
 			if (departed !== wanted.figure) departed = undefined;
@@ -1059,10 +1048,7 @@ export function createStage(options: StageOptions): Stage {
 		if (index === undefined) return false;
 		const before = spotTarget;
 		spotTarget = index;
-		if (options.onSpot(at)) {
-			stirred = true;
-			return true;
-		}
+		if (options.onSpot(at)) return true;
 		spotTarget = before;
 		return false;
 	}
@@ -1073,7 +1059,6 @@ export function createStage(options: StageOptions): Stage {
 	 * Vorlesehilfe).
 	 */
 	function tapped(zone: TouchZone, aside: number) {
-		stirred = true;
 		// Das Ei kippelt weg von der Hand, das Baby schaut kurz heraus
 		if (shownName === EGG_FIGURE) {
 			if (!hatching) {
@@ -2417,26 +2402,6 @@ export function createStage(options: StageOptions): Stage {
 	}
 
 	// --- Schleife ---
-	/**
-	 * Braucht gerade etwas jedes Bild des Bildschirms? Für die Haltung der Stimmung allein genügt
-	 * der ruhige Takt (`pace.ts`).
-	 */
-	const stirring = () =>
-		lively({
-			touch: finger !== undefined || watchedScreen !== undefined,
-			acting: once !== undefined || reaction !== undefined,
-			glancing: time < lookUntil,
-			walking: Math.abs(standTarget - standX) > FEEL.arrived,
-			moment:
-				inMoment() ||
-				light !== undefined ||
-				glow !== undefined ||
-				sparks !== undefined,
-			body: bite !== undefined || ripples.length > 0 || foamMoving(foams),
-			egg: eggStirring(rock, time, peekUntil, pushUntil),
-			props: [...props.values()].some(({ prop }) => isMoving(prop)),
-		});
-
 	/** Rechnet und zeichnet ein Bild. */
 	function step(now: number) {
 		const seconds = Math.min(
@@ -2463,9 +2428,7 @@ export function createStage(options: StageOptions): Stage {
 	}
 
 	function frame(now: number) {
-		const due = isDue(pace, now, stirred || stirring());
-		stirred = false;
-		if (due) step(now);
+		step(now);
 		// Endet die Bühne während dieses Bildes (aus einem Rückruf), keine weitere Runde
 		if (!destroyed) handle = requestAnimationFrame(frame);
 	}
@@ -2495,7 +2458,6 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setMood(name, quiet = false) {
 			mood = MOODS[name];
-			stirred = true;
 			repeating = mood.repeat ? mood.cue : undefined;
 			loopsHeard = 0;
 			if (!quiet && !voiceless())
@@ -2779,7 +2741,6 @@ export function createStage(options: StageOptions): Stage {
 		scrubSpot(progress, at) {
 			scrubbed = clamp(progress, 0, 1);
 			if (scrubbed === 0 || !shown) return;
-			stirred = true;
 			// Gemeint ist der Fleck, der dem Schwamm jetzt am nächsten ist; ohne Ort der bisherige
 			if (!at && spotTarget !== undefined && spotsOn[spotTarget]) return;
 			const { rig } = shown;

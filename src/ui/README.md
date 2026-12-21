@@ -16,6 +16,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `screens/Companions.tsx` | „Bisherige Gefährten“ als Fotoalbum: Reiter je Seite (Erinnerungen, Stufen, Geheim) mit Fortschritt, Fotos der Formen; Stile in `screens/companions.css` |
 | `screens/Settings.tsx` | Einstellungen als `overlay`: Lautstärke, Vibration, Urlaubs-Modus, Installation, Info und Datenschutz |
 | `offline.ts` | Seite der App zum Service Worker (Worker in `src/sw/`, Nachrichten als Typen aus `src/sw/rules.ts`): anmelden (nur im Build), neue Version beim Wegsehen aktivieren und still neu laden, beim Zurückkommen ab und zu nach einer neuen fragen, gebrauchte Figur melden (`keepFigures`) |
+| `edges.ts` | Ränder des Bildschirms: bis unter Status- und Navigationsleiste (`viewport-fit=cover`) nur auf iPhone und iPad, auf Android hält der Browser die Leisten frei |
 | `install.ts` | Installation: merkt sich den Dialog des Systems (`beforeinstallprompt`), erkennt Safari auf iPhone und iPad, Android und die installierte App; dauerhaft angeboten nur in den Einstellungen. Wer den einmaligen Hinweis bekommt, regelt `hintFor` |
 | `icons.tsx` | Symbole der Bedienung als SVG, ohne Schrift; dazu kleine Zeichnungen für den Status |
 | `app.css` | Layout der Shell, die Kartensprache (Tinte, Karte, Mulde, Glanz), die Farben der Bereiche (`data-tone` setzt `--tone`), Gelee-Knopf `.round`, Kachel `.tile` und alle Stile der Einstellungen; beschrieben in `docs/design.md`. Die Szene dahinter kommt aus `src/scene/` |

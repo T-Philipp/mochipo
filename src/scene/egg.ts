@@ -173,24 +173,6 @@ export function hatchFrame(age: number, sway = 1): HatchFrame {
 	};
 }
 
-/** Das Ei steht still: Ausschlag (Bogenmaß) und Tempo des Kippelns liegen darunter. */
-const ROCK_STILL = { value: 0.003, velocity: 0.02 } as const;
-
-/** Regt sich das Ei gerade: kippelt es, oder schaut oder drückt das Baby darin? */
-export function eggStirring(
-	rock: { readonly value: number; readonly velocity: number },
-	time: number,
-	peekUntil: number,
-	pushUntil: number,
-): boolean {
-	return (
-		time < peekUntil ||
-		time < pushUntil ||
-		Math.abs(rock.value) > ROCK_STILL.value ||
-		Math.abs(rock.velocity) > ROCK_STILL.velocity
-	);
-}
-
 /**
  * Splitter springen an den Rissen ab: so weit vor dem Ei, Tempo zur Seite, nach oben und
  * Drehung je [von, Spanne]. Sie rieseln am Ei herab und landen nah davor, nicht quer über die
