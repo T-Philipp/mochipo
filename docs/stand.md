@@ -8,7 +8,6 @@
 - **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
   - bestätigen: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
-  - vor P4 entscheiden: Dauer der Sperre beim Baden nach dem Nachgeben (offene Frage unten)
   - vor P4 ansehen: die Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“), ob „Teilen“ in Safari direkt zu sehen ist
   - vor P4 im Vercel-Dashboard nachsehen: ob die Firewall-Regel „Bypass“ auch `/fonts/` umfasst (`README.md`, „Nur für Menschen“)
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
@@ -21,7 +20,7 @@
   - **Emotionen erklären das Spiel:** Mochipo zeigt die Folgen jeder Handlung, ein Wiki ist nicht nötig. Der Tod bleibt für die, die es bewusst ignorieren; der Weg dahin soll unterhaltsam sein (etwa „beleidigt“).
   - **Hinterfragen statt festnageln:** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten, wenn sie anstehen und er das Ergebnis sehen kann, weil sich Balancing und Details bis Version 1 noch oft ändern.
 - **Code:** Jeder Ordner unter `src/` sowie `blender/` und `tools/` hat eine `README.md` mit seinen Dateien, der Technik und ihren Stolperstellen; Architektur und Betrieb stehen in `README.md`.
-  - `src/core/` Spielkern, rein (Regelversion 15; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
+  - `src/core/` Spielkern, rein (Regelversion 16; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
   - `src/scene/` Szene in WebGL 2: Bühne, Figuren, Ausdruck, Effekte, Klang und Musik; Hintergründe als SVG in `src/scene/backdrops/`
   - `src/ui/` App: Hauptbildschirm `screens/Home.tsx`; Status, Gefährten und Einstellungen als Karten (`nav.ts`); Sitzung, Regie, Spiele, Wünsche, Essen, Baden usw. in `src/ui/game/`
   - `src/store/` Speicher (IndexedDB über `idb`), `src/sw/` Service Worker (gebaut als `/sw.js`), `src/i18n/` Texte (`de.ts` ist die Referenz)
@@ -44,7 +43,7 @@
 
 ## Nächste Schritte
 
-1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Sperre beim Baden, Karten des Installationshinweises, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
+1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Karten des Installationshinweises, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
 2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Messwerte
@@ -96,15 +95,6 @@ Abkürzungen: Nach dem Tod und in einer Pause springt die Uhr, statt jede Minute
 **Lebenslauf-Simulator:** 1.700 Leben (17 Profile × 100 Startwerte) in rund 40 Sekunden auf einem Kern (Arbeits-Mac). Unterschiede unter rund zehn Prozentpunkten sind bei 100 Startwerten Rauschen. „Berufstätig“ und „Wochenendpause“ kommen planmäßig um 6:30, genau zur Aufwachzeit; ihr Ergebnis steht auf der Kante. Der Bot kommt manchmal in der Minute, in der Mochipo einschläft; dann lehnt der Kern Spielen oder Loben ab – gewollt, der Bericht zeigt es unter „Prüfung der Bots“.
 
 ## Offene Fragen an Philipp
-
-### Wie lange lässt sich Mochipo nach dem Nachgeben nicht waschen? (vor P4)
-
-Heute 30 Minuten (`whining.holdoutMinutes.wash` in `balance.ts`). Gedanke dahinter: Nachgeben soll eine Folge haben, die man spürt („der Fleck bleibt“), aber der Weg zurück soll sichtbar sein. Ein Besuch dauert bei einem Kind meist wenige Minuten: 30 Minuten heißen „in diesem Besuch nicht mehr“, beim nächsten ist die Sperre ohnehin um. Wer dranbleibt, lernt bei 30 Minuten nichts, er gibt auf. Flecken haben sonst keine Folge im Kern.
-
-- **(a) 5 Minuten – Empfehlung** (mit dem deutlichen Nein im Bad ginge auch 3): Lang genug für eine Folge (die Blase bleibt leer, Mochipo zeigt im Bad den Trotz), kurz genug, dass ein Kind es im selben Besuch nach etwas anderem noch einmal versuchen kann. Passt zu „Emotionen erklären das Spiel“: erst das Nein, dann geht es wieder.
-- **(b) 10 Minuten:** deutlicher, aber im selben Besuch erleben es nur noch wenige.
-- **(c) 30 Minuten lassen:** Die Sperre ist inzwischen zu sehen (✕ am Schwamm, trotziger Blick, Mochipo schiebt den Schwamm weg).
-- Die Medizin (`holdoutMinutes.medicine`, 60 Minuten, „länger krank“) bleibt: Dort ist die lange Dauer die gewollte Folge. Jede Änderung ist eine neue Regelversion.
 
 ### Sperrfrist der Pause (in M5.1)
 
@@ -181,6 +171,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
 
+- **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · P4 vorbereiten: Sperre beim Baden, Firewall, Installationshinweis** · Philipp: Sperre nach dem Nachgeben beim Baden 5 statt 30 Minuten (Regelversion 16, Simulator neu gerechnet, Unterschiede im Rauschen). Die Firewall-Regel „Bypass assets“ nennt `/fonts/` nicht; Philipp trägt es ein. Karten des Installationshinweises als Bildschirmfotos gezeigt (iPhone, Android, 320 px) · offen: `/fonts/` in der Firewall, Philipps Blick auf die Karten
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.4 Doku entdoppeln** · Jede Tatsache an einer Stelle: Konzept nur noch Regeln (38 statt 67 KB), Animationen, Screens und Begrüßung im Design, Technik in den READMEs (Architektur und Betrieb in `README.md`, Format der Ebenen in `src/scene/`, Datenmodell in `src/store/`, Texte in `src/i18n/`, Hinweise für den Kern in `src/core/`), `docs/i18n.md` und `docs/bilder/` entfallen, „Auf später gelegt“ entfällt zugunsten von Roadmap und „Spätere Versionen“, `CLAUDE.md` angepasst. Ein frischer Subagent hat alt gegen neu abgeglichen; eine verlorene Tatsache und zwei Verweise behoben · offen: P4; Ei-Übersicht beim nächsten Rendern ansehen
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · Rückmeldung zum Aufräumen: volle Bildrate, Leisten auf Android** · Philipp: 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig, auf dem A16 ist Android schon deutlich flüssiger, nur der App-Drawer hakt noch leicht. Bei einem Freund (installiert, drei Knöpfe) verdecken die Leisten das Spiel. Gebaut: Der ruhige Takt (`pace.ts`) ist samt allem, was nur ihm diente, entfernt, im Build 60 Bilder/s und 0 Paint/s in Ruhe. `viewport-fit=cover` setzt nur noch `src/ui/edges.ts` auf iPhone und iPad. Neue Aufgabe M4.4 „Doku entdoppeln“ mit Änderungen an `CLAUDE.md` · offen: M4.4; Leisten am Gerät des Freundes ungeprüft
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.3 abgeschlossen: Doku verdichtet, Prüfung des Aufräumens** · Zwei frische Subagenten haben die beiden großen Aufräum-Commits geprüft. Kern bis Blender: keine Verhaltensänderung (alter und neuer Kern nebeneinander über 460 Zufallsleben, rund 7,5 Millionen Vergleiche, null Abweichungen; alte Spielstände ebenso). Bühne und Oberfläche: ein Fehler – die Zeilen über Mochipo (neue Form, „Mochipo wird alt“, Fund, Begrüßung) blieben nach Ablauf unsichtbar für Vorlesehilfen stehen; jetzt entfernt sich jede Zeile nach ihrer Zeit selbst (`Callout` in `src/ui/game/Callouts.tsx`), im Build nachgeprüft. Dazu `migrate` reicht einen vollständigen Zustand unverändert durch, alte Weiterleitungen im Kern entfernt. Doku verdichtet: `stand.md` von 409 auf 36 KB, Entscheidungslog nach Themen mit allen gültigen Entscheidungen samt Gründen (116 auf 65 KB), Roadmap von 112 auf 21 KB, Konzept und Design ohne Verlauf und gegen den Code geprüft; 21 Bilder in `docs/bilder/`, die kein Dokument mehr nennt, entfernt. End-to-End-Test grün: 2 von 2 in 14,9 Minuten, gepflegtes Leben 42 Tage über Wirbelwind, Strubbelkopf und Tobekatze bis zum Senior, 215 Besuche, keine Pflege ohne Wirkung. Bekannt, nicht geändert: Scheitert die erste Figur beim Start, steht der Fehler zweimal in der Konsole · offen: P4

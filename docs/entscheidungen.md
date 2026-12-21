@@ -221,7 +221,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Sauberkeit mit zwei Ursachen, eine Blase.** Häufchen macht man im Zimmer weg, Schmutz am Mochipo wäscht man im Bad ab. Die Sauberkeits-Blase zeigt beides zusammen und führt zuerst zu den Häufchen. *Warum:* Eine fünfte Blase „wäre ja Quatsch“.
 
-**Flecken.** Nur durch Spielen (auch Kochen), Ballwürfe und Naschen, also nur, wenn jemand da ist; höchstens drei. Flecken sind kein Pflegefehler und machen nicht krank; ab zwei ist Mochipo etwas unzufrieden. Im Bad gehen sie mit dem Schwamm einzeln ab (kurze Striche oder Antippen), mit Schaum; der letzte bringt Seifenblasen und Freude. Wer beim Quengeln ums Baden nachgibt, kann Mochipo eine Weile nicht waschen; die Sperre ist im Bad zu sehen. *Warum:* Wer weg ist, wird nicht bestraft; baden soll Freude machen.
+**Flecken.** Nur durch Spielen (auch Kochen), Ballwürfe und Naschen, also nur, wenn jemand da ist; höchstens drei. Flecken sind kein Pflegefehler und machen nicht krank; ab zwei ist Mochipo etwas unzufrieden. Im Bad gehen sie mit dem Schwamm einzeln ab (kurze Striche oder Antippen), mit Schaum; der letzte bringt Seifenblasen und Freude. Wer beim Quengeln ums Baden nachgibt, kann Mochipo kurz nicht waschen; die Sperre ist im Bad zu sehen. Kurz (2026-12-21: 5 statt 30 Minuten), damit ein Kind es im selben Besuch nach etwas anderem noch einmal versuchen kann: erst das deutliche Nein, dann geht es wieder; bei 30 Minuten gab auf, wer dranblieb. *Warum:* Wer weg ist, wird nicht bestraft; baden soll Freude machen.
 
 ## Bedienung und Oberfläche
 

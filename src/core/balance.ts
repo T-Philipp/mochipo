@@ -13,7 +13,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 15;
+export const RULES_VERSION = 16;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -471,8 +471,12 @@ const values = {
 		/** Nach der zu kurzen Nacht: Laune beim Aufwachen, und so lange sieht es morgens müde aus. */
 		groggyMood: -1,
 		groggyMinutes: HOUR,
-		/** Nachgeben beim Baden oder bei der Medizin: so lange lässt es das nicht zu. */
-		holdoutMinutes: { wash: 30, medicine: HOUR },
+		/**
+		 * Nachgeben beim Baden oder bei der Medizin: so lange lässt es das nicht zu. Beim Baden
+		 * kurz, damit ein Kind es im selben Besuch noch einmal versuchen kann; bei der Medizin ist
+		 * „länger krank“ die gewollte Folge.
+		 */
+		holdoutMinutes: { wash: 5, medicine: HOUR },
 	},
 
 	careMistakes: {
