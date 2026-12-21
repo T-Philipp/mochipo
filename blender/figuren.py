@@ -8,7 +8,7 @@ Je Form aus `formen.py` (Silhouette, Farbe, Merkmale, Blättchen):
 - Augen je Zustand (`EYES`), zugeschnitten auf den Augenbereich; die Glanzpunkte als eigenes
   Bild, damit sie beim Verformen und unter dem Lid nicht mitverzerren
 - `figur.json`: Beschreibung im Ebenen-Format (siehe `src/scene/figure.ts` und
-  `docs/konzept.md`, „Format der Ebenen“)
+  `src/scene/README.md`, „Format der Ebenen“)
 
 Dazu das Ei (`render_egg`) und einmal für alle Formen die Effekt-Elemente und Gegenstände
 (`gegenstaende.py`).
@@ -350,7 +350,7 @@ CRACK_LIGHT = {"thicker": 2.4, "color": (1.0, 0.93, 0.68), "emit": 4.0}
 def render_egg():
     """Das Ei als Figur: das Baby darin in drei Fassungen, die Schale mit Tupfen darüber, Risse als
     Auswahl-Ebene in Stufen und das Licht in den Rissen. Ohne Augen und Mund; das Format erlaubt
-    das. Dazu ganze Bilder für die Übersicht `docs/bilder/ei-m3.19.png`."""
+    das. Dazu ganze Bilder für die Übersicht des Eis (`figuren.sh`)."""
     target = os.path.join(out_dir, EGG_NAME)
     os.makedirs(target, exist_ok=True)
     look = ei["build_scene"]({**ei["BABY"], "scale": EGG["inside_scale"]})

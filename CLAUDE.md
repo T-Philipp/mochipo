@@ -18,17 +18,19 @@ Das Repository ist die einzige verbindliche Quelle. Was nicht hier steht, gilt n
 | `docs/stand.md` | aktueller Stand, nächste Schritte, Sitzungsprotokoll | **jede** Arbeitssitzung |
 | `docs/roadmap.md` | alle Meilensteine und Aufgaben mit Status | **jede** Arbeitssitzung, die eine Aufgabe berührt |
 | `docs/entscheidungen.md` | Entscheidungslog | bei jeder neuen Entscheidung |
-| `docs/konzept.md` | Spielkonzept, Mechanik, Balancing, Architektur | wenn sich das Konzept ändert (nur nach Entscheidung) |
-| `docs/i18n.md` | Regeln für Texte und Übersetzbarkeit | selten |
-| `docs/design.md` | Stand des Entwurfs: Look, Orte, Abläufe, Animationen | wenn sich der Entwurf ändert |
+| `docs/konzept.md` | Regeln des Spiels, Mechanik, Balancing, spätere Versionen | wenn sich das Konzept ändert (nur nach Entscheidung) |
+| `docs/design.md` | Look, Bedienung, Orte, Abläufe, Klang, Animationen | wenn sich der Entwurf ändert |
+| `README.md` oben und in den Ordnern (außer `public/` und `e2e/`) | Architektur und Betrieb; Technik, Dateien und Stolperstellen neben dem Code (etwa Format der Ebenen in `src/scene/`, Texte und Übersetzung in `src/i18n/`) | wenn sich der Code ändert |
 | `docs/balancing.md` | Bericht des Lebenslauf-Simulators | nie von Hand: `npm run lifesim` schreibt ihn |
+
+Jede Tatsache steht an genau einer Stelle, anderswo höchstens ein Verweis. Bilder einzelner Meilensteine kommen nicht ins Repo.
 
 ## Pflichtablauf jeder Arbeitssitzung
 
 ### Beim Start
 
 1. `git pull` – immer zuerst den neuesten Stand holen. Die letzte Sitzung kann auf einem anderen Gerät gelaufen sein. In einem frischen Klon reicht `npm install`: Es richtet automatisch den Git-Hook (Doku-Wächter) ein und lädt Chromium für Playwright (`tools/setup.ts` über das npm-Skript `prepare`). Läuft Node nicht in Version 26, bricht `npm install` mit einer klaren Meldung ab (`.npmrc`: `engine-strict`).
-2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md` und `docs/entscheidungen.md`.
+2. Lies `docs/stand.md` und `docs/roadmap.md`, bei Bedarf `docs/konzept.md`, `docs/design.md`, `docs/entscheidungen.md` und die README des Ordners, in dem du arbeitest.
 3. Arbeite an der nächsten offenen Aufgabe in der Reihenfolge von `docs/roadmap.md`. Strikte Reihenfolge: Nichts beginnen, solange eine Aufgabe oder ein Prüfpunkt davor nicht erledigt ist. Prüfpunkte nimmt nur Philipp ab.
 4. Setze ihren Status in `docs/roadmap.md` auf `in Arbeit · <Werkzeug> · <Datum>`.
 
@@ -60,7 +62,7 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 - Stack: Vite, TypeScript, Preact mit `@preact/signals`, WebGL 2 (Ebenen aus Blender, im Browser verformt), IndexedDB über `idb`, Service Worker/Manifest, Vitest, Playwright. Paketmanager **npm**, Linter und Formatter **Biome**. Hosting: Vercel, Domain `mochipo.tavra.de`.
 - **Der Spielkern (`src/core/`) ist rein:** keine Zugriffe auf DOM, Speicher, Uhr, `Math.random` oder Netzwerk. Alles kommt als Parameter herein. Jede Logikänderung im Kern braucht Tests.
 - **Alle Balancing-Zahlen** stehen zentral in `src/core/balance.ts`, nirgends sonst.
-- **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `docs/i18n.md`.
+- **Keine hart codierten UI-Texte.** Alles läuft über `src/i18n/` – siehe `src/i18n/README.md`.
 - **Nur für Menschen:** `robots.txt` sperrt alles, Header `X-Robots-Tag: noindex, nofollow`, KI-Bots in der Vercel-Firewall blockiert, kein Tracking, keine Analyse, keine Ressourcen von fremden Servern (auch keine Webfonts von dort). Schriften nur als eigene Datei auf `mochipo.tavra.de`, frei nutzbar (etwa OFL), Lizenz liegt daneben (Philipp, 2026-12-19, CL).
 - Vor jedem Commit: `npm run check` (Typprüfung, Biome, i18n, Tests) muss grün sein. Der Doku-Wächter (`tools/doc-guard.ts`) lässt Commits mit Änderungen in `src/`, `blender/` oder `tools/` nur zu, wenn `docs/stand.md` mitgeändert ist – lokal per Git-Hook, auf GitHub in der CI.
 - **End-to-End-Test** (`npm run e2e`, rund 20 Minuten, `e2e/`): nicht vor jedem Commit und nicht bei jedem Push, sondern wenn es Sinn ergibt – etwa beim Abschluss eines Meilensteins (Philipp, 2026-12-17). Auf GitHub nur auf Knopfdruck (Actions → End-to-End-Test).
@@ -78,13 +80,12 @@ Ein Stand, der nicht committet und gepusht ist, existiert für die nächste Sitz
 
 ```
 CLAUDE.md  README.md
-docs/        Konzept, Roadmap, Stand, Entscheidungen, Design, Balancing, i18n, Formen, Bilder
+docs/        Stand, Roadmap, Konzept, Design, Entscheidungen, Balancing
 src/core/    Spielkern: reine Funktionen + Tests
 src/i18n/    Texte je Sprache (de.ts ist die Referenz)
 src/store/   IndexedDB-Adapter
 src/sw/      Service Worker (offline, Aktualisierung), gebaut als /sw.js
 src/scene/   Szene in WebGL 2: verformte Ebenen, Animationen und Ausdrücke als Daten
-src/spike/   Werkbank als Entwickler-Werkzeug (/?durchstich), läuft auf src/scene/, entfällt in M4.3 vor der Testwoche
 src/ui/      Preact-Screens und Komponenten
 public/      Manifest, Icons, robots.txt, figuren/
 blender/     Python-Skripte der Grafik-Pipeline

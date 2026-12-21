@@ -6,7 +6,7 @@ import type { MessageKey, ParamsFor, Widen } from "./types";
 /** Struktur aller Sprachen. Die Texte selbst sind frei, nur die Schlüssel sind fest. */
 export type Messages = Widen<typeof de>;
 
-/** Alle verfügbaren Sprachen. Neue Sprache: Datei anlegen und hier eintragen (siehe docs/i18n.md). */
+/** Alle verfügbaren Sprachen. Neue Sprache: Datei anlegen und hier eintragen (siehe src/i18n/README.md). */
 export const locales = { de } as const satisfies Record<string, Messages>;
 export type Locale = keyof typeof locales;
 

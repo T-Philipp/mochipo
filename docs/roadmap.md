@@ -79,7 +79,7 @@ Die Übersicht steht in der Reihenfolge der Abarbeitung. Die Nummern erledigter 
 | M4.1 | Geräusche | P3 | erledigt |
 | M4.2 | Barrierearmut | P3 | erledigt |
 | M4.3 | Großes Aufräumen vor der Testwoche | M4.1, M4.2 | erledigt |
-| M4.4 | Doku entdoppeln | M4.3 | offen |
+| M4.4 | Doku entdoppeln | M4.3 | erledigt |
 | **P4** | **Prüfpunkt: eine Testwoche mit der Familie** | M4.1–M4.4 | offen |
 | M5.1 | Balancing aus der Testwoche | P4 | offen |
 | M5.2 | Push-Nachrichten: Entscheidung nach der Testwoche | P4 | offen |
@@ -127,12 +127,12 @@ Steht nach M4.1 und M4.2 und vor der Testwoche P4. Ab der Testwoche zählt nur n
 
 Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem Release; die Doku soll Claude sofort den Überblick geben, ohne doppelt zu führen, was anderswo steht. Jede Tatsache steht an genau einer Stelle.
 
-- [ ] `docs/bilder/` entfällt: Testrender 04 zieht nach `blender/` (Vorlage für `blender/base.py`), die Ei-Übersicht schreibt die Pipeline in ihren Ausgabeordner statt ins Repo, die übrigen Bilder sind gelöscht; alle Verweise angepasst
-- [ ] Konzept, Design und Entscheidungslog überschneiden sich nicht mehr: Regeln und Mechanik im Konzept, Look, Abläufe und Klang im Design, Gründe im Entscheidungslog
-- [ ] Technik steht neben dem Code: Architektur, Ordner, Datenmodell und Format der Ebenen aus `docs/konzept.md` in die READMEs der Ordner, soweit dort nicht schon vorhanden; die Regeln aus `docs/i18n.md` nach `src/i18n/README.md`; die „Hinweise für den Kern“ aus `docs/stand.md` nach `src/core/README.md`
-- [ ] Aufgeschobenes steht an einer Stelle: „Auf später gelegt“ im Entscheidungslog und „Spätere Versionen“ im Konzept zusammengeführt, ohne dass ein Punkt verloren geht
-- [ ] `CLAUDE.md` angepasst (mit Philipps Okay): Tabelle der Dateien, Verweis auf `docs/i18n.md`, Zeile zu `src/spike/` in der Ordnerstruktur gestrichen
-- [ ] Ein frischer Subagent prüft, dass keine gültige Tatsache, Entscheidung oder Zusage verloren ging
+- [x] `docs/bilder/` entfällt: Testrender 04 liegt als `blender/testrender-04.png` neben `blender/base.py`, die Ei-Übersicht schreibt `blender/figuren.sh` nach `$TMPDIR/mochipo-ei-uebersicht.png` statt ins Repo (ungerendert, nur die Syntax geprüft), die übrigen Bilder sind gelöscht; alle Verweise angepasst
+- [x] Konzept, Design und Entscheidungslog überschneiden sich nicht mehr in ganzen Abschnitten: Regeln im Konzept; Animationen, Stimmungen, Screens, Begrüßung und Darstellung im Design; der Entscheidungslog verweist für Zahlen aufs Konzept, die Vorbilder aus dem Genre stehen dort. Kurze Zusammenfassungen mit Grund bleiben im Entscheidungslog
+- [x] Technik steht neben dem Code: Architektur und Betrieb in `README.md`, Format der Ebenen in `src/scene/README.md`, Look in `blender/README.md`, Datenmodell in `src/store/README.md`, Regeln der Texte in `src/i18n/README.md` (`docs/i18n.md` entfällt), Hinweise für den Kern in `src/core/README.md`, Wissenswertes zur Oberfläche in `src/ui/README.md`; die Erweiterbarkeit mit ihren sechs Regeln im Entscheidungslog
+- [x] Aufgeschobenes steht an einer Stelle: „Auf später gelegt“ im Entscheidungslog entfällt, jeder Punkt steht in `docs/roadmap.md` (M5.1, M5.2) oder unter „Spätere Versionen“ in `docs/konzept.md`
+- [x] `CLAUDE.md` angepasst (mit Philipps Okay): Tabelle der Dateien samt READMEs, Grundsatz „jede Tatsache an einer Stelle“, Verweis auf `src/i18n/README.md`, Zeile zu `src/spike/` gestrichen
+- [x] Ein frischer Subagent hat alte gegen neue Fassungen abgeglichen; verloren war eine Tatsache (Üben zählt als Zuwendung), dazu zwei kaputte Verweise; beides behoben
 
 ### Prüfpunkt P4: Testwoche mit der Familie
 
@@ -144,7 +144,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Vorher von Philipp im Vercel-Dashboard geprüft: Die Firewall-Regel „Bypass assets“ nimmt auch `/fonts/` aus. Die Schrift gehört zur Shell des Service Workers; bekommt sie eine Challenge, scheitert die Installation jeder neuen Version still, und der alte Worker bleibt aktiv (`PUBLIC_SHELL` in `vite.config.ts`, `src/sw/worker.ts`)
 - [x] Vorher am Gerät geprüft: Speicher auf dem iPhone (Safari löscht nach sieben Tagen ohne Besuch, getrennte Speicher für Tab und installierte App, Zusage von `persist()`) und in Firefox. Ergebnis: Die Prüfung am Gerät entfällt (Regel von Safari, kein Fehler; Firefox löscht nicht von selbst). Freunde, die am iPhone testen, hat Philipp gebeten, Mochipo zum Home-Bildschirm hinzuzufügen
 - [x] Vorher entschieden: Weist das Spiel auf iPhone und iPad im Safari-Tab einmalig selbst aufs Installieren hin? Wer nur den Link weitergereicht bekommt, erfährt sonst nicht, dass Safari den Spielstand nach sieben Tagen ohne Besuch löscht. Entschieden: ja, als einmalige Karte vor dem ersten Ei, auch auf Android
-- [x] Vorher gebaut: einmalige Karte vor dem ersten Ei auf iPhone und iPad (in jedem Browser dort) und auf Android, daneben „Im Browser spielen“. Regeln `hintFor` und `fateOf` in `src/ui/install.ts`, Karte in `src/ui/game/InstallHint.tsx`, Merker `installHinted` in den Einstellungen; Bild `docs/bilder/installationshinweis-p4.png`
+- [x] Vorher gebaut: einmalige Karte vor dem ersten Ei auf iPhone und iPad (in jedem Browser dort) und auf Android, daneben „Im Browser spielen“. Regeln `hintFor` und `fateOf` in `src/ui/install.ts`, Karte in `src/ui/game/InstallHint.tsx`, Merker `installHinted` in den Einstellungen
 - [ ] Vorher von Philipp angesehen: die beiden Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“) und ihre Texte; dazu am iPhone nachgesehen, ob „Teilen“ in Safari direkt zu sehen ist oder hinter „···“ liegt (bisher nicht geprüft); dabei auch angesehen, ob die Karte im Querformat und auf 320 px Breite das Ei zu sehr verdeckt
 - [ ] Vorher von Philipp entschieden: wie lange sich Mochipo nach dem Nachgeben nicht waschen lässt (heute 30 Minuten, Empfehlung 5; offene Frage in `docs/stand.md`). Die Sperre ist im Bad zu sehen, und Flecken gehen mit kurzen Strichen und durch Antippen ab
 - [x] Vorher von Philipp abgenommen: Auf dem Galaxy A16 mit 90 Hz bleibt Android bedienbar, während das Spiel offen ist. Ergebnis: „fühlt sich jetzt schon deutlich besser an, nur noch wenig Lagging beim App-Drawer“. Die 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig und entfallen

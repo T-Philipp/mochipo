@@ -67,6 +67,12 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/clock.ts` | Spieluhr mit Zeitraffer |
 | `game/game.css` | Layout des Hauptbildschirms, an `--unit` und `--ground` der Szene ausgerichtet |
 
+## Wissenswert
+
+- **App-Shell:** Die Spalte der Bedienung lässt den Finger zur Szene durch; nur Knöpfe und Karten fangen ihn. Jede andere Bedienung braucht selbst `pointer-events: auto`. Vitest läuft ohne DOM; das Verhalten der Oberfläche ist nur im Browser und im End-to-End-Test geprüft.
+- **CSS-Reihenfolge:** `app.css` wird nach `game.css` geladen; gleich spezifische Regeln in `game.css` verlieren gegen `.pill` und `.shell button`.
+- **Installationshinweis auf iPhone und Android:** Safari-Tab und installierte App haben getrennte Speicher; ohne Installation löscht Safari Website-Daten nach sieben Tagen ohne Besuch (gezählt werden Tage der Browser-Nutzung). Ob andere Browser auf dem iPhone ebenso löschen, ist nicht belegt (alle laufen auf Safaris Unterbau; die Karte sagt deshalb „kann“). In In-App-Browsern fehlt „Zum Home-Bildschirm“ oft, erkennen lässt sich das nicht. Firefox auf Android bietet keinen Dialog an, dort kommt keine Karte. Der iPhone-Tab zeigt die Karte auch, wenn die App schon installiert ist.
+
 ## Erweitern
 
 Neuer Screen: Eintrag in `SCREENS` (`nav.ts`), Datei unter `screens/`, Eintrag in `screens/index.ts` und `screens/titles.ts`, Text in `src/i18n/de.ts`. Fehlt etwas davon, meldet es die Typprüfung.

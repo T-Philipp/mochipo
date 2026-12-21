@@ -1,5 +1,5 @@
 /**
- * Orte als Daten (`docs/design.md`, „Pflege am Ort“). Reine Daten und Funktionen.
+ * Orte als Daten (`docs/design.md`, „Bedienung: Bedürfnis-Blasen und Pflege am Ort“). Reine Daten und Funktionen.
  *
  * Jede Bedürfnis-Blase führt an einen Ort; dort liegen Gegenstände, und jeder Gegenstand
  * hat einen Handgriff. Ein neuer Ort ist ein Eintrag in `PLACES` mit Hintergrund

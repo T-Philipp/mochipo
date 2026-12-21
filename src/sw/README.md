@@ -8,4 +8,6 @@
 
 Gebaut wird der Worker von einem kleinen Plugin in `vite.config.ts` als `/sw.js`. Es setzt die Liste der App-Dateien (Seite, Einstieg samt sofort geladener Bausteine, Manifest, Icons, Schrift) und eine Version ein, die sich mit jeder geänderten Datei und mit den Headern aus `vercel.json` ändert. Der Worker läuft als klassisches Skript und darf nichts importieren: Die App lädt aus `rules.ts` deshalb nur Typen, sonst bricht der Build ab.
 
+Eine neue Version lädt im Hintergrund und wird beim nächsten Wegsehen still aktiv, ohne Frage. Bilder lädt der Worker nur bei Bedarf und speichert nur die gebrauchten.
+
 Beim Entwickeln (`npm run dev`) meldet die App keinen Worker an. Ausprobieren: `npm run build`, dann `npm run preview`.

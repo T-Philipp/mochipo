@@ -35,7 +35,7 @@ for (const file of tsxFiles) {
 
 if (problems > 0) {
 	console.error(
-		`\n${problems} Text(e) ohne i18n gefunden. Regeln: docs/i18n.md`,
+		`\n${problems} Text(e) ohne i18n gefunden. Regeln: src/i18n/README.md`,
 	);
 	process.exit(1);
 }

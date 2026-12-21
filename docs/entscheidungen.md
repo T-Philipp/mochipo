@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Hier steht, was heute gilt und warum. Alle Entscheidungen trifft Philipp. Neues kommt mit Datum in den passenden Abschnitt; Überholtes wird ersetzt statt durchgestrichen, der Verlauf steht in der Git-Historie.
+Hier steht, was heute gilt und warum. Die Regeln im Einzelnen stehen in `docs/konzept.md`, Look und Abläufe in `docs/design.md`; hier stehen die Entscheidungen und ihre Gründe. Alle Entscheidungen trifft Philipp. Neues kommt mit Datum in den passenden Abschnitt; Überholtes wird ersetzt statt durchgestrichen, der Verlauf steht in der Git-Historie.
 
 Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich sind die Werte in `src/core/balance.ts`; bis Version 1 sind sie Platzhalter, die der Lebenslauf-Simulator und die Testwoche einstellen.
 
@@ -8,13 +8,20 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Philipp entscheidet, Claude baut.** Nur Claude arbeitet am Projekt (Chat, Claude Code, Fable am Arbeits-Mac), nie zwei Sitzungen parallel, direkt auf `main`. `CLAUDE.md` ist die einzige Regeldatei, das Repository die einzige Quelle der Wahrheit; `docs/stand.md` und `docs/roadmap.md` werden in jeder Sitzung nachgeführt. *Warum:* Arbeit auf mehreren Geräten ohne Kontextverlust, keine Branch- und Belegungsregeln nötig.
 
-**Jede Tatsache an einer Stelle** (2026-12-21). Regeln und Mechanik im Konzept, Look, Abläufe und Klang im Design, Gründe im Entscheidungslog, Technik in den READMEs neben dem Code, Aufgeschobenes in einer Liste. Bilder einzelner Meilensteine liegen nicht im Repo. *Warum:* Nach dem großen Aufräumen ist Mochipo eine Beta vor dem Release; Claude soll sofort den Überblick haben und weiterarbeiten können, ohne das ganze Projekt im Kontext zu brauchen. Doppelt Geführtes läuft auseinander.
+**Jede Tatsache an einer Stelle** (2026-12-21). Regeln und Mechanik im Konzept, Look, Abläufe und Klang im Design, Gründe im Entscheidungslog, Technik in den READMEs neben dem Code, Aufgeschobenes in `docs/roadmap.md` oder unter „Spätere Versionen“ in `docs/konzept.md`. Bilder einzelner Meilensteine liegen nicht im Repo. *Warum:* Nach dem großen Aufräumen ist Mochipo eine Beta vor dem Release; Claude soll sofort den Überblick haben und weiterarbeiten können, ohne das ganze Projekt im Kontext zu brauchen. Doppelt Geführtes läuft auseinander.
 
 **Strikte Reihenfolge.** Aufgaben laufen in der Reihenfolge der Roadmap; nichts beginnt, bevor alles davor erledigt ist. Die Reihenfolge bleibt, der Inhalt einer Aufgabe darf sich ändern. *Warum:* klarer, vorhersehbarer Fortschritt.
 
 **Hinterfragen statt festnageln.** Balancing und Details sind bis Version 1 vorläufig. Zu Beginn jeder Aufgabe wird gefragt: „Macht das so Sinn? Macht es Spaß?“, mit Alternativen, auch gegen frühere Festlegungen. Einzelheiten entscheidet Philipp, wenn sie anstehen und er sie sehen kann, nicht auf Vorrat; bis dahin gelten Annahmen als Platzhalter. *Warum:* lieber hinterfragen und umbauen, als früh eine falsche Richtung festlegen.
 
-**Erweiterbarkeit.** Nichts wird so gebaut, dass spätere Änderungen wehtun, auch wenn schon jemand spielt. Neue Animationen, Stufen, Formen, Skins, Accessoires, Spiele, Gerichte und Orte kommen als Daten und Bilder dazu, ohne Umbau und ohne dass Spielstände brechen (Regeln in `docs/konzept.md`, „Erweiterbarkeit“). *Warum:* „Version 1 muss nicht perfekt sein, aber das Grundgerüst muss tragen.“
+**Erweiterbarkeit.** Nichts wird so gebaut, dass spätere Änderungen wehtun, auch wenn schon jemand spielt. Neue Animationen, Stufen, Formen, Skins, Accessoires, Spiele, Gerichte und Orte kommen als Daten und Bilder dazu, ohne Umbau und ohne dass Spielstände brechen. *Warum:* „Version 1 muss nicht perfekt sein, aber das Grundgerüst muss tragen.“ Daraus folgen sechs Regeln:
+
+1. **Der Kern kennt keine Darstellung.** Er liefert Zustand und Charakterzüge („müde, verschmust“), keine Animationen, Augenzustände oder Effekte. Die Szene übersetzt das in einen Ausdruck. So lässt sich der Ausdruck jederzeit umbauen, ohne Spielstände anzufassen.
+2. **Inhalte sind Daten.** Formen, Stufen, Entwicklungsregeln, Beschäftigungen, Orte, Stimmungen, Animationen, Effekte, Skins und Accessoires stehen in Katalogen, nicht in if-Kaskaden. Ein neuer Eintrag plus Bilder genügt.
+3. **Stufen sind nicht fest verdrahtet.** Der Entwicklungsbaum ist ein Graph aus Formen mit Übergängen. Eine weitere Stufe oder eine zweite Reifung ist ein neuer Knoten, kein Umbau. Kein Code verlässt sich darauf, dass es genau sechs Stufen gibt (`checkCatalog` prüft den Katalog, Tests ergänzen eine Form und eine Stufe nur über Daten).
+4. **Spielstände speichern stabile Namen.** Gespeichert werden IDs wie `form: "child-lively"`, nie Dateipfade, Positionen in Listen oder Animationsnamen. IDs sind überall englisch, klein geschrieben und mit Bindestrich getrennt; die sichtbaren Namen kommen aus den Übersetzungen. IDs werden nie umbenannt oder wiederverwendet. Kennt eine ältere oder neuere Version eine ID nicht, fällt sie auf einen Ersatz zurück, statt abzustürzen (`formOf`, `stageOf`); fremde Felder bleiben beim Speichern erhalten.
+5. **Alles Gespeicherte trägt eine Version.** Schema-Version mit Migrationen für die Datenbank, Regelversion im Snapshot (neue Regeln gelten ab jetzt, nie rückwirkend), Versionsnummer im Format der Ebenen.
+6. **Eine Figur ist eine Liste von Ebenen.** Das Format beschreibt je Form beliebig viele Ebenen samt Art (mit dem Körper verformt oder starr an einem Ankerpunkt) und benannte Ankerpunkte. Ein Skin tauscht Bilder, ein Accessoire ist eine weitere Ebene. Unbekannte Arten werden übersprungen.
 
 **Nichts Zugesagtes geht verloren.** Was Philipp gutheißt, verschiebt oder auf „später“ legt, bekommt im selben Commit eine offene Checkbox in `docs/roadmap.md` oder einen Eintrag unter „Spätere Versionen“ in `docs/konzept.md`. Jeder Prüfpunkt und jeder Meilenstein-Abschluss beginnt mit diesem Abgleich. *Warum:* „Dass ich die Idee gutgeheißen habe, sie aber nie weiter verfolgt wurde, sollte nicht vorkommen.“
 
@@ -72,11 +79,9 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 ### Werte und Pflege
 
-**Sechs Werte, sieben Handlungen.** Sattheit und Laune (je 0 bis 4, als Blase), Häufchen (0 bis 4, im Bild), Gewicht und Erziehung (im Status), Gesundheit (gesund, krank, kritisch; über Animation). Handlungen: füttern (Mahlzeit oder Snack), spielen, saubermachen und baden, Medizin, Licht aus und ins Bett bringen, Nein sagen und loben, streicheln. Verborgen bleiben Pflegefehler, Zuwendung und Charakterzüge.
+**Sechs Werte, sieben Handlungen** (Tabelle und Liste in `docs/konzept.md`). Verborgen bleiben Pflegefehler, Zuwendung und Charakterzüge.
 
 **Snack macht satt.** Ein Snack (Kuchen) macht satt und froh; sein Preis sind Gewicht, Flecken und in Mengen Krankheit. Ist die Sattheit voll, verweigert Mochipo die Mahlzeit, einen Snack nimmt es immer. *Warum:* „Essen hilft nicht gegen Hunger“ versteht kein Kind.
-
-**Streicheln.** Antippen von Mochipo zählt zur Zuwendung und hebt die Laune höchstens einmal je Stunde.
 
 **Belohnen statt bestrafen.** Das Spiel soll oft geöffnet werden und belohnt das: Wer drin ist, hat immer etwas zu tun. Abwesenheit wird nicht bestraft. *Warum:* „Ein Kind, das in der Schule kein Handy nutzen darf, soll keinen Nachteil haben.“
 
@@ -86,59 +91,57 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Emotionen erklären das Spiel.** Was eine Handlung bewirkt, zeigt Mochipo über seine Emotionen; wer es glücklich, aber dick füttern will, darf das und sieht die Folgen. Das Spiel erklärt sich beim Spielen, ohne Wiki. Kniffe, die man sich auf dem Schulhof erzählt, gehören dazu. *Warum:* wie bei Tamagotchi oder Pokémon.
 
-**Häufchen.** Das erste kommt zwei Minuten nach dem Essen, weitere aus derselben Fütterung je 20 bis 40 Minuten nach dem vorigen. Ein fälliges Häufchen erscheint nur, während jemand da ist, sonst kurz nach dem nächsten Öffnen. Während niemand da ist, läuft nur die Zeit bis zum ersten wartenden Häufchen; die übrigen behalten ihren Abstand und kommen verteilt über den Besuch. Im Zimmer liegen sie vorn links und rechts von Mochipo. Saubermachen geht auch im Schlaf, leise, ohne zu wecken. *Warum:* Dann gibt es bei jedem Besuch etwas zu tun, und kein Häufchen wird zum Pflegefehler, nur weil niemand da war. Philipp beim Spielen: drei Häufchen auf einmal, und er traf die Turnmatte statt der Häufchen.
+**Häufchen kommen, während jemand da ist.** Das erste kurz nach dem Essen, die übrigen verteilt über den Besuch (Zeiten in `docs/konzept.md`). Im Zimmer liegen sie vorn links und rechts von Mochipo. Saubermachen geht auch im Schlaf, leise, ohne zu wecken. *Warum:* Dann gibt es bei jedem Besuch etwas zu tun, und kein Häufchen wird zum Pflegefehler, nur weil niemand da war. Philipp beim Spielen: drei Häufchen auf einmal, und er traf die Turnmatte statt der Häufchen.
 
 ### Pflegefehler
 
-**Fristen.** Ein Pflegefehler entsteht, wenn Sattheit oder Laune 5 Stunden auf 0 stehen (jeder weitere Block zählt erneut), Häufchen 4 Stunden liegen oder das Licht nach Beginn des Nachtschlafs 1 Stunde an bleibt. *Warum:* Mit 3 Stunden sammelte selbst „dreimal am Tag“ im Simulator 25 Fehler; wer vor der Schule oder Arbeit kommt, konnte nicht füttern. Längere Frist statt langsamerem Abbau, damit es bei jedem Besuch gleich viel zu tun gibt. Ein Pflegefehler ist kein Weltuntergang.
+**Lange Fristen für Pflegefehler** (in `docs/konzept.md`, „Pflegefehler“). *Warum:* Mit 3 Stunden sammelte selbst „dreimal am Tag“ im Simulator 25 Fehler; wer vor der Schule oder Arbeit kommt, konnte nicht füttern. Längere Frist statt langsamerem Abbau, damit es bei jedem Besuch gleich viel zu tun gibt. Ein Pflegefehler ist kein Weltuntergang.
 
 **Fehler steuern Gesundheit und Lebensdauer, nicht die Form.** Die Pflegequalität bestimmt, wie gesund und alt Mochipo wird; die Form bestimmt der Spielstil. Keine Form ist eine Strafe.
 
 ### Krankheit und Tod
 
-**Krankheit.** Auslöser würfeln mit festem Zufall: liegen gelassenes Häufchen 50 %, ab dem neunten Snack in 24 Stunden je Snack 15 % (ein rundliches Mochipo schon ab dem achten), Pflegefehler bei Sattheit 25 %. Medizin heilt, je nach Schwere ein oder zwei Dosen. *Warum:* Bauchweh als Folge, aus der man lernt, statt Medizin als Pflicht; wer mäßig nascht, wird praktisch nie krank.
+**Krankheit als Folge.** Liegen gelassene Häufchen, zu viele Snacks und Hunger können krank machen, gewürfelt mit festem Zufall; Medizin heilt (Wahrscheinlichkeiten in `docs/konzept.md`). *Warum:* Bauchweh als Folge, aus der man lernt, statt Medizin als Pflicht; wer mäßig nascht, wird praktisch nie krank.
 
-**Kritisch und Tod.** Kritisch wird Mochipo nach 12 wachen Stunden unbehandelt krank oder mit Sattheit 0. Geheilt wird nach Ursache: Mahlzeit bei Hunger, Medizin bei Krankheit. Bleibt es weitere 30 wache Stunden kritisch, stirbt es. Die Fristen ruhen im Schlaf; von der letzten Mahlzeit bis zum Tod vergehen rund drei Tage. *Warum:* Ein Arbeitstag ist ungefährlich, ein vergessenes Wochenende überlebt Mochipo kritisch, ein deutlicher Schreck. Den Tod gibt es für die, die es bewusst ignorieren.
+**Kritisch und Tod mit langen Fristen.** Erst kritisch, dann nach weiteren wachen Stunden der Tod; die Fristen ruhen im Schlaf, von der letzten Mahlzeit bis zum Tod vergehen rund drei Tage (Fristen in `docs/konzept.md`, „Tod“). *Warum:* Ein Arbeitstag ist ungefährlich, ein vergessenes Wochenende überlebt Mochipo kritisch, ein deutlicher Schreck. Den Tod gibt es für die, die es bewusst ignorieren.
 
 **Der Tod bleibt.** Wer Mochipo bewusst ignoriert, kann es sterben lassen. Der Weg dahin ist unterhaltsam und bestraft nicht sofort: Emotionen wie „beleidigt“ zeigen, was los ist, Aufpäppeln darf Spaß machen. Am Lebensende stirbt Mochipo auch bei bester Pflege, als Senior und friedlich. Familienfreundlich dargestellt: Es schläft ein und wird zu einem Licht, kein Grab. *Warum:* Spannung wie im Original; „wer es quälen und sterben lassen möchte, darf das“.
 
 ### Schlaf und Licht
 
-**Feste Schlafzeiten je Stufe.** Baby ab 19 Uhr, Kind ab 20, Jugend ab 21, Erwachsene und Senioren ab 22 Uhr, alle wachen um 6:30 auf; die Geheimform Mond schläft von 23 bis 9 Uhr. Keine Einstellung durch den Spieler. Schlafzeiten gelten in Ortszeit. *Warum:* Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können. Der Spieler macht nur das Licht aus.
+**Feste Schlafzeiten je Stufe** (Zeiten in `docs/konzept.md`, „Schlaf“), in Ortszeit, ohne Einstellung durch den Spieler. *Warum:* Wer vor der Schule oder Arbeit vorbeischaut oder abends spät nach Hause kommt, soll füttern können. Der Spieler macht nur das Licht aus.
 
 **Ins Bett bringen.** Licht aus geht ab drei Stunden vor der Schlafzeit; im Dunkeln schläft Mochipo binnen einer Minute ein, mit kleinem Ritual, und schläft bis zum Morgen. Tagsüber lässt sich das Licht nicht ausmachen. Morgens geht es von selbst an. Müde sieht Mochipo nur in der letzten Stunde vor der Schlafzeit aus, dann lebendig müde (gähnt, reibt die Augen, nickt ein, will gekrault werden). *Warum:* Ein Kind mit früher Bettzeit darf nicht jeden Tag einen Pflegefehler bekommen; wer um 19 oder 20 Uhr zum letzten Mal kommt, bringt auch den Erwachsenen schon ins Bett. Mit drei Stunden Müdigkeit wäre Mochipo den ganzen Abend starr.
-
-**Im Schlaf.** Sattheit und Laune sinken mit 20 % der Geschwindigkeit, die Fristen bis kritisch und bis zum Tod ruhen, außer dem Licht gibt es keine Pflegefehler. Nur die Schlaf-Blase führt ins Zimmer, die anderen ruhen.
 
 **Wachrütteln statt Wecken.** Schläft Mochipo beim Öffnen, schläft es weiter, höchstens ein Murmeln. Antippen rüttelt es kurz wach, ohne Folgen im Kern: Es blinzelt, grummelt, öffnet ein Auge und schläft weiter. Echtes Wecken mit Folgen frühestens nach der Testwoche, falls es jemand vermisst. *Warum:* Ein Mochipo, das im Schlaf auf nichts reagiert, wirkt tot; so ist nichts verbaut.
 
 ### Urlaubs-Modus
 
-**Begrenzte Pause.** Schalter in den Einstellungen. Höchstens 14 Tage am Stück, dann endet die Pause von selbst; nicht möglich, solange Mochipo kritisch ist. In der Pause altert Mochipo nicht und es passiert nichts; es schläft unter einer Patchwork-Decke, die mitatmet, oben zeigt ein Koffer die restlichen Tage, ein Tipp darauf führt zu den Einstellungen. Lebenszeit und Uhrzeit sind im Kern getrennt. Eine Sperrfrist zwischen zwei Pausen gibt es noch nicht. *Warum:* Urlaub und Wochenenden ohne Gerät sollen nicht tödlich sein, der Tod bleibt ernst; nachträglich wäre die Trennung der Zeiten ein Umbau.
+**Begrenzte Pause.** Schalter in den Einstellungen. Begrenzt auf einige Tage am Stück (`docs/konzept.md`), dann endet die Pause von selbst; nicht möglich, solange Mochipo kritisch ist. In der Pause altert Mochipo nicht und es passiert nichts (Darstellung in `docs/design.md`, „Urlaubs-Modus“). Lebenszeit und Uhrzeit sind im Kern getrennt. Eine Sperrfrist zwischen zwei Pausen gibt es noch nicht. *Warum:* Urlaub und Wochenenden ohne Gerät sollen nicht tödlich sein, der Tod bleibt ernst; nachträglich wäre die Trennung der Zeiten ein Umbau.
 
 ### Quengeln und Erziehung
 
 **Erziehung hat Folgen.** Frech ist die Folge von Nachgeben und wird nicht als liebenswert dargestellt. Folgen sind natürlich, keine Strafe. *Warum:* „Was wird dem Kind mitgeteilt dadurch? Frech sein und Dinge tun, die nicht gut sind, gelten als liebevoll und positiv? Das möchte ich nicht rüberbringen.“ Und: „Erziehung ist wichtig, aber der Spaß am Spiel darf nicht verloren gehen.“
 
-**Quengeln.** Mochipo quengelt, wenn es etwas will, das gerade nicht gut ist, in vier Lagen: satt und naschen, zur Schlafenszeit weiterspielen, schmutzig und nicht baden, krank und keine Medizin. Ist es satt, will es auch beim Ankommen manchmal naschen (bei 0 % Erziehung bei jedem zweiten Besuch, bei 100 % bei jedem siebten). Nach einem Quengeln ist eine Stunde Ruhe; im Schlaf endet jedes Quengeln. Die Quengelblase ist zackig und zeigt, was Mochipo lieber will: Kuchen beim Naschen, sonst den Ball. Dass Mochipo nach einer Pause bei fast jedem Besuch etwas will, ist gewollt. *Warum:* So erlebt jeder das Quengeln regelmäßig, und die Erziehung hängt vor allem am Umgang damit; wer öffnet, soll etwas zu tun haben. Ballspielen ist an sich nichts Schlechtes, darum hängt der Wunsch an der Lage.
+**Quengeln.** Mochipo quengelt, wenn es etwas will, das gerade nicht gut ist, in vier Lagen: satt und naschen, zur Schlafenszeit weiterspielen, schmutzig und nicht baden, krank und keine Medizin. Ist es satt, will es auch beim Ankommen manchmal naschen. Nach einem Quengeln ist eine Stunde Ruhe; im Schlaf endet jedes Quengeln. Die Quengelblase ist zackig und zeigt, was Mochipo lieber will: Kuchen beim Naschen, sonst den Ball. Dass Mochipo nach einer Pause bei fast jedem Besuch etwas will, ist gewollt. *Warum:* So erlebt jeder das Quengeln regelmäßig, und die Erziehung hängt vor allem am Umgang damit; wer öffnet, soll etwas zu tun haben. Ballspielen ist an sich nichts Schlechtes, darum hängt der Wunsch an der Lage.
 
 **Nein und Nachgeben.** Neben jeder Wunschblase steht ein kleines ✕ ohne Text: Es ist Nein, beim freundlichen Wunsch ohne Folgen, beim Quengeln als Erziehung. Ein Tipp auf die Blase heißt immer Ja; beim Quengeln ist das Nachgeben, mit der natürlichen Folge (Gewicht; eine Stunde länger wach, morgens müde und schlechter gelaunt; der Fleck bleibt; länger krank) und ohne Herz. Nach einem Nein schmollt Mochipo kurz, beruhigt sich und hält den Kopf zum Loben hin. Keine Knöpfe für Loben und Schimpfen. *Warum:* „Bei einem Wunsch erfüllt man ihn durch einen Tipper, hier soll auf einmal bei derselben Geste das Gegenteil passieren – das geht nicht.“ Wegwischen kennt niemand, ein ✕ kennt jedes Kind.
 
-**Erziehung aus vielen Faktoren.** Es zählt nur, was Mochipo etwas beibringt (Grenzen, Routinen, Ermutigung), nicht die reine Versorgung. Nein beim Quengeln +4 %; Loben im stolzen Moment +2 % (höchstens einmal je Stunde und dreimal am Tag); je höchstens einmal am Tag +1 %: rechtzeitig ins Bett, Kunststück üben, nach einem verlorenen Spiel trösten, erste Mahlzeit des Tages ohne vorher zu naschen. Nachgeben −6 %, Quengeln übergehen −2 % (nur, solange jemand da ist). Stolze Momente: nach einem Nein, einem gewonnenen Spiel, genommener Medizin; nach einem verlorenen Spiel hält Mochipo den Kopf zum Trösten hin. Loben außerhalb davon und ein Nein ohne Quengeln sind wirkungslos, ohne Abzug. Zählt ein Faktor, steigt ein kleines Sternchen auf, beim Nein erst, wenn Mochipo sich beruhigt hat. *Warum:* „Es soll nicht nur ‚loben nach einem Spiel‘ als Erziehung gelten, sondern viele Faktoren haben … Dann muss aber natürlich jeder einzelne Faktor weniger zählen.“ Nachgeben kostet mehr, als ein Nein bringt, sonst wird ein nachgiebiges Mochipo kaum frech. Ohne Deckel bliebe Loben der größte Hebel. Das Sternchen zeigt einem Kind, was zählt.
+**Erziehung aus vielen Faktoren.** Es zählt nur, was Mochipo etwas beibringt (Grenzen, Routinen, Ermutigung), nicht die reine Versorgung. Grenzen (Nein), Routinen und Ermutigung zählen je ein wenig, Nachgeben kostet mehr; Loben ist gedeckelt; zählt ein Faktor, steigt ein Sternchen auf (Faktoren und Zahlen in `docs/konzept.md`, Aktion 6). *Warum:* „Es soll nicht nur ‚loben nach einem Spiel‘ als Erziehung gelten, sondern viele Faktoren haben … Dann muss aber natürlich jeder einzelne Faktor weniger zählen.“ Nachgeben kostet mehr, als ein Nein bringt, sonst wird ein nachgiebiges Mochipo kaum frech. Ohne Deckel bliebe Loben der größte Hebel. Das Sternchen zeigt einem Kind, was zählt.
 
 **Vielbesucher dürfen früh brav sein.** Dass jemand mit fünf Besuchen am Tag um Tag 7 bis 9 volle Erziehung hat, bleibt bis zur Auswertung der Testwoche so. *Warum:* „Das sind aber ja auch kontinuierliche Besuche ohne Fehler. Der Wert kann ja wieder sinken. Das ist doch vor allem für Kinder als Zielgruppe ein gutes Erfolgserlebnis.“
 
-**Folgen niedriger Erziehung.** Mochipo quengelt öfter, lernt Kunststücke langsamer (vier statt drei Übungstage; brav zwei), verweigert bei der Pflege manchmal und braucht einen zweiten Versuch (nie unmöglich), und die Reifeform verlangt mindestens 50 % Erziehung. Alles lässt sich mit Beharrlichkeit drehen. *Warum:* Handlungen haben Folgen für das spätere Leben, wie das Gewicht.
+**Folgen niedriger Erziehung.** Mochipo quengelt öfter, lernt Kunststücke langsamer, verweigert bei der Pflege manchmal und braucht einen zweiten Versuch (nie unmöglich), und die Reifeform verlangt eine Mindest-Erziehung. Alles lässt sich mit Beharrlichkeit drehen. *Warum:* Handlungen haben Folgen für das spätere Leben, wie das Gewicht.
 
 **Erziehung sinkt nicht ohne Zuwendung.** *Warum:* „Das klingt doof.“ Ein Abbau träfe nur die, die weg sind.
 
 **Mochipo lacht nie aus.** Kein Spott, auch nicht nach einem verlorenen Spiel. *Warum:* „Ich will nicht ausgelacht werden.“
 
-**Angeborenes Temperament.** Jedes Mochipo bringt aus seinem Startwert einen kleinen Zuschlag je Charakterzug und eine eigene Anfangserziehung (0 bis 50 %) mit. Durch Pflege und Erziehung kommt man trotzdem überallhin. *Warum:* Abwechslung und Wiederspielwert; nicht jedes Mochipo beginnt gleich.
+**Angeborenes Temperament.** Jedes Mochipo bringt aus seinem Startwert einen kleinen Zuschlag je Charakterzug und eine eigene Anfangserziehung mit. Durch Pflege und Erziehung kommt man trotzdem überallhin. *Warum:* Abwechslung und Wiederspielwert; nicht jedes Mochipo beginnt gleich.
 
 ### Gewicht
 
-**Gewicht mit Stoffwechsel.** Gerechnet wird in Prozent vom Normalgewicht der Stufe (Baby 5 g, Kind 10, Jugend 20, Erwachsen 30). Mahlzeit +2 %, Snack +10 %; Spiel und Kunststück-Üben −4 %, Ball −1 % je Treffer, abnehmen nur bis zum Normalgewicht. Wach baut Mochipo langsam ab, was über dem Normalgewicht liegt; bei leerer Sattheit nimmt es ab. *Warum:* Mit reinem Zunehmen wurde jedes Mochipo rundlich, auch bei guter Pflege; die Waage sagte nichts. In festen Gramm machte ein Kuchen ein Baby 40 % schwerer, einen Erwachsenen 7 %.
+**Gewicht mit Stoffwechsel, in Prozent vom Normalgewicht der Stufe.** Essen macht schwerer, Bewegung und Stoffwechsel bringen es zurück zum Normalgewicht, Hunger darunter (Zahlen in `docs/konzept.md`, „Gewicht mit Folgen“). *Warum:* Mit reinem Zunehmen wurde jedes Mochipo rundlich, auch bei guter Pflege; die Waage sagte nichts. In festen Gramm machte ein Kuchen ein Baby 40 % schwerer, einen Erwachsenen 7 %.
 
 **Rundlich hat Folgen, freundlich.** Das Aussehen folgt dem Gewicht stufenlos. Ein rundliches Mochipo ist langsamer, hüpft niedriger, schnauft nach Spielen, nach einer Übungsrunde und nach einer Serie von Balltreffern; es hat nicht seltener Einfälle, sondern öfter solche, die zurückführen (Ball, Spiel). Nach einem Kuchen ist es schneller wieder hungrig und wird von Snacks eher krank. Das Gewicht zählt bei der Wahl der Form („rundlich“). Kein Spott, der Weg zurück ist sichtbar und macht Spaß. *Warum:* „Unterhalten statt Ertrag“: Seltener Einfälle hätten gelangweilt. Wer es dick füttern will, darf das und sieht die Folgen.
 
@@ -152,13 +155,13 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Was zählt.** Gerichte zahlen schwach auf eine Vorliebe ein (Obst flink, Suppe verschmust, Reis fleißig), weil gegessen werden muss. Waschen bleibt Pflicht und zählt nicht; Wasserratte wird man durch freiwilliges Wasserspiel. Kuchen zählt für „Genießer“ halb, das Küchenspiel voll. Streicheln zählt schwach, weil es zu jedem Besuch gehört.
 
-**Formen.** Ein Baby; vier Kinder (`child-lively`, `child-gentle`, `child-splashy`, `child-balanced`); sechs Jugendformen (`teen-wild`, `teen-gentle`, `teen-round`, `teen-explorer`, `teen-splashy`, `teen-balanced`); neun Erwachsene (`adult-playful`, `adult-gourmand`, `adult-cuddly`, `adult-dutiful`, `adult-rascal`, `adult-balanced`, `adult-acrobat`, `adult-explorer`, `adult-swimmer`); drei Geheimformen (`secret-moon`, `secret-heart`, `secret-star`). Reifeform und Senior sind keine neuen Figuren, sondern Fassungen des Blättchens und Farbe.
+**Formen.** 23 Formen samt drei Geheimformen (Liste in `docs/konzept.md`, „Formen“). Reifeform und Senior sind keine neuen Figuren, sondern Fassungen des Blättchens und Farbe.
 
 **Geheimformen.** Mond: überwiegend am Abend gepflegt. Herz: sehr viel Zuwendung und Streicheln über die ganze Jugend. Stern, die beste: keine Pflegefehler vom Schlüpfen bis zum Erwachsenen, mindestens 95 % Erziehung, fast jeden Tag Zuwendung und ein vielseitiges Spiel. Für Geheimformen und Reifeform zählt nur Erarbeitetes, nicht das Temperament. *Warum:* „Selten“ soll etwas bedeuten; ein normales Spiel ergibt eine normale Form. Zum Stern: „Stern darf ruhig die schwerste Form bleiben und viel Arbeit erfordern. Wie wäre es mit 95 %?“ Bei 100 % wäre er nach einem schlechten Tag weg.
 
-**Reifeform nur für besonders Eifrige.** Nach 14 Tagen als Erwachsener, mit höchstens drei Pflegefehlern, mindestens zehn Tagen Zuwendung, 50-mal gezähltem Streicheln (etwa vier Besuche am Tag) und mindestens 50 % Erziehung in dieser Zeit. *Warum:* Gezähltes Streicheln trennt die Profile sauber nach Zahl der Besuche. „Vier Besuche über lange Zeit sind schon viel, und man will Erfolgserlebnisse.“
+**Reifeform nur für besonders Eifrige** (Bedingungen in `docs/konzept.md`): wenige Fehler, viel Zuwendung, oft gezähltes Streicheln (etwa vier Besuche am Tag), mindestens halbe Erziehung. *Warum:* Gezähltes Streicheln trennt die Profile sauber nach Zahl der Besuche. „Vier Besuche über lange Zeit sind schon viel, und man will Erfolgserlebnisse.“
 
-**Andenken.** Bei jedem Stufenwechsel bekommt Mochipo ein Andenken aus seiner stärksten Vorliebe, als kleines Anhängsel an Wangen oder Kopf, das durch alle Stufen bleibt.
+**Andenken.** Beim Stufenwechsel bekommt Mochipo ein Andenken aus seiner stärksten Vorliebe, wenn sie deutlich genug ist (Schwelle in `docs/konzept.md`), als kleines Anhängsel an Wangen oder Kopf, das durch alle Stufen bleibt.
 
 **Namen der Formen mit Grund.** Spitznamen, die den Grund verraten (etwa Wundertüte, Pfützenhüpfer, Schleckermaul, Superstern; Liste in `src/i18n/de.ts`). Klein darunter steht der Grund (`formReason`), beim Entwicklungsmoment und in der Galerie bei gesehenen Formen. *Warum:* „Die Namen gefallen mir“; der Grund „steigert auch den Wiederspielwert, um durch dieses Wissen beim nächsten Run andere Dinge zu tun“.
 
@@ -166,7 +169,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 ### Lebensdauer
 
-**Lebenslauf.** Ei bis zehn Minuten (jedes Antippen spart eine Minute), Baby ein Tag, Kind drei, Jugend sieben Tage, Erwachsen 21 Grundtage abzüglich bis zu 14 Tagen für Pflegefehler und zuzüglich bis zu sieben für Zuwendung (7 bis 28), Senior fünf Tage. Ein Leben dauert so rund 23 Tage bei schlechter bis rund 44 Tage bei sehr guter Pflege. *Warum:* Bindung braucht Zeit, aber lieber mehr Leben (mehr Formen in der Galerie) als wochenlang dasselbe. Gegen die Leere nach der Jugend helfen Reifeform und Neues in der Erwachsenenzeit, nicht ein kürzeres Leben allein.
+**Lebenslauf von einigen Wochen** (Dauern in `docs/konzept.md`, „Lebensphasen“): Die Erwachsenenzeit hängt an Pflegefehlern und Zuwendung, ein Leben dauert rund drei bis sechs Wochen. *Warum:* Bindung braucht Zeit, aber lieber mehr Leben (mehr Formen in der Galerie) als wochenlang dasselbe. Gegen die Leere nach der Jugend helfen Reifeform und Neues in der Erwachsenenzeit, nicht ein kürzeres Leben allein.
 
 **Ei und erste Schritte.** Niemand starrt zehn Minuten ein Ei an: Der Spieler hilft beim Schlüpfen und lernt dabei die Mechanik; wer sich auskennt, ist schneller. In der Baby-Phase gibt es viel zu tun, ohne zu überfordern. *Warum:* „Man will nicht mit einem Spiel anfangen und nichts zu tun haben.“
 
@@ -180,7 +183,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 ### Spiele
 
-**Vier kleine Spiele, je an einem Ort.** „Blüten fangen“ und „Verstecken“ auf der Wiese, „Seifenblasen“ im Bad, das Küchenspiel „Rezept“ in der Küche. Gewonnen hebt die Laune um zwei, verloren um eins; das Spiel nimmt etwas ab. Ist die Laune voll, zählt eine Runde nicht, gespielt werden darf trotzdem. Verlieren straft nicht, ein Abbruch zählt nicht, krank startet kein Spiel. Jedes Spiel wird mit dem Können etwas schwerer (Stufe steigt mit jedem Sieg, sinkt mit jeder Niederlage). Spiele zahlen auf Vorlieben ein und machen manchmal Flecken. *Warum:* Geschick statt Glück, sofort verständlich, Tippen genügt. Spiele sollen unterhalten und an der Stange halten.
+**Vier kleine Spiele, je an einem Ort.** „Blüten fangen“ und „Verstecken“ auf der Wiese, „Seifenblasen“ im Bad, das Küchenspiel „Rezept“ in der Küche. Gewonnen hebt die Laune mehr als verloren; das Spiel nimmt etwas ab. Ist die Laune voll, zählt eine Runde nicht, gespielt werden darf trotzdem. Verlieren straft nicht, ein Abbruch zählt nicht, krank startet kein Spiel. Jedes Spiel wird mit dem Können etwas schwerer (Stufe steigt mit jedem Sieg, sinkt mit jeder Niederlage). Spiele zahlen auf Vorlieben ein und machen manchmal Flecken. *Warum:* Geschick statt Glück, sofort verständlich, Tippen genügt. Spiele sollen unterhalten und an der Stange halten.
 
 **Blüten fangen.** Der Blütenbaum auf der Wiese startet das Spiel in der Szene. Blüten trudeln vom Himmel, Mochipo fängt sie durch Ziehen oder durch Tippen links und rechts; rund 15 Sekunden. Der Rekord (die meisten Blüten einer Runde) gilt je Mochipo und wird gefeiert, wenn er fällt; Mochipo reagiert dabei wie sonst auf Sieg oder Niederlage. Auf dem Desktop ist das Spielfeld die ganze Breite. *Warum:* „Auf dem Desktop kann ich doch auch über die ganze Breite spielen.“ Gleiche Reaktion wie sonst, damit es keine gemischten Signale gibt.
 
@@ -190,7 +193,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Rezept, ab der Jugend.** Start als Wunsch „kochen“. Mochipo denkt nacheinander an zwei bis vier Zutaten, man wirft sie in derselben Reihenfolge in den Topf; eine falsche beendet die Runde, gelungen kostet Mochipo mit Herzen. Wer gewinnt, bekommt längere Rezepte. Zählt für die Laune wie die anderen Spiele und voll auf „Genießer“, macht nicht satt, ändert das Gewicht nicht. *Warum:* Sonst würde man „Genießer“ nur durch Kuchen. Ab der Jugend statt ab erwachsen, weil ein Spiel erst ab erwachsen die Erwachsenenform nicht mehr bestimmt; das Baby behält alle anderen Spiele, weil die Kind-Form nach dem Baby-Tag gewählt wird und an allen Vorlieben hängt.
 
-**Ballspielen.** Ein Ball liegt im Zimmer und auf der Wiese. Jeder Treffer bringt ein Viertel Laune (vier Treffer ein Punkt), ohne Wartezeit, und zählt als Zuwendung. Vor Mochipo abgelegt fällt der Ball auf den Boden; Mochipo stellt sich zum Anstupsen so hin, dass es ihn berührt, und schubst ihn manchmal zurück. *Warum:* „Ballspielen sollte ihm immer ein wenig Freude bringen, dafür aber nicht so viel auf einmal.“ Spiele bleiben mehr wert.
+**Ballspielen.** Ein Ball liegt im Zimmer und auf der Wiese. Jeder Treffer bringt ein wenig Laune, ohne Wartezeit, und zählt als Zuwendung. Vor Mochipo abgelegt fällt der Ball auf den Boden; Mochipo stellt sich zum Anstupsen so hin, dass es ihn berührt, und schubst ihn manchmal zurück. *Warum:* „Ballspielen sollte ihm immer ein wenig Freude bringen, dafür aber nicht so viel auf einmal.“ Spiele bleiben mehr wert.
 
 ### Wünsche
 
@@ -200,7 +203,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 ### Kunststücke
 
-**Etwas, das wächst.** Auf der Turnmatte im Zimmer übt man Kunststücke in einem kleinen Spiel (im richtigen Moment tippen). Je Kunststück zählt eine Übung am Tag, nach drei Übungstagen sitzt es; ein verpasster Tag kostet nichts, Gelerntes bleibt. Üben zählt als Zuwendung. Gelernte Kunststücke zeigt Mochipo von sich aus und nach der Begrüßung, sie stehen auf der Erinnerungskarte. Wartet heute noch eine Übung, funkelt die Matte, und Mochipo wünscht sich „üben?“. Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht. *Warum:* Etwas, das über Tage wächst, lohnt das Wiederkommen.
+**Etwas, das wächst.** Auf der Turnmatte im Zimmer übt man Kunststücke in einem kleinen Spiel (im richtigen Moment tippen); über einige Übungstage sitzt eins, ein verpasster Tag kostet nichts, Gelerntes bleibt (Regeln in `docs/konzept.md`, Ablauf in `docs/design.md`). Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht. *Warum:* Etwas, das über Tage wächst, lohnt das Wiederkommen.
 
 **Turnmatte ab dem Kind.** Die Matte erscheint wortlos mit der Kind-Stufe, als kleine Überraschung; Purzelbaum und Pfannkuchen ab dem Kind, Sternsprung ab der Jugend. Für Erwachsene gibt es drei weitere (Turm, Wackeltanz, Doppelsalto), je Woche der Erwachsenenzeit wird eins neu, Mochipo will es von sich aus üben. *Warum:* Die lange Erwachsenenzeit bringt so immer wieder Neues.
 
@@ -208,11 +211,11 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 ### Ereignisse
 
-**Neues bei jedem Besuch.** Nach einer Pause bringt ein Besuch ein kleines Ereignis zum Antippen: Vogel auf dem Lampenschirm, Schmetterling auf dem Blättchen, Traum am Morgen, Marienkäfer (Antippen kitzelt), im Winter (Dezember bis Februar) Schnee auf der Wiese, im Herbst (September bis November) fallende Blätter, außerhalb des Winters manchmal ein kurzer Regenschauer auf der Wiese (nur, wenn kein Spiel läuft) mit einer Pfütze, in die Mochipo hüpft (eine Wasserratte lieber), an Lebenstag 10, 20, 30, 40 und 50 ein kleiner Jubel bei der Begrüßung. Das erste Ereignis kommt kurz nach der Begrüßung, selten ein zweites, nie zweimal hintereinander dasselbe. Nur Freude, keine Wirkung im Kern, nichts zu sammeln. *Warum:* Abwechslung ohne Druck. Der Vogel sitzt auf der Lampe, weil das Fenster im Zimmer auf dem Handy im Hochformat nicht zu sehen ist.
+**Neues bei jedem Besuch.** Nach einer Pause bringt ein Besuch ein kleines Ereignis zum Antippen, selten ein zweites, nie zweimal hintereinander dasselbe (Liste in `docs/konzept.md`, Darstellung in `docs/design.md`, „Kleine Ereignisse“). Nur Freude, keine Wirkung im Kern, nichts zu sammeln. *Warum:* Abwechslung ohne Druck. Der Vogel sitzt auf der Lampe, weil das Fenster im Zimmer auf dem Handy im Hochformat nicht zu sehen ist.
 
 ### Fundstücke
 
-**Fundstücke ohne Währung.** Nach einer gewonnenen Runde findet Mochipo manchmal ein Fundstück, das im Zimmer liegen bleibt; sechs je Mochipo. Erwachsene finden dazu vier späte Funde (Eichel, Knopf, Schlüssel, Meerglas), höchstens einen alle fünf Tage, auf einem Wandbrett, das ab der Erwachsenenzeit im Zimmer hängt. *Warum:* Sammeln nur als kleine Freude, damit es kein Rollenspiel wird; die späten Funde verteilen sich über die Erwachsenenzeit.
+**Fundstücke ohne Währung.** Nach einer gewonnenen Runde findet Mochipo manchmal ein Fundstück, das im Zimmer liegen bleibt; sechs je Mochipo. Erwachsene finden dazu vier späte Funde (Eichel, Knopf, Schlüssel, Meerglas), selten, auf einem Wandbrett, das ab der Erwachsenenzeit im Zimmer hängt. *Warum:* Sammeln nur als kleine Freude, damit es kein Rollenspiel wird; die späten Funde verteilen sich über die Erwachsenenzeit.
 
 ### Baden und Flecken
 
@@ -258,7 +261,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Texte über Mochipo** (Sprechblase, Schildchen, kleine Zeilen) haben einen gemeinsamen Stil.
 
-**Mehrsprachig vorbereitet.** Alle Texte laufen über `src/i18n/`; Version 1 nur Deutsch, die Sprache kommt aus dem Browser. Übersetzung per KI kommt später (mindestens Englisch, Französisch, Spanisch); vorbereitet sind Hinweise zu Wortspielen und Ton in `de.ts` sowie Leitfaden und Glossar in `docs/i18n.md`. *Warum:* späteres Übersetzen ohne Umbau; „Eine AI-Übersetzung … wird auch kommen. Jetzt schon darauf vorbereiten.“
+**Mehrsprachig vorbereitet.** Alle Texte laufen über `src/i18n/`; Version 1 nur Deutsch, die Sprache kommt aus dem Browser. Übersetzung per KI kommt später (mindestens Englisch, Französisch, Spanisch); vorbereitet sind Hinweise zu Wortspielen und Ton in `de.ts` sowie Leitfaden und Glossar in `src/i18n/README.md`, „Übersetzen mit KI“. *Warum:* späteres Übersetzen ohne Umbau; „Eine AI-Übersetzung … wird auch kommen. Jetzt schon darauf vorbereiten.“
 
 **Barrierearm, nur das Nötigste.** Streicheln, Loben und das Ei gehen per Tastatur und Vorlesehilfe; der Fokus kehrt zum öffnenden Knopf zurück; die Szene nennt den Ort; alle Bedienelemente haben Namen; bei „Bewegung reduzieren“ keine Endlos-Animation der Bedienung; Kontraste der Kartensprache geprüft. Über jedem Gegenstand der Bühne liegt ein unsichtbarer Knopf, den die Bühne mitführt. Mehr erst später. *Warum:* „Da will ich nicht viel Arbeit und Zeit reinstecken, nur das Nötigste.“ Für die Testwoche in der Familie stört nichts davon die Bedienung.
 
@@ -270,7 +273,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Stil.** Gelee-Mochi mit Flausch-Augen, rund 80 % deckend, der Hintergrund schimmert durch (Look von Testrender 04). Ein „Herzkern“ im Gelee ist verworfen. *Warum:* Gefühle kommen über Animationen.
 
-**Grafikweg: Ebenen, im Browser verformt.** Blender liefert je Form Standbild-Ebenen, der Browser verformt sie mit WebGL 2; Animationen sind Daten und gelten für jede Form. Keine vorgerenderten Vollbild-Sprites. *Warum:* Im Probeaufbau lief das auf MacBook und Android flüssig, die Bildfolge der Sprites ruckelte sichtbar; Formen per Finger gefiel. Sprites hätten rund 100 bis 140 MB bedeutet, und jede Änderung hieße neu rendern.
+**Grafikweg: Ebenen, im Browser verformt.** Blender liefert je Form Standbild-Ebenen, der Browser verformt sie mit WebGL 2; Animationen sind Daten und gelten für jede Form. Keine vorgerenderten Vollbild-Sprites (verglichen: 12 Bilder je Sekunde, 512 px). *Warum:* Im Probeaufbau lief das auf MacBook und Android flüssig, die Bildfolge der Sprites ruckelte sichtbar; Formen per Finger gefiel. Sprites hätten rund 100 bis 140 MB bedeutet, und jede Änderung hieße neu rendern.
 
 **Leitmotiv Blättchen.** Das Blättchen auf dem Kopf erzählt den Lebenslauf: Keim (Baby), zwei Blätter (Kind), Knospe (Jugend und Erwachsen), Blüte (Reifeform), Pusteblume (Senior). Es ist eine Ebene mit Fassungen; Senioren blassen im Browser ab. *Warum:* Reifeform und Senior gehen so fast ohne neue Grafik.
 
@@ -286,7 +289,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Augen.** „Halb zu“ ist ein Lid, das das offene Auge von oben abdeckt (mit Lidstrich, stufenlos, auch beim Blinzeln, „ein Auge auf“ im Schlaf). Dazu „groß-feucht“ (`wet`: traurig, geknickt, Bettelblick beim Naschen-Quengeln) und „zusammengekniffen“ (`squint`: Quengeln um Medizin und Baden, Anstrengung, Seife). Glanzpunkte sind eine eigene Ebene, werden nicht mitverzerrt, verschwinden unter dem Lid. Effekte sitzen an Ankerpunkten wie `crown` (über dem Blättchen), `brow`, `tear-right`, `cheek-left`, `cheek-right`. *Warum:* Stauchen wirkte schmal statt müde und quetschte die Glanzpunkte; Effekte am Scheitel verdeckten Knospe und Blüte.
 
-**Charakter im Verhalten.** Die Charakterzüge wirken sichtbar: was Mochipo von sich aus tut, wie es sich bewegt (Tempo, Sprunghöhe, Wabbeligkeit), wie es auf den Finger reagiert und begrüßt; dazu ein kleiner Bewegungs-Fingerabdruck aus dem Startwert. Keine starren Charaktere: Drei Bewegungs-Charaktere, und jede Vorliebe zeigt eigene Einfälle und kleine optische Merkmale, je stärker, desto deutlicher; Züge mischen sich. Der Kern berechnet nur die Züge, die Szene setzt sie um. *Warum:* Man soll sich mit seinem Mochipo verbunden fühlen; „starre Charaktere müssen nicht sein – viele können flexibel aufbauen und unterschiedliche Züge zeigen, charakteristisch und gern auch optisch“.
+**Charakter im Verhalten.** Die Charakterzüge wirken sichtbar: was Mochipo von sich aus tut, wie es sich bewegt (Tempo, Sprunghöhe, Wabbeligkeit), wie es auf den Finger reagiert und begrüßt; dazu ein kleiner Bewegungs-Fingerabdruck (heute je Bewegungs-Charakter; ob er am Startwert des einzelnen Mochipo hängen soll, ist offen, `docs/stand.md`). Keine starren Charaktere: Drei Bewegungs-Charaktere, und jede Vorliebe zeigt eigene Einfälle und kleine optische Merkmale, je stärker, desto deutlicher; Züge mischen sich. Der Kern berechnet nur die Züge, die Szene setzt sie um. *Warum:* Man soll sich mit seinem Mochipo verbunden fühlen; „starre Charaktere müssen nicht sein – viele können flexibel aufbauen und unterschiedliche Züge zeigen, charakteristisch und gern auch optisch“.
 
 **Brav ist sichtbar.** Ab 50 % Erziehung zeigt Mochipo von sich aus gute Gewohnheiten, mit steigender Erziehung öfter: Verbeugung nach dem Essen, „gute Nacht“-Wiegen mit dem Blättchen beim Licht aus, den Ball nach dem Spielen zur Seite stupsen. *Warum:* „Ist ja beides derselbe Regler“ – nicht nur frech soll man sehen.
 
@@ -380,11 +383,16 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Shader mit `highp`.** Die Shader in `src/scene/gl.ts` rechnen mit hoher Genauigkeit. *Warum:* Mit geringerer zeichnete Android falsch.
 
-## Auf später gelegt
+## Vorbilder aus dem Genre
 
-Diese Punkte sind entschieden als „nicht jetzt“. Nachgehalten sind sie in `docs/roadmap.md` (Phase 5) oder unter „Spätere Versionen“ in `docs/konzept.md`.
+Eine kurze Websuche zum Genre (Quellen nicht einzeln nachgeprüft) lieferte Gründe für einige Entscheidungen:
 
-- **Nach der Testwoche einstellen:** alle Platzhalter-Zahlen in `balance.ts` und die Platzhalter von Szene und Oberfläche (Dauer der Momente, Begrüßung, Größen, Takte); Länge der Erwachsenenzeit (die Familie spielt dafür nach der Testwoche weiter); Erziehung bei Vielbesuchern und ob das Quengeln beim Ankommen nervt; Sperrfrist der Pause; ob Minispiele für ein rundliches Mochipo schwerer werden und dafür doppelt fürs Abnehmen zählen; Namen der Formen und Zuordnung der Gerichte.
-- **Nach der Testwoche fragen:** ob jemand echtes Wecken vermisst.
-- **Push-Nachrichten:** Philipp entscheidet nach der Testwoche, ob vor oder nach Version 1.0; dann auch den Text unter „Info und Datenschutz“ ergänzen.
-- **Spätere Versionen:** Umzugs-Code per QR (mit Server); Besuche zwischen zwei Mochipos; Erbe über Generationen; weitere Minispiele, Jahreszeiten, Wetter, Himmel und Tag-Nacht nach echter Uhrzeit; ein Kunststück je Vorliebe (etwa eine Fontäne für die Wasserratte); weitere Sprachen per KI samt Sprachwahl in den Einstellungen; Play Store und Stores fürs iPhone; Auslieferung über Pull Requests mit voller CI; Barrierearmut über das Nötigste hinaus (ruhige Fassungen der dunklen Hintergründe, Namen der Gerichte beim Vorlesen, Fokus und Escape für die Karten auf dem Hauptbildschirm, sichtbarer Fokus am Knopf „Mochipo streicheln“).
+- **Bedürfnis-Symbole als Anzeige und Weg** gibt es bei My Talking Tom 2 (vier Symbole unten); das Original-Tamagotchi hat sieben Aktionssymbole, Pou eine Leiste. Mochipo nimmt die vier Blasen und lässt die Pflege am Ort geschehen.
+- **Status ohne Lesen:** Nintendogs zeigt Wörter wie „Famished“, das setzt Lesen voraus; darum Füllstände, Symbole und Mochipo selbst.
+- **Mehrere Räume je Bedürfnis** wie bei Pou und Tom statt einer einzigen Szene wie bei Neko Atsume.
+- **Rufe ohne Nerven:** Kritik an klagenden Pieptönen (Tamagotchi Pix) und an sehr vielen Benachrichtigungen (My Tamagotchi Forever); Bitzee pausiert ohne Nachteil, solange es zu ist. Darum ruft Mochipo nur bei offener App, und Abwesenheit wird nicht bestraft.
+- **Abschied:** Geist und Grabstein in Japan, ein Engel im Westen; Tamagotchi Paradise kennt ein friedliches Ende mit leuchtendem Stern. Mochipo wird zu einem Licht, ohne Grab.
+- **Stolperfallen**, die Mochipo meidet: Werbung, künstlicher Zeitdruck durch Kontrollen alle 20 bis 30 Minuten, unzuverlässige Gesten, überladene Bildschirme, Elemente, die tippbar aussehen und es nicht sind.
+- **Kinder:** große Tippflächen (für Kleinkinder 2 × 2 cm), großzügige Ziehziele, Tippen und Ziehen beide anbieten, keine reinen Textknöpfe, Navigation immer sichtbar, Rückmeldung mit Ton und Bild.
+
+Quellen: en.wikipedia.org/wiki/Tamagotchi · tamatalk.com · talkandroid.com (My Talking Tom 2) · commonsensemedia.org/app-reviews/pou · appamped.com (Pou) · en.wikipedia.org/wiki/Nintendogs · en.wikipedia.org/wiki/Neko_Atsume · elternguide.online (Bitzee) · engadget.com (Tamagotchi Pix) · digitaltrends.com (My Tamagotchi Forever) · tamagotchi-official.com · screenwiseapp.com · ixd.prattsi.org (Design-Kritiken zu Neko Atsume und Finch) · nngroup.com/articles/children-ux-physical-development · developers.google.com/building-for-kids

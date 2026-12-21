@@ -4,13 +4,13 @@
 
 ## Aktueller Stand
 
-- **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“ und M4.3 „Großes Aufräumen vor der Testwoche“ sind erledigt. Als Nächstes M4.4 „Doku entdoppeln“, dann der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
+- **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“ und M4.3 „Großes Aufräumen vor der Testwoche“ sind erledigt. M4.4 „Doku entdoppeln“ ist erledigt. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
 - **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
   - bestätigen: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
   - vor P4 entscheiden: Dauer der Sperre beim Baden nach dem Nachgeben (offene Frage unten)
   - vor P4 ansehen: die Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“), ob „Teilen“ in Safari direkt zu sehen ist
-  - vor P4 im Vercel-Dashboard nachsehen: ob die Firewall-Regel „Bypass“ auch `/fonts/` umfasst (Wissenswert, Vercel)
+  - vor P4 im Vercel-Dashboard nachsehen: ob die Firewall-Regel „Bypass“ auch `/fonts/` umfasst (`README.md`, „Nur für Menschen“)
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
 - **Leitlinien von Philipp** (Einzelheiten und Gründe im Entscheidungslog):
   - **Liebe zum Detail ist Kern des Spiels:** nichts „billig reingeworfen“; auch Einstellungen und Bedienung dürfen schick aussehen.
@@ -20,8 +20,8 @@
   - **Belohnen statt bestrafen:** Oft öffnen wird belohnt, wer drin ist, hat etwas zu tun; Abwesenheit wird nicht bestraft.
   - **Emotionen erklären das Spiel:** Mochipo zeigt die Folgen jeder Handlung, ein Wiki ist nicht nötig. Der Tod bleibt für die, die es bewusst ignorieren; der Weg dahin soll unterhaltsam sein (etwa „beleidigt“).
   - **Hinterfragen statt festnageln:** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten, wenn sie anstehen und er das Ergebnis sehen kann, weil sich Balancing und Details bis Version 1 noch oft ändern.
-- **Code:** Jeder Ordner hat eine `README.md`, die seine Dateien beschreibt.
-  - `src/core/` Spielkern, rein (Regelversion 15; alle Zahlen in `balance.ts`)
+- **Code:** Jeder Ordner unter `src/` sowie `blender/` und `tools/` hat eine `README.md` mit seinen Dateien, der Technik und ihren Stolperstellen; Architektur und Betrieb stehen in `README.md`.
+  - `src/core/` Spielkern, rein (Regelversion 15; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
   - `src/scene/` Szene in WebGL 2: Bühne, Figuren, Ausdruck, Effekte, Klang und Musik; Hintergründe als SVG in `src/scene/backdrops/`
   - `src/ui/` App: Hauptbildschirm `screens/Home.tsx`; Status, Gefährten und Einstellungen als Karten (`nav.ts`); Sitzung, Regie, Spiele, Wünsche, Essen, Baden usw. in `src/ui/game/`
   - `src/store/` Speicher (IndexedDB über `idb`), `src/sw/` Service Worker (gebaut als `/sw.js`), `src/i18n/` Texte (`de.ts` ist die Referenz)
@@ -40,35 +40,12 @@
   - Arbeits-Mac: `~/projects/mochipo`, Claude Code, Blender 5.3.1; Pushen geht.
   - CachyOS: `~/Projekte/mochipo`, Blender 5.3.1 (Arch-Paket); mit Claude Code direkt dort geht alles samt Pushen. `figuren.sh` braucht dort `cwebp` (Paket `libwebp-utils`, installiert Philipp selbst, weil sudo aus Claude Code nicht nach dem Passwort fragt).
   - Aus Claude Chat über einen verbundenen Ordner laufen Befehle in einer Linux-VM (Node 26 unter `~/.npm-global/bin`). **Pushen geht aus der VM nicht** – Claude committet, Philipp pusht. Dort und in Claudes Cloud-Umgebung lädt Playwright kein Chromium; `npm install` warnt nur.
-- **Grafik:** Look festgelegt (Testrender 04). `blender/base.py` baut Grundfigur und Look nach; `sh blender/figuren.sh` rendert Figuren, Effekte und Gegenstände (`sh blender/figuren.sh baby egg` nur diese Figuren, `--nur-gegenstaende` keine Figur); Einzelheiten in `blender/README.md`. Bilder je Meilenstein in `docs/bilder/`.
+- **Grafik:** Look festgelegt (Testrender 04). `blender/base.py` baut Grundfigur und Look nach; `sh blender/figuren.sh` rendert Figuren, Effekte und Gegenstände (`sh blender/figuren.sh baby egg` nur diese Figuren, `--nur-gegenstaende` keine Figur); Einzelheiten in `blender/README.md`.
 
 ## Nächste Schritte
 
-1. **M4.4 Doku entdoppeln:** jede Tatsache an einer Stelle, `docs/bilder/` entfällt, Technik neben den Code, `CLAUDE.md` anpassen (Okay von Philipp liegt vor).
-2. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Sperre beim Baden, Karten des Installationshinweises, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
-3. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
-
-## Hinweise für den Kern
-
-Die Dateien beschreibt `src/core/README.md`. Was beim Arbeiten am Kern hilft:
-
-1. **Parameter statt Modulwerte:** Katalog und Zahlen kommen als Parameter mit Vorgabewert herein (`catalog = CATALOG`, `balance = BALANCE`), damit der Simulator mit eigenen Zahlen rechnet (`catalogFrom(balance)`). Eingefroren sind sie nicht; nur der Typ verbietet das Ändern.
-2. **Ganzzahlig rechnen:** Anteile in Prozent, nichts aufsummieren, was Kommazahlen braucht. Ganze Prozentwerte in `decayWhilePresentPercent` und `decayWhileAwayPercent` garantieren keine ganzzahligen Schritte; heute kein Problem.
-3. **Zeit:** Uhrzeit und Ortstag kommen aus `time.ts` (`timeOf`, `dayOf`, `minuteOfDay`, `localDay`); „höchstens einmal je Ortstag“ zählen `countOn` und `countedOn`. Springt der Ortstag durch eine Zeitumstellung zurück, darf ein Deckel je Tag nicht neu zählen. Die Schlafzeit kommt aus `sleepOf(form, stage)`. Ein `utc-offset`-Eintrag wirkt ab dem nächsten Takt.
-4. **Zufall:** gewürfelt wird nur über `rand` aus `random.ts`. Ein neuer Kanal ist ein neuer Eintrag in `CHANNELS`; Kanalnamen werden nie umbenannt. Fällt dieselbe Art von Wurf mehrmals in eine Minute (zwei Snacks), zählt `index` hoch; beim Snack ergibt sich die Nummer aus `recentSnacks`, der Wurf braucht `pet.seed`. Gerechnet wird mit 32 Bit: Etwa eines von 30.000 Paaren von Tieren hat zeitversetzt dieselbe Folge von Würfen – unerheblich.
-5. **Reihenfolge im Takt:** Erst wirkt die vergangene Minute mit dem alten Schlaf-Zustand, dann wird der neue Moment bestimmt. Zähler für wache Minuten gehören in den ersten Teil. Der Stufenwechsel gehört zu den Folgen, nach der Prüfung auf den Tod und vor der Bestimmung des Schlafs – sonst ist ein nachts geschlüpftes Baby eine Minute wach. Nach jedem Takt und jeder Aktion bringt `settle()` aus `health.ts` die Zähler in Einklang: Fällt der Grund weg, beginnt die Frist neu.
-6. **Regelversion:** Jede Änderung an Regeln oder Zahlen erhöht `RULES_VERSION` in `balance.ts`, weil es Spielstände gibt. Fehlende Felder eines älteren Zustands ergänzt `migrate()` in `simulate.ts` (das Temperament aus dem Startwert).
-7. **Ereignisse** entstehen nur in Minuten, die getaktet werden: Nach dem Tod und in der Pause gibt es keine; das Ende der Pause selbst wird gemeldet. Das Ereignis `recovered` kommt auch nach „kritisch durch Hunger“ ohne Krankheit.
-8. **Krankheit:** `neglect()` in `mistakes.ts` meldet, welche Fristen gerade voll wurden und vom Deckel gezählt sind (`counted`); daran hängen die Würfe. Krank macht nur ein gezählter Pflegefehler.
-9. **Schlüpfen:** Die Hilfe ist eine Summe (`stageCredit`) ohne Obergrenze je Handgriff; heute hilft nur Antippen (`help: { stroke: 1 }`). Soll das Ei mehrere verschiedene Handgriffe je einmal verlangen, braucht der Kern Zähler je Handgriff.
-10. **Stolperstellen, die bestehen:**
-    - Ein abgelaufenes `proudUntil` bleibt bis zum nächsten Setzen stehen; `isProud()` in `state.ts` prüft es richtig. Immer über `isProud()` fragen.
-    - Jeder Wechsel von schlafend zu wach schaltet das Licht an. Ein Stufenwechsel im Schlaf wartet deshalb, bis Mochipo wach ist. Bei einer Reise nach Westen ist das nicht gelöst: Mochipo wacht kurz auf, das Licht geht an, und es schläft mit Licht wieder ein.
-    - In der Pause frieren `asleep` und `lightOn` ein; endet sie in der Schlafzeit, schläft Mochipo im Dunkeln weiter.
-    - Zuwendung am Tag des Stufenwechsels zählt für die alte Stufe; `secret-heart` (sechs von sieben Tagen) hängt dadurch an der Uhrzeit des Schlüpfens.
-    - Die Dauer der Erwachsenenzeit ändert sich laufend mit neuen Fehlern und Tagen mit Zuwendung (`lifespan.ts`).
-    - Ein Log-Eintrag aus der Zukunft (verstellte Uhr) blockiert alle folgenden; als Platzhalter abgestimmt.
-11. **Tests:** `mistakes.test.ts` prüft die Mechanik mit eigenen, festen Testzahlen, damit Balancing-Änderungen nicht Dutzende Tests brechen. Andere Kern-Tests rechnen mit den echten Zahlen und lesen Fristen aus `BALANCE`. Zusagen ans Balancing stehen in `balance.test.ts`.
+1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Sperre beim Baden, Karten des Installationshinweises, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
+2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Messwerte
 
@@ -140,10 +117,10 @@ Zwischen zwei Pausen (Urlaubs-Modus) gibt es keine Sperrfrist. Wer einmal am Tag
 
 ### Fingerabdruck der Bewegung: am Charakter oder am Mochipo?
 
-Konzept und Entscheidungslog: Aus dem Startwert bekommt jedes Mochipo einen Bewegungs-Fingerabdruck, damit sich zwei gleich erzogene nicht ganz gleichen. Im Code hängt er am Bewegungs-Charakter (`fingerprint(character.seed)` in `stage.ts`); zwei Mochipos mit demselben Charakter bewegen sich gleich und haben dieselbe Eigenheit der Stimme.
+Entscheidungslog: Jedes Mochipo bekommt einen Bewegungs-Fingerabdruck, damit sich zwei gleich erzogene nicht ganz gleichen. Im Code hängt er am Bewegungs-Charakter (`fingerprint(character.seed)` in `stage.ts`); zwei Mochipos mit demselben Charakter bewegen sich gleich und haben dieselbe Eigenheit der Stimme.
 
 - (a) Startwert des Tiers einmischen; Bewegung und Stimme bestehender Mochipos ändern sich leicht. **Empfehlung**, weil der Grund der Entscheidung („man soll sich mit seinem Mochipo verbunden fühlen“) für das einzelne Mochipo gilt.
-- (b) Konzept anpassen: Der Fingerabdruck gehört zum Charakter.
+- (b) Entscheidungslog anpassen: Der Fingerabdruck gehört zum Charakter (so beschreibt es heute `docs/design.md`, „Charakter“).
 
 ### Kleinere Fragen aus dem Aufräumen
 
@@ -167,10 +144,10 @@ Keine eilt. Wo keine Empfehlung steht, ist keine festgelegt.
 Philipp: Nichts davon wird auf Vorrat entschieden; jeder Punkt wird wieder gestellt, wenn das Balancing nach der Testwoche dran ist. Die Roadmap (M5.1) verweist hierher.
 
 - **Loben schlägt Schimpfen:** Wer oft lobt, erreicht schnell volle Erziehung; das Quengeln verliert an Gewicht. Seit Loben einmal je Stunde und dreimal am Tag zählt, neu zu bewerten.
-- **Morgenbesuch weckt** (Konzept, „Schlafen“): Ein Besuch in der letzten Stunde vor der Aufwachzeit könnte Mochipo wecken. Hängt mit dem echten Wecken zusammen (Checkbox in M5.1).
+- **Morgenbesuch weckt** (`docs/konzept.md`, „Schlaf“): Ein Besuch in der letzten Stunde vor der Aufwachzeit könnte Mochipo wecken. Hängt mit dem echten Wecken zusammen (Checkbox in M5.1).
 - **Feste Schlafenszeiten überhaupt?** Philipp: „Ich weiß noch gar nicht, ob wir die wollen.“ Seine Idee: Mochipo ist ruhiger, sobald man aus dem Spiel ist, dann braucht es vielleicht keine festen Zeiten. Teilweise umgesetzt (ins Bett bringen, ohne Besuch ruhiger); Schlafzeiten sind Daten je Stufe, `sleep: null` hieße „schläft nie“.
 - **Abendspieler:** Das Kind schläft ab 20 Uhr, der Erwachsene ab 22 Uhr. Wer erst spät Zeit hat, findet ein schlafendes Mochipo. Denkbar: Schlafzeiten, die sich dem Spieler anpassen, oder Wecken mit einem Preis.
-- **Nickerchen:** Das Konzept erwähnt sie (Licht-Fehler: „Nickerchen zählen nicht“), beschreibt sie aber nicht; es gibt keine.
+- **Nickerchen:** Es gibt keine (`docs/konzept.md`, „Schlaf“); offen, ob es welche braucht.
 - **Der erste Tag ist der strengste:** Das Baby ist nach zwei Stunden leer. Philipp: Man beginnt ein neues Ei nicht kurz vor einem Schultag, am Anfang darf das Spiel Spielzeit am Stück erwarten; im Blick behalten, wie lange „am Anfang“ dauert. Einen geführten Anfang für das Baby gibt es nicht.
 - **Schlüpfen ohne Besuch:** Das Baby schlüpft nach zehn Minuten auch, wenn niemand da ist, und wird dann hungrig. Gewollt?
 - **Verdauung im Schlaf:** läuft weiter, Mochipo kann neben einem Häufchen aufwachen. Alternative: Sie ruht nachts.
@@ -197,23 +174,14 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 ### Wissenswert
 
-- **Szene:** Die Bühne (`stage.ts`) hat selbst keine Tests; ihre reinen Teile sind herausgezogen und getestet. Je Bild entstehen einige kleine Arrays (Mund, Wellen); erst ansehen, wenn ein Handy ruckelt. Die Shader rechnen mit `highp`; mit geringerer Genauigkeit zeichnete Android falsch – nicht absenken.
-- **CSS-Reihenfolge:** `app.css` wird nach `game.css` geladen; gleich spezifische Regeln in `game.css` verlieren gegen `.pill` und `.shell button`.
-- **Klang:** Zwei Laute dürfen sich nie überlagern – das klingt wie zwei versetzte Tonspuren; geprüft wird die ganze Sprechspanne (`talksOver` in `sounds.ts`). Zittern immer über `detune` (im Verhältnis, nicht in Hertz), Filter für die Klangfarbe in Reihe (parallele löschen sich stellenweise aus), Hall nur sehr sparsam. Laute der Dinge nicht zu tief ansetzen: Ein Handy-Lautsprecher gibt rund 120 Hz kaum wieder. Claude kann Klänge nicht hören; ob es gut klingt, entscheidet Philipp lokal über `npm run dev`, vor dem Push. Ton gibt es im Browser erst nach der ersten Berührung; auf dem iPhone schaltet der Stummschalter vermutlich auch Web-Töne ab (nicht geprüft).
-- **App-Shell:** Die Spalte der Bedienung lässt den Finger zur Szene durch; nur Knöpfe und Karten fangen ihn. Jede andere Bedienung braucht selbst `pointer-events: auto`. Vitest läuft ohne DOM; das Verhalten der Oberfläche ist nur im Browser und im End-to-End-Test geprüft.
-- **Speicher:** Wartet ein Schritt einer Migration auf etwas anderes als die Datenbank, beendet der Browser die Transaktion ohne ihn, die Version ist aber angehoben; der Adapter meldet das nur (`failed`). Darum braucht jede Migration einen Test, der eine alte Datenbank anhebt. `loadGame` lädt immer das ganze Log, obwohl `simulate` nur die Einträge ab `appliedEntries` braucht; bei 501 Einträgen 2 bis 9 ms, erst ansehen, wenn ein Handy zu langsam ist. Tier, Log und Snapshot hängen an der ID des Tiers (mehrere Tiere gingen ohne Umbau der Daten) und werden beim Abschied gelöscht; es bleibt die Erinnerung. Wer später „Erbe über Generationen“ baut, muss das Log behalten oder die Erinnerung reicher machen.
-- **iPhone und Installationshinweis:** Safari-Tab und installierte App haben getrennte Speicher; ohne Installation löscht Safari Website-Daten nach sieben Tagen ohne Besuch (gezählt werden Tage der Browser-Nutzung). Ob andere Browser auf dem iPhone ebenso löschen, ist nicht belegt (alle laufen auf Safaris Unterbau; die Karte sagt deshalb „kann“). In In-App-Browsern fehlt „Zum Home-Bildschirm“ oft, erkennen lässt sich das nicht. Firefox auf Android bietet keinen Dialog an, dort kommt keine Karte. Der iPhone-Tab zeigt die Karte auch, wenn die App schon installiert ist.
 - **End-to-End-Test:** Schlüpfen und Abschied spielen erst, wenn ihre Bilder geladen sind; der Test wartet dort in echter Zeit (`until` in `e2e/spieler.ts`). Der Spieler sieht wie ein Handy erst weg und wartet, bis `seen` im Speicher steht (`leave`); sonst gilt jedes Öffnen als erstes, und es gibt keine Begrüßung. Ereignisse prüft der Test nicht ausdrücklich.
-- **Grafik-Pipeline:** Blender rendert nicht bytegleich: Dieselbe Form neu gerendert ergibt neue Bytes und damit neue Dateinamen. Darum nur die Formen neu rendern, die sich geändert haben, und für Gegenstände allein `--nur-gegenstaende` nehmen. Weitere Stolperstellen (Knoten nach Typ suchen, `all_objects`, `cwebp` auf CachyOS) in `blender/README.md`.
 - **Prüfen im Browser:** Hilfsskripte liegen nie im Repo, auch nicht kurz (eines geriet einmal über `git add -A` in einen Commit); ein Ordner außerhalb mit einem Verweis `node_modules` auf das Repo genügt. WebKit einmal mit `npx playwright install webkit` holen; auf CachyOS läuft es nur im Docker-Image `mcr.microsoft.com/playwright:v<Version>-noble`. Ein Bildschirmfoto mit Playwright fügt in WebKit selbst einen Inline-Stil ein; dieser CSP-Verstoß kommt nicht von der App.
-- **Vercel:** Jeder Push auf `main` deployt nach https://mochipo.tavra.de, Vorschauen hinter Vercel Authentication. Hobby-Tarif: nur private, nicht kommerzielle Nutzung. Die Firewall lässt sich nur im Dashboard ändern (Claudes Anbindung bekommt 403). Eingestellt: AI Crawlers und AI Assistants → Deny, Bot Protection → Challenge, ganz oben die eigene Regel „Bypass assets“ für `/figuren/`, `/assets/`, `/icons/`, `/sw.js` und `/manifest.webmanifest` (sonst sperrt die Challenge nach dem Start aus dem Speicher alles Nachladen). **`/fonts/` fehlt vermutlich:** Die Schrift gehört zur Shell des Service Workers, und eine neue Version gilt erst als installiert, wenn jede Shell-Datei da ist. Jeder neue Ordner in der Shell gehört in die Regel. Die Sperre für Such- und Archiv-Crawler steht als Route mit `mitigate: deny` in `vercel.json`. Bot Protection fängt alle Clients ohne JavaScript ab (429), auch `curl` und vermutlich Link-Vorschauen; Header im Browser prüfen. Hängt ein Gerät an einem veralteten Worker: nie „Website-Daten löschen“ (löscht den Spielstand), sondern hart neu laden oder den Service Worker abmelden.
-- **Push-Dienst** (für M5.2; Philipp: nichts kosten, sicher, möglichst kein zweiter Hoster): Vercel Hobby erlaubt Cron nur einmal täglich, Upstash QStash kostenlos 1.000 Nachrichten am Tag. Philipps Tendenz: Seite bei Vercel, kleiner Worker bei Cloudflare, weil 1.000 Nachrichten nicht reichen, sollte die ganze Schule spielen, und er Cloudflare kennt. Vor dem Bau klären: `tavra.de` liegt per Nameserver bei Vercel; Schutz geben Ratenbegrenzung und eine Obergrenze je Gerät, nicht die Herkunft. Mit Push gilt die DSGVO sicher (Auftragsverarbeitung, Einwilligung von Kindern).
-- **Werkzeuge:** Biome formatiert auch Markdown; Markdown und Python sind in `biome.json` ausgenommen, damit die Doku von Hand editierbar bleibt. `tsconfig.json` erlaubt Importe mit `.ts`-Endung (`allowImportingTsExtensions`), damit Skripte in `tools/` direkt mit Node 26 laufen. Pushen von `.github/workflows/` braucht einen GitHub-Token mit `workflow`-Berechtigung (`gh auth refresh -h github.com -s workflow`, oder den Zugang im Git Credential Manager löschen und neu anmelden).
 
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
 
+- **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.4 Doku entdoppeln** · Jede Tatsache an einer Stelle: Konzept nur noch Regeln (38 statt 67 KB), Animationen, Screens und Begrüßung im Design, Technik in den READMEs (Architektur und Betrieb in `README.md`, Format der Ebenen in `src/scene/`, Datenmodell in `src/store/`, Texte in `src/i18n/`, Hinweise für den Kern in `src/core/`), `docs/i18n.md` und `docs/bilder/` entfallen, „Auf später gelegt“ entfällt zugunsten von Roadmap und „Spätere Versionen“, `CLAUDE.md` angepasst. Ein frischer Subagent hat alt gegen neu abgeglichen; eine verlorene Tatsache und zwei Verweise behoben · offen: P4; Ei-Übersicht beim nächsten Rendern ansehen
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · Rückmeldung zum Aufräumen: volle Bildrate, Leisten auf Android** · Philipp: 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig, auf dem A16 ist Android schon deutlich flüssiger, nur der App-Drawer hakt noch leicht. Bei einem Freund (installiert, drei Knöpfe) verdecken die Leisten das Spiel. Gebaut: Der ruhige Takt (`pace.ts`) ist samt allem, was nur ihm diente, entfernt, im Build 60 Bilder/s und 0 Paint/s in Ruhe. `viewport-fit=cover` setzt nur noch `src/ui/edges.ts` auf iPhone und iPad. Neue Aufgabe M4.4 „Doku entdoppeln“ mit Änderungen an `CLAUDE.md` · offen: M4.4; Leisten am Gerät des Freundes ungeprüft
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.3 abgeschlossen: Doku verdichtet, Prüfung des Aufräumens** · Zwei frische Subagenten haben die beiden großen Aufräum-Commits geprüft. Kern bis Blender: keine Verhaltensänderung (alter und neuer Kern nebeneinander über 460 Zufallsleben, rund 7,5 Millionen Vergleiche, null Abweichungen; alte Spielstände ebenso). Bühne und Oberfläche: ein Fehler – die Zeilen über Mochipo (neue Form, „Mochipo wird alt“, Fund, Begrüßung) blieben nach Ablauf unsichtbar für Vorlesehilfen stehen; jetzt entfernt sich jede Zeile nach ihrer Zeit selbst (`Callout` in `src/ui/game/Callouts.tsx`), im Build nachgeprüft. Dazu `migrate` reicht einen vollständigen Zustand unverändert durch, alte Weiterleitungen im Kern entfernt. Doku verdichtet: `stand.md` von 409 auf 36 KB, Entscheidungslog nach Themen mit allen gültigen Entscheidungen samt Gründen (116 auf 65 KB), Roadmap von 112 auf 21 KB, Konzept und Design ohne Verlauf und gegen den Code geprüft; 21 Bilder in `docs/bilder/`, die kein Dokument mehr nennt, entfernt. End-to-End-Test grün: 2 von 2 in 14,9 Minuten, gepflegtes Leben 42 Tage über Wirbelwind, Strubbelkopf und Tobekatze bis zum Senior, 215 Besuche, keine Pflege ohne Wirkung. Bekannt, nicht geändert: Scheitert die erste Figur beim Start, steht der Fehler zweimal in der Konsole · offen: P4
 - **2026-12-20 · Claude Code (Opus, Arbeits-Mac) · M4.3, Schritt 3: Bühne und Oberfläche aufgeräumt** · Reine Teile der Bühne in eigene Module mit Tests, der ruhige Takt ist eine getestete reine Funktion (`lively` in `pace.ts`); `Home.tsx` halbiert, gemeinsames Gerüst der Spiele (`rounds.ts`), Zeitgeber räumen sich auf (`timers.ts`). Behoben: versteckte Figur ließ sich antippen, abgebrochener Einfall blieb an der Seite stehen, Freude über einen erfüllten Wunsch fiel aus. Bühne Pixel für Pixel gleich, 1192 Tests grün, Simulator unverändert. · offen: Doku verdichten, Prüfung durch frische Subagenten, End-to-End-Test

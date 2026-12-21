@@ -59,7 +59,7 @@ function literalTexts(node: unknown): { start: number; text: string }[] {
 		case "LogicalExpression":
 			return [...literalTexts(node.left), ...literalTexts(node.right)];
 		case "BinaryExpression":
-			// Zusammengeklebter Text: "Hallo " + name (docs/i18n.md, Regel 4)
+			// Zusammengeklebter Text: "Hallo " + name (src/i18n/README.md, Regel 4)
 			return node.operator === "+"
 				? [...literalTexts(node.left), ...literalTexts(node.right)]
 				: [];

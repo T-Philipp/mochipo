@@ -1,6 +1,6 @@
 /**
  * Referenz-Wörterbuch (Deutsch). Alle sichtbaren Texte der App stehen hier.
- * Regeln: docs/i18n.md. Andere Sprachen müssen den Typ `Messages` erfüllen.
+ * Regeln: src/i18n/README.md. Andere Sprachen müssen den Typ `Messages` erfüllen.
  */
 export const de = {
 	app: {

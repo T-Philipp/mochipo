@@ -5,7 +5,7 @@ Welt, Render-Einstellungen und die Freestyle-Kontur. Jede Form (`formen.py`), da
 und das Icon (`icon.py`) bauen darauf auf: Sie laden die Datei mit `runpy.run_path` und wandeln
 die Form über die globale Variable `FORM` ab (siehe `DEFAULTS`).
 
-Ohne `FORM` entsteht genau Testrender 04 (`docs/bilder/testrender-04-transparent.png`).
+Ohne `FORM` entsteht genau Testrender 04 (`blender/testrender-04.png`).
 Direkt aufgerufen rendert die Datei dieses Bild, wenn ein Pfad nach „--“ steht:
     blender -b -P blender/base.py -- /pfad/ausgabe.png
 Als Bibliothek geladen rendert sie nie.

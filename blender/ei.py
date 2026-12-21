@@ -5,7 +5,7 @@ Rissen und Bruchlinie (`build_egg`). Eine Bibliothek ohne eigenen Aufruf: `figur
 sie und rendert daraus die Ebenen nach `public/figuren/egg/` (`render_egg`), `gegenstaende.py`
 die Schalenhälften und Splitter.
 
-Übersicht aller Zustände des Eis: `docs/bilder/ei-m3.19.png`. Sie entsteht mit dem Ei:
+Übersicht aller Zustände des Eis (zum Ansehen, nicht im Repo). Sie entsteht mit dem Ei:
 `sh blender/figuren.sh egg` rendert dafür ganze Bilder (Ordner `egg-uebersicht`, siehe
 `render_egg`) und setzt sie nebeneinander.
 

@@ -105,9 +105,12 @@ for form in "$work"/*/; do
 	done
 done
 
-# Übersicht des Eis: die ganzen Bilder aus `render_egg`, zugeschnitten, nebeneinander auf hellem
-# Grund – schläft, schaut beim ersten Riss, drückt, Licht in den Rissen
+# Übersicht des Eis zum Ansehen, nicht fürs Repo: die ganzen Bilder aus `render_egg`, zugeschnitten,
+# nebeneinander auf hellem Grund – schläft, schaut beim ersten Riss, drückt, Licht in den Rissen
+overview=""
 if [ -d "$work/egg-uebersicht" ]; then
+	# Außerhalb von $work, das am Ende gelöscht wird
+	overview="${TMPDIR:-/tmp}/mochipo-ei-uebersicht.png"
 	read -r x y width height <"$work/egg-uebersicht/zuschnitt.txt"
 	inputs=""
 	crops=""
@@ -121,7 +124,7 @@ if [ -d "$work/egg-uebersicht" ]; then
 	done
 	# shellcheck disable=SC2086 # Die Zwischenpfade aus mktemp enthalten keine Leerzeichen
 	ffmpeg -loglevel error -y $inputs -f lavfi -i "color=c=$overview_background:s=$((width * count))x$height" \
-		-filter_complex "$crops${labels}hstack=$count[row];[$count:v][row]overlay" -frames:v 1 "$repo/docs/bilder/ei-m3.19.png"
+		-filter_complex "$crops${labels}hstack=$count[row];[$count:v][row]overlay" -frames:v 1 "$overview"
 fi
 
 # Effekt-Elemente: eine Spalte je Bild, für alle Formen
@@ -153,3 +156,4 @@ stamp "$out" gegenstaende-symbole.webp "$out/gegenstaende.json"
 (cd "$repo" && npx biome check --write public/figuren >/dev/null)
 rm -rf "$work"
 echo "Fertig: $out"
+[ -z "$overview" ] || echo "Übersicht des Eis: $overview"

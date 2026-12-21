@@ -1,12 +1,24 @@
 # blender – Grafik-Pipeline
 
-Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus dem Arch-Paket `blender`). Ablauf siehe `docs/konzept.md`, Abschnitt Look und Blender-Pipeline.
+Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus dem Arch-Paket `blender`). Alle Grafiken der Figuren und Gegenstände entstehen per Skript und lassen sich jederzeit neu rendern; Animationen entstehen nicht in Blender, sondern als Daten im Browser (`src/scene/`). Die Hintergründe sind keine Renders, sondern Vektorbilder aus `npm run backdrops` (`tools/backdrops.ts`).
+
+## Der Look (Testrender 04)
+
+- Körper: Mochi-Kuppel, unten abgeflacht und leicht verbreitert, glatt unterteilt
+- Material: halbtransparent (Alpha ca. 0,82, Render-Methode „Blended“), Klarlack für Glanz, geringe Rauheit
+- Augen: dunkle, glänzende Ellipsen mit zwei leuchtenden Glanzpunkten (Flausch-Stil), rosa Bäckchen; der Mund wird im Browser gezeichnet
+- Kontur: Freestyle, nur Silhouette und Rand, dunkles Blau, nicht an Bäckchen, Glanzpunkten, Blasen
+- Licht: drei runde Flächenlichter (Haupt, Füll, Kante), Ansichtstransformation „Standard“ (AgX wäscht Farben aus)
+- Kamera: orthografisch, frontal, leicht erhöht, transparenter Hintergrund
+- Renderer: EEVEE
+
+**Erkenntnisse:** Echte Refraktion macht das Innere milchig, deshalb Alpha-Blending. Eckige Lichter erzeugen eckige Glanzflecken, deshalb runde. Vor dunklem Hintergrund wirkt das Gelee trüb, darum lebt Mochipo immer vor einer hellen Fläche, die durchschimmern darf (auch nachts: ein sanftes Licht hinter Mochipo). Ein Herzkern wurde getestet und verworfen.
 
 ## Aufbau
 
 | Datei | Inhalt |
 | --- | --- |
-| `base.py` | Grundfigur und Look: Szene „Mochi“, Körper, Augen, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera, Welt, Render-Einstellungen, Freestyle-Kontur. Stellgrößen über `FORM` (siehe `DEFAULTS`); ohne `FORM` genau Testrender 04 (`docs/bilder/testrender-04-transparent.png`). Rendert nur, wenn Blender die Datei selbst startet, nie als Bibliothek |
+| `base.py` | Grundfigur und Look: Szene „Mochi“, Körper, Augen, Bäckchen, Mund, Blasen im Gelee, Materialien, Licht, Kamera, Welt, Render-Einstellungen, Freestyle-Kontur. Stellgrößen über `FORM` (siehe `DEFAULTS`); ohne `FORM` genau Testrender 04 (`blender/testrender-04.png`). Rendert nur, wenn Blender die Datei selbst startet, nie als Bibliothek |
 | `formen.py` | alle 23 Formen als Daten (`FORMS`, auch das Baby) und ihr Aufbau auf `base.py` samt Merkmalen und Blättchen (`build`), ohne zu rendern |
 | `ebenen.py` | Helfer für die Ebenen: Bild einstellen (`frame`, Kontur passend zur Größe), rendern, sichtbaren Ausschnitt finden, Umriss im Bild messen, Ebenen samt Zuschnitt sammeln (`Layers`), Kurven, Beschreibungen schreiben; Maße (`SIZE`, `PAD`, `LINE_PX`, `LINE_AT`) |
 | `ei.py` | Bauplan des Eis (`EGG`: Eiform, Tupfen, Risse, Bruchlinie, Schalenhälften) als Bibliothek |
@@ -15,6 +27,7 @@ Python-Skripte für Blender 5.3 (auf dem Arbeits-Mac und auf CachyOS, dort aus d
 | `figuren.sh` | ruft `figuren.py` auf, wandelt nach WebP, schneidet zu, legt alles nach `public/figuren/` |
 | `icon.py`, `icon.sh` | Favicon und App-Icons: Grundfigur mit deckendem Gelee und weißem Saum, `icon.sh` legt alle Größen nach `public/icons/` |
 | `gemeinsam.sh` | Gemeinsames der beiden Shell-Skripte: Werkzeuge prüfen (`need`), Blender ohne Fenster starten (`run_blender`) |
+| `testrender-04.png` | Vorlage des Looks: so sieht `base.py` ohne `FORM` aus. Nach einer Änderung am Look damit vergleichen |
 
 Blender rendert nicht bitgleich: Schon zwei Läufe desselben Codes sind in keinem Bild bitgleich, rund ein Viertel weicht merklich ab (Ränder von Tupfen, selten ein Aussetzer der Kontur). Wer die Pipeline umbaut, vergleicht deshalb mit zwei Läufen von vorher und mit den JSON-Dateien, die gleich bleiben müssen.
 
@@ -29,8 +42,8 @@ blender -b --python-exit-code 1 -P blender/base.py -- /pfad/testrender04.png   #
 - Ebenen mit 1.024 px: Körper samt den Merkmalen darauf, Gesicht (Bäckchen), bei Bedarf eine Brille, dazu das Blättchen in jeder Fassung seiner Stufe als Ebene `choice` (Erwachsene: Knospe, Blüte, Pusteblume)
 - ein Vorschaubild der ganzen Figur für die Galerie (`vorschau.webp`, in `figur.json` als `preview`), auf 200 px Höhe verkleinert
 - die Augen je Zustand (`EYES`: offen, Lachen, zu, Spirale, groß-feucht `wet`, zusammengekniffen `squint`), zugeschnitten auf den Augenbereich; dazu die Glanzpunkte als eigenes Bild `glints` (eine Zeile je Zustand mit Glanz: offen, feucht). Für offen und feucht steht je Auge der Umriss in `figur.json` (`outlines`), über ihn fällt im Browser das Lid. `> <` sind zwei gerade Striche, zu einem Körper verschmolzen (`solid_union`): Ein gebogener Strich schneidet sich an der Spitze selbst, die Kontur zeigt das als Fleck
-- die Ankerpunkte `top`, `crown`, `tear`, `tear-right`, `brow`, `cheek-left`, `cheek-right` (siehe `docs/konzept.md`, „Format der Ebenen“)
-- `figur.json`: Beschreibung im Ebenen-Format (`docs/konzept.md`, „Format der Ebenen“), gelesen von `src/scene/figure.ts`
+- die Ankerpunkte `top`, `crown`, `tear`, `tear-right`, `brow`, `cheek-left`, `cheek-right` (siehe `src/scene/README.md`, „Format der Ebenen“)
+- `figur.json`: Beschreibung im Ebenen-Format (`src/scene/README.md`, „Format der Ebenen“), gelesen von `src/scene/figure.ts`
 
 Der Mund wird nicht gerendert, der Browser zeichnet ihn. Damit Blüte und Pusteblume ins Bild passen, stehen Kamera und Ziel um `FRAME_LIFT` höher; Blickwinkel und Maßstab bleiben gleich.
 
@@ -73,7 +86,7 @@ Jede Form hat ihre eigene Silhouette, Farbe und Merkmale. Auf dem Kopf wächst d
 
 Die Silhouette kommt aus Stellgrößen in `base.py` (ohne Angabe ändert sich nichts): `bumps` (Ausbuchtungen für Zipfel, Öhrchen, Herzform; Richtung, Höhe, Breite, Kegel oder Kuppe), `pinch` (nach oben schmaler), `eye_shape`, `blush_size`. Merkmale als eigene Objekte (`KNOWN_FEATURES`): Tupfen, Glasur mit Streuseln (klein: `glaze-small`), Hängeöhrchen (klein: `lop-ears-small`), Brille, Pflaster, Glitzer, Sterne, Fühler (`feeler`, `feelers`), Flossen (`fins`, `fins-small`) und Stirnband (`headband`, `headband-small`).
 
-**Roter Faden:** `LEAD` in `formen.py` nennt je Vorliebe eine Leitfarbe samt Kontur; Formen einer Vorliebe nehmen sie über alle Stufen (`lead("waterbaby")`), ihr Leitmerkmal wächst: flink Wirbel → Strähne → Katzenöhrchen (Koralle), neugierig ein Fühler → zwei (Limette), fleißig schmales Stirnband → Stirnband (Orange; die neugierige Jugend bündelt neugierig und fleißig und trägt beides), Wasserratte Tupfen → kleine Flossen → Flossen (Türkis), Genießer wenig → viel Glasur (Karamell), verschmust kleine → große Schlappohren (Rosa), brav Brille (Mint), frech Zipfel und Pflaster (Lila), ausgeglichen Himmelblau. Kinderformen bündeln mehrere Vorlieben und haben eine Mischfarbe. Ein Test prüft, dass die Familien dieselbe Kontur tragen (`src/scene/figure.test.ts`). Übersicht `docs/bilder/formen-m3.18.png`.
+**Roter Faden:** `LEAD` in `formen.py` nennt je Vorliebe eine Leitfarbe samt Kontur; Formen einer Vorliebe nehmen sie über alle Stufen (`lead("waterbaby")`), ihr Leitmerkmal wächst: flink Wirbel → Strähne → Katzenöhrchen (Koralle), neugierig ein Fühler → zwei (Limette), fleißig schmales Stirnband → Stirnband (Orange; die neugierige Jugend bündelt neugierig und fleißig und trägt beides), Wasserratte Tupfen → kleine Flossen → Flossen (Türkis), Genießer wenig → viel Glasur (Karamell), verschmust kleine → große Schlappohren (Rosa), brav Brille (Mint), frech Zipfel und Pflaster (Lila), ausgeglichen Himmelblau. Kinderformen bündeln mehrere Vorlieben und haben eine Mischfarbe. Ein Test prüft, dass die Familien dieselbe Kontur tragen (`src/scene/figure.test.ts`).
 
 **Andenken:** `keep-<vorliebe>` unter den Gegenständen in `gegenstaende.py`: Schleifchen (flink), Kleeblatt (neugierig), Muschel (Wasserratte; ein Tröpfchen sähe aus wie der Schweißtropfen), Stern (fleißig), Herz (verschmust), Keks (Genießer). Die Bühne hängt sie an die Plätze in `KEEPSAKE_SLOTS` (`src/scene/stage.ts`).
 
@@ -103,7 +116,7 @@ sh blender/figuren.sh egg    # nur das Ei, dazu Effekte und Gegenstände
 
 Ankerpunkte: `top` und `crack` (Mitte der ersten Risse; dort springen die Splitter ab). Die Hälften (`shell-top`, `shell-bottom`) und die Splitter (`shard-a`, `shard-b`) sind Gegenstände in `gegenstaende.py`; die Hälften mit `trueSize` und `seat`, damit sie genau aufs Ei passen.
 
-**Übersicht aller Zustände:** `docs/bilder/ei-m3.19.png`, von links: schläft, schaut beim ersten Riss, drückt beim zweiten, Licht in den Rissen. `render_egg()` rendert dafür ganze Bilder nach `egg-uebersicht/` samt Ausschnitt (`zuschnitt.txt`), `figuren.sh` schneidet sie zu und setzt sie mit `ffmpeg` nebeneinander auf hellen Grund. Die Übersicht entsteht also bei jedem Rendern des Eis neu.
+**Übersicht aller Zustände:** zum Ansehen nach dem Rendern, nicht im Repo (`figuren.sh` nennt am Ende den Pfad, `$TMPDIR/mochipo-ei-uebersicht.png`), von links: schläft, schaut beim ersten Riss, drückt beim zweiten, Licht in den Rissen. `render_egg()` rendert dafür ganze Bilder nach `egg-uebersicht/` samt Ausschnitt (`zuschnitt.txt`), `figuren.sh` schneidet sie zu und setzt sie mit `ffmpeg` nebeneinander auf hellen Grund. Die Übersicht entsteht also bei jedem Rendern des Eis neu.
 
 Beim Gestalten gelernt:
 

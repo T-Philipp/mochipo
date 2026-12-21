@@ -1,8 +1,8 @@
 /**
- * Format der Ebenen: beschreibt eine Figur als Liste von Ebenen plus Ankerpunkten. Reine Funktionen, ohne Browser. Ausführlich in docs/konzept.md,
+ * Format der Ebenen: beschreibt eine Figur als Liste von Ebenen plus Ankerpunkten. Reine Funktionen, ohne Browser. Ausführlich in src/scene/README.md,
  * „Format der Ebenen“.
  *
- * Das Format ist auf Erweiterung angelegt (docs/konzept.md, „Erweiterbarkeit“).
+ * Das Format ist auf Erweiterung angelegt (docs/entscheidungen.md, „Erweiterbarkeit“).
  * Regel für die Versionsnummer: Ergänzungen, die eine ältere App gefahrlos übergehen
  * kann (neue Arten von Ebenen, neue Ankerpunkte, neue Felder), erhöhen sie nicht –
  * unbekannte Arten werden übersprungen, unbekannte Felder überlesen. Nur was ältere

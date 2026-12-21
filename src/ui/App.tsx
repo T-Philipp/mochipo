@@ -17,7 +17,7 @@ const KEEP_AFTER_MS = 10_000;
  * App-Shell: Die Szene (`src/scene/`) füllt die ganze Fläche, auf dem Handy wie auf dem
  * Desktop, und zeigt Mochipo am Ort, an dem man gerade ist, hell oder dunkel je nach Licht.
  * Darüber liegt der Hauptbildschirm mit der Bedienung in einer mittleren Spalte
- * (docs/design.md, „Layout auf dem Desktop und im Querformat“). Die Szene bleibt unter jedem
+ * (docs/design.md, „Layout: Handy, Desktop, Querformat“). Die Szene bleibt unter jedem
  * Screen stehen: Ein Wechsel lädt nichts nach.
  *
  * Jeder andere Screen liegt über dem Hauptbildschirm: Ein `overlay` legt sich als Karte
