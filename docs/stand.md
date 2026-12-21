@@ -7,7 +7,7 @@
 - **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“ und M4.3 „Großes Aufräumen vor der Testwoche“ sind erledigt. M4.4 „Doku entdoppeln“ ist erledigt. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
 - **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
-  - bestätigen: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
+  - vor P4 bestätigen: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
 - **Leitlinien von Philipp** (Einzelheiten und Gründe im Entscheidungslog):
   - **Liebe zum Detail ist Kern des Spiels:** nichts „billig reingeworfen“; auch Einstellungen und Bedienung dürfen schick aussehen.
@@ -41,7 +41,7 @@
 
 ## Nächste Schritte
 
-1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Service Worker nach einer Challenge live).
+1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Bestätigung zum abgebrochenen Einfall).
 2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Messwerte
@@ -160,6 +160,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 - **Karten auf dem Hauptbildschirm** (Erinnerungskarte, „Neu anfangen“; Klasse `farewell`) messen ihre Breite an der Spalte. In einem niedrigen Fenster (kleines iPhone mit den Leisten von Safari, 375 × 553) wird die Karte dadurch hoch. Der Installationshinweis misst sich am Fenster.
 - **Querformat auf dem Handy:** Die Karten verdecken den Hauptbildschirm fast ganz.
 
+- **Challenge nur bei Bildern:** Bekämen nur Bilder eine Challenge und die Seite nicht, löscht der Worker den Merker nach dem nächsten echten Seitenaufruf, die Drosselung auf eine Meldung je Stunde beginnt neu, und die App lädt bei jedem Wegsehen neu (`noteChallenge`, `pageAfterChallenge` in `src/sw/worker.ts`). Heute ausgeschlossen, weil die Regel „Bypass assets“ `/figuren/` ausnimmt.
+
 ### Wissenswert
 
 - **End-to-End-Test:** Schlüpfen und Abschied spielen erst, wenn ihre Bilder geladen sind; der Test wartet dort in echter Zeit (`until` in `e2e/spieler.ts`). Der Spieler sieht wie ein Handy erst weg und wartet, bis `seen` im Speicher steht (`leave`); sonst gilt jedes Öffnen als erstes, und es gibt keine Begrüßung. Ereignisse prüft der Test nicht ausdrücklich.
@@ -169,6 +171,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
 
+- **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · P4 vorbereiten: Abgleich und Service Worker** · Abgleich durch einen frischen Subagenten: Nachgetragen sind die Bestätigung zum abgebrochenen Einfall (P4), Prüfungen der Testwoche (Schärfe, große Momente, Ton am iPhone, Blasen), in M5.1 die Bewertung der Blasen und eine Sammel-Checkbox für die übrigen Beobachtungen, in M5.3 Ei-Übersicht und Öffnen nach langer Abwesenheit. Service Worker nach einer Challenge lokal mit einem Proxy nachgestellt: Er hilft sich selbst, auch wenn während der Challenge eine neue Version kommt · offen: Philipps Bestätigung zum Einfall, dann die Testwoche
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · P4 vorbereiten: Sperre beim Baden, Firewall, Installationshinweis** · Philipp: Sperre nach dem Nachgeben beim Baden 5 statt 30 Minuten (Regelversion 16, Simulator neu gerechnet, Unterschiede im Rauschen). Die Firewall-Regel „Bypass assets“ nennt `/fonts/` nicht; Philipp trägt es ein. Karten des Installationshinweises als Bildschirmfotos gezeigt (iPhone, Android, 320 px) · Danach: Philipp hat `/fonts/` in der Firewall eingetragen; die Karten passen ihm, auch auf 320 px · offen: Abgleich vor P4, Service Worker nach einer Challenge live
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.4 Doku entdoppeln** · Jede Tatsache an einer Stelle: Konzept nur noch Regeln (38 statt 67 KB), Animationen, Screens und Begrüßung im Design, Technik in den READMEs (Architektur und Betrieb in `README.md`, Format der Ebenen in `src/scene/`, Datenmodell in `src/store/`, Texte in `src/i18n/`, Hinweise für den Kern in `src/core/`), `docs/i18n.md` und `docs/bilder/` entfallen, „Auf später gelegt“ entfällt zugunsten von Roadmap und „Spätere Versionen“, `CLAUDE.md` angepasst. Ein frischer Subagent hat alt gegen neu abgeglichen; eine verlorene Tatsache und zwei Verweise behoben · offen: P4; Ei-Übersicht beim nächsten Rendern ansehen
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · Rückmeldung zum Aufräumen: volle Bildrate, Leisten auf Android** · Philipp: 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig, auf dem A16 ist Android schon deutlich flüssiger, nur der App-Drawer hakt noch leicht. Bei einem Freund (installiert, drei Knöpfe) verdecken die Leisten das Spiel. Gebaut: Der ruhige Takt (`pace.ts`) ist samt allem, was nur ihm diente, entfernt, im Build 60 Bilder/s und 0 Paint/s in Ruhe. `viewport-fit=cover` setzt nur noch `src/ui/edges.ts` auf iPhone und iPad. Neue Aufgabe M4.4 „Doku entdoppeln“ mit Änderungen an `CLAUDE.md` · offen: M4.4; Leisten am Gerät des Freundes ungeprüft

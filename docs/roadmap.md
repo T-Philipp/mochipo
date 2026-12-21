@@ -136,11 +136,12 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 
 ### Prüfpunkt P4: Testwoche mit der Familie
 
-- [ ] Vorher: Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`)
+- [x] Vorher: Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`). Ergebnis 2026-12-21 (frischer Subagent über alle Dokumente und READMEs): Es fehlten die Bestätigung zum abgebrochenen Einfall, die Bewertung der Blasen, die Ei-Übersicht und einzelne Prüfungen der Testwoche; alles unten und in M5 nachgetragen
+- [ ] Vorher von Philipp bestätigt: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
 - [x] Vorher entschieden: Deploy ab P4 per Tag, Release-Branch oder weiter mit jedem Push, mit Blick auf Regelversion und Spielstände der Familie. Entschieden: weiter mit jedem Push auf `main`; Pull Requests mit CI-Kette stehen unter „Spätere Versionen“ in `docs/konzept.md`
 - [x] Vorher von Philipp selbst geklärt: Impressum und Datenschutzerklärung, bevor ein größerer Kreis den Link bekommt. Ergebnis: Der Text unter „Info und Datenschutz“ genügt, kein Impressum
 - [x] Vorher von Philipp im Vercel-Dashboard geprüft: Nutzung der Inhalte zum Trainieren von KI-Modellen abgewählt (der Hobby-Tarif erlaubt sie, das passt nicht zu „nur für Menschen“). Wo: Team Settings (nicht Account Settings) → Data Preferences, von Opt-In auf Opt-Out; je Projekt auch unter Project Settings; wirkt nur ab dem Zeitpunkt der Wahl. Ergebnis: Der Schalter „Improve models with my data“ war schon aus
-- [ ] Vorher geprüft: Der Service Worker hilft sich nach einer Challenge der Firewall live selbst, und was bei Bedarf nachlädt (Bilder der Gegenstände, Figuren), bricht bei einem veralteten Worker nicht still ab
+- [x] Vorher geprüft: Der Service Worker hilft sich nach einer Challenge der Firewall live selbst, und was bei Bedarf nachlädt (Bilder der Gegenstände, Figuren), bricht bei einem veralteten Worker nicht still ab. Ergebnis 2026-12-21: lokal nachgestellt mit einem Proxy, der wie Vercel antwortet (429, `x-vercel-mitigated: challenge`, Bypass wie im Dashboard): Kommt während einer Challenge eine neue Version, scheitert ihre Installation an der Seite, der Worker merkt es sich; beim Wegsehen lädt die App die Seite übers Netz, die Challenge wird gelöst, danach installiert sich die neue Version und wird beim nächsten Wegsehen aktiv, die Bilder laden. Ein veralteter Worker holt jede Beschreibung (`figur.json`, `gegenstaende.json`, `effekte.json`) frisch übers Netz, Bildnamen und Bilder passen also zusammen; nur offline greift er auf gespeicherte zurück (gewollt). Dynamische Bausteine, die nach einem Deploy fehlen könnten, gibt es nicht
 - [x] Vorher von Philipp im Vercel-Dashboard geprüft: Die Firewall-Regel „Bypass assets“ nimmt auch `/fonts/` aus. Die Schrift gehört zur Shell des Service Workers; bekommt sie eine Challenge, scheitert die Installation jeder neuen Version still, und der alte Worker bleibt aktiv (`PUBLIC_SHELL` in `vite.config.ts`, `src/sw/worker.ts`). Geprüft 2026-12-21: `/fonts/` fehlt, Philipp hat „Request Path starts with `/fonts/`“ ergänzt
 - [x] Vorher am Gerät geprüft: Speicher auf dem iPhone (Safari löscht nach sieben Tagen ohne Besuch, getrennte Speicher für Tab und installierte App, Zusage von `persist()`) und in Firefox. Ergebnis: Die Prüfung am Gerät entfällt (Regel von Safari, kein Fehler; Firefox löscht nicht von selbst). Freunde, die am iPhone testen, hat Philipp gebeten, Mochipo zum Home-Bildschirm hinzuzufügen
 - [x] Vorher entschieden: Weist das Spiel auf iPhone und iPad im Safari-Tab einmalig selbst aufs Installieren hin? Wer nur den Link weitergereicht bekommt, erfährt sonst nicht, dass Safari den Spielstand nach sieben Tagen ohne Besuch löscht. Entschieden: ja, als einmalige Karte vor dem ersten Ei, auch auf Android
@@ -151,7 +152,12 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [x] Vorher gebaut: Mochipo bekommt wieder jedes Bild des Bildschirms (`src/scene/pace.ts` und was nur ihm diente, sind entfernt); die übrige Entlastung bleibt (Pixeldichte höchstens 2, kein dauerndes Neuzeichnen von Blasen und verdeckten Hintergründen). Im Build nachgemessen: 60 Bilder/s, 0 Paint/s in Ruhe. Nicht gebaut: Die leere Bühne nach dem Abschied zeichnet weiter; Licht, Boden und Gegenstände blenden dort noch über, eine Erkennung „nichts ändert sich“ brächte den entfernten Aufwand zurück und spart nur bis zum neuen Ei
 - [x] Vorher gebaut: Auf Android verdecken Status- und Navigationsleiste das Spiel nicht mehr. Bei einem Freund (installiert, Navigation mit drei Knöpfen) lagen Herz-Knopf und Blasen unter den Leisten. Annahme: Der Browser meldet mit `viewport-fit=cover` keine Ränder. `viewport-fit=cover` setzt nur noch `src/ui/edges.ts` auf iPhone und iPad; ungeprüft am Gerät, die Testwoche zeigt es
 - [ ] Eine Woche Test in der Familie
-- [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren. Auf Android verdeckt keine Leiste des Systems das Spiel, auch mit drei Knöpfen (beim Freund nachsehen). Dabei darauf achten, ob der Ton auf den iPhones kommt, auch nach einem Anruf oder App-Wechsel (am Gerät ungeprüft) Auf dem iPhone finden alle „Teilen“ in Safari, wie es die Karte zeigt (direkt oder hinter „···“, bisher nicht gesehen).
+- [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys und auch bei Schlüpfen und Entwicklung (sechsfach gedrosselt ruckelte der Moment am Mac kurz); was ruckelt, mit Gerät notieren
+- [ ] Mochipo wirkt scharf, auch auf Handys mit dreifacher Pixeldichte (die Bühne zeichnet höchstens mit Pixeldichte 2)
+- [ ] Auf Android verdeckt keine Leiste des Systems das Spiel, auch mit drei Knöpfen (beim Freund nachsehen)
+- [ ] Ton auf den iPhones: kommt er, auch nach einem Anruf oder App-Wechsel; dämpft der Stummschalter; wird fremde Musik unterbrochen (am Gerät ungeprüft, `docs/entscheidungen.md`, „Ton auf dem iPhone ohne Prüfung“)
+- [ ] Auf dem iPhone finden alle „Teilen“ in Safari, wie es die Karte zeigt (direkt oder hinter „···“, bisher nicht gesehen)
+- [ ] Darauf geachtet, ob die Bedürfnis-Blasen gebraucht werden oder stören (laut Entscheidungslog ausdrücklich vorläufig)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 
 ---
@@ -177,6 +183,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Schlüpfen am Abend entschieden: Schlüpft das Ei in der Schlafzeit, schläft das Baby gleich nach seiner Freude ein. Soll es erst eine Weile wach bleiben?
 - [ ] Krankheitsrate nach einem Hunger-Fehler im Simulator nachgemessen (eine Prüfung ergab 30 statt 25 %, eine frühere Messung 25,2 %)
 - [ ] Platzhalter von Szene und Oberfläche mit den Rückmeldungen eingestellt: Dauer der Momente, Begrüßung, Größen und Takte außerhalb von `balance.ts`
+- [ ] Bedürfnis-Blasen nach der Testwoche bewertet: nötig, ändern oder weglassen (`docs/entscheidungen.md`, „Vier Bedürfnis-Blasen“)
+- [ ] Übrige Beobachtungen in `docs/stand.md` durchgegangen, je beheben oder streichen (Glühwürmchen, Klang und Bedienung, zwei Uhren, Installationshinweis in zwei Fenstern, Karten im niedrigen Fenster und im Querformat, Challenge nur bei Bildern)
 
 ### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 
@@ -190,6 +198,8 @@ Steht nach M5.1.
 
 - [ ] Android und iPhone als installierte App, offline, ein vollständiges Leben im Zeitraffer
 - [ ] Ein echtes Leben läuft mindestens eine Woche ohne Fehler
+- [ ] Ei-Übersicht aus `sh blender/figuren.sh egg` nach dem nächsten Rendern angesehen (der neue Ausgabepfad `$TMPDIR/mochipo-ei-uebersicht.png` ist ungerendert)
+- [ ] Öffnen nach langer Abwesenheit auf einem mittleren Handy angesehen: Zielwert 8 Wochen am Stück unter 100 ms ist nur am Rechner gemessen
 
 ### M5.4 Release Version 1.0
 
