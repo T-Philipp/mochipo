@@ -4,14 +4,12 @@
 
 ## Aktueller Stand
 
-- **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“ und M4.3 „Großes Aufräumen vor der Testwoche“ sind erledigt. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie; vorher die Punkte „Vorher“ unter P4 in `docs/roadmap.md`. Phase 0 bis 3 sind abgenommen.
+- **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“ und M4.3 „Großes Aufräumen vor der Testwoche“ sind erledigt. Als Nächstes, wie mit Philipp abgestimmt: volle Bildrate und Leisten auf Android (Punkte „Vorher“ unter P4), dann M4.4 „Doku entdoppeln“, dann der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
 - **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
-  - `CLAUDE.md`: die Zeile zu `src/spike/` in der Ordnerstruktur streichen? Die Werkbank gibt es nicht mehr; `CLAUDE.md` ändert sich nur nach Absprache
   - bestätigen: Bricht ein Einfall ab (ein Spiel startet, eine Karte öffnet sich), hüpft Mochipo zurück in die Mitte – auch im Bad und in der Küche
   - vor P4 entscheiden: Dauer der Sperre beim Baden nach dem Nachgeben (offene Frage unten)
   - vor P4 ansehen: die Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“), ob „Teilen“ in Safari direkt zu sehen ist
-  - vor P4 abnehmen: Galaxy A16 mit 90 Hz bleibt bedienbar, während das Spiel offen ist; dabei das fröhliche Hüpfen im ruhigen Takt ansehen
   - vor P4 im Vercel-Dashboard nachsehen: ob die Firewall-Regel „Bypass“ auch `/fonts/` umfasst (Wissenswert, Vercel)
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
 - **Leitlinien von Philipp** (Einzelheiten und Gründe im Entscheidungslog):
@@ -46,8 +44,10 @@
 
 ## Nächste Schritte
 
-1. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Sperre beim Baden, Karten des Installationshinweises, Abnahme am A16, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
-2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
+1. **Vor P4 bauen** (Philipp, 2026-12-21): volle Bildrate statt 30 Bilder/s in Ruhe; `viewport-fit=cover` nur auf iPhone und iPad, damit auf Android die Leisten das Spiel nicht verdecken (Punkte „Vorher“ unter P4).
+2. **M4.4 Doku entdoppeln:** jede Tatsache an einer Stelle, `docs/bilder/` entfällt, Technik neben den Code, `CLAUDE.md` anpassen (Okay von Philipp liegt vor).
+3. **P4 vorbereiten:** zuerst der Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`); dann die übrigen Punkte „Vorher“ unter P4 in `docs/roadmap.md` (Sperre beim Baden, Karten des Installationshinweises, Firewall-Regel und `/fonts/`, Service Worker nach einer Challenge live).
+4. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Hinweise für den Kern
 
@@ -216,6 +216,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
 
+- **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · Rückmeldung zum Aufräumen** · Philipp: 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig, auf dem A16 ist Android schon deutlich flüssiger, nur der App-Drawer hakt noch leicht. Bei einem Freund (installiert, drei Knöpfe) verdecken die Leisten das Spiel. Entschieden: volle Bildrate, `viewport-fit=cover` nur auf iPhone und iPad, neue Aufgabe M4.4 „Doku entdoppeln“ mit Änderungen an `CLAUDE.md` · offen: Umsetzung
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · M4.3 abgeschlossen: Doku verdichtet, Prüfung des Aufräumens** · Zwei frische Subagenten haben die beiden großen Aufräum-Commits geprüft. Kern bis Blender: keine Verhaltensänderung (alter und neuer Kern nebeneinander über 460 Zufallsleben, rund 7,5 Millionen Vergleiche, null Abweichungen; alte Spielstände ebenso). Bühne und Oberfläche: ein Fehler – die Zeilen über Mochipo (neue Form, „Mochipo wird alt“, Fund, Begrüßung) blieben nach Ablauf unsichtbar für Vorlesehilfen stehen; jetzt entfernt sich jede Zeile nach ihrer Zeit selbst (`Callout` in `src/ui/game/Callouts.tsx`), im Build nachgeprüft. Dazu `migrate` reicht einen vollständigen Zustand unverändert durch, alte Weiterleitungen im Kern entfernt. Doku verdichtet: `stand.md` von 409 auf 36 KB, Entscheidungslog nach Themen mit allen gültigen Entscheidungen samt Gründen (116 auf 65 KB), Roadmap von 112 auf 21 KB, Konzept und Design ohne Verlauf und gegen den Code geprüft; 21 Bilder in `docs/bilder/`, die kein Dokument mehr nennt, entfernt. End-to-End-Test grün: 2 von 2 in 14,9 Minuten, gepflegtes Leben 42 Tage über Wirbelwind, Strubbelkopf und Tobekatze bis zum Senior, 215 Besuche, keine Pflege ohne Wirkung. Bekannt, nicht geändert: Scheitert die erste Figur beim Start, steht der Fehler zweimal in der Konsole · offen: P4
 - **2026-12-20 · Claude Code (Opus, Arbeits-Mac) · M4.3, Schritt 3: Bühne und Oberfläche aufgeräumt** · Reine Teile der Bühne in eigene Module mit Tests, der ruhige Takt ist eine getestete reine Funktion (`lively` in `pace.ts`); `Home.tsx` halbiert, gemeinsames Gerüst der Spiele (`rounds.ts`), Zeitgeber räumen sich auf (`timers.ts`). Behoben: versteckte Figur ließ sich antippen, abgebrochener Einfall blieb an der Seite stehen, Freude über einen erfüllten Wunsch fiel aus. Bühne Pixel für Pixel gleich, 1192 Tests grün, Simulator unverändert. · offen: Doku verdichten, Prüfung durch frische Subagenten, End-to-End-Test
 - **2026-12-20 · Claude Code (Fable, dann Opus, Arbeits-Mac) · M4.3, Schritt 2: Kern, Simulator, Klang, Speicher, Worker, Werkzeuge, E2E, Blender aufgeräumt** · Ohne Spielverhalten, Bilder, Klang oder Spielstände zu ändern (Simulator-Bericht gleich, Laute vorher und nachher gerendert). Neu im Kern: `catalog-check.ts`, `math.ts`, Auskünfte in `state.ts`, Ortstag-Helfer in `time.ts`; der Simulator nutzt den Kern statt Nachbauten. Die Pipeline heißt `blender/figuren.sh` und kennt `--nur-gegenstaende`. · offen: Entscheidungen unter „Offene Fragen“

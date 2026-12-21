@@ -8,6 +8,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Philipp entscheidet, Claude baut.** Nur Claude arbeitet am Projekt (Chat, Claude Code, Fable am Arbeits-Mac), nie zwei Sitzungen parallel, direkt auf `main`. `CLAUDE.md` ist die einzige Regeldatei, das Repository die einzige Quelle der Wahrheit; `docs/stand.md` und `docs/roadmap.md` werden in jeder Sitzung nachgeführt. *Warum:* Arbeit auf mehreren Geräten ohne Kontextverlust, keine Branch- und Belegungsregeln nötig.
 
+**Jede Tatsache an einer Stelle** (2026-12-21). Regeln und Mechanik im Konzept, Look, Abläufe und Klang im Design, Gründe im Entscheidungslog, Technik in den READMEs neben dem Code, Aufgeschobenes in einer Liste. Bilder einzelner Meilensteine liegen nicht im Repo. *Warum:* Nach dem großen Aufräumen ist Mochipo eine Beta vor dem Release; Claude soll sofort den Überblick haben und weiterarbeiten können, ohne das ganze Projekt im Kontext zu brauchen. Doppelt Geführtes läuft auseinander.
+
 **Strikte Reihenfolge.** Aufgaben laufen in der Reihenfolge der Roadmap; nichts beginnt, bevor alles davor erledigt ist. Die Reihenfolge bleibt, der Inhalt einer Aufgabe darf sich ändern. *Warum:* klarer, vorhersehbarer Fortschritt.
 
 **Hinterfragen statt festnageln.** Balancing und Details sind bis Version 1 vorläufig. Zu Beginn jeder Aufgabe wird gefragt: „Macht das so Sinn? Macht es Spaß?“, mit Alternativen, auch gegen frühere Festlegungen. Einzelheiten entscheidet Philipp, wenn sie anstehen und er sie sehen kann, nicht auf Vorrat; bis dahin gelten Annahmen als Platzhalter. *Warum:* lieber hinterfragen und umbauen, als früh eine falsche Richtung festlegen.
@@ -250,7 +252,7 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 *Warum:* Auf dem iPhone löscht Safari im Tab den Spielstand nach sieben Tagen ohne Besuch, und wer später installiert, beginnt dort neu (getrennte Speicher); auf Android ist die App das angenehmste Spielerlebnis und teilt den Speicher mit dem Browser. „Die Installation will ich nicht erzwingen.“ Die Karte hängt am Gerät, nicht am Browser; dass Chrome auf dem iPhone ebenso löscht, ist nicht belegt. Die Einzelheiten der Karte sind Platzhalter.
 
-**Layout.** Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen; die Statusleiste ist hell passend zur Szene. Auf dem Desktop wird der Platz genutzt („mobile first“, aber Spielfeld und Szene in voller Breite). *Warum:* Ein Rahmen verschenkt Platz.
+**Layout.** Auf dem Handy füllt das Spiel den ganzen Bildschirm, ohne Rahmen; die Statusleiste ist hell passend zur Szene. Bis unter die Leisten des Systems (`viewport-fit=cover`) reicht es nur auf iPhone und iPad; auf Android hält der Browser die Leisten selbst frei (2026-12-21). Auf dem Desktop wird der Platz genutzt („mobile first“, aber Spielfeld und Szene in voller Breite). *Warum:* Ein Rahmen verschenkt Platz. Auf Android meldete der Browser eines Freundes (installiert, drei Knöpfe) keine Ränder, Herz-Knopf und Blasen lagen unter den Leisten.
 
 **Schrift.** Nunito (OFL 1.1) als eigene Datei unter `public/fonts/`, nur lateinische Zeichen, Grundstärke 520; Lizenz liegt daneben. *Warum:* „Die Schrift soll halt noch gut lesbar sein. Vielleicht ist eine eigene Schriftdatei, die man kostenfrei verwenden darf, bei unterschiedlichen OS das Beste.“ Fremde Server bleiben tabu.
 
@@ -301,6 +303,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 **Orte.** Zimmer (mit Schlafplatz), Küche, Wiese, Bad, jeder in einer Fassung mit und ohne Licht. Welcher Hintergrund zu sehen ist, hängt am Licht, nicht am Schlaf. *Warum:* „Wir brauchen jedes Zimmer dann halt auch in der Variante mit Licht und ohne Licht.“
 
 **Gestaltung der Hintergründe.** Eine Farbwelt, weiche Verläufe, Kontur wie bei Mochipo; je Ort ein Erkennungszeichen in der mittleren Spalte. Direkt hinter Mochipo immer eine helle, blasse Fläche; jeder dunkle Ort hat ein sanftes Licht hinter Mochipo (nachts Mondlicht). Bodenschatten in der Farbe des Bodens mit Schimmer in Mochipos Farbe. Nachts dunkeln Gegenstände mit dem Raum ab, Mochipo bleibt hell. *Warum:* Gelee wirkt vor Dunklem trüb und mischt sich mit kräftigen Farben dahinter.
+
+**Jedes Bild für Mochipo** (2026-12-21). Die Bühne zeichnet mit der vollen Bildrate des Bildschirms, auch in Ruhe. Entlastet wird an anderer Stelle: Pixeldichte der Bühne höchstens 2, Blasen und verdeckte Hintergründe zeichnen nicht dauernd neu, eine leere Bühne zeichnet nicht. Reicht das auf einem Gerät nicht, ist der nächste Hebel eine geringere Pixeldichte. *Warum:* 30 Bilder/s in Ruhe „sind viel zu ruckelig – das sieht man beim Spielen störend. Wenn nötig, muss der Performance-Gewinn woanders hergeholt werden.“ Auf dem Galaxy A16 fühlte sich Android schon mit der übrigen Entlastung „deutlich besser“ an.
 
 **Kleine Effekte.** Schaumhäufchen beim Rubbeln, ein Bissen sinkt als Schatten durchs Gelee, Patchwork-Decke im Urlaubs-Modus. Die Lampe im Zimmer ist ein Gegenstand aus Blender (an und aus), knapp hinter Mochipo und dem Ball. *Warum:* Die Lampe als Bild im Dokument lag über allem und „sieht neben den ganzen Blender-Grafiken doof aus“.
 

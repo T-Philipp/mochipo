@@ -79,7 +79,8 @@ Die Übersicht steht in der Reihenfolge der Abarbeitung. Die Nummern erledigter 
 | M4.1 | Geräusche | P3 | erledigt |
 | M4.2 | Barrierearmut | P3 | erledigt |
 | M4.3 | Großes Aufräumen vor der Testwoche | M4.1, M4.2 | erledigt |
-| **P4** | **Prüfpunkt: eine Testwoche mit der Familie** | M4.1–M4.3 | offen |
+| M4.4 | Doku entdoppeln | M4.3 | offen |
+| **P4** | **Prüfpunkt: eine Testwoche mit der Familie** | M4.1–M4.4 | offen |
 | M5.1 | Balancing aus der Testwoche | P4 | offen |
 | M5.2 | Push-Nachrichten: Entscheidung nach der Testwoche | P4 | offen |
 | M5.3 | Abschlusstest | M5.1, M5.2 | offen |
@@ -122,6 +123,17 @@ Steht nach M4.1 und M4.2 und vor der Testwoche P4. Ab der Testwoche zählt nur n
 - [x] Schalter `--nur-gegenstaende` im Skript der Grafik-Pipeline (`sh blender/figuren.sh --nur-gegenstaende`): rendert nur Effekte, Gegenstände und Symbole, ohne eine Form mitzurendern und zurückzusetzen
 - [x] Die Regie ist getestet, soweit sie rein ist: Die großen Momente (`src/ui/game/moments.ts`) und das Beleidigtsein (`src/ui/game/sulk.ts`) sind aus `director.ts` herausgelöst und haben eigene Tests. Die Regie selbst bleibt ohne Test, weil sie Bühne und Sitzung im Browser braucht; sie läuft im End-to-End-Test mit
 
+### M4.4 Doku entdoppeln
+
+Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem Release; die Doku soll Claude sofort den Überblick geben, ohne doppelt zu führen, was anderswo steht. Jede Tatsache steht an genau einer Stelle.
+
+- [ ] `docs/bilder/` entfällt: Testrender 04 zieht nach `blender/` (Vorlage für `blender/base.py`), die Ei-Übersicht schreibt die Pipeline in ihren Ausgabeordner statt ins Repo, die übrigen Bilder sind gelöscht; alle Verweise angepasst
+- [ ] Konzept, Design und Entscheidungslog überschneiden sich nicht mehr: Regeln und Mechanik im Konzept, Look, Abläufe und Klang im Design, Gründe im Entscheidungslog
+- [ ] Technik steht neben dem Code: Architektur, Ordner, Datenmodell und Format der Ebenen aus `docs/konzept.md` in die READMEs der Ordner, soweit dort nicht schon vorhanden; die Regeln aus `docs/i18n.md` nach `src/i18n/README.md`; die „Hinweise für den Kern“ aus `docs/stand.md` nach `src/core/README.md`
+- [ ] Aufgeschobenes steht an einer Stelle: „Auf später gelegt“ im Entscheidungslog und „Spätere Versionen“ im Konzept zusammengeführt, ohne dass ein Punkt verloren geht
+- [ ] `CLAUDE.md` angepasst (mit Philipps Okay): Tabelle der Dateien, Verweis auf `docs/i18n.md`, Zeile zu `src/spike/` in der Ordnerstruktur gestrichen
+- [ ] Ein frischer Subagent prüft, dass keine gültige Tatsache, Entscheidung oder Zusage verloren ging
+
 ### Prüfpunkt P4: Testwoche mit der Familie
 
 - [ ] Vorher: Abgleich, ob alles Offene nachgehalten ist (`CLAUDE.md`)
@@ -135,7 +147,9 @@ Steht nach M4.1 und M4.2 und vor der Testwoche P4. Ab der Testwoche zählt nur n
 - [x] Vorher gebaut: einmalige Karte vor dem ersten Ei auf iPhone und iPad (in jedem Browser dort) und auf Android, daneben „Im Browser spielen“. Regeln `hintFor` und `fateOf` in `src/ui/install.ts`, Karte in `src/ui/game/InstallHint.tsx`, Merker `installHinted` in den Einstellungen; Bild `docs/bilder/installationshinweis-p4.png`
 - [ ] Vorher von Philipp angesehen: die beiden Karten des Installationshinweises (im Zeitraffer unter „Moment zeigen“) und ihre Texte; dazu am iPhone nachgesehen, ob „Teilen“ in Safari direkt zu sehen ist oder hinter „···“ liegt (bisher nicht geprüft); dabei auch angesehen, ob die Karte im Querformat und auf 320 px Breite das Ei zu sehr verdeckt
 - [ ] Vorher von Philipp entschieden: wie lange sich Mochipo nach dem Nachgeben nicht waschen lässt (heute 30 Minuten, Empfehlung 5; offene Frage in `docs/stand.md`). Die Sperre ist im Bad zu sehen, und Flecken gehen mit kurzen Strichen und durch Antippen ab
-- [ ] Vorher von Philipp abgenommen: Auf dem Galaxy A16 mit 90 Hz öffnet der App-Drawer normal, während das Spiel offen ist; dabei angesehen, ob das fröhliche Hüpfen (Stimmung „fröhlich“) mit 30 Bildern/s ruckelig wirkt – sonst bekommt es die volle Rate. Dafür ist die Last in Ruhe gesenkt: Pixeldichte höchstens 2, in Ruhe 30 Bilder/s, Blasen und verdeckte Hintergründe zeichnen nicht mehr dauernd neu (Messwerte in `docs/stand.md`)
+- [x] Vorher von Philipp abgenommen: Auf dem Galaxy A16 mit 90 Hz bleibt Android bedienbar, während das Spiel offen ist. Ergebnis: „fühlt sich jetzt schon deutlich besser an, nur noch wenig Lagging beim App-Drawer“. Die 30 Bilder/s in Ruhe sind beim Spielen störend ruckelig und entfallen
+- [ ] Vorher gebaut: Mochipo bekommt wieder jedes Bild des Bildschirms (`src/scene/pace.ts` entfällt); die übrige Entlastung bleibt (Pixeldichte höchstens 2, kein dauerndes Neuzeichnen von Blasen und verdeckten Hintergründen). Neu: Nach dem Abschied zeichnet die leere Bühne nicht mehr. Nachgemessen am Mac
+- [ ] Vorher gebaut: Auf Android verdecken Status- und Navigationsleiste das Spiel nicht mehr. Bei einem Freund (installiert, Navigation mit drei Knöpfen) lagen Herz-Knopf und Blasen unter den Leisten. Annahme: Der Browser meldet mit `viewport-fit=cover` keine Ränder. `viewport-fit=cover` gilt nur noch auf iPhone und iPad; ungeprüft am Gerät, die Testwoche zeigt es
 - [ ] Eine Woche Test in der Familie
 - [ ] Läuft flüssig auf den Geräten der Familie, auch auf älteren und mittleren Handys; was ruckelt, mit Gerät notieren. Dabei darauf achten, ob der Ton auf den iPhones kommt, auch nach einem Anruf oder App-Wechsel (am Gerät ungeprüft)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
