@@ -69,6 +69,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Info und Datenschutz.** Der Text unter „Info und Datenschutz“ in den Einstellungen (`settings.about` in `src/i18n/de.ts`) bleibt, wie er ist; ein Impressum mit Anschrift kommt nicht dazu. Kontakt: Name und E-Mail als Text „philipp [at] tavra [punkt] de“, ohne `mailto`-Link. Kommt Push, liegt erstmals etwas auf einem Server, dann wird der Text ergänzt. *Warum:* „Ich bin kein Anwalt, aber nach meinem Verständnis ist das so auf jeden Fall ausreichend.“ Zur E-Mail: „E-Mail als Kontakt reicht, aber für Menschen, nicht Bots.“ Der eigentliche Schutz ist, dass die Seite nur per JavaScript entsteht und Crawler gesperrt sind.
 
+**Keine Alterskennzeichnung als Popup, Link in der README bleibt.** Beim Start erscheint kein Hinweis auf eine Altersstufe, und `README.md` verlinkt das Spiel weiter. *Warum:* Philipp kennt so etwas aus keinem Spiel. Bekannt ist dabei: § 5c Abs. 3 JMStV verlangt seit 01.06.2026 bei Spielen im Netz eine wahrnehmbare Alterseinstufung vor oder mit Beginn, ohne erkennbare Ausnahme für private Angebote (nachgelesen 2026-12-22, keine Rechtsberatung).
+
 **Speicher auf dem iPhone.** Keine Speicher-Prüfung am Gerät (weder iPhone noch Firefox). Wer am iPhone testet, ist gebeten, Mochipo zum Home-Bildschirm hinzuzufügen. Langfristig ist eine Einbindung in die Stores wohl der beste Weg. *Warum:* Dass Safari im Tab nach sieben Tagen Browser-Nutzung ohne Besuch löscht, ist eine Regel des Browsers, kein Fehler; die installierte App zählt nur ihre eigene Nutzung. „Die haben dafür zu sorgen, genauso gut zu laufen.“
 
 **Dauerhafter Speicher.** Um dauerhaften Speicher bittet die App erst, wenn das erste Ei geschlüpft ist.

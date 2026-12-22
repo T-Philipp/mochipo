@@ -4,6 +4,7 @@ Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie
 
 | Datum | Von | Rückmeldung | Ergebnis |
 | --- | --- | --- | --- |
+| 2026-12-22 | Philipp | Die Spiele sind „jetzt deutlich besser“ | – |
 | 2026-12-22 | Philipp | „Blüten fangen“ ohne festes Ende: Er ist unsicher, ob es gut ist, wenn man ein laufendes Spiel aktiv abbrechen muss | endet nach drei verpassten, spätestens nach 45 Sekunden; Entscheidung offen (P4) |
 | 2026-12-22 | Philipp | „Blüten fangen“ ist auch mit dem kleineren Mochipo „nach wie vor extrem simpel“ | alle drei Spiele anspruchsvoller (P4) |
 | 2026-12-22 | Philipp | Der kleinere Mochipo ist super, „das war wichtig“ | – |
