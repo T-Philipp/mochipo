@@ -60,7 +60,7 @@ export const de = {
 			offline:
 				"Damit Mochipo auch ohne Netz startet, speichert der Browser die App und die gebrauchten Bilder.",
 			rights:
-				"Du darfst fragen, welche Daten es über dich gibt, sie berichtigen oder löschen lassen und widersprechen. Schreib dafür einfach eine E-Mail. Du kannst dich auch bei einer Datenschutzbehörde beschweren.",
+				"Fragen zu deinen Daten, oder soll etwas gelöscht werden? Schreib mir einfach eine E-Mail. Hilft das nicht, ist die Datenschutzbehörde für dich da.",
 			contact:
 				"Verantwortlich: Philipp Tavra, E-Mail: philipp [at] tavra [punkt] de",
 		},
