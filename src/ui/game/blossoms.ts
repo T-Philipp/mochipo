@@ -1,96 +1,126 @@
 /**
  * Minispiel „Blüten fangen“: Planung einer Runde und ihr Ergebnis. Rein, damit es sich prüfen
  * lässt; Zufall kommt als Funktion herein. Ablauf und Bühne: `BlossomField.tsx`.
+ *
+ * Eine Runde beginnt gemütlich und wird immer schneller, mit Schüben und goldenen Blüten. Sie
+ * endet nach `lives` verpassten Blüten, spätestens nach `seconds`. Zahlen in
+ * `BALANCE.minigame`.
  */
 
 import { BALANCE } from "../../core/balance";
 import { clamp } from "../../core/math";
+import { FEEL } from "../../scene/feel";
 import type { Result, Skill } from "./rounds";
 
-/** Regeln einer Runde, je nach Stufe des Könnens aus `BALANCE.minigame`. */
-export interface Rules {
-	readonly blossoms: number;
-	readonly seconds: number;
-	readonly toWin: number;
-	readonly fallSeconds: number;
-}
+const RULES = BALANCE.minigame;
 
-/** Die Regeln für diese Stufe des Könnens: mehr und schnellere Blüten, wer gut ist. */
-export function rulesFor(skill: Skill): Rules {
-	const game = BALANCE.minigame;
-	return {
-		blossoms: game.blossoms[skill],
-		seconds: game.seconds,
-		toWin: game.toWin[skill],
-		fallSeconds: game.fallSeconds[skill],
-	};
-}
-
-/** Eine Blüte der Runde: wann sie losfällt (ms nach dem Start) und wo (Szenen-Einheiten). */
+/** Eine Blüte der Runde: wann sie losfällt (ms nach dem Start), wo (Szenen-Einheiten) und wie lange (s). */
 export interface Drop {
 	readonly name: string;
 	readonly at: number;
 	readonly x: number;
+	readonly fall: number;
+	readonly golden: boolean;
 }
 
 /** So lange schüttelt sich der Baum, bevor die erste Blüte fällt (ms). */
 export const FIRST_DROP_MS = 600;
 /** Blüten fallen nicht ganz am Rand: Anteil der halben Breite. */
 const SPREAD = 0.85;
-/** Zwei Blüten nacheinander liegen mindestens so weit auseinander (Anteil der halben Breite). */
-const APART = 0.3;
+/** Abstand zur nächsten Blüte und Fallzeit (s) bei der so vielten Blüte. */
+export function paceAt(blossom: number): {
+	readonly gap: number;
+	readonly fall: number;
+} {
+	const done = 1 - Math.exp(-blossom / RULES.rampBlossoms);
+	const between = ([first, last]: readonly [number, number]) =>
+		first + (last - first) * done;
+	return {
+		gap: between(RULES.gapSeconds),
+		fall: between(RULES.fallSeconds),
+	};
+}
+
+/** Eine ganze Zahl von `from` bis `to`, beide eingeschlossen. */
+const whole = ([from, to]: readonly [number, number], roll: number) =>
+	from + Math.floor(roll * (to - from + 1));
 
 /**
- * Wann und wo die Blüten fallen: gleichmäßig verteilt, etwas unregelmäßig, sodass die
- * letzte nach rund `seconds` am Boden ist. `reach`: halbe Breite der Bühne.
+ * Wann und wo die Blüten fallen. Geplant wird die Landung, daraus ergibt sich der Beginn: So
+ * landen sie immer nacheinander, auch wenn eine goldene die anderen überholt. `reach`: halbe
+ * Breite der Bühne.
  */
 export function planDrops(
-	rules: Rules,
+	skill: Skill,
 	reach: number,
 	random: () => number,
 	round = 0,
 ): Drop[] {
-	const count = rules.blossoms;
-	const span = Math.max(0, rules.seconds - rules.fallSeconds) * 1000;
-	const spacing = count > 1 ? span / (count - 1) : 0;
+	const { apart, burst, golden, reachable } = RULES;
+	const edge = SPREAD * reach;
+	/** So weit kommt Mochipo in einer Sekunde. */
+	const speed = (2 * reach) / FEEL.crossSeconds;
 	const drops: Drop[] = [];
-	let previous: number | undefined;
-	for (let i = 0; i < count; i++) {
-		const jitter = (random() - 0.5) * 0.4 * spacing;
-		const at =
-			FIRST_DROP_MS + clamp(i * spacing + (i > 0 ? jitter : 0), 0, span);
-		let x = (random() * 2 - 1) * SPREAD * reach;
+	let blossom = RULES.headStart[skill];
+	let landing = FIRST_DROP_MS / 1000 + paceAt(blossom).fall;
+	let x = (random() * 2 - 1) * edge;
+	let nextGolden = whole(golden.every, random());
+	/** Laufender Schub: so viele kommen noch, in diese Richtung. */
+	let left = 0;
+	let side = 1;
+	while (landing <= RULES.seconds) {
+		const pace = paceAt(blossom);
+		const isGolden = drops.length === nextGolden;
+		if (isGolden) nextGolden += whole(golden.every, random());
+		const fall = pace.fall * (isGolden ? golden.fallShare : 1);
+		drops.push({
+			name: `petal-${round}-${drops.length}`,
+			at: Math.round((landing - fall) * 1000),
+			x,
+			fall,
+			golden: isGolden,
+		});
+		blossom++;
+		if (left === 0 && blossom >= burst.from && random() < burst.chance) {
+			left = whole(burst.size, random());
+			side = x > 0 ? -1 : 1;
+		}
+		if (left > 0) {
+			left--;
+			landing += pace.gap * burst.gapShare;
+			x = clamp(x + side * burst.step * reach, -edge, edge);
+			continue;
+		}
+		landing += pace.gap;
+		const most = speed * pace.gap * reachable;
+		let step = (random() * 2 - 1) * edge - x;
 		// Nicht zweimal an dieselbe Stelle: Mochipo soll hüpfen
-		if (previous !== undefined && Math.abs(x - previous) < APART * reach)
-			x =
-				Math.abs(previous) < APART * reach
-					? previous + Math.sign(x || 1) * APART * reach * 1.5
-					: -x;
-		x = clamp(x, -SPREAD * reach, SPREAD * reach);
-		previous = x;
-		drops.push({ name: `petal-${round}-${i}`, at, x });
+		if (Math.abs(step) < apart * reach) step = apart * reach * (x > 0 ? -1 : 1);
+		x = clamp(x + clamp(step, -most, most), -edge, edge);
 	}
 	return drops;
 }
 
+/** So viele Punkte bringt eine gefangene Blüte. */
+export const pointsOf = (drop: Pick<Drop, "golden">): number =>
+	drop.golden ? RULES.golden.points : 1;
+
 export interface Tally {
-	readonly caught: number;
+	readonly points: number;
 	readonly missed: number;
+	/** So viele Blüten sind noch nicht unten. */
+	readonly left: number;
 }
 
-/** So viele Blüten sind gefangen. */
-export const caughtOf = (marks: readonly (string | undefined)[]): number =>
-	marks.filter((mark) => mark === "caught").length;
-
-/** Ergebnis, sobald alle Blüten unten sind; davor `undefined`. */
-export function resultOf(tally: Tally, rules: Rules): Result | undefined {
-	if (tally.caught + tally.missed < rules.blossoms) return undefined;
-	return tally.caught >= rules.toWin ? "won" : "lost";
+/** Ergebnis, sobald zu viele verpasst oder alle Blüten unten sind; davor `undefined`. */
+export function resultOf(tally: Tally): Result | undefined {
+	if (tally.missed < RULES.lives && tally.left > 0) return undefined;
+	return tally.points >= RULES.toWin ? "won" : "lost";
 }
 
 /**
  * Fällt der Rekord dieses Mochipo? Die erste Runde setzt ihn nur, gefeiert wird erst, wenn
  * eine spätere ihn übertrifft.
  */
-export const beatsRecord = (caught: number, best: number | undefined) =>
-	best !== undefined && caught > best;
+export const beatsRecord = (points: number, best: number | undefined) =>
+	best !== undefined && points > best;

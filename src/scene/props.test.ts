@@ -10,6 +10,7 @@ import {
 	type Prop,
 	type PropEvent,
 	shownSpriteOf,
+	slideTo,
 	speedOf,
 	standY,
 	stepProp,
@@ -348,5 +349,24 @@ describe("Lage und Bild eines Gegenstands", () => {
 		// Ruhig schlagen die Flügel langsamer
 		expect(shownSpriteOf(bird, looks, true)).toBe("bird-flying");
 		expect(shownSpriteOf(bird, { spriteId: "bird" }, false)).toBe("bird");
+	});
+});
+
+describe("Rutschende Büsche", () => {
+	it("tauschen den Platz, weichen unterwegs aus und stehen danach wieder in der Reihe", () => {
+		const prop = createProp("thing", -1, 0.05);
+		const sprite = { size: 0.5, box: [0, 0, 1, 1] as const };
+		const world = { left: -3, right: 3 };
+		slideTo(prop, 1, 0.2, 0.5);
+		let front = prop.z;
+		for (let i = 0; i < 40; i++) {
+			stepProp(prop, sprite, world, 1 / 60);
+			front = Math.max(front, prop.z);
+		}
+		expect(prop.x).toBe(1);
+		expect(prop.z).toBeCloseTo(0.05);
+		expect(front).toBeGreaterThan(0.24);
+		expect(prop.angle).toBe(0);
+		expect(prop.slide).toBeUndefined();
 	});
 });

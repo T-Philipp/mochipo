@@ -23,6 +23,20 @@
 	);
 }
 
+.scene[data-backdrop="meadow-dawn"] {
+	background: linear-gradient(
+		rgb(191 211 243) 0 var(--edge),
+		rgb(161 204 133) var(--edge) 100%
+	);
+}
+
+.scene[data-backdrop="meadow-dusk"] {
+	background: linear-gradient(
+		rgb(169 166 222) 0 var(--edge),
+		rgb(165 194 123) var(--edge) 100%
+	);
+}
+
 .scene[data-backdrop="room"] {
 	background: linear-gradient(
 		rgb(251 231 205) 0 var(--edge),

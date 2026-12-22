@@ -35,6 +35,7 @@ import {
 	MURMUR,
 	type Reaction,
 } from "./reactions";
+import type { Sky } from "./sky";
 
 /** Was eine Aktion bewirkt hat – daraus wählt die Szene Mochipos Reaktion. */
 export type Outcome =
@@ -214,12 +215,16 @@ export type Setting = "room" | "kitchen" | "bath" | "meadow";
 /**
  * Hintergrund zu Ort und Licht: Ist das Licht aus, zeigt jeder Ort
  * seine dunkle Fassung. Schläft Mochipo bei Licht, bleibt es hell – das ist der Fehler,
- * den man sehen soll.
+ * den man sehen soll. Auf der Wiese färbt sich der Himmel dazu nach der Uhrzeit (`skyAt`).
  */
-export const backdropFor = (
+export function backdropFor(
 	state: Pick<PetState, "lightOn">,
 	setting: Setting,
-): BackdropName => (state.lightOn ? setting : `${setting}-dark`);
+	sky: Sky = "day",
+): BackdropName {
+	if (!state.lightOn) return `${setting}-dark`;
+	return setting === "meadow" && sky !== "day" ? `meadow-${sky}` : setting;
+}
 
 /** Ab dieser Stärke prägt ein Zug den Bewegungs-Charakter. */
 const MARKED = 0.5;

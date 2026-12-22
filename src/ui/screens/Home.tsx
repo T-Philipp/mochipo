@@ -102,12 +102,14 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 	const lastHit = useRef(0);
 	const timers = useTimers();
 	// Spielen geht nur, solange Mochipo kann und der Hauptbildschirm bedienbar ist
-	const canPlayNow = !inert && state !== undefined && canPlay(state);
+	// Eine Entwicklung und das Altwerden brechen Spiele und Einfälle ab: Sonst liefen sie hinter
+	// dem Busch oder der Lampe ab, und im gedimmten Raum gingen Herzen verloren
+	const canPlayNow =
+		!inert && state !== undefined && canPlay(state) && !director.changing.value;
 	// Blüten fangen und Verstecken auf der Wiese
 	const onMeadow = here === "meadow" && canPlayNow;
 	const blossoms = useBlossoms(game, onMeadow);
-	// Eine Entwicklung und das Altwerden brechen das Verstecken ab: Sonst liefen sie hinter dem Busch
-	const hide = useHide(game, onMeadow && !director.changing.value);
+	const hide = useHide(game, onMeadow);
 	const bubbles = useBubbles(game, here === "bath" && canPlayNow);
 	// Kunststücke üben auf der Turnmatte im Zimmer
 	const tricks = useTricks(game, here === HOME && canPlayNow);
@@ -142,9 +144,16 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 		pet !== undefined &&
 		["content", "happy"].includes(moodFor(state, pet));
 	lifePlace.value = here;
+	/** Gerade steht eine Gedankenblase mit einem Wunsch über Mochipo. */
+	const wishShown = useRef(false);
 	const life = useRef<ReturnType<typeof startLife> | undefined>(undefined);
 	useEffect(() => {
-		const started = startLife(game, lifeReady, lifePlace);
+		const started = startLife(
+			game,
+			lifeReady,
+			lifePlace,
+			() => wishShown.current,
+		);
 		life.current = started;
 		const touch = () => started.touch();
 		window.addEventListener("pointerdown", touch);
@@ -157,7 +166,6 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 	const found = useFinds(game);
 
 	// Kleine Ereignisse: Vogel, Schmetterling, Traum, Wetter und mehr; ein Wunsch geht vor
-	const wishShown = useRef(false);
 	const events = useEvents(game, here, free, () => wishShown.current);
 	// Während ein Gast da ist, bleibt Mochipo bei ihm, statt eigene Einfälle zu haben
 	if (events.current) lifeReady.value = false;
@@ -223,6 +231,10 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 		return () => window.clearTimeout(timer);
 	}, [greetedAt]);
 	wishShown.current = wishes.wish !== undefined;
+	// Die Gedankenblase steht über der Mitte: Mochipo kommt dafür zurück
+	useEffect(() => {
+		if (wishes.wish) life.current?.home();
+	}, [wishes.wish?.id]);
 
 	// Ein Ball hat Mochipo getroffen: Auf der Wiese ist das Spielen, im Zimmer nur Freude
 	const hit = game.propHit.value;

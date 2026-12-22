@@ -111,8 +111,10 @@ export interface Session {
 	 * Ortstag, der nächste kommt erst nach ein paar Tagen.
 	 */
 	addFind(find: string, lateDay?: number): void;
-	/** Eine Runde „Blüten fangen“ mit so vielen gefangenen Blüten; ein neuer Rekord bleibt bei diesem Mochipo. */
-	noteBlossoms(caught: number): void;
+	/** Eine Runde „Blüten fangen“ mit so vielen Punkten; ein neuer Rekord bleibt bei diesem Mochipo. */
+	noteBlossoms(points: number): void;
+	/** Merkt sich die Stufe des Könnens in einem Spiel beim Mochipo. */
+	noteSkill(game: string, skill: number): void;
 	/**
 	 * Eine gelungene Übung: zählt höchstens einmal am Tag (am Ort des Tiers). Sagt, ob sie
 	 * gezählt hat und ob das Kunststück damit sitzt.
@@ -472,9 +474,13 @@ export function createSession(options: SessionOptions): Session {
 				...(lateDay === undefined ? {} : { lateFindDay: lateDay }),
 			});
 		},
-		noteBlossoms(caught) {
-			if (!life || caught <= (life.pet.bestBlossoms ?? -1)) return;
-			void changePet({ bestBlossoms: caught });
+		noteBlossoms(points) {
+			if (!life || points <= (life.pet.bestBlossoms ?? -1)) return;
+			void changePet({ bestBlossoms: points });
+		},
+		noteSkill(game, skill) {
+			if (!life || (life.pet.skills?.[game] ?? 0) === skill) return;
+			void changePet({ skills: { ...life.pet.skills, [game]: skill } });
 		},
 		practise(trick) {
 			const now = state.value;

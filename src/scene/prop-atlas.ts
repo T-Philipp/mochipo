@@ -27,6 +27,19 @@ export interface PropSprite {
 	readonly seat?: number | undefined;
 }
 
+/** Derselbe Gegenstand, um `size` vergrößert (die große Seifenblase). */
+export const scaledSprite = (
+	sprite: PropSprite,
+	size: number | undefined,
+): PropSprite =>
+	size === undefined
+		? sprite
+		: {
+				...sprite,
+				size: sprite.size * size,
+				radius: sprite.radius && sprite.radius * size,
+			};
+
 /**
  * Ein Bild der Gegenstände, je eines nach Anlass: `basic` ist immer da, die übrigen kommen
  * erst in den Grafikspeicher, wenn etwas darauf gezeigt wird.

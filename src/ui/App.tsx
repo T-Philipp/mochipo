@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "preact/hooks";
+import { timeOf } from "../core/time";
 import { t } from "../i18n";
 import { backdropFor } from "../scene/expression";
 import { Scene } from "../scene/Scene";
+import { skyAt } from "../scene/sky";
 import { requestPersistence } from "../store/persist";
 import { washSpot } from "./game/bath";
 import { PLACES } from "./game/places";
@@ -149,6 +151,12 @@ export function App({ nav, game }: ScreenProps) {
 					// Während eines großen Moments bleibt das Licht an
 					!state || director.staged.value ? { lightOn: true } : state,
 					setting,
+					state && game.session.pet.value
+						? skyAt(
+								timeOf(state, game.session.pet.value),
+								new Date().getMonth(),
+							)
+						: "day",
 				)}
 				look={director.look.value}
 				// Für Vorlesehilfen: wo Mochipo gerade ist, und ob es dunkel ist

@@ -15,6 +15,17 @@ export type Tint = readonly number[];
 /** Farbmatrix, die nichts ändert. */
 export const NO_TINT: Tint = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
+/** Zwei Farbmatrizen nacheinander: erst `second`, dann `first`. */
+export const combined = (first: Tint, second: Tint): number[] =>
+	Array.from({ length: 9 }, (_, i) => {
+		const row = Math.floor(i / 3) * 3;
+		const column = i % 3;
+		return [0, 1, 2].reduce(
+			(sum, k) => sum + (first[row + k] ?? 0) * (second[k * 3 + column] ?? 0),
+			0,
+		);
+	});
+
 /** Farbmatrix, die jeden Kanal mit einem Faktor malnimmt. */
 export const diagonal = (color: Color): number[] => [
 	color[0],

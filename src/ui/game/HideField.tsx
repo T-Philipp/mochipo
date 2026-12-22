@@ -1,18 +1,20 @@
 /**
- * Spiel „Verstecken“ auf der Wiese. Regeln in `hide.ts`, die Zahlen in
+ * Spiel „Verstecken“ auf der Wiese, ein Hütchenspiel. Regeln in `hide.ts`, die Zahlen in
  * `BALANCE.hideAndSeek`.
  *
  * Mochipo lädt mit einem Wunsch ein (Gedankenblase mit Busch, `FriendlyWish.tsx`); ein Tipp
- * startet die Runde. Die Büsche ploppen vorn auf der Wiese auf. Ein Blätterregen nimmt kurz
- * die Sicht, Mochipo verschwindet und sitzt danach geduckt hinter einem Busch – der raschelt ab und
- * zu (je nach Können seltener oder gar nicht). Tippt man den richtigen Busch an, schrumpfen
- * alle weg, und Mochipo freut sich. Daneben: Der Busch wackelt leer, Mochipo kichert; manchmal
- * wechselt es heimlich das Versteck. Nach dem letzten Fehlversuch zeigt es sich von selbst.
+ * startet die Runde. Die Büsche ploppen vorn auf der Wiese auf, Mochipo hüpft sichtbar hinter
+ * einen davon und duckt sich. Dann huschen die Büsche durcheinander, einer trägt Mochipo mit.
+ * Stehen sie still, hat man einen Versuch: Richtig, und alle schrumpfen weg und Mochipo freut
+ * sich. Daneben wackelt der Busch leer, und Mochipo zeigt sich selbst, ein bisschen frech.
+ *
+ * Solange die Büsche huschen, ist Mochipo ausgeblendet: Sonst schaute es über den Busch, der
+ * vorn vorbeizieht.
  *
  * Ende: wie „Blüten fangen“ – ins Log nur, wenn die Laune nicht voll ist, sonst Freude oder
  * kurze Enttäuschung; wer abbricht (Ort verlassen, einschlafen, krank), schreibt nichts.
  */
-import { useRef } from "preact/hooks";
+import { useEffect } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import { pickOther } from "../../scene/math";
@@ -21,37 +23,42 @@ import type { PropPlacement } from "../../scene/stage";
 import type { Game } from "./game";
 import {
 	bushAt,
+	FIRST_ORDER,
 	firstSeek,
 	guess,
 	nextHide,
+	planSwaps,
 	resultOf,
-	rustleSeconds,
 	type Seek,
-	switches,
+	swapped,
+	swapSeconds,
 } from "./hide";
-import { nextSkill, type Skill, useRound } from "./rounds";
+import { settleSkill, skillOf, useRound } from "./rounds";
 import { PropButton } from "./SceneItem";
 
-/** So lange nimmt der Blätterregen die Sicht (ms, Platzhalter). */
-const COVER_MS = 1300;
-/** Ab hier ist Mochipo ausgeblendet, bis es hinter dem Busch sitzt (ms). */
-const HIDE_AT_MS = 300;
-/** So lange freut sich Mochipo über das Gefundenwerden, bevor es sich neu versteckt (ms). */
+/** Erst ploppen die Büsche auf, so lange danach hüpft Mochipo los (ms). */
+const BUSHES_MS = 500;
+/** So lange hüpft es zu seinem Busch, dann duckt es sich (ms). */
+const HOP_MS = 750;
+/** So lange braucht das Ducken, bis es ganz verschwunden ist und die Büsche loshuschen (ms). */
+const DUCK_MS = 550;
+/** Pause zwischen zwei Tauschen (ms). */
+const PAUSE_MS = 70;
+/** So lange zeigt sich Mochipo, bevor es sich neu versteckt (ms). */
 const SHOW_MS = 1700;
-/** Nach dem Ende: so lange, bevor es zurück in die Mitte hüpft und die Büsche gehen (ms). */
+/** Daneben: so lange wackelt der leere Busch, bevor sich Mochipo zeigt (ms). */
+const EMPTY_MS = 450;
+/** Nach dem Ende: so lange, bevor es zurück in die Mitte hüpft (ms). */
 const AFTER_MS = 1800;
-/** Erst ploppen die Büsche auf, so lange danach beginnt der Blätterregen (ms). */
-const BUSHES_MS = 400;
-/** So viele Blätter fallen, und so lange (Sekunden). */
-const LEAVES = 16;
-const LEAF_FALL = 1.2;
 /** Büsche vorn auf der Wiese: Anteil der halben Bühnenbreite, höchstens `SPREAD_MAX`; z ≥ 0 liegt vor Mochipo. */
 const SPREAD = 0.66;
 const SPREAD_MAX = 0.9;
 const BUSH_Z = 0.05;
-/** Mochipo verschwindet im Blätterregen: ein Kichern. */
-const GIGGLE: Reaction = { seconds: 0.6, eyes: "happy", sound: "giggle" };
-/** Nach dem letzten Fehlversuch zeigt sich Mochipo selbst, ein bisschen frech. */
+/** Beim Tauschen zieht der eine vorn vorbei, der andere hinten (Szenen-Einheiten). */
+const BOW = { front: 0.13, back: -0.04 } as const;
+/** Mochipo duckt sich hinter den Busch: ein Kichern. */
+const GIGGLE: Reaction = { seconds: 0.5, eyes: "happy", sound: "giggle" };
+/** Daneben getippt: Mochipo zeigt sich selbst, ein bisschen frech. */
 const CHEEKY: Reaction = {
 	seconds: 1.2,
 	eyes: "happy",
@@ -59,37 +66,36 @@ const CHEEKY: Reaction = {
 	clip: "hop",
 	sound: "eheh",
 };
-/** Daneben getippt: Mochipo kichert im Versteck. */
-const MISSED_BUSH: Reaction = { seconds: 0.5, sound: "giggle" };
 
-type Phase = "cover" | "seek" | "show" | "done";
+/** `hide`: Mochipo hüpft in sein Versteck; `shuffle`: die Büsche tauschen; `seek`: man ist dran. */
+type Phase = "hide" | "shuffle" | "seek" | "show" | "done";
 
 export interface HideRound {
 	readonly phase: Phase;
 	readonly seek: Seek;
-	/** Wo die Büsche stehen (Szenen-Einheiten von der Mitte). */
-	readonly spots: readonly number[];
-	/** Blätter, die gerade fallen (Namen); jede Welle hat neue Namen. */
-	readonly leaves: readonly { name: string; x: number }[];
+	/** Plätze der Büsche (Szenen-Einheiten von der Mitte). */
+	readonly places: readonly number[];
+	/** Welcher Busch an welchem Platz steht. */
+	readonly order: readonly number[];
 }
 
 export interface Hide {
 	readonly round: HideRound | undefined;
-	/** Büsche und Blätter für die Bühne. */
+	/** Büsche für die Bühne. */
 	readonly props: readonly PropPlacement[];
 	start(): void;
 	/** Tipp auf einen Busch. */
-	tap(spot: number): void;
+	tap(bush: number): void;
 }
 
-const bushName = (spot: number) => `bush-${spot}`;
+const bushName = (bush: number) => `bush-${bush}`;
 
-/** Wohin sich Mochipo versteckt: nie zweimal hintereinander hinter denselben Busch. */
-const nextSpot = (previous: number | undefined) =>
-	pickOther(BALANCE.hideAndSeek.spots, previous, Math.random());
+/** Der Busch, hinter den sich Mochipo versteckt: nicht der am Platz, an dem es gerade steht. */
+const nextSpot = (standing: number | undefined) =>
+	pickOther(BALANCE.hideAndSeek.spots, standing, Math.random());
 
-/** Lagen der Büsche: gleichmäßig von `-spread` bis `spread`. */
-function spotsOf(count: number, spread: number): number[] {
+/** Plätze der Büsche: gleichmäßig von `-spread` bis `spread`. */
+function placesOf(count: number, spread: number): number[] {
 	if (count <= 1) return [0];
 	return Array.from(
 		{ length: count },
@@ -97,10 +103,15 @@ function spotsOf(count: number, spread: number): number[] {
 	);
 }
 
+/** Wo dieser Busch gerade steht. */
+const placeOf = (round: HideRound, bush: number) =>
+	round.places[round.order.indexOf(bush)] ?? 0;
+
 /** Eine Runde auf der Wiese; `active`: man ist auf der Wiese und Mochipo kann spielen. */
 export function useHide(game: Game, active: boolean): Hide {
 	const play = useRound<HideRound>(game, active, {
 		leads: true,
+		timed: true,
 		onStop: () => {
 			const stage = game.stage.value;
 			stage?.setHidden(false);
@@ -109,145 +120,146 @@ export function useHide(game: Game, active: boolean): Hide {
 		},
 	});
 	const { round, timers } = play;
-	const rustle = useRef<number | undefined>(undefined);
-	const skill = useRef<Skill>(0);
-	const wave = useRef(0);
 
-	function stopRustle() {
-		timers.cancel(rustle.current);
-		rustle.current = undefined;
-	}
-
-	/** Das Versteck raschelt ab und zu: Der Busch wackelt, ohne Laut. */
-	function startRustle(spot: number) {
-		stopRustle();
-		const seconds = rustleSeconds(skill.current);
-		if (seconds === undefined) return;
-		const again = () => {
-			game.stage.value?.wiggleProp(bushName(spot));
-			rustle.current = timers.later(again, seconds * 1000);
+	// Gedreht oder Fenster gezogen: Die Plätze passen nicht mehr, Abbruch ohne Eintrag
+	const running = round !== undefined;
+	useEffect(() => {
+		if (!running) return;
+		const width = window.innerWidth;
+		const onResize = () => {
+			if (window.innerWidth !== width) play.stop();
 		};
-		rustle.current = timers.later(again, seconds * 1000);
+		window.addEventListener("resize", onResize);
+		return () => window.removeEventListener("resize", onResize);
+	}, [running]);
+
+	/** Die Büsche ploppen auf, Mochipo hüpft hinter seinen und duckt sich. */
+	function hide(seek: Seek) {
+		play.update((now) => ({ ...now, phase: "hide", seek, order: FIRST_ORDER }));
+		timers.later(() => {
+			const now = play.current();
+			if (now) game.stage.value?.moveTo(placeOf(now, seek.spot));
+		}, BUSHES_MS);
+		timers.later(() => {
+			game.stage.value?.setDucked(true);
+			game.director.react(GIGGLE);
+		}, BUSHES_MS + HOP_MS);
+		timers.later(() => shuffle(seek), BUSHES_MS + HOP_MS + DUCK_MS);
 	}
 
-	/** Blätterregen, Mochipo verschwindet und sitzt danach hinter dem Busch `spot`. */
-	function cover(seek: Seek, spots: readonly number[]) {
-		const stage = game.stage.value;
-		if (!stage) return;
-		stopRustle();
-		const reach = stage.reach();
-		wave.current += 1;
-		const leaves = Array.from({ length: LEAVES }, (_, i) => ({
-			name: `leaf-${wave.current}-${i}`,
-			x: (Math.random() * 2 - 1) * reach,
-		}));
-		play.update((now) => ({ ...now, phase: "cover", seek, leaves }));
-		game.director.react(GIGGLE);
-		timers.later(() => {
-			game.stage.value?.setHidden(true);
-			game.stage.value?.setDucked(true);
-		}, HIDE_AT_MS);
-		timers.later(() => {
-			const on = game.stage.value;
-			on?.placeAt(spots[seek.spot] ?? 0);
-			on?.setHidden(false);
-			play.update((now) => ({ ...now, phase: "seek", leaves: [] }));
-			startRustle(seek.spot);
-		}, COVER_MS);
+	/** Die Büsche tauschen nacheinander die Plätze; danach ist man dran. */
+	function shuffle(seek: Seek) {
+		game.stage.value?.setHidden(true);
+		play.update((now) => ({ ...now, phase: "shuffle" }));
+		const skill = skillOf(game.session.pet.value, "hide");
+		const seconds = swapSeconds(skill);
+		const beat = seconds * 1000 + PAUSE_MS;
+		const swaps = planSwaps(skill, seek.hide, Math.random);
+		swaps.forEach((swap, index) => {
+			timers.later(() => {
+				const now = play.current();
+				const stage = game.stage.value;
+				if (!now || !stage) return;
+				const next = { ...now, order: swapped(now.order, swap) };
+				// Mal zieht der linke vorn vorbei, mal der rechte
+				const [front, back] = Math.random() < 0.5 ? swap : [swap[1], swap[0]];
+				for (const [place, bow] of [
+					[front, BOW.front],
+					[back, BOW.back],
+				] as const) {
+					const bush = now.order[place];
+					if (bush === undefined) continue;
+					stage.slideProp(bushName(bush), placeOf(next, bush), bow, seconds);
+				}
+				play.set(next);
+			}, index * beat);
+		});
+		timers.later(
+			() => play.update((now) => ({ ...now, phase: "seek" })),
+			swaps.length * beat,
+		);
 	}
 
 	function start() {
 		const stage = play.ready()?.stage;
 		if (!stage) return;
 		timers.clear();
-		rustle.current = undefined;
 		stage.attend();
 		const spread = Math.min(stage.reach() * SPREAD, SPREAD_MAX);
-		const spots = spotsOf(BALANCE.hideAndSeek.spots, spread);
 		const seek = firstSeek(nextSpot(undefined));
-		play.set({ phase: "cover", seek, spots, leaves: [] });
-		timers.later(() => cover(seek, spots), BUSHES_MS);
+		play.set({
+			phase: "hide",
+			seek,
+			places: placesOf(BALANCE.hideAndSeek.spots, spread),
+			order: FIRST_ORDER,
+		});
+		hide(seek);
 	}
 
 	function finish(seek: Seek) {
 		const result = resultOf(seek);
-		stopRustle();
 		play.update((now) => ({ ...now, phase: "done", seek }));
+		settleSkill(game, "hide", result);
 		game.director.endRound(result, "hide");
-		skill.current = nextSkill(skill.current, result);
 		timers.later(() => {
 			play.set(undefined);
 			game.stage.value?.moveTo(0);
 		}, AFTER_MS);
 	}
 
-	/** Gefunden oder von selbst gezeigt: kurz zeigen, dann neu verstecken oder Ende. */
-	function shown(seek: Seek, spots: readonly number[]) {
-		stopRustle();
-		game.stage.value?.setDucked(false);
-		play.update((now) => ({ ...now, phase: "show", seek }));
+	/** Mochipo kommt hinter seinem Busch hervor; danach versteckt es sich neu, oder Ende. */
+	function show(seek: Seek) {
+		const now = play.current();
+		const stage = game.stage.value;
+		if (!now || !stage) return;
+		stage.placeAt(placeOf(now, seek.spot));
+		stage.setHidden(false);
+		stage.setDucked(false);
+		play.set({ ...now, phase: "show", seek });
+		if (seek.found.at(-1)) game.director.joy();
+		else game.director.react(CHEEKY);
 		timers.later(() => {
-			const next = nextHide(seek, nextSpot(seek.spot));
-			if (next) cover(next, spots);
+			// Die Büsche ploppen wieder in der ersten Reihenfolge auf
+			const next = nextHide(seek, nextSpot(now.order.indexOf(seek.spot)));
+			if (next) hide(next);
 			else finish(seek);
 		}, SHOW_MS);
 	}
 
-	function tap(spot: number) {
+	function tap(bush: number) {
 		const now = play.current();
 		if (now?.phase !== "seek") return;
-		const result = guess(now.seek, spot);
-		if (result.kind === "found") {
-			game.director.joy();
-			shown(result.seek, now.spots);
+		const seek = guess(now.seek, bush);
+		if (seek.found.at(-1)) {
+			show(seek);
 			return;
 		}
-		game.stage.value?.wiggleProp(bushName(spot));
-		if (result.kind === "reveal") {
-			game.director.react(CHEEKY);
-			shown(result.seek, now.spots);
-			return;
-		}
-		// Daneben: Mochipo kichert; manchmal wechselt es heimlich das Versteck
-		game.director.react(MISSED_BUSH);
-		let seek = result.seek;
-		if (switches(skill.current, Math.random())) {
-			seek = { ...seek, spot: nextSpot(seek.spot) };
-			game.stage.value?.placeAt(now.spots[seek.spot] ?? 0);
-			startRustle(seek.spot);
-		}
-		play.set({ ...now, seek });
+		// Daneben: Der Busch wackelt leer, der Versuch ist verbraucht
+		play.set({ ...now, phase: "show" });
+		game.stage.value?.wiggleProp(bushName(bush));
+		timers.later(() => show(seek), EMPTY_MS);
 	}
 
 	const props: PropPlacement[] = [];
-	if (round) {
-		// Gefunden: Alle Büsche schrumpfen weg, bis Mochipo sich neu versteckt. Bliebe der Nachbar
-		// stehen, verdeckte er am Rand das halbe Gesicht
-		if (round.phase === "cover" || round.phase === "seek")
-			round.spots.forEach((x, spot) => {
-				props.push({
-					name: bushName(spot),
-					sprite: "bush",
-					kind: "thing",
-					x,
-					z: BUSH_Z,
-				});
-			});
-		for (const leaf of round.leaves)
+	// Gezeigt: Alle Büsche schrumpfen weg, bis Mochipo sich neu versteckt. Bliebe der Nachbar
+	// stehen, verdeckte er am Rand das halbe Gesicht
+	const shown =
+		round?.phase === "done" ||
+		(round?.phase === "show" && round.seek.found.length > round.seek.hide);
+	if (round && !shown)
+		for (const bush of FIRST_ORDER)
 			props.push({
-				name: leaf.name,
-				sprite: "leaf",
-				kind: "petal",
-				x: leaf.x,
-				z: 0,
-				fall: LEAF_FALL,
+				name: bushName(bush),
+				sprite: "bush",
+				kind: "thing",
+				x: placeOf(round, bush),
+				z: BUSH_Z,
 			});
-	}
 	return { round, props, start, tap };
 }
 
-/** Beschriftung der Büsche, von links nach rechts. */
-const SPOT_LABELS = ["left", "middle", "right"] as const;
+/** Beschriftung der Plätze, von links nach rechts. */
+const PLACE_LABELS = ["left", "middle", "right"] as const;
 
 /** Während einer Runde: oben die Verstecke als Zähler, über den Büschen die Knöpfe. */
 export function HideField(props: { game: Game; hide: Hide }) {
@@ -261,20 +273,21 @@ export function HideField(props: { game: Game; hide: Hide }) {
 					<li key={i} data-found={round.seek.found[i]} />
 				))}
 			</ol>
-			{round.spots.map((_, spot) => (
+			{round.order.map((bush, place) => (
 				<PropButton
-					key={spot}
+					// Nach Platz, nicht nach Busch: Sonst wanderte der Fokusrahmen mit Mochipos Busch mit
+					key={place}
 					game={game}
-					name={bushName(spot)}
-					label={t(`home.hide.${SPOT_LABELS[spot] ?? "middle"}`)}
+					name={bushName(bush)}
+					label={t(`home.hide.${PLACE_LABELS[place] ?? "middle"}`)}
 					disabled={round.phase !== "seek"}
 					onPress={(x) =>
 						hide.tap(
 							bushAt(
-								spot,
+								bush,
 								x,
-								round.spots.map(
-									(_, each) => game.stage.value?.propAt(bushName(each))?.x,
+								FIRST_ORDER.map(
+									(each) => game.stage.value?.propAt(bushName(each))?.x,
 								),
 							),
 						)

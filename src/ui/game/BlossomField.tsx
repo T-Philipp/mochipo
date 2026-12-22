@@ -1,36 +1,38 @@
 /**
- * Minispiel „Blüten fangen“ auf der Wiese.
+ * Minispiel „Blüten fangen“ auf der Wiese. Planung in `blossoms.ts`.
  *
- * Der Blütenbaum startet eine Runde: Er schüttelt sich, die Blüten trudeln einzeln vom
- * Himmel (die Bühne zeichnet sie, `props.ts`). Mochipo hüpft zur Seite – mit dem Finger
- * ziehen, daneben tippen oder die Pfeiltasten. Berührt eine Blüte Mochipo, ist sie
- * gefangen, sonst landet sie im Gras. Oben zählt eine Reihe aus Blüten mit.
+ * Der Blütenbaum startet eine Runde: Er schüttelt sich, die Blüten trudeln vom Himmel (die
+ * Bühne zeichnet sie, `props.ts`), immer schneller, ab und zu eine goldene. Mochipo hüpft zur
+ * Seite – mit dem Finger ziehen, daneben tippen oder die Pfeiltasten. Berührt eine Blüte
+ * Mochipo, ist sie gefangen, sonst landet sie im Gras und kostet ein Herz. Oben stehen die
+ * Punkte und die Herzen.
  *
  * Ende: Mochipo freut sich oder ist kurz enttäuscht, hüpft zurück in die Mitte, der Baum
  * wackelt einladend. Ins Log kommt die Runde nur, wenn die Laune nicht schon voll ist; wer
- * abbricht (Ort verlassen, einschlafen, krank), schreibt nichts.
+ * abbricht (Ort verlassen, App verlassen, einschlafen, krank), schreibt nichts.
  *
- * Wer gewinnt, bekommt mehr und schnellere Blüten, wer verliert, wieder weniger. Der Rekord
+ * Wer gewinnt, beginnt die nächste Runde schneller, wer verliert, wieder ruhiger. Der Rekord
  * gilt je Mochipo; fällt er, zeigt eine Zeile ihn an.
  */
 import { useEffect, useRef } from "preact/hooks";
+import { BALANCE } from "../../core/balance";
 import { t } from "../../i18n";
 import type { Reaction } from "../../scene/reactions";
 import type { PropPlacement } from "../../scene/stage";
+import { IconHeart } from "../icons";
 import {
 	beatsRecord,
-	caughtOf,
 	type Drop,
 	planDrops,
-	type Rules,
+	pointsOf,
 	resultOf,
-	rulesFor,
 } from "./blossoms";
 import { type Game, useLanded } from "./game";
 import { ItemSymbol } from "./ItemSymbol";
-import { nextSkill, type Result, type Skill, useRound } from "./rounds";
+import { type Result, settleSkill, skillOf, useRound } from "./rounds";
 import { TAP_PX } from "./SceneItem";
 
+const { lives: LIVES, toWin: TO_WIN } = BALANCE.minigame;
 /** Ein Tipp neben Mochipo oder eine Pfeiltaste: so weit hüpft es (Szenen-Einheiten, Platzhalter). */
 const STEP = 0.3;
 /** Nach dem Ende: so lange freut sich Mochipo, bevor es zurück in die Mitte hüpft (ms). */
@@ -39,23 +41,31 @@ const AFTER_MS = 1800;
 const RECORD_AFTER_MS = 2800;
 /** Danach wackelt der Baum zweimal einladend (ms nach dem Zurückhüpfen). */
 const INVITE_MS = [400, 2600] as const;
+/** Goldene Blüten sind etwas größer, damit man sie früh erkennt. */
+const GOLDEN_SIZE = 1.35;
 /** Eine Blüte gefangen. */
 const CAUGHT: Reaction = { seconds: 0.6, eyes: "happy", mouth: "grin" };
-
-type Mark = "caught" | "missed" | undefined;
+/** Eine goldene gefangen, oder genug zum Sieg: dazu Sternchen. */
+const CAUGHT_GOLD: Reaction = {
+	seconds: 0.9,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["stars"],
+};
+/** Eine verpasst: ein kurzer Schreck, ohne das Hüpfen zu stören. */
+const MISSED_ONE: Reaction = { seconds: 0.5, mouth: "wavy" };
 
 export interface BlossomRound {
-	/** Regeln dieser Runde, nach der Stufe des Könnens. */
-	readonly rules: Rules;
 	/** Rekord dieses Mochipo vor der Runde; `undefined` vor der ersten. */
 	readonly best: number | undefined;
 	/** Ist der Rekord in dieser Runde gefallen? */
 	readonly record: boolean;
-	readonly drops: readonly Drop[];
 	/** Blüten, die gerade fallen. */
 	readonly falling: readonly Drop[];
-	/** Je Blüte, wie sie gelandet ist. */
-	readonly marks: readonly Mark[];
+	readonly points: number;
+	readonly missed: number;
+	/** So viele Blüten sind noch nicht unten. */
+	readonly left: number;
 	readonly result: Result | undefined;
 }
 
@@ -70,11 +80,11 @@ export interface Blossoms {
 export function useBlossoms(game: Game, active: boolean): Blossoms {
 	const play = useRound<BlossomRound>(game, active, {
 		leads: true,
+		timed: true,
 		onStop: () => game.stage.value?.moveTo(0),
 	});
 	const { round, timers } = play;
 	const rounds = useRef(0);
-	const skill = useRef<Skill>(0);
 	const settled = useRef(false);
 
 	function start() {
@@ -84,51 +94,53 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		settled.current = false;
 		stage.wiggleProp("tree");
 		stage.attend();
-		const rules = rulesFor(skill.current);
+		const pet = game.session.pet.value;
 		const drops = planDrops(
-			rules,
+			skillOf(pet, "blossoms"),
 			stage.reach(),
 			Math.random,
 			rounds.current++,
 		);
 		play.set({
-			rules,
-			best: game.session.pet.value?.bestBlossoms,
+			best: pet?.bestBlossoms,
 			record: false,
-			drops,
 			falling: [],
-			marks: drops.map(() => undefined),
+			points: 0,
+			missed: 0,
+			left: drops.length,
 			result: undefined,
 		});
 		for (const drop of drops)
 			timers.later(
 				() =>
-					play.update((now) =>
-						now.drops.includes(drop)
-							? { ...now, falling: [...now.falling, drop] }
-							: now,
-					),
+					play.update((now) => ({ ...now, falling: [...now.falling, drop] })),
 				drop.at,
 			);
 	}
 
-	// Gefangen oder gelandet: Die Blüte zählt und verlässt die Bühne. Nur Blüten dieses
-	// Spiels; Blätter beim Verstecken fallen auch
+	// Gefangen oder gelandet: Die Blüte zählt und verlässt die Bühne. Nur Blüten dieser Runde
 	useLanded(game, "petal", (name, caught) => {
-		if (caught) game.director.react(CAUGHT);
-		play.update((now) => {
-			const index = now.drops.findIndex((drop) => drop.name === name);
-			if (index < 0 || now.marks[index]) return now;
-			const marks = now.marks.map((mark, at) =>
-				at === index ? (caught ? "caught" : "missed") : mark,
+		const now = play.current();
+		const drop = now?.falling.find((each) => each.name === name);
+		if (!now || !drop) return;
+		const points = now.points + (caught ? pointsOf(drop) : 0);
+		const missed = now.missed + (caught ? 0 : 1);
+		const left = now.left - 1;
+		const result = resultOf({ points, missed, left });
+		const reached = points >= TO_WIN && now.points < TO_WIN;
+		if (!result)
+			game.director.react(
+				caught ? (drop.golden || reached ? CAUGHT_GOLD : CAUGHT) : MISSED_ONE,
 			);
-			const missed = marks.filter((mark) => mark === "missed").length;
-			return {
-				...now,
-				falling: now.falling.filter((drop) => drop.name !== name),
-				marks,
-				result: resultOf({ caught: caughtOf(marks), missed }, now.rules),
-			};
+		// Vorbei: Was noch in der Luft ist oder kommen sollte, verschwindet
+		if (result) timers.clear();
+		play.set({
+			...now,
+			falling: result ? [] : now.falling.filter((each) => each !== drop),
+			points,
+			missed,
+			left,
+			result,
 		});
 	});
 
@@ -137,10 +149,10 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 	useEffect(() => {
 		if (!round || !result || settled.current) return;
 		settled.current = true;
-		skill.current = nextSkill(skill.current, result);
-		const caught = caughtOf(round.marks);
-		const record = beatsRecord(caught, round.best);
-		game.session.noteBlossoms(caught);
+		settleSkill(game, "blossoms", result);
+		const { points } = round;
+		const record = beatsRecord(points, round.best);
+		game.session.noteBlossoms(points);
 		game.director.endRound(result, "blossoms");
 		// Im selben Bild abgebrochen (`useRound`): Dann gilt nur, was schon geschah
 		if (play.current() === undefined) return;
@@ -157,20 +169,21 @@ export function useBlossoms(game: Game, active: boolean): Blossoms {
 		);
 	}, [result]);
 
-	const fall = round?.rules.fallSeconds ?? 0;
 	const petals: PropPlacement[] = (round?.falling ?? []).map((drop) => ({
 		name: drop.name,
 		sprite: "petal",
 		kind: "petal",
 		x: drop.x,
 		z: 0,
-		fall,
+		fall: drop.fall,
+		golden: drop.golden,
+		...(drop.golden ? { size: GOLDEN_SIZE } : {}),
 	}));
 	return { round, petals, start };
 }
 
 /**
- * Während einer Runde: oben der Zähler, darunter das Spielfeld für Finger und Tastatur.
+ * Während einer Runde: oben Punkte und Herzen, darunter das Spielfeld für Finger und Tastatur.
  * Das Feld liegt über der Szene, damit kein Tipp Mochipo streichelt.
  */
 export function BlossomField(props: { game: Game; round: BlossomRound }) {
@@ -178,7 +191,6 @@ export function BlossomField(props: { game: Game; round: BlossomRound }) {
 	const drag = useRef<
 		{ pointer: number; startX: number; moved: boolean } | undefined
 	>(undefined);
-	const caught = caughtOf(round.marks);
 
 	function hopTo(clientX: number) {
 		const stage = game.stage.value;
@@ -205,25 +217,37 @@ export function BlossomField(props: { game: Game; round: BlossomRound }) {
 			<p class="visually-hidden">{t("home.blossoms.field")}</p>
 			<div
 				class="blossom-count"
-				role="status"
+				role="img"
+				data-won={round.points >= TO_WIN || undefined}
 				aria-label={t("home.blossoms.count", {
-					caught,
-					total: round.drops.length,
+					points: round.points,
+					lives: LIVES - round.missed,
 				})}
 			>
-				{round.marks.map((mark, index) => (
-					<span key={round.drops[index]?.name} data-mark={mark ?? "open"}>
-						<ItemSymbol id="petal" />
-					</span>
-				))}
+				<ItemSymbol id="petal" />
+				{/* Neuer Schlüssel je Stand: Die Zahl hüpft bei jeder Blüte */}
+				<b key={round.points}>{round.points}</b>
+				<span class="blossom-lives">
+					{Array.from({ length: LIVES }, (_, i) => (
+						<span key={i} data-lost={i >= LIVES - round.missed || undefined}>
+							<IconHeart />
+						</span>
+					))}
+				</span>
 			</div>
-			{/* Für Vorlesehilfen immer da, damit der neue Rekord angesagt wird */}
+			{/* Für Vorlesehilfen immer da; nicht jede Blüte, sonst redeten sie ununterbrochen */}
 			<p class="visually-hidden" role="status">
-				{round.record ? t("home.blossoms.record", { count: caught }) : ""}
+				{round.record
+					? t("home.blossoms.record", { count: round.points })
+					: round.points >= TO_WIN
+						? t("home.blossoms.enough")
+						: round.missed > 0
+							? t("home.blossoms.lives", { count: LIVES - round.missed })
+							: ""}
 			</p>
 			{round.record ? (
 				<p class="blossom-best" data-record aria-hidden="true">
-					{t("home.blossoms.record", { count: caught })}
+					{t("home.blossoms.record", { count: round.points })}
 				</p>
 			) : (
 				round.best !== undefined &&

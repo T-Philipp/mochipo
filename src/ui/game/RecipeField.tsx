@@ -28,7 +28,7 @@ import {
 	showTimes,
 	spriteOf,
 } from "./recipe";
-import { nextSkill, type Result, type Skill, useRound } from "./rounds";
+import { type Result, settleSkill, skillOf, useRound } from "./rounds";
 import { PropButton } from "./SceneItem";
 
 /** Nach dem Ende: so lange bleibt das Spielfeld (ms); beim Sieg kostet Mochipo vorher. */
@@ -81,7 +81,6 @@ export function useRecipe(game: Game, active: boolean): Recipe {
 		onStop: () => setInPot([]),
 	});
 	const { round, timers } = play;
-	const skill = useRef<Skill>(0);
 	const settled = useRef(false);
 
 	function start() {
@@ -90,7 +89,10 @@ export function useRecipe(game: Game, active: boolean): Recipe {
 		timers.clear();
 		settled.current = false;
 		stage.attend();
-		const recipe = planRecipe(Math.random, skill.current);
+		const recipe = planRecipe(
+			Math.random,
+			skillOf(game.session.pet.value, "recipe"),
+		);
 		setInPot([]);
 		play.set({
 			recipe,
@@ -132,7 +134,7 @@ export function useRecipe(game: Game, active: boolean): Recipe {
 	useEffect(() => {
 		if (!result || settled.current) return;
 		settled.current = true;
-		skill.current = nextSkill(skill.current, result);
+		settleSkill(game, "recipe", result);
 		// Im selben Bild abgebrochen (`useRound`): Dann gilt nur, was schon geschah
 		if (play.current() === undefined) return;
 		const won = result === "won";

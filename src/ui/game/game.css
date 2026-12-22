@@ -789,39 +789,58 @@
 	box-shadow: 0 6px 14px -10px rgb(31 66 102 / 0.6);
 }
 
-/* Blüten fangen: oben eine Reihe aus Blüten, noch offen blass und grau, gefangen in Farbe */
+/* Blüten fangen: oben die Punkte und die Herzen; ein verlorenes Herz verblasst */
 .blossom-count {
 	position: fixed;
 	top: calc(max(12px, env(safe-area-inset-top)) + 60px);
 	left: 50%;
 	z-index: 6;
 	display: flex;
-	gap: 4px;
-	padding: 6px 10px;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 14px;
 	transform: translateX(-50%);
 	pointer-events: none;
+	transition: background 0.3s ease;
 }
 
-.blossom-count > span {
-	display: grid;
+.blossom-count .item-symbol {
 	width: 30px;
 	height: 30px;
-	opacity: 0.75;
-	filter: grayscale(1) brightness(1.25);
+}
+
+.blossom-count b {
+	min-width: 1.4em;
+	font-size: 1.25rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	animation: var(--pop-in);
+}
+
+/* Genug zum Sieg: Ab hier geht es nur noch um den Rekord */
+.blossom-count[data-won] {
+	background: rgb(214 240 205);
+}
+
+.blossom-lives {
+	display: flex;
+	gap: 3px;
+}
+
+.blossom-lives > span {
+	display: grid;
+	width: 20px;
+	color: rgb(226 92 122);
 	transition:
-		filter 0.2s,
-		opacity 0.2s,
-		scale 0.2s;
+		opacity 0.3s,
+		filter 0.3s,
+		scale 0.3s;
 }
 
-.blossom-count > span[data-mark="caught"] {
-	opacity: 1;
-	filter: none;
-	scale: 1.15;
-}
-
-.blossom-count > span[data-mark="missed"] {
-	opacity: 0.25;
+.blossom-lives > span[data-lost] {
+	opacity: 0.28;
+	filter: grayscale(1);
+	scale: 0.8;
 }
 
 /* Darunter der Rekord dieses Mochipo */
@@ -883,6 +902,10 @@
 	white-space: nowrap;
 	padding: 6px 14px;
 	font-weight: 700;
+}
+
+.bubble-count[data-won] {
+	background: rgb(214 240 205);
 }
 
 .bubble-count .item-symbol {
@@ -986,6 +1009,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.blossom-count b,
 	.blossom-best[data-record],
 	.trick-ring,
 	.trick-ring[data-ripe],

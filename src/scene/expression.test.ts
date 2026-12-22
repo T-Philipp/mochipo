@@ -285,6 +285,16 @@ describe("lookOf und backdropFor", () => {
 		);
 	});
 
+	it("färbt den Himmel nur auf der Wiese und nur bei Licht", () => {
+		const awake = child({ lightOn: true });
+		expect(backdropFor(awake, "meadow", "dawn")).toBe("meadow-dawn");
+		expect(backdropFor(awake, "meadow", "dusk")).toBe("meadow-dusk");
+		expect(backdropFor(awake, "room", "dusk")).toBe("room");
+		expect(backdropFor(child({ lightOn: false }), "meadow", "dusk")).toBe(
+			"meadow-dark",
+		);
+	});
+
 	it("zeigt jeden Ort mit und ohne Licht", () => {
 		for (const setting of ["room", "kitchen", "bath", "meadow"] as const) {
 			expect(backdropFor(child({ lightOn: true }), setting)).toBe(setting);

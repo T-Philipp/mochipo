@@ -54,8 +54,12 @@ export interface PropPlacement {
 	readonly fall?: number;
 	/** Steigt vom Boden auf und braucht so viele Sekunden bis über den oberen Rand (Seifenblasen). */
 	readonly rise?: number;
-	/** Fliegende: Höhe über dem Boden beim Erscheinen, in Szenen-Einheiten. */
+	/** Fliegende und Seifenblasen: Höhe über dem Boden beim Erscheinen, in Szenen-Einheiten. */
 	readonly h?: number;
+	/** Um so viel größer als sein Bild (die große Seifenblase). */
+	readonly size?: number;
+	/** Golden gefärbt, mit einem Schein dahinter (goldene Blüte). */
+	readonly golden?: boolean;
 	/** Fliegende: Bild, solange sie unterwegs sind (der Vogel im Flug). */
 	readonly flying?: string;
 	/** Fliegende: zweites Bild im Wechsel (Flügelschlag), schnell unterwegs, langsam am Platz. */
@@ -164,7 +168,7 @@ export interface Stage {
 	/** Setzt Mochipo sofort an diese Stelle, ohne zu hüpfen (Verstecken). */
 	placeAt(x: number): void;
 	/**
-	 * Blendet Mochipo aus oder wieder ein (Verstecken: während der Blätterregen die Sicht nimmt).
+	 * Blendet Mochipo aus oder wieder ein (Verstecken: während die Büsche die Plätze tauschen).
 	 * Ausgeblendet lässt es sich nicht antippen.
 	 */
 	setHidden(hidden: boolean): void;
@@ -173,6 +177,8 @@ export interface Stage {
 	 * bleibt es unten: keine Hüpfer und keine Einfälle, die das Versteck verraten.
 	 */
 	setDucked(ducked: boolean): void;
+	/** Mochipo steht hinter diesem Gegenstand, obwohl er weiter hinten steht (Lampe); `undefined`: wieder davor. */
+	setBehind(name: string | undefined): void;
 	/** Halbe Breite der Bühne in Szenen-Einheiten: So weit kann Mochipo zur Seite. */
 	reach(): number;
 	/** Waagrechte Stelle im Fenster (`clientX`) in Szenen-Einheiten von der Mitte. */
@@ -189,17 +195,26 @@ export interface Stage {
 	 * und bekommt dessen Größe. `data-placed` sagt, dass es seinen Platz hat, `data-drawn`, dass
 	 * die Bühne den Gegenstand zeichnet.
 	 */
-	bindProp(name: string, element: HTMLElement | undefined): void;
+	bindProp(name: string, element: HTMLElement): () => void;
 	/** Der Finger hält den Gegenstand an dieser Stelle; `undefined` lässt los – mit Schwung. */
 	holdProp(name: string, point: ScreenPoint | undefined): void;
 	/** Wirft den Gegenstand im Bogen, sodass seine Mitte nach `seconds` bei `target` ist. */
 	launchProp(name: string, target: ScreenPoint, seconds: number): void;
 	/** Ein Stups: Der Gegenstand hüpft und rollt in diese Richtung (−1 links, 1 rechts). */
 	nudgeProp(name: string, direction: number): void;
+	/**
+	 * Der Gegenstand rutscht in `seconds` an die Stelle `x` und weicht unterwegs um `bow` nach
+	 * vorn aus (negativ: nach hinten), in Szenen-Einheiten (Büsche beim Verstecken).
+	 */
+	slideProp(name: string, x: number, bow: number, seconds: number): void;
 	/** Der Gegenstand schrumpft in diesen Punkt (Mund) und erscheint später an seinem Platz neu. */
 	consumeProp(name: string, at: ScreenPoint): void;
 	/** Mitte des Gegenstands auf dem Bildschirm. */
 	propAt(name: string): ScreenPoint | undefined;
+	/** Mitte des Gegenstands in Szenen-Einheiten: `x` von der Mitte, `h` über dem Boden. */
+	propSpot(
+		name: string,
+	): { readonly x: number; readonly h: number } | undefined;
 	/** Oberkante des Gegenstands auf dem Bildschirm, Mitte (etwa der Lampenschirm). */
 	propTop(name: string): ScreenPoint | undefined;
 	/** Ein Fliegender fliegt so, dass er nach `seconds` mit den Füßen auf `target` steht. */

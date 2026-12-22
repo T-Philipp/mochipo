@@ -1,19 +1,21 @@
 /**
  * Mochipo lebt sichtbar: Lässt man es eine Weile in Ruhe und geht es ihm gut, tut es von
- * sich aus etwas – hüpft zur Seite und später zurück, spielt allein mit dem Ball, döst nach
- * längerer Ruhe kurz ein, zeigt manchmal ein gelerntes Kunststück. Jede Berührung oder
+ * sich aus etwas – hüpft herum und später zurück, spielt allein mit dem Ball, versteckt sich im
+ * Zimmer hinter der Lampe und lugt hervor, döst nach längerer Ruhe kurz ein, auch auf der
+ * Turnmatte, zeigt manchmal ein gelerntes Kunststück. Jede Berührung oder
  * Handlung setzt die Ruhe zurück. Unterhält beim Zusehen; der Kern merkt davon nichts.
  */
 import { effect, type ReadonlySignal } from "@preact/signals";
 import { BALANCE } from "../../core/balance";
 import { type Reaction, TRICK_SHOWS } from "../../scene/reactions";
+import type { Stage } from "../../scene/stage";
 import type { Game } from "./game";
 import { pickAt } from "./pick";
-import { ITEMS, PLACES, type PlaceName } from "./places";
+import { ITEMS, itemsAt, PLACES, type PlaceName } from "./places";
 import { createTimers } from "./timers";
 import { learned, pickShow } from "./tricks";
 
-export type LifeAct = "wander" | "ball" | "doze";
+export type LifeAct = "wander" | "ball" | "peek" | "doze" | "nap";
 
 const { life } = BALANCE;
 
@@ -29,22 +31,53 @@ export const LIFE_TIMES = {
 const TICK_MS = 500;
 /** So lange braucht Mochipo zum Ball, bevor es ihn stupst (ms). */
 const TO_BALL_MS = 900;
+/** So lange braucht Mochipo hinter die Lampe oder auf die Matte (ms). */
+const TO_SPOT_MS = 900;
+/** So lange bleibt es hinter der Lampe geduckt, dann lugt es hervor (ms). */
+const PEEK_MS = 2200;
+/** Danach steht es noch so lange dort, bevor es zurückhüpft (ms). */
+const PEEKED_MS = 1500;
+/** So lange bleibt es beim Herumhüpfen an der ersten Stelle (ms). */
+const STROLL_MS = 2800;
+/** An der neuen Stelle sieht es sich um: so lange nach dem Loshüpfen, so lange (ms, s). */
+const LOOK_AFTER_MS = 1100;
+const LOOK_SECONDS = 1.2;
+/** Orte mit viel Platz: Hier hüpft Mochipo weiter herum. */
+const WIDE: readonly PlaceName[] = ["room", "meadow"];
 /** Bis hierher (Szenen-Einheiten von der Mitte) steht Mochipo noch in der Mitte. */
 export const MIDDLE = 0.05;
 
+/** Was am Ort gerade da ist. */
+export interface Around {
+	readonly ball: boolean;
+	readonly lamp: boolean;
+	readonly mat: boolean;
+}
+
 /**
  * Ein Einfall: Was geht hier gerade? `quietFor`: ms seit der letzten Berührung. Herumhüpfen
- * und der Ball kommen doppelt so oft wie das Dösen.
+ * und der Ball kommen doppelt so oft wie das Übrige; gedöst wird auf der Matte, wenn es eine
+ * gibt, sonst in der Mitte.
  */
 export function pickLifeAct(
 	roll: number,
 	quietFor: number,
-	ballHere: boolean,
+	{ ball, lamp, mat }: Around,
 ): LifeAct {
 	const acts: LifeAct[] = ["wander", "wander"];
-	if (ballHere) acts.push("ball", "ball");
-	if (quietFor >= LIFE_TIMES.dozeAfter) acts.push("doze");
+	if (ball) acts.push("ball", "ball");
+	if (lamp) acts.push("peek");
+	if (quietFor >= LIFE_TIMES.dozeAfter) acts.push(mat ? "nap" : "doze");
 	return pickAt(acts, roll) ?? "wander";
+}
+
+/**
+ * Wie weit zur Seite (Szenen-Einheiten von der Mitte): `reach` ist die halbe Breite der Bühne,
+ * `wide`, ob hier viel Platz ist.
+ */
+export function strollTo(roll: number, reach: number, wide: boolean): number {
+	const [from, to] = wide ? life.far : life.near;
+	return (from + roll * (to - from)) * Math.min(reach, life.farMost);
 }
 
 /** Der Ball dieses Orts, falls es einen gibt. */
@@ -61,6 +94,15 @@ const DOZE: Reaction = {
 	sound: "snore",
 };
 
+/** Hinter der Lampe hervorgelugt: ein Kichern. */
+const PEEK: Reaction = {
+	seconds: 1.4,
+	eyes: "happy",
+	mouth: "grin",
+	clip: "hop",
+	sound: "eheh",
+};
+
 /** Allein mit dem Ball: ein Stups und ein Kichern. */
 const NUDGE: Reaction = {
 	seconds: 1.2,
@@ -73,13 +115,15 @@ const NUDGE: Reaction = {
 /**
  * Läuft, solange `ready` (Signal: wach, zufrieden, kein Spiel). `touch` setzt die Ruhe
  * zurück (bei jeder Berührung), `nudgedAt` sagt, wann Mochipo zuletzt selbst den Ball
- * gestupst hat, `stop` räumt auf.
+ * gestupst hat, `home` holt es zurück in die Mitte, `stop` räumt auf. `bubbled`: Gerade steht
+ * eine Gedankenblase über der Mitte; dann bleibt Mochipo in ihrer Nähe.
  */
 export function startLife(
 	game: Game,
 	ready: ReadonlySignal<boolean>,
 	place: ReadonlySignal<PlaceName>,
-): { touch(): void; stop(): void; nudgedAt(): number } {
+	bubbled: () => boolean = () => false,
+): { touch(): void; home(): void; stop(): void; nudgedAt(): number } {
 	let lastTouch = performance.now();
 	/** Wann Mochipo zuletzt selbst den Ball gestupst hat (Date.now, wie `propHit`). */
 	let nudged = 0;
@@ -87,11 +131,24 @@ export function startLife(
 	/** Ein Einfall hat Mochipo aus der Mitte geführt; `backTimer` holt es zurück. */
 	let away = false;
 	let backTimer: number | undefined;
+	/** Mochipo steckt gerade hinter der Lampe. */
+	let peeking = false;
 	const timers = createTimers();
 
+	/** Wieder vor der Lampe und aufgerichtet. */
+	function endPeek() {
+		if (!peeking) return;
+		peeking = false;
+		game.stage.peek()?.setDucked(false);
+		game.stage.peek()?.setBehind(undefined);
+	}
+
+	/** Zurück in die Mitte; was noch kommen sollte, entfällt. */
 	function home() {
-		timers.cancel(backTimer);
+		timers.clear();
 		backTimer = undefined;
+		endPeek();
+		if (!away) return;
 		away = false;
 		if (ready.value) game.stage.value?.moveTo(0);
 	}
@@ -104,6 +161,7 @@ export function startLife(
 	 */
 	function cancel() {
 		timers.clear();
+		endPeek();
 		backTimer = undefined;
 		if (!away) return;
 		away = false;
@@ -125,7 +183,14 @@ export function startLife(
 		if (!stage) return;
 		const now = performance.now();
 		const ball = ballOf(place.value);
-		const choice = pickLifeAct(Math.random(), now - lastTouch, Boolean(ball));
+		const state = game.session.state.value;
+		const here = state ? itemsAt(place.value, state) : [];
+		const near = bubbled();
+		const choice = pickLifeAct(Math.random(), now - lastTouch, {
+			ball: Boolean(ball),
+			lamp: here.includes("lamp") && !near,
+			mat: here.includes("mat") && !near,
+		});
 		// Ein gelerntes Kunststück vorzeigen, nur in der Mitte: Unterwegs hüpft es schon
 		const show = pickShow(
 			learned(game.session.pet.value?.tricks),
@@ -134,6 +199,7 @@ export function startLife(
 		if (
 			show &&
 			choice !== "doze" &&
+			choice !== "nap" &&
 			Math.abs(stage.standing()) < MIDDLE &&
 			Math.random() < BALANCE.tricks.showChance
 		) {
@@ -143,6 +209,17 @@ export function startLife(
 		if (choice === "doze") {
 			home();
 			game.director.react(DOZE);
+			return;
+		}
+		if (choice === "nap") {
+			goAside(ITEMS.mat.x);
+			timers.later(() => {
+				if (ready.value) game.director.react(DOZE);
+			}, TO_SPOT_MS);
+			return;
+		}
+		if (choice === "peek") {
+			peek(stage);
 			return;
 		}
 		if (choice === "ball" && ball) {
@@ -168,20 +245,52 @@ export function startLife(
 				return;
 			}
 		}
-		// Zur Seite hüpfen und sich umsehen; später zurück in die Mitte
-		const reach = stage.reach();
+		// Zur Seite hüpfen und sich umsehen, manchmal gleich noch woandershin; später zurück
+		const wide = WIDE.includes(place.value) && !near;
 		const side = stage.standing() > 0 ? -1 : 1;
-		// Nicht zu weit: sonst steht es in der Lampe oder am Rand
-		goAside(side * (0.15 + Math.random() * 0.2) * reach);
+		stroll(stage, side, wide);
+		if (!wide || Math.random() >= life.strollChance) return;
+		timers.later(() => {
+			if (ready.value) stroll(stage, -side, wide);
+		}, STROLL_MS);
+	}
+
+	/** Zur Seite hüpfen und sich dort umsehen. */
+	function stroll(stage: Stage, side: number, wide: boolean) {
+		goAside(side * strollTo(Math.random(), stage.reach(), wide));
+		timers.later(() => {
+			if (ready.value) game.stage.value?.glance(side, LOOK_SECONDS);
+		}, LOOK_AFTER_MS);
+	}
+
+	/**
+	 * Hinter die Lampe hüpfen und sich ducken; der schmale Fuß verdeckt fast nichts, und Mochipo
+	 * hält sich für unsichtbar. Dann lugt es kichernd hervor und kommt zurück.
+	 */
+	function peek(stage: Stage) {
+		peeking = true;
+		stage.setBehind("lamp");
+		goAside(ITEMS.lamp.x);
+		timers.later(() => game.stage.value?.setDucked(true), TO_SPOT_MS);
+		timers.later(() => {
+			game.stage.value?.setDucked(false);
+			game.director.react(PEEK);
+		}, TO_SPOT_MS + PEEK_MS);
+		timers.later(home, TO_SPOT_MS + PEEK_MS + PEEKED_MS);
 	}
 
 	const tick = window.setInterval(() => {
-		// Nicht, während die Regie eine Reaktion oder einen Moment zeigt
-		if (!ready.value || !game.director.idle() || !game.director.settled()) {
+		if (!ready.value) {
 			touch();
 			return;
 		}
 		const now = performance.now();
+		// Nicht, während die Regie eine Reaktion oder einen Moment zeigt. Die Ruhe läuft dabei
+		// weiter: Auch eigene Einfälle sind Reaktionen, und Mochipo käme sonst nie zum Dösen
+		if (!game.director.idle() || !game.director.settled()) {
+			nextAt = Math.max(nextAt, now + LIFE_TIMES.quiet);
+			return;
+		}
 		if (now < nextAt) return;
 		act();
 		const [from, to] = LIFE_TIMES.every;
@@ -190,7 +299,14 @@ export function startLife(
 
 	// Jede Handlung über die Regie zählt als Berührung
 	const disposeActed = effect(() => {
-		if (game.director.acted.value) touch();
+		if (!game.director.acted.value) return;
+		touch();
+		// Ertappt: Wer es hinter der Lampe streichelt, holt es hervor
+		if (peeking) home();
+	});
+	// Woanders gibt es andere Dinge: Angefangenes endet mit dem Ort
+	const disposePlace = effect(() => {
+		if (place.value) cancel();
 	});
 	// Sofort abbrechen, nicht erst im nächsten Takt
 	const disposeReady = effect(() => {
@@ -209,12 +325,15 @@ export function startLife(
 
 	return {
 		touch,
+		home,
 		nudgedAt: () => nudged,
 		stop() {
 			window.clearInterval(tick);
 			// Beim Abbau bleibt Mochipo, wo es ist
 			timers.clear();
+			endPeek();
 			away = false;
+			disposePlace();
 			disposeActed();
 			disposeReady();
 			document.removeEventListener("visibilitychange", onVisible);

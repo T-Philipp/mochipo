@@ -46,7 +46,7 @@ export interface Game {
 	readonly propHit: Signal<{ name: string; at: number } | undefined>;
 	/**
 	 * Wer hören will, wenn etwas Fallendes oder Steigendes die Bühne verlässt: eine Blüte
-	 * gefangen oder gelandet, ein Blatt beim Verstecken, eine Seifenblase oben entwischt,
+	 * gefangen oder gelandet, eine Seifenblase oben entwischt,
 	 * Flocken, Herbstblätter und Tropfen des Wetters (`caught`: auf Mochipo gelandet). Ein Satz
 	 * statt eines Signals: Zwei im selben Bild gehen sonst eines verloren. Anmelden mit
 	 * `useLanded`.

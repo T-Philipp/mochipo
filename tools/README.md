@@ -8,7 +8,7 @@ TypeScript-Skripte für die Entwicklung, ausgeführt direkt mit Node 26 (`node t
 | `check-i18n.ts`, `i18n-scan.ts` | `npm run check:i18n` (Kommando und reine Suche): findet sichtbaren Text direkt im JSX, gelesen mit dem Parser aus Vite (Regeln in `src/i18n/README.md`) |
 | `setup.ts` | läuft nach `npm install` (`prepare`): richtet den Git-Hook ein (`git config core.hooksPath .githooks`) und lädt Playwright-Chromium, in CI und auf Vercel übersprungen |
 | `lifesim.ts`, `lifesim/` | Lebenslauf-Simulator, siehe unten |
-| `backdrops.ts` | `npm run backdrops`: schreibt die acht Hintergründe nach `src/scene/backdrops/` und die Farben jenseits der Bilder in `src/scene/scene.css`. Die Bilder nie von Hand ändern; der Test `backdrops.test.ts` vergleicht sie mit dem Generator |
+| `backdrops.ts` | `npm run backdrops`: schreibt die zehn Hintergründe nach `src/scene/backdrops/` und die Farben jenseits der Bilder in `src/scene/scene.css`. Die Bilder nie von Hand ändern; der Test `backdrops.test.ts` vergleicht sie mit dem Generator |
 
 Tests: `npx vitest run tools`.
 

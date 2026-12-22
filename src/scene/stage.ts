@@ -31,6 +31,7 @@ import {
 } from "./clips";
 import {
 	type Color,
+	combined,
 	diagonal,
 	shaded,
 	type Tint,
@@ -168,6 +169,7 @@ import {
 	BASIC_SHEET,
 	type PropAtlas,
 	type PropSprite,
+	scaledSprite,
 	spriteUvs,
 } from "./prop-atlas";
 import {
@@ -179,6 +181,7 @@ import {
 	type Prop,
 	putDownBefore,
 	shownSpriteOf,
+	slideTo,
 	speedOf,
 	standY,
 	stepProp,
@@ -296,6 +299,14 @@ const SPRITE_SQUASH_LEAST = 0.3;
 const BUTTON = { least: 48, margin: 1.15 } as const;
 /** Seifenblasen beginnen knapp über dem Boden (Welt). */
 const BUBBLE_START = 0.12;
+/** Blassrosa Blüte zu Gold: Blau fast heraus, die Kontur wird warm. */
+const GOLDEN: Tint = diagonal([1.08, 0.92, 0.34]);
+/** Schein hinter Goldenem: halbe Breite in Bildgrößen, Deckung, Farbe. */
+const HALO = {
+	size: 1.15,
+	alpha: 0.7,
+	tint: diagonal([1, 0.86, 0.42]),
+} as const;
 /** Ein Gegenstand wackelt kurz: Stoß auf seine Feder und Neigung (Bogenmaß). */
 const WIGGLE = { kick: 5, tilt: 0.12 } as const;
 /** Ein Fliegender, der eben erst gesetzt wurde, wartet höchstens so viele Bilder auf seinen Platz. */
@@ -362,6 +373,9 @@ interface PropEntry {
 	flying?: string | undefined;
 	flap?: string | undefined;
 	readonly quiet?: boolean | undefined;
+	/** Um so viel größer als sein Bild. */
+	readonly size?: number | undefined;
+	readonly golden?: boolean | undefined;
 }
 
 export function createStage(options: StageOptions): Stage {
@@ -453,6 +467,8 @@ export function createStage(options: StageOptions): Stage {
 	let hiddenFigure = false;
 	/** Duckt sich im Versteck (`setDucked`). */
 	let ducked = false;
+	/** Mochipo steht hinter diesem Gegenstand (`setBehind`). */
+	let behind: string | undefined;
 
 	// --- Charakter und Stimmung ---
 	let mood: Mood = MOODS.content;
@@ -642,6 +658,9 @@ export function createStage(options: StageOptions): Stage {
 	const randomSide = () => (Math.random() < 0.5 ? -1 : 1);
 	/** Maße eines Gegenstands, auch solange sein Bild fehlt. */
 	const sizedSprite = (id: string) => spriteIndex.get(id) ?? FALLBACK_SPRITE;
+	/** Maße dieses Gegenstands auf der Bühne, samt eigener Vergrößerung (`PropPlacement.size`). */
+	const spriteOf = (entry: PropEntry) =>
+		scaledSprite(sizedSprite(entry.spriteId), entry.size);
 
 	/** Jemand beschäftigt sich mit Mochipo: Eine Weile kommen Einfälle öfter. */
 	function attend() {
@@ -1117,7 +1136,7 @@ export function createStage(options: StageOptions): Stage {
 		for (const [name, entry] of props) {
 			if (entry.until !== undefined && time > entry.until)
 				entry.prop.leaving = true;
-			const sprite = sizedSprite(entry.spriteId);
+			const sprite = spriteOf(entry);
 			for (const event of stepProp(entry.prop, sprite, world, seconds)) {
 				if (event.kind === "gone") props.delete(name);
 				if (event.kind === "caught" || event.kind === "missed") {
@@ -1812,8 +1831,9 @@ export function createStage(options: StageOptions): Stage {
 	/** Kontaktschatten der Gegenstände: kleiner und blasser, je höher sie sind. */
 	function drawPropShadows() {
 		if (!shadowTexture) return;
-		for (const { prop, spriteId } of props.values()) {
-			const sprite = spriteIndex.get(spriteId);
+		for (const { prop, spriteId, size } of props.values()) {
+			const known = spriteIndex.get(spriteId);
+			const sprite = known && scaledSprite(known, size);
 			// Wer fliegt oder irgendwo sitzt, wirft keinen Schatten auf den Boden
 			if (!sprite || prop.kind === "flyer" || prop.kind === "fixed") continue;
 			const height = Math.min(1, prop.h / PROP_SHADOW.lift);
@@ -1852,8 +1872,10 @@ export function createStage(options: StageOptions): Stage {
 		texture: WebGLTexture,
 		size: number,
 		angle: number,
+		tint?: Tint,
 	) {
-		const shade = UNDIMMED.test(sprite.id) ? propTint : dimTint;
+		const room = UNDIMMED.test(sprite.id) ? propTint : dimTint;
+		const shade = tint ? combined(room, tint) : room;
 		const [u, v] = sprite.anchor;
 		const radius = sprite.radius ?? 0;
 		const ax = prop.x;
@@ -1879,23 +1901,48 @@ export function createStage(options: StageOptions): Stage {
 		painter.draw(mesh, quadPositions, texture, 1, shade);
 	}
 
+	/** Warmer Schein hinter einer goldenen Blüte: So fällt sie auch im Augenwinkel auf. */
+	function drawHalo(prop: Prop, sprite: PropSprite) {
+		if (!glowTexture) return;
+		const center = centerOf(prop, sprite);
+		const half = sprite.size * HALO.size * Math.max(0, prop.shown.value);
+		worldQuad(center.x, center.y, half, half);
+		painter.draw(unitQuad, quadPositions, glowTexture, HALO.alpha, HALO.tint);
+	}
+
 	/** Gegenstände vor oder hinter Mochipo, je nachdem, wo sie liegen. */
 	function drawProps(front: boolean) {
 		const shine = spriteIndex.get("shine");
 		const shineMesh = propMeshes.get("shine");
 		let shineTexture: WebGLTexture | undefined;
+		const cover = behind === undefined ? undefined : props.get(behind);
 		const order = [...props.values()]
-			.filter(({ prop }) => (prop.z >= 0 || prop.grip !== undefined) === front)
+			.filter(
+				(entry) =>
+					(entry.prop.z >= 0 ||
+						entry.prop.grip !== undefined ||
+						entry === cover) === front,
+			)
 			.sort((a, b) => a.prop.z - b.prop.z);
 		for (const entry of order) {
 			const { prop } = entry;
 			const id = shownSpriteOf(prop, entry, !motion.wobble);
-			const sprite = spriteIndex.get(id);
+			const known = spriteIndex.get(id);
+			const sprite = known && scaledSprite(known, entry.size);
 			const texture = propTexture(id);
 			const mesh = propMeshes.get(id);
 			if (!sprite || !mesh || !texture || prop.shown.value < PROP_FAINT)
 				continue;
-			drawSprite(prop, sprite, mesh, texture, sprite.size, prop.angle);
+			if (entry.golden) drawHalo(prop, sprite);
+			drawSprite(
+				prop,
+				sprite,
+				mesh,
+				texture,
+				sprite.size,
+				prop.angle,
+				entry.golden ? GOLDEN : undefined,
+			);
 			// Bälle: Der Glanz dreht sich nicht mit, das Licht bleibt, wo es ist
 			shineTexture ??= propTexture("shine");
 			if (sprite.radius && shine?.radius && shineMesh && shineTexture)
@@ -1916,10 +1963,10 @@ export function createStage(options: StageOptions): Stage {
 		for (const [name, element] of elements) {
 			const entry = props.get(name);
 			if (!entry || entry.prop.leaving) continue;
-			const { prop, spriteId } = entry;
+			const { prop, spriteId, size } = entry;
 			if (element.dataset.placed === undefined) element.dataset.placed = "";
 			const known = spriteIndex.get(spriteId);
-			const sprite = known ?? FALLBACK_SPRITE;
+			const sprite = scaledSprite(known ?? FALLBACK_SPRITE, size);
 			rect ??= canvas.getBoundingClientRect();
 			const unit = figureSize(rect.width, rect.height);
 			const center = centerOf(prop, sprite);
@@ -2573,6 +2620,9 @@ export function createStage(options: StageOptions): Stage {
 		setDucked(on) {
 			ducked = on;
 		},
+		setBehind(name) {
+			behind = name;
+		},
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,
 
@@ -2616,7 +2666,10 @@ export function createStage(options: StageOptions): Stage {
 				if (placement.fall) prop.sink = sky / placement.fall;
 				// Seifenblasen: vom Boden bis über den oberen Rand
 				if (placement.rise) {
-					prop.h = BUBBLE_START;
+					prop.h =
+						placement.h !== undefined
+							? placement.h / FIGURE_SCALE
+							: BUBBLE_START;
 					prop.top = sky;
 					prop.sink = -(sky - prop.h) / placement.rise;
 				}
@@ -2627,12 +2680,17 @@ export function createStage(options: StageOptions): Stage {
 					flying: placement.flying,
 					flap: placement.flap,
 					quiet: placement.quiet,
+					size: placement.size,
+					golden: placement.golden,
 				});
 			}
 		},
 		bindProp(name, element) {
-			if (element) elements.set(name, element);
-			else elements.delete(name);
+			elements.set(name, element);
+			// Tauschen zwei Elemente ihre Namen, gehört dieser vielleicht schon dem anderen
+			return () => {
+				if (elements.get(name) === element) elements.delete(name);
+			};
 		},
 		holdProp(name, at) {
 			const entry = props.get(name);
@@ -2681,6 +2739,11 @@ export function createStage(options: StageOptions): Stage {
 			const entry = props.get(name);
 			if (entry) nudge(entry.prop, direction);
 		},
+		slideProp(name, x, bow, seconds) {
+			const entry = props.get(name);
+			if (entry)
+				slideTo(entry.prop, x / FIGURE_SCALE, bow / FIGURE_SCALE, seconds);
+		},
 		consumeProp(name, at) {
 			const entry = props.get(name);
 			if (!entry || entry.prop.consumed) return;
@@ -2703,8 +2766,14 @@ export function createStage(options: StageOptions): Stage {
 		propAt(name) {
 			const entry = props.get(name);
 			if (!entry) return undefined;
-			const center = centerOf(entry.prop, sizedSprite(entry.spriteId));
+			const center = centerOf(entry.prop, spriteOf(entry));
 			return screenOfWorld(center.x, center.y);
+		},
+		propSpot(name) {
+			const entry = props.get(name);
+			if (!entry) return undefined;
+			const center = centerOf(entry.prop, spriteOf(entry));
+			return { x: center.x * FIGURE_SCALE, h: center.y * FIGURE_SCALE };
 		},
 		propTop(name) {
 			const entry = props.get(name);

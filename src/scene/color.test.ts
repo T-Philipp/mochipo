@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	combined,
 	diagonal,
 	lightened,
 	NO_TINT,
@@ -74,5 +75,18 @@ describe("tintMatrix", () => {
 			expect(channel).toBeGreaterThanOrEqual(0);
 			expect(channel).toBeLessThanOrEqual(255);
 		}
+	});
+});
+
+describe("Zwei Farbmatrizen", () => {
+	it("wirken zusammen wie nacheinander", () => {
+		const gold = tintMatrix(68, 1.9);
+		const dim = diagonal([0.5, 0.6, 0.7]);
+		const pink = [180, 130, 150] as const;
+		const both = tintColor(combined(dim, gold), pink);
+		const after = tintColor(dim, tintColor(gold, pink));
+		both.forEach((value, i) => {
+			expect(value).toBeCloseTo(after[i] ?? 0);
+		});
 	});
 });

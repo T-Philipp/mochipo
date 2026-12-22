@@ -88,8 +88,7 @@ export function useBoundProp(
 	const stage = game.stage.value;
 	useEffect(() => {
 		if (!stage || !button.current) return;
-		stage.bindProp(name, button.current);
-		return () => stage.bindProp(name, undefined);
+		return stage.bindProp(name, button.current);
 	}, [stage, name]);
 }
 

@@ -4,6 +4,7 @@ import { openDB } from "idb";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DB_NAME } from "../../store/schema";
 import { type OpenResult, openStore } from "../../store/store";
+import { skillOf } from "./rounds";
 import { createSession, IDLE_SAVE_MS, type Session } from "./session";
 import { daysToLearnAt } from "./tricks";
 
@@ -173,6 +174,21 @@ describe("Spielsitzung", () => {
 		const again = start();
 		await again.ready;
 		expect(again.pet.value?.bestBlossoms).toBe(6);
+	});
+
+	it("merkt sich die Stufe des Könnens je Spiel über das Neuladen hinweg", async () => {
+		const session = start();
+		await settled(session);
+		expect(skillOf(session.pet.value, "hide")).toBe(0);
+		session.noteSkill("hide", 1);
+		session.noteSkill("blossoms", 2);
+		session.noteSkill("hide", 2);
+		await settled(session);
+		const again = start();
+		await again.ready;
+		expect(skillOf(again.pet.value, "hide")).toBe(2);
+		expect(skillOf(again.pet.value, "blossoms")).toBe(2);
+		expect(skillOf(again.pet.value, "bubbles")).toBe(0);
 	});
 
 	it("speichert das Tier nach einem gescheiterten Speichern beim nächsten Mal mit", async () => {

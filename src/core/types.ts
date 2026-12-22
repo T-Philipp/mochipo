@@ -85,8 +85,13 @@ export interface Pet {
 	 * einen. Der Kern benutzt ihn nicht.
 	 */
 	readonly lateFindDay?: number | undefined;
-	/** Rekord in „Blüten fangen“: die meisten Blüten in einer Runde. Der Kern benutzt ihn nicht. */
+	/** Rekord in „Blüten fangen“: die meisten Punkte in einer Runde. Der Kern benutzt ihn nicht. */
 	readonly bestBlossoms?: number | undefined;
+	/**
+	 * Stufe des Könnens je Spiel, 0 bis 2 (`src/ui/game/rounds.ts`); fehlt eines, ist es 0. Der
+	 * Kern benutzt sie nicht.
+	 */
+	readonly skills?: Readonly<Record<string, number>> | undefined;
 	/** Kunststücke dieses Mochipo und wie weit sie geübt sind. Der Kern benutzt sie nicht. */
 	readonly tricks?: Readonly<Record<string, TrickProgress>> | undefined;
 }

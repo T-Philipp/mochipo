@@ -271,11 +271,22 @@ describe("Zusagen aus dem Konzept", () => {
 		expect(stages.senior.duration).toEqual({ kind: "fixed", minutes: 5 * DAY });
 	});
 
-	it("machen das Minispiel auf jeder Stufe mit mehr als der Hälfte der Blüten gewinnbar", () => {
-		const { blossoms, toWin } = BALANCE.minigame;
-		blossoms.forEach((count, skill) => {
-			expect(toWin[skill]).toBeGreaterThan(count / 2);
-			expect(toWin[skill]).toBeLessThanOrEqual(count);
-		});
+	it("machen „Seifenblasen“ auf jeder Stufe mit mehr als der Hälfte der Blasen gewinnbar", () => {
+		const { bubbles, toWin } = BALANCE.bubbles;
+		for (const goal of toWin) {
+			expect(goal).toBeGreaterThan(bubbles / 2);
+			expect(goal).toBeLessThan(bubbles);
+		}
+	});
+
+	it("kennen für jeden Monat genau einen Himmel, mit Morgen, Tag und Abend in dieser Folge", () => {
+		for (let month = 0; month < 12; month++) {
+			const [sky, ...more] = BALANCE.sky.filter((entry) =>
+				entry.months.includes(month),
+			);
+			expect(more).toEqual([]);
+			expect(sky?.dawn).toBeLessThan(sky?.day ?? 0);
+			expect(sky?.day).toBeLessThan(sky?.dusk ?? 0);
+		}
 	});
 });

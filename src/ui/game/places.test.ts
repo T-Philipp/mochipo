@@ -72,7 +72,6 @@ describe("Orte", () => {
 			"petal",
 			"shine",
 			"bush",
-			"leaf",
 			"spot-mud",
 			"spot-grass",
 			"spot-crumbs",

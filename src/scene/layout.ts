@@ -33,7 +33,7 @@ export const PROP_EXTRA: Readonly<Record<string, number>> = { bush: 1.35 };
 
 /**
  * Hintergründe: je einer als Vektorbild unter `backdrops/`. Jeder Ort hat eine Fassung mit
- * Licht und eine ohne (`-dark`); welcher Ort welche zeigt, steht in `src/ui/game/places.ts`.
+ * Licht und eine ohne (`-dark`), die Wiese dazu Morgenrot und Abendrot; welcher Ort welche zeigt, steht in `src/ui/game/places.ts`.
  */
 export const BACKDROPS = [
 	"room",
@@ -43,6 +43,8 @@ export const BACKDROPS = [
 	"bath",
 	"bath-dark",
 	"meadow",
+	"meadow-dawn",
+	"meadow-dusk",
 	"meadow-dark",
 ] as const;
 export type BackdropName = (typeof BACKDROPS)[number];
@@ -66,5 +68,7 @@ export const GROUND_SHADE: Readonly<
 	bath: [0.22, 0.36, 0.48],
 	"bath-dark": [0.06, 0.07, 0.17],
 	meadow: [0.14, 0.34, 0.14],
+	"meadow-dawn": [0.18, 0.32, 0.17],
+	"meadow-dusk": [0.22, 0.27, 0.18],
 	"meadow-dark": [0.05, 0.08, 0.12],
 };

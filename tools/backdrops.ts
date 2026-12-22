@@ -1,9 +1,9 @@
 /**
- * Hintergründe der vier Orte: schreibt `src/scene/backdrops/<ort>[-dark].svg`.
+ * Hintergründe der vier Orte: schreibt `src/scene/backdrops/<ort>[-dawn|-dusk|-dark].svg`.
  *
  *   npm run backdrops
  *
- * Alle acht Bilder entstehen aus einer Farbwelt. Die Fassung ohne Licht leitet sich aus der
+ * Alle Bilder entstehen aus einer Farbwelt; die Wiese gibt es auch im Morgenrot und im Abendrot. Die Fassung ohne Licht leitet sich aus der
  * hellen ab (`night`); nur was selbst leuchtet (Mond, Nachtlicht, Sterne), behält seine
  * Farbe. Jeder dunkle Ort hat ein eigenes, sanftes Licht hinter Mochipo, damit das Gelee
  * nicht trüb wirkt.
@@ -55,16 +55,30 @@ const night = (color: string): string => {
 	return hex([r * 0.17 + 14, g * 0.19 + 19, b * 0.28 + 50]);
 };
 
+type Sky = "day" | "dawn" | "dusk";
+/** Warmes Licht am Morgen und am Abend, das alles ein wenig mitfärbt. */
+const LIGHT = {
+	dawn: { color: "#ffd9d2", share: 0.16 },
+	dusk: { color: "#f3a58c", share: 0.22 },
+} as const;
+const washed = (color: string, sky: Exclude<Sky, "day">) =>
+	mix(color, LIGHT[sky].color, LIGHT[sky].share);
+
 /** Ein Bild im Entstehen: ob das Licht aus ist und was in `<defs>` kommt. */
 interface Pass {
 	readonly dark: boolean;
+	/** Tageszeit auf der Wiese. */
+	readonly sky: Sky;
 	/** Zähler für eindeutige IDs von Verläufen, Mustern und Ausschnitten. */
 	ids: number;
 	defs: string[];
 }
 
-/** Farbe eines Dings: im Dunkeln abgeleitet. */
-const c = (p: Pass, color: string) => (p.dark ? night(color) : color);
+/** Farbe eines Dings: im Dunkeln abgeleitet, im Morgen- und Abendrot vom Licht getönt. */
+function c(p: Pass, color: string): string {
+	if (p.dark) return night(color);
+	return p.sky === "day" ? color : washed(color, p.sky);
+}
 /** Farbe der Kontur eines Dings in der Farbe `fill`. */
 const outline = (p: Pass, fill: string) => c(p, mix(fill, INK, INK_SHARE));
 /** Kontur eines Dings in der Farbe `fill`. */
@@ -515,13 +529,25 @@ function bath(p: Pass): string {
 
 /** Himmel oben und am Horizont, bei Tag und bei Nacht; Gras hinten und vorn. */
 const MEADOW = {
-	sky: ["#b9e2f8", "#e8f7fc"],
+	sky: {
+		day: ["#b9e2f8", "#e8f7fc"],
+		dawn: ["#bfd3f3", "#ffe3d3"],
+		dusk: ["#a9a6de", "#ffd2ae"],
+	},
 	night: ["#151d47", "#3a4a86"],
+	/** Sonne je Tageszeit: morgens und abends tiefer und wärmer. */
+	sun: {
+		day: { x: 250, y: 74, disc: "#ffe98f", shine: "#fff6c7", reach: 34 },
+		dawn: { x: 254, y: 96, disc: "#ffdf9c", shine: "#ffeccb", reach: 52 },
+		dusk: { x: 188, y: 98, disc: "#ffb983", shine: "#ffd9b0", reach: 60 },
+	},
+	/** Wolken je Tageszeit. */
+	clouds: { day: "#ffffff", dawn: "#fff0ee", dusk: "#ffdcd8" },
 	grass: ["#b4e09a", "#8fca76"],
 } as const;
 
 function meadow(p: Pass): string {
-	const [top, horizon] = p.dark ? MEADOW.night : MEADOW.sky;
+	const [top, horizon] = p.dark ? MEADOW.night : MEADOW.sky[p.sky];
 	const sky = gradient(p, "linear", [
 		[0, top],
 		[1, horizon],
@@ -530,12 +556,12 @@ function meadow(p: Pass): string {
 		[0, c(p, MEADOW.grass[0])],
 		[1, c(p, MEADOW.grass[1])],
 	]);
-	const sun = { x: 250, y: 74 };
+	const sun = MEADOW.sun[p.dark ? "day" : p.sky];
 	/** Eine Wolke am Himmel: am Tag weiß und je eigens deckend, in der Nacht bläulich und blass. */
 	const drift = (x: number, y: number, size: number, opacity: number) =>
 		p.dark
 			? cloud(x, y, size, "#8f9bd0", 0.22)
-			: cloud(x, y, size, "#ffffff", opacity);
+			: cloud(x, y, size, MEADOW.clouds[p.sky], opacity);
 	return [
 		`<rect width="440" height="151" fill="${sky}"/>`,
 		p.dark
@@ -560,7 +586,7 @@ function meadow(p: Pass): string {
 			: "",
 		p.dark
 			? `${glow(p, sun.x, sun.y, 30, 30, "#fff6cf", 0.3)}<circle cx="${sun.x}" cy="${sun.y}" r="11" fill="#fff6cf"/><circle cx="${sun.x + 5}" cy="${sun.y - 4}" r="9.5" fill="#1d2654"/>`
-			: `${glow(p, sun.x, sun.y, 34, 34, "#fff6c7", 0.7)}<circle cx="${sun.x}" cy="${sun.y}" r="13" fill="#ffe98f" ${line(p, "#ffe98f", 1)}/>`,
+			: `${glow(p, sun.x, sun.y, sun.reach, sun.reach, sun.shine, 0.7)}<circle cx="${sun.x}" cy="${sun.y}" r="13" fill="${sun.disc}" ${line(p, sun.disc, 1)}/>`,
 		drift(72, 46, 1.2, 0.92),
 		drift(170, 30, 0.8, 0.85),
 		drift(370, 66, 1, 0.88),
@@ -625,24 +651,34 @@ function meadow(p: Pass): string {
 const SCENES = { room, kitchen, bath, meadow } as const;
 type SceneName = keyof typeof SCENES;
 
-/** Jedes Bild mit seinem Dateinamen ohne Endung (`room`, `room-dark` …). */
-function* variants(): Generator<{
+interface Variant {
 	readonly name: SceneName;
 	readonly dark: boolean;
+	readonly sky: Sky;
 	readonly file: string;
-}> {
+}
+
+/** Jedes Bild mit seinem Dateinamen ohne Endung (`room`, `room-dark`, `meadow-dusk` …). */
+function* variants(): Generator<Variant> {
 	for (const name of Object.keys(SCENES) as SceneName[])
 		for (const dark of [false, true])
-			yield { name, dark, file: `${name}${dark ? "-dark" : ""}` };
+			yield {
+				name,
+				dark,
+				sky: "day",
+				file: `${name}${dark ? "-dark" : ""}`,
+			};
+	for (const sky of ["dawn", "dusk"] as const)
+		yield { name: "meadow", dark: false, sky, file: `meadow-${sky}` };
 }
 
 /** Ein Bild als SVG-Text. */
-function render(name: SceneName, dark: boolean): string {
-	const p: Pass = { dark, ids: 0, defs: [] };
+function render({ name, dark, sky, file }: Variant): string {
+	const p: Pass = { dark, sky, ids: 0, defs: [] };
 	const body = SCENES[name](p);
 	return [
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" aria-hidden="true">`,
-		`<!-- ${name}${dark ? " ohne Licht" : ""}: erzeugt von tools/backdrops.ts, nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->`,
+		`<!-- ${dark ? `${name} ohne Licht` : file}: erzeugt von tools/backdrops.ts, nicht von Hand ändern. Boden bei y=150, Mochipo steht bei x=220. Eine Einheit der Szene = 100. -->`,
 		`<defs>${p.defs.join("")}</defs>`,
 		body,
 		"</svg>",
@@ -650,11 +686,10 @@ function render(name: SceneName, dark: boolean): string {
 	].join("\n");
 }
 
-/** Alle acht Bilder, nach Dateinamen ohne Endung. */
+/** Alle Bilder, nach Dateinamen ohne Endung. */
 export function renderAll(): Map<string, string> {
 	const all = new Map<string, string>();
-	for (const { name, dark, file } of variants())
-		all.set(file, render(name, dark));
+	for (const variant of variants()) all.set(variant.file, render(variant));
 	return all;
 }
 
@@ -664,10 +699,11 @@ const ROOMS = { room: ROOM, kitchen: KITCHEN, bath: BATH } as const;
  * Farben jenseits des Bilds (hohe Handys, sehr breite Bildschirme): oben die Wand oder der
  * Himmel am oberen Bildrand, unten der Boden am unteren. Stehen in `scene.css`.
  */
-function edgeColors(name: SceneName, dark: boolean): [string, string] {
-	const shade = dark ? night : (color: string) => color;
+function edgeColors({ name, dark, sky }: Variant): [string, string] {
+	const p: Pass = { dark, sky, ids: 0, defs: [] };
+	const shade = (color: string) => c(p, color);
 	if (name === "meadow")
-		return [(dark ? MEADOW.night : MEADOW.sky)[0], shade(MEADOW.grass[1])];
+		return [(dark ? MEADOW.night : MEADOW.sky[sky])[0], shade(MEADOW.grass[1])];
 	const { wall, floor } = ROOMS[name];
 	return [shade(wall[0]), shade(floor[1])];
 }
@@ -680,8 +716,9 @@ const css = (color: string) => {
 /** `scene.css` mit den Farben jenseits der Bilder; wirft, wenn eine Regel fehlt. */
 export function withEdgeColors(sheet: string): string {
 	let result = sheet;
-	for (const { name, dark, file } of variants()) {
-		const [top, bottom] = edgeColors(name, dark);
+	for (const variant of variants()) {
+		const { file } = variant;
+		const [top, bottom] = edgeColors(variant);
 		const rule = new RegExp(
 			`(\\.scene\\[data-backdrop="${file}"\\] \\{\\n\\tbackground: linear-gradient\\(\\n)\\t\\trgb\\([^)]*\\) 0 var\\(--edge\\),\\n\\t\\trgb\\([^)]*\\) var\\(--edge\\) 100%`,
 		);

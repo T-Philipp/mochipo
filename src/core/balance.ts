@@ -232,29 +232,52 @@ const values = {
 	},
 
 	/**
-	 * Minispiel „Blüten fangen“ (Konzept): so viele Blüten in so vielen Sekunden, ab
-	 * `toWin` gefangenen gewonnen; `fallSeconds`: so lange trudelt eine Blüte vom Himmel bis
-	 * zum Boden. Je Stufe des Könnens (0 bis 2, wie bei Verstecken und Seifenblasen;
-	 * Platzhalter): mehr Blüten, die schneller fallen, und zum Sieg braucht es mehr.
+	 * Minispiel „Blüten fangen“ (Platzhalter): Es wird immer schneller. Nach `lives` verpassten
+	 * Blüten ist Schluss, spätestens nach `seconds`; ab `toWin` Punkten ist die Runde gewonnen.
+	 * Abstand zweier Blüten und ihre Fallzeit gehen vom ersten zum zweiten Wert; nach
+	 * `rampBlossoms` Blüten sind knapp zwei Drittel des Wegs geschafft. Je Stufe des Könnens
+	 * (0 bis 2) beginnt die Runde so viele Blüten weiter. Einzelne Blüten liegen mindestens
+	 * `apart` auseinander (Anteil der halben Breite) und höchstens so weit, wie Mochipo mit
+	 * `reachable` seiner Zeit hüpfen kann. Schübe: mehrere Blüten kurz nacheinander, je `step`
+	 * weiter. Goldene Blüten fallen schneller und zählen mehr.
 	 */
 	minigame: {
-		seconds: 15,
-		blossoms: [8, 9, 10] as PerSkill,
-		toWin: [5, 6, 7] as PerSkill,
-		fallSeconds: [4, 3.5, 3] as PerSkill,
+		lives: 3,
+		seconds: 45,
+		toWin: 10,
+		headStart: [0, 4, 8] as PerSkill,
+		gapSeconds: [1.4, 0.4] as [first: number, last: number],
+		fallSeconds: [3.6, 1.5] as [first: number, last: number],
+		rampBlossoms: 26,
+		apart: 0.3,
+		reachable: 0.85,
+		burst: {
+			from: 10,
+			chance: 0.22,
+			size: [2, 4] as [from: number, to: number],
+			gapShare: 0.4,
+			step: 0.22,
+		},
+		golden: {
+			every: [8, 13] as [from: number, to: number],
+			fallShare: 0.6,
+			points: 3,
+		},
 	},
 
 	/**
-	 * Spiel „Seifenblasen“ im Bad (Platzhalter): so viele Blasen in so vielen
-	 * Sekunden, ab `toWin` geplatzten gewonnen. Je Stufe des Könnens (0 bis 2) so viele
-	 * Sekunden bis eine Blase oben entwischt; die letzte startet so früh, dass auch sie
-	 * die Runde zu Ende steigen kann.
+	 * Spiel „Seifenblasen“ im Bad (Platzhalter): so viele Blasen in so vielen Sekunden. Je Stufe
+	 * des Könnens (0 bis 2) so viele geplatzte zum Sieg und so viele Sekunden, bis eine Blase oben
+	 * entwischt. Wer `chain.pops` Blasen mit höchstens `chain.seconds` Abstand platzen lässt,
+	 * bekommt eine große; sie nimmt beim Platzen alle im Umkreis `chain.radius`
+	 * (Szenen-Einheiten) mit und steigt um `chain.slower` langsamer.
 	 */
 	bubbles: {
-		bubbles: 12,
-		seconds: 16,
-		toWin: 8,
-		riseSeconds: [4.5, 3.6, 2.8] as PerSkill,
+		bubbles: 24,
+		seconds: 18,
+		toWin: [15, 17, 19] as PerSkill,
+		riseSeconds: [4.2, 3.4, 2.7] as PerSkill,
+		chain: { pops: 3, seconds: 0.9, radius: 0.32, size: 2.1, slower: 1.4 },
 	},
 
 	/**
@@ -369,13 +392,19 @@ const values = {
 	/**
 	 * Mochipo lebt sichtbar (Platzhalter), in Sekunden: so lange Ruhe bis zum ersten
 	 * Einfall, Abstand zweier Einfälle von bis, Dösen erst nach so viel Ruhe, nach so langer
-	 * Zeit an der Seite hüpft es zurück in die Mitte.
+	 * Zeit an der Seite hüpft es zurück in die Mitte. Im Zimmer und auf der Wiese hüpft es so weit
+	 * herum (Anteil der halben Bühne, höchstens `farMost` Szenen-Einheiten), sonst und unter einer
+	 * Gedankenblase nur so weit wie `near`; `strollChance`: gleich noch an eine zweite Stelle.
 	 */
 	life: {
 		quietSeconds: 8,
 		everySeconds: [7, 14] as [from: number, to: number],
 		dozeAfterSeconds: 45,
 		backAfterSeconds: 9,
+		near: [0.15, 0.35] as [from: number, to: number],
+		far: [0.3, 0.8] as [from: number, to: number],
+		farMost: 0.8,
+		strollChance: 0.5,
 	},
 
 	/** Begrüßung nach einer Pause (Platzhalter): ab so vielen Minuten klein, groß, sehr groß. */
@@ -389,20 +418,35 @@ const values = {
 	moods: { lowLevel: 1 as Level, awkwardSpots: 2, happyFullness: 3 },
 
 	/**
-	 * Spiel „Verstecken“ auf der Wiese (Platzhalter): so viele Büsche (`spots`),
-	 * so oft versteckt sich Mochipo je Runde (`hides`), so viele Versuche je Versteck, ab
-	 * `toWin` gefundenen gewonnen. Je Stufe des Könnens (0 bis 2): alle wie viele Sekunden
-	 * das Versteck raschelt (0: nie) und wie wahrscheinlich Mochipo heimlich das Versteck
-	 * wechselt. Die Stufe steigt mit jeder gewonnenen Runde und sinkt mit jeder verlorenen.
+	 * Spiel „Verstecken“ auf der Wiese, ein Hütchenspiel (Platzhalter): Mochipo hüpft hinter einen
+	 * von `spots` Büschen, dann tauschen die Büsche die Plätze, und man hat einen Versuch. So oft
+	 * versteckt es sich je Runde (`hides`), ab `toWin` gefundenen gewonnen. Je Stufe des Könnens
+	 * (0 bis 2) so viele Tausche beim ersten Versteck (bei jedem weiteren einer mehr) und so viele
+	 * Sekunden je Tausch.
 	 */
 	hideAndSeek: {
 		spots: 3,
 		hides: 3,
-		tries: 3,
 		toWin: 2,
-		rustleSeconds: [2.2, 3.6, 0] as PerSkill,
-		switchChance: [0, 0.2, 0.4] as PerSkill,
+		swaps: [4, 6, 8] as PerSkill,
+		swapSeconds: [0.62, 0.44, 0.32] as PerSkill,
 	},
+
+	/**
+	 * Himmel der Wiese nach der Uhr am Ort (Platzhalter), je Jahreszeit in Minuten seit
+	 * Mitternacht: Morgenrot ab `dawn`, Tag ab `day`, Abendrot ab `dusk` bis zum nächsten Morgen.
+	 * Monate wie in JavaScript ab 0.
+	 */
+	sky: [
+		{ months: [11, 0, 1], dawn: 7 * HOUR, day: 9 * HOUR, dusk: 16 * HOUR },
+		{
+			months: [2, 3, 4, 8, 9, 10],
+			dawn: 6 * HOUR,
+			day: 8 * HOUR,
+			dusk: 18 * HOUR,
+		},
+		{ months: [5, 6, 7], dawn: 5 * HOUR, day: 7 * HOUR, dusk: 20 * HOUR },
+	],
 
 	/**
 	 * Erziehung aus vielen Faktoren (alles Platzhalter): Sie hat Folgen und lässt sich

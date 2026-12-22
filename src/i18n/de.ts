@@ -185,13 +185,13 @@ export const de = {
 		},
 		poop: "Häufchen wegmachen",
 		blossoms: {
-			count: "{caught} von {total} Blüten gefangen",
+			count: "Punkte: {points}, Herzen: {lives}",
+			// Nur für Vorlesehilfen: Angesagt werden verlorene Herzen und der Sieg, nicht jede Blüte
+			lives: { one: "Noch {count} Herz", other: "Noch {count} Herzen" },
+			enough: "Genug gefangen, gewonnen!",
 			// Rekord je Mochipo: beim Start klein, gefeiert, wenn er fällt
 			best: "Rekord: {count}",
-			record: {
-				one: "Neuer Rekord: {count} Blüte!",
-				other: "Neuer Rekord: {count} Blüten!",
-			},
+			record: "Neuer Rekord: {count}!",
 			field:
 				"Blüten fangen: ziehen oder neben Mochipo tippen, auch mit den Pfeiltasten",
 		},
@@ -235,6 +235,7 @@ export const de = {
 			label: "{popped} von {total} Seifenblasen geplatzt",
 			goal: { one: "Ab {count} gewonnen", other: "Ab {count} gewonnen" },
 			pop: "Seifenblase: antippen, und sie platzt",
+			big: "Große Seifenblase: antippen, und sie nimmt die anderen in der Nähe mit",
 		},
 		// Mochipos Wünsche: Spiel-Wünsche per Tipp, die anderen durch Tun
 		wishes: {

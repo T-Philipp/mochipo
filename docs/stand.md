@@ -5,8 +5,9 @@
 ## Aktueller Stand
 
 - **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“, M4.3 „Großes Aufräumen vor der Testwoche“ und M4.4 „Doku entdoppeln“ sind erledigt, alle Punkte „Vorher“ unter P4 auch. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
-- **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
+- **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel, die Wiese mit Morgenrot und Abendrot), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
+  - unter P4: Ende von „Blüten fangen“ (Annahme: spätestens nach 45 Sekunden)
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
 - **Leitlinien von Philipp** (Einzelheiten und Gründe im Entscheidungslog):
   - **Liebe zum Detail ist Kern des Spiels:** nichts „billig reingeworfen“; auch Einstellungen und Bedienung dürfen schick aussehen.
@@ -123,7 +124,6 @@ Keine eilt. Wo keine Empfehlung steht, ist keine festgelegt.
 - **`Look.scale` und `Look.hue` streichen?** Im Spiel immer 1 und 0 (`src/scene/looks.ts`). (a) streichen; (b) behalten für spätere Abwandlungen.
 - **Schalter `--ohne-gegenstaende` für die Pipeline?** `figuren.sh` rendert Effekte und Gegenstände bei jedem Lauf mit; das kostet Zeit und erzeugt neue Dateinamen.
 - **Doku-Wächter auch für `e2e/` und `public/`?** Heute verlangt er `docs/stand.md` nur bei Änderungen in `src/`, `blender/` und `tools/` (`tools/doc-guard-rule.ts`); neue Figuren in `public/` gehen ohne Doku durch.
-- **Können der Spiele speichern?** Die Stufe des Könnens (0 bis 2, `src/ui/game/rounds.ts`) geht beim Neuladen verloren; gespeichert ist nur der Rekord bei „Blüten fangen“. (a) speichern (Migration); (b) so lassen.
 - **Klang-Kleinigkeit beheben oder lassen?** Schnarchen über der Begrüßung (Beobachtungen).
 
 ## Merkliste für das Balancing (M5.1)
@@ -147,6 +147,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 ### Offen
 
+- **Bild „leaf“ ist ungenutzt:** Seit dem Hütchenspiel fallen beim Verstecken keine Blätter mehr. Beim nächsten Rendern der Gegenstände aus `blender/gegenstaende.py` streichen.
 - **Flecken nach dem Neuladen:** Gespeichert ist nur die Zahl der Flecken, nicht welche. Nach dem Neuladen füllt die Bühne die Plätze von vorn: Ein eben weggewaschenes Gras kann wiederkommen, dafür fehlt der Krümel. Beheben hieße, die Plätze im Spielstand zu speichern (neues Feld, neue Regelversion).
 - **Fleck antippen während „Seifenblasen“:** `washSpot` (`src/ui/game/bath.ts`) prüft nicht, ob gerade ein Spiel läuft; ein Tipp auf einen Fleck wäscht ihn dann.
 - **Jede Spielrunde macht zu 33 % einen Fleck, auch „Seifenblasen“ im Bad** (Philipp): `balance.dirt.perGame` gilt für jedes Spiel. Dass ausgerechnet das Spiel im Bad schmutzig macht, wirkt unlogisch.
@@ -167,6 +168,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
+
+- **2026-12-22 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Spiele anspruchsvoller, mehr Leben im Zimmer, Himmel nach Uhrzeit** · „Blüten fangen“ wird immer schneller, mit Schüben, goldenen Blüten und drei Herzen; „Verstecken“ ist ein Hütchenspiel mit tauschenden Büschen; bei „Seifenblasen“ ergeben drei schnelle Treffer eine große Blase. Das Können ist je Mochipo gespeichert (`Pet.skills`, ohne neue Regelversion). Einfälle: weiter herumhüpfen, hinter der Lampe hervorlugen, auf der Turnmatte dösen; die Ruhe bis zum Dösen läuft jetzt über eigene Einfälle hinweg, vorher kam es fast nie dazu. Wiese mit Morgenrot und Abendrot. Schwierigkeit mit Spielermodellen gerechnet und im Browser durchgespielt, nicht am Gerät. Ein frischer Subagent prüfte, Befunde behoben: Eine Entwicklung bricht jetzt alle Spiele und Einfälle ab, Drehen des Handys das Verstecken; der Fokusrahmen verrät den Busch nicht mehr; Vorlesehilfen sagen nur verlorene Herzen und den Sieg an. Mit dem Screenreader allein bleibt „Verstecken“ Raten. End-to-End-Test auf dem fertigen Stand grün (beide Leben; die Spiele selbst spielt er nicht) · Von Philipp zum Pushen freigegeben · offen: Ende von „Blüten fangen“ nach 45 Sekunden
 
 - **2026-12-22 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Mochipo kleiner, Versteckspiel** · Alle Formen auf rund 78 % (`FIGURE_SCALE`), Gegenstände auf rund 90 %, Büsche rund ein Fünftel größer als vorher; im Versteck macht sich Mochipo klein (`setDucked`) und hat keine Einfälle, beim Finden verschwinden alle Büsche. Schwerkraft, Wurf und Fangradius angepasst, damit sich Bälle und Blüten wie vorher anfühlen. Im Bildvergleich auf Handybreite alle 47 Formen und Blättchen geprüft, im breiten Fenster die neun ausladendsten, auch rundlich: Von Mochipo ist hinter dem Busch nichts zu sehen. Ein frischer Subagent fand Verräter und mitzuziehende Maße, alles behoben: Funkeln und Schatten im Versteck, Tipps zählen für den nächsten Busch, eine Entwicklung bricht das Verstecken ab, Schale, Stups, Ballklang, Tipp-Schwelle und Wandbrett. Dazu drei Vorschläge gebaut: Mochipo sträubt sich beim Baden schon bei der ersten Berührung, das Wandbrett hängt unter dem Bild statt darüber, der erste Laut des Babys kommt immer. Verworfen: „Blüten fangen“ und das Baden leichter machen, Andenken antippbar, Hinweis beim Verstecken. `docs/feedback.md` angelegt · Von Philipp freigegeben · offen: Schwierigkeit der Spiele (M5.1)
 

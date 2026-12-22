@@ -3,8 +3,9 @@
  * kommt als Funktion herein. Ablauf und Bühne: `BubbleField.tsx`.
  *
  * Eine Runde: Blasen steigen nacheinander vom Boden auf, schaukeln und entwischen oben.
- * Wer eine antippt, lässt sie platzen. Ab `toWin` geplatzten ist die Runde gewonnen; wer
- * gewinnt, bekommt schnellere Blasen.
+ * Wer eine antippt, lässt sie platzen. Platzen `chain.pops` kurz nacheinander, entsteht eine
+ * große, die beim Platzen alle in der Nähe mitnimmt. Ab `toWin` geplatzten ist die Runde
+ * gewonnen; wer gewinnt, bekommt schnellere Blasen und muss mehr erwischen.
  */
 
 import { BALANCE } from "../../core/balance";
@@ -17,6 +18,8 @@ export interface Bubble {
 	readonly at: number;
 	/** Wo, in Szenen-Einheiten von der Mitte. */
 	readonly x: number;
+	/** Die große aus einer Kette: in dieser Höhe entstanden. Sie zählt selbst nicht mit. */
+	readonly bigFrom?: number;
 }
 
 /** Die erste Blase kommt kurz nach dem Start. */
@@ -50,10 +53,43 @@ export function planBubbles(
 	}));
 }
 
+/** Zeitpunkte (ms) der letzten eigenen Treffer einer Kette. */
+export type Chain = readonly number[];
+
+/** Ein Treffer mehr; `full`: Damit ist die Kette voll, und die nächste beginnt von vorn. */
+export function chained(
+	chain: Chain,
+	at: number,
+): { readonly chain: Chain; readonly full: boolean } {
+	const { pops, seconds } = BALANCE.bubbles.chain;
+	const last = chain.at(-1);
+	const kept =
+		last !== undefined && at - last <= seconds * 1000 ? [...chain, at] : [at];
+	return kept.length >= pops
+		? { chain: [], full: true }
+		: { chain: kept, full: false };
+}
+
+/** Eine Stelle auf der Bühne in Szenen-Einheiten. */
+export interface Spot {
+	readonly x: number;
+	readonly h: number;
+}
+
+/** Nimmt die große Blase an der Stelle `big` die an der Stelle `other` mit? */
+export const nearBig = (big: Spot, other: Spot): boolean =>
+	Math.hypot(big.x - other.x, big.h - other.h) <= BALANCE.bubbles.chain.radius;
+
+/** So viele geplatzte braucht der Sieg auf dieser Stufe. */
+export const goalOf = (skill: Skill): number => BALANCE.bubbles.toWin[skill];
+
 /** Ergebnis, sobald jede Blase geplatzt oder entwischt ist; sonst `undefined`. */
-export function resultOf(popped: number, escaped: number): Result | undefined {
-	const { bubbles, toWin } = BALANCE.bubbles;
+export function resultOf(
+	popped: number,
+	escaped: number,
+	toWin: number,
+): Result | undefined {
+	const { bubbles } = BALANCE.bubbles;
 	if (popped >= toWin) return popped + escaped >= bubbles ? "won" : undefined;
-	if (escaped > bubbles - toWin) return "lost";
-	return popped + escaped >= bubbles ? "lost" : undefined;
+	return escaped > bubbles - toWin ? "lost" : undefined;
 }

@@ -80,6 +80,8 @@ export const PHYSICS = {
 	flyerArc: 0.1,
 	flyerFlutter: 0.015,
 	flyerBob: 0.005,
+	/** So weit neigt sich ein rutschendes Ding in seine Richtung (Bogenmaß). */
+	slideLean: 0.14,
 } as const;
 
 /** Mochipo für Zusammenstöße: obere Hälfte einer Ellipse auf dem Boden. */
@@ -148,6 +150,16 @@ export interface Prop {
 				t: number;
 		  }
 		| undefined;
+	/** Dinge am Boden: rutschen an einen anderen Platz (`slideTo`). */
+	slide:
+		| {
+				readonly fromX: number;
+				readonly toX: number;
+				readonly bow: number;
+				readonly seconds: number;
+				t: number;
+		  }
+		| undefined;
 }
 
 /**
@@ -203,6 +215,7 @@ export function createProp(kind: PropKind, x: number, z: number, h = 0): Prop {
 		top: Number.POSITIVE_INFINITY,
 		perch: h,
 		glide: undefined,
+		slide: undefined,
 		passing: false,
 	};
 }
@@ -240,6 +253,42 @@ export function glideTo(
 		seconds: Math.max(0.1, seconds),
 		t: 0,
 	};
+}
+
+/**
+ * Ein Ding am Boden rutscht in `seconds` an die Stelle `x` und weicht unterwegs um `bow` nach
+ * vorn aus (negativ: nach hinten), damit zwei beim Tauschen aneinander vorbeikommen.
+ */
+export function slideTo(
+	prop: Prop,
+	x: number,
+	bow: number,
+	seconds: number,
+): void {
+	prop.homeX = x;
+	prop.slide = {
+		fromX: prop.x,
+		toX: x,
+		bow,
+		seconds: Math.max(0.05, seconds),
+		t: 0,
+	};
+}
+
+/** Ein Schritt des Rutschens: weich an und ab, unterwegs in die Richtung geneigt. */
+function stepSlide(prop: Prop, seconds: number): void {
+	const slide = prop.slide;
+	if (!slide) return;
+	slide.t += seconds;
+	const p = Math.min(1, slide.t / slide.seconds);
+	const eased = 0.5 - 0.5 * Math.cos(Math.PI * p);
+	const middle = Math.sin(Math.PI * p);
+	prop.x = slide.fromX + (slide.toX - slide.fromX) * eased;
+	prop.z = prop.homeZ + slide.bow * middle;
+	prop.angle = Math.sign(slide.fromX - slide.toX) * PHYSICS.slideLean * middle;
+	if (p < 1) return;
+	prop.slide = undefined;
+	prop.angle = 0;
 }
 
 /** Höhe des Standpunkts im Bild (`h − z`, bei Bällen ihre Mitte): Dort wird der Gegenstand verankert. */
@@ -431,6 +480,10 @@ export function stepProp(
 	if (prop.kind === "bubble") return float(prop, world, seconds, events);
 	if (prop.kind === "flyer") return hover(prop, seconds, events);
 
+	if (prop.slide) {
+		stepSlide(prop, seconds);
+		return events;
+	}
 	if (prop.resting) {
 		prop.angle *= Math.exp(-8 * seconds);
 		return events;

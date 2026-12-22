@@ -7,7 +7,7 @@ import { CSS, OUT, renderAll, withEdgeColors } from "./backdrops.ts";
 describe("Hintergründe", () => {
 	const all = renderAll();
 
-	it("gibt es für jeden Ort der Szene, mit und ohne Licht", () => {
+	it("gibt es für jeden Ort der Szene, mit und ohne Licht, die Wiese auch morgens und abends", () => {
 		expect([...all.keys()].sort()).toEqual([...BACKDROPS].sort());
 	});
 

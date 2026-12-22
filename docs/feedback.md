@@ -4,6 +4,9 @@ Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie
 
 | Datum | Von | Rückmeldung | Ergebnis |
 | --- | --- | --- | --- |
+| 2026-12-22 | Philipp | „Blüten fangen“ ohne festes Ende: Er ist unsicher, ob es gut ist, wenn man ein laufendes Spiel aktiv abbrechen muss | endet nach drei verpassten, spätestens nach 45 Sekunden; Entscheidung offen (P4) |
+| 2026-12-22 | Philipp | „Blüten fangen“ ist auch mit dem kleineren Mochipo „nach wie vor extrem simpel“ | alle drei Spiele anspruchsvoller (P4) |
+| 2026-12-22 | Philipp | Der kleinere Mochipo ist super, „das war wichtig“ | – |
 | 2026-12-22 | Philipp | „Blüten fangen“ ist viel zu einfach: „Da muss man sich schon extrem blöd anstellen, um nicht alle Blüten zu fangen.“ Mit dem kleineren Mochipo wird es vielleicht spaßiger | beobachten, Schwierigkeit der Spiele in M5.1 |
 | 2026-12-22 | Philipp | Andenken nicht antippbar machen: zu klein, und beim Tippen auf Mochipo käme die Erklärung zu oft aus Versehen | verworfen |
 | 2026-12-22 | Philipp | Performance bislang gut, keine Beschwerden oder Bugs | – |

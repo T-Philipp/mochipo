@@ -6,6 +6,8 @@ import kitchen from "./backdrops/kitchen.svg";
 import kitchenDark from "./backdrops/kitchen-dark.svg";
 import meadow from "./backdrops/meadow.svg";
 import meadowDark from "./backdrops/meadow-dark.svg";
+import meadowDawn from "./backdrops/meadow-dawn.svg";
+import meadowDusk from "./backdrops/meadow-dusk.svg";
 import room from "./backdrops/room.svg";
 import roomDark from "./backdrops/room-dark.svg";
 import type { TouchZone } from "./character";
@@ -23,6 +25,8 @@ const BACKDROP_IMAGES: Readonly<Record<BackdropName, string>> = {
 	bath,
 	"bath-dark": bathDark,
 	meadow,
+	"meadow-dawn": meadowDawn,
+	"meadow-dusk": meadowDusk,
 	"meadow-dark": meadowDark,
 };
 

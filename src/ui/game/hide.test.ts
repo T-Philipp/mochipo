@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE } from "../../core/balance";
-import { pickOther } from "../../scene/math";
 import {
 	bushAt,
+	FIRST_ORDER,
 	firstSeek,
 	guess,
 	nextHide,
+	planSwaps,
 	resultOf,
-	rustleSeconds,
-	switches,
+	swapped,
+	swapSeconds,
 } from "./hide";
 import { nextSkill } from "./rounds";
+
+const dice = (seed: number) => () => {
+	seed = (seed * 16807) % 2147483647;
+	return (seed - 1) / 2147483646;
+};
 
 describe("Welcher Busch gemeint ist", () => {
 	const centers = [66, 195, 324];
@@ -28,59 +34,63 @@ describe("Welcher Busch gemeint ist", () => {
 });
 
 describe("Verstecken", () => {
-	it("wählt nie zweimal hintereinander denselben Busch und erreicht jeden", () => {
-		const seen = new Set<number>();
-		let previous: number | undefined;
-		for (let i = 0; i < 100; i++) {
-			const spot = pickOther(
-				BALANCE.hideAndSeek.spots,
-				previous,
-				(i * 0.41) % 1,
-			);
-			expect(spot).not.toBe(previous);
-			expect(spot).toBeGreaterThanOrEqual(0);
-			expect(spot).toBeLessThan(3);
-			seen.add(spot);
-			previous = spot;
+	const { hides, spots, swaps, toWin } = BALANCE.hideAndSeek;
+	const skills = [0, 1, 2] as const;
+
+	it("tauscht immer zwei verschiedene Plätze, nie zweimal hintereinander dieselben", () => {
+		for (const skill of skills) {
+			const plan = planSwaps(skill, 1, dice(skill + 3));
+			expect(plan).toHaveLength(swaps[skill] + 1);
+			plan.forEach(([a, b], i) => {
+				expect(a).not.toBe(b);
+				expect(Math.max(a, b)).toBeLessThan(spots);
+				expect([a, b]).not.toEqual(plan[i - 1]);
+			});
 		}
-		expect(seen.size).toBe(3);
 	});
 
-	it("findet, verfehlt und zeigt sich nach drei Fehlversuchen von selbst", () => {
-		let seek = firstSeek(1);
-		const miss = guess(seek, 0);
-		expect(miss.kind).toBe("miss");
-		seek = miss.seek;
-		expect(guess(seek, 2).kind).toBe("miss");
-		seek = guess(seek, 2).seek;
-		const reveal = guess(seek, 0);
-		expect(reveal.kind).toBe("reveal");
-		expect(reveal.seek.found).toEqual([false]);
-
-		const found = guess(firstSeek(2), 2);
-		expect(found.kind).toBe("found");
-		expect(found.seek.found).toEqual([true]);
+	it("behält beim Tauschen jeden Busch genau einmal", () => {
+		let order = FIRST_ORDER;
+		for (const swap of planSwaps(2, 2, dice(11))) {
+			const before = order;
+			order = swapped(order, swap);
+			expect(order[swap[0]]).toBe(before[swap[1]]);
+			expect(order[swap[1]]).toBe(before[swap[0]]);
+			expect([...order].sort()).toEqual([...FIRST_ORDER]);
+		}
 	});
 
-	it("dauert drei Verstecke und ist ab zwei gefundenen gewonnen", () => {
-		let seek = guess(firstSeek(0), 0).seek;
-		const second = nextHide(seek, 1);
-		expect(second?.hide).toBe(1);
-		expect(second?.misses).toBe(0);
-		seek = guess(second ?? seek, 1).seek;
-		const third = nextHide(seek, 2) ?? seek;
-		seek = guess(guess(guess(third, 0).seek, 1).seek, 0).seek;
-		expect(seek.found).toEqual([true, true, false]);
+	it("führt Mochipo an jeden Platz, nicht nur an einen", () => {
+		const ends = new Set<number>();
+		for (let seed = 1; seed < 40; seed++)
+			ends.add(
+				planSwaps(0, 0, dice(seed)).reduce(swapped, FIRST_ORDER).indexOf(1),
+			);
+		expect(ends.size).toBe(spots);
+	});
+
+	it("gibt je Versteck einen Versuch und ist ab zwei gefundenen gewonnen", () => {
+		let seek = guess(firstSeek(0), 0);
+		expect(seek.found).toEqual([true]);
+		seek = guess(nextHide(seek, 1) ?? seek, 2);
+		expect(seek.found).toEqual([true, false]);
+		const third = nextHide(seek, 2);
+		expect(third?.hide).toBe(hides - 1);
+		seek = guess(third ?? seek, 2);
 		expect(nextHide(seek, 0)).toBeUndefined();
+		expect(seek.found.filter(Boolean)).toHaveLength(toWin);
 		expect(resultOf(seek)).toBe("won");
 		expect(resultOf({ ...seek, found: [true, false, false] })).toBe("lost");
 	});
 
-	it("wird mit dem Können schwerer: weniger Rascheln, öfter heimlich wechseln", () => {
-		expect(rustleSeconds(0)).toBeLessThan(rustleSeconds(1) ?? 0);
-		expect(rustleSeconds(2)).toBeUndefined();
-		expect(switches(0, 0)).toBe(false);
-		expect(switches(2, 0.1)).toBe(true);
+	it("wird mit dem Können schwerer: mehr und schnellere Tausche", () => {
+		for (const [a, b] of [
+			[0, 1],
+			[1, 2],
+		] as const) {
+			expect(swaps[b]).toBeGreaterThan(swaps[a]);
+			expect(swapSeconds(b)).toBeLessThan(swapSeconds(a));
+		}
 		expect(nextSkill(0, "won")).toBe(1);
 		expect(nextSkill(2, "won")).toBe(2);
 		expect(nextSkill(1, "lost")).toBe(0);

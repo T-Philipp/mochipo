@@ -48,10 +48,10 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | `game/life.ts` | Mochipo lebt sichtbar: hüpft herum, spielt allein mit dem Ball, döst, zeigt gelernte Kunststücke |
 | `game/EventField.tsx`, `game/events.ts`, `game/weather.ts` | Kleine Ereignisse: Vogel auf der Lampe, Schmetterling, Marienkäfer, Traum am Morgen, Jubel an runden Lebenstagen; auf der Wiese Wetter (Schnee, Blätter, Regen). Das erste eines Besuchs im Zimmer nach der Begrüßung, selten ein zweites, nie zweimal hintereinander dasselbe. Regeln rein in `events.ts` |
 | `game/finds.ts`, `game/found.ts` | Fundstücke nach gewonnenen Runden, rein in `finds.ts`; `useFinds` lässt Mochipo nach dem Sieg finden. Sie liegen danach im Zimmer, die späten auf dem Wandbrett |
-| `game/rounds.ts` | was alle Spiele teilen: Stufe des Könnens, ob gespielt werden darf (`canPlay`), ob eine Runde zählt, das Gerüst einer Runde |
-| `game/BlossomField.tsx`, `game/blossoms.ts` | Minispiel „Blüten fangen“ auf der Wiese, der Blütenbaum startet es; Planung rein in `blossoms.ts` |
-| `game/HideField.tsx`, `game/hide.ts` | Spiel „Verstecken“ auf der Wiese: Ablauf und Bühne, Regeln rein in `hide.ts` |
-| `game/BubbleField.tsx`, `game/bubbles.ts` | Spiel „Seifenblasen“ im Bad: Ablauf und Bühne, Planung rein in `bubbles.ts` |
+| `game/rounds.ts` | was alle Spiele teilen: Stufe des Könnens (gespeichert am Mochipo), ob gespielt werden darf (`canPlay`), ob eine Runde zählt, das Gerüst einer Runde |
+| `game/BlossomField.tsx`, `game/blossoms.ts` | Minispiel „Blüten fangen“ auf der Wiese, der Blütenbaum startet es; Planung rein in `blossoms.ts` (die ganze Runde steht beim Start fest, geplant nach der Landung) |
+| `game/HideField.tsx`, `game/hide.ts` | Spiel „Verstecken“ auf der Wiese, ein Hütchenspiel: Ablauf und Bühne, Regeln rein in `hide.ts`. Ein Busch behält beim Tauschen seinen Namen, `order` sagt, wo er steht |
+| `game/BubbleField.tsx`, `game/bubbles.ts` | Spiel „Seifenblasen“ im Bad: Ablauf und Bühne, Planung, Ketten und die große Blase rein in `bubbles.ts` |
 | `game/RecipeField.tsx`, `game/recipe.ts` | Küchenspiel „Rezept“ ab der Jugend: Mochipo denkt an Zutaten, man wirft sie in derselben Reihenfolge in den Topf; Planung rein in `recipe.ts` |
 | `game/TrickField.tsx`, `game/tricks.ts` | Kunststücke auf der Turnmatte im Zimmer: Schwung holen, Ring, Tipp im richtigen Moment, drei Versuche; Regeln rein in `tricks.ts` (welches dran ist, eine Übung je Tag, wie gut es sitzt) |
 | `game/ItemSymbol.tsx` | Gegenstand klein in Gedankenblasen, Wünschen und Zählern: ein Feld aus dem Symbolbild aus Blender (`symbols` in `gegenstaende.json`) |
