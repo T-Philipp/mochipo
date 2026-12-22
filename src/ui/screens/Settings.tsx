@@ -315,6 +315,7 @@ function About(props: { onBack: () => void }) {
 			<p>{t("settings.about.tracking")}</p>
 			<p>{t("settings.about.host")}</p>
 			<p>{t("settings.about.offline")}</p>
+			<p>{t("settings.about.rights")}</p>
 			<p class="about-contact">{t("settings.about.contact")}</p>
 			<button type="button" class="pill" onClick={props.onBack}>
 				{t("settings.back")}

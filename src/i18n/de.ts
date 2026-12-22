@@ -51,14 +51,16 @@ export const de = {
 		// Info-Seite, keine Rechtsberatung. Die E-Mail-Adresse ist für Menschen ausgeschrieben, nicht für Bots
 		about: {
 			title: "Info und Datenschutz",
-			game: "Mochipo ist ein kleines Spiel für Familie und Freunde, ohne Werbung und ohne Konto.",
+			game: "Mochipo ist ein kleines Spiel für Familie und Freunde, ohne Werbung und ohne Konto. Es ist für alle Altersgruppen gedacht.",
 			device:
-				"Dein Spielstand bleibt auf diesem Gerät, im Speicher des Browsers. Niemand außer dir sieht ihn. Löschst du die Website-Daten, ist er weg.",
+				"Dein Spielstand bleibt auf diesem Gerät, im Speicher des Browsers. Niemand außer dir sieht ihn. Er bleibt dort, bis du die Website-Daten löschst oder der Browser aufräumt.",
 			tracking:
 				"Es gibt kein Tracking und keine Analyse. Das Spiel lädt nichts von fremden Servern.",
-			host: "Die Seite liegt bei Vercel. Wie jeder Webserver verarbeitet Vercel dabei deine IP-Adresse. Die Abwehr von Bots kann ein technisch nötiges Cookie setzen.",
+			host: "Die Seite liegt bei Vercel, einer Firma in den USA. Wie jeder Webserver verarbeitet Vercel dabei deine IP-Adresse. Das ist nötig, damit das Spiel bei dir ankommt und Bots draußen bleiben (berechtigtes Interesse, Art. 6 Abs. 1 f DSGVO). Dabei können Daten in die USA gelangen. Wie lange Vercel sie aufhebt, bestimmt Vercel. Die Abwehr von Bots kann ein technisch nötiges Cookie setzen.",
 			offline:
 				"Damit Mochipo auch ohne Netz startet, speichert der Browser die App und die gebrauchten Bilder.",
+			rights:
+				"Du darfst fragen, welche Daten es über dich gibt, sie berichtigen oder löschen lassen und widersprechen. Schreib dafür einfach eine E-Mail. Du kannst dich auch bei einer Datenschutzbehörde beschweren.",
 			contact:
 				"Verantwortlich: Philipp Tavra, E-Mail: philipp [at] tavra [punkt] de",
 		},
