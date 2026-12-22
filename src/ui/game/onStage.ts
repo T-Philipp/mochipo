@@ -96,7 +96,7 @@ export function findProps(
 			name: "shelf",
 			sprite: "shelf",
 			kind: "fixed",
-			x: SHELF.x * reach,
+			x: SHELF.x,
 			z: SHELF.z,
 			h: SHELF.h,
 		});
@@ -107,7 +107,7 @@ export function findProps(
 				name: find,
 				sprite: find,
 				kind: "fixed",
-				...shelfSpot(find, reach),
+				...shelfSpot(find),
 			});
 			continue;
 		}

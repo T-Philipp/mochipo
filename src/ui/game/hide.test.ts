@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BALANCE } from "../../core/balance";
 import { pickOther } from "../../scene/math";
 import {
+	bushAt,
 	firstSeek,
 	guess,
 	nextHide,
@@ -10,6 +11,21 @@ import {
 	switches,
 } from "./hide";
 import { nextSkill } from "./rounds";
+
+describe("Welcher Busch gemeint ist", () => {
+	const centers = [66, 195, 324];
+
+	it("ist der mit der nächsten Mitte, auch unter dem Knopf des Nachbarn", () => {
+		expect(bushAt(2, 240, centers)).toBe(1);
+		expect(bushAt(1, 100, centers)).toBe(0);
+		expect(bushAt(2, 300, centers)).toBe(2);
+	});
+
+	it("bleibt der gedrückte bei der Tastatur und ohne Mitten", () => {
+		expect(bushAt(2, undefined, centers)).toBe(2);
+		expect(bushAt(1, 10, [undefined, undefined, undefined])).toBe(1);
+	});
+});
 
 describe("Verstecken", () => {
 	it("wählt nie zweimal hintereinander denselben Busch und erreicht jeden", () => {

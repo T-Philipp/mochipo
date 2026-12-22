@@ -131,11 +131,18 @@ describe("Beschreibung aus Blender", () => {
 			seat: 0.2,
 		};
 		const atlas = atStageSize(
-			{ columns: 1, sheets: [], sprites: [sprite, shell] },
+			{
+				columns: 1,
+				sheets: [],
+				sprites: [sprite, shell, { ...sprite, id: "bush" }],
+			},
 			2,
+			{ bush: 1.5, shell: 3 },
 		);
 		expect(atlas.sprites[0]).toMatchObject({ size: 0.2, radius: 0.08 });
 		expect(atlas.sprites[0]?.seat).toBeUndefined();
+		// Echte Größe geht vor
 		expect(atlas.sprites[1]).toMatchObject({ size: 0.1, seat: 0.2 });
+		expect(atlas.sprites[2]?.size).toBeCloseTo(0.3);
 	});
 });

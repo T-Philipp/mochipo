@@ -51,7 +51,7 @@ describe("Fundstücke", () => {
 		expect(shelfHere("teen")).toBe(false);
 		expect(shelfHere("adult")).toBe(true);
 		expect(shelfHere("senior")).toBe(true);
-		const spots = LATE_FINDS.map((find) => shelfSpot(find, 1));
+		const spots = LATE_FINDS.map((find) => shelfSpot(find));
 		expect(new Set(spots.map((spot) => spot.x)).size).toBe(LATE_FINDS.length);
 		for (const spot of spots) {
 			expect(spot.h).toBeGreaterThan(SHELF.h);

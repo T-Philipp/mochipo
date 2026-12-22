@@ -159,6 +159,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Auf dem iPhone finden alle „Teilen“ in Safari, wie es die Karte zeigt (direkt oder hinter „···“, bisher nicht gesehen)
 - [ ] Darauf geachtet, ob die Bedürfnis-Blasen gebraucht werden oder stören (laut Entscheidungslog ausdrücklich vorläufig)
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
+- [x] Außer der Reihe (Philipp, 2026-12-22): Alle Formen auf rund 78 % verkleinert, Büsche größer, Mochipo macht sich im Versteck klein; dazu Sträuben beim Baden sofort, Wandbrett unter dem Bild, erster Laut des Babys. Von Philipp freigegeben
+- [ ] Darauf geachtet, ob „Blüten fangen“ mit dem kleineren Mochipo mehr Spaß macht (es fängt auf rund einem Fünftel weniger Breite); vorher war es Philipp viel zu einfach
 
 ---
 
@@ -172,8 +174,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] In der Testwoche gefragt, ob jemand das echte Wecken vermisst: Antippen im Schlaf rüttelt Mochipo nur kurz wach, ohne Folgen (Entscheidung „frühestens nach der Testwoche“)
 - [ ] Gewicht: nach dem Ausprobieren entscheiden, ob Minispiele für ein rundliches Mochipo etwas schwerer werden und dafür doppelt fürs Abnehmen zählen
 - [ ] „Merkliste für das Balancing“ in `docs/stand.md` durchgegangen, jeder Punkt mit Philipp entschieden oder verworfen: „Loben schlägt Schimpfen“ (seit der Erziehung aus vielen Faktoren neu zu bewerten), „Morgenbesuch weckt“ (`docs/konzept.md`, „Schlaf“), feste Schlafenszeiten überhaupt, Abendspieler, Nickerchen, der erste Tag und ein geführter Anfang fürs Baby, Schlüpfen ohne Besuch, Verdauung im Schlaf, Snack gegen Mahlzeit, Berufstätige
-- [ ] Klang-Kleinigkeiten entschieden (beheben oder bewusst lassen): Im Schlaf verdeckt das Schnarchen manchmal das Murmeln der Begrüßung; der erste Laut des Babys nach dem Schlüpfen fällt oft aus, weil im selben Moment ein Einfall spricht
-- [ ] Flecken und Baden nach der Testwoche angesehen (Beobachtungen in `docs/stand.md`): Plätze der Flecken nach dem Neuladen (nur die Zahl ist gespeichert), ein Tipp auf einen Fleck während „Seifenblasen“ wäscht ihn, das Sträuben zeigt sich erst am Ende des Schrubbens, auch „Seifenblasen“ macht zu 33 % einen Fleck, Andenken sehen aus wie Flecken
+- [ ] Klang-Kleinigkeit entschieden (beheben oder bewusst lassen): Im Schlaf verdeckt das Schnarchen manchmal das Murmeln der Begrüßung
+- [ ] Flecken und Baden nach der Testwoche angesehen (Beobachtungen in `docs/stand.md`): Plätze der Flecken nach dem Neuladen (nur die Zahl ist gespeichert), ein Tipp auf einen Fleck während „Seifenblasen“ wäscht ihn, auch „Seifenblasen“ macht zu 33 % einen Fleck, Andenken sehen aus wie Flecken
 - [ ] Kleinere Fragen aus dem Aufräumen von Philipp entschieden (`docs/stand.md`, „Offene Fragen“): Bewegungs-Fingerabdruck am Mochipo statt am Charakter, Snack beim Nachgeben und „Genießer“, `PetState.dishes`, Texte im Simulator-Bericht, Hinweis bei gescheiterter Szene, halbfette Textknöpfe, Platzhalter-Marken, Zahlen außerhalb von `balance.ts`, `Look.scale` und `Look.hue`, `--ohne-gegenstaende`, Doku-Wächter für `e2e/` und `public/`, Können der Spiele speichern
 - [ ] Länge des Lebens entschieden: Die Erwachsenenzeit hat 21 Grundtage als Platzhalter; die Familie spielt nach der Testwoche weiter, damit es Erfahrung mit der Erwachsenenzeit gibt
 - [ ] Platzhalter von Vorlieben und Formwahl mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der Formen
@@ -185,6 +187,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Platzhalter von Szene und Oberfläche mit den Rückmeldungen eingestellt: Dauer der Momente, Begrüßung, Größen und Takte außerhalb von `balance.ts`
 - [ ] Bedürfnis-Blasen nach der Testwoche bewertet: nötig, ändern oder weglassen (`docs/entscheidungen.md`, „Vier Bedürfnis-Blasen“)
 - [ ] Übrige Beobachtungen in `docs/stand.md` durchgegangen, je beheben oder streichen (Glühwürmchen, Klang und Bedienung, zwei Uhren, Installationshinweis in zwei Fenstern, Karten im niedrigen Fenster und im Querformat, Challenge nur bei Bildern)
+- [ ] Schwierigkeit der Spiele entschieden: Philipp fand „Blüten fangen“ viel zu einfach und will keine Änderungen, die Spiele leichter machen (`docs/feedback.md`)
 
 ### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 

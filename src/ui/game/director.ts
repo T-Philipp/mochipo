@@ -105,6 +105,8 @@ export interface Director {
 	 * auch wenn das Baby gleich schlafen will.
 	 */
 	readonly staged: ReadonlySignal<boolean>;
+	/** Die Figur verwandelt sich gerade: Entwicklung, Reifung oder das stille Altwerden. */
+	readonly changing: ReadonlySignal<boolean>;
 	/** Nach dem Abschied: was die Erinnerungskarte zeigt. */
 	readonly memory: ReadonlySignal<Memory | undefined>;
 	/** Zuletzt gespielte Begrüßung, für die kleine Zeile und den Fingerzeig danach. */
@@ -269,6 +271,7 @@ export function createDirector(
 	const announced = signal<Announcement | undefined>(undefined);
 	const dimmed = signal(false);
 	const staged = signal(false);
+	const changing = signal(false);
 	const memory = signal<Memory | undefined>(undefined);
 	const greeted = signal<Greeted | undefined>(undefined);
 	const acted = signal<{ readonly act: Act; readonly at: number } | undefined>(
@@ -581,12 +584,14 @@ export function createDirector(
 		// Groß: Der Raum dimmt bis zum Höhepunkt. Das Altwerden bleibt ruhig, das Licht bleibt, wie es ist
 		const style = STYLES[kind];
 		const run = style === "age" ? undefined : beginMoment();
+		changing.value = true;
 		// Der Raum hellt auf dem Höhepunkt auf, den die Bühne bestimmt (nicht die Wanduhr)
 		await on.transform(() => {
 			if (run !== undefined) brighten(run);
 			put(on, to);
 			onSwap?.();
 		}, style);
+		changing.value = false;
 		const demo = onSwap === undefined;
 		const reaction = kind === "aged" ? AGED : GROWN;
 		if (run !== undefined) later(() => endMoment(run), reaction.seconds * 1000);
@@ -917,6 +922,7 @@ export function createDirector(
 		announced,
 		dimmed,
 		staged,
+		changing,
 		memory,
 		greeted,
 		acted,

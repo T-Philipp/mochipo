@@ -170,13 +170,17 @@ export function spriteUvs(
 /**
  * Die Gegenstände in der Größe der Bühne: um `scale` größer als in Blender, damit sie neben
  * Mochipo nicht zu klein wirken. Was in echter Größe gilt (`trueSize`, die Schalenhälften),
- * passt so genau zur Figur.
+ * passt so genau zur Figur. `extra`: je Kennung noch einmal größer.
  */
-export function atStageSize(atlas: PropAtlas, scale: number): PropAtlas {
+export function atStageSize(
+	atlas: PropAtlas,
+	scale: number,
+	extra: Readonly<Record<string, number>> = {},
+): PropAtlas {
 	return {
 		...atlas,
 		sprites: atlas.sprites.map((sprite) => {
-			const grow = sprite.trueSize ? 1 : scale;
+			const grow = sprite.trueSize ? 1 : scale * (extra[sprite.id] ?? 1);
 			return {
 				...sprite,
 				size: sprite.size * grow,

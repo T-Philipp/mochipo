@@ -6,7 +6,7 @@
 import { REFERENCE_WIDTH, type Rig, rigFromBox } from "./deform";
 import { mouthAnchorFromBox } from "./face";
 import { type Figure, imagesOf, parseFigure } from "./figure";
-import { PROP_SCALE } from "./layout";
+import { PROP_EXTRA, PROP_SCALE } from "./layout";
 import {
 	atStageSize,
 	type PropAtlas,
@@ -92,7 +92,7 @@ export async function loadPropAtlas(base: string): Promise<PropAtlas> {
 	const atlas = parseProps(
 		await fetchJson(`${base}gegenstaende.json`, "Gegenstände fehlen"),
 	);
-	return atStageSize(atlas, PROP_SCALE);
+	return atStageSize(atlas, PROP_SCALE, PROP_EXTRA);
 }
 
 /** Fehlt ein Bild der Gegenstände, versucht der Lader es frühestens so viel später neu (ms). */

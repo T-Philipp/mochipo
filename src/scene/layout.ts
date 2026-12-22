@@ -11,16 +11,25 @@ export const GROUND = 0.62;
 /** Breite einer Szenen-Einheit im Verhältnis zur Höhe der Fläche. */
 export const FIGURE_PER_HEIGHT = 9 / 16;
 /**
- * Anteil der Szenen-Einheit, den das Bild der Figur einnimmt. Vorläufig: Bei voller
- * Breite wäre von der Umgebung nichts zu sehen (docs/design.md, „Größe der Figur“).
+ * Anteil der Szenen-Einheit, den das Bild der Figur einnimmt: klein genug, dass Mochipo wie
+ * ein kleines Wesen in seinem Zimmer wirkt (docs/design.md, „Größe der Figur“). Die Welt der
+ * Gegenstände hängt daran: Wer die Zahl ändert, prüft `PROP_SCALE`, `--overhead` in
+ * `src/ui/app.css`, Schwerkraft und Tempo in `props.ts`, `egg.ts` und `stage.ts`, die Schwellen
+ * in `feel.ts` und das Wandbrett in `src/ui/game/finds.ts` mit.
  */
-export const FIGURE_SCALE = 0.72;
+export const FIGURE_SCALE = 0.56;
 
 /**
  * Gegenstände (Schale, Ball …) in Blender-Größe wirken neben Mochipo zu klein, besonders
  * neben dem Baby; die Bühne zeigt sie um so viel größer (Platzhalter).
  */
-export const PROP_SCALE = 1.6;
+export const PROP_SCALE = 1.85;
+
+/**
+ * Was darüber hinaus größer sein muss: Hinter den Busch passt auch ein erwachsenes Mochipo,
+ * wenn es sich duckt (`FEEL.duck`). Drei nebeneinander überlappen auf dem Handy wie eine Hecke.
+ */
+export const PROP_EXTRA: Readonly<Record<string, number>> = { bush: 1.35 };
 
 /**
  * Hintergründe: je einer als Vektorbild unter `backdrops/`. Jeder Ort hat eine Fassung mit

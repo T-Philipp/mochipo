@@ -1,0 +1,11 @@
+# Rückmeldungen aus der Testwoche
+
+Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie und Freunde“, keine Namen), was, und was daraus wurde. Ausgewertet wird in M5.1 (`docs/roadmap.md`).
+
+| Datum | Von | Rückmeldung | Ergebnis |
+| --- | --- | --- | --- |
+| 2026-12-22 | Philipp | „Blüten fangen“ ist viel zu einfach: „Da muss man sich schon extrem blöd anstellen, um nicht alle Blüten zu fangen.“ Mit dem kleineren Mochipo wird es vielleicht spaßiger | beobachten, Schwierigkeit der Spiele in M5.1 |
+| 2026-12-22 | Philipp | Andenken nicht antippbar machen: zu klein, und beim Tippen auf Mochipo käme die Erklärung zu oft aus Versehen | verworfen |
+| 2026-12-22 | Philipp | Performance bislang gut, keine Beschwerden oder Bugs | – |
+| 2026-12-22 | Philipp | Mochipo ist schon als Jugendlicher zu groß und nimmt zu viel Platz auf dem Bildschirm ein | alle Formen verkleinert (P4) |
+| 2026-12-22 | Philipp | Das Versteckspiel ergibt mit dem großen Mochipo wenig Sinn | Büsche größer, Mochipo macht sich klein (P4) |

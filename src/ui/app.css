@@ -92,7 +92,7 @@ body {
 	--tone-mint: rgb(160 222 170);
 	--tone-plain: rgb(236 242 250);
 	/* Über Mochipos Kopf: Wunschblasen, Zeilen über Mochipo, auf breitem Bildschirm der Status */
-	--overhead: calc(var(--ground) - var(--unit) * 0.62);
+	--overhead: calc(var(--ground) - var(--unit) * 0.48);
 }
 
 /*

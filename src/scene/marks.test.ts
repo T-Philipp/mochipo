@@ -19,7 +19,13 @@ import {
 const rig = rigFromBox([0.3, 0.1, 0.7, 0.45]);
 
 describe("Schatten", () => {
-	const resting = { squash: 1, melt: 0, jump: 0 };
+	const resting = { squash: 1, melt: 0, puff: 0, jump: 0 };
+
+	it("wird schmaler, wenn sich Mochipo klein macht, sonst verriete er das Versteck", () => {
+		const still = shadowOf(rig, 1, resting, 1, 0);
+		const small = shadowOf(rig, 1, { ...resting, puff: -3 }, 1, 0);
+		expect(small.shadow.halfWidth).toBeCloseTo(still.shadow.halfWidth * 0.7);
+	});
 
 	it("liegt unter Mochipo, der Schimmer etwas davor und blasser", () => {
 		const { shadow, caustic } = shadowOf(rig, 1, resting, 1, 0);

@@ -40,7 +40,7 @@
 
 ## Nächste Schritte
 
-1. **P4, Testwoche:** Philipp gibt den Link an Familie und Freunde. Rückmeldungen sammeln in `docs/feedback.md` (neu anlegen), die Prüfungen der Testwoche stehen als Checkboxen unter P4 in `docs/roadmap.md`.
+1. **P4, Testwoche:** Philipp gibt den Link an Familie und Freunde. Rückmeldungen sammeln in `docs/feedback.md`, die Prüfungen der Testwoche stehen als Checkboxen unter P4 in `docs/roadmap.md`.
 2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Messwerte
@@ -124,7 +124,7 @@ Keine eilt. Wo keine Empfehlung steht, ist keine festgelegt.
 - **Schalter `--ohne-gegenstaende` für die Pipeline?** `figuren.sh` rendert Effekte und Gegenstände bei jedem Lauf mit; das kostet Zeit und erzeugt neue Dateinamen.
 - **Doku-Wächter auch für `e2e/` und `public/`?** Heute verlangt er `docs/stand.md` nur bei Änderungen in `src/`, `blender/` und `tools/` (`tools/doc-guard-rule.ts`); neue Figuren in `public/` gehen ohne Doku durch.
 - **Können der Spiele speichern?** Die Stufe des Könnens (0 bis 2, `src/ui/game/rounds.ts`) geht beim Neuladen verloren; gespeichert ist nur der Rekord bei „Blüten fangen“. (a) speichern (Migration); (b) so lassen.
-- **Klang-Kleinigkeiten beheben oder lassen?** Schnarchen über der Begrüßung, erster Laut des Babys fällt aus (Beobachtungen).
+- **Klang-Kleinigkeit beheben oder lassen?** Schnarchen über der Begrüßung (Beobachtungen).
 
 ## Merkliste für das Balancing (M5.1)
 
@@ -149,11 +149,10 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 - **Flecken nach dem Neuladen:** Gespeichert ist nur die Zahl der Flecken, nicht welche. Nach dem Neuladen füllt die Bühne die Plätze von vorn: Ein eben weggewaschenes Gras kann wiederkommen, dafür fehlt der Krümel. Beheben hieße, die Plätze im Spielstand zu speichern (neues Feld, neue Regelversion).
 - **Fleck antippen während „Seifenblasen“:** `washSpot` (`src/ui/game/bath.ts`) prüft nicht, ob gerade ein Spiel läuft; ein Tipp auf einen Fleck wäscht ihn dann.
-- **Sträuben beim Baden zeigt sich spät:** Sträubt sich Mochipo (der Kern würfelt erst mit dem Handgriff `wash`), erfährt man es erst am Ende des Schrubbens; der Fleck verblasst und kommt zurück.
 - **Jede Spielrunde macht zu 33 % einen Fleck, auch „Seifenblasen“ im Bad** (Philipp): `balance.dirt.perGame` gilt für jedes Spiel. Dass ausgerechnet das Spiel im Bad schmutzig macht, wirkt unlogisch.
 - **Andenken ähneln den Flecken** (Philipp): Andenken wie Keks und Kleeblatt sitzen wie die Flecken auf dem Körper und werden nirgends erklärt; ein Kind kann sie für Schmutz halten, der nicht abgeht.
 - **Glühwürmchen der dunklen Wiese:** Sie wandern fließend (SMIL in `meadow-dark.svg`), der Browser zeichnet das Hintergrundbild in jedem Bild neu. In Stufen sähe es ruckelig aus; billiger ginge es nur als eigene kleine Elemente über dem Bild.
-- **Klang und Bedienung:** Schläft Mochipo, verdeckt das Schnarchen in rund einem Viertel der Fälle das Murmeln der Begrüßung. Der erste Laut des Babys nach dem Schlüpfen entfällt oft, weil im selben Augenblick ein Einfall „hm-hm“ spricht. Friert die Seite kurz nach der Ankunft ein, können zwei Begrüßungen nacheinander laufen (gelesen). Wer Enter gedrückt hält, streichelt mit jedem Wiederholen der Taste; `pet` der Bühne ist ohne Welle.
+- **Klang und Bedienung:** Schläft Mochipo, verdeckt das Schnarchen in rund einem Viertel der Fälle das Murmeln der Begrüßung. Friert die Seite kurz nach der Ankunft ein, können zwei Begrüßungen nacheinander laufen (gelesen). Wer Enter gedrückt hält, streichelt mit jedem Wiederholen der Taste; `pet` der Bühne ist ohne Welle.
 - **Musik und Bild auf zwei Uhren:** Der Aufbau eines großen Moments ist auf der Audio-Uhr vorgeplant, der Akkord kommt aus der Bildschleife; unter 20 Bildern je Sekunde oder im verdeckten Tab endet der Aufbau vor dem Höhepunkt. `audio.ts` selbst ist ungetestet (Verwerfen in `play`, `hush`, Lautstärke, Freigabe).
 - **Installationshinweis:** Im Querformat und bei 320 px Breite verdeckt die Karte das Ei weitgehend (Philipp, 2026-12-21: passt so). Antwortet ein Fenster, zeigt ein zweites, schon offenes sie weiter. Die Abläufe im Hook sind nur im Browser nachgestellt, nicht in Vitest; der End-to-End-Test sieht die Karte nie (Desktop-Kennung).
 - **Karten auf dem Hauptbildschirm** (Erinnerungskarte, „Neu anfangen“; Klasse `farewell`) messen ihre Breite an der Spalte. In einem niedrigen Fenster (kleines iPhone mit den Leisten von Safari, 375 × 553) wird die Karte dadurch hoch. Der Installationshinweis misst sich am Fenster.
@@ -168,6 +167,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
+
+- **2026-12-22 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Mochipo kleiner, Versteckspiel** · Alle Formen auf rund 78 % (`FIGURE_SCALE`), Gegenstände auf rund 90 %, Büsche rund ein Fünftel größer als vorher; im Versteck macht sich Mochipo klein (`setDucked`) und hat keine Einfälle, beim Finden verschwinden alle Büsche. Schwerkraft, Wurf und Fangradius angepasst, damit sich Bälle und Blüten wie vorher anfühlen. Im Bildvergleich auf Handybreite alle 47 Formen und Blättchen geprüft, im breiten Fenster die neun ausladendsten, auch rundlich: Von Mochipo ist hinter dem Busch nichts zu sehen. Ein frischer Subagent fand Verräter und mitzuziehende Maße, alles behoben: Funkeln und Schatten im Versteck, Tipps zählen für den nächsten Busch, eine Entwicklung bricht das Verstecken ab, Schale, Stups, Ballklang, Tipp-Schwelle und Wandbrett. Dazu drei Vorschläge gebaut: Mochipo sträubt sich beim Baden schon bei der ersten Berührung, das Wandbrett hängt unter dem Bild statt darüber, der erste Laut des Babys kommt immer. Verworfen: „Blüten fangen“ und das Baden leichter machen, Andenken antippbar, Hinweis beim Verstecken. `docs/feedback.md` angelegt · Von Philipp freigegeben · offen: Schwierigkeit der Spiele (M5.1)
 
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · P4 vorbereiten: Abgleich und Service Worker** · Abgleich durch einen frischen Subagenten: Nachgetragen sind die Bestätigung zum abgebrochenen Einfall (P4), Prüfungen der Testwoche (Schärfe, große Momente, Ton am iPhone, Blasen), in M5.1 die Bewertung der Blasen und eine Sammel-Checkbox für die übrigen Beobachtungen, in M5.3 Ei-Übersicht und Öffnen nach langer Abwesenheit. Service Worker nach einer Challenge lokal mit einem Proxy nachgestellt: Er hilft sich selbst, auch wenn während der Challenge eine neue Version kommt · Danach bestätigt Philipp: Nach einem abgebrochenen Einfall hüpft Mochipo überall in die Mitte. Alle Punkte „Vorher“ unter P4 sind erledigt · offen: die Testwoche
 - **2026-12-21 · Claude Code (Opus, Arbeits-Mac) · P4 vorbereiten: Sperre beim Baden, Firewall, Installationshinweis** · Philipp: Sperre nach dem Nachgeben beim Baden 5 statt 30 Minuten (Regelversion 16, Simulator neu gerechnet, Unterschiede im Rauschen). Die Firewall-Regel „Bypass assets“ nennt `/fonts/` nicht; Philipp trägt es ein. Karten des Installationshinweises als Bildschirmfotos gezeigt (iPhone, Android, 320 px) · Danach: Philipp hat `/fonts/` in der Firewall eingetragen; die Karten passen ihm, auch auf 320 px · offen: Abgleich vor P4, Service Worker nach einer Challenge live

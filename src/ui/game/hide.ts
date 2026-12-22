@@ -42,6 +42,27 @@ export const firstSeek = (spot: number): Seek => ({
 	found: [],
 });
 
+/**
+ * Welcher Busch ist gemeint? Der mit der nächsten Mitte: Auf dem Handy überlappen die Büsche,
+ * und der Knopf des rechten Nachbarn läge sonst über dem Rand des linken. `centers`: Mitten der
+ * Büsche, waagrecht wie `x`; ohne `x` (Tastatur) oder Mitten bleibt es bei `pressed`.
+ */
+export function bushAt(
+	pressed: number,
+	x: number | undefined,
+	centers: readonly (number | undefined)[],
+): number {
+	if (x === undefined) return pressed;
+	let nearest = pressed;
+	let least = Number.POSITIVE_INFINITY;
+	centers.forEach((center, spot) => {
+		if (center === undefined || Math.abs(x - center) >= least) return;
+		least = Math.abs(x - center);
+		nearest = spot;
+	});
+	return nearest;
+}
+
 /** Was ein Tipp auf einen Busch bewirkt. */
 export type Guess =
 	/** Gefunden. */

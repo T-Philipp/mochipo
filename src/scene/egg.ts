@@ -125,6 +125,8 @@ export const HATCHED_STEPS = {
 	glance: 0.75,
 	/** Dann freut es sich: erster Laut, Herzchen, Melodie. */
 	joy: 2.4,
+	/** So lange nach dem Aufspringen kein eigener Einfall: Sein Laut verdeckte sonst den ersten. */
+	calm: 5,
 } as const;
 
 /** Ein Bild des Schlüpfens: Kippeln, Licht in den Rissen, Helligkeit, das Baby. */
@@ -180,8 +182,8 @@ export function hatchFrame(age: number, sway = 1): HatchFrame {
  */
 const SHARD_THROW = {
 	z: 0.03,
-	vx: [0.08, 0.18],
-	vh: [0.3, 0.4],
+	vx: [0.1, 0.23],
+	vh: [0.39, 0.51],
 	spin: [4, 5],
 	calm: 0.5,
 } as const;
@@ -218,8 +220,8 @@ export function shardThrow(
  */
 export const SHELL = {
 	halves: [
-		{ id: "shell-top", vx: 1.1, vh: 2.6, spin: 7 },
-		{ id: "shell-bottom", vx: -0.55, vh: 1.3, spin: -2.5 },
+		{ id: "shell-top", vx: 1.4, vh: 3.35, spin: 7 },
+		{ id: "shell-bottom", vx: -0.7, vh: 1.7, spin: -2.5 },
 	],
 	z: 0.02,
 	seconds: 2.4,

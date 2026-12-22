@@ -168,6 +168,11 @@ export interface Stage {
 	 * Ausgeblendet lässt es sich nicht antippen.
 	 */
 	setHidden(hidden: boolean): void;
+	/**
+	 * Mochipo macht sich klein (Verstecken: hinter dem Busch) oder richtet sich wieder auf. Geduckt
+	 * bleibt es unten: keine Hüpfer und keine Einfälle, die das Versteck verraten.
+	 */
+	setDucked(ducked: boolean): void;
 	/** Halbe Breite der Bühne in Szenen-Einheiten: So weit kann Mochipo zur Seite. */
 	reach(): number;
 	/** Waagrechte Stelle im Fenster (`clientX`) in Szenen-Einheiten von der Mitte. */

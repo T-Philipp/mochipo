@@ -16,6 +16,7 @@ import {
 	scrub,
 	scrubbedShare,
 	washSpot,
+	willBalk,
 } from "./bath";
 import type { Game } from "./game";
 
@@ -204,6 +205,29 @@ describe("Antippen eines Flecks", () => {
 			expect(washSpot(game, at)).toBe(false);
 			expect(calls.perform).not.toHaveBeenCalled();
 			expect(calls.react).not.toHaveBeenCalled();
+		}
+	});
+});
+
+describe("Sträuben vorhersehen", () => {
+	it("sagt bei der ersten Berührung dasselbe wie der Kern beim Handgriff", () => {
+		let balked = 0;
+		for (let minute = 19 * 60; minute < 21 * 60; minute++) {
+			const state = dirty({ minute, discipline: 0 });
+			const after = stateOf(applyAction(state, { kind: "wash", at: 0 }, pet));
+			const refused = after.whining?.wants === "no-bath";
+			expect(willBalk(state, pet), String(minute)).toBe(refused);
+			if (refused) balked++;
+		}
+		// Beides kommt vor, sonst prüfte der Test nichts
+		expect(balked).toBeGreaterThan(0);
+		expect(balked).toBeLessThan(120);
+	});
+
+	it("gilt nicht ohne Fleck und nicht im Schlaf", () => {
+		for (let minute = 19 * 60; minute < 21 * 60; minute++) {
+			expect(willBalk(dirty({ minute, spots: 0 }), pet)).toBe(false);
+			expect(willBalk(dirty({ minute, asleep: true }), pet)).toBe(false);
 		}
 	});
 });

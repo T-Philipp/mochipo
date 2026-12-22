@@ -106,7 +106,8 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 	// Blüten fangen und Verstecken auf der Wiese
 	const onMeadow = here === "meadow" && canPlayNow;
 	const blossoms = useBlossoms(game, onMeadow);
-	const hide = useHide(game, onMeadow);
+	// Eine Entwicklung und das Altwerden brechen das Verstecken ab: Sonst liefen sie hinter dem Busch
+	const hide = useHide(game, onMeadow && !director.changing.value);
 	const bubbles = useBubbles(game, here === "bath" && canPlayNow);
 	// Kunststücke üben auf der Turnmatte im Zimmer
 	const tricks = useTricks(game, here === HOME && canPlayNow);

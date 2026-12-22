@@ -6,7 +6,8 @@
 
 import { clamp } from "../../core/math";
 import { holdsOut } from "../../core/state";
-import type { PetState } from "../../core/types";
+import type { Pet, PetState } from "../../core/types";
+import { refuses } from "../../core/whining";
 import type { MoodName } from "../../scene/moods";
 import { UNWILLING } from "../../scene/reactions";
 import type { ScreenPoint } from "../../scene/stage";
@@ -75,6 +76,14 @@ export function bathingOf(state: PetState): Bathing {
 	if (state.spots === 0) return "clean";
 	return holdsOut(state, "wash") ? "unwilling" : "scrub";
 }
+
+/**
+ * Wird sich Mochipo gleich sträuben? Der Kern würfelt je Minute, erst mit dem Handgriff. Wer es
+ * schon bei der ersten Berührung weiß, lässt Mochipo sofort ausweichen, statt einen Fleck
+ * verblassen zu lassen, der dann zurückkommt.
+ */
+export const willBalk = (state: PetState, pet: Pick<Pet, "seed">): boolean =>
+	bathingOf(state) === "scrub" && refuses(state, "no-bath", pet);
 
 /** Stimmungen, die dem Trotz weichen: Nur wem sonst nichts fehlt, sieht man ihn an. */
 const EASY_MOODS: readonly MoodName[] = ["content", "happy", "awkward"];

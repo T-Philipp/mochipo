@@ -20,6 +20,7 @@ import {
 	NO_SCRUB,
 	scrub,
 	scrubbedShare,
+	willBalk,
 } from "./bath";
 import type { Game } from "./game";
 import { ITEMS, type Item, type ItemName } from "./places";
@@ -95,6 +96,7 @@ export function useBoundProp(
 /**
  * Unsichtbarer Knopf über einem Ding der Bühne (Busch, Gast, Seifenblase, Zutat), wandert mit
  * ihm. `instant`: zählt schon beim Aufsetzen des Fingers, für Dinge, die gleich weg sind.
+ * `onPress` bekommt die Stelle des Tipps (`clientX`), bei der Tastatur `undefined`.
  */
 export function PropButton(props: {
 	readonly game: Game;
@@ -102,7 +104,7 @@ export function PropButton(props: {
 	readonly label: string;
 	readonly disabled?: boolean;
 	readonly instant?: boolean;
-	readonly onPress: () => void;
+	readonly onPress: (x?: number) => void;
 }) {
 	const { disabled, instant, onPress } = props;
 	const button = useRef<HTMLButtonElement>(null);
@@ -124,7 +126,8 @@ export function PropButton(props: {
 			}
 			onClick={(event) => {
 				// Mit `instant` ist der Finger schon behandelt; hier kommt nur die Tastatur an
-				if (instant ? event.detail === 0 : !disabled) onPress();
+				if (instant ? event.detail === 0 : !disabled)
+					onPress(event.detail === 0 ? undefined : event.clientX);
 			}}
 		/>
 	);
@@ -161,6 +164,29 @@ export function SceneItem(props: SceneItemProps) {
 	function bathing(): Bathing {
 		const state = game.session.state.value;
 		return state ? bathingOf(state) : "scrub";
+	}
+
+	/**
+	 * Sträubt sich Mochipo, sobald der Schwamm es berührt? Der gezeigte Zustand kann eine Sekunde
+	 * alt sein, und der Kern würfelt je Minute neu: Ein Ja gilt erst mit dem Stand von jetzt.
+	 */
+	function balks(): boolean {
+		const will = () => {
+			const state = game.session.state.value;
+			const pet = game.session.pet.value;
+			return Boolean(state && pet && willBalk(state, pet));
+		};
+		if (!will()) return false;
+		game.session.refresh(true);
+		return will();
+	}
+
+	/** Es sträubt sich: Der Handgriff zählt, der Fleck bleibt, das Schrubben beginnt von vorn. */
+	function balk(stage: Stage) {
+		scrubbing.current = NO_SCRUB;
+		stage.scrubSpot(0);
+		stage.rinseFoam();
+		done();
 	}
 
 	/** Ein Schaumhäufchen an dieser Stelle; Mochipo kneift die Augen zusammen. */
@@ -255,7 +281,10 @@ export function SceneItem(props: SceneItemProps) {
 				return;
 			case "rub": {
 				const now = bathing();
-				if (now === "scrub" || now === "clean")
+				if (balks()) {
+					stage.nudgeProp(name, 1);
+					balk(stage);
+				} else if (now === "scrub" || now === "clean")
 					autoRub(stage, located, now === "clean");
 				// Mit dem Finger hat Mochipo es schon beim Anfassen gezeigt, mit der Tastatur erst hier
 				else if (game.director.idle()) game.director.react(NO_BATH[now]);
@@ -325,6 +354,13 @@ export function SceneItem(props: SceneItemProps) {
 		if (now === "unwilling") {
 			// Kein Schaum, kein Fortschritt: Mochipo schiebt den Schwamm weg, sobald er es berührt
 			pushAway(stage, current, at, located);
+			game.director.react(UNWILLING);
+			return;
+		}
+		if (balks()) {
+			// Meist schon bei der ersten Berührung; springt beim Schrubben die Minute um, sofort dann
+			pushAway(stage, current, at, located);
+			balk(stage);
 			return;
 		}
 		if (now === "asleep") {
@@ -355,8 +391,8 @@ export function SceneItem(props: SceneItemProps) {
 	}
 
 	/**
-	 * Mochipo will nicht gewaschen werden: Es wehrt sich, und der Schwamm springt aus der Hand,
-	 * weg von ihm. So ist das Nein auch ohne Ton deutlich.
+	 * Mochipo will nicht gewaschen werden: Der Schwamm springt aus der Hand, weg von ihm. So ist
+	 * das Nein auch ohne Ton deutlich.
 	 */
 	function pushAway(
 		stage: Stage,
@@ -371,7 +407,6 @@ export function SceneItem(props: SceneItemProps) {
 		stage.holdProp(name, undefined);
 		const middle = (located.body.left + located.body.right) / 2;
 		stage.nudgeProp(name, at.x < middle ? -1 : 1);
-		game.director.react(UNWILLING);
 	}
 
 	function onPointerUp(event: PointerEvent) {

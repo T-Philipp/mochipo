@@ -130,6 +130,8 @@ describe("Mochipo im Weg", () => {
 		const hit = events.find((event) => event.kind === "hit");
 		expect(hit).toBeDefined();
 		// Er fliegt zurück, nicht durch Mochipo hindurch
+		expect(prop.vx).toBeLessThan(0);
+		run(prop, ball, withMochipo, 0.3);
 		expect(prop.x).toBeLessThan(-0.2);
 	});
 
@@ -280,9 +282,9 @@ describe("Aufprall zu hören", () => {
 	it("ist ein echter Aufprall, kein Liegen oder Rollen", () => {
 		// Ein Wurf kommt mit ein bis drei Welt je Sekunde auf
 		expect(thuds(1.2, 1 / 60)).toBe(true);
-		expect(thuds(0.45, 1 / 60)).toBe(true);
+		expect(thuds(0.55, 1 / 60)).toBe(true);
 		// Der letzte kleine Hüpfer bleibt still
-		expect(thuds(0.3, 1 / 60)).toBe(false);
+		expect(thuds(0.4, 1 / 60)).toBe(false);
 	});
 
 	it("bleibt still, wenn ein liegender Ball bei langen Bildern jedes Bild „aufkommt“", () => {

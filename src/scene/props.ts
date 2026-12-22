@@ -54,32 +54,32 @@ export type PropKind = keyof typeof MATERIALS;
 
 export const PHYSICS = {
 	/** Erdanziehung in Welt je Sekunde². Mochipo-Welt: etwas kräftiger als echt, damit es knackig wirkt. */
-	gravity: 5.2,
+	gravity: 6.7,
 	/** Schnellster Wurf, Welt je Sekunde. */
-	maxSpeed: 5,
+	maxSpeed: 6.4,
 	/** Wie straff ein gehaltener Gegenstand dem Finger folgt (je Sekunde). */
 	follow: 28,
 	/** Darunter gilt ein Aufprall als Liegenbleiben. */
-	restSpeed: 0.12,
+	restSpeed: 0.155,
 	/** Darunter ist ein Aufprall nicht zu hören (Platzhalter). */
-	thudSpeed: 0.4,
+	thudSpeed: 0.5,
 	/** So lange schrumpft ein gegessener Gegenstand in den Mund. */
 	consumeSeconds: 0.18,
 	/** So lange, bis Nachschub erscheint. */
 	respawnSeconds: 0.7,
 	/** Blüten: Sinken in Welt je Sekunde (ohne Angabe der Bühne), Pendeln zur Seite (Welt) und wie oft je Sekunde. */
 	petalFall: 0.55,
-	petalSway: 0.1,
+	petalSway: 0.13,
 	petalSwayHz: 0.55,
 	/** Blüten: Radius für das Fangen, in der Welt. */
-	petalRadius: 0.035,
+	petalRadius: 0.04,
 	/** Seifenblasen: wie weit und wie oft sie zur Seite schaukeln. */
-	bubbleSway: 0.06,
+	bubbleSway: 0.077,
 	bubbleSwayHz: 0.7,
 	/** Fliegende: Bogen nach oben unterwegs, Flattern unterwegs, Wippen am Platz (Welt). */
-	flyerArc: 0.08,
-	flyerFlutter: 0.012,
-	flyerBob: 0.004,
+	flyerArc: 0.1,
+	flyerFlutter: 0.015,
+	flyerBob: 0.005,
 } as const;
 
 /** Mochipo für Zusammenstöße: obere Hälfte einer Ellipse auf dem Boden. */
@@ -350,8 +350,8 @@ export function launch(
 
 /** Ein Stups am Boden (Ball im Zimmer). */
 export function nudge(prop: Prop, direction: number): void {
-	prop.vx += Math.sign(direction || 1) * 1.1;
-	prop.vh += 0.9;
+	prop.vx += Math.sign(direction || 1) * 1.4;
+	prop.vh += 1.15;
 	prop.resting = false;
 }
 

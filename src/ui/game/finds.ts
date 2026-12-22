@@ -97,19 +97,22 @@ export function findSpot(
 const ON_SHELF = 0.03;
 
 /**
- * Das Wandbrett im Zimmer (Platzhalter): links oben an der Wand, Szenen-Einheiten wie
- * `findSpot`, `h` über dem Boden. Die späten Funde stehen nebeneinander darauf.
+ * Das Wandbrett im Zimmer: links an der Wand, Szenen-Einheiten von der Mitte, `h` über dem
+ * Boden. Es hängt unter dem Bild und links neben den Blasen über Mochipo (im niedrigen Querformat verdecken sie es zum Teil), auf breiten
+ * Bildschirmen rechts vom Fenster; darum hängt es nicht an der Breite der Bühne. Die späten
+ * Funde stehen nebeneinander darauf.
  */
-export const SHELF = { x: -0.49, z: -0.3, h: 0.45, width: 0.3 } as const;
+export const SHELF = { x: -0.31, z: -0.3, h: 0.26, width: 0.27 } as const;
 
-export function shelfSpot(
-	find: LateFind,
-	reach: number,
-): { readonly x: number; readonly z: number; readonly h: number } {
+export function shelfSpot(find: LateFind): {
+	readonly x: number;
+	readonly z: number;
+	readonly h: number;
+} {
 	const index = LATE_FINDS.indexOf(find);
 	const step = SHELF.width / (LATE_FINDS.length - 1);
 	return {
-		x: SHELF.x * reach - SHELF.width / 2 + index * step,
+		x: SHELF.x - SHELF.width / 2 + index * step,
 		z: SHELF.z,
 		h: SHELF.h + ON_SHELF,
 	};

@@ -237,7 +237,7 @@ const PROP_FAINT = 0.02;
 /** Die Färbung der Figur wird erst neu gerechnet, wenn sich die Blässe um so viel geändert hat. */
 const PALE_STEP = 0.001;
 /** Ab dieser Geschwindigkeit klingt der Ball am Boden so laut, wie er kann (Welt je Sekunde). */
-const BALL_LOUD_SPEED = 2.5;
+const BALL_LOUD_SPEED = 3.2;
 /** Die Jubelmelodie kommt, wenn die neue Form zu sehen ist: nach diesem Anteil der Enthüllung. */
 const FANFARE_AFTER = 0.7;
 /** Funkeln nach einer neuen Form und bei den Vorboten einer Entwicklung. */
@@ -451,6 +451,8 @@ export function createStage(options: StageOptions): Stage {
 	let departed: string | true | undefined;
 	/** Mochipo ist ausgeblendet (Verstecken). */
 	let hiddenFigure = false;
+	/** Duckt sich im Versteck (`setDucked`). */
+	let ducked = false;
 
 	// --- Charakter und Stimmung ---
 	let mood: Mood = MOODS.content;
@@ -475,6 +477,8 @@ export function createStage(options: StageOptions): Stage {
 	let clipTime = 0;
 	let reaction: (Reaction & { until: number }) | undefined;
 	let idleIn = 4;
+	/** Bis hierhin keine Einfälle: Das frisch geschlüpfte Baby gibt erst seinen ersten Laut. */
+	let calmUntil = 0;
 	/** Bis hierhin beschäftigt sich jemand mit Mochipo; dann kommen Einfälle öfter. */
 	let attentiveUntil = 0;
 	/** Vorboten einer Entwicklung. */
@@ -1321,6 +1325,7 @@ export function createStage(options: StageOptions): Stage {
 		hatching = undefined;
 		bright = 0;
 		eggLight = 0;
+		calmUntil = time + HATCHED_STEPS.calm;
 		halt(rock);
 		const dome = worldNow().dome;
 		if (dome && shown) {
@@ -1448,7 +1453,9 @@ export function createStage(options: StageOptions): Stage {
 			watchedScreen ||
 			change ||
 			hiddenFigure ||
-			egg
+			ducked ||
+			egg ||
+			time < calmUntil
 		)
 			return;
 		// Schaut jemand zu und beschäftigt sich, kommen Einfälle doppelt so oft
@@ -1475,7 +1482,8 @@ export function createStage(options: StageOptions): Stage {
 			once ||
 			reaction ||
 			change ||
-			hiddenFigure
+			hiddenFigure ||
+			ducked
 		)
 			return;
 		anticipateIn -= seconds;
@@ -1512,6 +1520,7 @@ export function createStage(options: StageOptions): Stage {
 			else targets = overlayClip(targets, clip, once.time);
 		}
 		targets = calm(targets, motion);
+		if (ducked) targets = { ...targets, ...FEEL.duck, jump: 0, spin: 0 };
 		if (egg) {
 			once = undefined;
 			targets = {
@@ -1538,7 +1547,9 @@ export function createStage(options: StageOptions): Stage {
 		const springs = FEEL.springs;
 		springTo(
 			squash,
-			1 + (targets.squash - 1) * bounce + quirks.upright,
+			ducked
+				? targets.squash
+				: 1 + (targets.squash - 1) * bounce + quirks.upright,
 			(springs.squash.stiffness * heavy) / softness,
 			(springs.squash.damping * heavy) / softness,
 			seconds,
@@ -1674,13 +1685,15 @@ export function createStage(options: StageOptions): Stage {
 	function stepEffects(seconds: number, egg: boolean) {
 		for (const name of EFFECT_NAMES) {
 			const skipped = motion.skips.includes(name);
+			// Im Versteck funkelt und dampft nichts: Es verriete den richtigen Busch
 			const on =
 				!skipped &&
 				!egg &&
+				!ducked &&
 				(mood.effects.includes(name) ||
 					(reaction?.effects?.includes(name) ?? false));
 			const quiet =
-				skipped || egg || mood === MOODS.asleep
+				skipped || egg || ducked || mood === MOODS.asleep
 					? 0
 					: FEEL.quietEffects * (quirks.effects[name] ?? 0);
 			effectLevels.set(
@@ -2012,7 +2025,7 @@ export function createStage(options: StageOptions): Stage {
 		const { shadow, caustic } = shadowOf(
 			rig,
 			unit,
-			{ squash: squash.value, melt, jump },
+			{ squash: squash.value, melt, puff, jump },
 			girthScale(heft, 0).width,
 			darkness,
 		);
@@ -2556,6 +2569,9 @@ export function createStage(options: StageOptions): Stage {
 		},
 		setHidden(hidden) {
 			hiddenFigure = hidden;
+		},
+		setDucked(on) {
+			ducked = on;
 		},
 		reach: () => worldNow().right * FIGURE_SCALE,
 		sceneX: (clientX) => worldOf({ x: clientX, y: 0 }).x * FIGURE_SCALE,

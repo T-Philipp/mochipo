@@ -15,7 +15,7 @@ export interface Pose {
 	readonly lean: number;
 	/** Zerfließen, 0..1: flacher, unten breiter. */
 	readonly melt: number;
-	/** Aufplustern, 0..1. */
+	/** Aufplustern, 0..1; negativ macht sich Mochipo klein (im Versteck). */
 	readonly puff: number;
 	/** Höhe über dem Boden, in Körperhöhen. */
 	readonly jump: number;
@@ -194,16 +194,16 @@ export function deformPoint(
 	// Zerfließen: flacher, unten breiter
 	const meltWidth = 1 + 0.42 * pose.melt * (1 - h) ** 1.2;
 	const meltHeight = 1 - 0.38 * pose.melt;
-	const puffScale = 1 + 0.1 * pose.puff;
+	const puffed = puffScale(pose.puff);
 	const girth = girthScale(pose.girth, h);
 
 	let px =
 		rig.groundX +
-		relX * squashWidth * meltWidth * puffScale * girth.width +
+		relX * squashWidth * meltWidth * puffed * girth.width +
 		pose.lean * rig.width * h ** 1.6;
 	let py =
 		rig.groundY +
-		relY * pose.squash * meltHeight * puffScale * girth.height +
+		relY * pose.squash * meltHeight * puffed * girth.height +
 		pose.jump * rig.height;
 
 	if (grab) {
@@ -235,6 +235,9 @@ export function deformPoint(
 	spinPoint(rig, pose, out, offset);
 }
 
+/** Wie viel größer Aufplustern Mochipo macht, in Höhe und Breite. */
+export const puffScale = (puff: number) => 1 + 0.1 * puff;
+
 /**
  * Dreht einen schon verformten Punkt um die Mitte des Körpers, wie er gerade steht
  * (gestaucht, zerflossen, in der Luft), um `pose.spin` Umdrehungen; vorher kippelt er um
@@ -250,12 +253,12 @@ export function spinPoint(
 	rockPoint(rig, pose.rock, out, offset);
 	if (pose.spin === 0) return;
 	const meltHeight = 1 - 0.38 * pose.melt;
-	const puffScale = 1 + 0.1 * pose.puff;
+	const puffed = puffScale(pose.puff);
 	const girthHeight = girthScale(pose.girth, 0.5).height;
 	const centerY =
 		rig.groundY +
 		pose.jump * rig.height +
-		0.5 * rig.height * pose.squash * meltHeight * puffScale * girthHeight;
+		0.5 * rig.height * pose.squash * meltHeight * puffed * girthHeight;
 	const angle = -2 * Math.PI * pose.spin;
 	const cos = Math.cos(angle);
 	const sin = Math.sin(angle);

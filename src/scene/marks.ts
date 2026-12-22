@@ -6,7 +6,7 @@
  */
 import { clamp } from "../core/math";
 import { type Color, lightened } from "./color";
-import type { Rig } from "./deform";
+import { puffScale, type Rig } from "./deform";
 import type { Point } from "./figure";
 import { mix, smoothstep } from "./math";
 
@@ -63,19 +63,20 @@ export interface Patch {
 }
 
 /**
- * Schatten und Schimmer unter Mochipo. `squash`, `melt`, `jump`: die Haltung, `girthWidth`: wie
+ * Schatten und Schimmer unter Mochipo. `squash`, `melt`, `puff`, `jump`: die Haltung, `girthWidth`: wie
  * breit das Gewicht macht, `darkness`: wie dunkel der Raum ist (0..1).
  */
 export function shadowOf(
 	rig: Rig,
 	unit: number,
-	pose: { squash: number; melt: number; jump: number },
+	pose: { squash: number; melt: number; puff: number; jump: number },
 	girthWidth: number,
 	darkness: number,
 ): { shadow: Patch; caustic: Patch } {
 	const widthFactor =
 		(1 / Math.sqrt(Math.max(SHADOW.squash, pose.squash))) *
 		(1 + SHADOW.melt * pose.melt) *
+		puffScale(pose.puff) *
 		girthWidth;
 	const lift = Math.min(1, Math.max(0, pose.jump) / SHADOW.jump);
 	const halfWidth =

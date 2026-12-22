@@ -56,8 +56,13 @@ export const FEEL = {
 		hit: 2.4,
 		hitLean: 3,
 		/** Ab diesem Tempo trifft ein Ball mit voller Wucht (Welt je Sekunde). */
-		hitSpeed: 3,
+		hitSpeed: 3.9,
 	},
+	/**
+	 * Geduckt im Versteck: etwas flacher und im Ganzen kleiner (`puff` −3 sind 70 %). Nur flacher
+	 * machen genügt nicht: Dann wird Mochipo breiter und schaut seitlich hinter dem Busch hervor.
+	 */
+	duck: { squash: 0.9, puff: -3 },
 	/** Wellen über den Körper: Stärke beim Antippen und bei einem Treffer (mal Größe der Figur), Dauer. */
 	ripples: { tap: 0.022, hit: 0.03, seconds: 1.5 },
 	/** Größte Auslenkung der Delle und ihr Radius, in Körperbreiten. */
@@ -91,11 +96,11 @@ export const FEEL = {
 	/** So viel später kommt der Laut einer Stimmung und der einer Reaktion (Sekunden). */
 	cueDelay: { mood: 0.12, reaction: 0.05 },
 	/** Ein Tipp: Der Finger hat sich höchstens so weit bewegt (Bildkoordinaten). */
-	tapSlop: 0.02,
+	tapSlop: 0.026,
 	/** Antippen ohne Finger trifft so weit neben der Mitte (Körperbreiten): Das Ei kippelt dann in eine Richtung. */
 	petAside: 0.2,
 	/** Einem Gegenstand schaut Mochipo nach, wenn er schneller ist (Welt je Sekunde). */
-	followSpeed: 0.25,
+	followSpeed: 0.32,
 	/** Ein neuer Bewegungs-Charakter zeigt nach so vielen Sekunden seinen ersten Einfall. */
 	firstIdea: 1.5,
 	/** So lange nach der letzten Beschäftigung kommen Einfälle öfter (Sekunden). */

@@ -71,7 +71,7 @@ Eine Sprache für alles, was über der Szene liegt. Die Werte stehen als Variabl
 - **Handy:** Das Spiel füllt den Bildschirm ohne Rahmen; oben die Gelee-Knöpfe (zurück ins Zimmer, Herz für den Status, Koffer im Urlaubs-Modus, Album, Einstellungen), unten die Blasen.
 - **Desktop:** Die Szene füllt die ganze Fläche, auf breiten Bildschirmen sieht man mehr vom Raum statt eines Rahmens (Philipps Tendenz, den gegebenen Platz zu nutzen). Figur und Bedienung behalten ihre Größe relativ zur Szenen-Einheit; die Blasen stehen in einer mittleren Spalte, so breit wie ein Handy im Hochformat. Ab 900 px Breite im Querformat stehen die Knöpfe oben in den Ecken des Fensters, 64 statt 52 px groß. Karten öffnen sich neben der Figur, wenn Platz ist. Kein Kasten im Hochformat auf dem Desktop; Spiele nutzen die ganze Breite.
 - **Querformat auf dem Handy:** Die Fläche ist niedrig, die Blasen stehen am rechten Rand senkrecht untereinander.
-- **Größe der Figur:** Das Bild der Figur nimmt 72 % der Szenenbreite ein (`FIGURE_SCALE` in `src/scene/layout.ts`); der Körper der großen Form misst damit etwa die halbe Breite. Bei voller Breite wäre von der Umgebung nichts zu sehen (Philipp). Platzhalter bis nach der Testwoche.
+- **Größe der Figur:** Das Bild der Figur nimmt 56 % der Szenenbreite ein (`FIGURE_SCALE` in `src/scene/layout.ts`); der Körper misst damit beim Baby 24 %, in der Jugend 34 %, bei Erwachsenen 39 % der Breite. Alle Stufen haben denselben Maßstab, damit das Wachsen sichtbar bleibt. Gegenstände sind gegenüber Mochipo etwas größer (`PROP_SCALE`), die Büsche noch einmal mehr (`PROP_EXTRA`). Gründe im Entscheidungslog, „Größe der Figur“.
 
 ## Klang
 
@@ -124,7 +124,7 @@ Die Reifeform (Erblühen) läuft genauso, mit rosa Pünktchen und Blüten statt 
 
 **Baden**
 
-Flecken (Matsch, Gras, Krümel) liegen auf dem Gelee. Im Bad schrubbt man mit dem Schwamm: Gemeint ist immer der Fleck, der dem Schwamm am nächsten ist; zwei, drei kurze Striche reichen, sie zählen zusammen, auch wenn der Finger absetzt. Der geschrubbte Fleck verblasst sichtbar und liegt dabei über dem Schaum. Beim Rubbeln wachsen Schaumhäufchen auf Mochipo, es kneift die Augen zusammen, die Häufchen wandern mit und zerplatzen beim Abspülen; ein Tipp auf einen Fleck wäscht ihn auch. Nach dem letzten Fleck steigen Seifenblasen auf, und Mochipo freut sich. Hat man nachgegeben, als es nicht baden wollte, lässt es sich eine Weile nicht waschen: Es schiebt den Schwamm aus der Hand weg und schmollt im Bad, deutlich anders als das echte Quengeln.
+Flecken (Matsch, Gras, Krümel) liegen auf dem Gelee. Im Bad schrubbt man mit dem Schwamm: Gemeint ist immer der Fleck, der dem Schwamm am nächsten ist; zwei, drei kurze Striche reichen, sie zählen zusammen, auch wenn der Finger absetzt. Der geschrubbte Fleck verblasst sichtbar und liegt dabei über dem Schaum. Beim Rubbeln wachsen Schaumhäufchen auf Mochipo, es kneift die Augen zusammen, die Häufchen wandern mit und zerplatzen beim Abspülen; ein Tipp auf einen Fleck wäscht ihn auch. Nach dem letzten Fleck steigen Seifenblasen auf, und Mochipo freut sich. Will Mochipo nicht baden, weicht es schon bei der ersten Berührung aus, stößt den Schwamm weg und quengelt. Hat man nachgegeben, als es nicht baden wollte, lässt es sich eine Weile nicht waschen: Es schiebt den Schwamm aus der Hand weg und schmollt im Bad, deutlich anders als das echte Quengeln.
 
 **Kunststücke üben**
 

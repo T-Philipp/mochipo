@@ -34,7 +34,7 @@ Was man von Mochipo sieht und hört. Hintergründe sind Bilder im Dokument, dar�
 | `music.ts` | Musik der großen Momente als Daten mit festen Tonhöhen: Aufbau, Höhepunkt, Jubel, Willkommen, Altwerden, Knacken und Klopfen am Ei, das Wiegenlied zum Abschied und die Dinge der Welt (Lichtschalter, Ball am Boden, Rubbeln; `world` in `audio.ts`). Gespielt von einer Spieluhr über einem Klangteppich, erzeugt in `audio.ts` (`music`) (rein) |
 | `backdrops/` | Hintergründe als Vektorbilder: Zimmer, Küche, Bad, Wiese, je mit und ohne Licht (`-dark`); erzeugt von `npm run backdrops` (`tools/backdrops.ts`), nicht von Hand ändern |
 
-Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder und die Gegenstände) und entstehen mit `sh blender/figuren.sh`. Gegenstände zeigt die Bühne um `PROP_SCALE` (`layout.ts`) größer als in Blender-Größe.
+Die Bilder der Figuren liegen in `public/figuren/` (je Figur ein Ordner, dazu die Effekt-Bilder und die Gegenstände) und entstehen mit `sh blender/figuren.sh`. Gegenstände zeigt die Bühne um `PROP_SCALE` (`layout.ts`) größer als in Blender-Größe, einzelne noch einmal mehr (`PROP_EXTRA`, der Busch).
 
 Regeln: Der Kern kennt keine Darstellung. Den Zustand des Kerns lesen in der Szene nur `expression.ts`, `quirks.ts` und `heft.ts`. Eine Bühne für alle Figuren; eine Figur lädt, sobald sie gezeigt werden soll, und bleibt, bis die Oberfläche sie freigibt. Was sich ohne Zustand der Bühne rechnen lässt, steht in reinen Modulen mit Tests; `stage.ts` hält den Zustand und zeichnet. Zittern, Farben und Maße als Daten, nichts fest im Zeichen-Code.
 
