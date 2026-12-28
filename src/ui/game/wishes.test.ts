@@ -56,10 +56,13 @@ describe("Wunsch „üben?“", () => {
 		).toBe(true);
 	});
 
-	it("bietet das Küchenspiel erst ab der Jugend an, die anderen Spiele immer", () => {
+	it("bietet das Küchenspiel ab der Jugend an, den Spiegel ab erwachsen, die anderen immer", () => {
 		expect(gameAt("recipe", "child")).toBe(false);
 		expect(gameAt("recipe", "teen")).toBe(true);
 		expect(gameAt("recipe", "senior")).toBe(true);
+		expect(gameAt("mirror", "teen")).toBe(false);
+		expect(gameAt("mirror", "adult")).toBe(true);
+		expect(gameAt("mirror", "senior")).toBe(true);
 		for (const game of ["hide", "blossoms", "bubbles", "tricks"] as const)
 			expect(gameAt(game, "baby"), game).toBe(true);
 	});

@@ -132,13 +132,24 @@ Flecken (Matsch, Gras, Krümel) liegen auf dem Gelee. Im Bad schrubbt man mit de
 2. Drei Versuche. Jedes Mal holt Mochipo Schwung und sinkt langsam tief ein. Ein Ring um Mochipo zieht sich zusammen und leuchtet gelb, wenn der richtige Moment da ist (0,9 bis 1,75 s, `BALANCE.tricks.moment`). Tippen irgendwo oder die Leertaste hilft.
 3. Getroffen: Das Kunststück gelingt so gut, wie Mochipo es schon kann – am ersten Tag wackelig, dann fast, am Ende sitzt es. Mochipo freut sich auf jeder Stufe; wie wackelig es war, zeigen nur Bewegung und Laut (Philipp: Spiralaugen nach einem Treffer sähen aus wie ein Fehler). Verpasst: Mochipo plumpst kichernd zur Seite. Oben zählen drei Punkte mit (grün getroffen, grau verpasst).
 4. Ab zwei Treffern zählt die Übung für heute: eine Zeile „Purzelbaum: 1 von 3 Tagen geübt“, nach dem letzten Tag „Purzelbaum gelernt!“ mit Herzen. Sonst „Fast geschafft! Gleich noch mal?“. Danach geht Üben weiter, nur zum Spaß.
-5. Gelernte Kunststücke zeigt Mochipo manchmal von sich aus, wenn man es in Ruhe lässt, und sie stehen auf der Erinnerungskarte („Es konnte Purzelbaum und Pfannkuchen.“).
+5. Ist alles gelernt, was gerade dran ist, startet ein Tipp auf die Matte die Kür des Tages („Die Kür von heute“): drei bis fünf Kunststücke hintereinander, oben ein Punkt je Schritt. Mochipo holt immer schneller Schwung, der Ring leuchtet immer kürzer (`BALANCE.tricks.recital`). Ein Fehler ist erlaubt. Die erste geschaffte am Tag: Sterne, Herzen und „Kür geschafft! Morgen gibt es eine neue.“; danach nur zum Spaß.
+6. Gelernte Kunststücke zeigt Mochipo manchmal von sich aus, wenn man es in Ruhe lässt, und sie stehen auf der Erinnerungskarte („Es konnte Purzelbaum und Pfannkuchen.“).
 
 Die Kunststücke passen zum Gelee-Körper: Purzelbaum (dreht sich einmal um sich selbst), Pfannkuchen (ganz platt, dann ploppt es hoch), Sternsprung (hoch hinaus, aufgeplustert, mit Funkeln; ab der Jugend), für Erwachsene Turm (mit Anstrengung, `> <`), Wackeltanz und Doppelsalto.
 
+**Spiegelspiel**
+
+1. Im Bad eines erwachsenen Mochipo ist der runde Spiegel antippbar; Mochipo wünscht sich das Spiel auch (Gedankenblase mit Spiegel).
+2. Mochipo macht kurz ein Gesicht mit dem Laut dazu („Schau genau hin!“) und schaut dann neutral. Zuerst sind es Gefühle, die es auch sonst zeigt, mit dem Können Grimassen, die dem Gesicht davor ähneln; die Gesichter sind dann auch kürzer zu sehen (`BALANCE.mirror`).
+3. „Mach es nach!“: Ein Tipp auf die Augen oder den Mund wechselt sie an Mochipo selbst, kleine Pfeile am Rand zeigen, wo. Der Spiegel leuchtet und trägt einen Haken; ein Tipp darauf heißt „fertig“.
+4. Richtig: Mochipo hüpft und kichert. Falsch: Es zeigt das richtige Gesicht noch einmal. Zähler und Zeile stehen unter dem Spiegel.
+5. Nach einem Sieg die Zugabe „Und jetzt dein eigenes Gesicht!“: Mochipo sieht das erfundene Gesicht im Spiegel und freut sich, lacht oder wird getröstet. Ohne Folgen; tut 20 Sekunden niemand etwas, ist sie vorbei.
+
+Spiralaugen und Wellenmund kommen nicht vor, so sieht Mochipo krank aus. Feuchte Augen haben im Spiel immer Kullertränen (Effekt `weep`), sonst sind sie von offenen kaum zu unterscheiden.
+
 **Kein „fertig“ bei vollen Blasen**
 
-- Solange heute für das Kunststück, das gerade dran ist, noch eine Übung zählt, funkeln zwei kleine gelbe Sterne über der Turnmatte.
+- Solange heute für das Kunststück, das gerade dran ist, noch eine Übung zählt oder die Kür noch aussteht, funkeln zwei kleine gelbe Sterne über der Turnmatte.
 - Einmal am Tag fragt Mochipo von sich aus mit einem Wunsch „üben?“ (Gedankenblase mit der Matte); antippen startet die Übung.
 - Nach etwa jeder zweiten Begrüßung zeigt Mochipo ein gelerntes Kunststück, bevor das Ereignis kommt.
 - Keine fünfte Blase; Philipp hat es so angesehen und gelassen.

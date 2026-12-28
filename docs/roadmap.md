@@ -161,8 +161,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 - [x] Außer der Reihe (Philipp, 2026-12-22): Alle Formen auf rund 78 % verkleinert, Büsche größer, Mochipo macht sich im Versteck klein; dazu Sträuben beim Baden sofort, Wandbrett unter dem Bild, erster Laut des Babys. Von Philipp freigegeben
 - [x] Außer der Reihe (Philipp, 2026-12-22): Spiele anspruchsvoller und mehr Leben im Zimmer – „Blüten fangen“ wird immer schneller, „Verstecken“ als Hütchenspiel, Ketten bei „Seifenblasen“, Können gespeichert, neue Einfälle im Zimmer, Himmel der Wiese nach der Uhrzeit. Von Philipp freigegeben
-- [ ] Außer der Reihe (Philipp, 2026-12-28) · in Arbeit · Claude Code · 2026-12-28: Kür des Tages auf der Turnmatte, sobald alles gelernt ist, was gerade dran ist
-- [ ] Außer der Reihe (Philipp, 2026-12-28) · in Arbeit · Claude Code · 2026-12-28: Spiegelspiel im Bad für Erwachsene
+- [x] Außer der Reihe (Philipp, 2026-12-28): Kür des Tages auf der Turnmatte, sobald alles gelernt ist, was gerade dran ist
+- [x] Außer der Reihe (Philipp, 2026-12-28): Spiegelspiel im Bad für Erwachsene (Regelversion 17)
 - [ ] Ende von „Blüten fangen“ entschieden: spätestens nach 45 Sekunden Schluss (Annahme), oder nur nach drei verpassten
 
 ---
@@ -190,7 +190,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Platzhalter von Szene und Oberfläche mit den Rückmeldungen eingestellt: Dauer der Momente, Begrüßung, Größen und Takte außerhalb von `balance.ts`
 - [ ] Bedürfnis-Blasen nach der Testwoche bewertet: nötig, ändern oder weglassen (`docs/entscheidungen.md`, „Vier Bedürfnis-Blasen“)
 - [ ] Übrige Beobachtungen in `docs/stand.md` durchgegangen, je beheben oder streichen (Glühwürmchen, Klang und Bedienung, zwei Uhren, Installationshinweis in zwei Fenstern, Karten im niedrigen Fenster und im Querformat, Challenge nur bei Bildern)
-- [ ] Schwierigkeit der Spiele mit den Rückmeldungen eingestellt (`minigame`, `hideAndSeek`, `bubbles` in `balance.ts`): Philipp will keine Änderungen, die Spiele leichter machen (`docs/feedback.md`)
+- [ ] Schwierigkeit der Spiele mit den Rückmeldungen eingestellt (`minigame`, `hideAndSeek`, `bubbles`, `mirror`, `tricks.recital` in `balance.ts`): Philipp will keine Änderungen, die Spiele leichter machen (`docs/feedback.md`)
 
 ### M5.2 Push-Nachrichten: Entscheidung nach der Testwoche
 

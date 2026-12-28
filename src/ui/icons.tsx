@@ -52,6 +52,32 @@ export const IconClean = () => (
 	</Icon>
 );
 
+/** Runder Spiegel mit Gesicht: das Spiegelspiel. */
+export const IconMirror = () => (
+	<Icon>
+		<circle cx="12" cy="10.5" r="7.5" fill="none" />
+		<path d="M12 18v3.5M8.5 21.5h7" fill="none" />
+		<circle cx="9.4" cy="9.3" r="1.1" stroke="none" />
+		<circle cx="14.6" cy="9.3" r="1.1" stroke="none" />
+		<path d="M9.2 12.4a3 2.6 0 0 0 5.6 0" fill="none" />
+	</Icon>
+);
+
+/** Haken: So soll es sein. */
+export const IconCheck = () => (
+	<Icon>
+		<path d="M5 12.8l4.6 4.6L19 7.6" fill="none" />
+	</Icon>
+);
+
+/** Pfeil im Kreis: weiter zum nächsten. */
+export const IconTurn = () => (
+	<Icon>
+		<path d="M18.5 12a6.5 6.5 0 1 1-2-4.7" fill="none" />
+		<path d="M17.2 3.8v4h-4" fill="none" />
+	</Icon>
+);
+
 /** Mond: Schlaf. */
 export const IconSleep = () => (
 	<Icon>

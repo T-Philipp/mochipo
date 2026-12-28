@@ -751,7 +751,8 @@
  * oder trifft den richtigen Moment, statt es zu streicheln.
  */
 .blossom-field,
-.trick-field {
+.trick-field,
+.mirror-shield {
 	position: fixed;
 	inset: 0;
 	z-index: 4;
@@ -996,6 +997,112 @@
 	to {
 		transform: translate(-50%, -50%) scale(1.05);
 	}
+}
+
+/*
+ * Spiegelspiel im Bad. Der Spiegel ist im Hintergrund gemalt (`tools/backdrops.ts`: Mitte
+ * y = 78, Radius 20 bei 100 je Einheit; die Figur steht auf y = 166). Der Knopf liegt genau darauf.
+ */
+.mirror {
+	position: fixed;
+	left: 50%;
+	top: calc(var(--ground) - var(--unit) * 0.88);
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	width: calc(var(--unit) * 0.4);
+	height: calc(var(--unit) * 0.4);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--ink);
+	transform: translate(-50%, -50%);
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.mirror:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
+/* In der Runde liegt er über dem Schild, das Tipps auf Mochipo abfängt */
+.mirror-shield ~ .mirror {
+	z-index: 5;
+}
+
+/* Während Mochipo dran ist, bleibt er im Dokument und behält den Fokus */
+.mirror[aria-disabled="true"] {
+	cursor: default;
+}
+
+/* Man ist dran: Der Spiegel leuchtet und zeigt einen Haken */
+.mirror[data-ready] {
+	box-shadow:
+		0 0 0 4px rgb(255 214 102),
+		0 0 24px 6px rgb(255 226 130 / 0.7);
+}
+
+.mirror svg {
+	width: 44%;
+	height: 44%;
+	stroke-width: 2.6;
+}
+
+/* Zähler und Zeile stehen unter dem Spiegel, damit er frei bleibt */
+.mirror-head {
+	position: fixed;
+	left: 50%;
+	top: calc(var(--ground) - var(--unit) * 0.65);
+	z-index: 6;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	width: max-content;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.mirror-head .trick-count {
+	position: static;
+	translate: none;
+}
+
+/* Augen und Mund: zwei Knöpfe über Mochipos Gesicht, das Zeichen sitzt am rechten Rand */
+.mirror-part {
+	position: fixed;
+	z-index: 5;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.mirror-part:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: -3px;
+	border-radius: 18px;
+}
+
+.mirror-part svg {
+	position: absolute;
+	top: 50%;
+	left: 100%;
+	width: 34px;
+	height: 34px;
+	padding: 5px;
+	border: 2.5px solid var(--ink);
+	border-radius: 50%;
+	background: var(--cloud);
+	translate: -30% -50%;
+}
+
+.mirror-part:active svg {
+	scale: 0.9;
 }
 
 /* Jubel an runden Lebenstagen: eine kleine Zeile oben, an der Stelle der Zähler */

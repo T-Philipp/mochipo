@@ -5,7 +5,7 @@
 ## Aktueller Stand
 
 - **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“, M4.3 „Großes Aufräumen vor der Testwoche“ und M4.4 „Doku entdoppeln“ sind erledigt, alle Punkte „Vorher“ unter P4 auch. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
-- **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel, die Wiese mit Morgenrot und Abendrot), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“ und „Rezept“, Kunststücke, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
+- **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel, die Wiese mit Morgenrot und Abendrot), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“, „Rezept“ und das Spiegelspiel, Kunststücke mit Kür des Tages, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
   - unter P4: Ende von „Blüten fangen“ (Annahme: spätestens nach 45 Sekunden)
   - in M5.1: Sperrfrist der Pause; die übrigen offenen Fragen unten eilen nicht
@@ -18,7 +18,7 @@
   - **Emotionen erklären das Spiel:** Mochipo zeigt die Folgen jeder Handlung, ein Wiki ist nicht nötig. Der Tod bleibt für die, die es bewusst ignorieren; der Weg dahin soll unterhaltsam sein (etwa „beleidigt“).
   - **Hinterfragen statt festnageln:** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten, wenn sie anstehen und er das Ergebnis sehen kann, weil sich Balancing und Details bis Version 1 noch oft ändern.
 - **Code:** Jeder Ordner unter `src/` sowie `blender/` und `tools/` hat eine `README.md` mit seinen Dateien, der Technik und ihren Stolperstellen; Architektur und Betrieb stehen in `README.md`.
-  - `src/core/` Spielkern, rein (Regelversion 16; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
+  - `src/core/` Spielkern, rein (Regelversion 17; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
   - `src/scene/` Szene in WebGL 2: Bühne, Figuren, Ausdruck, Effekte, Klang und Musik; Hintergründe als SVG in `src/scene/backdrops/`
   - `src/ui/` App: Hauptbildschirm `screens/Home.tsx`; Status, Gefährten und Einstellungen als Karten (`nav.ts`); Sitzung, Regie, Spiele, Wünsche, Essen, Baden usw. in `src/ui/game/`
   - `src/store/` Speicher (IndexedDB über `idb`), `src/sw/` Service Worker (gebaut als `/sw.js`), `src/i18n/` Texte (`de.ts` ist die Referenz)
@@ -168,6 +168,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
+
+- **2026-12-28 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Kür des Tages und Spiegelspiel** · War auf der Turnmatte alles gelernt, zeigte sie nur noch ein Kunststück, ohne jede Wirkung. Jetzt gibt es dann jeden Tag eine andere Kür, die von Schritt zu Schritt schneller wird (`Pet.recitalDay`). Im Bad startet der gemalte Spiegel für Erwachsene ein neues Spiel: Gesichter an Augen und Mund nachstellen, nach einem Sieg ein eigenes erfinden. Regelversion 17 wegen des neuen Eintrags im Katalog; der Simulator weicht leicht ab, weil seine Bots als Erwachsene ein Spiel mehr zur Wahl haben. Ein frischer Subagent prüfte, alle Befunde behoben: Solange Mochipo im Spiegelspiel ein Gesicht hält, ruhen Stimmung und andere Reaktionen (`pose` in `director.ts`); feuchte Augen kullern Tränen (`weep`); die Kür zählt für den Tag, an dem sie begann. Beide Spiele im Browser mit einem Skript durchgespielt (390, 320 und 1.280 px breit), Zeiten der Kür nachgemessen; nicht am Gerät, der End-to-End-Test lief nicht · offen: Schwierigkeit beider Spiele (M5.1)
 
 - **2026-12-22 · Claude Code (Opus, Arbeits-Mac) · Regeln für Stores und öffentliche Spiele nachgelesen** · Ergebnis in `docs/konzept.md` („Spätere Versionen“) und `docs/entscheidungen.md`; Text „Info und Datenschutz“ in den Einstellungen ergänzt, der Absatz zu den Rechten danach gekürzt, Wortlaut von Philipp freigegeben · offen: wann die Übersetzungen kommen; Vercels Vertrag zur Auftragsverarbeitung im Hobby-Tarif
 

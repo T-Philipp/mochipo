@@ -27,6 +27,7 @@ import { HomeTop } from "../game/HomeTop";
 import { InstallCard, useInstallHint } from "../game/InstallHint";
 import { MIDDLE, startLife } from "../game/life";
 import { MemoryCard } from "../game/MemoryCard";
+import { MirrorButton, MirrorField, useMirror } from "../game/MirrorField";
 import { favoriteOf, mealOf } from "../game/meals";
 import { Needs } from "../game/NeedBubble";
 import {
@@ -57,7 +58,7 @@ import { vacationDaysLeft } from "../game/status";
 import { Timelapse } from "../game/Timelapse";
 import { TrickField, useTricks } from "../game/TrickField";
 import { useTimers } from "../game/timers";
-import { currentTrick, learned, pickShow, practisedOn } from "../game/tricks";
+import { learned, matOpen, pickShow } from "../game/tricks";
 import { Wish } from "../game/Wish";
 import { gameAt } from "../game/wishes";
 import { ROOT, type ScreenProps } from "../nav";
@@ -115,12 +116,16 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 	const tricks = useTricks(game, here === HOME && canPlayNow);
 	// Küchenspiel „Rezept“ ab der Jugend
 	const recipe = useRecipe(game, here === "kitchen" && canPlayNow);
+	// Spiegelspiel im Bad für Erwachsene
+	const mirror = useMirror(game, here === "bath" && canPlayNow);
+	const mirrorHere = state !== undefined && gameAt("mirror", state.stage);
 	const playing =
 		blossoms.round !== undefined ||
 		hide.round !== undefined ||
 		bubbles.round !== undefined ||
 		tricks.round !== undefined ||
-		recipe.round !== undefined;
+		recipe.round !== undefined ||
+		mirror.round !== undefined;
 	// Einmaliger Hinweis aufs Installieren: im Zimmer, ohne Screen darüber, ohne Spiel, ohne
 	// großen Moment oder Abschied, und nur, solange Mochipo lebt
 	const installHint = useInstallHint(
@@ -169,16 +174,15 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 	const events = useEvents(game, here, free, () => wishShown.current);
 	// Während ein Gast da ist, bleibt Mochipo bei ihm, statt eigene Einfälle zu haben
 	if (events.current) lifeReady.value = false;
-	// Kunststücke: Heute zählt noch eine Übung? Dann funkelt die Matte, und Mochipo fragt
+	// Kunststücke: Heute zählt noch eine Übung oder die Kür? Dann funkelt die Matte, und Mochipo fragt
 	// einmal am Tag von sich aus „üben?“
 	const today = state && pet ? dayOf(state, pet) : -1;
-	const trickToday = state && pet ? currentTrick(pet.tricks, state) : undefined;
 	const practiceOpen =
 		here === HOME &&
 		canPlayNow &&
 		!state.whining &&
-		trickToday !== undefined &&
-		!practisedOn(pet?.tricks, trickToday, today);
+		pet !== undefined &&
+		matOpen(pet, state, today);
 	const askedToday = practiceAskedOn(game) === today;
 	// Mochipos Wünsche; ein Tipp auf einen Spiel-Wunsch startet das Spiel des Orts
 	const wishes = useWishes(
@@ -188,7 +192,10 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 		here === "meadow"
 			? { hide: () => hide.start(), blossoms: () => blossoms.start() }
 			: here === "bath"
-				? { bubbles: () => bubbles.start() }
+				? {
+						bubbles: () => bubbles.start(),
+						...(mirrorHere ? { mirror: () => mirror.start() } : {}),
+					}
 				: here === "kitchen"
 					? state && gameAt("recipe", state.stage)
 						? { recipe: () => recipe.start() }
@@ -519,6 +526,10 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 			{tricks.round && <TrickField game={game} tricks={tricks} />}
 			{recipe.round && (
 				<RecipeField game={game} recipe={recipe} top={wishTop} />
+			)}
+			{mirror.round && <MirrorField game={game} mirror={mirror} />}
+			{here === "bath" && mirrorHere && canPlayNow && !playing && (
+				<MirrorButton onPress={mirror.start} />
 			)}
 			{events.current && !playing && (
 				<EventField game={game} events={events} top={wishTop} />

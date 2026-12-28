@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { weightBand } from "../../core/weight";
 import { t } from "../../i18n";
 import { WISH_GRANTED } from "../../scene/reactions";
-import { IconHeart } from "../icons";
+import { IconHeart, IconMirror } from "../icons";
 import type { Game } from "./game";
 import { ItemSymbol } from "./ItemSymbol";
 import { NoButton } from "./NoButton";
@@ -136,6 +136,7 @@ const ICONS: Readonly<Record<WishId, () => preact.JSX.Element>> = {
 	snack: () => <ItemSymbol id="snack" />,
 	practice: () => <ItemSymbol id="mat" />,
 	recipe: () => <ItemSymbol id="pot" />,
+	mirror: IconMirror,
 };
 
 /** Die Gedankenblase über Mochipo. */

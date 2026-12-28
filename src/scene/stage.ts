@@ -489,7 +489,7 @@ export function createStage(options: StageOptions): Stage {
 	let repeating: CueName | undefined;
 	let loopsHeard = 0;
 	/** Laufende einmalige Animation (Hüpfer, Wackeln); danach geht es mit der Stimmung weiter. */
-	let once: { clip: ClipName; time: number } | undefined;
+	let once: { clip: ClipName; time: number; pace: number } | undefined;
 	let clipTime = 0;
 	let reaction: (Reaction & { until: number }) | undefined;
 	let idleIn = 4;
@@ -716,12 +716,12 @@ export function createStage(options: StageOptions): Stage {
 		grabOrigin = undefined;
 	}
 
-	function playOnce(clip: ClipName) {
+	function playOnce(clip: ClipName, pace = 1) {
 		// Läuft dieselbe Animation schon, nicht neu starten: Sonst bricht ein Hüpfer mitten im Sprung ab
 		if (once?.clip === clip) return;
 		for (const { cue, at } of CLIP_CUES[clip] ?? [])
-			sound.play(cue, voice, at / voice.tempo);
-		once = { clip, time: 0 };
+			sound.play(cue, voice, at / (voice.tempo * pace));
+		once = { clip, time: 0, pace };
 	}
 
 	function react(next: Reaction) {
@@ -729,7 +729,7 @@ export function createStage(options: StageOptions): Stage {
 		// Ein Auge auf: gleich setzen, sonst blitzt das zufallende Auge kurz auf
 		if (next.lids) [winkLeft, winkRight] = next.lids;
 		if (next.sound) sound.play(next.sound, voice, FEEL.cueDelay.reaction);
-		if (next.clip) playOnce(next.clip);
+		if (next.clip) playOnce(next.clip, next.pace);
 	}
 
 	/**
@@ -1533,7 +1533,7 @@ export function createStage(options: StageOptions): Stage {
 		const softness = character.softness * quirks.softness;
 		let targets = sampleClip(CLIPS[mood.clip], clipTime);
 		if (once) {
-			once.time += seconds * tempo;
+			once.time += seconds * tempo * once.pace;
 			const clip = CLIPS[once.clip];
 			if (once.time >= clip.duration) once = undefined;
 			else targets = overlayClip(targets, clip, once.time);
@@ -1709,7 +1709,7 @@ export function createStage(options: StageOptions): Stage {
 				!skipped &&
 				!egg &&
 				!ducked &&
-				(mood.effects.includes(name) ||
+				((!reaction?.alone && mood.effects.includes(name)) ||
 					(reaction?.effects?.includes(name) ?? false));
 			const quiet =
 				skipped || egg || ducked || mood === MOODS.asleep

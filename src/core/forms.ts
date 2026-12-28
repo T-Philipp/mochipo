@@ -294,6 +294,15 @@ export function catalogFrom(balance: Balance): Catalog {
 				keepsWeight: true,
 				feeds: { gourmet: likes.full },
 			},
+			// Spiegelspiel im Bad: etwas Neues für die lange Erwachsenenzeit. Gefühle nachmachen ist
+			// Nähe; keine Bewegung, darum bleibt das Gewicht
+			{
+				id: "mirror",
+				kind: "play",
+				from: "adult",
+				keepsWeight: true,
+				feeds: { cuddly: likes.full },
+			},
 			{ id: "toy", kind: "toy", generic: true, feeds: { nimble: likes.full } },
 			{ id: "ball", kind: "toy", feeds: { nimble: likes.full } },
 			// Kunststücke ab den Stufen wie in `src/ui/game/tricks.ts` (ein Test hält beides gleich)

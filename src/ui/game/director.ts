@@ -159,6 +159,12 @@ export interface Director {
 	/** Eine kurze Reaktion ohne Pflege (Spiele, Wünsche, Mochipos Einfälle). */
 	react(reaction: Reaction): void;
 	/**
+	 * Mochipo hält dieses Gesicht, bis das nächste kommt (Spiegelspiel); `undefined` gibt es
+	 * frei. So lange ruhen Stimmung und alle anderen Reaktionen, auch die Effekte der Stimmung:
+	 * Sonst verdeckte ein Fund oder eine Träne, was man nachmachen soll.
+	 */
+	pose(reaction: Omit<Reaction, "seconds"> | undefined): void;
+	/**
 	 * Freude beim Spielen ohne Eintrag: jedes Mal etwas anders, je Charakter. Sagt, wie lange
 	 * sie dauert und ob Mochipo den Ball zurückschubsen will.
 	 */
@@ -169,7 +175,7 @@ export interface Director {
 		readonly tidiesBall: boolean;
 	};
 	/**
-	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen, Rezept): ins Log nur,
+	 * Ende einer Spielrunde (Blüten fangen, Verstecken, Seifenblasen, Rezept, Spiegel): ins Log nur,
 	 * wenn die Laune nicht voll ist, sonst Freude oder kurze Enttäuschung. Ein Sieg wird
 	 * zuletzt gemeldet, sonst überschreibt der Eintrag der Runde ihn (Fundstücke).
 	 */
@@ -297,6 +303,8 @@ export function createDirector(
 	let shownMood: MoodName | undefined;
 	/** Solange eine Reaktion läuft, wartet ein Stimmungswechsel. */
 	let busyUntil = 0;
+	/** Mochipo hält ein Gesicht (`pose`): Nichts anderes redet dazwischen. */
+	let posing = false;
 	/** Ein Moment läuft: Bis er vorbei ist, bleibt die Figur, wie sie ist. */
 	let playing = false;
 	/**
@@ -394,6 +402,8 @@ export function createDirector(
 	 * Verbeugung): wartet, bis keine Reaktion mehr läuft – etwa das Loben.
 	 */
 	function whenFree(reaction: Reaction) {
+		// Hält Mochipo ein Gesicht, ist der Anlass danach vorbei: Dann entfällt sie
+		if (posing) return;
 		const wait = busyUntil - performance.now();
 		if (wait > 0) later(() => whenFree(reaction), wait + 50);
 		else {
@@ -408,8 +418,27 @@ export function createDirector(
 		Math.random() < habitChance(session.state.value?.discipline ?? 0);
 
 	function react(reaction: Reaction) {
+		if (posing) return;
 		busyUntil = performance.now() + reaction.seconds * 1000;
 		stage?.react(starred(reaction));
+	}
+
+	function pose(reaction: Omit<Reaction, "seconds"> | undefined) {
+		if (reaction) {
+			posing = true;
+			stage?.react({
+				...reaction,
+				seconds: Number.POSITIVE_INFINITY,
+				alone: true,
+			});
+			return;
+		}
+		if (!posing) return;
+		posing = false;
+		busyUntil = 0;
+		stage?.react({ seconds: 0 });
+		// Was in der Zwischenzeit an Stimmung aufgelaufen ist, leise nachziehen
+		sync(true);
 	}
 
 	function show(next: Look) {
@@ -684,7 +713,7 @@ export function createDirector(
 		const pet = session.pet.value;
 		if (!state || !pet) return;
 		follow(state, pet);
-		if (!stage || playing) return;
+		if (!stage || playing || posing) return;
 		const next = bathMood(
 			sulk.mood(moodFor(state, pet), state),
 			state,
@@ -928,7 +957,7 @@ export function createDirector(
 		acted,
 		note,
 		idle() {
-			return performance.now() >= busyUntil;
+			return !posing && performance.now() >= busyUntil;
 		},
 		settled() {
 			const state = session.state.value;
@@ -960,7 +989,7 @@ export function createDirector(
 		},
 		call(need) {
 			const state = session.state.value;
-			if (!stage || playing || !state) return;
+			if (!stage || playing || posing || !state) return;
 			if (state.death || state.asleep || state.vacation || state.form === "egg")
 				return;
 			// Reagiert es gerade oder wird gleich begrüßt, redet der Ruf nicht dazwischen
@@ -1019,6 +1048,7 @@ export function createDirector(
 			return pat() || zone !== "head";
 		},
 		react,
+		pose,
 		joy,
 		breathless,
 		endRound(result, game) {
@@ -1029,8 +1059,8 @@ export function createDirector(
 			else if (result === "won") seconds = joy().seconds;
 			else react(LET_DOWN);
 			if (result === "won") note("won");
-			// Rundlich ist Mochipo danach außer Puste; Kochen ist keine Bewegung
-			if (game !== "recipe") breathless(seconds * 1000);
+			// Rundlich ist Mochipo danach außer Puste; Kochen und Gesichter sind keine Bewegung
+			if (game !== "recipe" && game !== "mirror") breathless(seconds * 1000);
 		},
 		stop() {
 			timers.clear();

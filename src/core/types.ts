@@ -94,6 +94,8 @@ export interface Pet {
 	readonly skills?: Readonly<Record<string, number>> | undefined;
 	/** Kunststücke dieses Mochipo und wie weit sie geübt sind. Der Kern benutzt sie nicht. */
 	readonly tricks?: Readonly<Record<string, TrickProgress>> | undefined;
+	/** Ortstag der zuletzt geschafften Kür auf der Turnmatte. Der Kern benutzt ihn nicht. */
+	readonly recitalDay?: number | undefined;
 }
 
 /** Was Regeln vom Tier brauchen, die nach der Ortszeit fragen: den Zeitpunkt des Eis. */

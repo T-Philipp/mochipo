@@ -3,11 +3,14 @@
  * Turnmatte im Zimmer: Mochipo holt Schwung, und wer im richtigen Moment tippt, hilft ihm.
  * Je Kunststück zählt eine Übung am Tag; ein verpasster Tag kostet nichts, Gelerntes geht nie
  * verloren.
+ * Ist alles gelernt, was gerade dran ist, turnt Mochipo auf der Matte eine Kür daraus, jeden
+ * Tag eine andere (`recitalOf`).
  * Gelernt zeigt Mochipo sie von sich aus. Die Kunststücke gehören zum jeweiligen Mochipo
  * (`Pet.tricks`), der Kern benutzt sie nicht. Reine Daten und Funktionen.
  */
 import { BALANCE, DAY } from "../../core/balance";
 import { activityOf, offeredAt } from "../../core/forms";
+import { rand } from "../../core/random";
 import type { Pet, PetState, StageId, TrickProgress } from "../../core/types";
 import { pickAt } from "./pick";
 
@@ -100,7 +103,7 @@ export const matHere = (stage: StageId): boolean =>
 
 /**
  * Das Kunststück, das gerade geübt wird: das erste noch nicht gelernte, das auf dieser
- * Stufe geht. Alles gelernt: `undefined`, dann zeigt Mochipo auf der Matte eins zum Spaß.
+ * Stufe geht. Alles gelernt: `undefined`, dann gibt es auf der Matte die Kür.
  */
 export function currentTrick(
 	tricks: Tricks,
@@ -150,9 +153,75 @@ export function practise(
 /** Zählt die Übung? Ab so vielen Treffern (`hitsToCount`). */
 export const counts = (hits: number) => hits >= RULES.hitsToCount;
 
+/** Der richtige Moment: von, bis, in Sekunden nach Beginn des Schwungholens. */
+export type Moment = readonly [from: number, to: number];
+
 /** Liegt ein Tipp, so viele Sekunden nach Beginn des Schwungholens, im richtigen Moment? */
-export const inTime = (seconds: number): boolean =>
-	seconds >= RULES.moment[0] && seconds <= RULES.moment[1];
+export const inTime = (
+	seconds: number,
+	moment: Moment = RULES.moment,
+): boolean => seconds >= moment[0] && seconds <= moment[1];
+
+/**
+ * Die Kür dieses Tages aus den gelernten Kunststücken, nie dreimal dasselbe hintereinander.
+ * Sie steht für den ganzen Tag fest. Womit sie beginnt, geht reihum: So ist sie nie dieselbe
+ * wie gestern, auch wenn Mochipo erst zwei Kunststücke kann.
+ */
+export function recitalOf(
+	known: readonly TrickId[],
+	seed: number,
+	day: number,
+): readonly TrickId[] {
+	const [least, most] = RULES.recital.steps;
+	const length = Math.min(most, Math.max(least, known.length + 1));
+	const first = known[((seed % known.length) + day) % known.length];
+	if (first === undefined) return [];
+	const steps: TrickId[] = [first];
+	while (steps.length < length) {
+		const last = steps.at(-1);
+		const twice = steps.length > 1 && steps.at(-2) === last;
+		const open =
+			twice && known.length > 1 ? known.filter((id) => id !== last) : known;
+		const next = pickAt(open, rand(seed, day, "recital", steps.length));
+		if (next === undefined) break;
+		steps.push(next);
+	}
+	return steps;
+}
+
+/** Schritt der Kür (ab 0): wie schnell Mochipo Schwung holt und wann der richtige Moment ist. */
+export function recitalStep(step: number): {
+	readonly pace: number;
+	readonly moment: Moment;
+} {
+	const { pace: paces, share: shares } = RULES.recital;
+	const at = Math.min(step, paces.length - 1);
+	const pace = paces[at] ?? 1;
+	const [from, to] = RULES.moment;
+	const open = from / pace;
+	return {
+		pace,
+		moment: [open, open + ((to - from) * (shares[at] ?? 1)) / pace],
+	};
+}
+
+/** Ist die Kür geschafft? Einer darf danebengehen (`misses`). */
+export const recitalDone = (hits: readonly boolean[]): boolean =>
+	hits.filter((hit) => !hit).length <= RULES.recital.misses;
+
+/**
+ * Zählt auf der Matte heute noch etwas: eine Übung oder, wenn alles gelernt ist, die Kür? Dann
+ * funkelt sie, und Mochipo fragt von sich aus.
+ */
+export function matOpen(
+	pet: Pick<Pet, "tricks" | "recitalDay">,
+	state: TrickTime,
+	day: number,
+): boolean {
+	const trick = currentTrick(pet.tricks, state);
+	if (trick) return !practisedOn(pet.tricks, trick, day);
+	return learned(pet.tricks).length > 0 && pet.recitalDay !== day;
+}
 
 /** Ein gelerntes Kunststück zum Vorzeigen, `roll` von 0 bis unter 1. */
 export const pickShow = (

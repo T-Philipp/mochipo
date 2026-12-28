@@ -247,8 +247,10 @@ export const de = {
 			blossoms: "Mochipo möchte Blüten fangen. Antippen und los!",
 			bubbles: "Mochipo möchte Seifenblasen. Antippen und los!",
 			snack: "Mochipo hätte gern einen Snack.",
-			practice: "Mochipo möchte ein Kunststück üben. Antippen und los!",
+			practice: "Mochipo möchte auf die Turnmatte. Antippen und los!",
 			recipe: "Mochipo möchte kochen. Antippen und los!",
+			mirror:
+				"Mochipo möchte vor dem Spiegel Gesichter machen. Antippen und los!",
 		},
 		// Küchenspiel „Rezept“
 		recipe: {
@@ -263,6 +265,36 @@ export const de = {
 				mushroom: "Pilz",
 				tomato: "Tomate",
 				broccoli: "Brokkoli",
+			},
+		},
+		// Spiegelspiel im Bad: Gesichter nachmachen
+		mirror: {
+			start: "Spiegel: Gesichter nachmachen",
+			watch: "Schau genau hin!",
+			copy: "Mach es nach!",
+			own: "Und jetzt dein eigenes Gesicht!",
+			count: "Gesichter dieser Runde",
+			done: "Fertig: in den Spiegel schauen",
+			shows: "Mochipo zeigt: Augen {eyes}, Mund {mouth}",
+			now: "Augen {eyes}, Mund {mouth}",
+			right: "Richtig!",
+			wrong: "Nicht ganz. Es war: Augen {eyes}, Mund {mouth}",
+			turnEyes: "Augen ändern, jetzt {eyes}",
+			turnMouth: "Mund ändern, jetzt {mouth}",
+			eyes: {
+				open: "offen",
+				happy: "fröhlich",
+				closed: "zu",
+				wet: "feucht",
+				squint: "zugekniffen",
+			},
+			mouths: {
+				smile: "lächelnd",
+				grin: "lachend",
+				round: "weit offen",
+				tiny: "klein und offen",
+				flat: "gerade",
+				frown: "traurig",
 			},
 		},
 		// Kleine Ereignisse; Wetter wie Schnee, Blätter und Regen kommt ohne Text aus
@@ -286,6 +318,10 @@ export const de = {
 			again: "Heute schon geübt. Morgen geht es weiter!",
 			almost: "Fast geschafft! Gleich noch mal?",
 			fun: "Nur zum Spaß",
+			// Die Kür: ist alles gelernt, jeden Tag eine andere Folge aus den Kunststücken
+			recital: "Die Kür von heute",
+			recitalDone: "Kür geschafft! Morgen gibt es eine neue.",
+			recitalAgain: "Noch mal geschafft!",
 		},
 		// Verstecken auf der Wiese: die drei Büsche
 		hide: {

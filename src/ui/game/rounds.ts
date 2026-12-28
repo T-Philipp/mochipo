@@ -24,7 +24,7 @@ export function nextSkill(skill: Skill, result: Result): Skill {
 }
 
 /** Spiele, deren Stufe des Könnens sich Mochipo merkt (`Pet.skills`). */
-export type SkilledGame = "blossoms" | "hide" | "bubbles" | "recipe";
+export type SkilledGame = "blossoms" | "hide" | "bubbles" | "recipe" | "mirror";
 
 /** Gemerkte Stufe in diesem Spiel; ohne oder mit unbrauchbarem Wert die leichteste. */
 export function skillOf(

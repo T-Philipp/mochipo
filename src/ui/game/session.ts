@@ -120,6 +120,8 @@ export interface Session {
 	 * gezählt hat und ob das Kunststück damit sitzt.
 	 */
 	practise(trick: TrickId): "counted" | "learned" | undefined;
+	/** Die Kür dieses Ortstags ist geschafft. Sagt, ob zum ersten Mal. */
+	noteRecital(day: number): boolean;
 	/**
 	 * Nur bei unlesbarem Spielstand (`broken`): verwirft ihn und legt ein neues Ei.
 	 * Erinnerungen, entdeckte Formen und Einstellungen bleiben.
@@ -495,6 +497,11 @@ export function createSession(options: SessionOptions): Session {
 			if (!tricks) return undefined;
 			void changePet({ tricks });
 			return isLearned(tricks, trick) ? "learned" : "counted";
+		},
+		noteRecital(day) {
+			if (!life || life.pet.recitalDay === day) return false;
+			void changePet({ recitalDay: day });
+			return true;
 		},
 		markShown(shown) {
 			void changePet({ shown });

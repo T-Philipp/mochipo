@@ -18,8 +18,12 @@ export interface Reaction {
 	readonly eyes?: EyeState;
 	readonly mouth?: MouthName;
 	readonly effects?: readonly EffectName[];
+	/** Die Effekte der Stimmung ruhen so lange: Es zählt nur dieses Gesicht (Spiegelspiel). */
+	readonly alone?: boolean;
 	/** Einmalige Animation dazu. */
 	readonly clip?: ClipName;
+	/** So viel schneller läuft die Animation: 1 oder nichts ist ihr eigenes Tempo. */
+	readonly pace?: number;
 	/** Laut dazu. */
 	readonly sound?: CueName;
 	/**
@@ -201,6 +205,16 @@ export const TRICK_LEARNED: Reaction = {
 	effects: ["sparkles", "hearts"],
 	clip: "hop",
 	sound: "giggle",
+};
+
+/** Die Kür des Tages ist geschafft: Mochipo strahlt und hüpft, mit Sternen und Herzen. */
+export const RECITAL_DONE: Reaction = {
+	seconds: 2.8,
+	eyes: "happy",
+	mouth: "grin",
+	effects: ["sparkles", "stars", "hearts"],
+	clip: "hop",
+	sound: "praise",
 };
 
 /** Lieblingsessen: genießt mit geschlossenen Augen, Herzen. */

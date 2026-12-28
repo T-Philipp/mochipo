@@ -10,9 +10,13 @@ import {
 	isLearned,
 	learned,
 	matHere,
+	matOpen,
 	pickShow,
 	practise,
 	practisedOn,
+	recitalDone,
+	recitalOf,
+	recitalStep,
 	TRICK_IDS,
 	type TrickId,
 	trickLevel,
@@ -157,5 +161,89 @@ describe("Kunststücke", () => {
 		// Ältere Spielstände ohne Merkmal: Es zählen die Tage wie bisher
 		expect(isLearned({ roll: { days: 3, lastDay: 3 } }, "roll")).toBe(true);
 		expect(isLearned({ roll: { days: 2, lastDay: 3 } }, "roll")).toBe(false);
+	});
+});
+
+describe("Kür des Tages", () => {
+	const days = Array.from({ length: 60 }, (_, day) => day);
+	const sets: readonly (readonly TrickId[])[] = [
+		["roll", "pancake"],
+		["roll", "pancake", "star"],
+		TRICK_IDS,
+	];
+
+	it("besteht aus gelernten Kunststücken und wird mit ihnen länger", () => {
+		for (const known of sets)
+			for (const day of days)
+				for (const id of recitalOf(known, 4711, day))
+					expect(known).toContain(id);
+		expect(sets.map((known) => recitalOf(known, 1, 1).length)).toEqual([
+			3, 4, 5,
+		]);
+		expect(recitalOf([], 1, 1)).toEqual([]);
+		expect(recitalOf(["roll"], 1, 1)).toEqual(["roll", "roll", "roll"]);
+	});
+
+	it("bleibt den ganzen Tag gleich und ist nie dieselbe wie gestern", () => {
+		for (const known of sets)
+			for (const seed of [0, 1, 4711, 2 ** 32 - 1])
+				for (const day of days) {
+					const today = recitalOf(known, seed, day);
+					expect(recitalOf(known, seed, day)).toEqual(today);
+					expect(recitalOf(known, seed, day + 1)).not.toEqual(today);
+				}
+	});
+
+	it("turnt nie dreimal dasselbe hintereinander", () => {
+		for (const known of sets)
+			for (const day of days) {
+				const steps = recitalOf(known, 99, day);
+				steps.forEach((id, i) => {
+					expect(i > 1 && steps[i - 1] === id && steps[i - 2] === id).toBe(
+						false,
+					);
+				});
+			}
+	});
+
+	it("wird von Schritt zu Schritt schneller und das Fenster enger", () => {
+		const windows = [0, 1, 2, 3, 4].map((step) => recitalStep(step));
+		windows.forEach((step, i) => {
+			const before = windows[i - 1];
+			if (!before) return;
+			expect(step.pace).toBeGreaterThan(before.pace);
+			expect(step.moment[0]).toBeLessThan(before.moment[0]);
+			expect(step.moment[1] - step.moment[0]).toBeLessThan(
+				before.moment[1] - before.moment[0],
+			);
+		});
+		// Machbar bleibt es: mindestens eine Viertelsekunde
+		const last = recitalStep(4).moment;
+		expect(last[1] - last[0]).toBeGreaterThan(0.25);
+		expect(inTime(last[0] + 0.1, last)).toBe(true);
+		expect(inTime(last[1] + 0.1, last)).toBe(false);
+	});
+
+	it("verzeiht einen Fehler", () => {
+		expect(recitalDone([true, true, true])).toBe(true);
+		expect(recitalDone([true, false, true, true])).toBe(true);
+		expect(recitalDone([false, true, false, true])).toBe(false);
+	});
+
+	it("hält die Matte offen, solange Übung oder Kür heute noch zählt", () => {
+		const both = {
+			...practisedDays("roll", [1, 2, 3]),
+			...practisedDays("pancake", [4, 5, 6]),
+		};
+		const child = at("child");
+		expect(matOpen({}, at("baby"), 7)).toBe(false);
+		expect(matOpen({}, child, 7)).toBe(true);
+		expect(matOpen({ tricks: practise(undefined, "roll", 7) }, child, 7)).toBe(
+			false,
+		);
+		// Alles gelernt: Jetzt zählt die Kür, einmal am Tag
+		expect(matOpen({ tricks: both }, child, 7)).toBe(true);
+		expect(matOpen({ tricks: both, recitalDay: 7 }, child, 7)).toBe(false);
+		expect(matOpen({ tricks: both, recitalDay: 7 }, child, 8)).toBe(true);
 	});
 });

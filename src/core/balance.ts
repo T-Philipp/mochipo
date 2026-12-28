@@ -13,7 +13,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 16;
+export const RULES_VERSION = 17;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -294,6 +294,18 @@ const values = {
 	},
 
 	/**
+	 * Spiegelspiel im Bad (Platzhalter): So viele Gesichter macht Mochipo je Stufe des Könnens
+	 * vor, so viele davon sind Grimassen, und so lange ist jedes zu sehen (ms). So viele dürfen
+	 * danebengehen.
+	 */
+	mirror: {
+		faces: [3, 3, 4] as PerSkill,
+		grimaces: [0, 1, 3] as PerSkill,
+		showMs: [1500, 1000, 700] as PerSkill,
+		misses: 1,
+	},
+
+	/**
 	 * Fundstücke (Platzhalter): so wahrscheinlich findet Mochipo nach einer
 	 * gewonnenen Runde etwas Neues. Bei sechs Funden ist die Sammlung nach gut 15 Siegen voll.
 	 */
@@ -369,6 +381,17 @@ const values = {
 		showChance: 0.35,
 		// So oft zeigt Mochipo nach der Begrüßung ein gelerntes Kunststück
 		greetChance: 0.5,
+		/**
+		 * Die Kür des Tages, wenn alles gelernt ist (Platzhalter): ein Kunststück mehr, als
+		 * Mochipo kann, in diesen Grenzen. Je Schritt läuft das Schwungholen um `pace` schneller,
+		 * und vom richtigen Moment bleibt der Anteil `share`. So viele Schritte dürfen danebengehen.
+		 */
+		recital: {
+			steps: [3, 5] as const,
+			pace: [1.15, 1.35, 1.55, 1.75, 1.95] as const,
+			share: [1, 0.9, 0.8, 0.7, 0.6] as const,
+			misses: 1,
+		},
 	},
 
 	/**

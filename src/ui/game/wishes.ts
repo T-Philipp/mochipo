@@ -36,7 +36,8 @@ export const isCareAct = (care: string): care is Act =>
  * Spiele, die ein Wunsch starten kann; `tricks`: Kunststück üben auf der Turnmatte;
  * `recipe`: das Küchenspiel.
  */
-export type MiniGame = "hide" | "blossoms" | "bubbles" | "tricks" | "recipe";
+export type MiniGame =
+	"hide" | "blossoms" | "bubbles" | "tricks" | "recipe" | "mirror";
 
 export type WishId =
 	| "pet"
@@ -46,7 +47,8 @@ export type WishId =
 	| "bubbles"
 	| "snack"
 	| "practice"
-	| "recipe";
+	| "recipe"
+	| "mirror";
 
 export interface Wish {
 	readonly id: WishId;
@@ -72,7 +74,9 @@ export const WISHES: readonly Wish[] = [
 	{ id: "snack", places: ["kitchen"], act: "snack", treat: true },
 	// Ab der Jugend: Die Küche bietet es nur an, wenn es das Spiel schon gibt (`gameAt`)
 	{ id: "recipe", places: ["kitchen"], game: "recipe" },
-	// Einmal am Tag, solange heute noch eine Übung zählt; angeboten vom Zimmer
+	// Für Erwachsene, ebenso nur, wenn es das Spiel schon gibt
+	{ id: "mirror", places: ["bath"], game: "mirror" },
+	// Einmal am Tag, solange heute noch eine Übung oder die Kür zählt; angeboten vom Zimmer
 	{ id: "practice", places: ["room"], game: "tricks", moves: true },
 ];
 

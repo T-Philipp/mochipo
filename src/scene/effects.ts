@@ -96,6 +96,22 @@ export const EFFECTS = {
 		gravity: -0.12,
 		fade: { in: 0.2, out: 0.2 },
 	},
+	/**
+	 * Kullertränen: so dicht, dass in jedem Moment welche zu sehen sind (Spiegelspiel, wo ein
+	 * Gesicht nur kurz zu sehen ist). Die einzelne Träne oben kommt dafür zu selten.
+	 */
+	weep: {
+		sprite: "drop",
+		anchor: { x: -0.24, y: 0.33 },
+		anchorName: ["tear", "tear-right"],
+		mirror: true,
+		every: 0.4,
+		life: 1,
+		size: [0.07, 0.12],
+		velocity: { x: -0.01, y: -0.05 },
+		gravity: -0.16,
+		fade: { in: 0.15, out: 0.2 },
+	},
 	/** Herzen steigen über dem Kopf auf, über dem Blättchen (`crown`). */
 	hearts: {
 		sprite: "heart",
