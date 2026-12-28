@@ -49,6 +49,7 @@ export function initialState(
 		stageEnteredAt: 0,
 		stageCredit: 0,
 		temperament: inborn.temperament,
+		formGift: null,
 
 		fullness: balance.start.fullness,
 		mood: balance.start.mood,
@@ -105,6 +106,7 @@ export function initialState(
 		digestion: [],
 		lastStrokeAt: null,
 		toyHits: 0,
+		strokesMore: 0,
 		lastToyLikeAt: null,
 		likes: {},
 		likesAt: 0,

@@ -38,7 +38,7 @@ export const ACTION_SECONDS = 10;
 /** Nach dem letzten Handgriff bleibt der Bot noch so lange (das Häufchen nach dem Essen). */
 export const STAY_MINUTES = 3;
 /** Höchstens so viele Handgriffe je Besuch, damit ein Fehler nicht endlos läuft. */
-const MAX_STEPS = 60;
+const MAX_STEPS = 80;
 /** Lebt Mochipo nach so vielen Tagen noch, endet die Rechnung. */
 const MAX_DAYS = 200;
 
@@ -94,6 +94,8 @@ export interface LifeResult {
 	readonly adultForm: FormId | null;
 	/** Alle Formen, die Mochipo hatte, vom Schlüpfen an, jede einmal. */
 	readonly forms: readonly FormId[];
+	/** Das Spiel nennt die Begabung als Grund der Erwachsenenform. */
+	readonly byGift: boolean;
 	readonly bloom: boolean;
 	readonly mistakes: Readonly<Record<CareMistakeKind, number>>;
 	readonly sick: number;
@@ -320,6 +322,7 @@ export function live(
 		livedDays: state.livedMinutes / DAY,
 		calendarDays: (state.death?.minute ?? state.minute) / DAY,
 		...tally(events),
+		byGift: state.formGift !== null,
 		visits: stageVisits,
 		asleepVisits,
 		refused,

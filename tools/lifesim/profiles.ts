@@ -47,6 +47,8 @@ export interface Profile {
 	 * nebenbei angetippt.
 	 */
 	readonly tosses: number;
+	/** So oft streichelt der Bot je Besuch nach dem ersten Mal weiter, wenn er streichelt. */
+	readonly pats: number;
 	/** Streichelt einmal je Besuch. */
 	readonly strokes: boolean;
 	/**
@@ -78,6 +80,7 @@ const base = {
 	weekendPause: false,
 	maxPlays: MAX_PLAYS,
 	tosses: 1,
+	pats: 2,
 	strokes: true,
 	earlyBed: true,
 	kind: "everyday",
@@ -126,6 +129,15 @@ export const PROFILES: readonly Profile[] = [
 		label: "Dreimal am Tag",
 		weekday: threeTimes,
 		weekend: threeTimes,
+	},
+	// Spielt wie das Schulkind und tippt Mochipo dazu ständig an, um es zu loben
+	{
+		...base,
+		id: "streichler",
+		label: "Streichelt viel",
+		weekday: schoolWeekday,
+		weekend: schoolWeekend,
+		pats: 20,
 	},
 	{
 		...base,
@@ -188,6 +200,7 @@ export const PROFILES: readonly Profile[] = [
 		...base,
 		kind: "style",
 		id: "kuschler",
+		pats: 10,
 		label: "Kuschler",
 		taste: "cuddly",
 		weekday: fourTimes,

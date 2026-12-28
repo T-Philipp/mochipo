@@ -4,6 +4,9 @@ Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie
 
 | Datum | Von | Rückmeldung | Ergebnis |
 | --- | --- | --- | --- |
+| 2026-12-28 | Familie und Freunde | Tippt Mochipo sehr häufig an, um es zu loben, und wundert sich, warum es keine verschmuste, liebe Form bekommt, sondern dieselbe wie alle anderen | Gezählt wurde nur einmal je Stunde; jetzt macht viel Streicheln verschmust (P4) |
+| 2026-12-28 | Philipp | Dasselbe Kind soll bei ähnlichem Spiel nicht wieder genau dasselbe bekommen, Erziehung soll deutlich zu spüren sein, die neun Erwachsenenformen sollen genutzt werden | Begabung im Ei, Erziehung entscheidet beim Erwachsenen mit, Simulator misst die Vielfalt (P4) |
+| 2026-12-28 | Philipp | Die Spieler wissen nicht, welche Faktoren die Entwicklung beeinflussen | Gab die Begabung den Ausschlag, steht es bei der Entwicklung; ob das Spiel mehr verraten soll, ist offen (`docs/stand.md`, „Offene Fragen“) |
 | 2026-12-28 | Philipp | „Irgendwie hat jeder in der Familie Strubbelkopf als Jugendlichen“ | Der Ball prägte zu stark; er zählt jetzt nur noch schwach und höchstens einmal je Stunde (P4) |
 | 2026-12-28 | Philipp | Auf der Turnmatte ging anfangs ein paar Tage eine „tägliche Challenge“, inzwischen dreht sich Mochipo nur noch einmal. Die Idee einer täglichen Challenge findet er gut | Lücke: War alles gelernt, gab es nichts mehr zu üben. Dafür kommt die Kür des Tages (P4) |
 | 2026-12-28 | Familie und Freunde | Idee für ein Spiel als Erwachsener: Pantomime vor einem Spiegel. Mochipo macht ein Gefühl vor, man macht es nach; nutzt die Gesichter, die es schon gibt | Spiegelspiel im Bad (P4) |

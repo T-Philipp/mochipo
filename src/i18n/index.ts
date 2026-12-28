@@ -59,6 +59,13 @@ export function formReason(id: string): string | undefined {
 		: undefined;
 }
 
+/** Statt des Grundes, wenn die angeborene Begabung den Ausschlag gab; sonst `undefined`. */
+export function giftReason(id: string): string | undefined {
+	return id in de.giftReason
+		? t(`giftReason.${id as keyof typeof de.giftReason}`)
+		: undefined;
+}
+
 /** Zahlen, Daten und Zeitspannen immer über Intl in der aktuellen Sprache formatieren. */
 export const fmt = {
 	number: (value: number, options?: Intl.NumberFormatOptions) =>

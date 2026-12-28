@@ -11,8 +11,8 @@
  * - rundlich: das Gewicht über der Grenze „rundlich“ (`weight.ts`); kein
  *   Spielstil, sondern der Zustand von jetzt, ohne angeborenen Zuschlag
  *
- * Dazu kommt bei den Vorlieben und der Nachteule das angeborene Temperament als kleiner
- * Zuschlag (`temperament.ts`). Brav und frech hängen allein an der Erziehung; dort
+ * Dazu kommt bei den Vorlieben und der Nachteule das angeborene Temperament als
+ * Zuschlag, klein, bei der Begabung groß (`temperament.ts`). Brav und frech hängen allein an der Erziehung; dort
  * steckt das Angeborene im Startwert.
  */
 import { BALANCE, type Balance } from "./balance";

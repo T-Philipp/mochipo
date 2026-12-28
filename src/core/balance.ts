@@ -13,7 +13,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 18;
+export const RULES_VERSION = 19;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -636,7 +636,7 @@ const values = {
 		/** Dämpfung, solange wenig geschah: zählt wie so viele Freuden, die auf nichts einzahlen. */
 		prior: 8,
 		/** Dieser Anteil an allem ergibt den Zug 1. */
-		shareForFull: 0.3,
+		shareForFull: 0.4,
 		/** Gewichte im Katalog: voll und etwas. */
 		full: 1,
 		some: 0.5,
@@ -646,6 +646,16 @@ const values = {
 		 */
 		stroke: 0.3,
 		/**
+		 * Wer innerhalb der Stunde weiter streichelt, zahlt je Mal noch etwas ein, höchstens so
+		 * oft: Viel Streicheln wiegt doppelt so viel wie einmal. Die ersten Male danach zählen nicht:
+		 * Nebenbei tippt jeder Mochipo an.
+		 */
+		strokesAside: 3,
+		strokeMore: 0.1,
+		strokesMorePerHour: 3,
+		/** Für Kuchen: Gegessen wird bei jedem Besuch, mehr zählt das Küchenspiel. */
+		snack: 0.3,
+		/**
 		 * Für Gerichte: Gegessen werden muss, darum zählt die Wahl nur schwach. Ebenso für den
 		 * Ball: Er liegt in Zimmer und Wiese bereit und wird nebenbei angetippt. Zählte er wie
 		 * ein Spiel, würde fast jedes Mochipo „flink“ (Simulator: mit vier Treffern je Besuch alle).
@@ -654,7 +664,7 @@ const values = {
 		/** Der Ball zahlt höchstens so oft auf Vorlieben ein, wie Streicheln (`care.stroke`). */
 		toyEveryMinutes: HOUR,
 		/** Andenken: so stark muss die stärkste Vorliebe beim Stufenwechsel sein. */
-		keepsakeMin: 0.5,
+		keepsakeMin: 0.375,
 	},
 
 	/** Wahl der Form beim Stufenwechsel (Annahme). */
@@ -664,8 +674,13 @@ const values = {
 		/** Brav und frech zählen schwächer. */
 		disciplineWeight: 0.6,
 		/**
-		 * Sticht keine Vorliebe heraus, entscheidet die Erziehung (Platzhalter): ab so
-		 * viel brav die brave Form, ab so viel frech die freche; dazwischen der Ersatz.
+		 * Beim Erwachsenen treten brav und frech mit eigenen Formen gegen die Vorlieben an, mit
+		 * diesem Gewicht: Erziehung soll deutlich zu spüren sein.
+		 */
+		upbringingWeight: 0.7,
+		/**
+		 * Ab so viel brav oder frech treten ihre Formen an und entscheiden auch, wenn keine
+		 * Vorliebe heraussticht (Platzhalter); dazwischen zählt die Erziehung nicht.
 		 */
 		upbringingMin: 0.75,
 		/** Ab dem Kind: Darunter sticht kein Zug heraus. */
@@ -683,7 +698,8 @@ const values = {
 		 * der alten oder der neuen Stufe zufällt.
 		 */
 		heartMinAffectionDays: 6,
-		heartMinCuddly: 0.8,
+		/** Anteil des Kuschelns an allen Freuden: Es muss deutlich vorn liegen. */
+		heartMinCuddlyShare: 0.36,
 		/**
 		 * Vorlieben zählen als Anteil: Verschmust ist jeder, der fast nur kuschelt.
 		 * Das Herz verlangt darum auch viel gezähltes Streicheln in der Jugend (Platzhalter;
@@ -700,10 +716,10 @@ const values = {
 		starMinDiscipline: 95,
 		// Kindheit und Jugend haben zehn Tage; ein Tag Spielraum wie beim Herz.
 		starMinAffectionDays: 9,
-		// Vielseitig: so viele Vorlieben mindestens so stark (Platzhalter). 0,4 und nicht mehr:
+		// Vielseitig: so viele Vorlieben mindestens so stark (Platzhalter). 0,3 und nicht mehr:
 		// Mit dem Küchenspiel verteilt sich das Spielen auf sechs Vorlieben
 		starVariedCount: 4,
-		starMinActivity: 0.4,
+		starMinActivity: 0.3,
 	},
 
 	/**
@@ -713,6 +729,11 @@ const values = {
 	temperament: {
 		/** Der Zuschlag je Zug liegt zwischen 0 und diesem Wert. */
 		maxTrait: 0.15,
+		/**
+		 * Begabung: Eine zufällige Vorliebe ist viel stärker angeboren, in dieser Spanne. So
+		 * bekommt dasselbe Kind beim nächsten Ei nicht wieder dasselbe Mochipo.
+		 */
+		gift: { least: 0.35, most: 0.65 },
 		/** Die Erziehung beginnt zwischen 0 und diesem Wert, in Schritten. */
 		maxDiscipline: 50,
 		disciplineStep: 5,

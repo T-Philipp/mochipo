@@ -17,7 +17,7 @@ Reine Funktionen: Simulation, Regeln, Entwicklungsbaum, Zufall. Keine Zugriffe a
 | `lifespan.ts` | Dauer einer Stufe, auch die Erwachsenenzeit nach Pflege |
 | `whining.ts` | Quengeln in vier Lagen: naschen würfeln, Naschen beim Ankommen, Verweigern würfeln, Häufigkeit nach Erziehung, auf den Besuch warten, Frist bei Anwesenheit; Nein und Nachgeben stehen in `actions.ts` |
 | `evolve.ts` | Entwicklung: Stufenwechsel, Wahl der Form, Reifungen |
-| `temperament.ts` | angeborenes Temperament aus dem Startwert |
+| `temperament.ts` | angeborenes Temperament und Begabung aus dem Startwert |
 | `vacation.ts` | Urlaubs-Modus: Pause an und aus, Höchstdauer, Weiterleben |
 | `simulate.ts` | vom Snapshot bis jetzt rechnen, Log-Einträge einspielen und dabei Ereignisse melden, erster Snapshot, Ergänzen älterer Zustände; `predict` rechnet ohne weitere Einträge voraus |
 | `events.ts` | Ereignisse als Unterschied zweier Zustände: Häufchen, Hunger, Krankheit, Schlaf, Pflegefehler, besondere Momente, Abschied, abgelehnte Einträge |

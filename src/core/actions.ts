@@ -25,7 +25,7 @@ import { BALANCE, type Balance } from "./balance";
 import { develop } from "./evolve";
 import { activityOf, CATALOG, hasNeeds, stageOf } from "./forms";
 import { maybeSick, settle } from "./health";
-import { chose, liked } from "./likes";
+import { chose, liked, strokeCounts } from "./likes";
 import { clamp } from "./math";
 import { CHANNELS, rand } from "./random";
 import { isSleepTime, isTired, mayGoToBed } from "./sleep";
@@ -586,7 +586,8 @@ function act(
 /**
  * Vorlieben: Was als freiwillige Freude zählt, bucht seine Beschäftigung aus dem Katalog.
  * Gezählt wird, was auch der Spielstil zählt: ein Spiel, ein Kuchen, ein gezähltes
- * Streicheln und ein voller Punkt beim Ballspielen (je höchstens eins je Stunde); dazu jede
+ * Streicheln und ein voller Punkt beim Ballspielen (je höchstens eins je Stunde), schwächer
+ * auch weiteres Streicheln in dieser Stunde; dazu jede
  * Übung und jeder abgewaschene Fleck. Bei der Mahlzeit zählt das gewählte Gericht.
  */
 function joyOf(
@@ -598,6 +599,7 @@ function joyOf(
 ): PetState {
 	const was = before.style;
 	const now = after.style;
+	const { likes } = balance;
 	const like = () => liked(after, action, catalog, balance);
 	switch (action.kind) {
 		case "meal":
@@ -610,11 +612,24 @@ function joyOf(
 		case "snack":
 			return now.snacks > was.snacks ? like() : after;
 		case "stroke":
-			return now.strokes > was.strokes ? like() : after;
+			if (now.strokes > was.strokes) return { ...like(), strokesMore: 0 };
+			// Viel Streicheln macht verschmust, auch wenn die Laune nur einmal je Stunde steigt
+			return {
+				...(strokeCounts(before.strokesMore, balance)
+					? liked(
+							after,
+							action,
+							catalog,
+							balance,
+							likes.strokeMore / likes.stroke,
+						)
+					: after),
+				strokesMore: before.strokesMore + 1,
+			};
 		case "toy":
 			return now.careTotal > was.careTotal &&
 				(before.lastToyLikeAt === null ||
-					after.minute - before.lastToyLikeAt >= balance.likes.toyEveryMinutes)
+					after.minute - before.lastToyLikeAt >= likes.toyEveryMinutes)
 				? { ...like(), lastToyLikeAt: after.minute }
 				: after;
 		default:

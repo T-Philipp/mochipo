@@ -8,8 +8,9 @@
  * 2. Sonst die Form mit der stärksten Neigung – wenn sie die Schwellen der Stufe
  *    erreicht. Hat die Stufe keine Schwellen, zählt allein der Vergleich. Bei
  *    Gleichstand gewinnt der frühere Eintrag.
- * 3. Sticht keine heraus, entscheidet die Erziehung: die Form der Erziehung mit der
- *    stärksten Neigung (brav, frech), wenn sie stark genug ist.
+ *    Ist die Erziehung deutlich, treten ihre Formen (brav, frech) mit eigenem Gewicht an.
+ *    Sticht so nichts heraus, zählt der Vergleich ohne das Angeborene.
+ * 3. Sticht auch dann nichts heraus, entscheidet eine deutliche Erziehung.
  * 4. Sonst der Ersatz der Stufe.
  *
  * Annahme, nicht entschieden: Eine fällige Entwicklung wartet, bis Mochipo wach ist. Beim
@@ -28,9 +29,10 @@ import {
 	stageOf,
 } from "./forms";
 import { stageIsOver } from "./lifespan";
-import { keepsakeOf } from "./likes";
+import { keepsakeOf, shareOf } from "./likes";
 import { isSleepTime } from "./sleep";
 import { affectionDays, careMistakes, strokesIn } from "./state";
+import { giftOf } from "./temperament";
 import { learnedTraitsOf, traitsOf } from "./traits";
 import type {
 	Affinity,
@@ -39,6 +41,7 @@ import type {
 	Condition,
 	FormDef,
 	PetState,
+	PreferenceId,
 	StageId,
 	Traits,
 } from "./types";
@@ -52,6 +55,7 @@ export function holds(
 	condition: Condition,
 	state: PetState,
 	traits: Traits,
+	balance: Balance = BALANCE,
 ): boolean {
 	switch (condition.kind) {
 		case "trait-at-least":
@@ -67,6 +71,8 @@ export function holds(
 			return careMistakes(state, condition.stages) <= condition.value;
 		case "affection-days-at-least":
 			return affectionDays(state, condition.stages) >= condition.value;
+		case "share-at-least":
+			return shareOf(state, balance)[condition.preference] >= condition.value;
 		case "strokes-at-least":
 			return strokesIn(state, condition.stages) >= condition.value;
 		default:
@@ -101,34 +107,80 @@ export function chooseForm(
 	const learned = learnedTraitsOf(state, catalog, balance);
 
 	const secret = candidates.find((form) =>
-		form.requires?.every((condition) => holds(condition, state, learned)),
+		form.requires?.every((condition) =>
+			holds(condition, state, learned, balance),
+		),
 	);
 	if (secret) return secret;
 
-	// Nach Neigung ordnen; bei Gleichstand bleibt die Reihenfolge des Katalogs.
-	const rank = (forms: readonly FormDef[]) =>
-		forms
-			.flatMap((form) =>
-				form.affinity && !form.requires
-					? [{ form, score: affinityOf(form.affinity, traits) }]
-					: [],
-			)
-			.sort((a, b) => b.score - a.score);
-	const ranked = rank(candidates.filter((form) => !form.upbringing));
-	const [best, second] = ranked;
 	const { choice } = stageDef;
+	const { upbringingWeight, upbringingMin } = balance.formChoice;
+	/** Nach Neigung geordnet; bei Gleichstand bleibt die Reihenfolge des Katalogs. */
+	const rank = (by: Traits) =>
+		candidates
+			.flatMap((form) => {
+				if (!form.affinity || form.requires) return [];
+				const score = affinityOf(form.affinity, by);
+				if (!form.upbringing) return [{ form, score }];
+				// Erst eine deutliche Erziehung tritt gegen die Vorlieben an
+				return score + EPSILON >= upbringingMin
+					? [{ form, score: score * upbringingWeight }]
+					: [];
+			})
+			.sort((a, b) => b.score - a.score);
+	/** Die Form, die heraussticht. */
+	const standout = (by: Traits): FormDef | undefined => {
+		const [best, second] = rank(by);
+		return best &&
+			choice &&
+			best.score + EPSILON >= choice.minScore &&
+			best.score - (second?.score ?? 0) + EPSILON >= choice.minLead
+			? best.form
+			: undefined;
+	};
+	const [best] = rank(traits);
 	if (best && !choice) return best.form;
-	const standsOut =
-		best !== undefined &&
-		choice !== undefined &&
-		best.score + EPSILON >= choice.minScore &&
-		best.score - (second?.score ?? 0) + EPSILON >= choice.minLead;
-	if (standsOut) return best.form;
-	// Sticht keine Vorliebe heraus, entscheidet die Erziehung; sonst der Ersatz
-	const [raised] = rank(candidates.filter((form) => form.upbringing));
-	if (raised && raised.score + EPSILON >= balance.formChoice.upbringingMin)
-		return raised.form;
-	return fallbackForm(stageDef.id, catalog);
+	return (
+		standout(traits) ??
+		// Begabung und Spielen gleichauf: Dann zählt, was man mit Mochipo getan hat
+		standout(learned) ??
+		// Sticht keine Vorliebe heraus, entscheidet eine deutliche Erziehung; sonst der Ersatz
+		rank(learned).find(({ form }) => form.upbringing)?.form ??
+		fallbackForm(stageDef.id, catalog)
+	);
+}
+
+/**
+ * Die Begabung, wenn sie der Grund für diese Form ist: Die Form lebt von ihr, und gespielt
+ * wurde etwas anderes oder kaum etwas davon.
+ */
+function giftBehind(
+	form: FormDef,
+	stage: StageId,
+	state: PetState,
+	catalog: Catalog,
+	balance: Balance,
+): PreferenceId | null {
+	const gift = giftOf(state, balance);
+	const { affinity } = form;
+	if (!gift || !affinity || form.requires) return null;
+	const traits = traitsOf(state, catalog, balance);
+	const own = affinity.traits.find(({ trait }) => trait === gift);
+	const carries =
+		own !== undefined &&
+		affinity.traits.every(
+			({ trait, weight }) =>
+				weight * (traits[trait] ?? 0) <= own.weight * traits[gift],
+		);
+	if (!carries) return null;
+	const learned = learnedTraitsOf(state, catalog, balance);
+	if (learned[gift] < balance.formChoice.minScore) return gift;
+	// Auch am liebsten gespielt: Dann war es das Spielen
+	if (PREFERENCE_IDS.every((id) => learned[id] <= learned[gift])) return null;
+	const without = { ...state, temperament: {} };
+	return chooseForm(stage, without, catalog, balance).id === form.id
+		? null
+		: gift;
 }
 
 /** Wechselt in die nächste Stufe und wählt dabei, wenn die Stufe es verlangt, die Form. */
@@ -142,13 +194,17 @@ export function enterNextStage(
 	const to = stageOf(from.next, catalog);
 	// Ein Andenken an die Stufe, die zu Ende geht: ihre stärkste Vorliebe
 	const keepsake = keepsakeOf(state, balance);
+	const chosen = to.keepsForm
+		? null
+		: chooseForm(to.id, state, catalog, balance);
 	return {
 		...state,
 		keepsakes: keepsake ? [...state.keepsakes, keepsake] : state.keepsakes,
 		stage: to.id,
-		form: to.keepsForm
-			? state.form
-			: chooseForm(to.id, state, catalog, balance).id,
+		form: chosen ? chosen.id : state.form,
+		formGift: chosen
+			? giftBehind(chosen, to.id, state, catalog, balance)
+			: state.formGift,
 		stageEnteredAt: state.livedMinutes,
 		stageCredit: 0,
 		// Die Blöcke der Pflegefehler beginnen neu: Was das schnelle Baby angesammelt
@@ -186,7 +242,9 @@ export function grow(
 		const traits = learnedTraitsOf(state, catalog, balance);
 		const reached = due
 			.filter((growth) =>
-				growth.requires.every((condition) => holds(condition, state, traits)),
+				growth.requires.every((condition) =>
+					holds(condition, state, traits, balance),
+				),
 			)
 			.map((growth) => growth.id);
 		if (reached.length > 0)

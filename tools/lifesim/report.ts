@@ -22,6 +22,7 @@ import {
 	type UpbringingSource,
 } from "./life";
 import type { Profile } from "./profiles";
+import type { Variety } from "./variety";
 
 export function median(values: readonly number[]): number {
 	if (values.length === 0) return Number.NaN;
@@ -95,23 +96,74 @@ function visitsOf(lives: readonly LifeResult[], stage?: StageId): StageVisits {
 	return sum;
 }
 
-/** Je Paar von Geschwistern: Anteil der Startwerte mit verschiedener Erwachsenenform. */
+/**
+ * Je Paar von Geschwistern: Anteil der Leben mit verschiedener Erwachsenenform, wenn jedes
+ * sein eigenes Ei hat (jeder Startwert gegen jeden anderen) und mit demselben Ei.
+ */
 function siblingPairs(
 	profiles: readonly Profile[],
 	of: (profile: Profile) => readonly LifeResult[],
-): [Profile, Profile, number][] {
+): [Profile, Profile, number, number][] {
 	const siblings = profiles.filter((profile) => profile.kind === "sibling");
-	const pairs: [Profile, Profile, number][] = [];
+	const pairs: [Profile, Profile, number, number][] = [];
+	const share = (list: readonly boolean[]) =>
+		list.length === 0 ? 0 : list.filter(Boolean).length / list.length;
 	for (const [i, a] of siblings.entries())
 		for (const b of siblings.slice(i + 1)) {
-			const bySeed = new Map(of(b).map((life) => [life.seed, life.adultForm]));
-			const lives = of(a).filter((life) => bySeed.has(life.seed));
-			const differ = lives.filter(
-				(life) => life.adultForm !== bySeed.get(life.seed),
-			).length;
-			pairs.push([a, b, lives.length === 0 ? 0 : differ / lives.length]);
+			const differ = (sameEgg: boolean) =>
+				share(
+					of(a).flatMap((one) =>
+						of(b)
+							.filter((other) => (one.seed === other.seed) === sameEgg)
+							.map((other) => one.adultForm !== other.adultForm),
+					),
+				);
+			pairs.push([a, b, differ(false), differ(true)]);
 		}
 	return pairs;
+}
+
+/** Dasselbe Kind, neues Ei: Bekommt es ein anderes Mochipo? */
+function varietySection(variety: readonly Variety[], eggs: number): string[] {
+	return [
+		"## Vielfalt: dasselbe Kind, neues Ei",
+		"",
+		`Ein Kind spielt immer auf dieselbe Weise und zieht ${eggs} Eier groß. Je Alltag 21 Kinder: sieben Lieblinge (auch keiner), je lasch, mittel und streng erzogen. „Wieder gleich“: So oft bekommen zwei seiner Eier dieselbe Form (Ziel beim Erwachsenen: höchstens 35 %, wer viel streichelt höchstens die Hälfte). „Erziehung ändert“: bei so vielen Eiern führt strenge statt lascher Erziehung zu einem anderen Erwachsenen (Ziel: mindestens ein Drittel). „Begabung entschied“: So oft nennt das Spiel die Begabung als Grund, weil etwas anderes gespielt wurde.`,
+		"",
+		table(
+			[
+				"Alltag",
+				"Kind wieder gleich",
+				"Jugend wieder gleich",
+				"Erwachsen wieder gleich",
+				"am wenigsten Abwechslung",
+				"Erziehung ändert",
+				"Begabung entschied",
+				"häufigste Erwachsene",
+			],
+			variety.map((row) => [
+				row.everyday.label,
+				percent(row.child, 1),
+				percent(row.teen, 1),
+				percent(row.adult, 1),
+				percent(row.worst, 1),
+				percent(row.upbringing, 1),
+				percent(row.gift, 1),
+				[...row.adults]
+					.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+					.slice(0, 5)
+					.map(
+						([form, count]) =>
+							`\`${form}\` ${percent(
+								count,
+								[...row.adults.values()].reduce((sum, n) => sum + n, 0),
+							)}`,
+					)
+					.join(", "),
+			]),
+		),
+		"",
+	];
 }
 
 export function report(
@@ -120,6 +172,8 @@ export function report(
 	seeds: number,
 	rules: number,
 	catalog: Catalog = CATALOG,
+	variety: readonly Variety[] = [],
+	eggs = 0,
 ): string {
 	const of = (profile: Profile) =>
 		results.filter((life) => life.profile === profile.id);
@@ -132,7 +186,7 @@ export function report(
 		"",
 		`Regelversion ${rules} · ${seeds} Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.`,
 		"",
-		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), nebenbei den Ball antippen (je Profil, auch bei voller Laune), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
+		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), nebenbei den Ball antippen (je Profil, auch bei voller Laune), Streicheln (wie oft, sagt das Profil), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
 		"",
 		"## Profile",
 		"",
@@ -163,7 +217,7 @@ export function report(
 				percent(profile.discipline, 1),
 				profile.maxPlays ? `bis voll, höchstens ${profile.maxPlays}` : "nie",
 				`${profile.tosses * BALANCE.care.toy.hitsPerMood} Treffer`,
-				profile.strokes ? "ja" : "nein",
+				profile.strokes ? `${1 + profile.pats}×` : "nein",
 			]),
 		),
 		"",
@@ -343,13 +397,14 @@ export function report(
 		"",
 		"## Eigenart (M3.13, Zielwerte AX5)",
 		"",
-		"Geschwister haben denselben Alltag wie das Schulkind und je einen anderen Liebling. Je Paar: Anteil der Startwerte, bei denen die Erwachsenenformen verschieden sind (Ziel: mindestens die Hälfte).",
+		"Geschwister haben denselben Alltag wie das Schulkind und je einen anderen Liebling. Je Paar: Anteil der Leben, bei denen die Erwachsenenformen verschieden sind. Jedes Kind hat sein eigenes Ei (Ziel: mindestens die Hälfte); die letzte Spalte zeigt zum Vergleich, was dasselbe Ei mit derselben Begabung bei beiden würde.",
 		"",
 		table(
-			["Geschwister", "verschieden"],
-			siblingPairs(profiles, of).map(([a, b, differ]) => [
+			["Geschwister", "verschieden", "mit demselben Ei"],
+			siblingPairs(profiles, of).map(([a, b, own, same]) => [
 				`${a.label} – ${b.label}`,
-				percent(differ, 1),
+				percent(own, 1),
+				percent(same, 1),
 			]),
 		),
 		"",
@@ -387,6 +442,7 @@ export function report(
 				}),
 		),
 		"",
+		...(variety.length > 0 ? varietySection(variety, eggs) : []),
 		"## Prüfung der Bots",
 		"",
 	);

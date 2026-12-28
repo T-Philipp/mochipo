@@ -1,7 +1,7 @@
 /**
  * Vorlieben: womit man Mochipo freiwillig Freude macht. Reine Funktionen.
  *
- * Jede Freude (ein Spiel, ein Ballpunkt je Stunde, eine Übung, ein gezähltes Streicheln, ein Kuchen,
+ * Jede Freude (ein Spiel, ein Ballpunkt je Stunde, eine Übung, Streicheln, ein Kuchen,
  * ein abgewaschener Fleck) schlägt ihre Beschäftigung im Katalog nach (`activityOf`) und
  * zahlt auf deren Vorlieben ein. Was schon da ist, verblasst mit der Zeit: Nach
  * `halfLifeMinutes` gelebten Minuten zählt es halb (jüngere Tage zählen mehr). Gelesen
@@ -35,12 +35,16 @@ export function fadedLikes(
 	);
 }
 
-/** Bucht eine Freude: ihre Beschäftigung zahlt auf ihre Vorlieben ein. */
+/**
+ * Bucht eine Freude: ihre Beschäftigung zahlt auf ihre Vorlieben ein. `times`: so viel vom
+ * Gewicht im Katalog (jedes weitere Streicheln zählt schwächer).
+ */
 export function liked(
 	state: PetState,
 	action: Pick<CareAction, "kind"> & { readonly activity?: string },
 	catalog: Catalog = CATALOG,
 	balance: Balance = BALANCE,
+	times = 1,
 ): PetState {
 	const activity = activityOf(action.kind, action.activity, catalog);
 	const feeds = Object.entries(activity?.feeds ?? {});
@@ -50,7 +54,7 @@ export function liked(
 		...fadedLikes(state, now, balance),
 	};
 	for (const [id, weight] of feeds)
-		likes[id] = (likes[id] ?? 0) + (weight ?? 0);
+		likes[id] = (likes[id] ?? 0) + (weight ?? 0) * times;
 	return { ...state, likes, likesAt: now };
 }
 
@@ -91,6 +95,15 @@ export function shareOf(
 		]),
 	) as Record<PreferenceId, number>;
 }
+
+/**
+ * Zählt noch ein Streicheln, wenn in dieser Stunde nach dem ersten schon `more` kamen? Die
+ * ersten sind nebenbei, danach zählen so viele, wie der Deckel erlaubt.
+ */
+export const strokeCounts = (
+	more: number,
+	{ likes: { strokesAside, strokesMorePerHour } }: Balance = BALANCE,
+): boolean => more >= strokesAside && more < strokesAside + strokesMorePerHour;
 
 /** Wie stark eine Vorliebe ist: ihr Anteil, gemessen am Anteil für „voll“. Ohne Deckel. */
 export const strengthOf = (share: number, balance: Balance = BALANCE): number =>

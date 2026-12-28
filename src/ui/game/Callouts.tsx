@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { formName, formReason, t } from "../../i18n";
+import { formName, formReason, giftReason, t } from "../../i18n";
 import type { Announcement, Greeted } from "./director";
 import type { Find } from "./finds";
 import type { AwayLine } from "./greeting";
@@ -74,7 +74,10 @@ export function Callouts(props: {
 	now: number;
 }) {
 	const { news, found, greeted, top, now } = props;
-	const reason = news?.kind === "evolved" ? formReason(news.form) : undefined;
+	const reason =
+		news?.kind === "evolved"
+			? ((news.gift && giftReason(news.gift)) ?? formReason(news.form))
+			: undefined;
 	const nameMs = reason ? REASON_MS : NAME_MS;
 	const showName = news && now - news.at < nameMs;
 	const sinceGreeting = greeted ? now - greeted.at : Infinity;

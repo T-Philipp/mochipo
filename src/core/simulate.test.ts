@@ -12,7 +12,7 @@ import {
 	simulate,
 } from "./simulate";
 import { initialState, NO_TALLY } from "./state";
-import { inbornOf } from "./temperament";
+import { giftOf, inbornOf } from "./temperament";
 import { tick } from "./tick";
 import type { CareAction, LogEntry, Pet, PetState, Snapshot } from "./types";
 
@@ -801,6 +801,94 @@ describe("Regelversion", () => {
 		});
 	});
 
+	describe("rechnet beim Wechsel auf Version 19 das weitere Streicheln an", () => {
+		// Bis Version 18 zählte in jeder Stunde nur das erste Mal
+		const oldBalance = {
+			...BALANCE,
+			likes: { ...BALANCE.likes, strokeMore: 0 },
+		};
+		const from = snapshotOf(child({ mood: 0 }));
+		const begin = from.state.minute;
+		/** Drei Stunden lang je `times`-mal hintereinander gestreichelt. */
+		const strokes = (times: number): LogEntry[] =>
+			[0, 60, 120].flatMap((hour) =>
+				Array.from(
+					{ length: times },
+					(_, i): LogEntry => ({ at: ms(begin + hour, i), kind: "stroke" }),
+				),
+			);
+		const end = begin + 180;
+		const oldRun = (log: readonly LogEntry[], rules = 18) => {
+			const { snapshot } = ok(
+				simulate(pet, log, from, ms(end), CATALOG, oldBalance),
+			);
+			const { strokesMore: _more, formGift: _gift, ...state } = snapshot.state;
+			return { ...snapshot, rules, state } as unknown as Snapshot;
+		};
+
+		it("bis auf Rundung wie von Anfang an nach den neuen Regeln", () => {
+			const log = strokes(20);
+			const old = oldRun(log);
+			const fresh = run(log, from, end).state;
+			const moved = run(log, old, end).state;
+			expect(moved.likes.cuddly ?? 0).toBeGreaterThan(
+				(old.state.likes.cuddly ?? 0) * 1.5,
+			);
+			expect(moved.likes.cuddly).toBeCloseTo(
+				fresh.likes.cuddly ?? Number.NaN,
+				3,
+			);
+			expect(moved.strokesMore).toBe(fresh.strokesMore);
+			expect(moved.formGift).toBeNull();
+		});
+
+		it("nur einmal, und nicht für beiläufiges Antippen", () => {
+			const log = strokes(20);
+			const moved = run(log, oldRun(log), end);
+			expect(run(log, moved.snapshot, end).state).toEqual(moved.state);
+			const few = strokes(1 + BALANCE.likes.strokesAside);
+			const old = oldRun(few);
+			expect(run(few, old, end).state.likes).toEqual(old.state.likes);
+		});
+
+		it("nicht, wenn die Vorlieben selbst erst entstehen", () => {
+			const log = strokes(20);
+			const old = oldRun(log, 9);
+			const moved = run(log, old, end).state.likes.cuddly ?? 0;
+			expect(moved).toBeCloseTo(3 * BALANCE.likes.stroke);
+		});
+	});
+
+	describe("gibt beim Wechsel auf Version 19 die Begabung des Startwerts mit", () => {
+		const small = { nimble: 0.05, cuddly: 0.1 };
+		const born = inbornOf(pet.seed, BALANCE).temperament;
+		const gift = giftOf({ temperament: born }) ?? "nimble";
+		const moved = (state: PetState, rules: number) =>
+			run([], { ...snapshotOf(state), rules }, state.minute).state;
+
+		it("solange die Erwachsenenform offen ist; der Rest bleibt", () => {
+			for (const rules of [9, 17, 18])
+				expect(moved(child({ temperament: small }), rules).temperament).toEqual(
+					{
+						...small,
+						[gift]: born[gift],
+					},
+				);
+		});
+
+		it("Erwachsenen und Mochipos mit den heutigen Regeln nicht", () => {
+			const adult = child({
+				stage: "adult",
+				form: "adult-playful",
+				temperament: small,
+			});
+			expect(moved(adult, 18).temperament).toEqual(small);
+			expect(
+				moved(child({ temperament: small }), RULES_VERSION).temperament,
+			).toEqual(small);
+		});
+	});
+
 	it("reicht einen vollständigen Zustand unverändert durch, ohne ihn zu kopieren", () => {
 		const complete = child({ fullness: 1 });
 		expect(migrate(complete, pet)).toBe(complete);
@@ -882,8 +970,8 @@ describe("Regelversion", () => {
 			nimble: 20,
 			curious: 20,
 			cuddly: 30 * BALANCE.likes.stroke,
-			// Mit dem Gewicht, das der Katalog dem Kuchen gibt (halb)
-			gourmet: 6 * BALANCE.likes.some,
+			// Mit dem Gewicht, das der Katalog dem Kuchen gibt
+			gourmet: 6 * BALANCE.likes.snack,
 		});
 		expect(migrated.likesAt).toBe(old.livedMinutes);
 		const most = BALANCE.temperament.maxTrait;

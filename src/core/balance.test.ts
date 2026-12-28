@@ -60,9 +60,12 @@ describe("Balancing-Zahlen", () => {
 			BALANCE.formChoice.minScore,
 			BALANCE.formChoice.minLead,
 			BALANCE.secrets.moonMinNightOwl,
-			BALANCE.secrets.heartMinCuddly,
+			BALANCE.secrets.heartMinCuddlyShare,
 			BALANCE.secrets.starMinActivity,
 			BALANCE.temperament.maxTrait,
+			BALANCE.temperament.gift.least,
+			BALANCE.temperament.gift.most,
+			BALANCE.formChoice.upbringingWeight,
 		]) {
 			expect(value).toBeGreaterThan(0);
 			expect(value).toBeLessThanOrEqual(1);

@@ -663,6 +663,27 @@ describe("Streicheln", () => {
 		expect(later.style).toMatchObject({ strokes: 2, careTotal: 2 });
 	});
 
+	it("macht verschmust, wer in der Stunde weiter streichelt: nach den ersten Malen, bis zum Deckel", () => {
+		const { stroke, strokeMore, strokesAside, strokesMorePerHour } =
+			BALANCE.likes;
+		const cuddly = (pet: PetState) => pet.likes.cuddly ?? 0;
+		let pet = done(apply(state(), "stroke"));
+		expect(cuddly(pet)).toBeCloseTo(stroke);
+		for (let i = 0; i < strokesAside; i++) pet = done(apply(pet, "stroke"));
+		// Nebenbei angetippt: zählt nicht
+		expect(cuddly(pet)).toBeCloseTo(stroke);
+		pet = done(apply(pet, "stroke"));
+		expect(cuddly(pet)).toBeCloseTo(stroke + strokeMore);
+		for (let i = 0; i < 30; i++) pet = done(apply(pet, "stroke"));
+		expect(cuddly(pet)).toBeCloseTo(stroke + strokesMorePerHour * strokeMore);
+		// Für Laune und Spielstil bleibt es bei einem Mal je Stunde
+		expect(pet.mood).toBe(3);
+		expect(pet.style).toMatchObject({ strokes: 1, careTotal: 1 });
+		// Nach einer Stunde beginnt es von vorn
+		const later = done(apply({ ...pet, minute: at(15) }, "stroke"));
+		expect(later.strokesMore).toBe(0);
+	});
+
 	it("zählt das gezählte Streicheln je Stufe mit, höchstens einmal pro Stunde", () => {
 		const first = done(apply(state(), "stroke"));
 		expect(tallyOf(first, "child").strokes).toBe(1);

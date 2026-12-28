@@ -164,6 +164,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [x] Außer der Reihe (Philipp, 2026-12-28): Kür des Tages auf der Turnmatte, sobald alles gelernt ist, was gerade dran ist
 - [x] Außer der Reihe (Philipp, 2026-12-28): Spiegelspiel im Bad für Erwachsene (Regelversion 17)
 - [x] Außer der Reihe (Philipp, 2026-12-28): Nicht mehr jedes Mochipo wird als Jugendlicher `teen-wild` – der Ball prägt nur noch schwach, die Bots spielen wie echte Kinder (Regelversion 18)
+- [x] Außer der Reihe (Philipp, 2026-12-28): Dasselbe Kind bekommt beim nächsten Ei meist ein anderes Mochipo – Begabung, Erziehung entscheidet beim Erwachsenen mit, viel Streicheln macht verschmust, Kuchen prägt schwächer; der Simulator misst die Vielfalt (Regelversion 19)
 - [ ] Beobachtet, ob in der Familie jetzt verschiedene Jugendliche und Erwachsene entstehen
 - [ ] Ende von „Blüten fangen“ entschieden: spätestens nach 45 Sekunden Schluss (Annahme), oder nur nach drei verpassten
 
@@ -183,7 +184,7 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Flecken und Baden nach der Testwoche angesehen (Beobachtungen in `docs/stand.md`): Plätze der Flecken nach dem Neuladen (nur die Zahl ist gespeichert), ein Tipp auf einen Fleck während „Seifenblasen“ wäscht ihn, auch „Seifenblasen“ macht zu 33 % einen Fleck, Andenken sehen aus wie Flecken
 - [ ] Kleinere Fragen aus dem Aufräumen von Philipp entschieden (`docs/stand.md`, „Offene Fragen“): Bewegungs-Fingerabdruck am Mochipo statt am Charakter, Snack beim Nachgeben und „Genießer“, `PetState.dishes`, Texte im Simulator-Bericht, Hinweis bei gescheiterter Szene, halbfette Textknöpfe, Platzhalter-Marken, Zahlen außerhalb von `balance.ts`, `Look.scale` und `Look.hue`, `--ohne-gegenstaende`, Doku-Wächter für `e2e/` und `public/`
 - [ ] Länge des Lebens entschieden: Die Erwachsenenzeit hat 21 Grundtage als Platzhalter; die Familie spielt nach der Testwoche weiter, damit es Erfahrung mit der Erwachsenenzeit gibt
-- [ ] Entschieden, was aus einem Mochipo wird, mit dem man fast nur Ball spielt und das man streichelt: Seit Regelversion 18 wird es verschmust, im Simulator (40 Leben, keine Spiele, fünf Besuche am Tag) zu 90 % sogar `secret-heart`
+- [ ] Entschieden, was aus einem Mochipo wird, mit dem man fast nur Ball spielt und das man streichelt: Seit Regelversion 19 wird es im Simulator (60 Leben, keine Spiele, fünf Besuche am Tag) bei beiläufigem Streicheln zu 62 % `adult-cuddly` und nie mehr `secret-heart`; wer dabei viel streichelt, bekommt zu 95 % das Herz
 - [ ] Platzhalter von Vorlieben und Formwahl mit den Rückmeldungen eingestellt: Zahlen der Vorlieben und der Formwahl, Zuordnung der Gerichte, Namen der Formen
 - [ ] Deckel der Pflegefehler entschieden: heute höchstens einer je Art und Kalendertag am Ort (Platzhalter); gedacht war „je Abwesenheit“. Ändert sich der Deckel, stellt der Simulator die Formel der Erwachsenenzeit neu ein
 - [ ] Reifeform bei Wochenend-Pausen: Mit Regelversion 15 (Häufchen kommen verteilt) erreicht das Profil „Wochenendpause“ sie im Simulator in 59 statt vorher 70 % der Leben, ohne Pflegefehler; mit den Daten der Testwoche ansehen

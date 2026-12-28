@@ -352,10 +352,13 @@ export interface PetState {
 	/** Minuten, um die Hilfe des Spielers die aktuelle Stufe verkürzt hat (das Ei). */
 	readonly stageCredit: number;
 	/**
-	 * Angeborenes Temperament: je Zug ein kleiner Zuschlag von 0 bis unter 1, beim
-	 * Anlegen aus dem Startwert gewürfelt. Fehlt ein Zug, hat er keinen Zuschlag.
+	 * Angeborenes Temperament: je Zug ein kleiner Zuschlag von 0 bis unter 1, bei der
+	 * Begabung ein großer, beim Anlegen aus dem Startwert gewürfelt. Fehlt ein Zug, hat er
+	 * keinen Zuschlag.
 	 */
 	readonly temperament: Readonly<Partial<Record<TraitId, number>>>;
+	/** Die Begabung, wenn sie für die aktuelle Form den Ausschlag gab; sonst `null`. */
+	readonly formGift: PreferenceId | null;
 
 	// Sichtbare Werte
 	readonly fullness: Level;
@@ -446,6 +449,8 @@ export interface PetState {
 	readonly lastStrokeAt: number | null;
 	/** Treffer mit dem Ball seit dem letzten Punkt Laune. */
 	readonly toyHits: number;
+	/** Wie oft seit dem letzten gezählten Streicheln weiter gestreichelt wurde. */
+	readonly strokesMore: number;
 	/** Uhr-Minute, in der der Ball zuletzt auf die Vorlieben einzahlte. */
 	readonly lastToyLikeAt: number | null;
 	/**
@@ -564,6 +569,12 @@ export type Condition =
 	| {
 			readonly kind: "affection-days-at-least";
 			readonly stages: readonly StageId[];
+			readonly value: number;
+	  }
+	/** Anteil einer Vorliebe an allen Freuden, ohne das Angeborene. */
+	| {
+			readonly kind: "share-at-least";
+			readonly preference: PreferenceId;
 			readonly value: number;
 	  }
 	/** Gezähltes Streicheln in den genannten Stufen zusammen. */

@@ -1,7 +1,15 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { CATALOG } from "../core/forms";
+import { CATALOG, PREFERENCE_IDS } from "../core/forms";
 import { de } from "./de";
-import { fmt, formName, formReason, type Key, locales, t } from "./index";
+import {
+	fmt,
+	formName,
+	formReason,
+	giftReason,
+	type Key,
+	locales,
+	t,
+} from "./index";
 import { createTranslator, detectLocale } from "./translate";
 import type { Dictionary } from "./types";
 
@@ -143,5 +151,14 @@ describe("formReason", () => {
 		expect(formReason("egg")).toBeUndefined();
 		expect(formReason("baby")).toBeUndefined();
 		expect(formReason("gibt-es-nicht")).toBeUndefined();
+	});
+});
+
+describe("giftReason", () => {
+	it("nennt für jede Vorliebe, dass sie angeboren ist, sonst nichts", () => {
+		const reasons = PREFERENCE_IDS.map((id) => giftReason(id));
+		for (const reason of reasons) expect(reason).toContain("angeboren");
+		expect(new Set(reasons).size).toBe(PREFERENCE_IDS.length);
+		expect(giftReason("gibt-es-nicht")).toBeUndefined();
 	});
 });

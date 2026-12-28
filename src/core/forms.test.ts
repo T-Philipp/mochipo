@@ -206,9 +206,9 @@ describe("Regeln der Formen", () => {
 				value: BALANCE.secrets.heartMinAffectionDays,
 			},
 			{
-				kind: "trait-at-least",
-				trait: "cuddly",
-				value: BALANCE.secrets.heartMinCuddly,
+				kind: "share-at-least",
+				preference: "cuddly",
+				value: BALANCE.secrets.heartMinCuddlyShare,
 			},
 			{
 				kind: "strokes-at-least",

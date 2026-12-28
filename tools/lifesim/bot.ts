@@ -5,7 +5,7 @@
  * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: im Schlaf Licht aus und
  * Saubermachen; wach Nein oder Nachgeben beim Quengeln, Loben im stolzen Moment, Trösten
  * nach einem verlorenen Spiel (wenn das Profil streichelt), Medizin, Saubermachen,
- * Waschen, Füttern und Spielen bis voll, nebenbei der Ball, einmal Streicheln, zuletzt ab der Zubettgehzeit
+ * Waschen, Füttern und Spielen bis voll, nebenbei der Ball, Streicheln, zuletzt ab der Zubettgehzeit
  * ins Bett bringen (Licht aus).
  * Wie oft er spielt, wie viel Ball und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Seine Pflege prägt den Charakter.
@@ -84,6 +84,8 @@ interface VisitMemory {
 	toy: string | undefined;
 	/** Punkte Ballspiel nebenbei (`Profile.tosses`). */
 	tosses: number;
+	/** Weiteres Streicheln (`Profile.pats`). */
+	pats: number;
 }
 
 export const newMemory = (): VisitMemory => ({
@@ -95,6 +97,7 @@ export const newMemory = (): VisitMemory => ({
 	toyLeft: 0,
 	toy: undefined,
 	tosses: 0,
+	pats: 0,
 });
 
 /**
@@ -198,6 +201,10 @@ export function nextAction(
 	}
 	if (profile.strokes && !memory.stroked) {
 		memory.stroked = true;
+		return { kind: "stroke" };
+	}
+	if (profile.strokes && memory.pats < profile.pats) {
+		memory.pats++;
 		return { kind: "stroke" };
 	}
 	// Ab der Zubettgehzeit bringt der Bot Mochipo ins Bett. Die Nachteule macht das Licht

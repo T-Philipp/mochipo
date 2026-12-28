@@ -141,6 +141,18 @@ export const de = {
 			"Weil es als Jugendliches ganz besonders viel gestreichelt wurde.",
 		"secret-moon": "Weil du dich oft abends um es gekümmert hast.",
 	},
+	/*
+	 * Wie `formReason`, aber für ein Mochipo, bei dem die angeborene Begabung den Ausschlag gab,
+	 * nicht das Spielen: Jedes Mochipo hat eine, zufällig vom Ei an.
+	 */
+	giftReason: {
+		nimble: "Das ist ihm angeboren: Es will immer hüpfen und Blüten fangen.",
+		curious: "Das ist ihm angeboren: Es ist von klein auf neugierig.",
+		waterbaby: "Das ist ihm angeboren: Es ist eine echte Wasserratte.",
+		diligent: "Das ist ihm angeboren: Es turnt für sein Leben gern.",
+		cuddly: "Das ist ihm angeboren: Es kuschelt für sein Leben gern.",
+		gourmet: "Das ist ihm angeboren: Es ist ein echter Genießer.",
+	},
 	// Hauptbildschirm mit Pflege am Ort: Blasen, Gegenstände, Spiele, Zeilen über Mochipo und Karten
 	home: {
 		// Nach einer Entwicklung, kurz über Mochipo

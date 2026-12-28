@@ -12,8 +12,9 @@
  *    Bedingungen alle erfüllt sind, gewinnt.
  * 2. Sonst die Form mit der stärksten Neigung (`affinity`) – wenn sie die Schwellen
  *    der Stufe (`choice`) erreicht. Bei Gleichstand gewinnt der frühere Eintrag.
- * 3. Sticht keine heraus, entscheidet die Erziehung: eine Form mit `upbringing`, wenn
- *    ihre Neigung (brav, frech) stark genug ist.
+ *    Eine Form mit `upbringing` (brav, frech) tritt mit eigenem Gewicht mit an, wenn ihre
+ *    Neigung stark genug ist.
+ * 3. Sticht keine heraus, entscheidet die Erziehung, wenn sie stark genug ist.
  * 4. Sonst der Ersatz der Stufe (`fallback`).
  *
  * Die Zahlen stehen in `balance.ts`. Wie die Figuren aussehen, weiß der Kern nicht. Ob
@@ -170,9 +171,9 @@ export function catalogFrom(balance: Balance): Catalog {
 						value: secrets.heartMinAffectionDays,
 					},
 					{
-						kind: "trait-at-least",
-						trait: "cuddly",
-						value: secrets.heartMinCuddly,
+						kind: "share-at-least",
+						preference: "cuddly",
+						value: secrets.heartMinCuddlyShare,
 					},
 					{
 						kind: "strokes-at-least",
@@ -224,7 +225,7 @@ export function catalogFrom(balance: Balance): Catalog {
 				affinity: strongest(full("cuddly")),
 			},
 			{
-				// Sticht keine Vorliebe heraus, entscheidet die Erziehung
+				// Deutliche Erziehung tritt gegen die Vorlieben an
 				id: "adult-dutiful",
 				stage: "adult",
 				upbringing: true,
@@ -334,11 +335,11 @@ export function catalogFrom(balance: Balance): Catalog {
 				feeds: { cuddly: likes.stroke },
 			},
 			{
-				// Nur halb: Der Hauptweg zum „Genießer“ ist das Küchenspiel
+				// Nur schwach: Der Hauptweg zum „Genießer“ ist das Küchenspiel
 				id: "snack",
 				kind: "snack",
 				generic: true,
-				feeds: { gourmet: likes.some },
+				feeds: { gourmet: likes.snack },
 			},
 			{
 				// Flecken kommen vom Spielen; Waschen ist Pflicht wie Essen und zählt nicht

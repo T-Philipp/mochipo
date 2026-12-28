@@ -120,7 +120,7 @@ Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 
 
 **Vorlieben statt Mengen:** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel; wer viel und wer wenig spielt, zählt gleich. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen, Gericht) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben (Philipp: „Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“). Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht (`src/ui/game/activities.test.ts`). Pflicht (Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe. Beim Essen zählt das gewählte Gericht schwach, weil gegessen werden muss (Reis → fleißig, Suppe → verschmust, Obst → flink; Annahme). Der Ball zählt ebenso schwach und höchstens einmal je Stunde, weil er überall bereitliegt und nebenbei angetippt wird. Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern. Anlass: Vorher nahmen normale Spieler fast alle denselben Weg, zwei Geschwister mit normaler Pflege bekamen dieselben Formen.
 
-**Angeborenes Temperament:** Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Zug höchstens 0,15 –, dazu eine eigene Erziehung zu Beginn. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
+**Angeborenes Temperament:** Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Zug höchstens 0,15 –, dazu eine eigene Erziehung zu Beginn und eine **Begabung**: Eine zufällige Vorliebe ist mit 0,35 bis 0,65 viel stärker angeboren. So bekommt dasselbe Kind beim nächsten Ei meist ein anderes Mochipo, auch wenn es genauso spielt; wer etwas deutlich öfter tut als alles andere oder klar erzieht, kommt gegen die Begabung an. Kommt die Form von der Begabung und wurde etwas anderes gespielt, steht das bei der Entwicklung als Grund („Das ist ihm angeboren: …“). Für Geheimformen und die Reifeform zählt das Angeborene nicht.
 
 | Zug | wächst durch |
 | --- | --- |
@@ -128,17 +128,17 @@ Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 
 | neugierig | Verstecken |
 | Wasserratte | Seifenblasen |
 | fleißig | Kunststücke üben, Reis |
-| verschmust | Streicheln (zählt schwach: es gehört zu jedem Besuch), Spiegelspiel (für Erwachsene), Suppe |
-| Genießer | das Küchenspiel „Rezept“ (ab der Jugend), Kuchen (nur halb) |
+| verschmust | Streicheln (einmal je Stunde schwach, weil es zu jedem Besuch gehört; wer in der Stunde mehr als viermal streichelt, zahlt bis zum siebten Mal weiter ein, zusammen doppelt so viel), Spiegelspiel (für Erwachsene), Suppe |
+| Genießer | das Küchenspiel „Rezept“ (ab der Jugend), Kuchen (nur schwach: Gegessen wird bei jedem Besuch) |
 | brav oder frech | hohe oder niedrige Erziehung |
 | Nachteule | Pflege überwiegend am Abend (18 bis 4 Uhr Ortszeit) |
 | rundlich | das Gewicht (voll ab 180 % vom Normalgewicht) |
 
-Die Züge zeigen sich auch im Verhalten (`docs/design.md`, „Charakter“). **Andenken:** Beim Verlassen einer Stufe behält Mochipo ein kleines Andenken seiner stärksten Vorliebe, wenn sie mindestens 0,5 erreicht. Es hängt als kleines Anhängsel an Mochipo (Schleifchen, Kleeblatt, Muschel, Stern, Herz, Keks), rechts und links am Kopf, dann an den Wangen, und bleibt durch alle Stufen. **Roter Faden:** Jede Vorliebe hat eine Leitfarbe und ein Leitmerkmal, das von Stufe zu Stufe wächst; so sieht ein Kind, wohin sein Mochipo sich entwickelt.
+Die Züge zeigen sich auch im Verhalten (`docs/design.md`, „Charakter“). **Andenken:** Beim Verlassen einer Stufe behält Mochipo ein kleines Andenken seiner stärksten Vorliebe, wenn sie mindestens 0,375 erreicht. Es hängt als kleines Anhängsel an Mochipo (Schleifchen, Kleeblatt, Muschel, Stern, Herz, Keks), rechts und links am Kopf, dann an den Wangen, und bleibt durch alle Stufen. **Roter Faden:** Jede Vorliebe hat eine Leitfarbe und ein Leitmerkmal, das von Stufe zu Stufe wächst; so sieht ein Kind, wohin sein Mochipo sich entwickelt.
 
 ### Formen
 
-Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen. Jede Stufe ist eine echte Wahl. Die Form mit der stärksten Neigung gewinnt, wenn ihr Zug mindestens 0,3 erreicht und 0,05 Vorsprung hat (brav und frech zählen dabei mit 0,6). Sticht nichts heraus, entscheidet beim Erwachsenen die Erziehung (brav oder frech ab 0,75); sonst ist Mochipo auf jeder Stufe „ausgeglichen“. Ein fälliger Wechsel wartet, bis Mochipo wach ist.
+Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten Stufe ist erreichbar; es gibt keine Pfade, die etwas verbauen. Jede Stufe ist eine echte Wahl. Die Form mit der stärksten Neigung gewinnt, wenn ihr Zug mindestens 0,3 erreicht und 0,05 Vorsprung hat (brav und frech zählen dabei mit 0,6). Beim Erwachsenen haben brav und frech eigene Formen. Ab 0,75 treten sie mit Gewicht 0,7 gegen die Vorlieben an: Volle Erziehung schlägt jede Vorliebe unter 0,75. Liegen Begabung und Gespieltes gleichauf, zählt das Gespielte. Sticht auch dann nichts heraus, entscheidet beim Erwachsenen eine deutliche Erziehung; sonst ist Mochipo auf jeder Stufe „ausgeglichen“. Ein fälliger Wechsel wartet, bis Mochipo wach ist.
 
 | Stufe | Form | entsteht, wenn … |
 | --- | --- | --- |
@@ -158,8 +158,8 @@ Beim Wechsel der Stufe entscheidet der Stand der Züge. Jede Form der nächsten 
 | Erwachsen | `adult-acrobat` | fleißig am stärksten ist |
 | Erwachsen | `adult-gourmand` | Genießer oder rundlich am stärksten ist |
 | Erwachsen | `adult-cuddly` | verschmust am stärksten ist |
-| Erwachsen | `adult-dutiful` | keine Vorliebe heraussticht und die Erziehung hoch ist |
-| Erwachsen | `adult-rascal` | keine Vorliebe heraussticht und die Erziehung niedrig ist |
+| Erwachsen | `adult-dutiful` | die Erziehung hoch und keine Vorliebe stärker ist |
+| Erwachsen | `adult-rascal` | die Erziehung niedrig und keine Vorliebe stärker ist |
 | Erwachsen | `adult-balanced` | weder eine Vorliebe noch die Erziehung heraussticht |
 
 Die Kind-Form wählt sich nach dem Baby-Tag. Darum gibt es Verstecken und Seifenblasen schon für das Baby: Gäbe es sie erst ab dem Kind, entstünde `child-splashy` nie.
@@ -169,7 +169,7 @@ Die Kind-Form wählt sich nach dem Baby-Tag. Darum gibt es Verstecken und Seifen
 | Form | Bedingung | Hinweis in der Galerie |
 | --- | --- | --- |
 | `secret-star` | die beste Geheimform: Baby, Kind und Jugend ohne Pflegefehler, Erziehung mindestens 95 % (100 % wären nach einem schlechten Tag weg), Zuwendung an mindestens 9 der 10 Tage von Kind und Jugend, vielseitig: mindestens vier Vorlieben ab 0,4 (mehr nicht, weil sich das Spielen mit dem Küchenspiel auf sechs Vorlieben verteilt) | etwas mit einem Stern |
-| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an mindestens 6 ihrer 7 Tage, verschmust mindestens 0,8 und mindestens 25-mal gezähltes Streicheln in der Jugend (viermal am Tag reicht, dreimal nicht) | etwas mit Herzen |
+| `secret-heart` | sehr hohe Zuwendung über die ganze Jugend: an mindestens 6 ihrer 7 Tage, Kuscheln mit mindestens 36 % Anteil an allen Freuden und mindestens 25-mal gezähltes Streicheln in der Jugend (viermal am Tag reicht, dreimal nicht) | etwas mit Herzen |
 | `secret-moon` | überwiegend am Abend gepflegt (Nachteule mindestens 0,7) | etwas mit Mond und Sternen |
 
 Ein Tag Spielraum bei Stern und Herz, weil der Tag des Stufenwechsels je nach Uhrzeit der alten oder der neuen Stufe zufällt. Die beste Geheimform bekommt nur, wer etwas Besonderes getan und viel Arbeit hineingesteckt hat; ein normales Spiel ergibt eine normale Form.

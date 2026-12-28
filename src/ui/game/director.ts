@@ -21,6 +21,7 @@ import type {
 	FormId,
 	Pet,
 	PetState,
+	PreferenceId,
 } from "../../core/types";
 import { DEFERRED } from "../../core/whining";
 import type { CharacterName, TouchZone } from "../../scene/character";
@@ -213,6 +214,8 @@ export interface Greeted {
 export interface Announcement {
 	readonly kind: Change;
 	readonly form: FormId;
+	/** Die Begabung, wenn sie für die Form den Ausschlag gab. */
+	readonly gift: PreferenceId | null;
 	readonly at: number;
 }
 
@@ -632,8 +635,14 @@ export function createDirector(
 				sync();
 			}, reaction.seconds * 1000);
 		if (stage !== on) return;
-		announced.value = { kind, form, at: performance.now() };
 		const current = session.state.value;
+		announced.value = {
+			kind,
+			form,
+			// Eine Vorführung zeigt eine andere Form, als Mochipo hat: Deren Begabung gilt dort nicht
+			gift: (!demo && current?.form === form && current.formGift) || null,
+			at: performance.now(),
+		};
 		const pet = session.pet.value;
 		if (current && pet) {
 			shownMood = moodFor(current, pet);

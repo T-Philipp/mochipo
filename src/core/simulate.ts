@@ -33,9 +33,10 @@
 import { type ActionResult, applyAction } from "./actions";
 import { BALANCE, type Balance, HOUR, RULES_VERSION } from "./balance";
 import { eventsBetween, type SimulationEvent } from "./events";
-import { activityOf, CATALOG, TRAIT_IDS } from "./forms";
+import { activityOf, CATALOG, stageOf, TRAIT_IDS } from "./forms";
+import { strokeCounts } from "./likes";
 import { initialState, NO_TALLY } from "./state";
-import { inbornOf } from "./temperament";
+import { giftOf, inbornOf } from "./temperament";
 import { tick } from "./tick";
 import { MS_PER_MINUTE } from "./time";
 import type {
@@ -108,6 +109,10 @@ const WEIGHT_WITH_METABOLISM = 9;
 const LIKES = 10;
 /** Ab dieser Regelversion prägt der Ball nur noch schwach und höchstens einmal je Stunde. */
 const FAINT_BALL = 18;
+/** Ab dieser Regelversion prägt auch weiteres Streicheln innerhalb der Stunde. */
+const MORE_STROKES = 19;
+/** Ab dieser Regelversion bringt jedes Mochipo eine Begabung mit. */
+const GIFT = 19;
 /** So viel zählte ein Punkt Ballspiel davor. */
 const OLD_BALL_LIKE = 1;
 
@@ -192,9 +197,14 @@ export function migrate(
 			]),
 		),
 	};
-	return rules < LIKES
-		? { ...completed, ...likesFromStyle(completed, catalog, balance) }
-		: completed;
+	if (rules >= LIKES) return completed;
+	const { temperament, ...likes } = likesFromStyle(completed, catalog, balance);
+	return {
+		...completed,
+		...likes,
+		// Eben erst aus dem Startwert gewürfelt, ist es schon das heutige, samt Begabung
+		temperament: old.temperament ? temperament : completed.temperament,
+	};
 }
 
 /**
@@ -239,6 +249,70 @@ function withFaintBall(
 		likes[id] = Math.max(faint, (likes[id] ?? 0) - old + faint);
 	}
 	return { ...state, likes, lastToyLikeAt: last };
+}
+
+/**
+ * Rechnet einem Zustand der Regeln 10 bis 18 das Streicheln an, das damals nicht zählte:
+ * alles, was innerhalb der Stunde auf das erste folgte. Näherung wie bei `withFaintBall`;
+ * was der Kern ablehnte (etwa im Schlaf), steht auch im Log, und eine Pause gilt als gelebte
+ * Zeit. Mehr als der Deckel je Stunde kommt nie dazu, und es verblasst in ein paar Tagen.
+ */
+function withMoreStrokes(
+	state: PetState,
+	log: readonly LogEntry[],
+	pet: Born,
+	catalog: Catalog,
+	balance: Balance,
+): PetState {
+	const { halfLifeMinutes, stroke, strokeMore } = balance.likes;
+	const readAt = state.minute - (state.livedMinutes - state.likesAt);
+	let missed = 0;
+	let more = 0;
+	let last: number | null = null;
+	for (const entry of log) {
+		if (entry.kind !== "stroke") continue;
+		const minute = clockMinute(pet, entry.at);
+		if (
+			last === null ||
+			minute - last >= balance.care.stroke.bonusEveryMinutes
+		) {
+			last = minute;
+			more = 0;
+		} else {
+			if (strokeCounts(more, balance))
+				missed += 0.5 ** (Math.max(0, readAt - minute) / halfLifeMinutes);
+			more++;
+		}
+	}
+	if (missed === 0) return { ...state, strokesMore: more };
+	const feeds = activityOf("stroke", undefined, catalog)?.feeds ?? {};
+	const likes: Record<string, number> = { ...state.likes };
+	for (const [id, weight] of Object.entries(feeds))
+		likes[id] =
+			(likes[id] ?? 0) + ((weight ?? 0) * missed * strokeMore) / stroke;
+	return { ...state, likes, strokesMore: more };
+}
+
+/**
+ * Gibt einem Mochipo aus der Zeit vor der Begabung die seines Startwerts, solange seine
+ * Erwachsenenform noch offen ist. Ohne sie gewänne bei ihm meist die Erziehung.
+ */
+function withGift(
+	state: PetState,
+	pet: Seeded,
+	catalog: Catalog,
+	balance: Balance,
+): PetState {
+	const { next } = stageOf(state.stage, catalog);
+	if (next === null || stageOf(next, catalog).keepsForm) return state;
+	const { temperament } = inbornOf(pet.seed, balance);
+	const gift = giftOf({ temperament }, balance);
+	return gift
+		? {
+				...state,
+				temperament: { ...state.temperament, [gift]: temperament[gift] },
+			}
+		: state;
 }
 
 /** Hat der Zustand alle Felder, die ein neuer hat, auch in seinen Teilen? */
@@ -351,8 +425,13 @@ export function simulate(
 	let state = migrate(snapshot.state, pet, catalog, balance, snapshot.rules);
 	const until = clockMinute(pet, now);
 	let applied = snapshot.appliedEntries;
-	if (snapshot.rules >= LIKES && snapshot.rules < FAINT_BALL)
-		state = withFaintBall(state, log.slice(0, applied), pet, catalog, balance);
+	if (snapshot.rules >= LIKES && snapshot.rules < MORE_STROKES) {
+		const known = log.slice(0, applied);
+		if (snapshot.rules < FAINT_BALL)
+			state = withFaintBall(state, known, pet, catalog, balance);
+		state = withMoreStrokes(state, known, pet, catalog, balance);
+	}
+	if (snapshot.rules < GIFT) state = withGift(state, pet, catalog, balance);
 	const events: SimulationEvent[] = [];
 
 	for (const entry of log.slice(applied)) {

@@ -7,7 +7,7 @@ Alle sichtbaren Texte. Version 1 erscheint nur auf Deutsch. Trotzdem ist jeder T
 | `de.ts` | die deutschen Texte, zugleich die Vorlage für den Typ aller Sprachen |
 | `types.ts` | Typen: Schlüssel der Texte und die Parameter, die ein Text verlangt |
 | `translate.ts` | Übersetzer ohne Zustand (`createTranslator(locale, dictionary)`): Text zum Schlüssel, Platzhalter, Mehrzahl; Wahl der Sprache (`detectLocale`) |
-| `index.ts` | Liste der Sprachen, die aktuelle Sprache als Signal, `t()`; dazu die Namen der Formen (`formName`, `formReason`) und die Formatierer für Zahlen, Daten, Zeitspannen und Aufzählungen (`fmt`) |
+| `index.ts` | Liste der Sprachen, die aktuelle Sprache als Signal, `t()`; dazu die Namen der Formen (`formName`, `formReason`, `giftReason`) und die Formatierer für Zahlen, Daten, Zeitspannen und Aufzählungen (`fmt`) |
 | `i18n.test.ts` | Tests, auch Typprüfungen (`@ts-expect-error`) und Vollständigkeit aller Sprachen |
 | `tools/check-i18n.ts`, `tools/i18n-scan.ts` | finden Text direkt im JSX (`npm run check:i18n`, Teil von `npm run check`) |
 

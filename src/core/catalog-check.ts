@@ -84,6 +84,13 @@ function conditionProblems(
 		)
 			problems.push(`${owner}: Zug „${condition.trait}“ ist unbekannt`);
 		if (
+			condition.kind === "share-at-least" &&
+			!PREFERENCE_IDS.includes(condition.preference)
+		)
+			problems.push(
+				`${owner}: Vorliebe „${condition.preference}“ ist unbekannt`,
+			);
+		if (
 			condition.kind === "care-mistakes-at-most" ||
 			condition.kind === "affection-days-at-least" ||
 			condition.kind === "strokes-at-least"

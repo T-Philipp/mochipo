@@ -15,18 +15,19 @@ Tests: `npx vitest run tools`.
 ## Lebenslauf-Simulator
 
 ```bash
-npm run lifesim                 # 100 Startwerte je Profil, schreibt docs/balancing.md (rund 40 s)
+npm run lifesim                 # 100 Startwerte je Profil, schreibt docs/balancing.md (rund 25 s)
 npm run lifesim -- --seeds 20   # schneller
 npm run lifesim -- --stdout     # nur ausgeben
 ```
 
-- `lifesim.ts` – Kommando. Der Kern importiert ohne Dateiendung (für Vite); Node 26 führt TypeScript selbst aus und bekommt die Endung über einen Auflöse-Hook (`registerHooks`) ergänzt. Keine zusätzliche Abhängigkeit.
+- `lifesim.ts` – Kommando. Der Kern importiert ohne Dateiendung (für Vite); Node 26 führt TypeScript selbst aus und bekommt die Endung über einen Auflöse-Hook (`registerHooks`) ergänzt. Die Leben sind voneinander unabhängig und laufen auf bis zu acht Kernen (`worker_threads`); der Bericht hängt nicht davon ab, wer was gerechnet hat. Keine zusätzliche Abhängigkeit.
 - `lifesim/profiles.ts` – Spieler-Profile (Besuchszeiten, Ausfälle, Gewinnquote, Snacks, Erziehung, Pause, Spiele je Besuch, Ball nebenbei, Streicheln) und der Zufall der Bots. Annahmen über Spieler, keine Spielregeln. Drei Arten: Alltagsprofile (so könnten echte Spieler vorbeischauen), Spielstile (einseitige Bots wie Kuschler, Nascher, Streng) und Geschwister (der Alltag des Schulkinds mit einem anderen Liebling). Die Spielstile weisen nach, dass jede Form erreichbar ist; der Bericht nennt Formen, die kein Bot erreicht.
 - `lifesim/bot.ts` – was ein Bot bei einem Besuch als Nächstes tut. Er merkt sich dabei den Besuch und würfelt mit dem Zufall seines Profils.
 - `lifesim/life.ts` – ein ganzes Leben: Besuche, Log, `simulate`, Auswertung über die Ereignisse des Kerns.
+- `lifesim/variety.ts` – Vielfalt: Kinder mit festem Geschmack und fester Erziehung ziehen viele Eier groß; gemessen wird, wie oft zwei gleich ausfallen und was die Erziehung ändert.
 - `lifesim/report.ts` – Tabellen in Markdown.
-- `lifesim/lifesim.test.ts` – Tests für Bots, Leben und Bericht.
+- `lifesim/lifesim.test.ts`, `lifesim/variety.test.ts` – Tests für Bots, Leben, Bericht und Vielfalt.
 
-Die Bots kennen nur Aktionen des Kerns. Womit sie spielen, wählen sie aus dem Katalog der Beschäftigungen: Spiele, Spielzeug samt Ball, Übungen, je nach Liebling öfter das, was darauf einzahlt. Jedes Ding zählt gleich, die Turnmatte ist eins; die meisten Profile tippen je Besuch auch bei voller Laune den Ball an (`tosses`). Das Gericht einer Mahlzeit wählen sie zufällig. Was die App ohne Kern bietet (Wünsche, Einfälle, Fundstücke), tun sie nicht.
+Die Bots kennen nur Aktionen des Kerns. Womit sie spielen, wählen sie aus dem Katalog der Beschäftigungen: Spiele, Spielzeug samt Ball, Übungen, je nach Liebling öfter das, was darauf einzahlt. Jedes Ding zählt gleich, die Turnmatte ist eins; die meisten Profile tippen je Besuch auch bei voller Laune den Ball an (`tosses`) und streicheln ein paarmal (`pats`). Das Gericht einer Mahlzeit wählen sie zufällig. Was die App ohne Kern bietet (Wünsche, Einfälle, Fundstücke), tun sie nicht.
 
 Nach jeder Änderung an `src/core/balance.ts` oder an den Regeln: `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen. Der Bericht ist reproduzierbar; ändert er sich ohne Regeländerung, hat sich ein Bot geändert.

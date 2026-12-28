@@ -294,6 +294,107 @@ describe("Erwachsen", () => {
 	});
 });
 
+/** Ein Pflegefehler in der Jugend, damit nicht der Stern dazwischenkommt. */
+const slip = { teen: { careMistakes: 1, affectionDays: 0, strokes: 0 } };
+
+describe("Erziehung gegen Vorlieben beim Erwachsenen", () => {
+	const { upbringingWeight } = BALANCE.formChoice;
+	it("gewinnt gegen eine Vorliebe, die nicht stark genug ist, und verliert gegen eine starke", () => {
+		const weak = upbringingWeight - 0.1;
+		const strong = upbringingWeight + 0.1;
+		const strict = { discipline: 100, tallies: slip };
+		expect(pick("adult", { ...strict, curious: weak })).toBe("adult-dutiful");
+		expect(pick("adult", { ...strict, curious: strong })).toBe(
+			"adult-explorer",
+		);
+		expect(pick("adult", { discipline: 0, curious: weak })).toBe(
+			"adult-rascal",
+		);
+		// Ohne Vorliebe braucht es eine deutliche Erziehung
+		for (const [discipline, form] of [
+			[25, "adult-rascal"],
+			[30, "adult-balanced"],
+			[70, "adult-balanced"],
+			[75, "adult-dutiful"],
+		] as const)
+			expect(pick("adult", { discipline }), `${discipline}`).toBe(form);
+		// Mittlere Erziehung lässt der Vorliebe den Vortritt
+		expect(pick("adult", { discipline: 50, curious: weak })).toBe(
+			"adult-explorer",
+		);
+	});
+});
+
+describe("Begabung als Grund der Form", () => {
+	/** Ein Jugendlicher am letzten Tag, begabt für Wasser. */
+	const teen = (style: Style, temperament: PetState["temperament"]) =>
+		enterNextStage(
+			played(style, { stage: "teen", form: "teen-balanced", temperament }),
+			CATALOG,
+			BALANCE,
+		);
+
+	it("steht im Zustand, wenn die Form ohne sie eine andere wäre", () => {
+		const born = teen({ waterbaby: 0.2 }, { waterbaby: 0.5 });
+		expect(born).toMatchObject({
+			form: "adult-swimmer",
+			formGift: "waterbaby",
+		});
+	});
+
+	it("steht nicht da, wenn das Spielen allein gereicht hätte", () => {
+		const played = teen({ waterbaby: 0.6 }, { waterbaby: 0.5 });
+		expect(played).toMatchObject({ form: "adult-swimmer", formGift: null });
+	});
+
+	it("steht nicht da, wenn genau das am liebsten gespielt wurde, auch gegen volle Erziehung", () => {
+		expect(
+			teen(
+				{ waterbaby: 0.6, discipline: 100, tallies: slip },
+				{ waterbaby: 0.5 },
+			),
+		).toMatchObject({ form: "adult-swimmer", formGift: null });
+	});
+
+	it("steht auch da, wenn dieselbe Form sonst von der Erziehung käme", () => {
+		const child = enterNextStage(
+			played(
+				{ curious: 0.1, discipline: 10 },
+				{ stage: "baby", form: "baby", temperament: { curious: 0.6 } },
+			),
+			CATALOG,
+			BALANCE,
+		);
+		expect(child).toMatchObject({ form: "child-lively", formGift: "curious" });
+	});
+
+	it("liegt die Begabung gleichauf mit dem Gespielten, zählt das Gespielte", () => {
+		expect(teen({ diligent: 0.7 }, { cuddly: 0.7 })).toMatchObject({
+			form: "adult-acrobat",
+			formGift: null,
+		});
+	});
+
+	it("steht nicht da, wenn eine andere Vorliebe oder die Erziehung gewann", () => {
+		expect(teen({ nimble: 0.9 }, { waterbaby: 0.5 })).toMatchObject({
+			form: "adult-playful",
+			formGift: null,
+		});
+		expect(
+			teen({ discipline: 100, tallies: slip }, { waterbaby: 0.5 }),
+		).toMatchObject({ form: "adult-dutiful", formGift: null });
+	});
+
+	it("bleibt als Senior stehen: Die Form ist dieselbe", () => {
+		const adult = teen({ waterbaby: 0.2 }, { waterbaby: 0.5 });
+		expect(enterNextStage(adult, CATALOG, BALANCE)).toMatchObject({
+			stage: "senior",
+			form: "adult-swimmer",
+			formGift: "waterbaby",
+		});
+	});
+});
+
 describe("Geheimformen", () => {
 	const clean = {
 		child: { careMistakes: 0, affectionDays: 3, strokes: 0 },
@@ -322,8 +423,8 @@ describe("Geheimformen", () => {
 		};
 		expect(pick("adult", { ...star, tallies: gap })).not.toBe("secret-star");
 		// … oder nicht vielseitig: nur drei Vorlieben deutlich
-		expect(pick("adult", { ...star, nimble: 0.3 })).not.toBe("secret-star");
-		expect(pick("adult", { ...star, cuddly: 0.3 })).not.toBe("secret-star");
+		expect(pick("adult", { ...star, nimble: 0.2 })).not.toBe("secret-star");
+		expect(pick("adult", { ...star, cuddly: 0.2 })).not.toBe("secret-star");
 		// … oder nur erzogen und fehlerfrei gepflegt: Das ergibt die brave Form.
 		expect(pick("adult", { discipline: 100, tallies: clean })).toBe(
 			"adult-dutiful",
@@ -346,14 +447,18 @@ describe("Geheimformen", () => {
 
 	it("Herz: an fast jedem Tag der Jugend Zuwendung und sehr verschmust", () => {
 		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
-		expect(pick("adult", { cuddly: 0.8, tallies: loved })).toBe("secret-heart");
+		expect(pick("adult", { cuddly: 0.95, tallies: loved })).toBe(
+			"secret-heart",
+		);
 	});
 
 	it("Herz nicht: zwei Tage ohne Zuwendung oder nicht verschmust genug", () => {
 		const gap = { teen: { careMistakes: 0, affectionDays: 5, strokes: 0 } };
 		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
-		expect(pick("adult", { cuddly: 0.9, tallies: gap })).toBe("adult-cuddly");
-		expect(pick("adult", { cuddly: 0.7, tallies: loved })).toBe("adult-cuddly");
+		expect(pick("adult", { cuddly: 0.95, tallies: gap })).toBe("adult-cuddly");
+		expect(pick("adult", { cuddly: 0.85, tallies: loved })).toBe(
+			"adult-cuddly",
+		);
 	});
 
 	it("Mond: überwiegend am Abend gepflegt", () => {
@@ -368,14 +473,14 @@ describe("Geheimformen", () => {
 		};
 		expect(pick("adult", { ...star, tallies: nine })).toBe("secret-star");
 		const six = { teen: { careMistakes: 3, affectionDays: 6, strokes: 30 } };
-		expect(pick("adult", { cuddly: 0.8, tallies: six })).toBe("secret-heart");
+		expect(pick("adult", { cuddly: 0.95, tallies: six })).toBe("secret-heart");
 	});
 
 	it("gibt es nicht geschenkt: Das angeborene Temperament zählt für sie nicht", () => {
 		const loved = { teen: { careMistakes: 3, affectionDays: 7, strokes: 30 } };
-		// Erworben 0,6, angeboren 0,25: zusammen über der Schwelle des Herzens.
+		// Erworben 0,7, angeboren 0,25: zusammen über der Schwelle des Herzens.
 		const gifted = played(
-			{ cuddly: 0.6, tallies: loved },
+			{ cuddly: 0.7, tallies: loved },
 			{ temperament: { cuddly: 0.25, "night-owl": 0.29 } },
 		);
 		expect(chooseForm("adult", gifted).id).toBe("adult-cuddly");
@@ -394,7 +499,7 @@ describe("Geheimformen", () => {
 	});
 
 	it("haben Vorrang in der Reihenfolge Stern, Herz, Mond", () => {
-		const all = { ...star, cuddly: 0.85, evening: 1 };
+		const all = { ...star, cuddly: 0.95, evening: 1 };
 		expect(pick("adult", all)).toBe("secret-star");
 		expect(pick("adult", { ...all, discipline: 50 })).toBe("secret-heart");
 		expect(pick("adult", { ...all, discipline: 50, cuddly: 0.5 })).toBe(
@@ -403,7 +508,7 @@ describe("Geheimformen", () => {
 	});
 
 	it("gibt es erst als Erwachsene", () => {
-		const all = { ...star, cuddly: 0.85, evening: 1 };
+		const all = { ...star, cuddly: 0.95, evening: 1 };
 		expect(pick("teen", all)).toBe("teen-gentle");
 	});
 });
@@ -1002,7 +1107,7 @@ describe("Wahl im Einzelnen", () => {
 		// Mit strengerem Maß für eine Vorliebe reicht derselbe Stil nicht mehr.
 		const strict = {
 			...BALANCE,
-			likes: { ...BALANCE.likes, shareForFull: 1.2 },
+			likes: { ...BALANCE.likes, shareForFull: 1.5 },
 		};
 		const gamer = played({ nimble: 0.9 });
 		expect(chooseForm("adult", gamer).id).toBe("adult-playful");

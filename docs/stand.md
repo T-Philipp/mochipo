@@ -4,7 +4,7 @@
 
 ## Aktueller Stand
 
-- **Phase:** 4 · Testwoche. M4.1 „Geräusche“, M4.2 „Barrierearmut“, M4.3 „Großes Aufräumen vor der Testwoche“ und M4.4 „Doku entdoppeln“ sind erledigt, alle Punkte „Vorher“ unter P4 auch. Als Nächstes der Prüfpunkt P4, die Testwoche mit der Familie. Phase 0 bis 3 sind abgenommen.
+- **Phase:** 4 · Testwoche, **sie läuft** (P4). M4.1 „Geräusche“, M4.2 „Barrierearmut“, M4.3 „Großes Aufräumen vor der Testwoche“ und M4.4 „Doku entdoppeln“ sind erledigt, alle Punkte „Vorher“ unter P4 auch. Die Familie spielt mit echten Spielständen, jeder Push geht sofort an sie. Phase 0 bis 3 sind abgenommen.
 - **Was fertig ist:** Ein ganzes Leben vom Ei bis zum Abschied ist spielbar, offline und installierbar, live unter https://mochipo.tavra.de: vier Orte (je hell und dunkel, die Wiese mit Morgenrot und Abendrot), vier Bedürfnis-Blasen, Füttern, Baden, ins Bett bringen, Ball, die Spiele „Blüten fangen“, „Verstecken“, „Seifenblasen“, „Rezept“ und das Spiegelspiel, Kunststücke mit Kür des Tages, Wünsche, Einfälle, Ereignisse, Fundstücke. Erziehung, Gewicht und Vorlieben bestimmen die Form (23 Formen samt Ei aus Blender); große Momente mit Musik, Klang aus Web Audio, das Nötigste an Barrierearmut, einmaliger Hinweis aufs Installieren. Dazu Lebenslauf-Simulator, End-to-End-Test, Sicherheits-Header und Bot-Sperre.
 - **Offen bei Philipp:**
   - unter P4: Ende von „Blüten fangen“ (Annahme: spätestens nach 45 Sekunden)
@@ -18,7 +18,7 @@
   - **Emotionen erklären das Spiel:** Mochipo zeigt die Folgen jeder Handlung, ein Wiki ist nicht nötig. Der Tod bleibt für die, die es bewusst ignorieren; der Weg dahin soll unterhaltsam sein (etwa „beleidigt“).
   - **Hinterfragen statt festnageln:** Zu Beginn jeder Aufgabe sagt Claude, was am Plan fragwürdig wirkt („Macht das so Sinn? Macht es Spaß?“), und nennt Alternativen. Philipp entscheidet Einzelheiten, wenn sie anstehen und er das Ergebnis sehen kann, weil sich Balancing und Details bis Version 1 noch oft ändern.
 - **Code:** Jeder Ordner unter `src/` sowie `blender/` und `tools/` hat eine `README.md` mit seinen Dateien, der Technik und ihren Stolperstellen; Architektur und Betrieb stehen in `README.md`.
-  - `src/core/` Spielkern, rein (Regelversion 18; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
+  - `src/core/` Spielkern, rein (Regelversion 19; alle Zahlen in `balance.ts`; Hinweise zum Arbeiten am Kern in `src/core/README.md`)
   - `src/scene/` Szene in WebGL 2: Bühne, Figuren, Ausdruck, Effekte, Klang und Musik; Hintergründe als SVG in `src/scene/backdrops/`
   - `src/ui/` App: Hauptbildschirm `screens/Home.tsx`; Status, Gefährten und Einstellungen als Karten (`nav.ts`); Sitzung, Regie, Spiele, Wünsche, Essen, Baden usw. in `src/ui/game/`
   - `src/store/` Speicher (IndexedDB über `idb`), `src/sw/` Service Worker (gebaut als `/sw.js`), `src/i18n/` Texte (`de.ts` ist die Referenz)
@@ -30,7 +30,7 @@
   - `npm run dev` – Spiel unter http://localhost:5173, im Zeitraffer unter `/?zeitraffer` (schnelle Uhr, eigene Datenbank; „Moment zeigen“ führt die großen Momente vor, ohne den Spielstand zu ändern)
   - `npm run build` · `npm run preview` (Build mit denselben Headern wie live) · `npm run format` · `npm run check:docs` (Doku-Wächter für den letzten Commit)
   - `npm run check` – Typen, Biome, i18n, Tests; vor jedem Commit grün
-  - `npm run lifesim` – Simulator, schreibt `docs/balancing.md` (rund 80 s) · `npm run backdrops` – schreibt `src/scene/backdrops/`
+  - `npm run lifesim` – Simulator, schreibt `docs/balancing.md` (rund 25 s) · `npm run backdrops` – schreibt `src/scene/backdrops/`
   - `npm run e2e` – End-to-End-Test, zwei Leben, rund 15 bis 20 Minuten; anderer Startwert mit `MOCHIPO_SEED=7`. Nur, wenn Philipp ihn ansetzt (etwa beim Abschluss eines Meilensteins)
   - Einrichtung eines Klons: nur `npm install` (Git-Hook und Chromium für Playwright kommen automatisch)
 - **Arbeitsort:** zwei Geräte.
@@ -41,7 +41,7 @@
 
 ## Nächste Schritte
 
-1. **P4, Testwoche:** Philipp gibt den Link an Familie und Freunde. Rückmeldungen sammeln in `docs/feedback.md`, die Prüfungen der Testwoche stehen als Checkboxen unter P4 in `docs/roadmap.md`.
+1. **P4, Testwoche (läuft):** Rückmeldungen von Familie und Freunden sammeln in `docs/feedback.md`, die Prüfungen der Testwoche stehen als Checkboxen unter P4 in `docs/roadmap.md`.
 2. Regeln ausprobieren im Zeitraffer. Zahlen nur in `src/core/balance.ts` ändern, danach `npm run lifesim` und den Unterschied in `docs/balancing.md` ansehen.
 
 ## Messwerte
@@ -90,9 +90,11 @@ CachyOS (Ryzen 7 7800X3D, Node 26.15.0, Vitest), Median aus sieben Läufen. **Zi
 
 Abkürzungen: Nach dem Tod und in einer Pause springt die Uhr, statt jede Minute zu takten. Weitere Abkürzungen (etwa im Schlaf) erst, wenn ein echtes Handy zu langsam ist.
 
-**Lebenslauf-Simulator:** 1.700 Leben (17 Profile × 100 Startwerte) in rund 40 Sekunden auf einem Kern (Arbeits-Mac). Unterschiede unter rund zehn Prozentpunkten sind bei 100 Startwerten Rauschen. „Berufstätig“ und „Wochenendpause“ kommen planmäßig um 6:30, genau zur Aufwachzeit; ihr Ergebnis steht auf der Kante. Der Bot kommt manchmal in der Minute, in der Mochipo einschläft; dann lehnt der Kern Spielen oder Loben ab – gewollt, der Bericht zeigt es unter „Prüfung der Bots“.
+**Lebenslauf-Simulator:** 1.800 Leben (18 Profile × 100 Startwerte) und 3.360 halbe für die Vielfalt (84 Kinder × 40 Eier) in rund 25 Sekunden auf acht Kernen (Arbeits-Mac). Unterschiede unter rund zehn Prozentpunkten sind bei 100 Startwerten Rauschen. „Berufstätig“ und „Wochenendpause“ kommen planmäßig um 6:30, genau zur Aufwachzeit; ihr Ergebnis steht auf der Kante. Der Bot kommt manchmal in der Minute, in der Mochipo einschläft; dann lehnt der Kern Spielen oder Loben ab – gewollt, der Bericht zeigt es unter „Prüfung der Bots“.
 
 ## Offene Fragen an Philipp
+
+- **Verrät das Spiel, was Mochipo prägt?** Spieler wissen nicht, wovon die Entwicklung abhängt (Philipp, 2026-12-28); den Grund erfahren sie erst danach. Vorschlag: eine Zeile auf der Statuskarte, was Mochipo gerade besonders mag. Nicht gebaut.
 
 ### Sperrfrist der Pause (in M5.1)
 
@@ -168,6 +170,8 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 ## Sitzungsprotokoll
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
+
+- **2026-12-28 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Dasselbe Kind, neues Ei, anderes Mochipo** · Im Simulator bekam dasselbe Kind bei jedem zweiten Ei wieder denselben Erwachsenen, und Streicheln zählte nur einmal je Stunde. Regelversion 19: Jedes Ei hat eine Begabung (`temperament.gift`), deutliche Erziehung tritt beim Erwachsenen gegen die Vorlieben an (`upbringingWeight`), mehrfaches Streicheln macht verschmust (`strokeMore`), Kuchen prägt schwächer, das Herz verlangt einen Anteil am Kuscheln. War die Begabung der Grund für die Form, sagt es die Einblendung (`giftReason`, `PetState.formGift`). Der Simulator misst die Vielfalt (`tools/lifesim/variety.ts`), hat das Profil „Streichelt viel“ und läuft auf mehreren Kernen. Ergebnis: dasselbe Kind wieder gleich 21 bis 25 %, wer viel streichelt 47 %; strenge statt lascher Erziehung ändert 37 bis 52 % der Erwachsenen. Laufenden Mochipos wird das Streicheln aus dem Log angerechnet, und sie bekommen ihre Begabung, solange die Erwachsenenform offen ist. Ein frischer Subagent prüfte; behoben: Ohne Begabung wären laufende Mochipos meist brav geworden, mittlere Erziehung zählte schon als brav oder frech, Begründungen passten nicht zum Spielen. Geschwister vergleicht der Bericht jetzt mit je eigenem Ei. Nicht im Browser und nicht am Gerät angesehen, der End-to-End-Test lief nicht · offen: Hinweis im Spiel, was Mochipo prägt (Offene Fragen); ob es in der Familie bunter wird (P4)
 
 - **2026-12-28 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Jeder hat denselben Jugendlichen** · Der Ball zählte je vier Treffer wie ein ganzes Spiel auf „flink“, ohne Grenze; so wurde fast jedes Mochipo `teen-wild`. Jetzt prägt er nur schwach und höchstens einmal je Stunde (`likes.little`, `likes.toyEveryMinutes`, `PetState.lastToyLikeAt`, Regelversion 18). Die Bots wählten erst eine Vorliebe und verdeckten den Fehler; sie greifen jetzt zu dem, was daliegt, und tippen nebenbei den Ball an. Im Simulator liegt `teen-wild` in den Alltagsprofilen bei höchstens 31 %, jeder Liebling führt meist zu seiner Form. Ein frischer Subagent prüfte: Laufende Mochipos hätten die alten Ballpunkte noch tagelang mitgeschleppt. Beim Wechsel auf Version 18 rechnet der Kern sie jetzt aus dem Log heraus (`withFaintBall` in `simulate.ts`); nachgerechnet entwickeln sie sich danach wie von Anfang an nach den neuen Regeln. Wer schon jugendlich ist, behält seine Form bis zum Erwachsenwerden. Die Begründungen der flinken Formen nennen jetzt „Blüten fangen“ statt Toben und Ball. Der neue Test dazu rechnet nur bis zur Jugend (`days` in `live`), sonst war er der CI zu langsam. Der End-to-End-Test lief nicht · offen: ob es in der Familie wirklich bunter wird (P4); wer fast nur Ball spielt und streichelt, wird jetzt verschmust (M5.1)
 

@@ -1,14 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { BALANCE } from "./balance";
 import { chooseForm } from "./evolve";
-import { CATALOG } from "./forms";
+import { CATALOG, PREFERENCE_IDS } from "./forms";
 import { CHANNELS, rand } from "./random";
 import { initialState } from "./state";
-import { inbornOf, TEMPERED, temperamentChannel } from "./temperament";
+import { giftOf, inbornOf, TEMPERED, temperamentChannel } from "./temperament";
 import { learnedTraitsOf, traitsOf } from "./traits";
 
 const SEEDS = Array.from({ length: 400 }, (_, seed) => seed);
-const { maxTrait, maxDiscipline, disciplineStep } = BALANCE.temperament;
+const { maxTrait, maxDiscipline, disciplineStep, gift } = BALANCE.temperament;
+/** Dieselben Zahlen ohne Begabung: nur die kleinen Zuschläge. */
+const plain = {
+	...BALANCE,
+	temperament: { ...BALANCE.temperament, gift: { least: 0, most: 0 } },
+};
 
 describe("Angeborenes Temperament", () => {
 	it("ist für denselben Startwert immer dasselbe", () => {
@@ -23,7 +28,7 @@ describe("Angeborenes Temperament", () => {
 				expected[trait] =
 					Math.floor(rand(seed, 0, `temperament-${trait}`) * maxTrait * 100) /
 					100;
-			const born = inbornOf(seed);
+			const born = inbornOf(seed, plain);
 			expect(born.temperament, `Startwert ${seed}`).toEqual(expected);
 			const steps = maxDiscipline / disciplineStep + 1;
 			expect(born.discipline, `Startwert ${seed}`).toBe(
@@ -35,7 +40,7 @@ describe("Angeborenes Temperament", () => {
 
 	it("gibt jedem Zug einen Zuschlag zwischen 0 und dem Höchstwert", () => {
 		for (const seed of SEEDS) {
-			const { temperament } = inbornOf(seed);
+			const { temperament } = inbornOf(seed, plain);
 			expect(Object.keys(temperament).sort()).toEqual([...TEMPERED].sort());
 			for (const value of Object.values(temperament)) {
 				expect(value).toBeGreaterThanOrEqual(0);
@@ -47,7 +52,7 @@ describe("Angeborenes Temperament", () => {
 	it("streut: Die Tiere unterscheiden sich, im Schnitt liegt der Zuschlag in der Mitte", () => {
 		for (const trait of TEMPERED) {
 			const values = SEEDS.map(
-				(seed) => inbornOf(seed).temperament[trait] ?? 0,
+				(seed) => inbornOf(seed, plain).temperament[trait] ?? 0,
 			);
 			const mean =
 				values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -61,7 +66,7 @@ describe("Angeborenes Temperament", () => {
 	it("würfelt jeden Zug für sich", () => {
 		const leaders = new Set(
 			SEEDS.map((seed) => {
-				const { temperament } = inbornOf(seed);
+				const { temperament } = inbornOf(seed, plain);
 				return [...TEMPERED].sort(
 					(a, b) => (temperament[b] ?? 0) - (temperament[a] ?? 0),
 				)[0];
@@ -70,6 +75,40 @@ describe("Angeborenes Temperament", () => {
 		expect([...leaders].sort()).toEqual([...TEMPERED].sort());
 		expect(temperamentChannel("nimble")).toBe("temperament-nimble");
 		expect(temperamentChannel("nimble")).toBe(`${CHANNELS.temperament}-nimble`);
+	});
+
+	it("gibt jedem eine Begabung: genau eine Vorliebe, viel stärker als der Rest", () => {
+		const found: Record<string, number> = {};
+		const sizes = new Set<number>();
+		for (const seed of SEEDS) {
+			const born = inbornOf(seed);
+			const strong = PREFERENCE_IDS.filter(
+				(id) => (born.temperament[id] ?? 0) >= maxTrait,
+			);
+			expect(strong, `Startwert ${seed}`).toHaveLength(1);
+			const [id = ""] = strong;
+			expect(giftOf(born)).toBe(id);
+			const size = born.temperament[strong[0] ?? "nimble"] ?? 0;
+			expect(size).toBeGreaterThanOrEqual(gift.least);
+			expect(size).toBeLessThanOrEqual(gift.most);
+			sizes.add(size);
+			found[id] = (found[id] ?? 0) + 1;
+			// Alles andere bleibt, wie es ohne Begabung wäre
+			expect({ ...born.temperament, [id]: 0 }).toEqual({
+				...inbornOf(seed, plain).temperament,
+				[id]: 0,
+			});
+		}
+		// Jede Vorliebe kommt etwa gleich oft vor
+		for (const id of PREFERENCE_IDS)
+			expect((found[id] ?? 0) / SEEDS.length, id).toBeGreaterThan(0.1);
+		expect(sizes.size).toBeGreaterThan(20);
+	});
+
+	it("kennt bei Mochipos aus der Zeit davor keine Begabung", () => {
+		expect(giftOf(inbornOf(7, plain))).toBeUndefined();
+		expect(giftOf(initialState(60, null))).toBeUndefined();
+		expect(giftOf(inbornOf(7), plain)).toBeUndefined();
 	});
 
 	it("gibt jedem eine eigene Erziehung zu Beginn, in Schritten", () => {
@@ -85,7 +124,12 @@ describe("Angeborenes Temperament", () => {
 	it("richtet sich nach den Zahlen, die man hereingibt", () => {
 		const none = {
 			...BALANCE,
-			temperament: { maxTrait: 0, maxDiscipline: 0, disciplineStep: 5 },
+			temperament: {
+				maxTrait: 0,
+				gift: { least: 0, most: 0 },
+				maxDiscipline: 0,
+				disciplineStep: 5,
+			},
 		};
 		for (const seed of SEEDS.slice(0, 20))
 			expect(inbornOf(seed, none)).toEqual({
@@ -112,7 +156,12 @@ describe("Ein frisches Ei", () => {
 	it("würfelt mit den Zahlen, die man hereingibt, und bleibt bei höchstens 100 %", () => {
 		const none = {
 			...BALANCE,
-			temperament: { maxTrait: 0, maxDiscipline: 0, disciplineStep: 5 },
+			temperament: {
+				maxTrait: 0,
+				gift: { least: 0, most: 0 },
+				maxDiscipline: 0,
+				disciplineStep: 5,
+			},
 		};
 		expect(initialState(60, 7, undefined, none)).toMatchObject({
 			discipline: 0,
