@@ -405,13 +405,18 @@ describe("ein Leben", () => {
 	it("Wer ständig den Ball antippt, bekommt trotzdem das Mochipo zu seinem Lieblingsspiel", () => {
 		const teens = (taste: "nimble" | "waterbaby") =>
 			Array.from({ length: 24 }, (_, i) =>
-				live({ ...profile("schulkind"), tosses: 8, taste }, i + 1).forms.find(
-					(form) => form.startsWith("teen-"),
-				),
+				// Jugendlich wird es nach vier gelebten Tagen
+				live(
+					{ ...profile("schulkind"), tosses: 8, taste },
+					i + 1,
+					undefined,
+					6,
+				).forms.find((form) => form.startsWith("teen-")),
 			);
 		const share = (forms: readonly unknown[], form: string) =>
 			forms.filter((found) => found === form).length / forms.length;
 		const bather = teens("waterbaby");
+		expect(bather).not.toContain(undefined);
 		expect(share(bather, "teen-splashy")).toBeGreaterThan(0.5);
 		expect(share(bather, "teen-wild")).toBeLessThan(0.25);
 		// „flink“ bleibt erreichbar: Dafür spielt man „Blüten fangen“

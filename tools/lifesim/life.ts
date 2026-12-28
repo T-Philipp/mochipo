@@ -86,7 +86,7 @@ export const noVisits = (): StageVisits => ({
 export interface LifeResult {
 	readonly profile: string;
 	readonly seed: number;
-	/** Ursache des Todes; `null`, wenn Mochipo nach `MAX_DAYS` noch lebt. */
+	/** Ursache des Todes; `null`, wenn Mochipo am Ende der Rechnung noch lebt. */
 	readonly died: DeathCause | null;
 	/** Gelebte Tage (ohne Pause) und Kalendertage. */
 	readonly livedDays: number;
@@ -181,12 +181,14 @@ export const diceSeed = (profile: Pick<Profile, "id">, seed: number) =>
 
 /**
  * Spielt ein Leben. `inspect` bekommt Tier und Log, wie sie am Ende stehen – für Tests,
- * die nachsehen, was der Bot wirklich geschrieben hat.
+ * die nachsehen, was der Bot wirklich geschrieben hat. `days`: Wer nur den Anfang braucht,
+ * hört früher auf.
  */
 export function live(
 	profile: Profile,
 	seed: number,
 	inspect?: (trace: { pet: Pet; log: readonly LogEntry[] }) => void,
+	days = MAX_DAYS,
 ): LifeResult {
 	const roll = dice(diceSeed(profile, seed));
 	const taste = tasteOf(profile, roll);
@@ -248,7 +250,7 @@ export function live(
 	};
 
 	let now = pet.createdAt;
-	const end = pet.createdAt + MAX_DAYS * MS_PER_DAY;
+	const end = pet.createdAt + days * MS_PER_DAY;
 	for (let visit = first; ; ) {
 		now = Math.max(visitAt(visit.day, visit.time), now + MS_PER_MINUTE);
 		if (now > end) break;
