@@ -723,6 +723,84 @@ describe("Regelversion", () => {
 			expect(() => simulate(pet, [], start(), now)).toThrow();
 	});
 
+	describe("nimmt beim Wechsel auf Version 18 den alten Ball aus den Vorlieben", () => {
+		// So zählte der Ball bis Version 17: voll und ohne Stundengrenze
+		const oldBalance = {
+			...BALANCE,
+			likes: { ...BALANCE.likes, toyEveryMinutes: 0 },
+		};
+		const oldCatalog = {
+			...CATALOG,
+			activities: CATALOG.activities.map((activity) =>
+				activity.kind === "toy"
+					? { ...activity, feeds: { nimble: 1 } }
+					: activity,
+			),
+		};
+		const from = snapshotOf(child({ mood: 0 }));
+		const begin = from.state.minute;
+		/** Je Stunde drei Punkte Ballspiel, dazu zwei Spiele. */
+		const log: LogEntry[] = [0, 60, 120].flatMap((hour) =>
+			Array.from(
+				{ length: 3 * BALANCE.care.toy.hitsPerMood },
+				(_, i): LogEntry => ({
+					at: ms(begin + hour, i),
+					kind: "toy",
+					activity: i % 2 ? "ball" : "toy",
+				}),
+			),
+		);
+		for (const [i, activity] of ["blossoms", "hide"].entries())
+			log.push({
+				at: ms(begin + 130 + i),
+				kind: "play",
+				result: "won",
+				activity,
+			});
+		const oldRun = (entries: readonly LogEntry[], minute: number) => {
+			const { snapshot } = ok(
+				simulate(pet, entries, from, ms(minute), oldCatalog, oldBalance),
+			);
+			const { lastToyLikeAt: _new, ...state } = snapshot.state;
+			return { ...snapshot, rules: 17, state } as unknown as Snapshot;
+		};
+		const end = begin + 180;
+
+		it("bis auf Rundung wie von Anfang an nach den neuen Regeln", () => {
+			const old = oldRun(log, end);
+			const fresh = run(log, from, end).state;
+			expect(old.state.likes.nimble ?? 0).toBeGreaterThan(9);
+			const moved = run(log, old, end);
+			expect(moved.state.likes.nimble).toBeCloseTo(
+				fresh.likes.nimble ?? Number.NaN,
+				6,
+			);
+			expect(moved.state.likes.curious).toBe(old.state.likes.curious);
+			expect(moved.state.lastToyLikeAt).toBe(fresh.lastToyLikeAt);
+		});
+
+		it("nur einmal: Danach trägt der Snapshot die neue Version", () => {
+			const moved = run(log, oldRun(log, end), end);
+			expect(moved.snapshot.rules).toBe(RULES_VERSION);
+			expect(run(log, moved.snapshot, end).state).toEqual(moved.state);
+		});
+
+		it("ohne Ball bleiben die Vorlieben, wie sie waren", () => {
+			const games = log.filter((entry) => entry.kind === "play");
+			const old = oldRun(games, end);
+			expect(run(games, old, end).state.likes).toEqual(old.state.likes);
+		});
+
+		it("nie unter das, was der Ball nach den neuen Regeln wert ist", () => {
+			// Abgelehnte Treffer stehen im Log, zahlten aber nie ein
+			const old = oldRun(log, end);
+			const empty = { ...old, state: { ...old.state, likes: {} } };
+			const { nimble } = run(log, empty, end).state.likes;
+			expect(nimble ?? 0).toBeGreaterThan(0);
+			expect(nimble ?? 0).toBeLessThanOrEqual(3 * BALANCE.likes.little);
+		});
+	});
+
 	it("reicht einen vollständigen Zustand unverändert durch, ohne ihn zu kopieren", () => {
 		const complete = child({ fullness: 1 });
 		expect(migrate(complete, pet)).toBe(complete);

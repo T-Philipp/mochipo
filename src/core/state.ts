@@ -105,6 +105,7 @@ export function initialState(
 		digestion: [],
 		lastStrokeAt: null,
 		toyHits: 0,
+		lastToyLikeAt: null,
 		likes: {},
 		likesAt: 0,
 		dishes: {},

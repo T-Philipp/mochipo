@@ -1,7 +1,7 @@
 /**
  * Vorlieben: womit man Mochipo freiwillig Freude macht. Reine Funktionen.
  *
- * Jede Freude (ein Spiel, ein Ballpunkt, eine Übung, ein gezähltes Streicheln, ein Kuchen,
+ * Jede Freude (ein Spiel, ein Ballpunkt je Stunde, eine Übung, ein gezähltes Streicheln, ein Kuchen,
  * ein abgewaschener Fleck) schlägt ihre Beschäftigung im Katalog nach (`activityOf`) und
  * zahlt auf deren Vorlieben ein. Was schon da ist, verblasst mit der Zeit: Nach
  * `halfLifeMinutes` gelebten Minuten zählt es halb (jüngere Tage zählen mehr). Gelesen

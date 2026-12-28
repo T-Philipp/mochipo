@@ -13,7 +13,7 @@ import type { Level, PoopCount, SleepWindow, StageNumbers } from "./types";
  * Regelversion. Sie steht in jedem Snapshot. Erhöhen, sobald sich Regeln oder Zahlen
  * ändern, nachdem jemand spielt – neue Regeln gelten dann ab dem Snapshot, nie rückwirkend.
  */
-export const RULES_VERSION = 17;
+export const RULES_VERSION = 18;
 
 export const HOUR = 60;
 export const DAY = 24 * HOUR;
@@ -645,8 +645,14 @@ const values = {
 		 * als anderes (Simulator: mit 0,5 lag es bei jedem gleichauf mit dem Liebling).
 		 */
 		stroke: 0.3,
-		/** Für Gerichte: Gegessen werden muss, darum zählt die Wahl nur schwach. */
+		/**
+		 * Für Gerichte: Gegessen werden muss, darum zählt die Wahl nur schwach. Ebenso für den
+		 * Ball: Er liegt in Zimmer und Wiese bereit und wird nebenbei angetippt. Zählte er wie
+		 * ein Spiel, würde fast jedes Mochipo „flink“ (Simulator: mit vier Treffern je Besuch alle).
+		 */
 		little: 0.1,
+		/** Der Ball zahlt höchstens so oft auf Vorlieben ein, wie Streicheln (`care.stroke`). */
+		toyEveryMinutes: HOUR,
 		/** Andenken: so stark muss die stärkste Vorliebe beim Stufenwechsel sein. */
 		keepsakeMin: 0.5,
 	},

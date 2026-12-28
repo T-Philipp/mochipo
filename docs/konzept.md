@@ -118,14 +118,14 @@ Am Ende steigt das Licht wie ein Samen auf. Zusammen sind das 23 Figuren plus Ei
 
 Mochipo sammelt verdeckt Züge aus dem Spielstil. Jeder ist eine Zahl von 0 bis 1; wie sie berechnet werden, steht in `src/core/balance.ts`, `src/core/likes.ts` und `src/core/traits.ts`.
 
-**Vorlieben statt Mengen:** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel; wer viel und wer wenig spielt, zählt gleich. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen, Gericht) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben (Philipp: „Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“). Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht (`src/ui/game/activities.test.ts`). Pflicht (Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe. Beim Essen zählt das gewählte Gericht schwach, weil gegessen werden muss (Reis → fleißig, Suppe → verschmust, Obst → flink; Annahme). Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern. Anlass: Vorher nahmen normale Spieler fast alle denselben Weg, zwei Geschwister mit normaler Pflege bekamen dieselben Formen.
+**Vorlieben statt Mengen:** Gezählt wird, *womit* ein Kind Mochipo freiwillig Freude macht, nicht wie viel; wer viel und wer wenig spielt, zählt gleich. Jede Beschäftigung (Spiel, Spielzeug, Kunststück, Streicheln, Kuchen, Gericht) steht in einem **Katalog** (`activities` in `src/core/forms.ts`) und sagt, auf welche Vorlieben sie einzahlt. Ein neues Spiel, Gericht oder Spielzeug ist ein neuer Eintrag; die Regeln bleiben (Philipp: „Kommt ein neues Spiel, Essen, Ort dazu, soll sich das genauso ins Spiel integrieren und Auswirkungen haben wie die bisherigen.“). Ein Test stellt sicher, dass alles, was die Oberfläche anbietet, im Katalog steht (`src/ui/game/activities.test.ts`). Pflicht (Waschen, Saubermachen, Medizin, Licht) zählt nicht als Vorliebe. Beim Essen zählt das gewählte Gericht schwach, weil gegessen werden muss (Reis → fleißig, Suppe → verschmust, Obst → flink; Annahme). Der Ball zählt ebenso schwach und höchstens einmal je Stunde, weil er überall bereitliegt und nebenbei angetippt wird. Gelesen wird der Anteil jeder Vorliebe an allem, mit einer Dämpfung, solange wenig geschah; jüngere Tage zählen mehr (Halbwertszeit zwei Tage), so kann sich Mochipo mit dem Kind verändern. Anlass: Vorher nahmen normale Spieler fast alle denselben Weg, zwei Geschwister mit normaler Pflege bekamen dieselben Formen.
 
 **Angeborenes Temperament:** Jedes Mochipo bringt aus seinem Startwert eine kleine zufällige Neigung mit – je Zug höchstens 0,15 –, dazu eine eigene Erziehung zu Beginn. Für Geheimformen und die Reifeform zählt das Angeborene nicht.
 
 | Zug | wächst durch |
 | --- | --- |
-| flink | Blüten fangen, Ballspielen, Obst; jedes Spiel ein wenig |
-| neugierig | Verstecken; jedes Spiel ein wenig |
+| flink | Blüten fangen; Ballspielen und Obst nur schwach |
+| neugierig | Verstecken |
 | Wasserratte | Seifenblasen |
 | fleißig | Kunststücke üben, Reis |
 | verschmust | Streicheln (zählt schwach: es gehört zu jedem Besuch), Spiegelspiel (für Erwachsene), Suppe |

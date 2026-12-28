@@ -62,7 +62,7 @@ export const vacationIsOver = (
  * behält sein Licht, wie es war.
  *
  * Was an der Uhr hängt, rückt um die Dauer der Pause mit: der stolze Moment, die
- * Stunde bis zum nächsten Streichel-Bonus, das Fenster der Snacks und die Fristen des
+ * Stunde bis zum nächsten Streichel-Bonus und bis der Ball wieder prägt, das Fenster der Snacks und die Fristen des
  * Quengelns, Lobens, Tröstens, Aufbleibens und Verweigerns. Die Pause ist keine Zeit, die
  * für Mochipo vergangen wäre.
  */
@@ -93,6 +93,7 @@ export function resume(
 			]),
 		),
 		lastStrokeAt: later(state.lastStrokeAt),
+		lastToyLikeAt: later(state.lastToyLikeAt),
 		recentSnacks: state.recentSnacks.map((minute) => minute + paused),
 		timers: { ...state.timers, lightOnAsleepMinutes: 0 },
 	};

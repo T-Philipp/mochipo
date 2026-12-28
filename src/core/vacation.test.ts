@@ -201,6 +201,7 @@ describe("Pause beenden", () => {
 			proudUntil: at(14) + 5,
 			comfortUntil: at(14) + 7,
 			lastStrokeAt: at(14) - 10,
+			lastToyLikeAt: at(14) - 20,
 			recentSnacks: [at(13), at(14)],
 		});
 		const paused = advance(done(startVacation(before)), 2 * DAY);
@@ -209,6 +210,7 @@ describe("Pause beenden", () => {
 			proudUntil: at(14) + 5 + 2 * DAY,
 			comfortUntil: at(14) + 7 + 2 * DAY,
 			lastStrokeAt: at(14) - 10 + 2 * DAY,
+			lastToyLikeAt: at(14) - 20 + 2 * DAY,
 			recentSnacks: [at(13) + 2 * DAY, at(14) + 2 * DAY],
 		});
 		// Loben zählt nach der Pause noch – der stolze Moment ist nicht verstrichen.

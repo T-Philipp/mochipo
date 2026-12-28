@@ -106,23 +106,25 @@ export const de = {
 	 * Warum Mochipo diese Form bekommen hat: klein unter dem Namen, bei der Entwicklung und
 	 * in der Galerie. Ein Kind soll verstehen, was es beim nächsten Mal anders machen kann. Sprich
 	 * den Spieler mit „du“ an (in Sprachen mit Höflichkeitsform die vertraute Form), Mochipo mit „es“.
-	 * Freundlich, nie tadelnd. Was gemeint ist: toben = Ball und „Blüten fangen“, Verstecken,
+	 * Freundlich, nie tadelnd. Was gemeint ist: „Blüten fangen“ (der Ball zählt kaum), Verstecken,
 	 * Seifenblasen im Bad, Kunststücke auf der Turnmatte, Streicheln, Kochen und Naschen.
 	 */
 	formReason: {
 		"child-balanced": "Ihr habt von allem ein bisschen gemacht.",
-		"child-lively": "Weil ihr viel getobt und Verstecken gespielt habt.",
+		"child-lively":
+			"Weil ihr viel Blüten gefangen und Verstecken gespielt habt.",
 		"child-gentle":
 			"Weil es viel gestreichelt wurde, gern nascht oder schön brav ist.",
 		"child-splashy": "Weil es gern Seifenblasen fängt oder Kunststücke übt.",
 		"teen-balanced": "Ihr habt von allem ein bisschen gemacht.",
-		"teen-wild": "Weil ihr viel getobt habt – und es manchmal frech ist.",
+		"teen-wild":
+			"Weil ihr viel Blüten gefangen habt – und es manchmal frech ist.",
 		"teen-gentle": "Weil es viel gestreichelt wurde und brav ist.",
 		"teen-round": "Weil es gern nascht und mit dir kocht.",
 		"teen-explorer":
 			"Weil ihr viel Verstecken gespielt oder Kunststücke geübt habt.",
 		"teen-splashy": "Weil ihr so oft im Bad Seifenblasen gefangen habt.",
-		"adult-playful": "Weil ihr am liebsten getobt und Ball gespielt habt.",
+		"adult-playful": "Weil ihr am liebsten Blüten gefangen habt.",
 		"adult-explorer": "Weil ihr am liebsten Verstecken gespielt habt.",
 		"adult-swimmer": "Weil ihr am liebsten im Bad Seifenblasen gefangen habt.",
 		"adult-acrobat": "Weil ihr am liebsten Kunststücke geübt habt.",

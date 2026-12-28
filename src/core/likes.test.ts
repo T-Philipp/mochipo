@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "./actions";
-import { BALANCE, DAY } from "./balance";
+import { BALANCE, DAY, HOUR } from "./balance";
 import { enterNextStage } from "./evolve";
 import { CATALOG } from "./forms";
 import { chose, fadedLikes, keepsakeOf, liked, shareOf } from "./likes";
@@ -152,8 +152,41 @@ describe("Was als Freude zählt", () => {
 			expect(state.likes).toEqual({});
 		}
 		expect(done(state, { kind: "toy", activity: "ball" }).likes).toEqual({
-			nimble: 1,
+			nimble: BALANCE.likes.little,
 		});
+	});
+
+	it("beim Ball höchstens einmal je Stunde, egal mit welchem", () => {
+		const point = (from: PetState, activity: string) => {
+			let state = from;
+			for (let hit = 0; hit < BALANCE.care.toy.hitsPerMood; hit++)
+				state = done(state, { kind: "toy", activity });
+			return state;
+		};
+		const once = point(child(), "ball");
+		expect(point(once, "ball").likes).toEqual(once.likes);
+		expect(point(once, "toy").likes).toEqual(once.likes);
+		// Die Laune steigt trotzdem mit jedem Punkt
+		const sad = point(child({ mood: 0 }), "ball");
+		expect(point(sad, "ball").mood).toBe(2 * BALANCE.care.toy.mood);
+		const later = {
+			...once,
+			minute: once.minute + BALANCE.likes.toyEveryMinutes,
+		};
+		expect(point(later, "toy").likes.nimble).toBeCloseTo(
+			2 * BALANCE.likes.little,
+		);
+	});
+
+	it("Ein Spiel prägt mehr als ein Ball, der zu jedem Besuch gehört", () => {
+		let state = child();
+		for (let visit = 0; visit < 5; visit++) {
+			for (let hit = 0; hit < 3 * BALANCE.care.toy.hitsPerMood; hit++)
+				state = done(state, { kind: "toy", activity: "toy" });
+			state = { ...state, minute: state.minute + 2 * HOUR };
+		}
+		state = done(state, { kind: "play", result: "won", activity: "hide" });
+		expect(state.likes.curious ?? 0).toBeGreaterThan(state.likes.nimble ?? 0);
 	});
 
 	it("Essen bucht das Gericht schwach, Waschen ist Pflicht und bucht nichts", () => {

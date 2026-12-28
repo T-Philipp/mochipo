@@ -446,6 +446,8 @@ export interface PetState {
 	readonly lastStrokeAt: number | null;
 	/** Treffer mit dem Ball seit dem letzten Punkt Laune. */
 	readonly toyHits: number;
+	/** Uhr-Minute, in der der Ball zuletzt auf die Vorlieben einzahlte. */
+	readonly lastToyLikeAt: number | null;
 	/**
 	 * Vorlieben: je Vorliebe eine Summe, die mit der Zeit verblasst (jüngere
 	 * Tage zählen mehr), Stand bei `likesAt` (gelebte Minuten). Gelesen als Anteil.

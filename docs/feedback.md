@@ -4,6 +4,7 @@ Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie
 
 | Datum | Von | Rückmeldung | Ergebnis |
 | --- | --- | --- | --- |
+| 2026-12-28 | Philipp | „Irgendwie hat jeder in der Familie Strubbelkopf als Jugendlichen“ | Der Ball prägte zu stark; er zählt jetzt nur noch schwach und höchstens einmal je Stunde (P4) |
 | 2026-12-28 | Philipp | Auf der Turnmatte ging anfangs ein paar Tage eine „tägliche Challenge“, inzwischen dreht sich Mochipo nur noch einmal. Die Idee einer täglichen Challenge findet er gut | Lücke: War alles gelernt, gab es nichts mehr zu üben. Dafür kommt die Kür des Tages (P4) |
 | 2026-12-28 | Familie und Freunde | Idee für ein Spiel als Erwachsener: Pantomime vor einem Spiegel. Mochipo macht ein Gefühl vor, man macht es nach; nutzt die Gesichter, die es schon gibt | Spiegelspiel im Bad (P4) |
 | 2026-12-22 | Philipp | Die Spiele sind „jetzt deutlich besser“ | – |

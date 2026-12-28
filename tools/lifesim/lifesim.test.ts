@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAY, HOUR } from "../../src/core/balance";
+import { BALANCE, DAY, HOUR } from "../../src/core/balance";
 import type { SimulationEvent } from "../../src/core/events";
 import { CATALOG } from "../../src/core/forms";
 import { firstSnapshot, simulate } from "../../src/core/simulate";
@@ -154,12 +154,14 @@ const always = () => 0;
 const never = () => 0.999;
 const first = (state: PetState, who = profile("dreimal"), roll = always) =>
 	nextAction(state, pet, who, newMemory(), roll);
+/** Dreimal am Tag, ohne den Ball nebenbei. */
+const quiet: Profile = { ...profile("dreimal"), tosses: 0 };
 /** Alle Handgriffe eines Besuchs, ohne dass sich der Zustand ändert. */
-const sequence = (state: PetState, roll = always) => {
+const sequence = (state: PetState, roll = always, who = quiet) => {
 	const memory = newMemory();
 	const out: string[] = [];
 	for (let i = 0; i < 20; i++) {
-		const action = nextAction(state, pet, profile("dreimal"), memory, roll);
+		const action = nextAction(state, pet, who, memory, roll);
 		if (!action) break;
 		out.push(action.kind);
 	}
@@ -208,7 +210,7 @@ describe("Bot", () => {
 		for (const [next, kind] of steps) {
 			change = { ...change, ...next };
 			const roll = kind === "meal" ? never : always;
-			expect(first(child(change), profile("dreimal"), roll)?.kind).toBe(kind);
+			expect(first(child(change), quiet, roll)?.kind).toBe(kind);
 		}
 	});
 
@@ -224,12 +226,53 @@ describe("Bot", () => {
 		const plays = sequence(child({ mood: 0 }), never);
 		const joys = ["play", "toy", "exercise"];
 		expect(plays.filter((kind) => joys.includes(kind))).toHaveLength(MAX_PLAYS);
-		// Womit er spielt, wählt er aus dem Katalog: erst die Vorliebe, dann das Spiel
+		// Womit er spielt, wählt er aus dem Katalog: was daliegt
 		expect(first(child({ mood: 0 }), profile("dreimal"), always)).toEqual({
 			kind: "play",
 			result: "won",
 			activity: "blossoms",
 		});
+	});
+
+	it("tippt nebenbei den Ball an, auch bei voller Laune, aber nicht krank", () => {
+		const hits = BALANCE.care.toy.hitsPerMood;
+		const visit = sequence(child(), always, { ...quiet, tosses: 2 });
+		expect(visit.filter((kind) => kind === "toy")).toHaveLength(2 * hits);
+		// Medizin lehnt Mochipo hier ab, krank ist es trotzdem
+		const sick = child({
+			illness: { dosesLeft: 1 },
+			holdout: { medicine: child().minute + HOUR },
+		});
+		expect(sequence(sick, always, { ...quiet, tosses: 2 })).not.toContain(
+			"toy",
+		);
+	});
+
+	it("greift zu dem, was daliegt: jedes Ding gleich oft, die Matte ist eins", () => {
+		const roll = dice(4);
+		const count: Record<string, number> = {};
+		const rounds = 6000;
+		for (let i = 0; i < rounds; i++) {
+			const action = nextAction(
+				child({ mood: 0 }),
+				pet,
+				quiet,
+				newMemory(),
+				roll,
+			);
+			const id =
+				action?.kind === "exercise"
+					? "mat"
+					: action && "activity" in action
+						? String(action.activity)
+						: "nichts";
+			count[id] = (count[id] ?? 0) + 1;
+		}
+		expect(Object.keys(count).sort()).toEqual(
+			["ball", "blossoms", "bubbles", "hide", "mat", "toy"].sort(),
+		);
+		for (const [id, n] of Object.entries(count))
+			expect(Math.abs(n / rounds - 1 / 6), id).toBeLessThan(0.03);
 	});
 
 	it("entscheidet über Nein und Loben einmal je Anlass", () => {
@@ -269,11 +312,16 @@ describe("Bot", () => {
 	it("hält sich an die Anteile des Profils: gewinnen, Snacks, erziehen", () => {
 		const usual = profile("dreimal");
 		const just = (value: number) => () => value;
-		expect(first(child({ mood: 0 }), usual, just(0.69))).toMatchObject({
+		/** Greift zum ersten Ding (ein Spiel), dann gilt der Wert. */
+		const playing = (value: number) => {
+			const rolls = [0, value];
+			return () => rolls.shift() ?? value;
+		};
+		expect(first(child({ mood: 0 }), usual, playing(0.69))).toMatchObject({
 			kind: "play",
 			result: "won",
 		});
-		expect(first(child({ mood: 0 }), usual, just(0.71))).toMatchObject({
+		expect(first(child({ mood: 0 }), usual, playing(0.71))).toMatchObject({
 			kind: "play",
 			result: "lost",
 		});
@@ -292,7 +340,7 @@ describe("Bot", () => {
 	});
 
 	it("spielt und streichelt nur, wenn das Profil es vorsieht", () => {
-		const loner = { ...profile("dreimal"), maxPlays: 0, strokes: false };
+		const loner = { ...quiet, maxPlays: 0, strokes: false };
 		expect(first(child({ mood: 0 }), loner, always)).toBeNull();
 		expect(
 			first(child({ mood: 0 }), { ...loner, maxPlays: 1 }, always),
@@ -352,6 +400,22 @@ describe("ein Leben", () => {
 		// Die Startwerte gelten für die Regelversion von jetzt; der Mond bleibt bei rund einem Drittel
 		const owls = [7, 8, 9].map((seed) => live(profile("nachteule"), seed));
 		expect(owls.map((life) => life.adultForm)).toContain("secret-moon");
+	});
+
+	it("Wer ständig den Ball antippt, bekommt trotzdem das Mochipo zu seinem Lieblingsspiel", () => {
+		const teens = (taste: "nimble" | "waterbaby") =>
+			Array.from({ length: 24 }, (_, i) =>
+				live({ ...profile("schulkind"), tosses: 8, taste }, i + 1).forms.find(
+					(form) => form.startsWith("teen-"),
+				),
+			);
+		const share = (forms: readonly unknown[], form: string) =>
+			forms.filter((found) => found === form).length / forms.length;
+		const bather = teens("waterbaby");
+		expect(share(bather, "teen-splashy")).toBeGreaterThan(0.5);
+		expect(share(bather, "teen-wild")).toBeLessThan(0.25);
+		// „flink“ bleibt erreichbar: Dafür spielt man „Blüten fangen“
+		expect(share(teens("nimble"), "teen-wild")).toBeGreaterThan(0.5);
 	});
 
 	it("merkt sich jede Form einmal, vom Schlüpfen an", () => {
@@ -599,8 +663,8 @@ describe("Bericht", () => {
 		const rows = text.split("\n");
 		for (const row of [
 			// Profile
-			"| Dreimal am Tag | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | nie | 70 % | 10 % | 80 % | bis voll, höchstens 6 | ja |",
-			"| Vergesslich | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | 25 % der Besuche, 10 % der Tage | 70 % | 10 % | 50 % | bis voll, höchstens 6 | ja |",
+			"| Dreimal am Tag | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | nie | 70 % | 10 % | 80 % | bis voll, höchstens 6 | 4 Treffer | ja |",
+			"| Vergesslich | 7:30, 13:00, 20:00 | 7:30, 13:00, 20:00 | 25 % der Besuche, 10 % der Tage | 70 % | 10 % | 50 % | bis voll, höchstens 6 | 4 Treffer | ja |",
 			// Überblick: Median und Spanne, Kalender, Tod nach Ursache, Fehler, krank, Reifeform
 			"| Dreimal am Tag | 30,0 (10,5–50,0) | 30,0 | 1 | 1 | 0 | 1 | 2,0 | 1,0 | 33 % |",
 			"| Vergesslich | 7,0 (7,0–7,0) | 9,0 | 0 | 0 | 1 | 0 | 9,0 | 5,0 | 0 % |",
@@ -633,7 +697,7 @@ describe("Bericht", () => {
 		expect(text).toContain(
 			"| Wochenendpause | 6:30, 12:30, 18:00, 21:30 | Pause Fr abends bis So abends | nie |",
 		);
-		expect(text).toContain("| 70 % | 0 % | 0 % | nie | nein |");
+		expect(text).toContain("| 70 % | 0 % | 0 % | nie | 0 Treffer | nein |");
 	});
 
 	it("enthält jedes Profil und jede erreichte Form", () => {

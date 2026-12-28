@@ -42,6 +42,11 @@ export interface Profile {
 	readonly weekendPause: boolean;
 	/** Höchstens so viele Spiele je Besuch; 0 heißt: spielt nie. */
 	readonly maxPlays: number;
+	/**
+	 * So viele Punkte Ballspiel je Besuch, auch bei voller Laune: Der Ball liegt da und wird
+	 * nebenbei angetippt.
+	 */
+	readonly tosses: number;
 	/** Streichelt einmal je Besuch. */
 	readonly strokes: boolean;
 	/**
@@ -56,7 +61,7 @@ export interface Profile {
 	 */
 	readonly kind: "everyday" | "style" | "sibling";
 	/**
-	 * Lieblingsvorliebe: Beim Spielen wählt der Bot, was darauf einzahlt, öfter;
+	 * Lieblingsvorliebe: Beim Spielen greift der Bot öfter zu dem, was darauf einzahlt;
 	 * „verschmust“ spielt weniger, „Genießer“ nascht mehr. Fehlt sie, würfelt jedes Leben
 	 * eine eigene (jedes Kind ist anders); `null`: kein Liebling.
 	 */
@@ -72,6 +77,7 @@ const base = {
 	discipline: 0.8,
 	weekendPause: false,
 	maxPlays: MAX_PLAYS,
+	tosses: 1,
 	strokes: true,
 	earlyBed: true,
 	kind: "everyday",
@@ -187,6 +193,7 @@ export const PROFILES: readonly Profile[] = [
 		weekday: fourTimes,
 		weekend: fourTimes,
 		maxPlays: 0,
+		tosses: 0,
 	},
 	{
 		...base,
@@ -197,6 +204,7 @@ export const PROFILES: readonly Profile[] = [
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 0,
+		tosses: 0,
 	},
 	{
 		...base,
@@ -207,6 +215,7 @@ export const PROFILES: readonly Profile[] = [
 		weekday: fourTimes,
 		weekend: fourTimes,
 		maxPlays: 0,
+		tosses: 0,
 		strokes: false,
 		snackShare: 0.9,
 	},
@@ -219,6 +228,7 @@ export const PROFILES: readonly Profile[] = [
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 1,
+		tosses: 0,
 		strokes: false,
 		snackShare: 0,
 		discipline: 1,
@@ -232,6 +242,7 @@ export const PROFILES: readonly Profile[] = [
 		weekday: threeTimes,
 		weekend: threeTimes,
 		maxPlays: 0,
+		tosses: 0,
 		strokes: false,
 		snackShare: 0,
 		discipline: 0,

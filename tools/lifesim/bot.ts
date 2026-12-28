@@ -5,9 +5,9 @@
  * Der Bot tut, was gerade nötig ist, in einer festen Reihenfolge: im Schlaf Licht aus und
  * Saubermachen; wach Nein oder Nachgeben beim Quengeln, Loben im stolzen Moment, Trösten
  * nach einem verlorenen Spiel (wenn das Profil streichelt), Medizin, Saubermachen,
- * Waschen, Füttern und Spielen bis voll, einmal Streicheln, zuletzt ab der Zubettgehzeit
+ * Waschen, Füttern und Spielen bis voll, nebenbei der Ball, einmal Streicheln, zuletzt ab der Zubettgehzeit
  * ins Bett bringen (Licht aus).
- * Wie oft er spielt und ob er streichelt, sagt das Profil.
+ * Wie oft er spielt, wie viel Ball und ob er streichelt, sagt das Profil.
  * Beim Ei streichelt er, bis es schlüpft. Seine Pflege prägt den Charakter.
  *
  * Womit er spielt, wählt er aus dem Katalog der Beschäftigungen: Spiele, Spielzeug,
@@ -16,13 +16,7 @@
  * Das Gericht wählt er zufällig.
  */
 import { BALANCE } from "../../src/core/balance";
-import {
-	CATALOG,
-	hasNeeds,
-	offeredAt,
-	PREFERENCE_IDS,
-	stageOf,
-} from "../../src/core/forms";
+import { CATALOG, hasNeeds, offeredAt, stageOf } from "../../src/core/forms";
 import { mayGoToBed } from "../../src/core/sleep";
 import { holdsOut, isProud, wantsComfort } from "../../src/core/state";
 import type {
@@ -44,11 +38,15 @@ const GOURMET_SNACKS = 0.4;
 /** Was ein Bot freiwillig tun kann: Spiele, Spielzeug, Übungen aus dem Katalog. */
 const JOYS: readonly ActivityDef[] = CATALOG.activities.filter(
 	(activity) =>
-		!activity.generic &&
+		// „toy“ ist zugleich der Ersatz für unbekanntes Spielzeug und der Ball im Zimmer
+		(!activity.generic || activity.kind === "toy") &&
 		Object.keys(activity.feeds).length > 0 &&
 		(activity.kind === "play" ||
 			activity.kind === "toy" ||
 			activity.kind === "exercise"),
+);
+const TOYS: readonly ActivityDef[] = CATALOG.activities.filter(
+	(activity) => activity.kind === "toy",
 );
 const DISHES: readonly ActivityDef[] = CATALOG.activities.filter(
 	(activity) => activity.kind === "meal",
@@ -84,6 +82,8 @@ interface VisitMemory {
 	/** Noch so viele Balltreffer, bis der Punkt Laune voll ist; welches Spielzeug. */
 	toyLeft: number;
 	toy: string | undefined;
+	/** Punkte Ballspiel nebenbei (`Profile.tosses`). */
+	tosses: number;
 }
 
 export const newMemory = (): VisitMemory => ({
@@ -94,6 +94,7 @@ export const newMemory = (): VisitMemory => ({
 	proudDecided: null,
 	toyLeft: 0,
 	toy: undefined,
+	tosses: 0,
 });
 
 /**
@@ -166,17 +167,14 @@ export function nextAction(
 		// Was es auf dieser Stufe schon gibt: Übungen ab dem Kind, das Küchenspiel ab der
 		// Jugend
 		const offered = JOYS.filter((activity) => offeredAt(activity, state.stage));
-		// Erst die Vorliebe, dann eine Beschäftigung dazu: Mehr Einträge im Katalog für eine
-		// Vorliebe heißen nicht, dass sie öfter gewählt wird
-		const fed = PREFERENCE_IDS.filter((id) =>
-			offered.some((activity) => (activity.feeds[id] ?? 0) > 0),
-		);
-		const wanted = pick(fed, (id) => (id === taste ? FAVOURITE : 1), roll());
+		// Ein Mensch greift zu dem, was daliegt, nicht zu einer Vorliebe: Jedes Ding zählt gleich,
+		// was auf den Liebling einzahlt, öfter. Die Turnmatte ist ein Ding mit vielen Kunststücken
+		const tricks = offered.filter(({ kind }) => kind === "exercise").length;
 		const joy = pick(
-			offered.filter(
-				(activity) => wanted !== undefined && (activity.feeds[wanted] ?? 0) > 0,
-			),
-			() => 1,
+			offered,
+			({ kind, feeds }) =>
+				(kind === "exercise" ? 1 / tricks : 1) *
+				(taste !== null && (feeds[taste] ?? 0) > 0 ? FAVOURITE : 1),
 			roll(),
 		);
 		if (joy?.kind === "toy") {
@@ -190,6 +188,13 @@ export function nextAction(
 			result: roll() < profile.winRate ? "won" : "lost",
 			...named(joy?.id),
 		};
+	}
+	// Nebenbei fliegt der Ball, auch wenn die Laune voll ist
+	if (memory.tosses < profile.tosses && !state.illness) {
+		memory.tosses++;
+		memory.toy = pick(TOYS, () => 1, roll())?.id;
+		memory.toyLeft = BALANCE.care.toy.hitsPerMood - 1;
+		return { kind: "toy", ...named(memory.toy) };
 	}
 	if (profile.strokes && !memory.stroked) {
 		memory.stroked = true;

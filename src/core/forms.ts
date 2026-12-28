@@ -303,8 +303,14 @@ export function catalogFrom(balance: Balance): Catalog {
 				keepsWeight: true,
 				feeds: { cuddly: likes.full },
 			},
-			{ id: "toy", kind: "toy", generic: true, feeds: { nimble: likes.full } },
-			{ id: "ball", kind: "toy", feeds: { nimble: likes.full } },
+			// Der Ball prägt nur schwach: Er liegt überall bereit und wird nebenbei angetippt
+			{
+				id: "toy",
+				kind: "toy",
+				generic: true,
+				feeds: { nimble: likes.little },
+			},
+			{ id: "ball", kind: "toy", feeds: { nimble: likes.little } },
 			// Kunststücke ab den Stufen wie in `src/ui/game/tricks.ts` (ein Test hält beides gleich)
 			{
 				id: "exercise",

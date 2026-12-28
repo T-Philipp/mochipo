@@ -106,6 +106,10 @@ export function firstSnapshot(
 const WEIGHT_WITH_METABOLISM = 9;
 /** Ab dieser Regelversion zählen Vorlieben statt Mengen. */
 const LIKES = 10;
+/** Ab dieser Regelversion prägt der Ball nur noch schwach und höchstens einmal je Stunde. */
+const FAINT_BALL = 18;
+/** So viel zählte ein Punkt Ballspiel davor. */
+const OLD_BALL_LIKE = 1;
 
 /**
  * Vorlieben für einen Zustand, der noch Mengen zählte, aus seinen Zählern: Ein Spiel
@@ -191,6 +195,50 @@ export function migrate(
 	return rules < LIKES
 		? { ...completed, ...likesFromStyle(completed, catalog, balance) }
 		: completed;
+}
+
+/**
+ * Nimmt aus einem Zustand der Regeln 10 bis 17 heraus, was der Ball damals zu viel auf die
+ * Vorlieben einzahlte: Sonst prägte er ein laufendes Mochipo noch tagelang weiter. Das Log
+ * kennt jeden Treffer mit seiner Zeit, das Verblassen ist dasselbe wie in `likes.ts`.
+ *
+ * Eine Näherung, zugunsten des Alten: Pausen zählen hier als vergangene Zeit, darum bleibt
+ * nach einem Urlaub etwas mehr vom Ball übrig. Abgelehnte Treffer (krank, im Schlaf) stehen
+ * auch im Log; weniger als nach den neuen Regeln bleibt aber nie.
+ */
+function withFaintBall(
+	state: PetState,
+	log: readonly LogEntry[],
+	pet: Born,
+	catalog: Catalog,
+	balance: Balance,
+): PetState {
+	const { halfLifeMinutes, toyEveryMinutes } = balance.likes;
+	const readAt = state.minute - (state.livedMinutes - state.likesAt);
+	const before: Record<string, number> = {};
+	const now: Record<string, number> = {};
+	let hits = 0;
+	let last: number | null = null;
+	for (const entry of log) {
+		if (entry.kind !== "toy") continue;
+		hits++;
+		if (hits % balance.care.toy.hitsPerMood !== 0) continue;
+		const minute = clockMinute(pet, entry.at);
+		const left = 0.5 ** (Math.max(0, readAt - minute) / halfLifeMinutes);
+		const counts = last === null || minute - last >= toyEveryMinutes;
+		if (counts) last = minute;
+		const feeds = activityOf("toy", entry.activity, catalog)?.feeds ?? {};
+		for (const [id, weight] of Object.entries(feeds)) {
+			before[id] = (before[id] ?? 0) + OLD_BALL_LIKE * left;
+			if (counts) now[id] = (now[id] ?? 0) + (weight ?? 0) * left;
+		}
+	}
+	const likes: Record<string, number> = { ...state.likes };
+	for (const [id, old] of Object.entries(before)) {
+		const faint = now[id] ?? 0;
+		likes[id] = Math.max(faint, (likes[id] ?? 0) - old + faint);
+	}
+	return { ...state, likes, lastToyLikeAt: last };
 }
 
 /** Hat der Zustand alle Felder, die ein neuer hat, auch in seinen Teilen? */
@@ -303,6 +351,8 @@ export function simulate(
 	let state = migrate(snapshot.state, pet, catalog, balance, snapshot.rules);
 	const until = clockMinute(pet, now);
 	let applied = snapshot.appliedEntries;
+	if (snapshot.rules >= LIKES && snapshot.rules < FAINT_BALL)
+		state = withFaintBall(state, log.slice(0, applied), pet, catalog, balance);
 	const events: SimulationEvent[] = [];
 
 	for (const entry of log.slice(applied)) {

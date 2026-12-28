@@ -2,7 +2,7 @@
  * Bericht des Lebenslauf-Simulators: fasst die Leben je Profil zu Tabellen in Markdown
  * zusammen. Reine Funktionen; die Ausgabe hängt nur von den Ergebnissen ab.
  */
-import { HOUR } from "../../src/core/balance";
+import { BALANCE, HOUR } from "../../src/core/balance";
 import { CATALOG } from "../../src/core/forms";
 import { CARE_MISTAKE_KINDS } from "../../src/core/mistakes";
 import type {
@@ -132,7 +132,7 @@ export function report(
 		"",
 		`Regelversion ${rules} · ${seeds} Startwerte je Profil · jedes Leben beginnt an einem Montag im Januar (UTC+1) mit dem ersten Besuch.`,
 		"",
-		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
+		"Die Bots tun bei jedem Besuch alles, was gerade nötig ist: Licht im Schlaf aus, Schimpfen beim Quengeln und Loben im stolzen Moment (je nach Profil), Medizin, Saubermachen, Füttern und Spielen bis voll (höchstens so oft wie im Profil), nebenbei den Ball antippen (je Profil, auch bei voller Laune), einmal Streicheln (wenn das Profil streichelt), Licht aus, wenn Mochipo müde ist. Danach bleiben sie noch kurz (das Häufchen nach dem Essen). Ihre Pflege zählt als Spielerpflege und prägt den Charakter. Profile und Bots sind Annahmen über Spieler, keine Spielregeln (`tools/lifesim/`). Die Alltagsprofile stehen oben; darunter folgen Spielstile – einseitige Bots, die zeigen, dass jede Form erreichbar ist.",
 		"",
 		"## Profile",
 		"",
@@ -146,6 +146,7 @@ export function report(
 				"Snacks",
 				"erzieht",
 				"spielt je Besuch",
+				"Ball nebenbei",
 				"streichelt",
 			],
 			profiles.map((profile) => [
@@ -161,6 +162,7 @@ export function report(
 				percent(profile.snackShare, 1),
 				percent(profile.discipline, 1),
 				profile.maxPlays ? `bis voll, höchstens ${profile.maxPlays}` : "nie",
+				`${profile.tosses * BALANCE.care.toy.hitsPerMood} Treffer`,
 				profile.strokes ? "ja" : "nein",
 			]),
 		),

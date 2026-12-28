@@ -586,7 +586,7 @@ function act(
 /**
  * Vorlieben: Was als freiwillige Freude zählt, bucht seine Beschäftigung aus dem Katalog.
  * Gezählt wird, was auch der Spielstil zählt: ein Spiel, ein Kuchen, ein gezähltes
- * Streicheln (höchstens eins je Stunde), ein voller Punkt beim Ballspielen; dazu jede
+ * Streicheln und ein voller Punkt beim Ballspielen (je höchstens eins je Stunde); dazu jede
  * Übung und jeder abgewaschene Fleck. Bei der Mahlzeit zählt das gewählte Gericht.
  */
 function joyOf(
@@ -612,7 +612,11 @@ function joyOf(
 		case "stroke":
 			return now.strokes > was.strokes ? like() : after;
 		case "toy":
-			return now.careTotal > was.careTotal ? like() : after;
+			return now.careTotal > was.careTotal &&
+				(before.lastToyLikeAt === null ||
+					after.minute - before.lastToyLikeAt >= balance.likes.toyEveryMinutes)
+				? { ...like(), lastToyLikeAt: after.minute }
+				: after;
 		default:
 			// Übung und Waschen zählen immer; alles Weitere über den Katalog, sobald es
 			// dort steht
