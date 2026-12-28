@@ -161,6 +161,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [ ] Rückmeldungen gesammelt in `docs/feedback.md`
 - [x] Außer der Reihe (Philipp, 2026-12-22): Alle Formen auf rund 78 % verkleinert, Büsche größer, Mochipo macht sich im Versteck klein; dazu Sträuben beim Baden sofort, Wandbrett unter dem Bild, erster Laut des Babys. Von Philipp freigegeben
 - [x] Außer der Reihe (Philipp, 2026-12-22): Spiele anspruchsvoller und mehr Leben im Zimmer – „Blüten fangen“ wird immer schneller, „Verstecken“ als Hütchenspiel, Ketten bei „Seifenblasen“, Können gespeichert, neue Einfälle im Zimmer, Himmel der Wiese nach der Uhrzeit. Von Philipp freigegeben
+- [ ] Außer der Reihe (Philipp, 2026-12-28) · in Arbeit · Claude Code · 2026-12-28: Kür des Tages auf der Turnmatte, sobald alles gelernt ist, was gerade dran ist
+- [ ] Außer der Reihe (Philipp, 2026-12-28) · in Arbeit · Claude Code · 2026-12-28: Spiegelspiel im Bad für Erwachsene
 - [ ] Ende von „Blüten fangen“ entschieden: spätestens nach 45 Sekunden Schluss (Annahme), oder nur nach drei verpassten
 
 ---

@@ -195,6 +195,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Rezept, ab der Jugend.** Start als Wunsch „kochen“. Mochipo denkt nacheinander an zwei bis vier Zutaten, man wirft sie in derselben Reihenfolge in den Topf; eine falsche beendet die Runde, gelungen kostet Mochipo mit Herzen. Wer gewinnt, bekommt längere Rezepte. Zählt für die Laune wie die anderen Spiele und voll auf „Genießer“, macht nicht satt, ändert das Gewicht nicht. *Warum:* Sonst würde man „Genießer“ nur durch Kuchen. Ab der Jugend statt ab erwachsen, weil ein Spiel erst ab erwachsen die Erwachsenenform nicht mehr bestimmt; das Baby behält alle anderen Spiele, weil die Kind-Form nach dem Baby-Tag gewählt wird und an allen Vorlieben hängt.
 
+**Spiegelspiel, für Erwachsene.** Der runde Spiegel im Bad startet das Spiel, auch als Wunsch. Mochipo macht kurz ein Gesicht, danach stellt man es nach: Tipps auf Augen und Mund wechseln sie, ein Tipp auf den Spiegel heißt „fertig“. Mit dem Können kürzer gezeigt, mit ähnlichen Gesichtern und Grimassen. Nach einem Sieg erfindet man selbst ein Gesicht, und Mochipo reagiert darauf. Krank und kritisch kommen nicht vor. Ohne Kamera. *Warum:* Die Idee kommt aus der Familie und nutzt, was schon da ist. Das passende Gesicht nur auszuwählen, wäre zu leicht, mehrere in der richtigen Reihenfolge fast dasselbe wie „Rezept“. Die lange Erwachsenenzeit bekommt etwas Neues.
+
 **Ballspielen.** Ein Ball liegt im Zimmer und auf der Wiese. Jeder Treffer bringt ein wenig Laune, ohne Wartezeit, und zählt als Zuwendung. Vor Mochipo abgelegt fällt der Ball auf den Boden; Mochipo stellt sich zum Anstupsen so hin, dass es ihn berührt, und schubst ihn manchmal zurück. *Warum:* „Ballspielen sollte ihm immer ein wenig Freude bringen, dafür aber nicht so viel auf einmal.“ Spiele bleiben mehr wert.
 
 ### Wünsche
@@ -208,6 +210,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 **Etwas, das wächst.** Auf der Turnmatte im Zimmer übt man Kunststücke in einem kleinen Spiel (im richtigen Moment tippen); über einige Übungstage sitzt eins, ein verpasster Tag kostet nichts, Gelerntes bleibt (Regeln in `docs/konzept.md`, Ablauf in `docs/design.md`). Die Kunststücke gehören zum jeweiligen Mochipo, der Kern kennt sie nicht. *Warum:* Etwas, das über Tage wächst, lohnt das Wiederkommen.
 
 **Turnmatte ab dem Kind.** Die Matte erscheint wortlos mit der Kind-Stufe, als kleine Überraschung; Purzelbaum und Pfannkuchen ab dem Kind, Sternsprung ab der Jugend. Für Erwachsene gibt es drei weitere (Turm, Wackeltanz, Doppelsalto), je Woche der Erwachsenenzeit wird eins neu, Mochipo will es von sich aus üben. *Warum:* Die lange Erwachsenenzeit bringt so immer wieder Neues.
+
+**Kür des Tages.** Ist alles gelernt, was gerade dran ist, turnt Mochipo auf der Matte eine Kür aus seinen Kunststücken, jeden Tag eine andere, von Schritt zu Schritt schneller. Die erste geschaffte am Tag wird groß gefeiert, jede geschaffte zählt wie eine Übung. Keine Serie („fünf Tage in Folge“). *Warum:* Vorher zeigte die Matte dann nur noch ein Kunststück, ohne Laune, Zuwendung und „fleißig“. Philipp: „es passiert nichts mehr, außer dass er sich einmal dreht“. Eine Serie bestrafte Abwesenheit.
 
 **Nach einem Kunststück freut sich Mochipo.** Auf jeder Stufe, nie verwirrt. *Warum:* „Dass Mochipo nach einem erfolgreichen Mattentraining verwirrt schaut, hinterlässt den Eindruck, man hätte etwas falsch gemacht. Kinder könnten das falsch verstehen.“
 
