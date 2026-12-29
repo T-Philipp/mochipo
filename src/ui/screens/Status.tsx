@@ -3,11 +3,12 @@ import { useEffect, useState } from "preact/hooks";
 import { BALANCE } from "../../core/balance";
 import { stageOrder } from "../../core/forms";
 import type { FormId, PetState, StageId } from "../../core/types";
-import { t } from "../../i18n";
+import { fmt, t } from "../../i18n";
 import { previewOf } from "../game/gallery";
 import {
 	ageOf,
 	disciplineParts,
+	favouritesOf,
 	seenState,
 	stageProgress,
 	weightOf,
@@ -15,6 +16,7 @@ import {
 import {
 	BodyShape,
 	IconAge,
+	IconHeart,
 	IconStar,
 	IconWeight,
 	StageBigBud,
@@ -214,11 +216,24 @@ function Discipline(props: { state: PetState }) {
 	);
 }
 
+/** Was Mochipo gerade besonders mag, in Worten: So ahnt man, wohin es sich entwickelt. */
+function Likes(props: { state: PetState }) {
+	const names = favouritesOf(props.state).map((id) => t(`status.likes.${id}`));
+	return (
+		<span class="status-likes">
+			<span class="status-label">{t("status.likes.label")}</span>
+			<span class="status-value">
+				{names.length > 0 ? fmt.list(names) : t("status.likes.none")}
+			</span>
+		</span>
+	);
+}
+
 /**
  * Status: Er zeigt, was sonst nirgends steht. Die Stufe als Weg aus Blättchen mit einem Ring
  * um die aktuelle, darunter als Kacheln das Alter, das Gewicht mit Mochipo als Zeiger auf der
- * Skala um das Normalgewicht der Stufe und die Erziehung als vier Sternchen. Sattheit und
- * Laune stehen schon in den Blasen. Die Karte klappt unter dem Herz auf; Mochipo bleibt
+ * Skala um das Normalgewicht der Stufe, die Erziehung als vier Sternchen und was Mochipo
+ * gerade besonders mag. Sattheit und Laune stehen schon in den Blasen. Die Karte klappt unter dem Herz auf; Mochipo bleibt
  * sichtbar und lässt sich weiter anfassen.
  */
 export function Status({ nav, game }: ScreenProps) {
@@ -273,6 +288,14 @@ export function Status({ nav, game }: ScreenProps) {
 									<IconStar />
 								</span>
 								<Discipline state={state} />
+							</li>
+						)}
+						{!egg && (
+							<li>
+								<span class="tile" data-tone="pink">
+									<IconHeart />
+								</span>
+								<Likes state={state} />
 							</li>
 						)}
 					</ul>

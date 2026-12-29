@@ -169,6 +169,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Reifeform nur für besonders Eifrige** (Bedingungen in `docs/konzept.md`): wenige Fehler, viel Zuwendung, oft gezähltes Streicheln (etwa vier Besuche am Tag), mindestens halbe Erziehung. *Warum:* Gezähltes Streicheln trennt die Profile sauber nach Zahl der Besuche. „Vier Besuche über lange Zeit sind schon viel, und man will Erfolgserlebnisse.“
 
+**Die Statuskarte verrät die stärkste Vorliebe** (2026-12-29). Eine Zeile „Mag gerade besonders …“, in Worten und ohne Zahlen, das Angeborene zählt mit. *Warum:* „Die Spieler wissen nicht, welche Faktoren die Entwicklung beeinflussen.“
+
 **Andenken.** Beim Stufenwechsel bekommt Mochipo ein Andenken aus seiner stärksten Vorliebe, wenn sie deutlich genug ist (Schwelle in `docs/konzept.md`), als kleines Anhängsel an Wangen oder Kopf, das durch alle Stufen bleibt.
 
 **Namen der Formen mit Grund.** Spitznamen, die den Grund verraten (etwa Wundertüte, Pfützenhüpfer, Schleckermaul, Superstern; Liste in `src/i18n/de.ts`). Klein darunter steht der Grund (`formReason`), beim Entwicklungsmoment und in der Galerie bei gesehenen Formen. *Warum:* „Die Namen gefallen mir“; der Grund „steigert auch den Wiederspielwert, um durch dieses Wissen beim nächsten Run andere Dinge zu tun“.

@@ -479,6 +479,17 @@ export const de = {
 		discipline: {
 			spoken: "Erziehung: {percent} %",
 		},
+		// Was Mochipo gerade am liebsten mag; davon hängt ab, wie es sich entwickelt
+		likes: {
+			label: "Mag gerade besonders",
+			none: "Noch von allem etwas",
+			nimble: "Blüten fangen",
+			curious: "Verstecken",
+			waterbaby: "Seifenblasen",
+			diligent: "Kunststücke",
+			cuddly: "Kuscheln",
+			gourmet: "Leckereien",
+		},
 	},
 	// Kleine Zeile nach der Begrüßung: nur Schönes, keine Versäumnisse
 	away: {

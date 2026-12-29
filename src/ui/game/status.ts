@@ -5,10 +5,11 @@
  * Stunden), Gewicht am Normalgewicht der Stufe gemessen, Erziehung in vier Abschnitten.
  */
 import { BALANCE, DAY, HOUR } from "../../core/balance";
-import { CATALOG, stageOf } from "../../core/forms";
+import { CATALOG, PREFERENCE_IDS, stageOf } from "../../core/forms";
 import { stageDone } from "../../core/lifespan";
 import { clamp } from "../../core/math";
-import type { PetState, Shown } from "../../core/types";
+import { traitsOf } from "../../core/traits";
+import type { PetState, PreferenceId, Shown } from "../../core/types";
 import { type WeightBand, weightBand, weightPercent } from "../../core/weight";
 
 /**
@@ -119,6 +120,22 @@ export function disciplineParts(discipline: number): number[] {
 	return Array.from({ length: DISCIPLINE_PARTS }, (_, index) =>
 		clamp((clamped - index * per) / per, 0, 1),
 	);
+}
+
+/**
+ * Was Mochipo gerade besonders mag: die stärkste Vorliebe, das Angeborene zählt mit wie bei
+ * der Wahl der Form. Liegen zwei gleichauf, beide; ist keine deutlich, keine. Die Schwellen
+ * sind die der Formwahl: Was hier steht, spricht auch für eine Form.
+ */
+export function favouritesOf(state: PetState): readonly PreferenceId[] {
+	const { minScore, minLead } = BALANCE.formChoice;
+	const traits = traitsOf(state);
+	const ranked = [...PREFERENCE_IDS].sort((a, b) => traits[b] - traits[a]);
+	const [first] = ranked;
+	if (!first || traits[first] < minScore) return [];
+	return ranked
+		.filter((id) => traits[first] - traits[id] < minLead)
+		.slice(0, 2);
 }
 
 /**

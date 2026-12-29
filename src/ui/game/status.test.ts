@@ -6,6 +6,7 @@ import type { PetState } from "../../core/types";
 import {
 	ageOf,
 	disciplineParts,
+	favouritesOf,
 	livedDays,
 	seenState,
 	stageProgress,
@@ -18,6 +19,36 @@ const state = (change: Partial<PetState> = {}): PetState => ({
 	stage: "baby",
 	form: "baby",
 	...change,
+});
+
+describe("Was es gerade mag", () => {
+	const child = (change: Partial<PetState>) =>
+		state({ stage: "child", form: "child-balanced", ...change });
+
+	it("nennt die stärkste Vorliebe, gespielt oder angeboren", () => {
+		expect(favouritesOf(child({ likes: { cuddly: 9, nimble: 2 } }))).toEqual([
+			"cuddly",
+		]);
+		expect(
+			favouritesOf(child({ temperament: { waterbaby: 0.5, nimble: 0.1 } })),
+		).toEqual(["waterbaby"]);
+	});
+
+	it("nennt zwei, wenn sie gleichauf liegen, nie mehr", () => {
+		const even = { curious: 5, diligent: 5 };
+		expect(favouritesOf(child({ likes: even }))).toEqual([
+			"curious",
+			"diligent",
+		]);
+		expect(favouritesOf(child({ likes: { ...even, cuddly: 5 } }))).toHaveLength(
+			2,
+		);
+	});
+
+	it("nennt nichts, solange keine deutlich ist", () => {
+		expect(favouritesOf(child({}))).toEqual([]);
+		expect(favouritesOf(child({ likes: { nimble: 0.5 } }))).toEqual([]);
+	});
 });
 
 describe("Alter", () => {

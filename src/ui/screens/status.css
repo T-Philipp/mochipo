@@ -1,11 +1,14 @@
 /*
- * Status: Weg der Stufen mit Ring um die aktuelle, darunter Alter, Gewicht und Erziehung als
- * Kacheln in Mulden der Karte (Kartensprache, app.css). Größen sind Platzhalter.
+ * Status: Weg der Stufen mit Ring um die aktuelle, darunter Alter, Gewicht, Erziehung und was
+ * es mag als Kacheln in Mulden der Karte (Kartensprache, app.css). Größen sind Platzhalter.
  */
 
 .status {
+	/* Vier Zeilen, und Mochipo soll darunter zu sehen bleiben: Zeilen flacher als sonst */
+	--row: 50px;
+	--row-tile: 38px;
 	display: grid;
-	gap: 12px;
+	gap: 10px;
 	/* Platz für den Ring der aktuellen Stufe: Nichts wird oben abgeschnitten */
 	padding-top: 6px;
 }
@@ -81,7 +84,7 @@
 /* --- Zeilen: Kachel und Wert in einer Mulde --- */
 .status-rows {
 	display: grid;
-	gap: 8px;
+	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -91,10 +94,15 @@
 	display: flex;
 	gap: 12px;
 	align-items: center;
-	min-height: 64px;
-	padding: 8px 12px 8px 8px;
+	min-height: var(--row);
+	padding: 4px 12px 4px 6px;
 	border-radius: var(--well-radius);
 	background: var(--well);
+}
+
+.status-rows .tile {
+	width: var(--row-tile);
+	height: var(--row-tile);
 }
 
 .status-value {
@@ -117,7 +125,7 @@
 	position: relative;
 	flex: 1;
 	max-width: 150px;
-	height: 44px;
+	height: 42px;
 	margin-left: auto;
 	background:
 		linear-gradient(
@@ -202,6 +210,27 @@
 
 .status-stars[data-shining="true"] .status-star svg:last-child {
 	filter: drop-shadow(0 0 4px rgb(255 214 90));
+}
+
+/* --- Was es mag: kleine Zeile, darunter der Wert --- */
+.status-likes {
+	display: grid;
+	gap: 1px;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.status-label {
+	font-size: 0.85rem;
+}
+
+/* Kleines Handy mit den Leisten des Browsers: Alles passt ohne Scrollen */
+@media (max-height: 600px) {
+	.status {
+		--row: 46px;
+		--row-tile: 34px;
+		gap: 6px;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
