@@ -59,6 +59,7 @@ import { Timelapse } from "../game/Timelapse";
 import { TrickField, useTricks } from "../game/TrickField";
 import { useTimers } from "../game/timers";
 import { learned, matOpen, pickShow } from "../game/tricks";
+import { UnreachableCard } from "../game/UnreachableCard";
 import { Wish } from "../game/Wish";
 import { gameAt } from "../game/wishes";
 import { ROOT, type ScreenProps } from "../nav";
@@ -417,6 +418,16 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 				<BrokenCard onStartOver={() => void session.startOver()} />
 			</section>
 		);
+	if (phase === "unreachable")
+		return (
+			<section class="column home" inert={inert}>
+				{heading}
+				<UnreachableCard
+					onTryAgain={session.tryAgain}
+					onPlayUnstored={() => void session.playUnstored()}
+				/>
+			</section>
+		);
 	if (!state || !pet) return null;
 
 	const justHatched =
@@ -456,9 +467,9 @@ export function Home({ nav, game, inert }: ScreenProps & { inert: boolean }) {
 				onHome={() => goTo(HOME)}
 			/>
 
-			{phase === "unsaved" && (
+			{(phase === "unsaved" || phase === "unstored") && (
 				<p class="notice-pill" role="status">
-					{t("home.unsaved")}
+					{t(`home.${phase}`)}
 				</p>
 			)}
 

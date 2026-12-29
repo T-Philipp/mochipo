@@ -30,7 +30,9 @@ import type {
 } from "../../core/types";
 import {
 	DEFAULT_SETTINGS,
+	type LoadResult,
 	type OpenResult,
+	type Saved,
 	type Settings,
 	type Store,
 } from "../../store/store";
@@ -44,6 +46,15 @@ import {
 
 /** Ohne neue Einträge wird höchstens so oft gespeichert (Platzhalter). */
 export const IDLE_SAVE_MS = 60_000;
+/** Klappt das Speichern nicht, so oft ein neuer Versuch (Platzhalter). */
+export const RETRY_SAVE_MS = 5_000;
+/** Beim Start: Pausen vor den Versuchen, den Speicher zu öffnen (Platzhalter). */
+const OPEN_WAITS_MS = [0, 300, 1_000, 2_500] as const;
+/** Danach beginnt kein neuer Versuch mehr: Niemand soll lange vor einem leeren Bild warten. */
+const OPEN_GIVE_UP_MS = 6_000;
+/** Antwortet der Speicher so lange nicht, gilt der Versuch als gescheitert. */
+const OPEN_TIMEOUT_MS = 4_000;
+const SAVE_TIMEOUT_MS = 10_000;
 /**
  * So oft wird „zuletzt gesehen“ mitgeschrieben, solange der Spieler hinsieht: genauer als
  * gespeichert wird, aber nicht bei jedem Rechnen ein neues Tier.
@@ -60,8 +71,15 @@ export type Phase =
 	| "loading"
 	/** Es wird gespielt und gespeichert. */
 	| "ready"
-	/** Es wird gespielt, aber nicht gespeichert (kein Speicher, privates Fenster). */
+	/** Es wird gespielt, das Speichern klappt gerade nicht; die Sitzung versucht es weiter. */
 	| "unsaved"
+	/**
+	 * Der Speicher ließ sich beim Start nicht öffnen. Gespielt wird erst nach einem neuen
+	 * Versuch (`tryAgain`) oder bewusst ohne Speichern (`playUnstored`).
+	 */
+	| "unreachable"
+	/** Es wird bewusst ohne Speicher gespielt. */
+	| "unstored"
 	/**
 	 * Der gespeicherte Stand lässt sich nicht lesen. Nichts wird gelöscht und nichts
 	 * gespielt, bis der Spieler neu anfängt (`startOver`).
@@ -69,7 +87,7 @@ export type Phase =
 	| "broken";
 
 export interface SessionOptions {
-	/** Öffnet den Speicher (`openStore`). Scheitert es, wird ohne Speicher gespielt. */
+	/** Öffnet den Speicher (`openStore`). Scheitert es, versucht es die Sitzung mehrmals. */
 	readonly open: () => Promise<OpenResult>;
 	/** Spielzeit jetzt, Unix-Zeit in ms. */
 	readonly now: () => number;
@@ -84,6 +102,8 @@ export interface SessionOptions {
 	 * Die Oberfläche lädt still neu.
 	 */
 	readonly reload: () => void;
+	/** Wartet zwischen zwei Versuchen; nur Tests geben etwas anderes hinein. */
+	readonly pause?: (ms: number) => Promise<void>;
 }
 
 export interface Session {
@@ -127,6 +147,17 @@ export interface Session {
 	 * Erinnerungen, entdeckte Formen und Einstellungen bleiben.
 	 */
 	startOver(): Promise<void>;
+	/** Nur ohne erreichbaren Speicher (`unreachable`): lädt die Seite neu und versucht es noch einmal. */
+	tryAgain(): void;
+	/** Nur ohne erreichbaren Speicher (`unreachable`): legt ein Ei, das nirgends gespeichert wird. */
+	playUnstored(): Promise<void>;
+	/** Der Browser hat die Verbindung zum Speicher beendet: neu verbinden und speichern. */
+	connectionLost(): void;
+	/**
+	 * Darf die Seite neu laden, ohne dass etwas verloren geht? Nicht, solange das Spiel nur im
+	 * Arbeitsspeicher steht.
+	 */
+	mayReload(): boolean;
 	/** Einstellungen; ohne Speicher die Vorgaben. */
 	settings(): Promise<Settings>;
 	/** Speichert geänderte Einstellungen; ohne Speicher gelten sie nur bis zum Neuladen. */
@@ -146,17 +177,47 @@ interface Life {
 	readonly saved: number;
 }
 
+/** Wartet höchstens so lange; danach gilt es als gescheitert. */
+function within<T>(work: Promise<T>, ms: number): Promise<T> {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(
+			() => reject(new Error("Der Speicher antwortet nicht")),
+			ms,
+		);
+		work.then(resolve, reject).finally(() => clearTimeout(timer));
+	});
+}
+
+/** Beginnt das Log mit genau diesen Einträgen? */
+const startsWith = (log: readonly LogEntry[], begin: readonly LogEntry[]) =>
+	begin.length <= log.length &&
+	begin.every(
+		(entry, i) => entry.at === log[i]?.at && entry.kind === log[i]?.kind,
+	);
+
 export function createSession(options: SessionOptions): Session {
+	const pause =
+		options.pause ??
+		((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
 	const phase = signal<Phase>("loading");
 	const pet = signal<Pet | undefined>(undefined);
 	const state = signal<PetState | undefined>(undefined);
 	let store: Store | undefined;
+	/** Die Verbindung zum Speicher steht, soweit bekannt. */
+	let connected = false;
 	let life: Life | undefined;
 	let lastOffset: number | undefined;
 	let pending: SimulationEvent[] = [];
 	let lastSave = Number.NEGATIVE_INFINITY;
 	/** Speichern läuft nacheinander, nie zwei zugleich. */
 	let saving: Promise<void> = Promise.resolve();
+	/** Das Speichern, das noch nicht begonnen hat. */
+	let waiting: Promise<void> | undefined;
+	/** So viele Aufträge an den Speicher sind noch nicht fertig. */
+	let jobs = 0;
+	/** Gesehene Formen und Einstellungen, die noch nicht im Speicher stehen. */
+	const owedForms = new Map<FormId, number>();
+	let owedSettings: Partial<Settings> = {};
 	let reloading = false;
 	/** Zuletzt als gesehen gemerkte Form. */
 	let seenForm: FormId | undefined;
@@ -256,57 +317,215 @@ export function createSession(options: SessionOptions): Session {
 		const seen = current.pet.shown?.form ?? result.state.form;
 		if (seen !== seenForm) {
 			seenForm = seen;
-			void store?.unlock(seen, now).catch(console.error);
+			owedForms.set(seen, now);
+			void payOwed();
 		}
 		return result.events;
+	}
+
+	/** Öffnet einmal. Antwortet der Browser nicht, gilt es als gescheitert. */
+	async function openOnce(): Promise<OpenResult> {
+		const opening = options
+			.open()
+			.catch((): OpenResult => ({ ok: false, reason: "failed" }));
+		const opened = await within(opening, OPEN_TIMEOUT_MS).catch(
+			() => undefined,
+		);
+		if (opened) return opened;
+		// Kommt die Verbindung doch noch, braucht sie niemand mehr
+		void opening.then((late) => late.ok && late.store.close());
+		return { ok: false, reason: "failed" };
+	}
+
+	/**
+	 * Baut eine verlorene Verbindung neu auf und gleicht ab, was schon gespeichert ist: Ein
+	 * Schreiben, das wir für gescheitert hielten, kann doch angekommen sein. Liegt gar nichts
+	 * mehr da, wird das ganze Spiel neu abgelegt. Etwas Fremdes wird nie überschrieben.
+	 */
+	async function reconnect(): Promise<boolean> {
+		store?.close();
+		const opened = await openOnce();
+		if (!opened.ok) {
+			if (opened.reason === "newer") reload();
+			return false;
+		}
+		const next = opened.store;
+		try {
+			const loaded = await within(next.loadGame(), SAVE_TIMEOUT_MS);
+			const current = life;
+			if (!current || loaded.kind === "broken") {
+				next.close();
+				return false;
+			}
+			let saved: number;
+			if (loaded.kind === "none") {
+				// Schon verabschiedet, hier oder in einem anderen Fenster: nicht wieder zurückholen
+				const companions = await within(next.companions(), SAVE_TIMEOUT_MS);
+				if (companions.some((one) => one.petId === current.pet.id)) {
+					reload();
+					return false;
+				}
+				const { pet, log, snapshot } = current;
+				const result = await within(
+					next.startGame({ pet, log, snapshot }, null),
+					SAVE_TIMEOUT_MS,
+				);
+				if (result === "stale") {
+					reload();
+					return false;
+				}
+				saved = log.length;
+			} else if (
+				loaded.kind === "game" &&
+				loaded.game.pet.id === current.pet.id &&
+				startsWith(current.log, loaded.game.log)
+			)
+				saved = loaded.game.log.length;
+			else {
+				// Ein anderes Fenster ist weiter, oder die Daten stammen von einer neueren App
+				reload();
+				return false;
+			}
+			store = next;
+			connected = true;
+			petChanged = true;
+			if (life?.pet.id === current.pet.id) life = { ...life, saved };
+			return true;
+		} catch (error) {
+			console.error(error);
+			next.close();
+			return false;
+		}
+	}
+
+	/** Die Verbindung ist weg oder ein Schreiben gescheitert: beim nächsten Speichern neu verbinden. */
+	function lose(error: unknown) {
+		console.error(error);
+		connected = false;
+	}
+
+	/** Ein Versuch zu speichern. `false`: gescheitert, die Verbindung gilt als verloren. */
+	async function saveOnce(): Promise<boolean> {
+		if (reloading) return true;
+		if (!connected && !(await reconnect())) return false;
+		const current = life;
+		if (!store || !current || reloading) return true;
+		const append = current.log.slice(current.saved);
+		const withPet = petChanged;
+		petChanged = false;
+		try {
+			const result = await within(
+				store.saveProgress({
+					petId: current.pet.id,
+					knownEntries: current.saved,
+					append,
+					snapshot: current.snapshot,
+					...(withPet ? { pet: current.pet } : {}),
+				}),
+				SAVE_TIMEOUT_MS,
+			);
+			if (result === "stale") {
+				reload();
+				return true;
+			}
+			// Inzwischen kann ein neues Ei gelegt sein: Dann gilt der Zähler nicht mehr
+			if (life?.pet.id === current.pet.id)
+				life = { ...life, saved: current.saved + append.length };
+			return true;
+		} catch (error) {
+			// Gescheitert: Das Tier kommt beim nächsten Speichern wieder mit
+			if (withPet) petChanged = true;
+			lose(error);
+			return false;
+		}
+	}
+
+	/** Reiht einen Auftrag an den Speicher hinter die laufenden. */
+	function enqueue(work: () => Promise<void>): Promise<void> {
+		jobs++;
+		// Was danach gespeichert werden soll, gehört hinter diesen Auftrag
+		waiting = undefined;
+		saving = saving
+			.then(work)
+			.catch((error: unknown) => {
+				lose(error);
+				phase.value = "unsaved";
+			})
+			.finally(() => {
+				jobs--;
+			});
+		return saving;
+	}
+
+	/** Trägt gesehene Formen und Einstellungen nach. Was scheitert, kommt nach dem Neuverbinden. */
+	async function payOwed(): Promise<void> {
+		const target = store;
+		if (!target || !connected) return;
+		const settings = owedSettings;
+		try {
+			if (Object.keys(settings).length > 0) {
+				await target.saveSettings(settings);
+				// Inzwischen Geändertes bleibt offen
+				if (owedSettings === settings) owedSettings = {};
+			}
+			for (const [form, at] of [...owedForms]) {
+				await target.unlock(form, at);
+				owedForms.delete(form);
+			}
+		} catch (error) {
+			// Ist inzwischen neu verbunden, sagt das nichts über die neue Verbindung
+			if (store === target) lose(error);
+		}
+	}
+
+	/** Liest aus dem Speicher; ist die Verbindung weg, einmal neu verbinden. */
+	async function read<T>(
+		from: (store: Store) => Promise<T>,
+	): Promise<T | undefined> {
+		if (!store) return undefined;
+		const target = store;
+		try {
+			return await from(target);
+		} catch (error) {
+			if (store === target) lose(error);
+			await save(true);
+			return from(store);
+		}
 	}
 
 	/** Speichert neue Einträge und den Snapshot; `force` auch ohne neue Einträge. */
 	function save(force: boolean): Promise<void> {
 		if (!store || !life || reloading) return saving;
+		const since = options.now() - lastSave;
 		const due =
 			force ||
-			life.log.length > life.saved ||
-			options.now() - lastSave >= IDLE_SAVE_MS;
+			// Die Uhr des Geräts wurde zurückgestellt
+			since < 0 ||
+			// Klappt es gerade nicht, alle paar Sekunden ein neuer Versuch
+			(phase.value === "unsaved"
+				? since >= RETRY_SAVE_MS
+				: life.log.length > life.saved || since >= IDLE_SAVE_MS);
 		if (!due) return saving;
+		// Eines wartet schon und nimmt alles Neue mit: Hängt der Speicher, staut sich nichts an
+		if (waiting) return waiting;
 		lastSave = options.now();
-		const target = store;
-		saving = saving
-			.then(async () => {
-				const current = life;
-				if (!current || reloading) return;
-				const append = current.log.slice(current.saved);
-				const withPet = petChanged;
-				petChanged = false;
-				const result = await target
-					.saveProgress({
-						petId: current.pet.id,
-						knownEntries: current.saved,
-						append,
-						snapshot: current.snapshot,
-						...(withPet ? { pet: current.pet } : {}),
-					})
-					.catch((error: unknown) => {
-						// Gescheitert: Das Tier kommt beim nächsten Speichern wieder mit
-						if (withPet) petChanged = true;
-						throw error;
-					});
-				if (result === "stale") {
-					reload();
-					return;
-				}
-				// Inzwischen kann ein neues Ei gelegt sein: Dann gilt der Zähler nicht mehr
-				if (life?.pet.id === current.pet.id)
-					life = { ...life, saved: current.saved + append.length };
-			})
-			.catch((error: unknown) => {
-				console.error(error);
-				phase.value = "unsaved";
-			});
-		return saving;
+		waiting = enqueue(async () => {
+			waiting = undefined;
+			if (!life || reloading) return;
+			// Safari verliert die Verbindung im Hintergrund: gleich einmal neu verbinden
+			const saved = (await saveOnce()) || (await saveOnce());
+			if (reloading) return;
+			phase.value = saved ? "ready" : "unsaved";
+			// Abwarten: Erst danach darf ein Update neu laden
+			if (saved) await within(payOwed(), SAVE_TIMEOUT_MS).catch(lose);
+		});
+		return waiting;
 	}
 
-	/** Legt ein neues Ei und beginnt damit ein neues Spiel im Speicher. */
+	/**
+	 * Legt ein neues Ei und beginnt damit ein neues Spiel im Speicher. Nur in der Reihe
+	 * (`enqueue`): Sonst schriebe ein Speichern zu einem Ei, das noch gar nicht liegt.
+	 */
 	async function layEgg(): Promise<void> {
 		life = egg(options.now());
 		lastOffset = undefined;
@@ -316,36 +535,67 @@ export function createSession(options: SessionOptions): Session {
 		run(options.now());
 		const current = life;
 		if (!store || !current) return;
-		// Der Snapshot nach dem ersten Rechnen hat schon den Abstand zu UTC
-		const result = await store.startGame(
-			{ pet: current.pet, log: current.log, snapshot: current.snapshot },
-			null,
-		);
-		if (result === "stale") {
-			reload();
+		lastSave = options.now();
+		let result: Saved;
+		try {
+			// Der Snapshot nach dem ersten Rechnen hat schon den Abstand zu UTC
+			result = await within(
+				store.startGame(
+					{ pet: current.pet, log: current.log, snapshot: current.snapshot },
+					null,
+				),
+				SAVE_TIMEOUT_MS,
+			);
+		} catch (error) {
+			// Das nächste Speichern verbindet neu und legt das Spiel dann ab
+			lose(error);
+			phase.value = "unsaved";
 			return;
 		}
-		if (life?.pet.id === current.pet.id)
+		if (result === "stale") reload();
+		else if (life?.pet.id === current.pet.id)
 			life = { ...life, saved: current.log.length };
-		lastSave = options.now();
+	}
+
+	/**
+	 * Öffnet den Speicher und lädt, mit mehreren Versuchen: Safari gibt ihn auf dem iPhone
+	 * manchmal erst nach einem Augenblick her. `undefined`: nicht erreichbar.
+	 */
+	async function reach(): Promise<LoadResult | "newer" | undefined> {
+		const began = Date.now();
+		for (const [attempt, wait] of OPEN_WAITS_MS.entries()) {
+			// Mindestens zwei Versuche: Friert iOS die App beim Laden ein, ist die Zeit schon um
+			if (attempt > 1 && Date.now() - began > OPEN_GIVE_UP_MS) break;
+			if (wait > 0) await pause(wait);
+			const opened = await openOnce();
+			if (!opened.ok) {
+				if (opened.reason === "newer") return "newer";
+				continue;
+			}
+			try {
+				const loaded = await within(opened.store.loadGame(), SAVE_TIMEOUT_MS);
+				store = opened.store;
+				connected = true;
+				return loaded;
+			} catch (error) {
+				console.error(error);
+				opened.store.close();
+			}
+		}
+		return undefined;
 	}
 
 	async function load(): Promise<void> {
-		const opened = await options
-			.open()
-			.catch((): OpenResult => ({ ok: false, reason: "failed" }));
-		if (!opened.ok) {
-			if (opened.reason === "newer") {
-				reload();
-				return;
-			}
-			// Kein Speicher: spielen ohne Speichern
-			phase.value = "unsaved";
-			await layEgg();
+		const loaded = await reach();
+		if (loaded === undefined) {
+			// Kein Ei: Der Spielstand liegt wahrscheinlich noch da und kommt beim nächsten Mal wieder
+			phase.value = "unreachable";
 			return;
 		}
-		store = opened.store;
-		const loaded = await store.loadGame();
+		if (loaded === "newer") {
+			reload();
+			return;
+		}
 		switch (loaded.kind) {
 			case "newer":
 				reload();
@@ -356,7 +606,7 @@ export function createSession(options: SessionOptions): Session {
 				return;
 			case "none":
 				phase.value = "ready";
-				await layEgg();
+				await enqueue(layEgg);
 				return;
 			case "game":
 				phase.value = "ready";
@@ -411,30 +661,39 @@ export function createSession(options: SessionOptions): Session {
 			return taken;
 		},
 		async newEgg() {
-			const current = life;
-			const shown = state.value;
-			if (!current || !shown?.death) return;
+			if (!state.value?.death) return;
 			await save(true);
-			if (store && phase.value === "ready") {
-				const companion: Companion = {
-					schema: 1,
-					petId: current.pet.id,
-					name: current.pet.name,
-					stage: shown.stage,
-					form: shown.form,
-					growths: shown.growths,
-					livedMinutes: shown.livedMinutes,
-					cause: shown.death.cause,
-					diedAt: current.pet.createdAt + shown.death.minute * MS_PER_MINUTE,
-					tricks: learned(current.pet.tricks),
-				};
-				const saved = life?.saved ?? current.saved;
-				if ((await store.endGame(companion, saved)) === "stale") {
-					reload();
-					return;
+			await enqueue(async () => {
+				const current = life;
+				const shown = state.value;
+				// Schon gelegt (zweimal getippt)
+				if (!current || !shown?.death || reloading) return;
+				if (store) {
+					// Klappt das Speichern nicht, bleibt der Abschied stehen: Die Erinnerung ginge sonst verloren
+					if (phase.value !== "ready") return;
+					const companion: Companion = {
+						schema: 1,
+						petId: current.pet.id,
+						name: current.pet.name,
+						stage: shown.stage,
+						form: shown.form,
+						growths: shown.growths,
+						livedMinutes: shown.livedMinutes,
+						cause: shown.death.cause,
+						diedAt: current.pet.createdAt + shown.death.minute * MS_PER_MINUTE,
+						tricks: learned(current.pet.tricks),
+					};
+					const result = await within(
+						store.endGame(companion, current.saved),
+						SAVE_TIMEOUT_MS,
+					);
+					if (result === "stale") {
+						reload();
+						return;
+					}
 				}
-			}
-			await layEgg();
+				await layEgg();
+			});
 		},
 		persist: () => save(true),
 		leave() {
@@ -443,10 +702,48 @@ export function createSession(options: SessionOptions): Session {
 		},
 		async startOver() {
 			await ready;
-			if (phase.value !== "broken" || !store) return;
-			await store.discardGame();
-			phase.value = "ready";
-			await layEgg();
+			await enqueue(async () => {
+				if (phase.value !== "broken" || !store) return;
+				try {
+					await within(store.discardGame(), SAVE_TIMEOUT_MS);
+				} catch (error) {
+					// Verbindung weg: Nach dem Neuladen steht die Karte wieder da
+					console.error(error);
+					reload();
+					return;
+				}
+				phase.value = "ready";
+				await layEgg();
+			});
+		},
+		tryAgain() {
+			if (phase.value === "unreachable") reload();
+		},
+		async playUnstored() {
+			if (phase.value !== "unreachable") return;
+			phase.value = "unstored";
+			await enqueue(layEgg);
+		},
+		connectionLost() {
+			connected = false;
+			// Nichts Ungespeichertes da: Neu laden verbindet am einfachsten
+			if (phase.value === "broken") {
+				reload();
+				return;
+			}
+			void save(true);
+		},
+		mayReload() {
+			if (phase.value === "unsaved" || phase.value === "unstored") return false;
+			if (!life) return true;
+			// Auch bevor ein Ausfall bemerkt ist: Alles muss im Speicher stehen
+			return (
+				connected &&
+				jobs === 0 &&
+				!petChanged &&
+				life.log.length === life.saved &&
+				Object.keys(owedSettings).length === 0
+			);
 		},
 		async settings() {
 			await ready;
@@ -458,15 +755,17 @@ export function createSession(options: SessionOptions): Session {
 		},
 		async saveSettings(changes) {
 			await ready;
-			await store?.saveSettings(changes).catch(console.error);
+			if (!store) return;
+			owedSettings = { ...owedSettings, ...changes };
+			await payOwed();
 		},
 		async memories() {
 			await ready;
-			if (!store) return { companions: [], seen: [] };
-			const [companions, unlocks] = await Promise.all([
-				store.companions(),
-				store.unlocks(),
-			]);
+			const found = await read((from) =>
+				Promise.all([from.companions(), from.unlocks()]),
+			);
+			if (!found) return { companions: [], seen: [] };
+			const [companions, unlocks] = found;
 			return { companions, seen: unlocks.map((unlock) => unlock.form) };
 		},
 		addFind(find, lateDay) {

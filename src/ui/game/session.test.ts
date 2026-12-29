@@ -1,11 +1,16 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { openDB } from "idb";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DB_NAME } from "../../store/schema";
 import { type OpenResult, openStore } from "../../store/store";
 import { skillOf } from "./rounds";
-import { createSession, IDLE_SAVE_MS, type Session } from "./session";
+import {
+	createSession,
+	IDLE_SAVE_MS,
+	RETRY_SAVE_MS,
+	type Session,
+} from "./session";
 import { daysToLearnAt } from "./tricks";
 
 const MINUTE = 60_000;
@@ -36,8 +41,49 @@ function start(
 		reload: () => {
 			reloads++;
 		},
+		pause: async () => {},
 	});
 }
+
+/** Ein Speicher, dessen Verbindung beim ersten Öffnen nach Belieben ausfällt. */
+function flaky(
+	fails: (method: "startGame" | "saveProgress" | "endGame") => boolean,
+) {
+	return async (): Promise<OpenResult> => {
+		const opened = await openStore({ name: DB_NAME });
+		if (!opened.ok) return opened;
+		const { store } = opened;
+		const lost = () => Promise.reject(new Error("Connection lost"));
+		return {
+			ok: true,
+			store: {
+				...store,
+				startGame: (...args) =>
+					fails("startGame") ? lost() : store.startGame(...args),
+				saveProgress: (...args) =>
+					fails("saveProgress") ? lost() : store.saveProgress(...args),
+				endGame: (...args) =>
+					fails("endGame") ? lost() : store.endGame(...args),
+			},
+		};
+	};
+}
+/** Ein Speicher, dessen Verbindung `cut` beendet; neu geöffnet geht er wieder. */
+function cuttable() {
+	let cut = () => {};
+	return {
+		cut: () => cut(),
+		open: async (): Promise<OpenResult> => {
+			const opened = await openStore({ name: DB_NAME });
+			if (opened.ok) cut = opened.store.close;
+			return opened;
+		},
+	};
+}
+const failed = async (): Promise<OpenResult> => ({
+	ok: false,
+	reason: "failed",
+});
 
 /** Wartet, bis alles gespeichert ist. */
 async function settled(session: Session) {
@@ -191,32 +237,236 @@ describe("Spielsitzung", () => {
 		expect(skillOf(again.pet.value, "bubbles")).toBe(0);
 	});
 
-	it("speichert das Tier nach einem gescheiterten Speichern beim nächsten Mal mit", async () => {
-		let failures = 1;
-		const session = start(async () => {
-			const opened = await openStore({ name: DB_NAME });
-			if (!opened.ok) return opened;
-			const store = opened.store;
-			return {
-				...opened,
-				store: {
-					...store,
-					saveProgress: (progress) =>
-						failures-- > 0
-							? Promise.reject(new Error("Speicher voll"))
-							: store.saveProgress(progress),
-				},
-			};
-		});
+	it("verbindet nach einem gescheiterten Speichern gleich neu und verliert nichts", async () => {
+		let failures = 0;
+		const session = start(flaky(() => failures-- > 0));
 		await settled(session);
 		failures = 1;
 		session.addFind("find-shell");
 		await settled(session);
-		expect(session.phase.value).toBe("unsaved");
-		await session.persist();
+		expect(session.phase.value).toBe("ready");
 		const again = start();
 		await again.ready;
 		expect(again.pet.value?.finds).toEqual(["find-shell"]);
+		expect(reloads).toBe(0);
+	});
+
+	it("versucht es weiter, solange das Speichern nicht klappt, und holt alles nach", async () => {
+		let down = false;
+		const session = start(flaky(() => down));
+		await settled(session);
+		expect(session.mayReload()).toBe(true);
+		down = true;
+		now += MINUTE;
+		session.write({ kind: "stroke" });
+		await session.persist();
+		expect(session.phase.value).toBe("unsaved");
+		// Jetzt neu zu laden, würfe das Ungespeicherte weg
+		expect(session.mayReload()).toBe(false);
+		now += MINUTE;
+		session.write({ kind: "stroke" });
+		down = false;
+		now += RETRY_SAVE_MS;
+		session.refresh(true);
+		await settled(session);
+		expect(session.phase.value).toBe("ready");
+		const again = start();
+		await again.ready;
+		expect(again.state.value).toEqual(session.state.value);
+		expect(reloads).toBe(0);
+	});
+
+	it("zählt nichts doppelt, wenn ein vermeintlich gescheitertes Schreiben doch ankam", async () => {
+		let arrives = false;
+		const session = start(async () => {
+			const opened = await openStore({ name: DB_NAME });
+			if (!opened.ok) return opened;
+			const { store } = opened;
+			return {
+				ok: true,
+				store: {
+					...store,
+					saveProgress: async (progress) => {
+						const saved = await store.saveProgress(progress);
+						if (!arrives) return saved;
+						arrives = false;
+						throw new Error("Connection lost");
+					},
+				},
+			};
+		});
+		await settled(session);
+		arrives = true;
+		now += MINUTE;
+		session.write({ kind: "stroke" });
+		await settled(session);
+		expect(session.phase.value).toBe("ready");
+		expect(reloads).toBe(0);
+		const opened = await openStore({ name: DB_NAME });
+		const loaded = opened.ok ? await opened.store.loadGame() : undefined;
+		const log = loaded?.kind === "game" ? loaded.game.log : [];
+		expect(log.filter((entry) => entry.kind === "stroke")).toHaveLength(1);
+	});
+
+	it("legt ein Spiel neu ab, wenn der Browser den Speicher geleert hat", async () => {
+		const session = start();
+		await hatched(session);
+		await session.persist();
+		globalThis.indexedDB = new IDBFactory();
+		session.connectionLost();
+		await session.persist();
+		expect(session.phase.value).toBe("ready");
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.id).toBe(session.pet.value?.id);
+		expect(again.state.value?.stage).toBe("baby");
+	});
+
+	it("überschreibt beim Neuverbinden nie, was ein anderes Fenster geschrieben hat", async () => {
+		const one = start();
+		await settled(one);
+		const two = start();
+		await two.ready;
+		now += MINUTE;
+		one.write({ kind: "stroke" });
+		await one.persist();
+		two.connectionLost();
+		await two.persist();
+		expect(reloads).toBe(1);
+	});
+
+	it("lädt nicht neu, solange etwas noch nicht gespeichert ist, auch vor einem bemerkten Ausfall", async () => {
+		const { open, cut } = cuttable();
+		const session = start(open);
+		await settled(session);
+		expect(session.mayReload()).toBe(true);
+		cut();
+		now += MINUTE;
+		session.write({ kind: "stroke" });
+		expect(session.phase.value).toBe("ready");
+		expect(session.mayReload()).toBe(false);
+		await session.persist();
+		expect(session.mayReload()).toBe(true);
+	});
+
+	it("trägt Einstellungen und gesehene Formen nach, wenn die Verbindung weg war", async () => {
+		const { open, cut } = cuttable();
+		const session = start(open);
+		await hatched(session);
+		await settled(session);
+		cut();
+		await session.saveSettings({ sound: false });
+		await session.saveSettings({ volume: 0.2 });
+		session.markShown({ form: "baby", stage: "baby", growths: [] });
+		session.refresh(true);
+		await session.leave();
+		expect(session.mayReload()).toBe(true);
+		const again = start();
+		expect(await again.settings()).toMatchObject({ sound: false, volume: 0.2 });
+		expect((await again.memories()).seen).toEqual(
+			expect.arrayContaining(["egg", "baby"]),
+		);
+	});
+
+	it("zeigt die Erinnerungen auch nach einer verlorenen Verbindung", async () => {
+		const { open, cut } = cuttable();
+		const session = start(open);
+		await settled(session);
+		cut();
+		expect((await session.memories()).seen).toEqual(["egg"]);
+	});
+
+	it("holt ein verabschiedetes Mochipo beim Neuverbinden nicht zurück", async () => {
+		const session = start();
+		await settled(session);
+		const opened = await openStore({ name: DB_NAME });
+		if (!opened.ok) throw new Error("kein Speicher");
+		const loaded = await opened.store.loadGame();
+		if (loaded.kind !== "game") throw new Error("kein Spiel");
+		// Ein anderes Fenster hat verabschiedet, sein neues Ei liegt noch nicht
+		await opened.store.endGame(
+			{
+				schema: 1,
+				petId: "pet-1",
+				name: null,
+				stage: "baby",
+				form: "baby",
+				growths: [],
+				livedMinutes: 60,
+				cause: "hunger",
+				diedAt: now,
+			},
+			loaded.game.log.length,
+		);
+		session.connectionLost();
+		await session.persist();
+		expect(reloads).toBe(1);
+		expect((await opened.store.loadGame()).kind).toBe("none");
+		opened.store.close();
+	});
+
+	it("versucht es auch weiter, wenn die Uhr zurückgestellt wurde", async () => {
+		let down = false;
+		const session = start(flaky(() => down));
+		await settled(session);
+		down = true;
+		await session.persist();
+		expect(session.phase.value).toBe("unsaved");
+		down = false;
+		now -= HOUR;
+		session.refresh(false);
+		// Nur warten, was der Takt selbst angestoßen hat
+		await vi.waitFor(() => expect(session.phase.value).toBe("ready"));
+	});
+
+	it("staut kein Speichern an, solange der Speicher nicht antwortet", async () => {
+		let release = () => {};
+		let calls = 0;
+		const session = start(async () => {
+			const opened = await openStore({ name: DB_NAME });
+			if (!opened.ok) return opened;
+			const { store } = opened;
+			return {
+				ok: true,
+				store: {
+					...store,
+					saveProgress: async (progress) => {
+						calls++;
+						if (calls === 1)
+							await new Promise<void>((done) => {
+								release = done;
+							});
+						return store.saveProgress(progress);
+					},
+				},
+			};
+		});
+		await session.ready;
+		const first = session.persist();
+		await vi.waitFor(() => expect(calls).toBe(1));
+		for (let i = 0; i < 20; i++) {
+			now += 1_000;
+			session.write({ kind: "stroke" });
+		}
+		const last = session.persist();
+		release();
+		await Promise.all([first, last]);
+		expect(calls).toBe(2);
+		expect(session.mayReload()).toBe(true);
+	});
+
+	it("legt das erste Ei nach, wenn es sich zuerst nicht speichern ließ", async () => {
+		let failures = 1;
+		const session = start(
+			flaky((method) => method === "startGame" && failures-- > 0),
+		);
+		await session.ready;
+		expect(session.phase.value).toBe("unsaved");
+		await session.persist();
+		expect(session.phase.value).toBe("ready");
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.id).toBe(session.pet.value?.id);
 	});
 
 	it("merkt sich die Einstellungen, ohne Speicher gelten die Vorgaben", async () => {
@@ -236,7 +486,7 @@ describe("Spielsitzung", () => {
 			volume: 0.4,
 		});
 
-		const without = start(async () => ({ ok: false, reason: "failed" }));
+		const without = start(failed);
 		expect(await without.settings()).toEqual(defaults);
 		await without.saveSettings({ sound: false });
 	});
@@ -367,10 +617,69 @@ describe("Spielsitzung", () => {
 		expect(session.state.value?.whining?.seenAt).not.toBeNull();
 	});
 
-	it("spielt ohne Speicher weiter, wenn der Browser keinen hergibt", async () => {
-		const session = start(async () => ({ ok: false, reason: "failed" }));
+	it("versucht beim Start mehrmals zu öffnen und findet das Mochipo wieder", async () => {
+		const before = start();
+		await hatched(before);
+		await before.persist();
+		let failures = 2;
+		const session = start(() =>
+			failures-- > 0 ? failed() : openStore({ name: DB_NAME }),
+		);
 		await session.ready;
-		expect(session.phase.value).toBe("unsaved");
+		expect(session.phase.value).toBe("ready");
+		expect(session.pet.value?.id).toBe(before.pet.value?.id);
+	});
+
+	it("versucht es noch einmal, wenn die App beim Öffnen eingefroren war", async () => {
+		const before = start();
+		await settled(before);
+		const real = Date.now;
+		let tries = 0;
+		const session = start(() => {
+			if (++tries > 1) return openStore({ name: DB_NAME });
+			// Beim ersten Versuch vergeht eine Stunde im Hintergrund
+			vi.spyOn(Date, "now").mockImplementation(() => real() + HOUR);
+			return failed();
+		});
+		await session.ready;
+		vi.restoreAllMocks();
+		expect(session.phase.value).toBe("ready");
+	});
+
+	it("darf nach dem Wegsehen neu laden, wenn alles gespeichert ist", async () => {
+		const session = start();
+		await hatched(session);
+		session.refresh(true);
+		now += MINUTE;
+		session.refresh(true);
+		await session.leave();
+		expect(session.mayReload()).toBe(true);
+	});
+
+	it("legt kein neues Ei, wenn sich der Speicher nicht öffnen lässt", async () => {
+		const before = start();
+		await hatched(before);
+		await before.persist();
+		const session = start(failed);
+		await session.ready;
+		expect(session.phase.value).toBe("unreachable");
+		expect(session.pet.value).toBeUndefined();
+		// Der Takt der Oberfläche darf dabei nichts anstellen
+		session.refresh(true);
+		await session.leave();
+		session.tryAgain();
+		expect(reloads).toBe(1);
+		const again = start();
+		await again.ready;
+		expect(again.pet.value?.id).toBe(before.pet.value?.id);
+	});
+
+	it("spielt nur auf Wunsch ohne Speicher", async () => {
+		const session = start(failed);
+		await session.ready;
+		await session.playUnstored();
+		expect(session.phase.value).toBe("unstored");
+		expect(session.mayReload()).toBe(false);
 		expect(session.state.value?.stage).toBe("egg");
 		await hatched(session);
 	});
@@ -451,6 +760,24 @@ describe("Spielsitzung", () => {
 		expect(again.pet.value?.id).toBe("pet-2");
 	});
 
+	it("lädt neu, wenn bei unlesbarem Stand die Verbindung weg ist", async () => {
+		const session = start();
+		await settled(session);
+		const raw = await openDB(DB_NAME);
+		await raw.delete("snapshot", "pet-1");
+		raw.close();
+		const { open, cut } = cuttable();
+		const pressed = start(open);
+		await pressed.ready;
+		cut();
+		await pressed.startOver();
+		expect(reloads).toBe(1);
+		const told = start();
+		await told.ready;
+		told.connectionLost();
+		expect(reloads).toBe(2);
+	});
+
 	it("fängt nur bei unlesbarem Stand neu an", async () => {
 		const session = start();
 		await settled(session);
@@ -483,6 +810,27 @@ describe("Spielsitzung", () => {
 			game: { pet: { id: "pet-2" } },
 		});
 		store.store.close();
+	});
+
+	it("behält den Abschied, wenn er sich nicht speichern lässt, und holt ihn nach", async () => {
+		let down = false;
+		const session = start(flaky((method) => method === "endGame" && down));
+		await hatched(session);
+		for (let i = 0; i < 30 && !session.state.value?.death; i++) {
+			now += 6 * HOUR;
+			session.refresh(false);
+		}
+		down = true;
+		await session.newEgg();
+		expect(session.pet.value?.id).toBe("pet-1");
+		expect(session.phase.value).toBe("unsaved");
+		down = false;
+		// Zweimal getippt: trotzdem nur ein neues Ei
+		await Promise.all([session.newEgg(), session.newEgg()]);
+		expect(session.pet.value?.id).toBe("pet-2");
+		expect((await session.memories()).companions).toHaveLength(1);
+		expect(ids).toBe(2);
+		expect(reloads).toBe(0);
 	});
 
 	it("schaltet eine Form erst frei, wenn ihr Moment gespielt ist", async () => {

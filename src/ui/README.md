@@ -26,7 +26,7 @@ Preact-Screens und Komponenten mit `@preact/signals`. Kein Text direkt im JSX �
 | Datei | Inhalt |
 | --- | --- |
 | `game/game.ts` | das laufende Spiel: Sitzung, Regie, Bühne, Ort, Einstellungen, Ton, Zeitraffer; entsteht einmal in `main.tsx` |
-| `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten, ohne Speicher. `leave()` merkt beim Wegsehen „zuletzt hingesehen“ (`Pet.seen`, mit Schlaf) |
+| `game/session.ts` | Spielsitzung: Ei anlegen oder Stand laden, jede Aktion ins Log, `simulate`, speichern in IndexedDB; zwei Fenster, neuere App, kaputte Daten. Fällt der Speicher aus: beim Start mehrere Versuche, dann `UnreachableCard`; beim Speichern neu verbinden, mit dem gespeicherten Log abgleichen, weiter versuchen (`mayReload()` sperrt so lange das stille Neuladen). `leave()` merkt beim Wegsehen „zuletzt hingesehen“ (`Pet.seen`, mit Schlaf) |
 | `game/director.ts` | Regie: Zustand des Kerns → Figur, Charakter, Stimmung; Reaktion auf jede Pflege; Streicheln im stolzen Moment ist Loben. Vergleicht mit dem, was zuletzt zu sehen war (`Pet.shown`), und spielt den Moment dazwischen: Schlüpfen, Entwicklung, Erblühen, Altwerden (bei gedimmtem Raum), danach der Name der Form (`announced`). Begrüßt nach einer Pause (`greet`, `greeted`), rüttelt im Schlaf wach; `demo` führt die Momente im Zeitraffer vor, ohne den Spielstand zu ändern |
 | `game/moments.ts` | große Momente, rein: was zwischen dem zuletzt Gesehenen (`Pet.shown`) und dem Jetzt liegt, dazu die Vorboten einer Entwicklung |
 | `game/sulk.ts` | beleidigt: Ist Hunger oder Traurigkeit eine Weile zu sehen und der Spieler tut anderes, dreht Mochipo sich weg; nur zu sehen, ohne Folgen im Kern |

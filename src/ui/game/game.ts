@@ -152,7 +152,7 @@ function rememberClock(clock: GameClock, real: number) {
 const offsetAt = (at: number) => -new Date(at).getTimezoneOffset();
 
 export function createGame(options: { readonly timelapse: boolean }): Game {
-	const restart = options.timelapse && restartPending();
+	let restart = options.timelapse && restartPending();
 	const clock = signal<GameClock>(
 		options.timelapse ? resumeClock(Date.now()) : startClock(Date.now()),
 	);
@@ -163,16 +163,22 @@ export function createGame(options: { readonly timelapse: boolean }): Game {
 				return gameTime(clock.value, real);
 			}
 		: () => Date.now();
-	const session = createSession({
+	const session: Session = createSession({
 		open: async () => {
 			if (restart) {
 				// Ein anderes Fenster mit dem Zeitraffer gibt die Datenbank frei und lädt neu
 				await deleteDB(TIMELAPSE_DB);
+				// Nur einmal: Geöffnet wird auch bei jedem Neuverbinden
+				restart = false;
 				localStorage.removeItem(TIMELAPSE_RESTART_KEY);
 			}
 			return openStore({
 				name: options.timelapse ? TIMELAPSE_DB : DB_NAME,
-				onLost: () => location.reload(),
+				// Vom Browser beendet: neu verbinden statt neu laden, sonst fehlte das Letzte
+				onLost: (reason) =>
+					reason === "terminated"
+						? session.connectionLost()
+						: location.reload(),
 			});
 		},
 		now,

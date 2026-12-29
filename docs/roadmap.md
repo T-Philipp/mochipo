@@ -166,7 +166,8 @@ Philipp, 2026-12-21: Nach dem großen Aufräumen ist das Spiel eine Beta vor dem
 - [x] Außer der Reihe (Philipp, 2026-12-28): Nicht mehr jedes Mochipo wird als Jugendlicher `teen-wild` – der Ball prägt nur noch schwach, die Bots spielen wie echte Kinder (Regelversion 18)
 - [x] Außer der Reihe (Philipp, 2026-12-28): Dasselbe Kind bekommt beim nächsten Ei meist ein anderes Mochipo – Begabung, Erziehung entscheidet beim Erwachsenen mit, viel Streicheln macht verschmust, Kuchen prägt schwächer; der Simulator misst die Vielfalt (Regelversion 19)
 - [x] Außer der Reihe (Philipp, 2026-12-29): Die Statuskarte zeigt, was Mochipo gerade besonders mag
-- [ ] Verlust des Spielstands auf dem iPhone behoben (`docs/stand.md`, „Offene Fragen“)
+- [x] Außer der Reihe (Philipp, 2026-12-29): Der Spielstand übersteht einen Ausfall des Speichers (iPhone)
+- [ ] Rettung des Spielstands live, beim betroffenen Spieler ist das alte Mochipo wieder da oder die Ursache geklärt (`docs/stand.md`, „Offene Fragen“)
 - [ ] Beobachtet, ob in der Familie jetzt verschiedene Jugendliche und Erwachsene entstehen
 - [ ] Ende von „Blüten fangen“ entschieden: spätestens nach 45 Sekunden Schluss (Annahme), oder nur nach drei verpassten
 

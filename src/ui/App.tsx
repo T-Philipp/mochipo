@@ -8,7 +8,12 @@ import { requestPersistence } from "../store/persist";
 import { washSpot } from "./game/bath";
 import { PLACES } from "./game/places";
 import { ROOT, SCREENS, type ScreenProps } from "./nav";
-import { checkForUpdate, keepFigures, whenHidden } from "./offline";
+import {
+	checkForUpdate,
+	keepFigures,
+	reloadOnlyIf,
+	whenHidden,
+} from "./offline";
 import { VIEWS } from "./screens";
 import { Home } from "./screens/Home";
 
@@ -91,7 +96,10 @@ export function App({ nav, game }: ScreenProps) {
 			director.sync();
 		};
 		// Wer wegsieht, bekommt eine wartende neue Version, sobald der Stand gespeichert ist
+		reloadOnlyIf(session.mayReload);
 		const onVisibility = () => {
+			// War der Speicher nicht erreichbar, ist die Rückkehr ein guter Moment für einen neuen Versuch
+			if (document.visibilityState === "visible") session.tryAgain();
 			update(true);
 			if (document.visibilityState === "hidden")
 				void session.leave().then(whenHidden);

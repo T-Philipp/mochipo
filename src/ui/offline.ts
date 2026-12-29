@@ -6,6 +6,7 @@
  *   Seite lädt still neu. Beim Zurückkommen läuft sie schon. Neu geladen wird nie vor den
  *   Augen des Spielers: Aktiviert ein anderes Fenster die Version, wartet dieses bis zu
  *   seinem eigenen Wegsehen.
+ * - Steht das Spiel nur im Arbeitsspeicher, weil das Speichern nicht klappt, lädt nichts neu.
  * - Nach einem Wechsel der Figur sagt die App, welche Figur sie braucht; der Worker wirft
  *   die anderen aus dem Speicher.
  * - Meldet der Worker eine Challenge der Firewall, lädt die Seite beim nächsten Wegsehen
@@ -28,8 +29,20 @@ const supported = () =>
 let reloadPending = false;
 let reloading = false;
 
+/** Darf gerade neu geladen werden? Nicht, solange das Spiel nur im Arbeitsspeicher steht. */
+let allowed: () => boolean = () => true;
+
+/** Vor jedem stillen Neuladen wird gefragt; sonst wartet es bis zum nächsten Wegsehen. */
+export function reloadOnlyIf(check: () => boolean): void {
+	allowed = check;
+}
+
 function reload() {
 	if (reloading) return;
+	if (!allowed()) {
+		reloadPending = true;
+		return;
+	}
 	reloading = true;
 	location.reload();
 }
@@ -97,7 +110,7 @@ export function registerWorker(): void {
  * lädt die Seite jetzt neu.
  */
 export function whenHidden(): void {
-	if (document.visibilityState !== "hidden") return;
+	if (document.visibilityState !== "hidden" || !allowed()) return;
 	if (reloadPending) {
 		reload();
 		return;

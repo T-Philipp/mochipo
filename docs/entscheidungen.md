@@ -73,6 +73,8 @@ Zahlen nennt dieses Dokument nur, wo sie zur Entscheidung gehören. Verbindlich 
 
 **Speicher auf dem iPhone.** Keine Speicher-Prüfung am Gerät (weder iPhone noch Firefox). Wer am iPhone testet, ist gebeten, Mochipo zum Home-Bildschirm hinzuzufügen. Langfristig ist eine Einbindung in die Stores wohl der beste Weg. *Warum:* Dass Safari im Tab nach sieben Tagen Browser-Nutzung ohne Besuch löscht, ist eine Regel des Browsers, kein Fehler; die installierte App zählt nur ihre eigene Nutzung. „Die haben dafür zu sorgen, genauso gut zu laufen.“
 
+**Ausfall des Speichers** (Philipp, 2026-12-29). Lässt sich der Speicher nicht öffnen, legt das Spiel nie von selbst ein neues Ei: Es versucht es mehrmals und zeigt dann eine Karte mit „Erneut versuchen“; ohne Speichern spielt nur, wer es bewusst wählt. Scheitert das Speichern, verbindet es neu und holt alles nach. Solange etwas nur im Arbeitsspeicher steht, lädt die Seite nicht still neu. *Warum:* Safari verliert auf dem iPhone manchmal die Verbindung, die Daten sind dann meist noch da; ein neues Ei sah aus wie ein verlorenes Mochipo.
+
 **Dauerhafter Speicher.** Um dauerhaften Speicher bittet die App erst, wenn das erste Ei geschlüpft ist.
 
 **Play Store.** Kein Ziel für Version 1, aber möglich (etwa als Trusted Web Activity); vorzuhalten ist nichts außer der PWA selbst. Dann muss `/.well-known/assetlinks.json` an der Challenge vorbei. *Warum:* nichts verbauen.

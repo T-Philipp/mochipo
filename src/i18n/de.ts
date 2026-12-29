@@ -344,7 +344,10 @@ export const de = {
 			middle: "Busch in der Mitte",
 			right: "Busch rechts",
 		},
-		unsaved: "Dieser Browser speichert das Spiel nicht.",
+		// Das Speichern klappt gerade nicht, das Spiel versucht es weiter
+		unsaved: "Speichern klappt gerade nicht. Bitte offen lassen!",
+		// Bewusst ohne Speicher gespielt
+		unstored: "Dieses Spiel wird nicht gespeichert.",
 		// Einmaliger Hinweis aufs Installieren. Ehrlich und sehr kurz (die Karte soll das Ei nicht
 		// verdecken), ohne zu drängen: „Im Browser spielen“ ist gleichwertig. „Teilen“ und
 		// „Zum Home-Bildschirm“ heißen so, wie Safari sie nennt
@@ -365,6 +368,14 @@ export const de = {
 				text: "Als App spielt es sich am schönsten: ohne Browser-Leiste, direkt vom Startbildschirm.",
 			},
 			browser: "Im Browser spielen",
+		},
+		// Der Speicher ließ sich beim Start nicht öffnen, auf dem iPhone meist nur vorübergehend
+		unreachable: {
+			title: "Mochipo schläft noch tief",
+			text: "Der Spielstand lässt sich gerade nicht öffnen. Es wurde nichts gelöscht.",
+			help: "Klappt es nicht: das Spiel ganz schließen und neu öffnen.",
+			tryAgain: "Erneut versuchen",
+			play: "Ohne Speichern spielen",
 		},
 		// Unlesbarer Spielstand: nichts ist gelöscht, neu anfangen nur nach Rückfrage
 		broken: {

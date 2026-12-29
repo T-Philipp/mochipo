@@ -4,7 +4,7 @@ Neueste oben. Je Rückmeldung: Datum, von wem (nur „Philipp“ oder „Familie
 
 | Datum | Von | Rückmeldung | Ergebnis |
 | --- | --- | --- | --- |
-| 2026-12-28 | Familie und Freunde | iPhone, installierte App: Der Spielstand war auf einmal weg, dazu die Meldung „Dieser Browser speichert das Spiel nicht.“ Gespielt wird seitdem nur im selben offenen Tab | wahrscheinliche Ursache nachgestellt, Behebung offen (P4; `docs/stand.md`, „Offene Fragen“) |
+| 2026-12-28 | Familie und Freunde | iPhone, installierte App: Der Spielstand war auf einmal weg, dazu die Meldung „Dieser Browser speichert das Spiel nicht.“ Gespielt wird seitdem nur im selben offenen Tab | Wahrscheinliche Ursache: Der Speicher ließ sich kurz nicht öffnen, und das Spiel legte gleich ein neues Ei. Es versucht es jetzt mehrmals, verbindet neu und legt kein Ei mehr (P4) |
 | 2026-12-28 | Familie und Freunde | Tippt Mochipo sehr häufig an, um es zu loben, und wundert sich, warum es keine verschmuste, liebe Form bekommt, sondern dieselbe wie alle anderen | Gezählt wurde nur einmal je Stunde; jetzt macht viel Streicheln verschmust (P4) |
 | 2026-12-28 | Philipp | Dasselbe Kind soll bei ähnlichem Spiel nicht wieder genau dasselbe bekommen, Erziehung soll deutlich zu spüren sein, die neun Erwachsenenformen sollen genutzt werden | Begabung im Ei, Erziehung entscheidet beim Erwachsenen mit, Simulator misst die Vielfalt (P4) |
 | 2026-12-28 | Philipp | Die Spieler wissen nicht, welche Faktoren die Entwicklung beeinflussen | Gab die Begabung den Ausschlag, steht es bei der Entwicklung; die Statuskarte zeigt, was Mochipo gerade besonders mag (P4) |
