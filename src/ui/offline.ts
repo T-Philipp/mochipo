@@ -115,7 +115,7 @@ export function whenHidden(): void {
 		reload();
 		return;
 	}
-	post(registration?.waiting, { kind: "activate" });
+	post(registration?.waiting, { kind: "activate", saved: true });
 }
 
 /** Die App wird wieder sichtbar: ab und zu nach einer neuen Version fragen. */

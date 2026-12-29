@@ -78,7 +78,10 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
 	const message = event.data as ToWorker | undefined;
-	if (message?.kind === "activate") void self.skipWaiting();
+	// Ohne das Versprechen `saved` fragt eine alte App: Ihr Spiel steht vielleicht nur im
+	// Arbeitsspeicher. Dann wartet diese Version, bis Mochipo überall geschlossen ist
+	if (message?.kind === "activate" && message.saved === true)
+		void self.skipWaiting();
 	if (message?.kind === "keep") {
 		const source = event.source;
 		const id = source && "id" in source ? source.id : "";

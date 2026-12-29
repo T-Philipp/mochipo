@@ -19,8 +19,11 @@
 
 /** Nachrichten der App an den Worker. */
 export type ToWorker =
-	/** Die wartende Version soll übernehmen. */
-	| { readonly kind: "activate" }
+	/**
+	 * Die wartende Version soll übernehmen. `saved` verspricht, dass alles gespeichert ist: Die
+	 * Seite lädt danach neu. Apps vor dem 29.12.2026 schicken es nicht, sie prüfen es nicht.
+	 */
+	| { readonly kind: "activate"; readonly saved: true }
 	/** Nur diese Figuren bleiben gespeichert. */
 	| { readonly kind: "keep"; readonly figures: readonly string[] };
 

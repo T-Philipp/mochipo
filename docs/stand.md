@@ -94,7 +94,7 @@ Abkürzungen: Nach dem Tod und in einer Pause springt die Uhr, statt jede Minute
 
 ## Offene Fragen an Philipp
 
-- **Wann kommt die Rettung des Spielstands live?** (2026-12-29) Gebaut und lokal committet, **noch nicht gepusht**: In einem offenen Tab mit der alten Version, der nicht speichert, lädt das Update beim Wegsehen neu, und das Spiel darin ist weg. Gepusht wird erst, wenn Philipp sagt, dass der betroffene Spieler Bescheid weiß.
+- **Wann kommt die Rettung des Spielstands live?** (2026-12-29) Gebaut und lokal committet, noch nicht gepusht. Der betroffene Spieler hat die installierte App entfernt; sein Mochipo gibt es vielleicht nur noch in einem offenen Safari-Tab mit der alten Version (normaler Tab, die Meldung steht dauerhaft da). Diese Version übernimmt darum nicht auf Zuruf alter Apps, sondern erst, wenn Mochipo überall geschlossen ist. Bleibt die Meldung bei ihm auch mit der neuen Version, gibt der Browser wohl grundsätzlich keinen Speicher her: Einstellungen von Safari und freien Speicher ansehen.
 
 ### Sperrfrist der Pause (in M5.1)
 
@@ -171,6 +171,7 @@ _(Auffälligkeiten, die nicht zur aktuellen Aufgabe gehören – hier notieren s
 
 Neueste Einträge oben. Format: Datum · Werkzeug/Gerät · Aufgabe · Ergebnis · offen. Ältere Einträge stehen in der Git-Historie.
 
+- **2026-12-29 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Ein Update lädt ungespeicherte Tabs der alten Version nicht neu** · Der Worker übernimmt nur noch, wenn die App verspricht, dass alles gespeichert ist (`saved`). Im Browser (Chromium) mit der Live-Version und dieser geprüft: Der ungespeicherte Tab bleibt stehen, ohne den Schutz lädt er neu; nach dem Schließen kommt die neue Version, spätere Updates kommen wieder beim Wegsehen. Nicht in Safari geprüft · offen: Push
 - **2026-12-29 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Spielstand übersteht einen Ausfall des Speichers** · Beim Start mehrere Versuche, danach eine Karte statt eines neuen Eis; nach gescheitertem Speichern neu verbinden, abgleichen und nachholen; ein ungespeichertes Spiel lädt für ein Update nicht mehr still neu. Von einem Subagent zweimal gegengeprüft, zehn Lücken behoben. Ausfall beim Start und mitten im Spiel im Test und im Browser (Chromium, 390 und 320 px) nachgestellt, nicht auf einem iPhone · offen: Push erst nach Philipps Zeichen; ob es das Problem beim Spieler war, zeigt sich erst dort
 - **2026-12-29 · Claude Code (Opus, Arbeits-Mac) · Außer der Reihe (Philipp): Statuskarte zeigt, was Mochipo gerade besonders mag** · Neue Zeile mit der stärksten Vorliebe, bei Gleichstand zwei (`favouritesOf` in `status.ts`, Schwellen der Formwahl). Die Zeilen der Karte sind flacher, damit sie kaum wächst; im Browser auf 390 × 750 und 320 × 553 angesehen, nicht am Gerät. Dazu den Verlust eines Spielstands auf dem iPhone untersucht und im Test nachgestellt · noch nicht gepusht (Offene Fragen)
 
